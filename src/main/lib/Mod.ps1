@@ -8,6 +8,7 @@
 . (Join-Path $PSScriptRoot 'OpenDoors.ps1')
 . (Join-Path $PSScriptRoot 'DoorIcons.ps1')
 . (Join-Path $PSScriptRoot 'NoBorderSearch.ps1')
+. (Join-Path $PSScriptRoot 'BasketCollect.ps1')
 
 # C# mods (src/hooks), built by src/build/Build-Hooks.ps1.
 $script:ModHooksPath = Join-Path $PSScriptRoot 'JalopyMod.Hooks.dll'
@@ -15,11 +16,11 @@ $script:ModHooksPath = Join-Path $PSScriptRoot 'JalopyMod.Hooks.dll'
 $script:ModOriginalHash = '806b95c905b517ceb7c82adc18e4e46f051c51afc55fa20b244350637a67ec9f' # game 1.0
 $script:ModNoWearByteHash = '97b589e88922382f5524716c93ea2a4329f9bba02a714de7758e5a97812edbe2' # old byte patcher
 # Build order; No Wear must stay first (it finds its sites by the original IL offsets).
-$script:ModFeatures = @('NoWear', 'PriceInfo', 'ExtraButtons', 'OpenDoors', 'DoorIcons', 'NoBorderSearch')
-$script:ModFeatureNames = @{ NoWear = 'No Wear'; PriceInfo = 'Price info'; ExtraButtons = 'Extra buttons'; OpenDoors = 'Open all doors'; DoorIcons = 'Door icons'; NoBorderSearch = 'No border search' }
+$script:ModFeatures = @('NoWear', 'PriceInfo', 'ExtraButtons', 'OpenDoors', 'DoorIcons', 'NoBorderSearch', 'BasketCollect')
+$script:ModFeatureNames = @{ NoWear = 'No Wear'; PriceInfo = 'Price info'; ExtraButtons = 'Extra buttons'; OpenDoors = 'Open all doors'; DoorIcons = 'Door icons'; NoBorderSearch = 'No border search'; BasketCollect = 'Basket collects' }
 # Menu layers in display order.
 $script:ModGroups = [ordered]@{
-  'Quality of Life' = @('PriceInfo', 'ExtraButtons', 'DoorIcons')
+  'Quality of Life' = @('PriceInfo', 'ExtraButtons', 'DoorIcons', 'BasketCollect')
   'Cheats' = @('NoWear', 'OpenDoors', 'NoBorderSearch')
 }
 
@@ -89,6 +90,70 @@ $script:ModBuildHashes = @{
   'NoWear+ExtraButtons+OpenDoors+DoorIcons+NoBorderSearch' = '4d0616609c86fb056ff2f2031d080651373c00cec14f84dddddc316ddc2a7318'
   'PriceInfo+ExtraButtons+OpenDoors+DoorIcons+NoBorderSearch' = '4c9dc3a25d5c2325c9f4e64ca05f61e7f64992b0f52092053c9830c2921297a8'
   'NoWear+PriceInfo+ExtraButtons+OpenDoors+DoorIcons+NoBorderSearch' = '22ba6a71ba80d77c47ea1cb219e677e8e1eb96982f286e272777dd69b2e5cfc9'
+  'BasketCollect' = '367ea99d529cac6043c3375fa3450c5b7dd5f4f9d37af57dca00d44477604864'
+  'NoWear+BasketCollect' = 'e7f428e54f757a7f57373081f11c149bba6e59bfbd6c5177acd3f6f3ce6b2ee7'
+  'PriceInfo+BasketCollect' = '9efd74d60fd2a3609fdf35612ec758e6edfb9cd95e748e9d857f1d9d566add9f'
+  'NoWear+PriceInfo+BasketCollect' = 'edb5f992e437e25bef73ea020d107d0f09871d68a3d30dff74ece93eb4b810df'
+  'ExtraButtons+BasketCollect' = '4c7a676973507e5e4b79f6f63d3252aa363be3ac3d62546c2f48871d862e5756'
+  'NoWear+ExtraButtons+BasketCollect' = '3349cbda01c71100f00d1a5b5a40ce0625c98b7eeb3267ba09f824c6290416fe'
+  'PriceInfo+ExtraButtons+BasketCollect' = '1c7bc7d62b0aac3ce5c787228adeeea0f31a43f5c6126c822989ead737fa1123'
+  'NoWear+PriceInfo+ExtraButtons+BasketCollect' = 'b3cdb08cb922b8e1316b6b01b455db88c0849a1ce2efb338cfcd297c927ea741'
+  'OpenDoors+BasketCollect' = '1fdbc359c9267866f2b12bb74f8e35c24ceab5e6df6a5a49d3c23fd0daf1f59d'
+  'NoWear+OpenDoors+BasketCollect' = 'b7ba87de185148e0965b7251343f8dee39a3c2059e4377135f238627c8a0be06'
+  'PriceInfo+OpenDoors+BasketCollect' = '52fe25c48bbdd6a8ada5bdbc92b984364694c760527bf1f7823b000f37b0e24a'
+  'NoWear+PriceInfo+OpenDoors+BasketCollect' = 'a27a3b78ba2986058ce1b5612602cc457541bceb01aa20c189f5ce5e87a73af6'
+  'ExtraButtons+OpenDoors+BasketCollect' = '9767ef664f60c1e70b60fb6d8b70f8008798b8384fe7877202946d5c18e92e05'
+  'NoWear+ExtraButtons+OpenDoors+BasketCollect' = '1f823c2fbb8ef3e6a99e83dcd96ca7d4d9218b91da7d59523bafaafec6be33f1'
+  'PriceInfo+ExtraButtons+OpenDoors+BasketCollect' = '5d02bf1dffe65a22bea9062398d81eb84b37064c5bbbd3afbac81512c6b90c65'
+  'NoWear+PriceInfo+ExtraButtons+OpenDoors+BasketCollect' = 'f0281e948ef597f9db63f6374bf7db98ed712b260bae87c98353908fbbacc56c'
+  'DoorIcons+BasketCollect' = '2ec99c0a5cd891d07966bd6eccb280dc0fa8e94a938be0d64e4bd3da8d1fbac5'
+  'NoWear+DoorIcons+BasketCollect' = '765a2f9783d4f2537db867e0a86b3a608bae5d47132454457dc1301629f8d6e1'
+  'PriceInfo+DoorIcons+BasketCollect' = '5a3c78d1875d5a665e18b4415d9b50df0972d9c2cff93f76b31b1491e57c22ac'
+  'NoWear+PriceInfo+DoorIcons+BasketCollect' = '86ac6a0f268ff67326089517d308ec98b97324b70d92872a299a5957e0f635e0'
+  'ExtraButtons+DoorIcons+BasketCollect' = '01884069276bcfb4ebe101bb5a09226f5dc178f5124d203afe61619977174901'
+  'NoWear+ExtraButtons+DoorIcons+BasketCollect' = 'f925b1330a4464f3712b91302ac00e526a9a82101e09ac5167ac0e3bc36ebdc6'
+  'PriceInfo+ExtraButtons+DoorIcons+BasketCollect' = '9c997d29fd6375f494add3284e4052ebb76fb87aef07b3458fa6d4b6af55db18'
+  'NoWear+PriceInfo+ExtraButtons+DoorIcons+BasketCollect' = 'ebc85e61f0cc809c85b5314c92a7cf408690078ee70c70edecc85a382a84fafc'
+  'OpenDoors+DoorIcons+BasketCollect' = '61068ba29eb2a213fdd4b1e0f0486ce5c3979b12f43576fee7a1ae444df91864'
+  'NoWear+OpenDoors+DoorIcons+BasketCollect' = 'f9a9d40584b739e6d1209b7145c4834f56cf436e961156ba686bc122e9f27c00'
+  'PriceInfo+OpenDoors+DoorIcons+BasketCollect' = '965e86302858a246b08f192135e5c4ee5864663bffbf831bd80dfaa9d48eb8d7'
+  'NoWear+PriceInfo+OpenDoors+DoorIcons+BasketCollect' = 'eb788a152d337f8e34a210a11c7b0d72fb862a0db81090f6e965366a6c86d99b'
+  'ExtraButtons+OpenDoors+DoorIcons+BasketCollect' = '9a26c0fe8d027c67db968776d692bb3ff926d4c60d28791a7071979626de5c30'
+  'NoWear+ExtraButtons+OpenDoors+DoorIcons+BasketCollect' = '97305a86e30454b37ffccdc2019458ff437576348c708ae13a58bfda7c7c1487'
+  'PriceInfo+ExtraButtons+OpenDoors+DoorIcons+BasketCollect' = 'a69fb48aafd3f9b187db2f649b150b3463994859abe5214f982bc4a4cdbd0406'
+  'NoWear+PriceInfo+ExtraButtons+OpenDoors+DoorIcons+BasketCollect' = 'c22ba482f0908a61f5e73da9a7f78619c0922930ef9f1bb353ae72c668688403'
+  'NoBorderSearch+BasketCollect' = 'de7dd4f625b1c50072783bea922957f8d963d8fc04cd74caabedcf0d94ee97f0'
+  'NoWear+NoBorderSearch+BasketCollect' = '8c22f6d09410789f955adeec3374cf3b9b78ae40ec0a971e0671920de745dd76'
+  'PriceInfo+NoBorderSearch+BasketCollect' = '37cc6488d31da2ecbe66309b023b34d3ee08b4a058aab3580f2bca256c9914aa'
+  'NoWear+PriceInfo+NoBorderSearch+BasketCollect' = 'c0db321a55ee61787b331f65b663846add1ac28c065c420cea84cba909259eb8'
+  'ExtraButtons+NoBorderSearch+BasketCollect' = 'c1c67077b547307e067775898a49162898568408fbc3e1c640a4577a35bc4370'
+  'NoWear+ExtraButtons+NoBorderSearch+BasketCollect' = '84f0271faba43e965311744717918c37e15b5c78fc0624afbce5f6fc39296357'
+  'PriceInfo+ExtraButtons+NoBorderSearch+BasketCollect' = '5a73235666c955e64ac3ad370737d0055187188c00fb2989a336418753355a99'
+  'NoWear+PriceInfo+ExtraButtons+NoBorderSearch+BasketCollect' = 'c0377efb9e9167cf3a991efe7e23fc11fc13706c0c239f7614edbebe80610f16'
+  'OpenDoors+NoBorderSearch+BasketCollect' = '599adddb74f14daaac8343a481bc511effb70c38edc0ff90fe7a773ad1adf94f'
+  'NoWear+OpenDoors+NoBorderSearch+BasketCollect' = 'aba3bf9497737490e33e39e42ef4557e24dd98c9809670d88e2ad6f259024123'
+  'PriceInfo+OpenDoors+NoBorderSearch+BasketCollect' = 'fe73c996d3e6aaa0aa0a16b87ebea33f21df5fd20847a93df86d1ca5851b0355'
+  'NoWear+PriceInfo+OpenDoors+NoBorderSearch+BasketCollect' = 'b7099caec27ad43be657ace0bec5ef1287db23725f9d94dba1ee514587e92fc5'
+  'ExtraButtons+OpenDoors+NoBorderSearch+BasketCollect' = 'c6560a4b5b89c8c9c248ef8c83d77234488edafa47b5029955a869d07ff6d915'
+  'NoWear+ExtraButtons+OpenDoors+NoBorderSearch+BasketCollect' = 'e4ffc81f0da823a5b4b058091616f398b078f112b5e8511d55c905c1b3830738'
+  'PriceInfo+ExtraButtons+OpenDoors+NoBorderSearch+BasketCollect' = '40cd22b51b8983707dfa40a5553b7f8d3abd5a4a00d5273ad1270d36177e1085'
+  'NoWear+PriceInfo+ExtraButtons+OpenDoors+NoBorderSearch+BasketCollect' = '13754cb80f8e5030f086fa451a323b3df77c639a3a4bfa35d739960e2ed8e77b'
+  'DoorIcons+NoBorderSearch+BasketCollect' = 'd9c367cb6b83d3e53bfb9d83700f40e5ce6e76306328e6ec5b4dda2a6e682a70'
+  'NoWear+DoorIcons+NoBorderSearch+BasketCollect' = '0094b3eda71edc61dd5c8fc5d4131a8afa5a5b08ffe9185bd92291a7702610b2'
+  'PriceInfo+DoorIcons+NoBorderSearch+BasketCollect' = '4f905fda6a9dd6bbe6fdeedbbd4a73777e6e5b863e86b8561ac14decb4868530'
+  'NoWear+PriceInfo+DoorIcons+NoBorderSearch+BasketCollect' = '67099aeca2e98989dc43cda73e0931ea5103905f05cfa8ba8ff9315bab132ceb'
+  'ExtraButtons+DoorIcons+NoBorderSearch+BasketCollect' = '7c674dcc8e660666772c929e9da67f1f37f91f6aa12cfbed28880f45d6df6b44'
+  'NoWear+ExtraButtons+DoorIcons+NoBorderSearch+BasketCollect' = '0538f7cc7117396b132ee893870bad79c2d043e2dbf92bd1d85b8b523237b4c8'
+  'PriceInfo+ExtraButtons+DoorIcons+NoBorderSearch+BasketCollect' = 'a12f3e04535bdfec7973c80eab3e68215b788d5299d4c9f2df01c63a76e54f6b'
+  'NoWear+PriceInfo+ExtraButtons+DoorIcons+NoBorderSearch+BasketCollect' = 'e7c1616579364240e3d4c31d2add63a81f7c563cdf2abd028f27a25033806db6'
+  'OpenDoors+DoorIcons+NoBorderSearch+BasketCollect' = '63a1cd3e33db474aaf3a9f0d553d430b1211b4cfd3462391b3c5311c649f60ac'
+  'NoWear+OpenDoors+DoorIcons+NoBorderSearch+BasketCollect' = 'f12b910620fb46cbe1ae219c1b59cf230a79cb3790e07a3d3b4a7b00838d1745'
+  'PriceInfo+OpenDoors+DoorIcons+NoBorderSearch+BasketCollect' = '7f1556e93c416bbd0a5f4bdcab1fd77e6d0951850b024779c2c6d2bef6cfd514'
+  'NoWear+PriceInfo+OpenDoors+DoorIcons+NoBorderSearch+BasketCollect' = '5ce7cdbf5d33ac9246584b7692133a49f1c81157b9987cf41490356468fbf1e1'
+  'ExtraButtons+OpenDoors+DoorIcons+NoBorderSearch+BasketCollect' = 'f0a24ea00ab56fe3fc95573d97c8359268a493048f5a878ab2923d3f653b88ec'
+  'NoWear+ExtraButtons+OpenDoors+DoorIcons+NoBorderSearch+BasketCollect' = '681555a956159ce9daf3809e776d81475a9bc4a838ccd673e523b68e6138a743'
+  'PriceInfo+ExtraButtons+OpenDoors+DoorIcons+NoBorderSearch+BasketCollect' = '96ef6aa0131ac59564baf016207e5c35f051c7ab5286d7198c3476f52481d14a'
+  'NoWear+PriceInfo+ExtraButtons+OpenDoors+DoorIcons+NoBorderSearch+BasketCollect' = 'e42a62c9159ec47490322e5d5d3a7e4724805c1e5e88f1f3ebd7d2fadb4639a0'
 }
 
 # Builds of earlier versions of this patcher; recognized as known, never built.
@@ -112,6 +177,7 @@ function Invoke-ModTransform([string]$OriginalPath, [string]$OutputPath, [string
     if ($Features -contains 'OpenDoors') { Add-OpenDoors $module }
     if ($Features -contains 'DoorIcons') { Add-DoorIcons $module $script:ModHooksPath ($Features -contains 'OpenDoors') }
     if ($Features -contains 'NoBorderSearch') { Add-NoBorderSearch $module }
+    if ($Features -contains 'BasketCollect') { Add-BasketCollect $module $script:ModHooksPath }
   }  # runs inside Invoke-CecilRewrite; $Features resolves through the caller's scope
 }
 
@@ -138,6 +204,7 @@ function Get-ModStatus([string]$Dll, [string]$CecilPath) {
       OpenDoors = (Test-OpenDoors $module)
       DoorIcons = (Test-DoorIcons $module)
       NoBorderSearch = (Test-NoBorderSearch $module)
+      BasketCollect = (Test-BasketCollect $module)
       Known = ($hash -eq $script:ModOriginalHash -or $hash -eq $script:ModNoWearByteHash -or $script:ModBuildHashes.Values -contains $hash -or $script:ModPreviousBuildHashes -contains $hash)
     }
   } finally { $asm.Dispose() }

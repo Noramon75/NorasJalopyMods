@@ -1,6 +1,6 @@
 # Mod patcher
 
-`src/main/JalopyMod.ps1` (started by `JalopyMod.bat`) is a console menu that switches the mods in `Assembly-UnityScript.dll`. The main menu shows two layers with the status of their mods: 1 Quality of Life ([Price info](price-info.md), [Extra buttons](extra-buttons.md), [Door icons](door-icons.md)) and 2 Cheats ([No Wear](no-wear.md), [Open all doors](open-doors.md), [No border search](no-border-search.md)). In a layer, a number switches a mod and 0 goes back; 0 in the main menu or closing the window ends the patcher. The logic is in `src/main/lib/Mod.ps1`, the layers are `$ModGroups`.
+`src/main/JalopyMod.ps1` (started by `JalopyMod.bat`) is a console menu that switches the mods in `Assembly-UnityScript.dll`. The main menu shows two layers with the status of their mods: 1 Quality of Life ([Price info](price-info.md), [Extra buttons](extra-buttons.md), [Door icons](door-icons.md), [Basket collects](basket-collect.md)) and 2 Cheats ([No Wear](no-wear.md), [Open all doors](open-doors.md), [No border search](no-border-search.md)). In a layer, a number switches a mod and 0 goes back; 0 in the main menu or closing the window ends the patcher. The logic is in `src/main/lib/Mod.ps1`, the layers are `$ModGroups`.
 
 ## Finding the DLL
 
@@ -19,12 +19,13 @@ The status is read from the DLL's code, not stored anywhere:
 - Open all doors: the `isLocked = false` prefix of `EnvironmentDoors.Trigger()`.
 - Door icons: the type `JalopyMod.DoorIcons`.
 - No border search: no `"GuardToBoot"` left in `BorderLogic.ReadThroughPapers`.
+- Basket collects: the type `JalopyMod.BasketCollect`.
 - The menu notes when the DLL is none of the known files: the original, the old No Wear byte patch, or a build of this patcher (current, or an earlier version listed in `$ModPreviousBuildHashes`).
 
 ## Switching
 
 - The original DLL is kept as `Assembly-UnityScript.dll.jalopymod-original`. On first use it is taken from the DLL itself, from `.nowear-original` (old No Wear patcher), or from the prototype backups `.pricerating-previous` and `.carkeys-previous`. A copy with the old No Wear byte patch is turned back into the original by undoing the 80 bytes. Every source is accepted only with the original hash.
-- Each switch rebuilds the DLL from the original with exactly the selected features, in the order No Wear, Price info, Extra buttons, Open all doors, Door icons, No border search. No Wear goes first because it finds its sites by the original IL offsets. With no feature selected, the original is copied back.
+- Each switch rebuilds the DLL from the original with exactly the selected features, in the order No Wear, Price info, Extra buttons, Open all doors, Door icons, No border search, Basket collects. No Wear goes first because it finds its sites by the original IL offsets. With no feature selected, the original is copied back.
 - Mono.Cecil 0.11.6 gives the same bytes for the same input, so every combination has a known SHA-256 (`$ModBuildHashes` in `Mod.ps1`). A build with another hash is not installed. The new DLL is written to a temporary file next to the DLL, checked, and swapped in with `File.Replace`; the swap backup is deleted after the result hash is confirmed.
 - Switching is refused while Jalopy runs.
 

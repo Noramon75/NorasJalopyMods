@@ -6,6 +6,7 @@ A patcher for [Jalopy](https://store.steampowered.com/app/446020/Jalopy/) (Steam
 |---|---|---|
 | Quality of Life | [Price info](docs/price-info.md) | the inspector notepad rates the buy and sell value of trade goods from `(---)` to `(+++)`, green for a good price and red for a bad one |
 | Quality of Life | [Door icons](docs/door-icons.md) | the game's exit sign floats above every door that can be opened |
+| Quality of Life | [Basket collects](docs/basket-collect.md) | with a basket in hand, picked-up items go straight into it |
 | Quality of Life | [Extra buttons](docs/extra-buttons.md) | keys for handbrake, hazard lights, horn, ignition, wipers, lights, and radio in the driver's seat; Left Shift to run |
 | Cheats | [No Wear](docs/no-wear.md) | fuel, water, fuel-oil mix, battery charge, and part condition stop decreasing |
 | Cheats | [Open all doors](docs/open-doors.md) | every lockable door opens without key |

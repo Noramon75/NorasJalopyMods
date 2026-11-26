@@ -76,19 +76,25 @@ try {
   for ($mask = 1; $mask -lt [math]::Pow(2, $ModFeatures.Count); $mask++) {
     $combos += , @(for ($i = 0; $i -lt $ModFeatures.Count; $i++) { if ($mask -band (1 -shl $i)) { $ModFeatures[$i] } })
   }
+  # Each combination is built once and checked against its known hash; building the full
+  # combination twice checks that the output is deterministic.
   foreach ($c in $combos) {
     $key = Get-ModKey $c
-    $o1 = Join-Path $work 'b1.dll'; $o2 = Join-Path $work 'b2.dll'
+    $o1 = Join-Path $work 'b1.dll'
     Invoke-ModTransform $original $o1 $c $CecilPath
-    Invoke-ModTransform $original $o2 $c $CecilPath
     $h = Get-FileSha256 $o1
     Write-Host "     '$key' = '$h'"
-    Check ($h -eq (Get-FileSha256 $o2)) "${key}: deterministic"
     Check ($ModBuildHashes[$key] -eq $h) "${key}: matches the known build hash"
     $s = Get-ModStatus $o1 $CecilPath
     Check (Test-Status $s $c) "${key}: status detected"
-    if ($c.Count -eq $ModFeatures.Count) { Copy-Item $o1 (Join-Path $work 'all.dll') }
-    Remove-Item $o1, $o2
+    if ($c.Count -eq $ModFeatures.Count) {
+      Copy-Item $o1 (Join-Path $work 'all.dll')
+      $o2 = Join-Path $work 'b2.dll'
+      Invoke-ModTransform $original $o2 $c $CecilPath
+      Check ($h -eq (Get-FileSha256 $o2)) "${key}: deterministic"
+      Remove-Item $o2
+    }
+    Remove-Item $o1
   }
 
   # Extra buttons structure.
@@ -119,7 +125,11 @@ try {
   Check ($flag.OpCode.Code -eq 'Ldc_I4_1') 'door icons show locked doors when Open all doors is in the build'
   $papers = @((Get-BorderPapersMoveNext $module).Body.Instructions | Where-Object { $_.OpCode.Code -eq 'Ldstr' -and $_.Operand -eq 'NoSearch' })
   Check ($papers.Count -eq 9) "border papers check starts NoSearch in all 9 places ($($papers.Count))"
-  foreach ($e in @{ 'DoorIcons.Tick' = 1; 'ExtraButtons.Down' = 7; 'ExtraButtons.IgnitionHeld' = 4; 'ExtraButtons.IgnitionReleased' = 2; 'ExtraButtons.HornReleased' = 2; 'ExtraButtons.WalkSpeed' = 1; 'ExtraButtons.InDriverSeat' = 1; 'PriceInfo.Suffix' = 4 }.GetEnumerator()) {
+  foreach ($hook in @(@('ObjectPickup', 'PickUp', 'BeforePickUp'), @('DragRigidbody', 'Update', 'Tick'))) {
+    $ins = @(($module.GetType($hook[0]).Methods | Where-Object { $_.Name -eq $hook[1] -and $_.Parameters.Count -eq 0 }).Body.Instructions)
+    Check ($ins[0].OpCode.Code -eq 'Ldarg_0' -and $ins[1].Operand.FullName -like "*JalopyMod.BasketCollect::$($hook[2])*") "$($hook[0]).$($hook[1]) starts with BasketCollect.$($hook[2])(this)"
+  }
+  foreach ($e in @{ 'BasketCollect.BeforePickUp' = 1; 'BasketCollect.Tick' = 1; 'DoorIcons.Tick' = 1; 'ExtraButtons.Down' = 7; 'ExtraButtons.IgnitionHeld' = 4; 'ExtraButtons.IgnitionReleased' = 2; 'ExtraButtons.HornReleased' = 2; 'ExtraButtons.WalkSpeed' = 1; 'ExtraButtons.InDriverSeat' = 1; 'PriceInfo.Suffix' = 4 }.GetEnumerator()) {
     Check ($calls[$e.Key] -eq $e.Value) "$($e.Key) called $($e.Value) times ($($calls[$e.Key]))"
   }
 
