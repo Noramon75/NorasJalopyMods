@@ -116,7 +116,10 @@ try {
    [System.IO.File]::WriteAllBytes($tmp,$bytes)
    $expected = if ($enabled) { $original } else { $patched }
    if ((Hash $tmp) -ne $expected) { throw 'Ergebnispruefung fehlgeschlagen.' }
-   [System.IO.File]::Replace($tmp,$file,$null)
+   $swapBackup = $tmp + '.previous'
+   [System.IO.File]::Replace($tmp,$file,$swapBackup)
+   if ((Hash $file) -ne $expected) { throw ('Dateipruefung fehlgeschlagen. Vorherige DLL: ' + $swapBackup) }
+   Remove-Item -LiteralPath $swapBackup -ErrorAction SilentlyContinue
  } finally { if (Test-Path $tmp) { Remove-Item -LiteralPath $tmp } }
  if ((Hash $file) -ne $expected) { throw 'Dateipruefung nach Austausch fehlgeschlagen.' }
  if ($enabled) { Say 'Mod AUS. Original exakt wiederhergestellt.' } else { Say 'Mod AN. Viel Erfolg bei der Fahrt!' }
