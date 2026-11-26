@@ -22,6 +22,10 @@ $sourced = @([regex]::Matches((Get-Content (Join-Path $libDir 'Mod.ps1') -Raw), 
 $present = @(Get-ChildItem $libDir -Filter *.ps1 | ForEach-Object Name)
 Check (@(Compare-Object ($sourced | Sort-Object) ($present | Sort-Object)).Count -eq 0) 'lib\*.ps1 matches the libraries Mod.ps1 loads'
 
+# Every feature appears in exactly one menu layer.
+$inLayers = @($ModGroups.Values | ForEach-Object { $_ })
+Check (@(Compare-Object ($inLayers | Sort-Object) ($ModFeatures | Sort-Object)).Count -eq 0 -and $inLayers.Count -eq $ModFeatures.Count) 'every feature is in exactly one menu layer'
+
 # Local temporary folder with the references; File.Replace is not supported on \\wsl.localhost.
 $work = Join-Path ([IO.Path]::GetTempPath()) ('jalopymod-test-' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory $work | Out-Null
@@ -35,11 +39,16 @@ try {
   Check ((Get-FileSha256 $original) -eq $ModOriginalHash) 'input is the original game 1.0 DLL'
   Check ((Get-FileSha256 $byteNoWear) -eq $ModNoWearByteHash) 'input is the old No Wear byte patch'
 
+  # Every status flag must equal whether the feature is in the set.
+  function Test-Status($s, [string[]]$set) {
+    foreach ($f in $ModFeatures) { if ([bool]$s[$f] -ne ($set -contains $f)) { return $false } }
+    return $true
+  }
   # Status of the inputs.
   $s = Get-ModStatus $original $CecilPath
-  Check (-not $s.NoWear -and -not $s.PriceInfo -and -not $s.ExtraButtons -and $s.Known) 'status of the original: all off, known'
+  Check ((Test-Status $s @()) -and $s.Known) 'status of the original: all off, known'
   $s = Get-ModStatus $byteNoWear $CecilPath
-  Check ($s.NoWear -and -not $s.PriceInfo -and -not $s.ExtraButtons -and $s.Known) 'status of the byte patch: No Wear on, known'
+  Check ((Test-Status $s @('NoWear')) -and $s.Known) 'status of the byte patch: No Wear on, known'
 
   # No Wear with Cecil gives the same instructions as the old byte patch in all 23 methods.
   # (File hashes differ: Cecil re-encodes the headers of method bodies it has read.)
@@ -58,8 +67,10 @@ try {
   Check ($differences -eq 0) 'No Wear via Cecil has the same instructions as the old byte patch'
 
   # All combinations: deterministic, known hash, detected status.
-  $combos = @(@('NoWear'), @('PriceInfo'), @('ExtraButtons'), @('NoWear', 'PriceInfo'), @('NoWear', 'ExtraButtons'),
-    @('PriceInfo', 'ExtraButtons'), @('NoWear', 'PriceInfo', 'ExtraButtons'))
+  $combos = @()
+  for ($mask = 1; $mask -lt [math]::Pow(2, $ModFeatures.Count); $mask++) {
+    $combos += , @(for ($i = 0; $i -lt $ModFeatures.Count; $i++) { if ($mask -band (1 -shl $i)) { $ModFeatures[$i] } })
+  }
   foreach ($c in $combos) {
     $key = Get-ModKey $c
     $o1 = Join-Path $work 'b1.dll'; $o2 = Join-Path $work 'b2.dll'
@@ -70,8 +81,8 @@ try {
     Check ($h -eq (Get-FileSha256 $o2)) "${key}: deterministic"
     Check ($ModBuildHashes[$key] -eq $h) "${key}: matches the known build hash"
     $s = Get-ModStatus $o1 $CecilPath
-    Check ($s.NoWear -eq ($c -contains 'NoWear') -and $s.PriceInfo -eq ($c -contains 'PriceInfo') -and $s.ExtraButtons -eq ($c -contains 'ExtraButtons')) "${key}: status detected"
-    if ($key -eq 'NoWear+PriceInfo+ExtraButtons') { Copy-Item $o1 (Join-Path $work 'all.dll') }
+    Check (Test-Status $s $c) "${key}: status detected"
+    if ($c.Count -eq $ModFeatures.Count) { Copy-Item $o1 (Join-Path $work 'all.dll') }
     Remove-Item $o1, $o2
   }
 
@@ -96,6 +107,7 @@ try {
     }
   }
   $asm.Dispose()
+  Check (Test-OpenDoors $module) 'EnvironmentDoors.Trigger starts with isLocked = false'
   foreach ($e in @{ 'ExtraButtons.Down' = 7; 'ExtraButtons.IgnitionHeld' = 4; 'ExtraButtons.IgnitionReleased' = 2; 'ExtraButtons.HornReleased' = 2; 'ExtraButtons.WalkSpeed' = 1; 'ExtraButtons.InDriverSeat' = 1; 'PriceInfo.Suffix' = 4 }.GetEnumerator()) {
     Check ($calls[$e.Key] -eq $e.Value) "$($e.Key) called $($e.Value) times ($($calls[$e.Key]))"
   }
@@ -151,11 +163,11 @@ try {
 
   # Switching through the menu logic: toggle one feature at a time from the byte patch.
   Copy-Item $byteNoWear $dll -Force
-  foreach ($set in @(@('NoWear', 'PriceInfo'), @('NoWear', 'PriceInfo', 'ExtraButtons'), @('PriceInfo', 'ExtraButtons'), @('ExtraButtons'), @())) {
+  foreach ($set in @(@('NoWear', 'PriceInfo'), @('NoWear', 'PriceInfo', 'ExtraButtons', 'OpenDoors'), @('PriceInfo', 'ExtraButtons'), @('OpenDoors'), @())) {
     Install-Mod $dll $set $CecilPath
     $s = Get-ModStatus $dll $CecilPath
     $name = if ($set.Count) { Get-ModKey $set } else { 'none' }
-    Check ($s.Known -and $s.NoWear -eq ($set -contains 'NoWear') -and $s.PriceInfo -eq ($set -contains 'PriceInfo') -and $s.ExtraButtons -eq ($set -contains 'ExtraButtons')) "install ${name}: status matches"
+    Check ($s.Known -and (Test-Status $s $set)) "install ${name}: status matches"
   }
   Check ((Get-FileSha256 $dll) -eq $ModOriginalHash) 'all off restores the exact original'
   Check (@(Get-ChildItem $work | Where-Object { $_.Name -like 'Assembly-UnityScript.dll?*' -and $_.Name -ne 'Assembly-UnityScript.dll.jalopymod-original' }).Count -eq 0) 'no temporary files left'

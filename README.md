@@ -1,12 +1,13 @@
 # Jalopy Mod
 
-A patcher for [Jalopy](https://store.steampowered.com/app/446020/Jalopy/) (Steam App 446020), game version 1.0. A console menu switches three mods in `Jalopy_Data/Managed/Assembly-UnityScript.dll`; there is no mod loader.
+A patcher for [Jalopy](https://store.steampowered.com/app/446020/Jalopy/) (Steam App 446020), game version 1.0. A console menu switches mods in `Jalopy_Data/Managed/Assembly-UnityScript.dll`, grouped in two layers; there is no mod loader.
 
-| # | Mod | What it does |
+| Layer | Mod | What it does |
 |---|---|---|
-| 1 | [No Wear](docs/no-wear.md) | fuel, water, fuel-oil mix, battery charge, and part condition stop decreasing |
-| 2 | [Price info](docs/price-info.md) | the inspector notepad rates the buy and sell value of trade goods from `(---)` to `(+++)`, green for a good price and red for a bad one |
-| 3 | [Extra buttons](docs/extra-buttons.md) | keys for handbrake, hazard lights, horn, ignition, wipers, lights, and radio in the driver's seat; Left Shift to run |
+| Quality of Life | [Price info](docs/price-info.md) | the inspector notepad rates the buy and sell value of trade goods from `(---)` to `(+++)`, green for a good price and red for a bad one |
+| Quality of Life | [Extra buttons](docs/extra-buttons.md) | keys for handbrake, hazard lights, horn, ignition, wipers, lights, and radio in the driver's seat; Left Shift to run |
+| Cheats | [No Wear](docs/no-wear.md) | fuel, water, fuel-oil mix, battery charge, and part condition stop decreasing |
+| Cheats | [Open all doors](docs/open-doors.md) | every lockable door opens without key |
 
 The patcher reads the status from the DLL's code, keeps the original DLL, and rebuilds the DLL from it with exactly the selected mods. Every build has a known SHA-256; with all mods off the original is restored byte for byte. How it works: [docs/patcher.md](docs/patcher.md).
 
@@ -22,7 +23,7 @@ The files in `src/main/` are what a user gets: `JalopyMod.bat`, `JalopyMod.ps1`,
 
 1. Quit Jalopy and back up the save game.
 2. Run `JalopyMod.bat`. It finds Jalopy in the Steam libraries, otherwise it asks once for `Assembly-UnityScript.dll` and remembers it in `%APPDATA%\JalopyMod\settings.json`.
-3. Press 1, 2, or 3 to switch a mod, 0 to exit.
+3. Choose a layer (1 Quality of Life, 2 Cheats), then the number of a mod to switch it; 0 goes back or exits.
 
 ## Development
 

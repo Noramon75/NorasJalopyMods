@@ -5,11 +5,18 @@
 . (Join-Path $PSScriptRoot 'NoWear.ps1')
 . (Join-Path $PSScriptRoot 'PriceInfo.ps1')
 . (Join-Path $PSScriptRoot 'ExtraButtons.ps1')
+. (Join-Path $PSScriptRoot 'OpenDoors.ps1')
 
 $script:ModOriginalHash = '806b95c905b517ceb7c82adc18e4e46f051c51afc55fa20b244350637a67ec9f' # game 1.0
 $script:ModNoWearByteHash = '97b589e88922382f5524716c93ea2a4329f9bba02a714de7758e5a97812edbe2' # old byte patcher
-$script:ModFeatures = @('NoWear', 'PriceInfo', 'ExtraButtons')
-$script:ModFeatureNames = @{ NoWear = 'No Wear'; PriceInfo = 'Price info'; ExtraButtons = 'Extra buttons' }
+# Build order; No Wear must stay first (it finds its sites by the original IL offsets).
+$script:ModFeatures = @('NoWear', 'PriceInfo', 'ExtraButtons', 'OpenDoors')
+$script:ModFeatureNames = @{ NoWear = 'No Wear'; PriceInfo = 'Price info'; ExtraButtons = 'Extra buttons'; OpenDoors = 'Open all doors' }
+# Menu layers in display order.
+$script:ModGroups = [ordered]@{
+  'Quality of Life' = @('PriceInfo', 'ExtraButtons')
+  'Cheats' = @('NoWear', 'OpenDoors')
+}
 
 # Expected SHA-256 of each build (built from the original with Mono.Cecil 0.11.6), keyed by
 # the feature names in fixed order joined with '+'. A build whose hash differs is not installed.
@@ -21,6 +28,14 @@ $script:ModBuildHashes = @{
   'NoWear+ExtraButtons' = '9f20c9b678f07a597dfdae0cd4cc0f91cbb7a1d1606288fdde3a4c51bc4fa134'
   'PriceInfo+ExtraButtons' = 'b23753ded060359419c329d5ceb919d72295a3600827b933013829d404c690a7'
   'NoWear+PriceInfo+ExtraButtons' = 'bb390ead2d35ac6c066d215cb05d8c8ddff90e21af81efb396bd313df62f6c83'
+  'OpenDoors' = 'cc991a04a21b00fa09ff44c8f5a753cbbcb546fe62586fb93cf7684e8ff12ddf'
+  'NoWear+OpenDoors' = '76a4aca78ffa60a2dd299c9ab7c238f0203cf2f1ea065a8b17b4f250e4ec0d0e'
+  'PriceInfo+OpenDoors' = '80762a69823a0dfeae1f0510dc4b337649b1adac005cdc0179483d8d6fb89f50'
+  'NoWear+PriceInfo+OpenDoors' = '5027900679e59a49805ff71eda2f13ed8cbf743ccf9f013fd69cd8a4e0cb210f'
+  'ExtraButtons+OpenDoors' = 'e9e7a99f1a2550fde4df7dcefe2803a3a1270af3e946c9db2a883b2a0622792b'
+  'NoWear+ExtraButtons+OpenDoors' = '9290f81907bab71e339570327f6f78809badab996fbaff67209cc88f8e15eee4'
+  'PriceInfo+ExtraButtons+OpenDoors' = '5a67f3242e4af1221caf519130cf10abb8821df81029d590977c274d9dc71acb'
+  'NoWear+PriceInfo+ExtraButtons+OpenDoors' = '977fded333ec0cd9bcf307491c266b78d0ad87432876b5b60dbb70603615d2d2'
 }
 
 # Builds of earlier versions of this patcher; recognized as known, never built.
@@ -41,6 +56,7 @@ function Invoke-ModTransform([string]$OriginalPath, [string]$OutputPath, [string
     if ($Features -contains 'NoWear') { Add-NoWear $module }
     if ($Features -contains 'PriceInfo') { Add-PriceInfo $module }
     if ($Features -contains 'ExtraButtons') { Add-ExtraButtons $module }
+    if ($Features -contains 'OpenDoors') { Add-OpenDoors $module }
   }  # runs inside Invoke-CecilRewrite; $Features resolves through the caller's scope
 }
 
@@ -64,6 +80,7 @@ function Get-ModStatus([string]$Dll, [string]$CecilPath) {
       NoWear = ($noWear -eq 'on')
       PriceInfo = (Test-PriceInfo $module)
       ExtraButtons = (Test-ExtraButtons $module)
+      OpenDoors = (Test-OpenDoors $module)
       Known = ($hash -eq $script:ModOriginalHash -or $hash -eq $script:ModNoWearByteHash -or $script:ModBuildHashes.Values -contains $hash -or $script:ModPreviousBuildHashes -contains $hash)
     }
   } finally { $asm.Dispose() }
