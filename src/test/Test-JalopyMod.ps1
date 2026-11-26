@@ -129,6 +129,10 @@ try {
     $ins = @(($module.GetType($hook[0]).Methods | Where-Object { $_.Name -eq $hook[1] -and $_.Parameters.Count -eq 0 }).Body.Instructions)
     Check ($ins[0].OpCode.Code -eq 'Ldarg_0' -and $ins[1].Operand.FullName -like "*JalopyMod.BasketCollect::$($hook[2])*") "$($hook[0]).$($hook[1]) starts with BasketCollect.$($hook[2])(this)"
   }
+  foreach ($menu in @(@('mainMenu', 'TickPause'), @('MainMenuBook', 'TickTitle'))) {
+    $ins = @(($module.GetType($menu[0]).Methods | Where-Object { $_.Name -eq 'Update' -and $_.Parameters.Count -eq 0 }).Body.Instructions)
+    Check ($ins[0].OpCode.Code -eq 'Ldarg_0' -and $ins[1].Operand.FullName -like "*JalopyMod.KeyBindingsMenu::$($menu[1])*") "$($menu[0]).Update starts with KeyBindingsMenu.$($menu[1])(this)"
+  }
   foreach ($e in @{ 'BasketCollect.BeforePickUp' = 1; 'BasketCollect.Tick' = 1; 'DoorIcons.Tick' = 1; 'ExtraButtons.Down' = 7; 'ExtraButtons.IgnitionHeld' = 4; 'ExtraButtons.IgnitionReleased' = 2; 'ExtraButtons.HornReleased' = 2; 'ExtraButtons.WalkSpeed' = 1; 'ExtraButtons.InDriverSeat' = 1; 'PriceInfo.Suffix' = 4 }.GetEnumerator()) {
     Check ($calls[$e.Key] -eq $e.Value) "$($e.Key) called $($e.Value) times ($($calls[$e.Key]))"
   }

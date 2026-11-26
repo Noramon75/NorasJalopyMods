@@ -1,7 +1,8 @@
 ﻿# Compiles the C# hook sources (src\hooks\*.cs) into src\main\lib\JalopyMod.Hooks.dll with the
 # .NET Framework 3.5 C# compiler (C# 3, CLR 2.0, the runtime of Unity 4). The game assemblies
 # are only referenced; the patcher merges the hook types into Assembly-UnityScript.dll.
-#   -ManagedDir  folder with UnityEngine.dll and the ORIGINAL Assembly-UnityScript.dll (game 1.0)
+#   -ManagedDir  folder with UnityEngine.dll, Assembly-CSharp-firstpass.dll (NGUI), and the ORIGINAL
+#                Assembly-UnityScript.dll (game 1.0)
 param([Parameter(Mandatory)] [string]$ManagedDir)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot)
@@ -13,10 +14,10 @@ $out = Join-Path $root 'src\main\lib\JalopyMod.Hooks.dll'
 $work = Join-Path ([IO.Path]::GetTempPath()) ('jalopymod-hooks-' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory $work | Out-Null
 try {
-  foreach ($f in 'UnityEngine.dll', 'Assembly-UnityScript.dll') { Copy-Item (Join-Path $ManagedDir $f) $work }
+  foreach ($f in 'UnityEngine.dll', 'Assembly-UnityScript.dll', 'Assembly-CSharp-firstpass.dll') { Copy-Item (Join-Path $ManagedDir $f) $work }
   $local = @(); foreach ($s in $sources) { $t = Join-Path $work (Split-Path $s -Leaf); Copy-Item $s $t; $local += $t }
   $target = Join-Path $work 'JalopyMod.Hooks.dll'
-  & $csc /nologo /target:library /optimize+ /warnaserror+ "/out:$target" "/reference:$(Join-Path $work 'UnityEngine.dll')" "/reference:$(Join-Path $work 'Assembly-UnityScript.dll')" $local
+  & $csc /nologo /target:library /optimize+ /warnaserror+ "/out:$target" "/reference:$(Join-Path $work 'UnityEngine.dll')" "/reference:$(Join-Path $work 'Assembly-UnityScript.dll')" "/reference:$(Join-Path $work 'Assembly-CSharp-firstpass.dll')" $local
   if ($LASTEXITCODE -ne 0) { throw "csc failed with exit code $LASTEXITCODE" }
   Copy-Item $target $out -Force
   Write-Host "Built $out"

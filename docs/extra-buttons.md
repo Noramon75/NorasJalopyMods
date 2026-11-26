@@ -2,29 +2,36 @@
 
 Keyboard keys for the dashboard controls in the driver's seat, and a sprint key while walking.
 
-| Key | Control (class) | Behavior |
-|---|---|---|
-| Space | handbrake (`HandbrakeLogic`) | like a click: apply or release |
-| F | hazard lights (`HazardsLogic`) | like a click |
-| H | horn (`CarHorn`) | sounds while held; the game breaks the horn after 15 s of continuous use |
-| J | ignition (`IgnitionLogic`) | like holding the mouse on the key: hold to crank, release to let go |
-| K | wipers (`WindowWipersLogic`) | like a click |
-| L | lights (`HeadlightLogic`) | like a click: steps through the game's light positions |
-| R | radio (`RadioFreqLogic`) | like a click on the radio knob |
-| Left Shift | walking speed (`RigidbodyController`) | 16 instead of 8 while held; crouching stays at 3 |
+| Default key | Action | Control (class) | Behavior |
+|---|---|---|---|
+| Space | Handbrake | `HandbrakeLogic` | like a click: apply or release |
+| F | Hazard lights | `HazardsLogic` | like a click |
+| H | Horn | `CarHorn` | sounds while held; the game breaks the horn after 15 s of continuous use |
+| J | Ignition | `IgnitionLogic` | like holding the mouse on the key: hold to crank, release to let go |
+| K | Wipers | `WindowWipersLogic` | like a click |
+| L | Lights | `HeadlightLogic` | like a click: steps through the game's light positions |
+| R | Radio | `RadioFreqLogic` | like a click on the radio knob |
+| Left Shift | Run | `RigidbodyController` | walking speed 16 instead of 8 while held; crouching stays at 3 |
 
 Jalopy 1.0 has no turn signals.
+
+## Key bindings
+
+The keys are set on the game's own key binding page (title menu and pause menu). A button "MORE KEYS" next to "Reset to default" switches to a second page with the eight actions, placed in the game's columns (On Foot: Run; Driving: Handbrake, Hazard lights, Horn, Ignition; Interactions: Wipers, Lights, Radio), and "GAME KEYS" switches back. Each action has two keys like the game's actions. Clicking a key field waits for a key: Escape or a mouse click cancels, Backspace clears the second key. "Reset to default" on the mod's page resets the mod's keys (the game resets its own keys at the same time). The keys are stored in Unity's PlayerPrefs under `JalopyMod.Key.<action>.<slot>`, separate from the game's save files, and take effect immediately.
 
 ## How it works
 
 - Clicking a control makes `DragRigidbody` send the message `Trigger` to its GameObject. Extra buttons puts a prefix in front of each control's `Update()` that sends the same message when the key goes down, so the game's own conditions apply (battery, driver's seat, border).
+- The logic is C#: `src/hooks/ExtraButtons.cs` (key checks), `KeyBindings.cs` (storage), `KeyNames.cs` (the 103 key names of the game's binding page with their pictures, taken from `mainMenu.UpdateKeyboardInputChange`), `KeyBindingsMenu.cs` (the second page). The prefixes call `ExtraButtons.Down("<action>")`.
 - The prefix only acts while the player sits in the driver's seat and `Time.timeScale` is above 0 (not paused). Sitting is `SeatLogic.isSat` of the seat in `RigidbodyController.seatObj` (set by a click on the seat); `RigidbodyController.driving` (set by a click on the steering wheel) counts as well. The controller is found once with `FindObjectOfType` and cached.
 - Horn and ignition decide "still held" and "released" with `Input.GetKey`/`GetKeyUp` on the mouse button. Those calls in `CarHorn.Update`, `IgnitionLogic.Update`, and the ignition's trigger coroutine are replaced by methods that also check the bound key.
 - `RigidbodyController.FixedUpdate` sets the walking speed to the constant 8; that constant is replaced by a call that returns 16 while Left Shift is held.
-- The methods live in the added type `JalopyMod.ExtraButtons`, which is also how the patcher detects the feature. The expected numbers of hooks (7 prefixes, 4 held checks, 2 + 2 release checks, 1 speed) are checked; any other count aborts the build.
-- The keys are fixed. Keys the player binds to the same letters in the game's options also keep their game function. Not used by the game code of 1.0: F, H, J, K, L, R; Space is jump, which the game ignores while driving; Q is drop/turn page and is therefore not used.
+- The page: a prefix in `mainMenu.Update()` and `MainMenuBook.Update()` calls `KeyBindingsMenu.TickPause/TickTitle`. When the key binding page is open the first time, it clones a game row (label plus two key fields, `keyboardInputTarget`) per action and the "Reset to default" button for the toggle, removes their click and key handlers (`UIButton.onClick`, `UIKeyBinding`, `MainMenuClickers`), and handles clicks itself through `UICamera.hoveredObject`. Key pictures come from the menu's `keyboardInputUI` sprites like the game's own fields. Rows the game keeps hidden stay hidden when switching back.
+- The C# types are copied into the game DLL as `JalopyMod.ExtraButtons`, `KeyBindings`, `KeyNames`, `KeyBindingsMenu`; `JalopyMod.ExtraButtons` is how the patcher detects the feature. The expected numbers of hooks (7 prefixes, 4 held checks, 2 + 2 release checks, 1 speed, 2 menus) are checked; any other count aborts the build.
+- Keys bound to the same key as a game action keep both functions; the page does not check for conflicts. Not used by the game code of 1.0: F, H, J, K, L, R; Space is jump, which the game ignores while driving; Q is drop/turn page and is therefore not used.
 
 ## Verification status (2026-11-26)
 
-- `src/test/Test-JalopyMod.ps1`: all prefixes and replacements are in place.
+- `src/test/Test-JalopyMod.ps1`: all prefixes and replacements are in place, including the menu hooks.
+- Not checked in game: the key binding page (placement, clicks, key capture, storage).
 - In game (user report, 2026-11-26): the keys work while driving. The driver's seat check without driving mode is not checked in game.

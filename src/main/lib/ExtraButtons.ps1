@@ -1,155 +1,36 @@
-﻿# Extra buttons: keyboard keys for the dashboard controls and a sprint key.
+﻿# Extra buttons: keyboard keys for the dashboard controls, a run key, and a page for these keys on
+# the game's key binding page. The logic is C# (src/hooks/ExtraButtons.cs, KeyBindings.cs,
+# KeyNames.cs, KeyBindingsMenu.cs); this file copies it and hooks it in.
 # Dot-sourced by Mod.ps1; no user interface.
 #
 # In the driver's seat, a key sends the same "Trigger" message to a dashboard control that a click
 # sends (DragRigidbody), so the game's own rules apply (battery, seat, border checks).
-# Walking speed is doubled while left shift is held.
+# Walking speed is doubled while the run key (default Left Shift) is held.
 
 $script:ExtraButtonsTypeName = 'JalopyMod.ExtraButtons'
+# C# types (src/hooks): the key logic, the key storage, the key table, the options page.
+$script:ExtraButtonsHookTypes = @('JalopyMod.ExtraButtons', 'JalopyMod.KeyBindings', 'JalopyMod.KeyNames', 'JalopyMod.KeyBindingsMenu')
 
-# Dashboard control class -> key (Unity key name). The control's Update() gets a prefix that
-# sends "Trigger" to its GameObject when the key goes down while the player is in the driver's seat.
+# Dashboard control class -> action (JalopyMod.KeyBindings.Actions). The control's Update() gets
+# a prefix that sends "Trigger" to its GameObject when the action's key goes down while the
+# player is in the driver's seat. The keys are set on the game's key binding page.
 $script:ExtraButtonsBindings = [ordered]@{
-  HandbrakeLogic    = 'space'
-  HazardsLogic      = 'f'
-  CarHorn           = 'h'
-  IgnitionLogic     = 'j'
-  WindowWipersLogic = 'k'
-  HeadlightLogic    = 'l'
-  RadioFreqLogic    = 'r'
+  HandbrakeLogic    = 'Handbrake'
+  HazardsLogic      = 'HazardLights'
+  CarHorn           = 'Horn'
+  IgnitionLogic     = 'Ignition'
+  WindowWipersLogic = 'Wipers'
+  HeadlightLogic    = 'Lights'
+  RadioFreqLogic    = 'Radio'
 }
-$script:ExtraButtonsSprintKey = 'left shift'
-$script:ExtraButtonsWalkSpeed = 8.0
-$script:ExtraButtonsSprintSpeed = 16.0
 
-function Add-ExtraButtonsType($module) {
-  $ts = $module.TypeSystem
-  $op = [Mono.Cecil.Cil.OpCodes]
-  $ref = @{
-    GetKey          = Find-MethodReference $module 'System.Boolean UnityEngine.Input::GetKey(System.String)'
-    GetKeyDown      = Find-MethodReference $module 'System.Boolean UnityEngine.Input::GetKeyDown(System.String)'
-    GetKeyUp        = Find-MethodReference $module 'System.Boolean UnityEngine.Input::GetKeyUp(System.String)'
-    FindObjectOfType = Find-MethodReference $module 'UnityEngine.Object UnityEngine.Object::FindObjectOfType(System.Type)'
-    GetTypeFromHandle = Find-MethodReference $module 'System.Type System.Type::GetTypeFromHandle(System.RuntimeTypeHandle)'
-    Implicit        = Find-MethodReference $module 'System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)'
-    TimeScale       = Find-MethodReference $module 'System.Single UnityEngine.Time::get_timeScale()'
-    GetComponent    = Find-MethodReference $module 'UnityEngine.Component UnityEngine.GameObject::GetComponent(System.Type)'
-  }
-  $controller = $module.GetType('RigidbodyController')
-  $driving = $controller.Fields | Where-Object { $_.Name -eq 'driving' }
-  $seatObj = $controller.Fields | Where-Object { $_.Name -eq 'seatObj' }
-  $seatLogic = $module.GetType('SeatLogic')
-  $isSat = $seatLogic.Fields | Where-Object { $_.Name -eq 'isSat' }
-  if ($null -eq $driving -or $null -eq $seatObj -or $null -eq $isSat) { throw 'Extra buttons: seat or driving fields not found.' }
-
-  $type = New-Object Mono.Cecil.TypeDefinition('JalopyMod', 'ExtraButtons', [Mono.Cecil.TypeAttributes]'Public, Abstract, Sealed, BeforeFieldInit', $ts.Object)
-  $module.Types.Add($type)
-  $player = New-Object Mono.Cecil.FieldDefinition('player', [Mono.Cecil.FieldAttributes]'Private, Static', $controller)
-  $type.Fields.Add($player)
-  $staticAttrs = [Mono.Cecil.MethodAttributes]'Public, Static, HideBySig'
-  function NewMethod([string]$name, $returnType, [string[]]$stringParams) {
-    $m = New-Object Mono.Cecil.MethodDefinition($name, $staticAttrs, $returnType)
-    foreach ($p in $stringParams) { $m.Parameters.Add((New-Object Mono.Cecil.ParameterDefinition($p, [Mono.Cecil.ParameterAttributes]::None, $ts.String))) }
-    $type.Methods.Add($m)
-    return $m
-  }
+# Copies the C# types and returns their methods by name.
+function Add-ExtraButtonsType($module, [string]$HooksPath) {
+  $types = Copy-HookTypes $module $HooksPath $script:ExtraButtonsHookTypes
   $methods = @{}
-
-  # bool InDriverSeat(): the player sits in the driver's seat (SeatLogic.isSat of the seat the
-  # player controller uses) or drives (RigidbodyController.driving, set after a click on the
-  # steering wheel), and the game is not paused.
-  $m = NewMethod 'InDriverSeat' $ts.Boolean @()
-  $seat = New-Object Mono.Cecil.Cil.VariableDefinition($seatLogic)
-  $m.Body.Variables.Add($seat)
-  $il = $m.Body.GetILProcessor()
-  $no = $il.Create($op::Ldc_I4_0)
-  $have = $il.Create($op::Ldsfld, $player)
-  $notPaused = $il.Create($op::Call, $ref.TimeScale)
-  $il.Append($il.Create($op::Ldsfld, $player))
-  $il.Append($il.Create($op::Call, $ref.Implicit))
-  $il.Append($il.Create($op::Brtrue, $have))
-  $il.Append($il.Create($op::Ldtoken, $controller))
-  $il.Append($il.Create($op::Call, $ref.GetTypeFromHandle))
-  $il.Append($il.Create($op::Call, $ref.FindObjectOfType))
-  $il.Append($il.Create($op::Isinst, $controller))
-  $il.Append($il.Create($op::Stsfld, $player))
-  $il.Append($il.Create($op::Ldsfld, $player))
-  $il.Append($il.Create($op::Call, $ref.Implicit))
-  $il.Append($il.Create($op::Brfalse, $no))
-  $il.Append($have)
-  $il.Append($il.Create($op::Ldfld, $driving))
-  $il.Append($il.Create($op::Brtrue, $notPaused))
-  $il.Append($il.Create($op::Ldsfld, $player))
-  $il.Append($il.Create($op::Ldfld, $seatObj))
-  $il.Append($il.Create($op::Call, $ref.Implicit))
-  $il.Append($il.Create($op::Brfalse, $no))
-  $il.Append($il.Create($op::Ldsfld, $player))
-  $il.Append($il.Create($op::Ldfld, $seatObj))
-  $il.Append($il.Create($op::Ldtoken, $seatLogic))
-  $il.Append($il.Create($op::Call, $ref.GetTypeFromHandle))
-  $il.Append($il.Create($op::Callvirt, $ref.GetComponent))
-  $il.Append($il.Create($op::Isinst, $seatLogic))
-  $il.Append($il.Create($op::Stloc, $seat))
-  $il.Append($il.Create($op::Ldloc, $seat))
-  $il.Append($il.Create($op::Call, $ref.Implicit))
-  $il.Append($il.Create($op::Brfalse, $no))
-  $il.Append($il.Create($op::Ldloc, $seat))
-  $il.Append($il.Create($op::Ldfld, $isSat))
-  $il.Append($il.Create($op::Brfalse, $no))
-  $il.Append($notPaused)
-  $il.Append($il.Create($op::Ldc_R4, [single]0))
-  $il.Append($il.Create($op::Ble_Un, $no))
-  $il.Append($il.Create($op::Ldc_I4_1))
-  $il.Append($il.Create($op::Ret))
-  $il.Append($no)
-  $il.Append($il.Create($op::Ret))
-  $methods.InDriverSeat = $m
-
-  # bool Down(string key): key went down this frame while in the driver's seat.
-  $m = NewMethod 'Down' $ts.Boolean @('key')
-  $il = $m.Body.GetILProcessor()
-  $no = $il.Create($op::Ldc_I4_0)
-  $il.Append($il.Create($op::Ldarg_0))
-  $il.Append($il.Create($op::Call, $ref.GetKeyDown))
-  $il.Append($il.Create($op::Brfalse, $no))
-  $il.Append($il.Create($op::Call, $methods.InDriverSeat))
-  $il.Append($il.Create($op::Ret))
-  $il.Append($no)
-  $il.Append($il.Create($op::Ret))
-  $methods.Down = $m
-
-  # Replacements for Input.GetKey/GetKeyUp(string) inside the horn and ignition code, so that
-  # holding and releasing the bound key behaves like holding and releasing the mouse button.
-  foreach ($spec in @(
-      @{ Name = 'IgnitionHeld'; Input = $ref.GetKey; Key = $script:ExtraButtonsBindings.IgnitionLogic },
-      @{ Name = 'IgnitionReleased'; Input = $ref.GetKeyUp; Key = $script:ExtraButtonsBindings.IgnitionLogic },
-      @{ Name = 'HornReleased'; Input = $ref.GetKeyUp; Key = $script:ExtraButtonsBindings.CarHorn })) {
-    $m = NewMethod $spec.Name $ts.Boolean @('key')
-    $il = $m.Body.GetILProcessor()
-    $yes = $il.Create($op::Ldc_I4_1)
-    $il.Append($il.Create($op::Ldarg_0))
-    $il.Append($il.Create($op::Call, $spec.Input))
-    $il.Append($il.Create($op::Brtrue, $yes))
-    $il.Append($il.Create($op::Ldstr, $spec.Key))
-    $il.Append($il.Create($op::Call, $spec.Input))
-    $il.Append($il.Create($op::Ret))
-    $il.Append($yes)
-    $il.Append($il.Create($op::Ret))
-    $methods[$spec.Name] = $m
-  }
-
-  # float WalkSpeed(): sprint speed while the sprint key is held, else the game's walk speed.
-  $m = NewMethod 'WalkSpeed' $ts.Single @()
-  $il = $m.Body.GetILProcessor()
-  $walk = $il.Create($op::Ldc_R4, [single]$script:ExtraButtonsWalkSpeed)
-  $il.Append($il.Create($op::Ldstr, $script:ExtraButtonsSprintKey))
-  $il.Append($il.Create($op::Call, $ref.GetKey))
-  $il.Append($il.Create($op::Brfalse, $walk))
-  $il.Append($il.Create($op::Ldc_R4, [single]$script:ExtraButtonsSprintSpeed))
-  $il.Append($il.Create($op::Ret))
-  $il.Append($walk)
-  $il.Append($il.Create($op::Ret))
-  $methods.WalkSpeed = $m
+  foreach ($m in $types[$script:ExtraButtonsTypeName].Methods) { $methods[$m.Name] = $m }
+  $methods.TickPause = $types['JalopyMod.KeyBindingsMenu'].Methods | Where-Object { $_.Name -eq 'TickPause' }
+  $methods.TickTitle = $types['JalopyMod.KeyBindingsMenu'].Methods | Where-Object { $_.Name -eq 'TickTitle' }
   return $methods
 }
 
@@ -157,9 +38,9 @@ function Add-ExtraButtonsHooks($module, $methods) {
   $op = [Mono.Cecil.Cil.OpCodes]
   $getGameObject = Find-MethodReference $module 'UnityEngine.GameObject UnityEngine.Component::get_gameObject()'
   $sendMessage = Find-MethodReference $module 'System.Void UnityEngine.GameObject::SendMessage(System.String)'
-  $count = @{ Prefix = 0; IgnitionHeld = 0; IgnitionReleased = 0; HornReleased = 0; WalkSpeed = 0 }
+  $count = @{ Prefix = 0; IgnitionHeld = 0; IgnitionReleased = 0; HornReleased = 0; WalkSpeed = 0; Menu = 0 }
 
-  # Prefix in each control's Update(): if (ExtraButtons.Down(key)) gameObject.SendMessage("Trigger").
+  # Prefix in each control's Update(): if (ExtraButtons.Down(action)) gameObject.SendMessage("Trigger").
   foreach ($e in $script:ExtraButtonsBindings.GetEnumerator()) {
     $t = $module.GetType($e.Key)
     $update = $t.Methods | Where-Object { $_.Name -eq 'Update' -and $_.Parameters.Count -eq 0 }
@@ -202,6 +83,17 @@ function Add-ExtraButtonsHooks($module, $methods) {
   $hornUpdate = $module.GetType('CarHorn').Methods | Where-Object { $_.Name -eq 'Update' }
   Swap $hornUpdate $getKeyUp $methods.HornReleased 'HornReleased'
 
+  # Options page: prefix in the menus' Update() for the mod's key binding page.
+  foreach ($menu in @(@('mainMenu', $methods.TickPause), @('MainMenuBook', $methods.TickTitle))) {
+    $update = $module.GetType($menu[0]).Methods | Where-Object { $_.Name -eq 'Update' -and $_.Parameters.Count -eq 0 }
+    if ($null -eq $update) { throw "Extra buttons: $($menu[0]).Update not found." }
+    $il = $update.Body.GetILProcessor()
+    $first = $update.Body.Instructions[0]
+    $il.InsertBefore($first, $il.Create($op::Ldarg_0))
+    $il.InsertBefore($first, $il.Create($op::Call, $menu[1]))
+    $count.Menu++
+  }
+
   # Walking speed: RigidbodyController.FixedUpdate sets speed = 8 when standing.
   $fixed = $module.GetType('RigidbodyController').Methods | Where-Object { $_.Name -eq 'FixedUpdate' }
   $list = @($fixed.Body.Instructions)
@@ -218,11 +110,11 @@ function Add-ExtraButtonsHooks($module, $methods) {
 }
 
 # Expected hook counts in game version 1.0; any other count aborts the patch.
-$script:ExtraButtonsExpected = @{ Prefix = 7; IgnitionHeld = 4; IgnitionReleased = 2; HornReleased = 2; WalkSpeed = 1 }
+$script:ExtraButtonsExpected = @{ Prefix = 7; IgnitionHeld = 4; IgnitionReleased = 2; HornReleased = 2; WalkSpeed = 1; Menu = 2 }
 
 # Applies extra buttons to a module.
-function Add-ExtraButtons($module) {
-  $methods = Add-ExtraButtonsType $module
+function Add-ExtraButtons($module, [string]$HooksPath) {
+  $methods = Add-ExtraButtonsType $module $HooksPath
   $count = Add-ExtraButtonsHooks $module $methods
   foreach ($k in $script:ExtraButtonsExpected.Keys) {
     if ($count[$k] -ne $script:ExtraButtonsExpected[$k]) {

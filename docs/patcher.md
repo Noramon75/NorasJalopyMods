@@ -31,7 +31,7 @@ The status is read from the DLL's code, not stored anywhere:
 
 ## Mods in C#
 
-Mods with more logic are C# 3 classes in `src/hooks/` (namespace `JalopyMod`), compiled against the original game DLLs to `JalopyMod.Hooks.dll`. `Copy-HookTypes` in `lib/CecilPatch.ps1` copies a mod's types into `Assembly-UnityScript.dll`: references to game types map to the DLL's own definitions, framework and UnityEngine references are imported into its existing assembly references. The merged IL does not depend on the compiler's non-deterministic metadata (MVID, timestamp), so build hashes stay stable. Not supported in hook code: nested types (lambdas, iterators, anonymous types), generic type parameters, generic methods. Hooks never add methods to existing game types; that would shift the MethodDef row ids No Wear relies on.
+Mods with more logic are C# 3 classes in `src/hooks/` (namespace `JalopyMod`), compiled against the original game DLLs to `JalopyMod.Hooks.dll`. `Copy-HookTypes` in `lib/CecilPatch.ps1` copies a mod's types into `Assembly-UnityScript.dll`: references to game types map to the DLL's own definitions, framework and UnityEngine references are imported into its existing assembly references. The merged IL does not depend on the compiler's non-deterministic metadata (MVID, timestamp), so build hashes stay stable. Not supported in hook code: nested types (lambdas, iterators, anonymous types), generic type parameters, generic methods, and initializers of constant arrays of numbers (`new int[] { 1, 2 }`: the compiler adds a helper type with a random name); string arrays are fine. Hooks never add methods to existing game types; that would shift the MethodDef row ids No Wear relies on.
 
 ## Changing a mod
 
