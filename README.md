@@ -1,34 +1,47 @@
-# Jalopy No Wear
+# Jalopy Mod
 
-A patcher for [Jalopy](https://store.steampowered.com/app/446020/Jalopy/) (Steam App 446020), game version 1.0, that switches off consumption and wear: fuel, water, fuel-oil mix, battery charge, and part condition stay at their current level. One switch turns everything on or off; there is no mod loader and no in-game menu.
+A patcher for [Jalopy](https://store.steampowered.com/app/446020/Jalopy/) (Steam App 446020), game version 1.0. A console menu switches three mods in `Jalopy_Data/Managed/Assembly-UnityScript.dll`; there is no mod loader.
 
-The patcher toggles 80 single-byte edits in `Jalopy_Data/Managed/Assembly-UnityScript.dll`. It recognizes the DLL by its SHA-256 hash, refuses any other version, and restores the original byte for byte when switched off. How the patch works and what is verified: [docs/patch.md](docs/patch.md).
+| # | Mod | What it does |
+|---|---|---|
+| 1 | [No Wear](docs/no-wear.md) | fuel, water, fuel-oil mix, battery charge, and part condition stop decreasing |
+| 2 | [Price info](docs/price-info.md) | the inspector notepad rates the buy and sell value of trade goods from `(---)` to `(+++)`, green for a good price and red for a bad one |
+| 3 | [Extra buttons](docs/extra-buttons.md) | keys for handbrake, hazard lights, horn, ignition, wipers, lights, and radio while driving; Left Shift to run |
+
+The patcher reads the status from the DLL's code, keeps the original DLL, and rebuilds the DLL from it with exactly the selected mods. Every build has a known SHA-256; with all mods off the original is restored byte for byte. How it works: [docs/patcher.md](docs/patcher.md).
 
 ## Requirements
 
 - Windows with Windows PowerShell 5.1
-- Jalopy 1.0 with the unmodified `Assembly-UnityScript.dll` (or the one patched by this tool)
+- Jalopy 1.0
+- `Mono.Cecil.dll` 0.11.6 in `src/main/lib/`: `lib/net40/Mono.Cecil.dll` from the NuGet package [Mono.Cecil](https://www.nuget.org/packages/Mono.Cecil/0.11.6) (MIT license). It is not part of the repository.
 
 ## Usage
 
-The files in `src/main/` are what a user gets: `NoWear.bat`, `NoWear.ps1`, and the German user readme `LIESMICH.txt`.
+The files in `src/main/` are what a user gets: `JalopyMod.bat`, `JalopyMod.ps1`, `lib/`, and the user readme `README.txt`.
 
 1. Quit Jalopy and back up the save game.
-2. Run `NoWear.bat`.
-3. Select `Assembly-UnityScript.dll` in `Jalopy_Data\Managed` (the dialog opens there for a default Steam installation).
-4. Confirm the shown state change. Run it again to switch the mod off.
+2. Run `JalopyMod.bat`. It finds Jalopy in the Steam libraries, otherwise it asks once for `Assembly-UnityScript.dll` and remembers it in `%APPDATA%\JalopyMod\settings.json`.
+3. Press 1, 2, or 3 to switch a mod, 0 to exit.
 
-On first activation the original DLL is copied to `Assembly-UnityScript.dll.nowear-original` next to it; this backup stays.
+## Development
 
-Empty tanks and broken parts are not refilled or repaired; the patch only stops values from decreasing.
+The test runs against local copies of the game files, which are not in the repository:
+
+```powershell
+.\src\test\Test-JalopyMod.ps1 -ManagedDir <copy of Jalopy_Data\Managed with the original DLL> -NoWearDll <DLL patched by the old No Wear byte patcher> -CecilPath <Mono.Cecil.dll>
+```
+
+It prints the build hash of every mod combination; these are the values of `$ModBuildHashes` in `src/main/lib/Mod.ps1`.
 
 ## Project layout
 
 | Path | Contents |
 |---|---|
-| `src/main/` | the patcher as shipped |
-| `docs/` | how the patch works and its verification status |
+| `src/main/` | the patcher as shipped; the mods in `lib/` |
+| `src/test/` | tests |
+| `docs/` | how the patcher and the mods work; [trade good prices](docs/trade-prices.md) as derived from the game code |
 
 ## License
 
-No license file; all rights reserved by the author. Jalopy and its files belong to their rights holders and are not part of this repository.
+No license file; all rights reserved by the author. Jalopy and its files belong to their rights holders and are not part of this repository. Mono.Cecil is MIT-licensed.

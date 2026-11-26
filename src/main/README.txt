@@ -1,0 +1,16 @@
+﻿Jalopy 1.0 mod patcher (experimental)
+
+Quit Jalopy, back up your save game, and start JalopyMod.bat. The patcher finds Jalopy in your Steam libraries; otherwise it asks once for Assembly-UnityScript.dll in Jalopy_Data\Managed and remembers it.
+
+The menu shows which mods are in the game DLL and switches them on or off:
+
+  1  No Wear        Fuel, water, fuel-oil mix, battery charge, and part condition stop decreasing. Empty tanks and broken parts are not refilled or repaired.
+  2  Price info     The inspector notepad shows a rating after the buy and sell value of trade goods, from (---) far below over (Ø) the middle of the usual price range to (+++) far above. Green means a good price for you, red a bad one: cheap is green when buying and red when selling.
+  3  Extra buttons  While driving: Space handbrake, F hazard lights, H horn (hold), J ignition (hold to start), K wipers, L lights, R radio. While walking: hold Left Shift to run at double speed.
+  0  Exit
+
+The keys do the same as clicking the control, so the game's rules still apply (battery, driver's seat, border).
+
+On first use the original DLL is kept as Assembly-UnityScript.dll.jalopymod-original. Every switch rebuilds the DLL from it; with all mods off the original is restored byte for byte. Only Jalopy 1.0 is supported. No guarantee for special cases, road bugs, or achievements.
+
+Contains Mono.Cecil (lib\Mono.Cecil.dll), MIT license, https://github.com/jbevain/cecil.

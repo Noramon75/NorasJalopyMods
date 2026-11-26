@@ -17,3 +17,9 @@
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Third-party binary, fetched separately (see README)
+Mono.Cecil.dll
+
+# Windows download marks
+*:Zone.Identifier

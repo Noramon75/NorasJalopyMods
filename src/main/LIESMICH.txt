@@ -1,5 +1,0 @@
-Jalopy 1.0 No Wear - experimenteller Patch
-
-Spiel beenden, NoWear.bat starten, Assembly-UnityScript.dll aus Jalopy_Data/Managed auswaehlen, Ja klicken. Erneut starten zum Ausschalten. Nur die exakt hochgeladene DLL wird akzeptiert. Original wird gesichert.
-
-Schuetzt normale Kraftstoff-, Wasser-, Batterie- und Teileverbrauchspfade einschliesslich Reifen und Kollisionen. Oel ist als Kraftstoffgemisch modelliert; die Verduennung beim Tanken wird unterbunden. Bereits leere Tanks und defekte Teile werden nicht repariert. Keine Garantie fuer alle Sonderfaelle, Strassenbugs oder Achievements. Nicht im Spiel getestet. Vorher Spielstand sichern.

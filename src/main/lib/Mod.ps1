@@ -1,0 +1,143 @@
+﻿# Jalopy mod patcher core: features, status detection, original DLL, build, install, and
+# locating the game. Dot-sourced by JalopyMod.ps1 and the tests; no user interface.
+
+. (Join-Path $PSScriptRoot 'CecilPatch.ps1')
+. (Join-Path $PSScriptRoot 'NoWear.ps1')
+. (Join-Path $PSScriptRoot 'PriceInfo.ps1')
+. (Join-Path $PSScriptRoot 'ExtraButtons.ps1')
+
+$script:ModOriginalHash = '806b95c905b517ceb7c82adc18e4e46f051c51afc55fa20b244350637a67ec9f' # game 1.0
+$script:ModNoWearByteHash = '97b589e88922382f5524716c93ea2a4329f9bba02a714de7758e5a97812edbe2' # old byte patcher
+$script:ModFeatures = @('NoWear', 'PriceInfo', 'ExtraButtons')
+$script:ModFeatureNames = @{ NoWear = 'No Wear'; PriceInfo = 'Price info'; ExtraButtons = 'Extra buttons' }
+
+# Expected SHA-256 of each build (built from the original with Mono.Cecil 0.11.6), keyed by
+# the feature names in fixed order joined with '+'. A build whose hash differs is not installed.
+$script:ModBuildHashes = @{
+  'NoWear' = 'd3a65296ff54d46e568048bd0835a047014e68b1b5b76bf7ef3c0cbcef77473c'
+  'PriceInfo' = 'd1188c21e128e6819818cf292a995130e26a6196fe7e434552a6f549262e2695'
+  'ExtraButtons' = '24153c7e487b34e52b1533a94114a51a83b784655c3b02c1695cad5052f69755'
+  'NoWear+PriceInfo' = '50f4fc946a766cd23ae4ffbc1abcdfb33609c9bdba9103324cb7fec0936631a7'
+  'NoWear+ExtraButtons' = 'edf88e3a43361499a4f2e9ab89ae7fc54b5c3f3516f40a6f6f17c5ec57d115ec'
+  'PriceInfo+ExtraButtons' = '26322fd48e8fa1e4005ca9dd06a07605806ac8618d261d11d585c6986ca59be0'
+  'NoWear+PriceInfo+ExtraButtons' = '66f4c4c2a3956a3342d57a41ac6463bb51e3a586f3fee7991851b1d8dc65119a'
+}
+
+function Get-ModKey([string[]]$Features) { ($script:ModFeatures | Where-Object { $Features -contains $_ }) -join '+' }
+
+# Builds the given features from $OriginalPath into $OutputPath without any hash check.
+# No Wear goes first: it finds its sites by the original IL offsets.
+function Invoke-ModTransform([string]$OriginalPath, [string]$OutputPath, [string[]]$Features, [string]$CecilPath) {
+  Invoke-CecilRewrite $OriginalPath $OutputPath $CecilPath {
+    param($module)
+    if ($Features -contains 'NoWear') { Add-NoWear $module }
+    if ($Features -contains 'PriceInfo') { Add-PriceInfo $module }
+    if ($Features -contains 'ExtraButtons') { Add-ExtraButtons $module }
+  }  # runs inside Invoke-CecilRewrite; $Features resolves through the caller's scope
+}
+
+# Reads which features the DLL contains, from its code: the No Wear sites, and the types that
+# price info and extra buttons add. Known: the DLL is the original, an old No Wear byte patch,
+# or a build of this patcher.
+function Get-ModStatus([string]$Dll, [string]$CecilPath) {
+  Import-Cecil $CecilPath
+  $hash = Get-FileSha256 $Dll
+  $resolver = New-Object Mono.Cecil.DefaultAssemblyResolver
+  $resolver.AddSearchDirectory([IO.Path]::GetDirectoryName([IO.Path]::GetFullPath($Dll)))
+  $rp = New-Object Mono.Cecil.ReaderParameters
+  $rp.AssemblyResolver = $resolver
+  $rp.InMemory = $true
+  $asm = [Mono.Cecil.AssemblyDefinition]::ReadAssembly($Dll, $rp)
+  try {
+    $module = $asm.MainModule
+    $noWear = Get-NoWearState $module
+    if ($noWear -eq 'mixed') { throw 'No Wear is only partly present; the DLL is in an unknown state.' }
+    return @{
+      NoWear = ($noWear -eq 'on')
+      PriceInfo = (Test-PriceInfo $module)
+      ExtraButtons = (Test-ExtraButtons $module)
+      Known = ($hash -eq $script:ModOriginalHash -or $hash -eq $script:ModNoWearByteHash -or $script:ModBuildHashes.Values -contains $hash)
+    }
+  } finally { $asm.Dispose() }
+}
+
+# Returns the path of the original DLL backup next to $Dll, creating it when needed from the
+# DLL itself or from backups of the old patchers. The old No Wear byte patch is undone in memory.
+function Get-ModOriginal([string]$Dll) {
+  $target = $Dll + '.jalopymod-original'
+  if (Test-Path -LiteralPath $target) {
+    if ((Get-FileSha256 $target) -ne $script:ModOriginalHash) { throw "The backup $target has an unexpected hash." }
+    return $target
+  }
+  foreach ($candidate in @($Dll, ($Dll + '.nowear-original'), ($Dll + '.pricerating-previous'), ($Dll + '.carkeys-previous'))) {
+    if (-not (Test-Path -LiteralPath $candidate)) { continue }
+    $h = Get-FileSha256 $candidate
+    $tmp = $target + '.tmp'
+    if ($h -eq $script:ModOriginalHash) {
+      [IO.File]::Copy($candidate, $tmp, $true)
+    } elseif ($h -eq $script:ModNoWearByteHash) {
+      $bytes = [IO.File]::ReadAllBytes($candidate)
+      Undo-NoWearBytePatch $bytes
+      [IO.File]::WriteAllBytes($tmp, $bytes)
+    } else { continue }
+    if ((Get-FileSha256 $tmp) -ne $script:ModOriginalHash) { Remove-Item -LiteralPath $tmp; throw 'Restoring the original DLL failed.' }
+    [IO.File]::Move($tmp, $target)
+    return $target
+  }
+  throw 'The original Assembly-UnityScript.dll of Jalopy 1.0 was not found. Restore it and start again.'
+}
+
+# Rebuilds $Dll from the original with exactly the given features and installs it.
+function Install-Mod([string]$Dll, [string[]]$Features, [string]$CecilPath) {
+  $original = Get-ModOriginal $Dll
+  $key = Get-ModKey $Features
+  $tmp = $Dll + '.jalopymod-tmp-' + [Guid]::NewGuid().ToString('N')
+  try {
+    if ($key -eq '') {
+      $expected = $script:ModOriginalHash
+      [IO.File]::Copy($original, $tmp, $false)
+    } else {
+      $expected = $script:ModBuildHashes[$key]
+      if (-not $expected) { throw "No known build for $key." }
+      Invoke-ModTransform $original $tmp $Features $CecilPath
+    }
+  } catch { if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp }; throw }
+  Install-CheckedFile $Dll $tmp $expected
+}
+
+# Settings: the remembered DLL path, in %APPDATA%\JalopyMod\settings.json.
+function Get-ModSettingsPath { Join-Path $env:APPDATA 'JalopyMod\settings.json' }
+
+function Read-ModDllSetting {
+  $p = Get-ModSettingsPath
+  if (-not (Test-Path -LiteralPath $p)) { return $null }
+  try { return (Get-Content -LiteralPath $p -Raw | ConvertFrom-Json).dll } catch { return $null }
+}
+
+function Save-ModDllSetting([string]$Dll) {
+  $p = Get-ModSettingsPath
+  New-Item -ItemType Directory -Force (Split-Path $p) | Out-Null
+  @{ dll = $Dll } | ConvertTo-Json | Set-Content -LiteralPath $p -Encoding UTF8
+}
+
+# Looks for Jalopy in all Steam libraries; returns the DLL path or $null.
+function Find-JalopyDll {
+  $roots = New-Object System.Collections.Generic.List[string]
+  try { $roots.Add((Get-ItemProperty 'HKCU:\Software\Valve\Steam' -Name SteamPath -ErrorAction Stop).SteamPath) } catch { }
+  if (${env:ProgramFiles(x86)}) { $roots.Add((Join-Path ${env:ProgramFiles(x86)} 'Steam')) }
+  $libraries = New-Object System.Collections.Generic.List[string]
+  foreach ($root in $roots) {
+    $libraries.Add($root)
+    $vdf = Join-Path $root 'steamapps\libraryfolders.vdf'
+    if (Test-Path -LiteralPath $vdf) {
+      foreach ($m in [regex]::Matches((Get-Content -LiteralPath $vdf -Raw), '"path"\s+"([^"]+)"')) {
+        $libraries.Add($m.Groups[1].Value.Replace('\\', '\'))
+      }
+    }
+  }
+  foreach ($lib in $libraries) {
+    $dll = Join-Path $lib 'steamapps\common\Jalopy\Jalopy_Data\Managed\Assembly-UnityScript.dll'
+    if (Test-Path -LiteralPath $dll) { return $dll }
+  }
+  return $null
+}
