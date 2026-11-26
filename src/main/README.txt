@@ -7,6 +7,7 @@ The menu shows which mods are in the game DLL. Choose a layer, then the number o
 Quality of Life
   Price info     The inspector notepad shows a rating after the buy and sell value of trade goods, from (---) far below over (Ø) the middle of the usual price range to (+++) far above. Green means a good price for you, red a bad one: cheap is green when buying and red when selling.
   Extra buttons  In the driver's seat: Space handbrake, F hazard lights, H horn (hold), J ignition (hold to start), K wipers, L lights, R radio. While walking: hold Left Shift to run at double speed.
+  Door icons     The animated exit sign floats above every door that can be opened (also above locked ones when Open all doors is on).
 
 Cheats
   No Wear        Fuel, water, fuel-oil mix, battery charge, and part condition stop decreasing. Empty tanks and broken parts are not refilled or repaired.

@@ -6,15 +6,19 @@
 . (Join-Path $PSScriptRoot 'PriceInfo.ps1')
 . (Join-Path $PSScriptRoot 'ExtraButtons.ps1')
 . (Join-Path $PSScriptRoot 'OpenDoors.ps1')
+. (Join-Path $PSScriptRoot 'DoorIcons.ps1')
+
+# C# mods (src/hooks), built by src/build/Build-Hooks.ps1.
+$script:ModHooksPath = Join-Path $PSScriptRoot 'JalopyMod.Hooks.dll'
 
 $script:ModOriginalHash = '806b95c905b517ceb7c82adc18e4e46f051c51afc55fa20b244350637a67ec9f' # game 1.0
 $script:ModNoWearByteHash = '97b589e88922382f5524716c93ea2a4329f9bba02a714de7758e5a97812edbe2' # old byte patcher
 # Build order; No Wear must stay first (it finds its sites by the original IL offsets).
-$script:ModFeatures = @('NoWear', 'PriceInfo', 'ExtraButtons', 'OpenDoors')
-$script:ModFeatureNames = @{ NoWear = 'No Wear'; PriceInfo = 'Price info'; ExtraButtons = 'Extra buttons'; OpenDoors = 'Open all doors' }
+$script:ModFeatures = @('NoWear', 'PriceInfo', 'ExtraButtons', 'OpenDoors', 'DoorIcons')
+$script:ModFeatureNames = @{ NoWear = 'No Wear'; PriceInfo = 'Price info'; ExtraButtons = 'Extra buttons'; OpenDoors = 'Open all doors'; DoorIcons = 'Door icons' }
 # Menu layers in display order.
 $script:ModGroups = [ordered]@{
-  'Quality of Life' = @('PriceInfo', 'ExtraButtons')
+  'Quality of Life' = @('PriceInfo', 'ExtraButtons', 'DoorIcons')
   'Cheats' = @('NoWear', 'OpenDoors')
 }
 
@@ -36,6 +40,22 @@ $script:ModBuildHashes = @{
   'NoWear+ExtraButtons+OpenDoors' = '9290f81907bab71e339570327f6f78809badab996fbaff67209cc88f8e15eee4'
   'PriceInfo+ExtraButtons+OpenDoors' = '5a67f3242e4af1221caf519130cf10abb8821df81029d590977c274d9dc71acb'
   'NoWear+PriceInfo+ExtraButtons+OpenDoors' = '977fded333ec0cd9bcf307491c266b78d0ad87432876b5b60dbb70603615d2d2'
+  'DoorIcons' = 'a5a631464a81901e2fc658df8676182c1a6868f19ae768e6712ef8fd6570e4d8'
+  'NoWear+DoorIcons' = 'a22e0a92a6166dbf8fd52f750bf6ee255d8032dd057e8873eb024990b6d97cc0'
+  'PriceInfo+DoorIcons' = 'a0cfd78d5ae68c7784ddfd449061dddc413b1364ac0f31dd2f207ee932b081a2'
+  'NoWear+PriceInfo+DoorIcons' = '4536ea2b356e4e22baa08fd9dfc746d039591b5385ea2e0383faec440b215064'
+  'ExtraButtons+DoorIcons' = '5061f5b9e13f8df549d0cb644a75bde0a66f47a9689e9cf87fd1bef0cd79a7bd'
+  'NoWear+ExtraButtons+DoorIcons' = 'ab1d33a4c7f7b63b3423d8ccb6dc0109d14f25db6a9a240be278f659620825e2'
+  'PriceInfo+ExtraButtons+DoorIcons' = '36920142460ea68badfb24c7546e735c44439996a49e6e6f5be6acf157280dcc'
+  'NoWear+PriceInfo+ExtraButtons+DoorIcons' = '9db6a9f286828a05b130d7115ab1df088daebb58178e79a6f3908789588c64e9'
+  'OpenDoors+DoorIcons' = 'd623a11f2a5c3d4e374d7fb5ce2d9fefc53178603e9bb92528c5f807bce8fc61'
+  'NoWear+OpenDoors+DoorIcons' = 'fcf84fa495d3249206b9e26673c17410a4b8edf5fa18f3539717f9bc3befda77'
+  'PriceInfo+OpenDoors+DoorIcons' = '5b42241b9a328653ca258e9c6df49949b76d5cff306f0b22a8b606dbdb215506'
+  'NoWear+PriceInfo+OpenDoors+DoorIcons' = 'a0edb4ad1b2b63e286178fccccc307c9e6ca2c2e25944db053e9adf0b75e0e46'
+  'ExtraButtons+OpenDoors+DoorIcons' = 'd4674da2f4999852dee2d9d4eb6e4e594c6fd44c25049ddb0b80408ef7f66117'
+  'NoWear+ExtraButtons+OpenDoors+DoorIcons' = 'b1abc185aaa4413f51296d1f0b0aab1933d9a0a95823e91b421f51baea6d6284'
+  'PriceInfo+ExtraButtons+OpenDoors+DoorIcons' = '138023c96b7523733597139884295f5fc39d5647485337a30cdd887df34c102d'
+  'NoWear+PriceInfo+ExtraButtons+OpenDoors+DoorIcons' = 'b69e7f20c39f73689107bc989f522e69166e736f5fee42f5c28c2cb4a21175cb'
 }
 
 # Builds of earlier versions of this patcher; recognized as known, never built.
@@ -57,6 +77,7 @@ function Invoke-ModTransform([string]$OriginalPath, [string]$OutputPath, [string
     if ($Features -contains 'PriceInfo') { Add-PriceInfo $module }
     if ($Features -contains 'ExtraButtons') { Add-ExtraButtons $module }
     if ($Features -contains 'OpenDoors') { Add-OpenDoors $module }
+    if ($Features -contains 'DoorIcons') { Add-DoorIcons $module $script:ModHooksPath ($Features -contains 'OpenDoors') }
   }  # runs inside Invoke-CecilRewrite; $Features resolves through the caller's scope
 }
 
@@ -81,6 +102,7 @@ function Get-ModStatus([string]$Dll, [string]$CecilPath) {
       PriceInfo = (Test-PriceInfo $module)
       ExtraButtons = (Test-ExtraButtons $module)
       OpenDoors = (Test-OpenDoors $module)
+      DoorIcons = (Test-DoorIcons $module)
       Known = ($hash -eq $script:ModOriginalHash -or $hash -eq $script:ModNoWearByteHash -or $script:ModBuildHashes.Values -contains $hash -or $script:ModPreviousBuildHashes -contains $hash)
     }
   } finally { $asm.Dispose() }

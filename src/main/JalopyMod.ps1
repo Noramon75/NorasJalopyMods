@@ -28,6 +28,7 @@ function Get-DllPath {
 
 try {
   if (-not (Test-Path -LiteralPath $cecil)) { throw 'lib\Mono.Cecil.dll is missing.' }
+  if (-not (Test-Path -LiteralPath $ModHooksPath)) { throw 'lib\JalopyMod.Hooks.dll is missing.' }
   $dll = Get-DllPath
   if (-not $dll) { exit }
   $groups = @($ModGroups.Keys)
