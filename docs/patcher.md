@@ -16,7 +16,7 @@ The status is read from the DLL's code, not stored anywhere:
 
 - No Wear: the instructions at the 80 sites are all `pop` (on) or all the original `sub`/`add` (off). A mix is reported as an unknown state.
 - Price info and Extra buttons: the types `JalopyMod.PriceInfo` (or the prototype's `JalopyMod.PriceRating`) and `JalopyMod.ExtraButtons`.
-- The menu notes when the DLL is none of the known files: the original, the old No Wear byte patch, or a build of this patcher.
+- The menu notes when the DLL is none of the known files: the original, the old No Wear byte patch, or a build of this patcher (current, or an earlier version listed in `$ModPreviousBuildHashes`).
 
 ## Switching
 

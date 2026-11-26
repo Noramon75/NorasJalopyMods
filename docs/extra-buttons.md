@@ -1,6 +1,6 @@
 # Extra buttons
 
-Keyboard keys for the dashboard controls while driving, and a sprint key while walking.
+Keyboard keys for the dashboard controls in the driver's seat, and a sprint key while walking.
 
 | Key | Control (class) | Behavior |
 |---|---|---|
@@ -18,7 +18,7 @@ Jalopy 1.0 has no turn signals.
 ## How it works
 
 - Clicking a control makes `DragRigidbody` send the message `Trigger` to its GameObject. Extra buttons puts a prefix in front of each control's `Update()` that sends the same message when the key goes down, so the game's own conditions apply (battery, driver's seat, border).
-- The prefix only acts while `RigidbodyController.driving` is set and `Time.timeScale` is above 0 (not paused). The controller is found once with `FindObjectOfType` and cached.
+- The prefix only acts while the player sits in the driver's seat and `Time.timeScale` is above 0 (not paused). Sitting is `SeatLogic.isSat` of the seat in `RigidbodyController.seatObj` (set by a click on the seat); `RigidbodyController.driving` (set by a click on the steering wheel) counts as well. The controller is found once with `FindObjectOfType` and cached.
 - Horn and ignition decide "still held" and "released" with `Input.GetKey`/`GetKeyUp` on the mouse button. Those calls in `CarHorn.Update`, `IgnitionLogic.Update`, and the ignition's trigger coroutine are replaced by methods that also check the bound key.
 - `RigidbodyController.FixedUpdate` sets the walking speed to the constant 8; that constant is replaced by a call that returns 16 while Left Shift is held.
 - The methods live in the added type `JalopyMod.ExtraButtons`, which is also how the patcher detects the feature. The expected numbers of hooks (7 prefixes, 4 held checks, 2 + 2 release checks, 1 speed) are checked; any other count aborts the build.
@@ -27,4 +27,4 @@ Jalopy 1.0 has no turn signals.
 ## Verification status (2026-11-26)
 
 - `src/test/Test-JalopyMod.ps1`: all prefixes and replacements are in place.
-- Not checked in game.
+- In game (user report, 2026-11-26): the keys work while driving. The driver's seat check without driving mode is not checked in game.

@@ -16,12 +16,20 @@ $script:ModFeatureNames = @{ NoWear = 'No Wear'; PriceInfo = 'Price info'; Extra
 $script:ModBuildHashes = @{
   'NoWear' = 'd3a65296ff54d46e568048bd0835a047014e68b1b5b76bf7ef3c0cbcef77473c'
   'PriceInfo' = 'd1188c21e128e6819818cf292a995130e26a6196fe7e434552a6f549262e2695'
-  'ExtraButtons' = '24153c7e487b34e52b1533a94114a51a83b784655c3b02c1695cad5052f69755'
+  'ExtraButtons' = '89f69d426c8be9a187f01d1b010480aef6fd276ff15552482ea232b607ce042f'
   'NoWear+PriceInfo' = '50f4fc946a766cd23ae4ffbc1abcdfb33609c9bdba9103324cb7fec0936631a7'
-  'NoWear+ExtraButtons' = 'edf88e3a43361499a4f2e9ab89ae7fc54b5c3f3516f40a6f6f17c5ec57d115ec'
-  'PriceInfo+ExtraButtons' = '26322fd48e8fa1e4005ca9dd06a07605806ac8618d261d11d585c6986ca59be0'
-  'NoWear+PriceInfo+ExtraButtons' = '66f4c4c2a3956a3342d57a41ac6463bb51e3a586f3fee7991851b1d8dc65119a'
+  'NoWear+ExtraButtons' = '9f20c9b678f07a597dfdae0cd4cc0f91cbb7a1d1606288fdde3a4c51bc4fa134'
+  'PriceInfo+ExtraButtons' = 'b23753ded060359419c329d5ceb919d72295a3600827b933013829d404c690a7'
+  'NoWear+PriceInfo+ExtraButtons' = 'bb390ead2d35ac6c066d215cb05d8c8ddff90e21af81efb396bd313df62f6c83'
 }
+
+# Builds of earlier versions of this patcher; recognized as known, never built.
+$script:ModPreviousBuildHashes = @(
+  '24153c7e487b34e52b1533a94114a51a83b784655c3b02c1695cad5052f69755' # ExtraButtons, keys only while driving
+  'edf88e3a43361499a4f2e9ab89ae7fc54b5c3f3516f40a6f6f17c5ec57d115ec' # NoWear+ExtraButtons, keys only while driving
+  '26322fd48e8fa1e4005ca9dd06a07605806ac8618d261d11d585c6986ca59be0' # PriceInfo+ExtraButtons, keys only while driving
+  '66f4c4c2a3956a3342d57a41ac6463bb51e3a586f3fee7991851b1d8dc65119a' # NoWear+PriceInfo+ExtraButtons, keys only while driving
+)
 
 function Get-ModKey([string[]]$Features) { ($script:ModFeatures | Where-Object { $Features -contains $_ }) -join '+' }
 
@@ -56,7 +64,7 @@ function Get-ModStatus([string]$Dll, [string]$CecilPath) {
       NoWear = ($noWear -eq 'on')
       PriceInfo = (Test-PriceInfo $module)
       ExtraButtons = (Test-ExtraButtons $module)
-      Known = ($hash -eq $script:ModOriginalHash -or $hash -eq $script:ModNoWearByteHash -or $script:ModBuildHashes.Values -contains $hash)
+      Known = ($hash -eq $script:ModOriginalHash -or $hash -eq $script:ModNoWearByteHash -or $script:ModBuildHashes.Values -contains $hash -or $script:ModPreviousBuildHashes -contains $hash)
     }
   } finally { $asm.Dispose() }
 }

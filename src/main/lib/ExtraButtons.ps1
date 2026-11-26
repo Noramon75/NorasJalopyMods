@@ -1,14 +1,14 @@
 ﻿# Extra buttons: keyboard keys for the dashboard controls and a sprint key.
 # Dot-sourced by Mod.ps1; no user interface.
 #
-# While driving, a key sends the same "Trigger" message to a dashboard control that a click
+# In the driver's seat, a key sends the same "Trigger" message to a dashboard control that a click
 # sends (DragRigidbody), so the game's own rules apply (battery, seat, border checks).
 # Walking speed is doubled while left shift is held.
 
 $script:ExtraButtonsTypeName = 'JalopyMod.ExtraButtons'
 
 # Dashboard control class -> key (Unity key name). The control's Update() gets a prefix that
-# sends "Trigger" to its GameObject when the key goes down while the player drives.
+# sends "Trigger" to its GameObject when the key goes down while the player is in the driver's seat.
 $script:ExtraButtonsBindings = [ordered]@{
   HandbrakeLogic    = 'space'
   HazardsLogic      = 'f'
@@ -33,10 +33,14 @@ function Add-ExtraButtonsType($module) {
     GetTypeFromHandle = Find-MethodReference $module 'System.Type System.Type::GetTypeFromHandle(System.RuntimeTypeHandle)'
     Implicit        = Find-MethodReference $module 'System.Boolean UnityEngine.Object::op_Implicit(UnityEngine.Object)'
     TimeScale       = Find-MethodReference $module 'System.Single UnityEngine.Time::get_timeScale()'
+    GetComponent    = Find-MethodReference $module 'UnityEngine.Component UnityEngine.GameObject::GetComponent(System.Type)'
   }
   $controller = $module.GetType('RigidbodyController')
   $driving = $controller.Fields | Where-Object { $_.Name -eq 'driving' }
-  if ($null -eq $driving) { throw 'Extra buttons: field RigidbodyController.driving not found.' }
+  $seatObj = $controller.Fields | Where-Object { $_.Name -eq 'seatObj' }
+  $seatLogic = $module.GetType('SeatLogic')
+  $isSat = $seatLogic.Fields | Where-Object { $_.Name -eq 'isSat' }
+  if ($null -eq $driving -or $null -eq $seatObj -or $null -eq $isSat) { throw 'Extra buttons: seat or driving fields not found.' }
 
   $type = New-Object Mono.Cecil.TypeDefinition('JalopyMod', 'ExtraButtons', [Mono.Cecil.TypeAttributes]'Public, Abstract, Sealed, BeforeFieldInit', $ts.Object)
   $module.Types.Add($type)
@@ -51,11 +55,16 @@ function Add-ExtraButtonsType($module) {
   }
   $methods = @{}
 
-  # bool IsDriving(): the player sits in the driver's seat and the game is not paused.
-  $m = NewMethod 'IsDriving' $ts.Boolean @()
+  # bool InDriverSeat(): the player sits in the driver's seat (SeatLogic.isSat of the seat the
+  # player controller uses) or drives (RigidbodyController.driving, set after a click on the
+  # steering wheel), and the game is not paused.
+  $m = NewMethod 'InDriverSeat' $ts.Boolean @()
+  $seat = New-Object Mono.Cecil.Cil.VariableDefinition($seatLogic)
+  $m.Body.Variables.Add($seat)
   $il = $m.Body.GetILProcessor()
   $no = $il.Create($op::Ldc_I4_0)
   $have = $il.Create($op::Ldsfld, $player)
+  $notPaused = $il.Create($op::Call, $ref.TimeScale)
   $il.Append($il.Create($op::Ldsfld, $player))
   $il.Append($il.Create($op::Call, $ref.Implicit))
   $il.Append($il.Create($op::Brtrue, $have))
@@ -69,24 +78,41 @@ function Add-ExtraButtonsType($module) {
   $il.Append($il.Create($op::Brfalse, $no))
   $il.Append($have)
   $il.Append($il.Create($op::Ldfld, $driving))
+  $il.Append($il.Create($op::Brtrue, $notPaused))
+  $il.Append($il.Create($op::Ldsfld, $player))
+  $il.Append($il.Create($op::Ldfld, $seatObj))
+  $il.Append($il.Create($op::Call, $ref.Implicit))
   $il.Append($il.Create($op::Brfalse, $no))
-  $il.Append($il.Create($op::Call, $ref.TimeScale))
+  $il.Append($il.Create($op::Ldsfld, $player))
+  $il.Append($il.Create($op::Ldfld, $seatObj))
+  $il.Append($il.Create($op::Ldtoken, $seatLogic))
+  $il.Append($il.Create($op::Call, $ref.GetTypeFromHandle))
+  $il.Append($il.Create($op::Callvirt, $ref.GetComponent))
+  $il.Append($il.Create($op::Isinst, $seatLogic))
+  $il.Append($il.Create($op::Stloc, $seat))
+  $il.Append($il.Create($op::Ldloc, $seat))
+  $il.Append($il.Create($op::Call, $ref.Implicit))
+  $il.Append($il.Create($op::Brfalse, $no))
+  $il.Append($il.Create($op::Ldloc, $seat))
+  $il.Append($il.Create($op::Ldfld, $isSat))
+  $il.Append($il.Create($op::Brfalse, $no))
+  $il.Append($notPaused)
   $il.Append($il.Create($op::Ldc_R4, [single]0))
   $il.Append($il.Create($op::Ble_Un, $no))
   $il.Append($il.Create($op::Ldc_I4_1))
   $il.Append($il.Create($op::Ret))
   $il.Append($no)
   $il.Append($il.Create($op::Ret))
-  $methods.IsDriving = $m
+  $methods.InDriverSeat = $m
 
-  # bool Down(string key): key went down this frame while driving.
+  # bool Down(string key): key went down this frame while in the driver's seat.
   $m = NewMethod 'Down' $ts.Boolean @('key')
   $il = $m.Body.GetILProcessor()
   $no = $il.Create($op::Ldc_I4_0)
   $il.Append($il.Create($op::Ldarg_0))
   $il.Append($il.Create($op::Call, $ref.GetKeyDown))
   $il.Append($il.Create($op::Brfalse, $no))
-  $il.Append($il.Create($op::Call, $methods.IsDriving))
+  $il.Append($il.Create($op::Call, $methods.InDriverSeat))
   $il.Append($il.Create($op::Ret))
   $il.Append($no)
   $il.Append($il.Create($op::Ret))

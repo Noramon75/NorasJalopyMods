@@ -96,7 +96,7 @@ try {
     }
   }
   $asm.Dispose()
-  foreach ($e in @{ 'ExtraButtons.Down' = 7; 'ExtraButtons.IgnitionHeld' = 4; 'ExtraButtons.IgnitionReleased' = 2; 'ExtraButtons.HornReleased' = 2; 'ExtraButtons.WalkSpeed' = 1; 'ExtraButtons.IsDriving' = 1; 'PriceInfo.Suffix' = 4 }.GetEnumerator()) {
+  foreach ($e in @{ 'ExtraButtons.Down' = 7; 'ExtraButtons.IgnitionHeld' = 4; 'ExtraButtons.IgnitionReleased' = 2; 'ExtraButtons.HornReleased' = 2; 'ExtraButtons.WalkSpeed' = 1; 'ExtraButtons.InDriverSeat' = 1; 'PriceInfo.Suffix' = 4 }.GetEnumerator()) {
     Check ($calls[$e.Key] -eq $e.Value) "$($e.Key) called $($e.Value) times ($($calls[$e.Key]))"
   }
 

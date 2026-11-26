@@ -6,7 +6,7 @@ A patcher for [Jalopy](https://store.steampowered.com/app/446020/Jalopy/) (Steam
 |---|---|---|
 | 1 | [No Wear](docs/no-wear.md) | fuel, water, fuel-oil mix, battery charge, and part condition stop decreasing |
 | 2 | [Price info](docs/price-info.md) | the inspector notepad rates the buy and sell value of trade goods from `(---)` to `(+++)`, green for a good price and red for a bad one |
-| 3 | [Extra buttons](docs/extra-buttons.md) | keys for handbrake, hazard lights, horn, ignition, wipers, lights, and radio while driving; Left Shift to run |
+| 3 | [Extra buttons](docs/extra-buttons.md) | keys for handbrake, hazard lights, horn, ignition, wipers, lights, and radio in the driver's seat; Left Shift to run |
 
 The patcher reads the status from the DLL's code, keeps the original DLL, and rebuilds the DLL from it with exactly the selected mods. Every build has a known SHA-256; with all mods off the original is restored byte for byte. How it works: [docs/patcher.md](docs/patcher.md).
 
