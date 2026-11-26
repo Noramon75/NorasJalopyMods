@@ -15,6 +15,7 @@ The patcher reads the status from the DLL's code, keeps the original DLL, and re
 
 - Windows with Windows PowerShell 5.1
 - Jalopy 1.0
+- `JalopyMod.Hooks.dll` in `src/main/lib/`, built from `src/hooks/` (see Development)
 - `Mono.Cecil.dll` 0.11.6 in `src/main/lib/`: `lib/net40/Mono.Cecil.dll` from the NuGet package [Mono.Cecil](https://www.nuget.org/packages/Mono.Cecil/0.11.6) (MIT license). It is not part of the repository.
 
 ## Usage
@@ -26,6 +27,12 @@ The files in `src/main/` are what a user gets: `JalopyMod.bat`, `JalopyMod.ps1`,
 3. Choose a layer (1 Quality of Life, 2 Cheats), then the number of a mod to switch it; 0 goes back or exits.
 
 ## Development
+
+Larger mods are written in C# 3 in `src/hooks/` and compiled to `src/main/lib/JalopyMod.Hooks.dll` with the .NET Framework 3.5 compiler (Windows feature ".NET Framework 3.5"); the patcher copies their types into the game DLL. Build after changing `src/hooks/`:
+
+```powershell
+.\src\build\Build-Hooks.ps1 -ManagedDir <copy of Jalopy_Data\Managed with the original DLL>
+```
 
 The test runs against local copies of the game files, which are not in the repository:
 
@@ -40,6 +47,8 @@ It prints the build hash of every mod combination; these are the values of `$Mod
 | Path | Contents |
 |---|---|
 | `src/main/` | the patcher as shipped; the mods in `lib/` |
+| `src/hooks/` | C# sources of the larger mods |
+| `src/build/` | build scripts |
 | `src/test/` | tests |
 | `docs/` | how the patcher and the mods work; [trade good prices](docs/trade-prices.md) as derived from the game code |
 

@@ -2,13 +2,17 @@
 #   -ManagedDir  copy of Jalopy_Data\Managed with the ORIGINAL Assembly-UnityScript.dll (game 1.0)
 #   -NoWearDll   Assembly-UnityScript.dll patched by the old No Wear byte patcher
 #   -CecilPath   Mono.Cecil.dll 0.11.6 (net40)
+#   -HooksPath   JalopyMod.Hooks.dll built by src\build\Build-Hooks.ps1 (default: src\main\lib)
 # Prints the build hash per feature combination; these are the values of $ModBuildHashes.
 param(
   [Parameter(Mandatory)] [string]$ManagedDir,
   [Parameter(Mandatory)] [string]$NoWearDll,
-  [Parameter(Mandatory)] [string]$CecilPath
+  [Parameter(Mandatory)] [string]$CecilPath,
+  [string]$HooksPath
 )
 $ErrorActionPreference = 'Stop'
+# $PSScriptRoot is empty in parameter defaults of Windows PowerShell 5.1.
+if (-not $HooksPath) { $HooksPath = Join-Path $PSScriptRoot '..\main\lib\JalopyMod.Hooks.dll' }
 $libDir = Join-Path $PSScriptRoot '..\main\lib'
 . (Join-Path $libDir 'Mod.ps1')
 
@@ -147,6 +151,21 @@ try {
   Check ((Rate $true 5 0 0 $true) -eq '') 'price 0 -> no suffix'
   Check ((Rate $false 4 7.3 3.6 $true) -eq '') 'not a trade good -> no suffix'
   Check ((Rate $true 9 7.3 3.6 $true) -eq '') 'unknown good -> no suffix'
+
+  # Hook merge: a C# self-test type copied into the game DLL runs like compiled game code.
+  $merged = Join-Path $work 'merged.dll'
+  $merged2 = Join-Path $work 'merged2.dll'
+  foreach ($out in $merged, $merged2) {
+    Invoke-CecilRewrite $original $out $CecilPath { param($m) Copy-HookTypes $m $HooksPath @('JalopyMod.MergeSelfTest') | Out-Null }
+  }
+  Check ((Get-FileSha256 $merged) -eq (Get-FileSha256 $merged2)) 'hook merge is deterministic'
+  $mergedAsm = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes($merged))
+  $doorType = $mergedAsm.GetType('EnvironmentDoors')
+  $describe = $mergedAsm.GetType('JalopyMod.MergeSelfTest').GetMethod('Describe')
+  $door = [Runtime.Serialization.FormatterServices]::GetUninitializedObject($doorType)
+  $doorType.GetField('isLocked').SetValue($door, $true)
+  Check ($describe.Invoke($null, @($door, 2)) -eq 'two/2/1/locked/1') 'merged code: game field, switch, list, static counter'
+  Check ($describe.Invoke($null, @($null, 4)) -eq 'many/4/14/none/2') 'merged code: exception handler'
 
   # Original backup: reconstructed from an old byte patch, and from the old patchers' backups.
   $dll = Join-Path $work 'Assembly-UnityScript.dll'

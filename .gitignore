@@ -23,3 +23,6 @@ Mono.Cecil.dll
 
 # Windows download marks
 *:Zone.Identifier
+
+# Hook assembly, built by src/build/Build-Hooks.ps1
+JalopyMod.Hooks.dll

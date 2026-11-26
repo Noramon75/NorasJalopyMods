@@ -26,6 +26,10 @@ The status is read from the DLL's code, not stored anywhere:
 - Mono.Cecil 0.11.6 gives the same bytes for the same input, so every combination has a known SHA-256 (`$ModBuildHashes` in `Mod.ps1`). A build with another hash is not installed. The new DLL is written to a temporary file next to the DLL, checked, and swapped in with `File.Replace`; the swap backup is deleted after the result hash is confirmed.
 - Switching is refused while Jalopy runs.
 
+## Mods in C#
+
+Mods with more logic are C# 3 classes in `src/hooks/` (namespace `JalopyMod`), compiled against the original game DLLs to `JalopyMod.Hooks.dll`. `Copy-HookTypes` in `lib/CecilPatch.ps1` copies a mod's types into `Assembly-UnityScript.dll`: references to game types map to the DLL's own definitions, framework and UnityEngine references are imported into its existing assembly references. The merged IL does not depend on the compiler's non-deterministic metadata (MVID, timestamp), so build hashes stay stable. Not supported in hook code: nested types (lambdas, iterators, anonymous types), generic type parameters, generic methods. Hooks never add methods to existing game types; that would shift the MethodDef row ids No Wear relies on.
+
 ## Changing a mod
 
 Any change to a mod, to Mono.Cecil, or to the build order changes the build hashes. `src/test/Test-JalopyMod.ps1` prints the new values for `$ModBuildHashes` (see the README for the command).
