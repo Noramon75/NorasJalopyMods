@@ -32,6 +32,10 @@ A typical update is `ldfld <field>; <load amount>; sub; stfld <field>`. `sub` co
 
 The field comments come from the original analysis, which attributed the sites to tyres, engine, air filter, carburettor, leaks, potholes, and collisions among others. The methods are named in `src/main/lib/NoWear.ps1`. Before extending or changing the edit list, disassemble the affected methods (ILSpy or dnSpyEx) and check field references, operand order, and control flow; suppressing the single `add` in particular may affect another update path.
 
+## What it does not touch
+
+All 80 sites store into `EngineComponent` consumption fields only: `condition` (55), `charge` (10), `currentFuelAmount` (5), `fuelMix` (4), `fuelTillOilDown` (4), `currentWaterCharges` (2) (checked against the instruction after each site, 2026-11-26). The day-night clock is `DNC_DayNight` in `Assembly-CSharp.dll`, which the patcher does not change. In game 1.0 the clock stops at 7:30 in the morning (`isMorning`, `isPaused`) until a new route is started (`RouteGenerator.SetWeather`) or a border gate opens (`BorderLogic.OpenGate`); the day counter grows when the player sleeps (`BedLogic`) or the running clock passes midnight.
+
 ## Verification status (2026-11-26)
 
 - Binary: applied to the original DLL in memory, all 80 original bytes matched and the patched hash was reached; reverting all edits reproduced the original hash.
