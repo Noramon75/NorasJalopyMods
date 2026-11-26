@@ -1,7 +1,8 @@
 ﻿$ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lib\Mod.ps1')
 $cecil = Join-Path $PSScriptRoot 'lib\Mono.Cecil.dll'
-$Host.UI.RawUI.WindowTitle = 'Jalopy 1.0 mod patcher'
+$version = (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'VERSION') -Raw).Trim()
+$Host.UI.RawUI.WindowTitle = "Jalopy 1.0 mod patcher $version"
 
 function Write-Error2([string]$Message) { Write-Host $Message -ForegroundColor Red }
 function Wait-Key([string]$Message = 'Press any key to continue.') {
@@ -36,7 +37,7 @@ try {
   $menu = $null  # $null = main menu, otherwise the name of a layer
   while ($true) {
     Clear-Host
-    Write-Host 'Jalopy 1.0 mod patcher'
+    Write-Host "Jalopy 1.0 mod patcher $version"
     Write-Host "DLL: $dll"
     Write-Host ''
     $status = $null

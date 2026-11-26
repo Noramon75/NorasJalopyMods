@@ -26,3 +26,6 @@ Mono.Cecil.dll
 
 # Hook assembly, built by src/build/Build-Hooks.ps1
 JalopyMod.Hooks.dll
+
+# Package builds (src/build/Build-Package.ps1)
+/dist/

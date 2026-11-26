@@ -37,13 +37,19 @@ Larger mods are written in C# 3 in `src/hooks/` and compiled to `src/main/lib/Ja
 .\src\build\Build-Hooks.ps1 -ManagedDir <copy of Jalopy_Data\Managed with the original DLL>
 ```
 
-The test runs against local copies of the game files, which are not in the repository:
+The gate runs the static checks (all scripts parse and have a UTF-8 BOM, hook sources avoid constructs the merge cannot copy, package files exist) and, with local copies of the game files, builds the hooks and runs the full patcher test:
 
 ```powershell
-.\src\test\Test-JalopyMod.ps1 -ManagedDir <copy of Jalopy_Data\Managed with the original DLL> -NoWearDll <DLL patched by the old No Wear byte patcher> -CecilPath <Mono.Cecil.dll>
+.\src\test\Run-Tests.ps1 -ManagedDir <copy of Jalopy_Data\Managed with the original DLL> -NoWearDll <DLL patched by the old No Wear byte patcher>
 ```
 
-It prints the build hash of every mod combination; these are the values of `$ModBuildHashes` in `src/main/lib/Mod.ps1`.
+Without game files it runs the static checks only; the two paths can also come from `JALOPYMOD_MANAGED` and `JALOPYMOD_NOWEAR`. The full test (`src/test/Test-JalopyMod.ps1`) prints the build hash of every mod combination; these are the values of `$ModBuildHashes` in `src/main/lib/Mod.ps1`. What only the running game shows is listed in `src/test/Manual-InGame-Test.md`.
+
+The user package is built into `dist/` (ignored), named after `src/main/VERSION`:
+
+```powershell
+.\src\build\Build-Package.ps1
+```
 
 ## Project layout
 
@@ -51,8 +57,9 @@ It prints the build hash of every mod combination; these are the values of `$Mod
 |---|---|
 | `src/main/` | the patcher as shipped; the mods in `lib/` |
 | `src/hooks/` | C# sources of the larger mods |
-| `src/build/` | build scripts |
-| `src/test/` | tests |
+| `src/build/` | build and package scripts |
+| `src/test/` | gate, patcher test, manual in-game test |
+| `dist/` | package builds (ignored) |
 | `docs/` | how the patcher and the mods work; [trade good prices](docs/trade-prices.md) as derived from the game code |
 
 ## License
