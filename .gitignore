@@ -1,0 +1,19 @@
+# Local working material and short-lived files
+/.local/
+/tmp/
+
+# Local agent instructions and settings
+/.claude/CLAUDE.md
+/.claude/settings.local.json
+
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Editor and operating-system artifacts
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
