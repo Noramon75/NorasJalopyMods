@@ -117,6 +117,8 @@ try {
   Check ($doorUpdate[0].OpCode.Code -eq 'Ldarg_0' -and $doorUpdate[1].Operand.FullName -like '*JalopyMod.DoorIcons::Tick*') 'EnvironmentDoors.Update starts with DoorIcons.Tick(this)'
   $flag = ($module.GetType('JalopyMod.DoorIcons').Methods | Where-Object { $_.Name -eq 'ShowLockedDoors' }).Body.Instructions[0]
   Check ($flag.OpCode.Code -eq 'Ldc_I4_1') 'door icons show locked doors when Open all doors is in the build'
+  $papers = @((Get-BorderPapersMoveNext $module).Body.Instructions | Where-Object { $_.OpCode.Code -eq 'Ldstr' -and $_.Operand -eq 'NoSearch' })
+  Check ($papers.Count -eq 9) "border papers check starts NoSearch in all 9 places ($($papers.Count))"
   foreach ($e in @{ 'DoorIcons.Tick' = 1; 'ExtraButtons.Down' = 7; 'ExtraButtons.IgnitionHeld' = 4; 'ExtraButtons.IgnitionReleased' = 2; 'ExtraButtons.HornReleased' = 2; 'ExtraButtons.WalkSpeed' = 1; 'ExtraButtons.InDriverSeat' = 1; 'PriceInfo.Suffix' = 4 }.GetEnumerator()) {
     Check ($calls[$e.Key] -eq $e.Value) "$($e.Key) called $($e.Value) times ($($calls[$e.Key]))"
   }

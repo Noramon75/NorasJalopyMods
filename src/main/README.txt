@@ -12,6 +12,7 @@ Quality of Life
 Cheats
   No Wear        Fuel, water, fuel-oil mix, battery charge, and part condition stop decreasing. Empty tanks and broken parts are not refilled or repaired.
   Open all doors Every lockable door opens without key. Doors of buildings without an interior can lead into unbuilt parts of the world.
+  No border search The border guard never searches the car and always says "all OK", even with contraband or stolen goods. Fines are still due.
 
 The keys do the same as clicking the control, so the game's rules still apply (battery, driver's seat, border).
 

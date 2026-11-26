@@ -9,6 +9,7 @@ A patcher for [Jalopy](https://store.steampowered.com/app/446020/Jalopy/) (Steam
 | Quality of Life | [Extra buttons](docs/extra-buttons.md) | keys for handbrake, hazard lights, horn, ignition, wipers, lights, and radio in the driver's seat; Left Shift to run |
 | Cheats | [No Wear](docs/no-wear.md) | fuel, water, fuel-oil mix, battery charge, and part condition stop decreasing |
 | Cheats | [Open all doors](docs/open-doors.md) | every lockable door opens without key |
+| Cheats | [No border search](docs/no-border-search.md) | the border guard never searches the car and always says "all OK" |
 
 The patcher reads the status from the DLL's code, keeps the original DLL, and rebuilds the DLL from it with exactly the selected mods. Every build has a known SHA-256; with all mods off the original is restored byte for byte. How it works: [docs/patcher.md](docs/patcher.md).
 
