@@ -9,8 +9,8 @@ using NorasJalopyMods.Core;
 
 namespace NorasJalopyMods.App
 {
-    // Main window (fixed 800x800): the mods in the tabs Quality of Life, Cheats, and Economy, the
-    // game folder and its state in the tab Game, and the buttons Apply, Restore original, and
+    // Main window (fixed 800x800): the game folder and its state in the tab Game, the mods in the
+    // tabs Quality of Life, Economy, and Cheats, and the buttons Apply, Restore original, and
     // Start game.
     internal sealed class MainForm : Form
     {
@@ -66,8 +66,10 @@ namespace NorasJalopyMods.App
 
         void BuildLayout()
         {
+            // Tab order (user, 2026-11-27): Game, Quality of Life, Economy, Cheats.
             var tabs = new TabControl { Dock = DockStyle.Fill };
-            foreach (ModTab tab in Enum.GetValues(typeof(ModTab)))
+            tabs.TabPages.Add(BuildGameTab());
+            foreach (ModTab tab in new[] { ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats })
             {
                 var page = new TabPage(TabTitle(tab)) { Padding = new Padding(6), UseVisualStyleBackColor = true };
                 var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true };
@@ -120,7 +122,6 @@ namespace NorasJalopyMods.App
                 page.Controls.Add(flow);
                 tabs.TabPages.Add(page);
             }
-            tabs.TabPages.Add(BuildGameTab());
 
             var footer = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = 92, ColumnCount = 4, Padding = new Padding(10, 6, 10, 10) };
             footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
