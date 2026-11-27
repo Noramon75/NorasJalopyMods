@@ -24,6 +24,13 @@ namespace NorasJalopyMods
             return values;
         }
 
+        // The value of a key, or null when it is missing.
+        public static string Get(Dictionary<string, string> values, string key)
+        {
+            string v;
+            return values.TryGetValue(key, out v) ? v : null;
+        }
+
         public static bool IsOn(Dictionary<string, string> values, string key)
         {
             string v;

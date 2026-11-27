@@ -26,6 +26,13 @@ namespace NorasJalopyMods
             return SettingsFormat.IsOn(values, key);
         }
 
+        // The value of a mod with options (lower case), or "" when it is missing.
+        public static string Value(string key)
+        {
+            Load();
+            return (SettingsFormat.Get(values, key) ?? "").ToLowerInvariant();
+        }
+
         static void Load()
         {
             if (values != null) { return; }

@@ -7,15 +7,21 @@ using System.Text;
 namespace NorasJalopyMods.Core
 {
     // The mod selection as stored in mods.ini (SettingsFormat), read by the game at its start.
+    // An on/off mod is "Key=1/0"; a mod with options is "Key=<option value>", its first option
+    // being the game's default (= mod off).
     public sealed class ModSettings
     {
-        public ModSettings(IEnumerable<string> selected, bool debugMessages)
+        // selected: keys of on/off mods that are on; choices: option mods with a non-default value
+        // (their keys count as selected too).
+        public ModSettings(IEnumerable<string> selected, bool debugMessages, IDictionary<string, string> choices = null)
         {
-            Selected = new HashSet<string>(selected, StringComparer.OrdinalIgnoreCase);
+            Choices = new Dictionary<string, string>(choices ?? new Dictionary<string, string>(), StringComparer.OrdinalIgnoreCase);
+            Selected = new HashSet<string>(selected.Concat(Choices.Keys), StringComparer.OrdinalIgnoreCase);
             DebugMessages = debugMessages;
         }
 
         public HashSet<string> Selected { get; }
+        public Dictionary<string, string> Choices { get; }
         public bool DebugMessages { get; }
         public bool AnyMod => Selected.Count > 0;
 
@@ -23,19 +29,36 @@ namespace NorasJalopyMods.Core
         {
             if (!File.Exists(path)) { return new ModSettings(Enumerable.Empty<string>(), false); }
             var values = SettingsFormat.Parse(File.ReadAllLines(path));
-            var selected = catalog.Mods.Where(m => SettingsFormat.IsOn(values, m.Key)).Select(m => m.Key);
-            return new ModSettings(selected, SettingsFormat.IsOn(values, ModKeys.DebugMessages));
+            var selected = catalog.Mods.Where(m => !m.HasOptions && SettingsFormat.IsOn(values, m.Key)).Select(m => m.Key);
+            var choices = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var m in catalog.Mods.Where(m => m.HasOptions))
+            {
+                string v;
+                if (!values.TryGetValue(m.Key, out v)) { continue; }
+                // Unknown values count as the default.
+                var option = m.Options.Skip(1).FirstOrDefault(o => string.Equals(o.Value, v, StringComparison.OrdinalIgnoreCase));
+                if (option != null) { choices[m.Key] = option.Value; }
+            }
+            return new ModSettings(selected, SettingsFormat.IsOn(values, ModKeys.DebugMessages), choices);
+        }
+
+        // The chosen option value of a mod with options (its default when none is chosen).
+        public string Choice(ModInfo mod)
+        {
+            string v;
+            return Choices.TryGetValue(mod.Key, out v) ? v : mod.Options[0].Value;
         }
 
         public string Format(ModCatalog catalog)
         {
             var sb = new StringBuilder();
             sb.Append("# Noras Jalopy Mods: mod settings, written by NorasJalopyMods.exe and read by the game at its start.\r\n");
-            sb.Append("# 1 = on, 0 = off. Use the app to change them; it checks which mods can be combined.\r\n");
+            sb.Append("# 1 = on, 0 = off; mods with options name the option. Use the app to change them; it checks which mods can be combined.\r\n");
             sb.Append(ModKeys.Version).Append('=').Append(SettingsFormat.CurrentVersion).Append("\r\n");
             foreach (var m in catalog.Mods)
             {
-                sb.Append(m.Key).Append('=').Append(Selected.Contains(m.Key) ? '1' : '0').Append("\r\n");
+                string value = m.HasOptions ? Choice(m) : Selected.Contains(m.Key) ? "1" : "0";
+                sb.Append(m.Key).Append('=').Append(value).Append("\r\n");
             }
             sb.Append(ModKeys.DebugMessages).Append('=').Append(DebugMessages ? '1' : '0').Append("\r\n");
             return sb.ToString();
@@ -47,6 +70,7 @@ namespace NorasJalopyMods.Core
             FileUtil.WriteAtomic(path, Encoding.UTF8.GetBytes(Format(catalog)));
         }
 
-        public bool SameAs(ModSettings other) => other != null && DebugMessages == other.DebugMessages && Selected.SetEquals(other.Selected);
+        public bool SameAs(ModSettings other) => other != null && DebugMessages == other.DebugMessages && Selected.SetEquals(other.Selected)
+            && Choices.Count == other.Choices.Count && Choices.All(c => other.Choices.TryGetValue(c.Key, out var v) && string.Equals(v, c.Value, StringComparison.OrdinalIgnoreCase));
     }
 }

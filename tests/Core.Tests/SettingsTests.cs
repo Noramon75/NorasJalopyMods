@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
@@ -40,6 +41,48 @@ namespace NorasJalopyMods.Core.Tests
             Assert.Contains("DebugMessages=1", lines);
             Assert.Equal(ModCatalog.Current.Mods.Count, lines.Count(l => !l.StartsWith("#") && l != "Version=1" && !l.StartsWith("DebugMessages")));
             Assert.True(ModSettings.Load(file, ModCatalog.Current).SameAs(settings));
+        }
+
+        static ModCatalog WithOptions() => new ModCatalog(new[]
+        {
+            new ModInfo { Key = "Flag", Name = "Flag" },
+            new ModInfo
+            {
+                Key = "Weather", Name = "Weather",
+                Options = { new ModOption("default", "Game default"), new ModOption("sun", "Always sun"), new ModOption("heavyrain", "Always heavy rain") },
+            },
+        });
+
+        [Fact]
+        public void Options_are_written_by_value_and_count_as_selected()
+        {
+            using var dir = new TempDir();
+            string file = dir.Sub("mods.ini");
+            var catalog = WithOptions();
+            var settings = new ModSettings(new[] { "Flag" }, false, new Dictionary<string, string> { ["Weather"] = "sun" });
+            Assert.Contains("Weather", settings.Selected);
+            settings.Save(file, catalog);
+            Assert.Contains("Weather=sun", File.ReadAllLines(file));
+
+            var loaded = ModSettings.Load(file, catalog);
+            Assert.True(loaded.SameAs(settings));
+            Assert.Equal("sun", loaded.Choice(catalog.Find("Weather")));
+        }
+
+        [Theory]
+        [InlineData("Weather=default")]
+        [InlineData("Weather=snow")]
+        [InlineData("Weather=1")]
+        public void Default_or_unknown_option_values_mean_off(string line)
+        {
+            using var dir = new TempDir();
+            string file = dir.Sub("mods.ini");
+            File.WriteAllLines(file, new[] { line });
+            var catalog = WithOptions();
+            var loaded = ModSettings.Load(file, catalog);
+            Assert.False(loaded.AnyMod);
+            Assert.Equal("default", loaded.Choice(catalog.Find("Weather")));
+            Assert.False(loaded.SameAs(new ModSettings(new string[0], false, new Dictionary<string, string> { ["Weather"] = "sun" })));
         }
 
         [Fact]

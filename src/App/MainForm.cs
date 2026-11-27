@@ -22,6 +22,9 @@ namespace NorasJalopyMods.App
         readonly Dictionary<string, ToggleSwitch> boxes = new Dictionary<string, ToggleSwitch>(StringComparer.OrdinalIgnoreCase);
         // "Select all" switches of categories with several mods, with the keys they switch.
         readonly Dictionary<ToggleSwitch, List<string>> allBoxes = new Dictionary<ToggleSwitch, List<string>>();
+        // Mods with options: a drop-down list, first entry = the game's default (mod off).
+        readonly Dictionary<string, ComboBox> choiceBoxes = new Dictionary<string, ComboBox>(StringComparer.OrdinalIgnoreCase);
+        const int ChoiceWidth = 150;
         readonly ToolTip tips = new ToolTip { AutoPopDelay = 20000, InitialDelay = 300, ReshowDelay = 100 };
         // Values on the Game tab.
         readonly Label folderValue = NewValue();
@@ -77,7 +80,7 @@ namespace NorasJalopyMods.App
                 {
                     var group = new GroupBox { Text = category, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowOnly, Padding = new Padding(8, 4, 8, 4) };
                     var inner = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Dock = DockStyle.Fill };
-                    var keys = mods.Where(m => m.Category == category).Select(m => m.Key).ToList();
+                    var keys = mods.Where(m => m.Category == category && !m.HasOptions).Select(m => m.Key).ToList();
                     if (keys.Count > 1)
                     {
                         var all = new ToggleSwitch { Text = "Select all", AutoCheck = false, ThreeState = true, Margin = new Padding(3, 3, 3, 6) };
@@ -88,6 +91,11 @@ namespace NorasJalopyMods.App
                     }
                     foreach (var mod in mods.Where(m => m.Category == category))
                     {
+                        if (mod.HasOptions)
+                        {
+                            AddChoice(inner, mod);
+                            continue;
+                        }
                         var box = new ToggleSwitch
                         {
                             Text = mod.Name + (mod.Warning ? WarningMark : "") + (mod.Deluxe ? " [deluxe]" : ""),
@@ -135,6 +143,26 @@ namespace NorasJalopyMods.App
             Controls.Add(tabs);
             Controls.Add(footer);
             AcceptButton = applyButton;
+        }
+
+        void AddChoice(FlowLayoutPanel inner, ModInfo mod)
+        {
+            var row = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, Margin = new Padding(0, 3, 3, 0) };
+            var combo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = ChoiceWidth, Tag = mod, Margin = new Padding(3, 0, 6, 0) };
+            foreach (var o in mod.Options) { combo.Items.Add(o.Label); }
+            combo.SelectedIndex = 0;
+            combo.SelectedIndexChanged += (s, e) => SelectionChanged();
+            var name = new Label { Text = mod.Name + (mod.Warning ? WarningMark : "") + (mod.Deluxe ? " [deluxe]" : ""), AutoSize = true, Margin = new Padding(0, 4, 3, 0) };
+            row.Controls.Add(combo);
+            row.Controls.Add(name);
+            var description = new Label
+            {
+                Text = mod.Description + (mod.Warning ? "\n\u26A0 " + mod.WarningText : ""),
+                AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(3 + ChoiceWidth + 6, 0, 3, 6),
+            };
+            choiceBoxes[mod.Key] = combo;
+            inner.Controls.Add(row);
+            inner.Controls.Add(description);
         }
 
         static Label NewValue() => new Label { AutoSize = true, Margin = new Padding(3, 6, 3, 6), MaximumSize = new Size(560, 0) };
@@ -205,11 +233,17 @@ namespace NorasJalopyMods.App
             }
             updating = true;
             foreach (var e in boxes) { e.Value.Checked = saved.Selected.Contains(e.Key); }
+            foreach (var e in choiceBoxes)
+            {
+                var mod = (ModInfo)e.Value.Tag;
+                e.Value.SelectedIndex = Math.Max(0, mod.Options.ToList().FindIndex(o => o.Value == saved.Choice(mod)));
+            }
             debugBox.Checked = saved.DebugMessages;
             updating = false;
         }
 
-        ModSettings Current() => new ModSettings(boxes.Where(b => b.Value.Checked).Select(b => b.Key), debugBox.Checked);
+        ModSettings Current() => new ModSettings(boxes.Where(b => b.Value.Checked).Select(b => b.Key), debugBox.Checked,
+            choiceBoxes.Where(c => c.Value.SelectedIndex > 0).ToDictionary(c => c.Key, c => ((ModInfo)c.Value.Tag).Options[c.Value.SelectedIndex].Value));
 
         void SelectionChanged()
         {
@@ -243,6 +277,15 @@ namespace NorasJalopyMods.App
                 string reason = e.Value.Checked ? null : Catalog.BlockReason(e.Key, current.Selected);
                 e.Value.Enabled = reason == null;
                 string tip = mod.Description + (mod.Warning ? "\n⚠ " + mod.WarningText : "");
+                if (reason != null) { tip = "Not possible because " + reason + "\n\n" + tip; }
+                tips.SetToolTip(e.Value, tip);
+            }
+            foreach (var e in choiceBoxes)
+            {
+                var mod = (ModInfo)e.Value.Tag;
+                string reason = e.Value.SelectedIndex > 0 ? null : Catalog.BlockReason(e.Key, current.Selected);
+                e.Value.Enabled = reason == null;
+                string tip = mod.Description + (mod.Warning ? "\n\u26A0 " + mod.WarningText : "");
                 if (reason != null) { tip = "Not possible because " + reason + "\n\n" + tip; }
                 tips.SetToolTip(e.Value, tip);
             }

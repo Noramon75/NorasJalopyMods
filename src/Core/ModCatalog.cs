@@ -14,6 +14,14 @@ namespace NorasJalopyMods.Core
         public string Reason { get; }
     }
 
+    public sealed class ModOption
+    {
+        public ModOption(string value, string label) { Value = value; Label = label; }
+        // Written to mods.ini.
+        public string Value { get; }
+        public string Label { get; }
+    }
+
     public sealed class ModInfo
     {
         public string Key { get; set; }
@@ -27,6 +35,9 @@ namespace NorasJalopyMods.Core
         public bool Warning { get; set; }
         public string WarningText { get; set; }
         public IList<ModConflict> Conflicts { get; set; } = new List<ModConflict>();
+        // Choices instead of on/off; the first one is the game's own behavior (mod off).
+        public IList<ModOption> Options { get; set; } = new List<ModOption>();
+        public bool HasOptions => Options.Count > 0;
     }
 
     // All mods of this version, in display order. Keys are the mods.ini keys (ModKeys).
@@ -47,6 +58,7 @@ namespace NorasJalopyMods.Core
                 {
                     if (!keys.Contains(c.OtherKey)) { throw new ArgumentException($"{m.Key}: unknown conflict {c.OtherKey}"); }
                 }
+                if (m.Options.Count == 1) { throw new ArgumentException($"{m.Key}: a mod with options needs at least two"); }
             }
         }
 

@@ -36,6 +36,7 @@ namespace NorasJalopyMods.Core.Tests
         {
             Assert.Throws<ArgumentException>(() => new ModCatalog(new[] { new ModInfo { Key = "A" }, new ModInfo { Key = "a" } }));
             Assert.Throws<ArgumentException>(() => new ModCatalog(new[] { new ModInfo { Key = "A", Conflicts = { new ModConflict("X", "x") } } }));
+            Assert.Throws<ArgumentException>(() => new ModCatalog(new[] { new ModInfo { Key = "A", Options = { new ModOption("default", "Default") } } }));
         }
 
         [Fact]
