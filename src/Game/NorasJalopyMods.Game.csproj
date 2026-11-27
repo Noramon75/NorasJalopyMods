@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Game-side mod assembly. The app copies it to Jalopy_Data/Managed; the patched
+    Assembly-UnityScript.dll calls into it. Unity 4.5 runs Mono with the .NET 2.0/3.5 profile,
+    hence net35 and no APIs beyond .NET 3.5.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net35</TargetFramework>
+    <AssemblyName>NorasJalopyMods.Game</AssemblyName>
+    <RootNamespace>NorasJalopyMods</RootNamespace>
+    <Nullable>disable</Nullable>
+    <!-- The patched game DLL references this exact version; changing it changes the patch (Core/PatchInfo.cs). -->
+    <AssemblyVersion>2.0.0.0</AssemblyVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/*.cs" Link="Shared/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="UnityEngine"><HintPath>$(GameManaged)/UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Assembly-UnityScript"><HintPath>$(GameManaged)/Assembly-UnityScript.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

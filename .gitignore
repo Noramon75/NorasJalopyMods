@@ -14,18 +14,22 @@
 # Editor and operating-system artifacts
 .idea/
 .vscode/
+.vs/
 .DS_Store
 Thumbs.db
 Desktop.ini
 
-# Third-party binary, fetched separately (see README)
+# .NET build output and test results
+bin/
+obj/
+TestResults/
+*.user
+
+# Release packages (scripts/package.sh)
+/dist/
+
+# Third-party binary, never committed (restored by NuGet)
 Mono.Cecil.dll
 
 # Windows download marks
 *:Zone.Identifier
-
-# Hook assembly, built by src/build/Build-Hooks.ps1
-JalopyMod.Hooks.dll
-
-# Package builds (src/build/Build-Package.ps1)
-/dist/

@@ -1,0 +1,91 @@
+using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using UnityEngine;
+
+namespace NorasJalopyMods
+{
+    // Debug messages (setting "DebugMessages"): a short on-screen line whenever a mod acts, so
+    // cheats can be checked in game. Every message also goes to output_log.txt. Repeated messages
+    // with the same key are shown at most once per Interval seconds.
+    public static class Messages
+    {
+        const float Interval = 5f;
+        static readonly Dictionary<string, float> lastShown = new Dictionary<string, float>();
+        static bool? enabled;
+        static bool overlayFailed;
+
+        public static void Show(string key, string text)
+        {
+            if (enabled == null) { enabled = Settings.On(ModKeys.DebugMessages); }
+            if (!enabled.Value) { return; }
+            try { ShowNow(key, text); } catch (Exception e) { Settings.Log("message failed: " + e.Message); }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void ShowNow(string key, string text)
+        {
+            float now = Time.realtimeSinceStartup;
+            float last;
+            if (lastShown.TryGetValue(key, out last) && now - last < Interval) { return; }
+            lastShown[key] = now;
+            Settings.Log("mod acted: " + text);
+            if (!overlayFailed)
+            {
+                try { MessageOverlay.Add(text, now); }
+                catch (Exception e) { overlayFailed = true; Settings.Log("on-screen messages unavailable: " + e.Message); }
+            }
+        }
+    }
+
+    // Draws the recent messages in the top left corner. Created on the first message and kept
+    // across scene loads.
+    public class MessageOverlay : MonoBehaviour
+    {
+        const float Duration = 6f;
+        const int MaxLines = 8;
+        static MessageOverlay instance;
+        static readonly List<KeyValuePair<string, float>> lines = new List<KeyValuePair<string, float>>();
+        GUIStyle style;
+        GUIStyle shadow;
+
+        public static void Add(string text, float now)
+        {
+            if (instance == null)
+            {
+                GameObject go = new GameObject("NorasJalopyMods.Messages");
+                UnityEngine.Object.DontDestroyOnLoad(go);
+                instance = go.AddComponent(typeof(MessageOverlay)) as MessageOverlay;
+                // Unity may refuse a component from an assembly it did not build; then it logs an
+                // error and returns null. Without this check every message would add a new object.
+                if ((object)instance == null)
+                {
+                    UnityEngine.Object.Destroy(go);
+                    throw new InvalidOperationException("the overlay component could not be added");
+                }
+            }
+            lines.Add(new KeyValuePair<string, float>("[Noras Jalopy Mods] " + text, now));
+            if (lines.Count > MaxLines) { lines.RemoveAt(0); }
+        }
+
+        void OnGUI()
+        {
+            float now = Time.realtimeSinceStartup;
+            lines.RemoveAll(l => now - l.Value > Duration);
+            if (lines.Count == 0) { return; }
+            if (style == null)
+            {
+                style = new GUIStyle(GUI.skin.label) { fontSize = 16 };
+                style.normal.textColor = new Color(1f, 0.85f, 0.2f);
+                shadow = new GUIStyle(style);
+                shadow.normal.textColor = Color.black;
+            }
+            for (int i = 0; i < lines.Count; i++)
+            {
+                Rect r = new Rect(12f, 10f + 22f * i, Screen.width - 24f, 22f);
+                GUI.Label(new Rect(r.x + 1f, r.y + 1f, r.width, r.height), lines[i].Key, shadow);
+                GUI.Label(r, lines[i].Key, style);
+            }
+        }
+    }
+}

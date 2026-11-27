@@ -1,0 +1,15 @@
+<Project>
+  <!-- Shared settings of all projects. The app version is VersionPrefix (plus VersionSuffix until the release). -->
+  <PropertyGroup>
+    <VersionPrefix>2.0.0</VersionPrefix>
+    <VersionSuffix>prev</VersionSuffix>
+    <LangVersion>latest</LangVersion>
+    <Deterministic>true</Deterministic>
+    <Authors>Noramon75</Authors>
+    <Product>Noras Jalopy Mods</Product>
+    <Copyright>Copyright (c) 2026 Noramon75</Copyright>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Copy of the game's Jalopy_Data/Managed folder with the ORIGINAL game 1.0 DLLs; game files are never committed. -->
+    <GameManaged Condition="'$(GameManaged)' == ''">$(MSBuildThisFileDirectory).local/data/Managed</GameManaged>
+  </PropertyGroup>
+</Project>

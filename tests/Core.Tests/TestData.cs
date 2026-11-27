@@ -1,0 +1,46 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+
+namespace NorasJalopyMods.Core.Tests
+{
+    // Paths from the build (see the csproj) and temporary folders. Tests that need the original
+    // game DLL skip when the local copy of Jalopy_Data/Managed (GameManaged) is missing.
+    internal static class TestData
+    {
+        static string Metadata(string key) => typeof(TestData).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().Single(a => a.Key == key).Value;
+
+        public static string GameManaged => Path.GetFullPath(Metadata("GameManaged"));
+        public static string OriginalDll => Path.Combine(GameManaged, PatchInfo.GameDllName);
+        public static string ModAssembly => Path.GetFullPath(Metadata("ModAssembly"));
+
+        public static byte[] RequireOriginal()
+        {
+            Assert.SkipUnless(File.Exists(OriginalDll), "original game DLL not available (GameManaged: " + GameManaged + ")");
+            byte[] bytes = File.ReadAllBytes(OriginalDll);
+            Assert.SkipUnless(Hashes.Sha256(bytes) == PatchInfo.OriginalHash, "GameManaged does not hold the original game 1.0 DLL");
+            Assert.True(File.Exists(ModAssembly), "mod assembly not built: " + ModAssembly);
+            return bytes;
+        }
+    }
+
+    internal sealed class TempDir : IDisposable
+    {
+        public TempDir() { Directory.CreateDirectory(Path); }
+        public string Path { get; } = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "njm-test-" + Guid.NewGuid().ToString("N"));
+        public string Sub(params string[] parts) => System.IO.Path.Combine(new[] { Path }.Concat(parts).ToArray());
+        public void Dispose() { try { Directory.Delete(Path, true); } catch (IOException) { } }
+
+        // A minimal game folder: Jalopy.exe and Jalopy_Data/Managed/Assembly-UnityScript.dll.
+        public string MakeGame(byte[] dll, string name = "Jalopy")
+        {
+            string game = Sub("steamapps", "common", name);
+            string managed = System.IO.Path.Combine(game, "Jalopy_Data", "Managed");
+            Directory.CreateDirectory(managed);
+            File.WriteAllBytes(System.IO.Path.Combine(game, "Jalopy.exe"), new byte[] { 0x4d, 0x5a });
+            File.WriteAllBytes(System.IO.Path.Combine(managed, PatchInfo.GameDllName), dll);
+            return game;
+        }
+    }
+}
