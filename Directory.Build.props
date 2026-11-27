@@ -5,6 +5,9 @@
     <VersionSuffix>prev</VersionSuffix>
     <LangVersion>latest</LangVersion>
     <Deterministic>true</Deterministic>
+    <!-- No commit id in the informational version: the same sources give the same bytes, so the
+         app's comparison of the installed mod assembly reports only real changes. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Authors>Noramon75</Authors>
     <Product>Noras Jalopy Mods</Product>
     <Copyright>Copyright (c) 2026 Noramon75</Copyright>

@@ -9,8 +9,9 @@ using NorasJalopyMods.Core;
 
 namespace NorasJalopyMods.App
 {
-    // Main window: game folder and state, the mods in the tabs Quality of Life, Cheats, and
-    // Economy, and the buttons Apply, Restore original, and Start game.
+    // Main window (fixed 800x600): the mods in the tabs Quality of Life, Cheats, and Economy, the
+    // game folder and its state in the tab Game, and the buttons Apply, Restore original, and
+    // Start game.
     internal sealed class MainForm : Form
     {
         const string WarningMark = " ⚠";
@@ -22,8 +23,14 @@ namespace NorasJalopyMods.App
         // "Select all" switches of categories with several mods, with the keys they switch.
         readonly Dictionary<ToggleSwitch, List<string>> allBoxes = new Dictionary<ToggleSwitch, List<string>>();
         readonly ToolTip tips = new ToolTip { AutoPopDelay = 20000, InitialDelay = 300, ReshowDelay = 100 };
-        readonly Label folderLabel = new Label { AutoSize = false, AutoEllipsis = true };
-        readonly Label stateLabel = new Label { AutoSize = false };
+        // Values on the Game tab.
+        readonly Label folderValue = NewValue();
+        readonly Label versionValue = NewValue();
+        readonly Label steamValue = NewValue();
+        readonly Label gameFileValue = NewValue();
+        readonly Label modFileValue = NewValue();
+        readonly Label backupValue = NewValue();
+        readonly Label settingsValue = NewValue();
         readonly Label pendingLabel = new Label { AutoSize = false, ForeColor = Color.DarkGoldenrod };
         readonly ToggleSwitch debugBox = new ToggleSwitch { Text = "Show mod messages in the game (for testing)" };
         readonly Button applyButton = new Button { Text = "Apply", Size = new Size(110, 30) };
@@ -42,8 +49,9 @@ namespace NorasJalopyMods.App
             Icon = Program.AppIcon;
             AutoScaleMode = AutoScaleMode.Font;
             StartPosition = FormStartPosition.CenterScreen;
-            ClientSize = new Size(660, 700);
-            MinimumSize = new Size(560, 480);
+            Size = new Size(800, 600);
+            FormBorderStyle = FormBorderStyle.FixedSingle;
+            MaximizeBox = false;
             DoubleBuffered = true;
 
             BuildLayout();
@@ -55,20 +63,6 @@ namespace NorasJalopyMods.App
 
         void BuildLayout()
         {
-            var header = new TableLayoutPanel { Dock = DockStyle.Top, Height = 86, ColumnCount = 2, Padding = new Padding(10, 8, 10, 0) };
-            header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            header.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            folderLabel.Dock = DockStyle.Fill;
-            stateLabel.Dock = DockStyle.Fill;
-            var change = new Button { Text = "Change...", AutoSize = true };
-            change.Click += (s, e) => ChangeFolder();
-            header.Controls.Add(folderLabel, 0, 0);
-            header.Controls.Add(change, 1, 0);
-            header.Controls.Add(stateLabel, 0, 1);
-            header.SetColumnSpan(stateLabel, 2);
-            header.RowStyles.Add(new RowStyle(SizeType.Absolute, 32));
-            header.RowStyles.Add(new RowStyle(SizeType.Absolute, 46));
-
             var tabs = new TabControl { Dock = DockStyle.Fill };
             foreach (ModTab tab in Enum.GetValues(typeof(ModTab)))
             {
@@ -81,7 +75,7 @@ namespace NorasJalopyMods.App
                 }
                 foreach (var category in mods.Select(m => m.Category).Distinct())
                 {
-                    var group = new GroupBox { Text = category, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowOnly, MinimumSize = new Size(590, 0), Padding = new Padding(8, 4, 8, 4) };
+                    var group = new GroupBox { Text = category, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowOnly, Padding = new Padding(8, 4, 8, 4) };
                     var inner = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Dock = DockStyle.Fill };
                     var keys = mods.Where(m => m.Category == category).Select(m => m.Key).ToList();
                     if (keys.Count > 1)
@@ -103,7 +97,7 @@ namespace NorasJalopyMods.App
                         var description = new Label
                         {
                             Text = mod.Description + (mod.Warning ? "\n⚠ " + mod.WarningText : ""),
-                            AutoSize = true, MaximumSize = new Size(560 - ToggleSwitch.TextIndent(Font), 0), ForeColor = SystemColors.GrayText,
+                            AutoSize = true, ForeColor = SystemColors.GrayText,
                             Margin = new Padding(3 + ToggleSwitch.TextIndent(Font), 0, 3, 6),
                         };
                         boxes[mod.Key] = box;
@@ -113,11 +107,13 @@ namespace NorasJalopyMods.App
                     group.Controls.Add(inner);
                     flow.Controls.Add(group);
                 }
+                flow.SizeChanged += (s, e) => FillWidth(flow);
                 page.Controls.Add(flow);
                 tabs.TabPages.Add(page);
             }
+            tabs.TabPages.Add(BuildGameTab());
 
-            var footer = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = 104, ColumnCount = 4, Padding = new Padding(10, 6, 10, 10) };
+            var footer = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = 92, ColumnCount = 4, Padding = new Padding(10, 6, 10, 10) };
             footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             for (int i = 0; i < 3; i++) { footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize)); }
             debugBox.CheckedChanged += (s, e) => SelectionChanged();
@@ -137,9 +133,58 @@ namespace NorasJalopyMods.App
             startButton.Click += (s, e) => StartGame();
 
             Controls.Add(tabs);
-            Controls.Add(header);
             Controls.Add(footer);
             AcceptButton = applyButton;
+        }
+
+        static Label NewValue() => new Label { AutoSize = true, Margin = new Padding(3, 6, 3, 6), MaximumSize = new Size(560, 0) };
+
+        TabPage BuildGameTab()
+        {
+            var page = new TabPage("Game") { Padding = new Padding(12), UseVisualStyleBackColor = true };
+            var table = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 3 };
+            table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            var select = new Button { Text = "Select...", AutoSize = true, Margin = new Padding(6, 0, 0, 0) };
+            select.Click += (s, e) => ChangeFolder();
+            tips.SetToolTip(select, "Choose another Jalopy folder.");
+            var rows = new[]
+            {
+                ("Game folder", folderValue), ("Game version", versionValue), ("Steam", steamValue),
+                ("Game file", gameFileValue), ("Mod file", modFileValue), ("Backup", backupValue), ("Settings", settingsValue),
+            };
+            for (int i = 0; i < rows.Length; i++)
+            {
+                table.Controls.Add(new Label { Text = rows[i].Item1 + ":", AutoSize = true, Margin = new Padding(3, 6, 12, 6), Font = new Font(Font, FontStyle.Bold) }, 0, i);
+                table.Controls.Add(rows[i].Item2, 1, i);
+            }
+            table.Controls.Add(select, 2, 0);
+            page.Controls.Add(table);
+            return page;
+        }
+
+        // Category boxes span the tab's width (room for a scroll bar is kept, so the width does not
+        // jump when one appears); descriptions wrap inside them.
+        void FillWidth(FlowLayoutPanel flow)
+        {
+            int width = flow.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 6;
+            if (width < 200) { return; }
+            flow.SuspendLayout();
+            foreach (Control c in flow.Controls)
+            {
+                if (!(c is GroupBox group)) { continue; }
+                group.MinimumSize = new Size(width, 0);
+                group.MaximumSize = new Size(width, 0);
+                foreach (Control inner in group.Controls)
+                {
+                    foreach (Control item in inner.Controls)
+                    {
+                        if (item is Label label) { label.MaximumSize = new Size(width - label.Margin.Left - group.Padding.Horizontal - 12, 0); }
+                    }
+                }
+            }
+            flow.ResumeLayout();
         }
 
         static string TabTitle(ModTab tab) => tab == ModTab.QualityOfLife ? "Quality of Life" : tab.ToString();
@@ -218,7 +263,7 @@ namespace NorasJalopyMods.App
         {
             if (!current.SameAs(saved)) { return "Changes not applied yet."; }
             if (current.AnyMod && game.State != DllState.Patched) { return "The selected mods are not installed in the game."; }
-            if (current.AnyMod && !ModAssemblyCurrent()) { return "The mod file in the game is from another app version."; }
+            if (current.AnyMod && !ModAssemblyCurrent()) { return "The mod file in the game differs from this app's; Apply updates it."; }
             if (!current.AnyMod && game.State != DllState.Original) { return "The game is modified although no mod is selected."; }
             return null;
         }
@@ -232,21 +277,37 @@ namespace NorasJalopyMods.App
         void ShowGame(GameFolder updated)
         {
             game = updated;
-            folderLabel.Text = "Game folder: " + game.Dir;
-            string version = "Jalopy 1.0" + (game.BuildInfo != null ? " (" + game.BuildInfo + ")" : "");
-            stateLabel.Text = version + "\n" + StateText();
+            folderValue.Text = game.Dir;
+            // Every state but Unsupported identifies game 1.0 (hash of the original, of this patch,
+            // or an original found for a changed file).
+            versionValue.Text = "Jalopy 1.0 (identified by its Assembly-UnityScript.dll), supported";
+            steamValue.Text = game.BuildInfo ?? "not in a Steam library";
+            gameFileValue.Text = GameFileText();
+            modFileValue.Text = !game.ModAssemblyPresent ? "not installed"
+                : ModAssemblyCurrent() ? "installed, same as this app's" : "installed, differs from this app's (Apply updates it)";
+            backupValue.Text = BackupText();
+            settingsValue.Text = paths.Root;
             UpdateControls();
         }
 
-        string StateText()
+        string GameFileText()
         {
             switch (game.State)
             {
-                case DllState.Original: return "State: original game files, no mods installed.";
-                case DllState.Patched: return "State: mods installed." + (game.OriginalSource == null ? " No backup of the original found; Restore original is not possible." : "");
-                case DllState.Modified: return "State: changed by an older mod version or another tool. Apply replaces it; Restore original brings back the original.";
-                default: return "State: not supported.";
+                case DllState.Original: return "original, no mods installed";
+                case DllState.Patched: return "mods installed (patched by this app version)";
+                case DllState.Modified: return "changed by an older mod version or another tool; Apply replaces it, Restore original brings back the original";
+                default: return "not supported";
             }
+        }
+
+        string BackupText()
+        {
+            string own = Path.Combine(paths.BackupDir(game.Dir), PatchInfo.GameDllName);
+            if (game.OriginalSource == null) { return "no original found; Restore original is not possible"; }
+            if (string.Equals(game.OriginalSource, own, StringComparison.OrdinalIgnoreCase)) { return "original saved in " + Path.GetDirectoryName(own); }
+            if (string.Equals(game.OriginalSource, game.DllPath, StringComparison.OrdinalIgnoreCase)) { return "none yet; the first Apply saves the original"; }
+            return "original found at " + game.OriginalSource + "; the first Apply saves a copy";
         }
 
         bool Reinspect()
