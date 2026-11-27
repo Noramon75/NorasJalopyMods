@@ -1,6 +1,6 @@
 # Extra buttons
 
-> Describes the game behavior behind this mod and its implementation in version 1.2.1 (PowerShell patcher; the paths below refer to commit `5a1e2d9`). Version 2.0 reimplements the mod.
+> Describes the game behavior behind this mod and its implementation in version 1.2.1 (PowerShell patcher; the paths below refer to commit `5a1e2d9`). Version 2.0 reimplements the mod; its hook is listed in [architecture.md](architecture.md#hooks).
 
 Keyboard keys for the dashboard controls in the driver's seat, and a sprint key while walking.
 

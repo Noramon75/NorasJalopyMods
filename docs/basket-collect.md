@@ -1,6 +1,6 @@
 # Basket collects
 
-> Describes the game behavior behind this mod and its implementation in version 1.2.1 (PowerShell patcher; the paths below refer to commit `5a1e2d9`). Version 2.0 reimplements the mod.
+> Describes the game behavior behind this mod and its implementation in version 1.2.1 (PowerShell patcher; the paths below refer to commit `5a1e2d9`). Version 2.0.0-prev does not include this mod.
 
 With a basket in hand 1, an item you pick up goes straight into the basket instead of staying in your hand.
 

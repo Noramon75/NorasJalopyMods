@@ -1,0 +1,48 @@
+# Architecture
+
+How version 2.0 changes the game and how the parts fit together. The game behavior behind each mod is in the mod's own file in `docs/`.
+
+## Parts
+
+| Project | Output | Runs in | Role |
+|---|---|---|---|
+| `src/App` | `NorasJalopyMods.exe` (.NET Framework 4.8, WinForms) | Windows | the user interface: game folder, mod selection, Apply, Restore original, Start game |
+| `src/Core` | `NorasJalopyMods.Core.dll` (net48 for the app, net10.0 for the tests) | the app | mod catalog, settings files, game folder and its state, backups, the patcher (Mono.Cecil) |
+| `src/Game` | `NorasJalopyMods.Game.dll` (net35) | the game (Unity 4.5, Mono, .NET 2.0/3.5 profile) | all mod logic; reads `mods.ini` |
+| `src/Shared` | compiled into Core and Game | both | the `mods.ini` keys and format, the price rating |
+
+`src/Game` is built against the original game DLLs (`UnityEngine.dll`, `Assembly-UnityScript.dll`). They are not part of the repository; the build reads them from the folder in the MSBuild property `GameManaged` (see the README).
+
+## One patch, settings at game start
+
+- The app patches the original `Jalopy_Data/Managed/Assembly-UnityScript.dll` once with the hooks of all mods and copies `NorasJalopyMods.Game.dll` next to it. Each hook calls a static method in the mod assembly; the game's Mono runtime loads it from `Managed` when the first hook runs.
+- The mod assembly reads `%APPDATA%\NorasJalopyMods\mods.ini` once per game session, at the first hook call, and logs `[NorasJalopyMods] settings loaded from …` to `Jalopy_Data/output_log.txt`. A mod that is off leaves the game's behavior unchanged. Changes in the app therefore take effect at the next game start.
+- The patched DLL is the same for every mod selection: one known SHA-256 per patch version (`PatchInfo.PatchedHash` in `src/Core`). It changes only when hooks change, not when the mod logic in the mod assembly changes; the hooks reference the mod assembly by name and its fixed assembly version 2.0.0.0. The patcher refuses any input but the original DLL and every result whose hash differs.
+- References from the patched DLL into the mod assembly carry game types in their signatures (`ObjectPickup`, `EnvironmentDoors`); the patcher maps them to the game DLL's own type definitions, otherwise the DLL would reference itself.
+
+## Hooks
+
+Counts are those of game 1.0; any other count aborts the patch.
+
+| Mod (`mods.ini` key) | Hook | Sites |
+|---|---|---|
+| No Wear (`NoWear.Tyres`, `.FuelAndOil`, `.Water`, `.Parts`, `.Battery`) | each consumption `sub` (once `add`) becomes `ldc.i4 <category>; call NoWear.SubF/SubI/AddF`; the field stored after it decides float or int. The sites and their categories are in `src/Core/NoWearSites.cs` (table of version 1.2.1, see [no-wear.md](no-wear.md)) | 80: tyres 45, fuel and oil 13, engine parts 10, battery 10, water 2 |
+| Price info (`PriceInfo`) | in `DragRigidbody`, after `buyValue/sellValue.ToString()` of the notepad text: `+ PriceInfo.Suffix(pickup, buy)` | 4 |
+| Door icons (`DoorIcons`) | prefix `DoorIcons.Tick(this)` in `EnvironmentDoors.Update` | 1 |
+| Open all doors (`OpenDoors`) | prefix `OpenDoors.Trigger(this)` in `EnvironmentDoors.Trigger`; clears `isLocked` before the click coroutine reads it | 1 |
+| No border search (`NoBorderSearch`) | in the `BorderLogic.ReadThroughPapers` coroutine, every `"GuardToBoot"` passed to `StartCoroutine` goes through `BorderSearch.Guard`, which returns `"NoSearch"` when the mod is on | 6 |
+| Extra buttons (`ExtraButtons`) | prefix `if (ExtraButtons.Down(action)) gameObject.SendMessage("Trigger")` in the `Update` of seven dashboard controls; the hold and release checks of ignition and horn (`Input.GetKey/GetKeyUp`) replaced by `ExtraButtons.IgnitionHeld/IgnitionReleased/HornReleased`; the walking speed constant 8 in `RigidbodyController.FixedUpdate` replaced by `ExtraButtons.WalkSpeed()` | 7 + 4 + 2 + 2 + 1 |
+
+Extra buttons uses the fixed keys of version 1.2 (Space, F, H, J, K, L, R, Left Shift; see [extra-buttons.md](extra-buttons.md)), without the key binding page of 1.2.
+
+## Debug messages
+
+The setting `DebugMessages` (app: "Show mod messages in the game") makes the mods report when they act: a line `mod acted: …` in `output_log.txt` and a yellow line at the top left of the screen (a `MonoBehaviour` created on the first message). The same message appears at most once every five seconds. No border search also reports when the guard starts a search while the mod is off.
+
+## The app
+
+- Settings and backups live in `%APPDATA%\NorasJalopyMods`: `mods.ini` (mod selection, read by the game), `app.ini` (game folder), `backups\<id>\Assembly-UnityScript.dll` (the original, per game folder; `<id>` is derived from the folder path, `game-path.txt` names it).
+- The game folder is valid when it contains `Jalopy_Data/Managed/Assembly-UnityScript.dll`; the app accepts the folder itself, `Jalopy_Data`, `Managed`, or a file in them. Steam libraries (registry `SteamPath`, `libraryfolders.vdf`) are offered; the Steam build id and branch from `appmanifest_446020.acf` are shown as information.
+- The game version is identified only by the SHA-256 of `Assembly-UnityScript.dll`. States: original; patched by this version; changed by an older version or another tool, with the original recoverable; unsupported. The original is recovered from the app's backup, the DLL itself, or a backup of an older tool next to it (`Assembly-UnityScript.dll.*`, e.g. `.jalopymod-original` of 1.x or `.before-prototype`); the 1.1 byte No Wear patch is undone with the file offsets of the No Wear sites.
+- Apply with at least one mod: back up the original, patch, install the mod assembly, write `mods.ini`. Apply with no mod, or Restore original: write the original back byte for byte and remove the mod assembly. Both refuse to run while Jalopy runs and check the conflict rules of the catalog (`src/Core/ModCatalog.cs`) again before writing.
+- The catalog defines tab, category, warning (`!!`, shown as ⚠), deluxe marker, and conflicts; a mod that conflicts with a selected one is disabled with the reason in its tooltip.

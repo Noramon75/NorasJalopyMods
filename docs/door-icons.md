@@ -1,6 +1,6 @@
 # Door icons
 
-> Describes the game behavior behind this mod and its implementation in version 1.2.1 (PowerShell patcher; the paths below refer to commit `5a1e2d9`). Version 2.0 reimplements the mod.
+> Describes the game behavior behind this mod and its implementation in version 1.2.1 (PowerShell patcher; the paths below refer to commit `5a1e2d9`). Version 2.0 reimplements the mod; its hook is listed in [architecture.md](architecture.md#hooks).
 
 Shows the game's animated exit sign (the running-man sign above the car door when you can get out) above every door that can be opened.
 

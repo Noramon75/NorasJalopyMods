@@ -2,27 +2,46 @@
 
 A mod collection for [Jalopy](https://store.steampowered.com/app/446020/Jalopy/) (Steam App 446020), game version 1.0 (Steam beta branch `original_jalopy`). The mods change the game's `Jalopy_Data/Managed/Assembly-UnityScript.dll`; there is no mod loader.
 
-## Status
+## The app
 
-The repository is being rebuilt for version 2.0, a Windows app (`NorasJalopyMods.exe`) with the mods grouped in the tabs Quality of Life, Cheats, and Economy. It contains no runnable patcher at the moment.
+`NorasJalopyMods.exe` (version 2.0.0-prev, a preview of 2.0) installs the mods into the game and switches them on and off. It patches the game DLL once and puts the mod assembly `NorasJalopyMods.Game.dll` next to it; which mods act is read at game start from `%APPDATA%\NorasJalopyMods\mods.ini`. How it works: [docs/architecture.md](docs/architecture.md).
 
-The last runnable version is 1.2.1, a PowerShell console patcher marked as work in progress; it is in the Git history up to commit `5a1e2d9` (`src/main/JalopyMod.bat`, build and test scripts in `src/build` and `src/test`). Its changes are listed in [CHANGELOG.md](CHANGELOG.md).
+Requirements: Windows 10 or 11 with .NET Framework 4.8; Jalopy 1.0 (Steam beta branch `original_jalopy`).
 
-## Mods of version 1.2.1
+Use: unpack the package, start `NorasJalopyMods.exe`, choose the Jalopy folder, select mods, Apply, Start game. Restore original (or Apply with no mod selected) puts the original game file back byte for byte; the original is backed up in `%APPDATA%\NorasJalopyMods\backups`. The package's `README.txt` has the details for players.
 
-How each mod works in the game and how 1.2.1 implemented it:
-
-| Layer | Mod | What it does |
+| Tab | Mod | What it does |
 |---|---|---|
-| Quality of Life | [Price info](docs/price-info.md) | the inspector notepad rates the buy and sell value of trade goods |
+| Quality of Life | [Price info](docs/price-info.md) | the inspector notepad rates the buy and sell value of trade goods, e.g. `7.3 (Ø13.8 >>>)` |
 | Quality of Life | [Door icons](docs/door-icons.md) | the game's exit sign floats above every door that can be opened |
-| Quality of Life | [Basket collects](docs/basket-collect.md) | with a basket in hand, picked-up items go straight into it |
-| Quality of Life | [Extra buttons](docs/extra-buttons.md) | keys for dashboard controls in the driver's seat and a run key |
-| Cheats | [No Wear](docs/no-wear.md) | fuel, water, fuel-oil mix, battery charge, and part condition stop decreasing |
-| Cheats | [Open all doors](docs/open-doors.md) | every lockable door opens without key |
+| Quality of Life | [Extra buttons](docs/extra-buttons.md) | fixed keys for dashboard controls in the driver's seat and a run key |
+| Cheats | [No Wear](docs/no-wear.md): tyres, fuel and oil, water, engine parts, battery | each part keeps its condition or level |
+| Cheats | [Open all doors](docs/open-doors.md) ⚠ | every lockable door opens without key |
 | Cheats | [No border search](docs/no-border-search.md) | the border guard never searches the car |
 
+The Economy tab has no mods in this version. "Show mod messages in the game" shows a line on the screen and in `output_log.txt` whenever a mod acts.
+
 [Trade good prices](docs/trade-prices.md): price ranges of the six trade goods per country and economy state, derived from the game code.
+
+Version 1.2.1, a PowerShell console patcher, is in the Git history up to commit `5a1e2d9`; its changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
+## Development
+
+- .NET SDK 10 (`global.json`); the app targets .NET Framework 4.8, the mod assembly .NET 3.5, both through reference assembly packages, so the build also runs on Linux and WSL.
+- The game files are not in the repository. The mod assembly and the tests that patch need a copy of the game's `Jalopy_Data/Managed` folder with the original DLLs; its location is the MSBuild property `GameManaged`, default `.local/data/Managed` (`-p:GameManaged=<path>` to change it).
+- Gate: `scripts/gate.sh` builds the solution in Release and runs the tests; on WSL with Windows PowerShell it also runs `tests/Windows/Test-Windows.ps1` (patch, binding, and windows on .NET Framework 4.8). Tests that need the game copy are skipped without it.
+- Package: `scripts/package.sh` builds `dist/NorasJalopyMods-<version>.zip` with the app, `NorasJalopyMods.Core.dll`, `NorasJalopyMods.Game.dll`, `Mono.Cecil.dll`, and the texts in `src/App/package`.
+- The version is `VersionPrefix`/`VersionSuffix` in `Directory.Build.props`; the window title shows it (`v2.0-prev`).
+
+| Folder | Content |
+|---|---|
+| `src/App` | the Windows app |
+| `src/Core` | app logic and patcher |
+| `src/Game` | the mod assembly loaded by the game |
+| `src/Shared` | sources compiled into Core and Game |
+| `tests/Core.Tests` | xUnit tests (.NET 10) |
+| `tests/Windows` | checks on .NET Framework 4.8 |
+| `scripts` | gate and package |
 
 ## License
 
