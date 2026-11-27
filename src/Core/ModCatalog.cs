@@ -132,6 +132,17 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
+                Key = ModKeys.MirrorPosition, Name = "Mirror shows the car", Tab = ModTab.QualityOfLife, Category = "Car",
+                Description = "After loading, the adjustable mirror is in its second position (the one a click gives), not in the first.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.BatteryWhileEngineRuns, Name = "Battery keeps its charge while the engine runs", Tab = ModTab.QualityOfLife, Category = "Car",
+                Description = "No drain while the engine runs (in the game only the horn drains then).",
+                Conflicts = { new ModConflict(ModKeys.NoWearBattery, "No Wear: battery already keeps the charge in every case.") },
+            },
+            new ModInfo
+            {
                 Key = ModKeys.RemoveBackSeatBundle, Name = "Remove the back seat bundle", Tab = ModTab.QualityOfLife, Category = "Car",
                 Description = "Hides the covered bundle on the back seat of the car.",
             },
@@ -203,8 +214,8 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
-                Key = ModKeys.TyreKitNoBlowOut, Name = "Tyre repair kit: no early blow-out", Tab = ModTab.Cheats, Category = "Repairs",
-                Description = "A repaired tyre blows out only when fully worn, like a new one (normally at a random point below half).",
+                Key = ModKeys.TyreKitAlwaysRepairs, Name = "Tyre repair kit always repairs", Tab = ModTab.Cheats, Category = "Repairs",
+                Description = "The tyre repair kit also repairs loose tyres, and a repaired tyre blows out only when fully worn (normally at a random point below half).",
             },
             new ModInfo
             {

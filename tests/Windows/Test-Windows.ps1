@@ -90,6 +90,7 @@ try {
   Check ((Call 'Border' 'Penalty' @(20)) -eq 0) 'No border fines: driving fine dropped'
   Check ((Call 'Border' 'BannedNumber' @(3)) -eq -1) 'No illegal goods: nothing banned'
   Check ((Call 'Money' 'Add' @(250, -40)) -eq 10000) 'Infinite money: the wallet stays at 10000'
+  Check ((Call 'RepairKits' 'InEngine' @(0)) -eq 0) 'Tyre repair kit always repairs off: loose tyres refused'
   $borderType = $gameAsm.GetType('BorderLogic')
   $border = [Runtime.Serialization.FormatterServices]::GetUninitializedObject($borderType)
   $borderType.GetField('bannedGoodsFound').SetValue($border, 2); $borderType.GetField('stolenGoodsFound').SetValue($border, 1)

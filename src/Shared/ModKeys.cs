@@ -22,7 +22,7 @@ namespace NorasJalopyMods
         public const string SuperCleaner = "SuperCleaner";
         public const string RepairKitUnlimited = "RepairKitUnlimited";
         public const string TyreKitUnlimited = "TyreKitUnlimited";
-        public const string TyreKitNoBlowOut = "TyreKitNoBlowOut";
+        public const string TyreKitAlwaysRepairs = "TyreKitAlwaysRepairs";
         public const string Weather = "Weather";
         public const string CarNeverDirty = "CarNeverDirty";
         public const string NoBorderFines = "NoBorderFines";
@@ -31,6 +31,8 @@ namespace NorasJalopyMods
         public const string RepairedPartsValue = "RepairedPartsValue";
         public const string SilentAlarmClock = "SilentAlarmClock";
         public const string RemoveBackSeatBundle = "RemoveBackSeatBundle";
+        public const string BatteryWhileEngineRuns = "BatteryWhileEngineRuns";
+        public const string MirrorPosition = "MirrorPosition";
 
         // Not a mod: on-screen messages whenever a mod acts (for testing).
         public const string DebugMessages = "DebugMessages";

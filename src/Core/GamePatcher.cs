@@ -37,7 +37,7 @@ namespace NorasJalopyMods.Core
             ["SuperCleaner"] = 20,
             ["RepairKitUnlimited"] = 1,
             ["TyreKitUnlimited"] = 1,
-            ["TyreKitNoBlowOut"] = 1,
+            ["TyreKitAlwaysRepairs"] = 1,
             ["Weather"] = 1,
             ["TimeOfDay"] = 1,
             ["CarNeverDirty.Rate"] = 8,
@@ -51,6 +51,8 @@ namespace NorasJalopyMods.Core
             ["RepairedPartsValue"] = 2,
             ["SilentAlarmClock"] = 1,
             ["RemoveBackSeatBundle"] = 1,
+            ["TyreKitAlwaysRepairs.Loose"] = 1,
+            ["MirrorPosition"] = 1,
         };
 
         // Dashboard control class -> action name passed to ExtraButtons.Down.
@@ -339,7 +341,7 @@ namespace NorasJalopyMods.Core
             counts["TyreKitUnlimited"] = tyreKit;
 
             // EngineComponent.TyreRepairKitActions: tyrePopCondition = Random.Range(0, 0.5) -> RepairKits.PopCondition.
-            counts["TyreKitNoBlowOut"] = Swap(FindMethod(module, "EngineComponent", "TyreRepairKitActions"),
+            counts["TyreKitAlwaysRepairs"] = Swap(FindMethod(module, "EngineComponent", "TyreRepairKitActions"),
                 "System.Single UnityEngine.Random::Range(System.Single,System.Single)", refs.Get("RepairKits", "PopCondition"));
         }
 
@@ -475,6 +477,23 @@ namespace NorasJalopyMods.Core
                 + ReplaceCall(FindMethod(module, "RepairKit", "ToolRackSpannerRot"), "EngineComponent", "ReEnableFunctionality", repaired);
             counts["SilentAlarmClock"] = ReplaceCall(FindMethod(module, "AlarmClock", "Start"), "AlarmClock", "AlarmGo", refs.Get("Comfort", "Alarm"));
             counts["RemoveBackSeatBundle"] = Prefix(module, "CarLogic", "Update", refs.Get("Comfort", "Tick"));
+            counts["MirrorPosition"] = Prefix(module, "MirrorLogic", "Start", refs.Get("Comfort", "Mirror"));
+
+            // RepairKit.Action: the tyre repair kit refuses unless "tyre.isInEngine == 1"; the value
+            // goes through RepairKits.InEngine.
+            var inEngine = refs.Get("RepairKits", "InEngine");
+            var action = FindMethodByName(module, "RepairKit", "Action");
+            var ail = action.Body.GetILProcessor();
+            int loose = 0;
+            foreach (var ins in action.Body.Instructions.ToList())
+            {
+                if (IsField(ins, OpCodes.Ldfld, "ObjectPickup", "isInEngine") && ins.Next.OpCode == OpCodes.Ldc_I4_1 && ins.Next.Next.OpCode == OpCodes.Bne_Un)
+                {
+                    ail.InsertAfter(ins, ail.Create(OpCodes.Call, inEngine));
+                    loose++;
+                }
+            }
+            counts["TyreKitAlwaysRepairs.Loose"] = loose;
         }
 
         // Replaces every "callvirt Type::Method" (an instance method without arguments) in a method

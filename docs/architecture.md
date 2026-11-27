@@ -37,7 +37,7 @@ Counts are those of game 1.0; any other count aborts the patch.
 | Car never dirty (`CarNeverDirty`) | in `CarLogic.Update`, the dirt rates `c * deltaTime` (locals 1–4) go through `Dirt.Rate`; prefix `if (Dirt.Skip()) return;` in the 8 `Director.*PuddleSplash/Glide`; every `ES2.Load<float>("…dirt…")` of the car's start coroutine and `CarPerformance.LoadTyreComponents` goes through `Dirt.Level` | 8 + 8 + 22 |
 | Repair kit unlimited (`RepairKitUnlimited`) | in `RepairKit.SpannerRot`, the `add` of `spannerDamageLvl + used` becomes `RepairKits.Use` | 1 |
 | Tyre repair kit unlimited (`TyreKitUnlimited`) | in `RepairKit.TyreRepairKitRot`, `kit.Destroy()` becomes `RepairKits.TyreKitDone(kit)` | 1 |
-| Tyre repair kit: no early blow-out (`TyreKitNoBlowOut`) | in `EngineComponent.TyreRepairKitActions`, `Random.Range(0, 0.5)` for `tyrePopCondition` becomes `RepairKits.PopCondition` | 1 |
+| Tyre repair kit always repairs (`TyreKitAlwaysRepairs`) | in `RepairKit.Action`, the tyre's `isInEngine` in the check "mounted" goes through `RepairKits.InEngine`; in `EngineComponent.TyreRepairKitActions`, `Random.Range(0, 0.5)` for `tyrePopCondition` becomes `RepairKits.PopCondition` | 1 + 1 |
 | Weather (`Weather`, option) | in `RouteGenerator.GetPrecipitation`, the final `GetRoute1()` becomes `Weather.Roll(this)`, which sets the four thresholds first | 1 |
 | No border fines (`NoBorderFines`) | in `CarLogic.TrafficLightPenalty` and `PenaltyUp`, `penaltyFare + 10` goes through `Border.Penalty`; prefix `Border.Search(this)` in `BorderLogic.BannedGoodsSearch` | 2 + 1 |
 | No illegal goods (`NoIllegalGoods`) | in `BorderLogic.PerformBootSearch` and `PerformCrateSearch`, `bannedNumber` in the comparisons goes through `Border.BannedNumber`; `SpawnSignage()` in the border's start coroutine becomes `Border.Signage(this)` | 6 + 1 |
@@ -45,9 +45,11 @@ Counts are those of game 1.0; any other count aborts the patch.
 | Repaired parts gain value (`RepairedPartsValue`) | in `RepairKit.SpannerRot` and `ToolRackSpannerRot`, `part.ReEnableFunctionality()` becomes `Comfort.Repaired(part)` | 2 |
 | Silent alarm clock (`SilentAlarmClock`) | in `AlarmClock.Start`, `AlarmGo()` becomes `Comfort.Alarm(this)` | 1 |
 | Remove the back seat bundle (`RemoveBackSeatBundle`) | prefix `Comfort.Tick(this)` in `CarLogic.Update` | 1 |
+| Mirror shows the car (`MirrorPosition`) | prefix `Comfort.Mirror(this)` in `MirrorLogic.Start` | 1 |
+| Battery keeps its charge while the engine runs (`BatteryWhileEngineRuns`) | no hook of its own: the No Wear battery sites (`NoWear.SubF`, category battery) keep the charge while `CarLogic.engineOn` is set and No Wear: battery is off | 0 |
 | (diagnostics for a planned time-of-day mod) | prefix `TimeOfDay.Attach(this)` in `RouteGenerator.Start`; with mod messages on it logs the day-night transitions of `DNC_DayNight` | 1 |
 
-The game behavior behind the newer mods: [weather.md](weather.md), [dirt-and-cleaning.md](dirt-and-cleaning.md), [repair-kits.md](repair-kits.md), [border-and-money.md](border-and-money.md), [home-and-car.md](home-and-car.md).
+The game behavior behind the newer mods: [weather.md](weather.md), [dirt-and-cleaning.md](dirt-and-cleaning.md), [repair-kits.md](repair-kits.md), [border-and-money.md](border-and-money.md), [home-and-car.md](home-and-car.md) (alarm clock, back seat, mirror, battery).
 
 Extra buttons uses the fixed keys of version 1.2 (Space, F, H, J, K, L, R, Left Shift; see [extra-buttons.md](extra-buttons.md)), without the key binding page of 1.2.
 

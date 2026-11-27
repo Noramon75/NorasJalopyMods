@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // Repair kit unlimited, Tyre repair kit unlimited, Tyre repair kit: no early blow-out.
+    // Repair kit unlimited, Tyre repair kit unlimited, Tyre repair kit always repairs.
     // RepairKit is one script for the repair kit, the tyre repair kit (isTyreRepairKit), and the
     // garage tool rack. The repair kit has a budget of 3.0 condition units (spannerDamageLvl, up to
     // 1.0 per use); the tyre repair kit is destroyed after one use.
@@ -10,7 +10,7 @@ namespace NorasJalopyMods
     {
         static bool? kitUnlimited;
         static bool? tyreKitUnlimited;
-        static bool? noBlowOut;
+        static bool? alwaysRepairs;
 
         // Replaces "spannerDamageLvl + used" in RepairKit.SpannerRot: the used budget stays.
         public static float Use(float spent, float used)
@@ -42,13 +42,30 @@ namespace NorasJalopyMods
             }
         }
 
+        static bool AlwaysRepairs
+        {
+            get
+            {
+                if (alwaysRepairs == null) { alwaysRepairs = Settings.On(ModKeys.TyreKitAlwaysRepairs); }
+                return alwaysRepairs.Value;
+            }
+        }
+
+        // ObjectPickup.isInEngine of the tyre in RepairKit.Action: the tyre repair kit works only on
+        // mounted tyres (1); with the mod every tyre counts as mounted.
+        public static int InEngine(int inEngine)
+        {
+            if (!AlwaysRepairs || inEngine == 1) { return inEngine; }
+            Messages.Show(ModKeys.TyreKitAlwaysRepairs + ".Loose", "Tyre repair kit always repairs: works on a loose tyre");
+            return 1;
+        }
+
         // Replaces Random.Range(0, 0.5) for tyrePopCondition in EngineComponent.TyreRepairKitActions:
         // a repaired tyre then blows out only when fully worn, like a new one.
         public static float PopCondition(float min, float max)
         {
-            if (noBlowOut == null) { noBlowOut = Settings.On(ModKeys.TyreKitNoBlowOut); }
-            if (!noBlowOut.Value) { return Random.Range(min, max); }
-            Messages.Show(ModKeys.TyreKitNoBlowOut, "Tyre repair kit: no early blow-out for this tyre");
+            if (!AlwaysRepairs) { return Random.Range(min, max); }
+            Messages.Show(ModKeys.TyreKitAlwaysRepairs, "Tyre repair kit always repairs: no early blow-out for this tyre");
             return 0f;
         }
     }

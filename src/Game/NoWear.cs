@@ -25,9 +25,34 @@ namespace NorasJalopyMods
             if (wear) { Messages.Show(ModKeys.NoWear[category], "No Wear kept " + Names[category] + " from wearing"); }
         }
 
+        // Battery keeps its charge while the engine runs (a QoL mod): of the battery sites only the
+        // horn drains while the engine runs; the others drain only with the engine off.
+        const int Battery = 4;
+        static bool? whileRunning;
+        static CarLogic car;
+
+        static bool KeepWhileRunning(int category, float amount)
+        {
+            if (category != Battery || amount == 0f) { return false; }
+            if (whileRunning == null) { whileRunning = Settings.On(ModKeys.BatteryWhileEngineRuns); }
+            if (!whileRunning.Value) { return false; }
+            if (!EngineRunning()) { return false; }
+            Messages.Show(ModKeys.BatteryWhileEngineRuns, "Battery keeps its charge while the engine runs");
+            return true;
+        }
+
+        // Engine calls (FindObjectOfType, UnityEngine.Object ==) in their own method: a method that
+        // calls the engine cannot even be compiled outside Unity, and the offline tests call SubF.
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static bool EngineRunning()
+        {
+            if (car == null) { car = UnityEngine.Object.FindObjectOfType(typeof(CarLogic)) as CarLogic; }
+            return car != null && car.engineOn;
+        }
+
         public static float SubF(float value, float amount, int category)
         {
-            if (!On(category)) { return value - amount; }
+            if (!On(category)) { return KeepWhileRunning(category, amount) ? value : value - amount; }
             Report(category, amount != 0f);
             return value;
         }

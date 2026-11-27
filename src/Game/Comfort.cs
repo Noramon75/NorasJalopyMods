@@ -10,6 +10,7 @@ namespace NorasJalopyMods
         static bool? partValue;
         static bool? silentAlarm;
         static bool? backSeat;
+        static bool? mirror;
         static readonly HashSet<int> cars = new HashSet<int>();
 
         // Replaces part.ReEnableFunctionality() after a repair with the repair kit or the tool rack.
@@ -33,6 +34,20 @@ namespace NorasJalopyMods
             if (silentAlarm == null) { silentAlarm = Settings.On(ModKeys.SilentAlarmClock); }
             if (!silentAlarm.Value) { clock.AlarmGo(); return; }
             Messages.Show(ModKeys.SilentAlarmClock, "Silent alarm clock: the alarm did not ring");
+        }
+
+        // Start of MirrorLogic.Start (each adjustable mirror). A click toggles a mirror between two
+        // positions (currentPos 0 and 1, rotations positionRotation[0] and [1]); after loading it is
+        // always in position 0. With the mod it starts in position 1.
+        public static void Mirror(MirrorLogic m)
+        {
+            if (mirror == null) { mirror = Settings.On(ModKeys.MirrorPosition); }
+            if (!mirror.Value || m.currentPos != 0 || m.positionRotation == null || m.positionRotation.Length < 2) { return; }
+            Transform t = m.transform.parent;
+            if (t == null) { return; }
+            t.localRotation = Quaternion.Euler(m.positionRotation[1]);
+            m.currentPos = 1;
+            Messages.Show(ModKeys.MirrorPosition + "." + t.name, "Mirror " + t.name + " set to its second position");
         }
 
         // Start of CarLogic.Update: hides the bundle on the back seat (GameObject "backseatJunk",

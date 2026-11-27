@@ -18,6 +18,8 @@ Use: unpack the package, start `NorasJalopyMods.exe`, choose the Jalopy folder, 
 | Quality of Life | [Repaired parts gain value](docs/repair-kits.md) | a repaired part's sell value follows its new condition |
 | Quality of Life | [Silent alarm clock](docs/home-and-car.md) | the alarm clock at home does not ring |
 | Quality of Life | [Remove the back seat bundle](docs/home-and-car.md) | hides the covered bundle on the back seat |
+| Quality of Life | [Mirror shows the car](docs/home-and-car.md) | after loading, the mirror is in its second position |
+| Quality of Life | [Battery keeps its charge while the engine runs](docs/home-and-car.md) | no drain while the engine runs |
 | Cheats | [No Wear](docs/no-wear.md): tyres, fuel and oil, water, engine parts, battery | each part keeps its condition or level |
 | Cheats | [Open all doors](docs/open-doors.md) ⚠ | every lockable door opens without key |
 | Cheats | [No border search](docs/no-border-search.md) | the border guard never searches the car |
@@ -28,7 +30,7 @@ Use: unpack the package, start `NorasJalopyMods.exe`, choose the Jalopy folder, 
 | Cheats | [Car never dirty](docs/dirt-and-cleaning.md) | no dirt from roads, grass, and puddles |
 | Cheats | [Sponge never runs out](docs/dirt-and-cleaning.md), [Super cleaner](docs/dirt-and-cleaning.md) | the sponge stays clean; one wipe cleans a part |
 | Cheats | [Repair kit unlimited](docs/repair-kits.md), [Tyre repair kit unlimited](docs/repair-kits.md) | the kits are never used up |
-| Cheats | [Tyre repair kit: no early blow-out](docs/repair-kits.md) | a repaired tyre bursts only when fully worn |
+| Cheats | [Tyre repair kit always repairs](docs/repair-kits.md) | also loose tyres; a repaired tyre bursts only when fully worn |
 
 The Economy tab has no mods in this version. "Show mod messages in the game" shows a line on the screen and in `output_log.txt` whenever a mod acts.
 

@@ -1,6 +1,8 @@
-# Alarm clock and back seat
+# Alarm clock, back seat, mirror, and battery
 
-Game behavior behind the mods Silent alarm clock and Remove the back seat bundle, derived from the code and the scene data of game 1.0 (2026-11-27); not yet checked in game.
+Game behavior behind the mods Silent alarm clock, Remove the back seat bundle, Mirror shows the car, and Battery keeps its charge while the engine runs, derived from the code and the scene data of game 1.0 (2026-11-27); not yet checked in game.
 
 - Alarm clock: `AlarmClock.Start` starts the alarm (`AlarmGo`) on the clock at home unless the saved `alarmSilent` is set; it rings for 7 seconds or until the button is pressed, which saves `alarmSilent`. Silent alarm clock skips `AlarmGo`; nothing is saved, the button stays in its position.
 - Back seat: the covered bundle is the object `backseatJunk` in the game scene, a mesh below the car's frame without collider or script; nothing in the code refers to it. Remove the back seat bundle deactivates it once per car (prefix in `CarLogic.Update`).
+- Mirror: an adjustable mirror (`MirrorLogic`) toggles on a click between two rotations (`currentPos` 0 and 1, `positionRotation[0]` and `[1]`); after loading it is always in position 0. Mirror shows the car sets position 1 at the start (`MirrorLogic.Start`), without the animation and sound of a click. It acts on every adjustable mirror; the mod message names each one.
+- Battery: the charge drains with the engine off through radio, wipers, lights, and ceiling light (`CarLogic.Update`, 0.025 per second each) and while cranking (`IgnitionLogic.Update`); the horn drains always (`CarHorn.Update`). Nothing charges the battery. Battery keeps its charge while the engine runs therefore stops the horn drain while the engine runs; it is not combinable with No Wear: battery, which stops every drain.
