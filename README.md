@@ -15,9 +15,20 @@ Use: unpack the package, start `NorasJalopyMods.exe`, choose the Jalopy folder, 
 | Quality of Life | [Price info](docs/price-info.md) | the inspector notepad rates the buy and sell value of trade goods, e.g. `7.3 (Ø13.8 >>>)` |
 | Quality of Life | [Door icons](docs/door-icons.md) | the game's exit sign floats above every door that can be opened |
 | Quality of Life | [Extra buttons](docs/extra-buttons.md) | fixed keys for dashboard controls in the driver's seat and a run key |
+| Quality of Life | [Repaired parts gain value](docs/repair-kits.md) | a repaired part's sell value follows its new condition |
+| Quality of Life | [Silent alarm clock](docs/home-and-car.md) | the alarm clock at home does not ring |
+| Quality of Life | [Remove the back seat bundle](docs/home-and-car.md) | hides the covered bundle on the back seat |
 | Cheats | [No Wear](docs/no-wear.md): tyres, fuel and oil, water, engine parts, battery | each part keeps its condition or level |
 | Cheats | [Open all doors](docs/open-doors.md) ⚠ | every lockable door opens without key |
 | Cheats | [No border search](docs/no-border-search.md) | the border guard never searches the car |
+| Cheats | [No border fines](docs/border-and-money.md) | no driving fines and no fines for found goods |
+| Cheats | [No illegal goods](docs/border-and-money.md) | no trade good is banned at the border |
+| Cheats | [Infinite money](docs/border-and-money.md) | the wallet always holds 10000 |
+| Cheats | [Weather](docs/weather.md) | always sun, light rain, heavy rain, or fog, or never fog |
+| Cheats | [Car never dirty](docs/dirt-and-cleaning.md) | no dirt from roads, grass, and puddles |
+| Cheats | [Sponge never runs out](docs/dirt-and-cleaning.md), [Super cleaner](docs/dirt-and-cleaning.md) | the sponge stays clean; one wipe cleans a part |
+| Cheats | [Repair kit unlimited](docs/repair-kits.md), [Tyre repair kit unlimited](docs/repair-kits.md) | the kits are never used up |
+| Cheats | [Tyre repair kit: no early blow-out](docs/repair-kits.md) | a repaired tyre bursts only when fully worn |
 
 The Economy tab has no mods in this version. "Show mod messages in the game" shows a line on the screen and in `output_log.txt` whenever a mod acts.
 
