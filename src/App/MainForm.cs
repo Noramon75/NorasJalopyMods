@@ -99,11 +99,6 @@ namespace NorasJalopyMods.App
                         allBoxes[all] = keys;
                         inner.Controls.Add(all);
                     }
-                    // Mods without descriptions (the weather switches) share one row.
-                    FlowLayoutPanel row = inCategory.All(m => string.IsNullOrEmpty(m.Description) && !m.HasOptions)
-                        ? new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = true, Margin = new Padding(0, 0, 0, 6) }
-                        : null;
-                    if (row != null) { inner.Controls.Add(row); }
                     foreach (var mod in inCategory)
                     {
                         if (mod.HasOptions)
@@ -111,16 +106,17 @@ namespace NorasJalopyMods.App
                             AddChoice(inner, mod);
                             continue;
                         }
+                        bool described = !string.IsNullOrEmpty(mod.Description);
                         var box = new ToggleSwitch
                         {
                             Text = mod.Name + (mod.Warning ? WarningMark : "") + (mod.Deluxe ? " [deluxe]" : ""),
-                            Tag = mod, Margin = new Padding(3, 3, row != null ? 18 : 3, 0),
+                            // Without a description line the switch keeps the gap below itself.
+                            Tag = mod, Margin = new Padding(3, 3, 3, described ? 0 : 6),
                         };
                         box.CheckedChanged += (s, e) => SelectionChanged();
                         boxes[mod.Key] = box;
-                        if (row != null) { row.Controls.Add(box); continue; }
                         inner.Controls.Add(WithHelp(box, mod));
-                        if (!string.IsNullOrEmpty(mod.Description))
+                        if (described)
                         {
                             // The warning text is in the tooltip only (user, 2026-11-27).
                             inner.Controls.Add(new Label

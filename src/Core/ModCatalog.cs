@@ -120,8 +120,7 @@ namespace NorasJalopyMods.Core
         // Notes shown at the top of a category box.
         public static IReadOnlyDictionary<string, string> CategoryNotes { get; } = new Dictionary<string, string>
         {
-            ["Weather"] = "Which weather can occur when the game rolls it (loading, sleeping, changing the map). All on is the game's weather. " +
-                "Fog is a weather of its own in the game.",
+            ["Weather"] = "Which weather can occur when the game rolls it (loading, sleeping, changing the map). All on is the game's weather.",
         };
 
         static ModInfo Weather(string key, string name) => new ModInfo
