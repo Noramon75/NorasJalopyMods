@@ -20,6 +20,7 @@ namespace NorasJalopyMods.App
             StartPosition = FormStartPosition.CenterScreen;
             AutoScaleMode = AutoScaleMode.Font;
             Font = SystemFonts.MessageBoxFont;
+            Icon = Program.AppIcon;
             ClientSize = new Size(560, 150);
 
             var info = new Label

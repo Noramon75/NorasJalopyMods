@@ -32,6 +32,7 @@ Version 1.2.1, a PowerShell console patcher, is in the Git history up to commit 
 - Gate: `scripts/gate.sh` builds the solution in Release and runs the tests; on WSL with Windows PowerShell it also runs `tests/Windows/Test-Windows.ps1` (patch, binding, and windows on .NET Framework 4.8). Tests that need the game copy are skipped without it.
 - Package: `scripts/package.sh` builds `dist/NorasJalopyMods-<version>.zip` with the app, `NorasJalopyMods.Core.dll`, `NorasJalopyMods.Game.dll`, `Mono.Cecil.dll`, and the texts in `src/App/package`.
 - The version is `VersionPrefix`/`VersionSuffix` in `Directory.Build.props`; the window title shows it (`v2.0-prev`).
+- The app icon is made from the game's Steam artwork and is not in the repository; the build embeds the file in the MSBuild property `AppIcon` (default `.local/data/app.ico`) when it exists, otherwise the app has the default icon.
 
 | Folder | Content |
 |---|---|

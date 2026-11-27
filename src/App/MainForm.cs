@@ -39,6 +39,7 @@ namespace NorasJalopyMods.App
             this.game = game;
             Text = Program.Title;
             Font = SystemFonts.MessageBoxFont;
+            Icon = Program.AppIcon;
             AutoScaleMode = AutoScaleMode.Font;
             StartPosition = FormStartPosition.CenterScreen;
             ClientSize = new Size(660, 700);

@@ -20,6 +20,16 @@ namespace NorasJalopyMods.App
             Application.Run(new MainForm(paths, game));
         }
 
+        // The icon embedded in the exe (default icon when the build had none).
+        public static System.Drawing.Icon AppIcon
+        {
+            get
+            {
+                try { return System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath); }
+                catch (ArgumentException) { return null; }
+            }
+        }
+
         // "Noras Jalopy Mods v2.0-prev": major.minor (patch if not 0) and the suffix until the release.
         public static string Title
         {
