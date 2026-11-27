@@ -9,7 +9,7 @@ using NorasJalopyMods.Core;
 
 namespace NorasJalopyMods.App
 {
-    // Main window (fixed 800x600): the mods in the tabs Quality of Life, Cheats, and Economy, the
+    // Main window (fixed 800x800): the mods in the tabs Quality of Life, Cheats, and Economy, the
     // game folder and its state in the tab Game, and the buttons Apply, Restore original, and
     // Start game.
     internal sealed class MainForm : Form
@@ -52,7 +52,7 @@ namespace NorasJalopyMods.App
             Icon = Program.AppIcon;
             AutoScaleMode = AutoScaleMode.Font;
             StartPosition = FormStartPosition.CenterScreen;
-            Size = new Size(800, 600);
+            Size = new Size(800, 800);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             DoubleBuffered = true;
