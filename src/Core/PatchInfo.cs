@@ -14,7 +14,7 @@ namespace NorasJalopyMods.Core
         // The DLL patched by this app version (all hooks, calling into NorasJalopyMods.Game 2.0.0.0).
         // Changes only when hooks change, not when the mod logic in NorasJalopyMods.Game changes.
         // Checked by the tests against a real patch run.
-        public const string PatchedHash = "01ecb7abb14a034f044291984689b4b37cda454490383591ec3528e1b961824f";
+        public const string PatchedHash = "4e0943b5b0ed9a3012c33597fc474167ae8b7d66aed2354866838eff1f9dc237";
 
         // The old No Wear byte patcher (1.1): 80 opcodes replaced by pop; undone with NoWearSites.
         public const string NoWearBytePatchHash = "97b589e88922382f5524716c93ea2a4329f9bba02a714de7758e5a97812edbe2";

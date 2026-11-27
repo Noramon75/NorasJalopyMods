@@ -8,6 +8,7 @@ namespace NorasJalopyMods
         public const string Version = "Version";
 
         public const string PriceInfo = "PriceInfo";
+        public const string PriceBothValues = "PriceBothValues";
         public const string DoorIcons = "DoorIcons";
         public const string ExtraButtons = "ExtraButtons";
 
@@ -23,7 +24,11 @@ namespace NorasJalopyMods
         public const string RepairKitUnlimited = "RepairKitUnlimited";
         public const string TyreKitUnlimited = "TyreKitUnlimited";
         public const string TyreKitAlwaysRepairs = "TyreKitAlwaysRepairs";
-        public const string Weather = "Weather";
+        // Weather: each key leaves one weather out ("1"); none set = the game's weather.
+        public const string WeatherNoSun = "Weather.NoSun";
+        public const string WeatherNoLightRain = "Weather.NoLightRain";
+        public const string WeatherNoHeavyRain = "Weather.NoHeavyRain";
+        public const string WeatherNoFog = "Weather.NoFog";
         public const string CarNeverDirty = "CarNeverDirty";
         public const string NoBorderFines = "NoBorderFines";
         public const string NoIllegalGoods = "NoIllegalGoods";

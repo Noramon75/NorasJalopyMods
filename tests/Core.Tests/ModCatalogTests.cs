@@ -49,10 +49,34 @@ namespace NorasJalopyMods.Core.Tests
             Assert.All(ModCatalog.Current.Mods, m =>
             {
                 Assert.False(string.IsNullOrEmpty(m.Name));
-                Assert.False(string.IsNullOrEmpty(m.Description));
+                Assert.True(m.Inverted || !string.IsNullOrEmpty(m.Description), m.Key + " has no description");
                 Assert.False(string.IsNullOrEmpty(m.Category));
                 Assert.True(!m.Warning || !string.IsNullOrEmpty(m.WarningText), m.Key + " warns without text");
             });
+        }
+
+        [Fact]
+        public void Keep_one_group_cannot_be_selected_completely()
+        {
+            var catalog = new ModCatalog(new[]
+            {
+                new ModInfo { Key = "X", Name = "X", Category = "W", Inverted = true, KeepOne = "one must stay" },
+                new ModInfo { Key = "Y", Name = "Y", Category = "W", Inverted = true, KeepOne = "one must stay" },
+                new ModInfo { Key = "Z", Name = "Z", Category = "Other" },
+            });
+            Assert.Null(catalog.BlockReason("X", new[] { "Z" }));
+            Assert.Equal("one must stay", catalog.BlockReason("X", new[] { "Y" }));
+            Assert.Empty(catalog.Violations(new[] { "X", "Z" }));
+            Assert.Equal(new[] { "W: one must stay" }, catalog.Violations(new[] { "X", "Y" }));
+        }
+
+        [Fact]
+        public void Weather_switches_keep_one_weather()
+        {
+            var weather = ModCatalog.Current.Mods.Where(m => m.Category == "Weather").Select(m => m.Key).ToList();
+            Assert.Equal(4, weather.Count);
+            Assert.NotNull(ModCatalog.Current.BlockReason(weather[0], weather.Skip(1).ToList()));
+            Assert.NotEmpty(ModCatalog.Current.Violations(weather));
         }
 
         [Fact]

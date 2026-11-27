@@ -11,6 +11,7 @@ namespace NorasJalopyMods
         static bool? silentAlarm;
         static bool? backSeat;
         static bool? mirror;
+        const string WingMirror = "WingMirror";
         static readonly HashSet<int> cars = new HashSet<int>();
 
         // Replaces part.ReEnableFunctionality() after a repair with the repair kit or the tool rack.
@@ -36,15 +37,17 @@ namespace NorasJalopyMods
             Messages.Show(ModKeys.SilentAlarmClock, "Silent alarm clock: the alarm did not ring");
         }
 
-        // Start of MirrorLogic.Start (each adjustable mirror). A click toggles a mirror between two
-        // positions (currentPos 0 and 1, rotations positionRotation[0] and [1]); after loading it is
-        // always in position 0. With the mod it starts in position 1.
+        // Start of MirrorLogic.Start. MirrorLogic moves every clickable flap of the car: the wing
+        // mirror ("WingMirror"), the rear-view mirror, and both sun visors ("Mirror L/R Sunguard",
+        // user's in-game log 2026-11-27). A click toggles between two positions (currentPos 0 and 1,
+        // rotations positionRotation[0] and [1]); after loading each is in position 0. With the
+        // mod only the wing mirror starts in position 1.
         public static void Mirror(MirrorLogic m)
         {
             if (mirror == null) { mirror = Settings.On(ModKeys.MirrorPosition); }
             if (!mirror.Value || m.currentPos != 0 || m.positionRotation == null || m.positionRotation.Length < 2) { return; }
             Transform t = m.transform.parent;
-            if (t == null) { return; }
+            if (t == null || t.name.IndexOf(WingMirror, System.StringComparison.Ordinal) < 0) { return; }
             t.localRotation = Quaternion.Euler(m.positionRotation[1]);
             m.currentPos = 1;
             Messages.Show(ModKeys.MirrorPosition + "." + t.name, "Mirror " + t.name + " set to its second position");

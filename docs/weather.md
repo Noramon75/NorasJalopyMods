@@ -1,6 +1,6 @@
 # Weather
 
-Game behavior behind the mod Weather, derived from the code of game 1.0 (2026-11-27); not yet checked in game.
+Game behavior behind the mod Weather, derived from the code of game 1.0 (2026-11-27). In game (user, 2026-11-27): "always heavy rain" of the first version works; the weather switches are not yet checked.
 
 ## How the game picks the weather
 
@@ -12,4 +12,6 @@ Game behavior behind the mod Weather, derived from the code of game 1.0 (2026-11
 
 ## The mod
 
-Weather.Roll sets the thresholds before the roll: always sun (100, 100, 100, 100), always fog (−1, 100, 100, 100), always light rain (−1, −1, 100, 100), always heavy rain (−1, −1, −1, 100); never fog makes the fog band empty, its share goes to sun. Map icons, codes, and visuals agree because `SetWeather` compares with the same thresholds. Grip and tyre wear follow the weather as in the game.
+- One switch per weather (sun, light rain, heavy rain, fog), all on by default; all on is the game's weather. At least one stays on. A switched-off weather is stored as `Weather.NoSun`, `Weather.NoLightRain`, `Weather.NoHeavyRain`, `Weather.NoFog` = 1 in `mods.ini`.
+- `Weather.Roll` sets new thresholds before the roll (`WeatherBands` in `src/Shared`): left-out weathers get an empty band, the allowed ones share the 101 rolls in the proportion the game gives them on this level, and the last allowed band ends at 100, so every roll matches. If no allowed weather has a share on this level (for example only heavy rain on the first level), they share the rolls equally.
+- Map icons, codes, and visuals agree because `SetWeather` compares with the same thresholds. Grip and tyre wear follow the weather as in the game.

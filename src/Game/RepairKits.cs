@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using UnityEngine;
 
 namespace NorasJalopyMods
@@ -40,6 +41,30 @@ namespace NorasJalopyMods
             {
                 iTween.RotateTo(kit.gameObject, iTween.Hash("rotation", kit.rotation[0], "islocal", true, "time", 0.3f));
             }
+        }
+
+        // Start of RepairKit.Action(target), diagnostics only (mod messages on): what the kit was
+        // used on and the values the game checks there. DragRigidbody calls Action only for a
+        // "Pickup" with an EngineComponent whose condition is below its durability.
+        public static void Inspect(RepairKit kit, GameObject target)
+        {
+            if (!Messages.Enabled) { return; }
+            Describe(kit, target);
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void Describe(RepairKit kit, GameObject target)
+        {
+            if (kit == null || target == null) { return; }
+            EngineComponent part = target.GetComponent(typeof(EngineComponent)) as EngineComponent;
+            ObjectPickup pickup = target.GetComponent(typeof(ObjectPickup)) as ObjectPickup;
+            string text = (kit.isTyreRepairKit ? "Tyre repair kit" : "Repair kit") + " on " + target.name;
+            if (part != null) { text += ": condition " + part.condition + " of " + part.durability + (part.roadGrip > 0f || part.wetGrip > 0f || part.offRoadGrip > 0f ? ", tyre" : ""); }
+            if (pickup != null) { text += pickup.isInEngine ? ", mounted" : ", loose"; }
+            ObjectPickup own = kit.GetComponent(typeof(ObjectPickup)) as ObjectPickup;
+            if (own != null && !own.isPurchased) { text += ", kit not paid"; }
+            if (kit.restrictAction) { text += ", kit busy"; }
+            Messages.Show("RepairKits.Inspect", text);
         }
 
         static bool AlwaysRepairs

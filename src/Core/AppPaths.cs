@@ -20,6 +20,11 @@ namespace NorasJalopyMods.Core
         // Backups are kept per game folder, so a backup of one installation is never used for another.
         public string BackupDir(string gameDir) => Path.Combine(Root, "backups", FolderId(gameDir));
 
+        // The game's own save folder (Unity's persistentDataPath of MinskWorks/Jalopy): the
+        // user's AppData\LocalLow\MinskWorks\Jalopy.
+        public static string SaveGameDir => Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "AppData", "LocalLow", "MinskWorks", "Jalopy");
+
         public static string FolderId(string gameDir)
         {
             string normalized = Path.GetFullPath(gameDir).TrimEnd('\\', '/').ToLowerInvariant();

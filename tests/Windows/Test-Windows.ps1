@@ -104,14 +104,11 @@ try {
   Check (-not $doorType.GetField('isLocked').GetValue($door)) 'Open all doors unlocks a locked door'
 
   $pickupType = $gameAsm.GetType('ObjectPickup')
-  $suffix = $mods.GetType('NorasJalopyMods.PriceInfo').GetMethod('Suffix')
+  # The notepad text itself is tested in Core.Tests (PriceRating); the game's labels need Unity.
   $p = [Runtime.Serialization.FormatterServices]::GetUninitializedObject($pickupType)
-  $pickupType.GetField('isTradeGood').SetValue($p, $true)
-  $pickupType.GetField('supplyNumber').SetValue($p, 4)
-  $pickupType.GetField('buyValue').SetValue($p, [single]7.3)
-  $o = [char]0x00D8
-  $text = $suffix.Invoke($null, @($p, $true))
-  Check ($text -eq " ($($o)13.8 >>>)") "price info on a tobacco buy price: $text"
+  $pickupType.GetField('isTradeGood').SetValue($p, $false)
+  Check ((Call 'PriceInfo' 'Text' @('Einkaufswert : 3', $p)) -eq 'Einkaufswert : 3') 'price info leaves the notepad of other objects alone'
+
 
   # 3. The app's windows, built offscreen.
   Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -142,7 +139,7 @@ try {
   Check ($modChecks.Count -eq $switchMods.Count) "main window has one switch per on/off mod ($($modChecks.Count))"
   $choices = @(All $main | Where-Object { $_ -is [Windows.Forms.ComboBox] })
   Check ($choices.Count -eq $catalogMods.Count - $switchMods.Count) "one drop-down list per mod with options ($($choices.Count))"
-  $multi = @($switchMods | Group-Object { "$($_.Tab)/$($_.Category)" } | Where-Object { $_.Count -gt 1 })
+  $multi = @($switchMods | Group-Object { "$($_.Tab)/$($_.Category)" } | Where-Object { $_.Count -gt 1 -and -not ($_.Group | Where-Object { $_.Inverted -or $_.KeepOne }) })
   $allSwitches = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Text -eq 'Select all' })
   Check ($allSwitches.Count -eq $multi.Count) "one Select all per category with several mods ($($allSwitches.Count))"
   $selectAll = @($allSwitches | Where-Object { $_.Parent.Parent.Text -eq 'No Wear' })
@@ -155,6 +152,13 @@ try {
   Check (@($noWear | Where-Object { $_.Checked }).Count -eq 5 -and $selectAll[0].CheckState -eq 'Checked') 'Select all switches all No Wear parts on'
   $onClick.Invoke($selectAll[0], @([EventArgs]::Empty)) | Out-Null
   Check (@($noWear | Where-Object { $_.Checked }).Count -eq 0 -and $selectAll[0].CheckState -eq 'Unchecked') 'a second click switches them all off'
+  $weather = @($modChecks | Where-Object { $_.Tag.Category -eq 'Weather' })
+  Check ($weather.Count -eq 4 -and @($weather | Where-Object { $_.Checked }).Count -eq 4) 'all four weathers are on by default'
+  for ($i = 0; $i -lt 3; $i++) { $weather[$i].Checked = $false }
+  Check (-not $weather[3].Enabled) 'the last weather that is on cannot be switched off'
+  $weather[0].Checked = $true
+  Check ($weather[3].Enabled) 'with two weathers on both can be switched off again'
+  for ($i = 1; $i -lt 3; $i++) { $weather[$i].Checked = $true }
   $noWear[4].Checked = $true   # one selected for the picture
   Check ($main.Text -like 'Noras Jalopy Mods v2.0*') "title: $($main.Text)"
   if ($PictureDir) {

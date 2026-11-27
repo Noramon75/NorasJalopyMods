@@ -1,17 +1,37 @@
+using System.Runtime.CompilerServices;
+
 namespace NorasJalopyMods
 {
-    // Price info: the patched notepad text in DragRigidbody appends Suffix(pickup, buy) to the buy
-    // and sell value of trade goods. Rating: PriceRating (shared with the app-side tests).
+    // Price info and Buy and sell value: the patch replaces the two UILabel.text assignments of
+    // the notepad price line in DragRigidbody.Update with Notepad(label, text, pickup). The text
+    // itself comes from PriceRating (shared with the app-side tests).
     public static class PriceInfo
     {
-        static bool? on;
+        static bool? rating;
+        static bool? both;
 
-        public static string Suffix(ObjectPickup pickup, bool buy)
+        public static void Notepad(UILabel label, string text, ObjectPickup pickup)
         {
-            if (on == null) { on = Settings.On(ModKeys.PriceInfo); }
-            // Reference comparison: UnityEngine.Object's == is an engine call.
-            if (!on.Value || (object)pickup == null || !pickup.isTradeGood) { return ""; }
-            return PriceRating.Suffix(pickup.supplyNumber, buy ? pickup.buyValue : pickup.sellValue, buy);
+            SetText(label, Text(text, pickup));
         }
+
+        // The game's text, or the mods' text for a trade good.
+        public static string Text(string text, ObjectPickup pickup)
+        {
+            if (rating == null) { rating = Settings.On(ModKeys.PriceInfo); }
+            if (both == null) { both = Settings.On(ModKeys.PriceBothValues); }
+            // Reference comparison: UnityEngine.Object's == is an engine call.
+            if ((!rating.Value && !both.Value) || (object)pickup == null || !pickup.isTradeGood) { return text; }
+            string result = PriceRating.Notepad(Label("ui_pickup_15"), Label("ui_pickup_14"), pickup.buyValue, pickup.sellValue,
+                pickup.supplyNumber, pickup.isPurchased, rating.Value, both.Value);
+            return result ?? text;
+        }
+
+        // The game's localized labels ("Einkaufswert", "Verkaufswert"), as DragRigidbody gets them.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static string Label(string key) { return Language.Get(key, "Inspector_UI"); }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void SetText(UILabel label, string text) { label.text = text; }
     }
 }

@@ -1,37 +1,38 @@
+using System.Collections.Generic;
+
 namespace NorasJalopyMods
 {
-    // Weather (option): RouteGenerator.GetPrecipitation sets the thresholds sunChance, fogChance,
-    // lightRainChance, heavyRainChance for the route level and then rolls the weather of the three
-    // routes (GetRoute1 -> 2 -> 3, roll 0..100: sun if roll <= sun, fog up to fog, light rain up to
-    // light, heavy rain up to heavy). SetWeather applies it at the start of a drive with the same
-    // thresholds. The patch calls Roll instead of GetRoute1, so the thresholds can be set first.
-    // Fog is a weather of its own in the game (it cannot be combined with sun or rain).
+    // Weather: which weathers can occur. RouteGenerator.GetPrecipitation sets the thresholds
+    // sunChance, fogChance, lightRainChance, heavyRainChance for the route level and then rolls the
+    // weather of the three routes (GetRoute1 -> 2 -> 3). SetWeather applies it at the start of a
+    // drive with the same thresholds. The patch calls Roll instead of GetRoute1, so the thresholds
+    // can be changed first (WeatherBands). Fog is a weather of its own in the game.
     public static class Weather
     {
-        static string choice;
+        // mods.ini keys in the order of WeatherBands (sun, fog, light rain, heavy rain); "1" =
+        // the weather is left out.
+        static readonly string[] ExcludeKeys = { ModKeys.WeatherNoSun, ModKeys.WeatherNoFog, ModKeys.WeatherNoLightRain, ModKeys.WeatherNoHeavyRain };
+        static bool[] allowed;
 
         public static void Roll(RouteGenerator rg)
         {
-            if (choice == null) { choice = Settings.Value(ModKeys.Weather); }
-            switch (choice)
+            if (allowed == null)
             {
-                case "sun": Set(rg, 100, 100, 100, 100, "always sun"); break;
-                case "fog": Set(rg, -1, 100, 100, 100, "always fog"); break;
-                case "lightrain": Set(rg, -1, -1, 100, 100, "always light rain"); break;
-                case "heavyrain": Set(rg, -1, -1, -1, 100, "always heavy rain"); break;
-                // The fog band becomes empty; its share goes to sun.
-                case "nofog": Set(rg, rg.fogChance, rg.fogChance, rg.lightRainChance, rg.heavyRainChance, "no fog"); break;
+                allowed = new bool[4];
+                for (int i = 0; i < 4; i++) { allowed[i] = !Settings.On(ExcludeKeys[i]); }
+            }
+            int[] t = WeatherBands.Thresholds(new[] { rg.sunChance, rg.fogChance, rg.lightRainChance, rg.heavyRainChance }, allowed);
+            if (t != null)
+            {
+                rg.sunChance = t[WeatherBands.Sun];
+                rg.fogChance = t[WeatherBands.Fog];
+                rg.lightRainChance = t[WeatherBands.LightRain];
+                rg.heavyRainChance = t[WeatherBands.HeavyRain];
+                var names = new List<string>();
+                for (int i = 0; i < 4; i++) { if (allowed[i]) { names.Add(WeatherBands.Names[i]); } }
+                Messages.Show(ModKeys.WeatherNoSun, "Weather: only " + string.Join(", ", names.ToArray()) + " for the next routes");
             }
             rg.GetRoute1();
-        }
-
-        static void Set(RouteGenerator rg, int sun, int fog, int light, int heavy, string what)
-        {
-            rg.sunChance = sun;
-            rg.fogChance = fog;
-            rg.lightRainChance = light;
-            rg.heavyRainChance = heavy;
-            Messages.Show(ModKeys.Weather, "Weather: " + what + " for the next routes");
         }
     }
 }

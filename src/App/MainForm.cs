@@ -9,9 +9,9 @@ using NorasJalopyMods.Core;
 
 namespace NorasJalopyMods.App
 {
-    // Main window (fixed 800x800): the game folder and its state in the tab Game, the mods in the
-    // tabs Quality of Life, Economy, and Cheats, and the buttons Apply, Restore original, and
-    // Start game.
+    // Main window (fixed 800x800): the game folder and its state in the tab Game (with Restore
+    // original and the save folder), the mods in the tabs Quality of Life, Economy, and Cheats,
+    // and the buttons Apply, Reset, and Start game.
     internal sealed class MainForm : Form
     {
         const string WarningMark = " ⚠";
@@ -34,10 +34,12 @@ namespace NorasJalopyMods.App
         readonly Label modFileValue = NewValue();
         readonly Label backupValue = NewValue();
         readonly Label settingsValue = NewValue();
+        readonly Label savesValue = NewValue();
         readonly Label pendingLabel = new Label { AutoSize = false, ForeColor = Color.DarkGoldenrod };
         readonly ToggleSwitch debugBox = new ToggleSwitch { Text = "Show mod messages in the game (for testing)" };
         readonly Button applyButton = new Button { Text = "Apply", Size = new Size(110, 30) };
-        readonly Button restoreButton = new Button { Text = "Restore original", Size = new Size(130, 30) };
+        readonly Button resetButton = new Button { Text = "Reset", Size = new Size(110, 30) };
+        readonly Button restoreButton = new Button { Text = "Restore original", AutoSize = true, Margin = new Padding(6, 0, 0, 0) };
         readonly Button startButton = new Button { Text = "Start game", Size = new Size(110, 30) };
         GameFolder game;
         ModSettings saved;
@@ -82,16 +84,27 @@ namespace NorasJalopyMods.App
                 {
                     var group = new GroupBox { Text = category, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowOnly, Padding = new Padding(8, 4, 8, 4) };
                     var inner = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Dock = DockStyle.Fill };
-                    var keys = mods.Where(m => m.Category == category && !m.HasOptions).Select(m => m.Key).ToList();
-                    if (keys.Count > 1)
+                    var inCategory = mods.Where(m => m.Category == category).ToList();
+                    string note;
+                    if (ModCatalog.CategoryNotes.TryGetValue(category, out note))
+                    {
+                        inner.Controls.Add(new Label { Text = note, AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(3, 3, 3, 6) });
+                    }
+                    var keys = inCategory.Where(m => !m.HasOptions).Select(m => m.Key).ToList();
+                    // No "Select all" where switches are inverted or one must stay on (Weather).
+                    if (keys.Count > 1 && !inCategory.Any(m => m.Inverted || m.KeepOne != null))
                     {
                         var all = new ToggleSwitch { Text = "Select all", AutoCheck = false, ThreeState = true, Margin = new Padding(3, 3, 3, 6) };
                         all.Click += (s, e) => ToggleAll(keys);
-                        tips.SetToolTip(all, "Switches all mods of " + category + " on or off.");
                         allBoxes[all] = keys;
                         inner.Controls.Add(all);
                     }
-                    foreach (var mod in mods.Where(m => m.Category == category))
+                    // Mods without descriptions (the weather switches) share one row.
+                    FlowLayoutPanel row = inCategory.All(m => string.IsNullOrEmpty(m.Description) && !m.HasOptions)
+                        ? new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = true, Margin = new Padding(0, 0, 0, 6) }
+                        : null;
+                    if (row != null) { inner.Controls.Add(row); }
+                    foreach (var mod in inCategory)
                     {
                         if (mod.HasOptions)
                         {
@@ -101,19 +114,22 @@ namespace NorasJalopyMods.App
                         var box = new ToggleSwitch
                         {
                             Text = mod.Name + (mod.Warning ? WarningMark : "") + (mod.Deluxe ? " [deluxe]" : ""),
-                            Tag = mod, Margin = new Padding(3, 3, 3, 0),
+                            Tag = mod, Margin = new Padding(3, 3, row != null ? 18 : 3, 0),
                         };
                         box.CheckedChanged += (s, e) => SelectionChanged();
-                        var description = new Label
+                        boxes[mod.Key] = box;
+                        if (row != null) { row.Controls.Add(box); continue; }
+                        inner.Controls.Add(WithHelp(box, mod));
+                        if (!string.IsNullOrEmpty(mod.Description))
                         {
                             // The warning text is in the tooltip only (user, 2026-11-27).
-                            Text = mod.Description,
-                            AutoSize = true, ForeColor = SystemColors.GrayText,
-                            Margin = new Padding(3 + ToggleSwitch.TextIndent(Font), 0, 3, 6),
-                        };
-                        boxes[mod.Key] = box;
-                        inner.Controls.Add(box);
-                        inner.Controls.Add(description);
+                            inner.Controls.Add(new Label
+                            {
+                                Text = mod.Description,
+                                AutoSize = true, ForeColor = SystemColors.GrayText,
+                                Margin = new Padding(3 + ToggleSwitch.TextIndent(Font), 0, 3, 6),
+                            });
+                        }
                     }
                     group.Controls.Add(inner);
                     flow.Controls.Add(group);
@@ -133,18 +149,32 @@ namespace NorasJalopyMods.App
             footer.SetColumnSpan(debugBox, 4);
             footer.Controls.Add(pendingLabel, 0, 1);
             footer.Controls.Add(applyButton, 1, 1);
-            footer.Controls.Add(restoreButton, 2, 1);
+            footer.Controls.Add(resetButton, 2, 1);
             footer.Controls.Add(startButton, 3, 1);
             tips.SetToolTip(applyButton, "Installs the selected mods. They take effect at the next game start.");
+            tips.SetToolTip(resetButton, "Switches all mods off now. The game stays prepared for the mods, so switching them on again needs only Apply.");
             tips.SetToolTip(restoreButton, "Puts the original game file back and removes the mods from the game. The selection is kept.");
             tips.SetToolTip(startButton, "Starts Jalopy.");
             applyButton.Click += (s, e) => Apply();
+            resetButton.Click += (s, e) => ResetMods();
             restoreButton.Click += (s, e) => RestoreOriginal();
             startButton.Click += (s, e) => StartGame();
 
             Controls.Add(tabs);
             Controls.Add(footer);
             AcceptButton = applyButton;
+        }
+
+        // The switch, followed by a "?" that shows the mod's help text (for example the default keys).
+        Control WithHelp(ToggleSwitch box, ModInfo mod)
+        {
+            if (string.IsNullOrEmpty(mod.Help)) { return box; }
+            var line = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, Margin = Padding.Empty };
+            var help = new LinkLabel { Text = "?", AutoSize = true, Margin = new Padding(0, 6, 3, 0), Font = new Font(Font, FontStyle.Bold) };
+            help.LinkClicked += (s, e) => MessageBox.Show(this, mod.Help, mod.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            line.Controls.Add(box);
+            line.Controls.Add(help);
+            return line;
         }
 
         void AddChoice(FlowLayoutPanel inner, ModInfo mod)
@@ -183,6 +213,7 @@ namespace NorasJalopyMods.App
             {
                 ("Game folder", folderValue), ("Game version", versionValue), ("Steam", steamValue),
                 ("Game file", gameFileValue), ("Mod file", modFileValue), ("Backup", backupValue), ("Settings", settingsValue),
+                ("Save games", savesValue),
             };
             for (int i = 0; i < rows.Length; i++)
             {
@@ -190,6 +221,11 @@ namespace NorasJalopyMods.App
                 table.Controls.Add(rows[i].Item2, 1, i);
             }
             table.Controls.Add(select, 2, 0);
+            // Restore original sits at the backup it uses (user, 2026-11-27).
+            table.Controls.Add(restoreButton, 2, Array.FindIndex(rows, r => r.Item2 == backupValue));
+            var openSaves = new Button { Text = "Open", AutoSize = true, Margin = new Padding(6, 0, 0, 0) };
+            openSaves.Click += (s, e) => OpenFolder(AppPaths.SaveGameDir);
+            table.Controls.Add(openSaves, 2, rows.Length - 1);
             page.Controls.Add(table);
             return page;
         }
@@ -234,7 +270,7 @@ namespace NorasJalopyMods.App
                 MessageBox.Show(this, "The mod settings could not be read:\n" + e.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
             updating = true;
-            foreach (var e in boxes) { e.Value.Checked = saved.Selected.Contains(e.Key); }
+            foreach (var e in boxes) { e.Value.Checked = saved.Selected.Contains(e.Key) != ((ModInfo)e.Value.Tag).Inverted; }
             foreach (var e in choiceBoxes)
             {
                 var mod = (ModInfo)e.Value.Tag;
@@ -244,7 +280,10 @@ namespace NorasJalopyMods.App
             updating = false;
         }
 
-        ModSettings Current() => new ModSettings(boxes.Where(b => b.Value.Checked).Select(b => b.Key), debugBox.Checked,
+        // Whether the mods.ini key of a switch is set (an inverted switch is off then).
+        static bool KeySet(ToggleSwitch box) => box.Checked != ((ModInfo)box.Tag).Inverted;
+
+        ModSettings Current() => new ModSettings(boxes.Where(b => KeySet(b.Value)).Select(b => b.Key), debugBox.Checked,
             choiceBoxes.Where(c => c.Value.SelectedIndex > 0).ToDictionary(c => c.Key, c => ((ModInfo)c.Value.Tag).Options[c.Value.SelectedIndex].Value));
 
         void SelectionChanged()
@@ -276,20 +315,16 @@ namespace NorasJalopyMods.App
             foreach (var e in boxes)
             {
                 var mod = (ModInfo)e.Value.Tag;
-                string reason = e.Value.Checked ? null : Catalog.BlockReason(e.Key, current.Selected);
+                string reason = KeySet(e.Value) ? null : Catalog.BlockReason(e.Key, current.Selected);
                 e.Value.Enabled = reason == null;
-                string tip = mod.Description + (mod.Warning ? "\n⚠ " + mod.WarningText : "");
-                if (reason != null) { tip = "Not possible because " + reason + "\n\n" + tip; }
-                tips.SetToolTip(e.Value, tip);
+                tips.SetToolTip(e.Value, Tip(mod, reason));
             }
             foreach (var e in choiceBoxes)
             {
                 var mod = (ModInfo)e.Value.Tag;
                 string reason = e.Value.SelectedIndex > 0 ? null : Catalog.BlockReason(e.Key, current.Selected);
                 e.Value.Enabled = reason == null;
-                string tip = mod.Description + (mod.Warning ? "\n\u26A0 " + mod.WarningText : "");
-                if (reason != null) { tip = "Not possible because " + reason + "\n\n" + tip; }
-                tips.SetToolTip(e.Value, tip);
+                tips.SetToolTip(e.Value, Tip(mod, reason));
             }
             foreach (var e in allBoxes)
             {
@@ -301,6 +336,17 @@ namespace NorasJalopyMods.App
             pendingLabel.ForeColor = Color.DarkGoldenrod;
             applyButton.Enabled = pending != null;
             restoreButton.Enabled = game.State != DllState.Original || game.ModAssemblyPresent;
+            resetButton.Enabled = current.AnyMod || saved.AnyMod;
+        }
+
+        // Tooltips only say what the switch itself does not show (user, 2026-11-27): why it is
+        // disabled, and the warning text.
+        static string Tip(ModInfo mod, string blockReason)
+        {
+            var parts = new List<string>();
+            if (blockReason != null) { parts.Add((mod.Inverted ? "Cannot be switched off: " : "Not possible because ") + blockReason); }
+            if (mod.Warning) { parts.Add("\u26A0 " + mod.WarningText); }
+            return parts.Count == 0 ? null : string.Join("\n\n", parts);
         }
 
         // What Apply would change, or null when the game already matches the selection.
@@ -309,7 +355,9 @@ namespace NorasJalopyMods.App
             if (!current.SameAs(saved)) { return "Changes not applied yet."; }
             if (current.AnyMod && game.State != DllState.Patched) { return "The selected mods are not installed in the game."; }
             if (current.AnyMod && !ModAssemblyCurrent()) { return "The mod file in the game differs from this app's; Apply updates it."; }
-            if (!current.AnyMod && game.State != DllState.Original) { return "The game is modified although no mod is selected."; }
+            // Patched with all mods off is fine (Reset), as long as the mod file the hooks call is there.
+            if (!current.AnyMod && game.State == DllState.Modified) { return "The game is modified although no mod is selected."; }
+            if (!current.AnyMod && game.State == DllState.Patched && !ModAssemblyCurrent()) { return "The game is prepared for mods, but the mod file is missing or differs; Apply puts the original back."; }
             return null;
         }
 
@@ -332,6 +380,7 @@ namespace NorasJalopyMods.App
                 : ModAssemblyCurrent() ? "installed, same as this app's" : "installed, differs from this app's (Apply updates it)";
             backupValue.Text = BackupText();
             settingsValue.Text = paths.Root;
+            savesValue.Text = Directory.Exists(AppPaths.SaveGameDir) ? AppPaths.SaveGameDir : AppPaths.SaveGameDir + " (not found)";
             UpdateControls();
         }
 
@@ -392,6 +441,20 @@ namespace NorasJalopyMods.App
                 current.AnyMod ? "Applied. The changes take effect at the next game start." : "No mod selected: the original game files are back.");
         }
 
+        // All mods off at once (user, 2026-11-27): writes mods.ini, leaves the game files as they
+        // are; with all keys off the patched game behaves like the original.
+        void ResetMods()
+        {
+            if (MessageBox.Show(this, "Switch all mods off now?\nThe game stays prepared for the mods; switch them on again and press Apply to use them.",
+                Text, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) { return; }
+            updating = true;
+            foreach (var e in boxes) { e.Value.Checked = ((ModInfo)e.Value.Tag).Inverted; }
+            foreach (var e in choiceBoxes) { e.Value.SelectedIndex = 0; }
+            updating = false;
+            var current = Current();
+            Run(() => current.Save(paths.ModSettingsFile, Catalog), () => saved = current, "All mods are off.");
+        }
+
         void RestoreOriginal()
         {
             if (!GameNotRunning() || !Reinspect()) { return; }
@@ -442,6 +505,20 @@ namespace NorasJalopyMods.App
             catch (Exception e) when (e is System.ComponentModel.Win32Exception || e is FileNotFoundException)
             {
                 MessageBox.Show(this, "Jalopy could not be started:\n" + e.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        void OpenFolder(string dir)
+        {
+            if (!Directory.Exists(dir))
+            {
+                MessageBox.Show(this, "The folder does not exist (yet):\n" + dir, Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            try { Process.Start(new ProcessStartInfo(dir) { UseShellExecute = true }); }
+            catch (System.ComponentModel.Win32Exception e)
+            {
+                MessageBox.Show(this, "The folder could not be opened:\n" + e.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 

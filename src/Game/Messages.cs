@@ -15,10 +15,18 @@ namespace NorasJalopyMods
         static bool? enabled;
         static bool overlayFailed;
 
+        public static bool Enabled
+        {
+            get
+            {
+                if (enabled == null) { enabled = Settings.On(ModKeys.DebugMessages); }
+                return enabled.Value;
+            }
+        }
+
         public static void Show(string key, string text)
         {
-            if (enabled == null) { enabled = Settings.On(ModKeys.DebugMessages); }
-            if (!enabled.Value) { return; }
+            if (!Enabled) { return; }
             try { ShowNow(key, text); } catch (Exception e) { Settings.Log("message failed: " + e.Message); }
         }
 

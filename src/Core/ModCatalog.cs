@@ -38,6 +38,14 @@ namespace NorasJalopyMods.Core
         // Choices instead of on/off; the first one is the game's own behavior (mod off).
         public IList<ModOption> Options { get; set; } = new List<ModOption>();
         public bool HasOptions => Options.Count > 0;
+        // More text behind a "?" next to the name (for example the default keys).
+        public string Help { get; set; }
+        // The switch shows the opposite of the mods.ini key: on = the game's behavior (key not
+        // set), off = key set. Used where "on" is the natural default (Weather: "can occur").
+        public bool Inverted { get; set; }
+        // Mods of the same category with this set must not all be selected (with Inverted: at
+        // least one switch stays on); the text is the reason shown.
+        public string KeepOne { get; set; }
     }
 
     // All mods of this version, in display order. Keys are the mods.ini keys (ModKeys).
@@ -75,6 +83,7 @@ namespace NorasJalopyMods.Core
             {
                 if (selected.Contains(c.OtherKey)) { return c.Reason; }
             }
+            if (mod.KeepOne != null && KeepOneGroup(mod).All(m => m.Key == mod.Key || selected.Contains(m.Key))) { return mod.KeepOne; }
             foreach (var other in Mods)
             {
                 if (other.Key == key || !selected.Contains(other.Key)) { continue; }
@@ -86,10 +95,17 @@ namespace NorasJalopyMods.Core
             return null;
         }
 
-        // Every pair of selected mods that conflict, as "<name> + <name>: <reason>".
+        IEnumerable<ModInfo> KeepOneGroup(ModInfo mod) => Mods.Where(m => m.KeepOne != null && m.Category == mod.Category);
+
+        // Every pair of selected mods that conflict, as "<name> + <name>: <reason>", and every
+        // keep-one group that is selected completely, as "<category>: <reason>".
         public IList<string> Violations(ICollection<string> selected)
         {
             var result = new List<string>();
+            foreach (var first in Mods.Where(m => m.KeepOne != null).GroupBy(m => m.Category).Select(g => g.First()))
+            {
+                if (KeepOneGroup(first).All(m => selected.Contains(m.Key))) { result.Add(first.Category + ": " + first.KeepOne); }
+            }
             foreach (var m in Mods)
             {
                 if (!selected.Contains(m.Key)) { continue; }
@@ -101,13 +117,34 @@ namespace NorasJalopyMods.Core
             return result;
         }
 
+        // Notes shown at the top of a category box.
+        public static IReadOnlyDictionary<string, string> CategoryNotes { get; } = new Dictionary<string, string>
+        {
+            ["Weather"] = "Which weather can occur when the game rolls it (loading, sleeping, changing the map). All on is the game's weather. " +
+                "Fog is a weather of its own in the game.",
+        };
+
+        static ModInfo Weather(string key, string name) => new ModInfo
+        {
+            Key = key, Name = name, Tab = ModTab.Cheats, Category = "Weather", Inverted = true, Description = "",
+            KeepOne = "at least one weather has to stay possible.",
+        };
+
         public static ModCatalog Current { get; } = new ModCatalog(new[]
         {
             new ModInfo
             {
                 Key = ModKeys.PriceInfo, Name = "Price info", Tab = ModTab.QualityOfLife, Category = "Trading",
-                Description = "The inspector notepad rates the buy and sell value of trade goods, e.g. \"7.3 (Ø13.8 >>>)\": " +
-                    "> to >>> is a good price, < to <<< a bad one, Ø the average price of the good.",
+                Description = "The inspector notepad rates the price of trade goods: the buy value in a shop, the sell value otherwise.\n" +
+                    "> to >>>   a good price\n" +
+                    "< to <<<   a bad price\n" +
+                    "Ø   an average price",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.PriceBothValues, Name = "Buy and sell value", Tab = ModTab.QualityOfLife, Category = "Trading",
+                Description = "The notepad of a trade good shows its buy value and below it its sell value, also in a shop. " +
+                    "With Price info both get the rating and the good's average price, e.g. \"7.3 >>  Ø13.8\".",
             },
             new ModInfo
             {
@@ -117,8 +154,10 @@ namespace NorasJalopyMods.Core
             new ModInfo
             {
                 Key = ModKeys.ExtraButtons, Name = "Extra buttons", Tab = ModTab.QualityOfLife, Category = "Controls",
-                Description = "Keys in the driver's seat: Space handbrake, F hazard lights, H horn, J ignition, K wipers, L lights, R radio; " +
-                    "Left Shift runs while walking. Fixed keys; rebinding follows in version 2.1.",
+                Description = "Keys for the controls in the driver's seat, and a key to run.",
+                Help = "Default keys:\n\n" +
+                    "Space\thandbrake\nF\thazard lights\nH\thorn (hold)\nJ\tignition (hold to crank)\nK\twipers\nL\tlights\nR\tradio\n" +
+                    "Left Shift\trun while walking\n\nThe keys work in the driver's seat. Changing them follows in a later version.",
             },
             new ModInfo
             {
@@ -133,7 +172,7 @@ namespace NorasJalopyMods.Core
             new ModInfo
             {
                 Key = ModKeys.MirrorPosition, Name = "Mirror shows the car", Tab = ModTab.QualityOfLife, Category = "Car",
-                Description = "After loading, the adjustable mirror is in its second position (the one a click gives), not in the first.",
+                Description = "After loading, the wing mirror is in its second position (the one a click gives), so it shows the car.",
             },
             new ModInfo
             {
@@ -148,28 +187,28 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
-                Key = ModKeys.NoWearTyres, Name = "No Wear: tyres", Tab = ModTab.Cheats, Category = "No Wear",
-                Description = "Tyres keep their condition (driving, potholes, skidding).",
-            },
-            new ModInfo
-            {
-                Key = ModKeys.NoWearFuelAndOil, Name = "No Wear: fuel and oil", Tab = ModTab.Cheats, Category = "No Wear",
-                Description = "Fuel is not used up, and the fuel-oil mix stays as it is.",
-            },
-            new ModInfo
-            {
-                Key = ModKeys.NoWearWater, Name = "No Wear: water", Tab = ModTab.Cheats, Category = "No Wear",
-                Description = "The radiator water is not used up.",
-            },
-            new ModInfo
-            {
-                Key = ModKeys.NoWearParts, Name = "No Wear: engine parts", Tab = ModTab.Cheats, Category = "No Wear",
+                Key = ModKeys.NoWearParts, Name = "Engine parts", Tab = ModTab.Cheats, Category = "No Wear",
                 Description = "Engine block, carburettor, and air filter keep their condition, and collisions do not damage parts.",
             },
             new ModInfo
             {
-                Key = ModKeys.NoWearBattery, Name = "No Wear: battery", Tab = ModTab.Cheats, Category = "No Wear",
+                Key = ModKeys.NoWearFuelAndOil, Name = "Fuel and oil", Tab = ModTab.Cheats, Category = "No Wear",
+                Description = "Fuel is not used up, and the fuel-oil mix stays as it is.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.NoWearWater, Name = "Water", Tab = ModTab.Cheats, Category = "No Wear",
+                Description = "The radiator water is not used up.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.NoWearBattery, Name = "Battery", Tab = ModTab.Cheats, Category = "No Wear",
                 Description = "The battery keeps its charge: no drain from radio, wipers, lights, or ceiling light with the engine off, from the horn, or from starting the engine.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.NoWearTyres, Name = "Tyres", Tab = ModTab.Cheats, Category = "No Wear",
+                Description = "Tyres keep their condition (driving, potholes, skidding).",
             },
             new ModInfo
             {
@@ -177,16 +216,11 @@ namespace NorasJalopyMods.Core
                 WarningText = "Doors of buildings without an interior can lead into unbuilt parts of the world.",
                 Description = "Every locked door opens without a key.",
             },
-            new ModInfo
-            {
-                Key = ModKeys.Weather, Name = "Weather", Tab = ModTab.Cheats, Category = "Weather",
-                Description = "Fixes the weather of the routes whenever the game rolls it (loading, sleeping, changing the map). Fog is a weather of its own in the game.",
-                Options =
-                {
-                    new ModOption("default", "Game default"), new ModOption("sun", "Always sun"), new ModOption("lightrain", "Always light rain"),
-                    new ModOption("heavyrain", "Always heavy rain"), new ModOption("fog", "Always fog"), new ModOption("nofog", "Never fog"),
-                },
-            },
+            // Weather: one switch per weather, on = it can occur (the game's default).
+            Weather(ModKeys.WeatherNoSun, "Sun"),
+            Weather(ModKeys.WeatherNoLightRain, "Light rain"),
+            Weather(ModKeys.WeatherNoHeavyRain, "Heavy rain"),
+            Weather(ModKeys.WeatherNoFog, "Fog"),
             new ModInfo
             {
                 Key = ModKeys.SpongeUnlimited, Name = "Sponge never runs out", Tab = ModTab.Cheats, Category = "Cleaning",

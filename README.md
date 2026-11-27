@@ -8,25 +8,26 @@ A mod collection for [Jalopy](https://store.steampowered.com/app/446020/Jalopy/)
 
 Requirements: Windows 10 or 11 with .NET Framework 4.8; Jalopy 1.0 (Steam beta branch `original_jalopy`).
 
-Use: unpack the package, start `NorasJalopyMods.exe`, choose the Jalopy folder, select mods, Apply, Start game. Restore original (or Apply with no mod selected) puts the original game file back byte for byte; the original is backed up in `%APPDATA%\NorasJalopyMods\backups`. The package's `README.txt` has the details for players.
+Use: unpack the package, start `NorasJalopyMods.exe`, choose the Jalopy folder, select mods, Apply, Start game. Reset switches all mods off and leaves the game prepared for them. Restore original on the tab Game (or Apply with no mod selected) puts the original game file back byte for byte; the original is backed up in `%APPDATA%\NorasJalopyMods\backups`. The package's `README.txt` has the details for players.
 
 | Tab | Mod | What it does |
 |---|---|---|
-| Quality of Life | [Price info](docs/price-info.md) | the inspector notepad rates the buy and sell value of trade goods, e.g. `7.3 (Ø13.8 >>>)` |
+| Quality of Life | [Price info](docs/price-info.md) | the inspector notepad rates the price of trade goods, e.g. `7.3 >>>` |
+| Quality of Life | [Buy and sell value](docs/price-info.md) | the notepad of a trade good shows buy and sell value, also in a shop |
 | Quality of Life | [Door icons](docs/door-icons.md) | the game's exit sign floats above every door that can be opened |
 | Quality of Life | [Extra buttons](docs/extra-buttons.md) | fixed keys for dashboard controls in the driver's seat and a run key |
 | Quality of Life | [Repaired parts gain value](docs/repair-kits.md) | a repaired part's sell value follows its new condition |
 | Quality of Life | [Silent alarm clock](docs/home-and-car.md) | the alarm clock at home does not ring |
 | Quality of Life | [Remove the back seat bundle](docs/home-and-car.md) | hides the covered bundle on the back seat |
-| Quality of Life | [Mirror shows the car](docs/home-and-car.md) | after loading, the mirror is in its second position |
+| Quality of Life | [Mirror shows the car](docs/home-and-car.md) | after loading, the wing mirror is in its second position |
 | Quality of Life | [Battery keeps its charge while the engine runs](docs/home-and-car.md) | no drain while the engine runs |
-| Cheats | [No Wear](docs/no-wear.md): tyres, fuel and oil, water, engine parts, battery | each part keeps its condition or level |
+| Cheats | [No Wear](docs/no-wear.md): engine parts, fuel and oil, water, battery, tyres | each part keeps its condition or level |
 | Cheats | [Open all doors](docs/open-doors.md) ⚠ | every lockable door opens without key |
 | Cheats | [No border search](docs/no-border-search.md) | the border guard never searches the car |
 | Cheats | [No border fines](docs/border-and-money.md) | no driving fines and no fines for found goods |
 | Cheats | [No illegal goods](docs/border-and-money.md) | no trade good is banned at the border |
 | Cheats | [Infinite money](docs/border-and-money.md) | the wallet always holds 10000 |
-| Cheats | [Weather](docs/weather.md) | always sun, light rain, heavy rain, or fog, or never fog |
+| Cheats | [Weather](docs/weather.md): sun, light rain, heavy rain, fog | which weathers can occur (all on: the game's weather) |
 | Cheats | [Car never dirty](docs/dirt-and-cleaning.md) | no dirt from roads, grass, and puddles |
 | Cheats | [Sponge never runs out](docs/dirt-and-cleaning.md), [Super cleaner](docs/dirt-and-cleaning.md) | the sponge stays clean; one wipe cleans a part |
 | Cheats | [Repair kit unlimited](docs/repair-kits.md), [Tyre repair kit unlimited](docs/repair-kits.md) | the kits are never used up |

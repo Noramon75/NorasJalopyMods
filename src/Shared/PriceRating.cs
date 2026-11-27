@@ -2,9 +2,9 @@ using System.Globalization;
 
 namespace NorasJalopyMods
 {
-    // Price info text (docs/price-info.md): "<value> (<<< Ø50.0)" when the price is bad for the
-    // player, "<value> (Ø50.0 >>>)" when it is good, "(Ø50.0)" in the middle band. Engine-free so
-    // the app-side tests can check it; the game side passes the pickup's values.
+    // Price info and buy and sell value (docs/price-info.md): the text of the inspector notepad for
+    // trade goods. Engine-free so the app-side tests can check it; the game side passes the
+    // pickup's values and the game's own labels.
     internal static class PriceRating
     {
         // Base price range per trade good (ObjectPickup.supplyNumber 0..5), game 1.0:
@@ -14,22 +14,82 @@ namespace NorasJalopyMods
         const int Bands = 7;
         const int CoffeeGood = 2;
 
-        public static string Suffix(int good, float value, bool buy)
+        public static bool Known(int good) => good >= 0 && good < BaseLo.Length;
+
+        // Regular range over all countries and economy states; coffee sells at its buy price.
+        static void Range(int good, bool buy, out float lo, out float hi)
         {
-            if (good < 0 || good >= BaseLo.Length || value <= 0f) { return ""; }
-            // Regular range over all countries and economy states; coffee sells at its buy price.
             bool buyRange = buy || good == CoffeeGood;
-            float lo = buyRange ? 0.5f * BaseLo[good] : 0.25f * BaseLo[good];
-            float hi = buyRange ? 1.5f * BaseHi[good] : 2f * BaseHi[good];
+            lo = buyRange ? 0.5f * BaseLo[good] : 0.25f * BaseLo[good];
+            hi = buyRange ? 1.5f * BaseHi[good] : 2f * BaseHi[good];
+        }
+
+        // How good the price is for the player: -3 (very bad) .. +3 (very good); buying cheap and
+        // selling dear are good. The range is split into seven equal bands; prices outside it
+        // fall into the outer bands.
+        public static int Goodness(int good, float value, bool buy)
+        {
+            float lo, hi;
+            Range(good, buy, out lo, out hi);
             int band = (int)((value - lo) / (hi - lo) * Bands);
             if (band < 0) { band = 0; }
             if (band > Bands - 1) { band = Bands - 1; }
-            int expensive = band - Bands / 2;            // -3 cheap .. +3 expensive
-            int goodness = buy ? -expensive : expensive;  // buying cheap and selling dear are good
-            string mean = "Ø" + ((lo + hi) / 2f).ToString("0.0", CultureInfo.InvariantCulture);
-            if (goodness > 0) { return " (" + mean + " " + new string('>', goodness) + ")"; }
-            if (goodness < 0) { return " (" + new string('<', -goodness) + " " + mean + ")"; }
-            return " (" + mean + ")";
+            int expensive = band - Bands / 2;
+            return buy ? -expensive : expensive;
         }
+
+        // ">>>" .. ">" good, "Ø" average, "<" .. "<<<" bad; "" for unknown goods or no price.
+        public static string Arrows(int good, float value, bool buy)
+        {
+            if (!Known(good) || value <= 0f) { return ""; }
+            int g = Goodness(good, value, buy);
+            return g > 0 ? new string('>', g) : g < 0 ? new string('<', -g) : "Ø";
+        }
+
+        // Average of the regular range, e.g. "Ø13.8".
+        public static string Mean(int good, bool buy)
+        {
+            if (!Known(good)) { return ""; }
+            float lo, hi;
+            Range(good, buy, out lo, out hi);
+            return "Ø" + ((lo + hi) / 2f).ToString("0.0", CultureInfo.InvariantCulture);
+        }
+
+        // The notepad text for a trade good. The game writes "<sell label> : <sell>\n(<buy label> :
+        // : <buy>)" for a purchased good and "<buy label> : <buy>" otherwise.
+        // rating (Price info): the relevant line, buy in the shop and sell once purchased, gets the
+        // arrows. both (Buy and sell value): both lines, buy first, without the brackets, each
+        // with arrows and the average when rating is on too. Neither: null (keep the game's text).
+        public static string Notepad(string buyLabel, string sellLabel, float buy, float sell, int good, bool purchased, bool rating, bool both)
+        {
+            if (!rating && !both) { return null; }
+            string buyText = buyLabel + " : " + Number(buy);
+            string sellText = sellLabel + " : " + Number(sell);
+            if (both)
+            {
+                if (rating)
+                {
+                    buyText += Detail(good, buy, true);
+                    sellText += Detail(good, sell, false);
+                }
+                return buyText + "\n" + sellText;
+            }
+            if (purchased)
+            {
+                return sellText + Space(Arrows(good, sell, false)) + "\n(" + buyText + ")";
+            }
+            return buyText + Space(Arrows(good, buy, true));
+        }
+
+        static string Detail(int good, float value, bool buy)
+        {
+            string arrows = Arrows(good, value, buy);
+            return arrows.Length == 0 ? "" : " " + arrows + "  " + Mean(good, buy);
+        }
+
+        static string Space(string s) => s.Length == 0 ? "" : " " + s;
+
+        // Like the game's float.ToString() in the game (Mono, invariant format).
+        static string Number(float v) => v.ToString(CultureInfo.InvariantCulture);
     }
 }

@@ -24,7 +24,7 @@ namespace NorasJalopyMods.Core
         internal static readonly Dictionary<string, int> ExpectedCounts = new Dictionary<string, int>
         {
             ["NoWear"] = 80,
-            ["PriceInfo"] = 4,
+            ["PriceInfo"] = 2,
             ["DoorIcons"] = 1,
             ["OpenDoors"] = 1,
             ["NoBorderSearch"] = 6,
@@ -53,6 +53,8 @@ namespace NorasJalopyMods.Core
             ["RemoveBackSeatBundle"] = 1,
             ["TyreKitAlwaysRepairs.Loose"] = 1,
             ["MirrorPosition"] = 1,
+            ["ExtraButtons.IgnitionHovered"] = 1,
+            ["RepairKits.Inspect"] = 1,
         };
 
         // Dashboard control class -> action name passed to ExtraButtons.Down.
@@ -82,7 +84,7 @@ namespace NorasJalopyMods.Core
 
                 // No Wear first: its sites are found by the original IL offsets.
                 counts["NoWear"] = PatchNoWear(module, refs);
-                counts["PriceInfo"] = PatchPriceInfo(module, refs.Get("PriceInfo", "Suffix"));
+                counts["PriceInfo"] = PatchPriceInfo(module, refs.Get("PriceInfo", "Notepad"));
                 counts["DoorIcons"] = Prefix(module, "EnvironmentDoors", "Update", refs.Get("DoorIcons", "Tick"));
                 counts["OpenDoors"] = Prefix(module, "EnvironmentDoors", "Trigger", refs.Get("OpenDoors", "Trigger"));
                 counts["NoBorderSearch"] = PatchBorderSearch(module, refs.Get("BorderSearch", "Guard"));
@@ -167,31 +169,27 @@ namespace NorasJalopyMods.Core
             return found.Count;
         }
 
-        // Notepad text in DragRigidbody: "<pickup>.buyValue/sellValue.ToString() + ..." gets
-        // "+ PriceInfo.Suffix(pickup, buy)" right after the value.
-        static int PatchPriceInfo(ModuleDefinition module, MethodReference suffix)
+        // The notepad price line in DragRigidbody.Update: the two "label.text = <text with
+        // pickup.buyValue>" (purchased: sell value and buy value in brackets; in a shop: buy value)
+        // become "PriceInfo.Notepad(label, text, pickup)", which sets the text itself.
+        static int PatchPriceInfo(ModuleDefinition module, MethodReference notepad)
         {
+            var method = FindMethod(module, "DragRigidbody", "Update");
+            var list = method.Body.Instructions.ToList();
+            var il = method.Body.GetILProcessor();
             int count = 0;
-            foreach (var m in module.GetType("DragRigidbody").Methods.Where(m => m.HasBody))
+            for (int i = 0; i < list.Count; i++)
             {
-                var list = m.Body.Instructions.ToList();
-                var il = m.Body.GetILProcessor();
-                for (int i = 1; i < list.Count - 2; i++)
+                if (list[i].OpCode != OpCodes.Callvirt || !(list[i].Operand is MethodReference set) || set.DeclaringType.Name != "UILabel" || set.Name != "set_text") { continue; }
+                for (int j = i - 1; j >= Math.Max(1, i - 6); j--)
                 {
-                    if (list[i].OpCode != OpCodes.Ldflda || !(list[i].Operand is FieldReference f) || f.DeclaringType.Name != "ObjectPickup") { continue; }
-                    if (f.Name != "buyValue" && f.Name != "sellValue") { continue; }
-                    if (!(list[i + 1].Operand is MethodReference ts) || ts.Name != "ToString") { continue; }
-                    if (!(list[i + 2].Operand is MethodReference concat) || concat.Name != "op_Addition") { continue; }
-                    var load = list[i - 1];
-                    var loadCopy = load.Operand == null ? il.Create(load.OpCode) : il.Create(load.OpCode, (VariableDefinition)load.Operand);
-                    var flag = il.Create(f.Name == "buyValue" ? OpCodes.Ldc_I4_1 : OpCodes.Ldc_I4_0);
-                    var callSuffix = il.Create(OpCodes.Call, suffix);
-                    var concat2 = il.Create(OpCodes.Call, concat);
-                    il.InsertAfter(list[i + 2], loadCopy);
-                    il.InsertAfter(loadCopy, flag);
-                    il.InsertAfter(flag, callSuffix);
-                    il.InsertAfter(callSuffix, concat2);
+                    if (!IsField(list[j], OpCodes.Ldflda, "ObjectPickup", "buyValue")) { continue; }
+                    var load = list[j - 1];
+                    il.InsertBefore(list[i], load.Operand == null ? il.Create(load.OpCode) : il.Create(load.OpCode, (VariableDefinition)load.Operand));
+                    list[i].OpCode = OpCodes.Call;
+                    list[i].Operand = notepad;
                     count++;
+                    break;
                 }
             }
             return count;
@@ -258,6 +256,22 @@ namespace NorasJalopyMods.Core
                 + Swap(ignitionTrigger, getKey, refs.Get("ExtraButtons", "IgnitionHeld"));
             counts["ExtraButtons.IgnitionReleased"] = Swap(ignitionUpdate, getKeyUp, refs.Get("ExtraButtons", "IgnitionReleased"));
             counts["ExtraButtons.HornReleased"] = Swap(hornUpdate, getKeyUp, refs.Get("ExtraButtons", "HornReleased"));
+
+            // Cranking in IgnitionLogic.Update needs "isTriggered && isGlowing" (cursor on the key);
+            // the isGlowing read right after the isTriggered check goes through IgnitionHovered.
+            var hovered = refs.Get("ExtraButtons", "IgnitionHovered");
+            var ign = ignitionUpdate.Body.Instructions.ToList();
+            int hover = 0;
+            for (int i = 3; i < ign.Count; i++)
+            {
+                if (IsField(ign[i], OpCodes.Ldfld, "IgnitionLogic", "isGlowing") && IsField(ign[i - 3], OpCodes.Ldfld, "IgnitionLogic", "isTriggered")
+                    && ign[i - 2].OpCode == OpCodes.Brfalse)
+                {
+                    ignitionUpdate.Body.GetILProcessor().InsertAfter(ign[i], Instruction.Create(OpCodes.Call, hovered));
+                    hover++;
+                }
+            }
+            counts["ExtraButtons.IgnitionHovered"] = hover;
 
             // Walking speed: RigidbodyController.FixedUpdate sets speed = 8 (ldc.i4.8; conv.r4;
             // stfld speed) when standing; the constant becomes a call (conv.r4 on a float is a no-op).
@@ -478,6 +492,15 @@ namespace NorasJalopyMods.Core
             counts["SilentAlarmClock"] = ReplaceCall(FindMethod(module, "AlarmClock", "Start"), "AlarmClock", "AlarmGo", refs.Get("Comfort", "Alarm"));
             counts["RemoveBackSeatBundle"] = Prefix(module, "CarLogic", "Update", refs.Get("Comfort", "Tick"));
             counts["MirrorPosition"] = Prefix(module, "MirrorLogic", "Start", refs.Get("Comfort", "Mirror"));
+
+            // RepairKit.Action(target): prefix "RepairKits.Inspect(this, target)" (diagnostics).
+            var action0 = FindMethodByName(module, "RepairKit", "Action");
+            var first0 = action0.Body.Instructions[0];
+            var il0 = action0.Body.GetILProcessor();
+            il0.InsertBefore(first0, il0.Create(OpCodes.Ldarg_0));
+            il0.InsertBefore(first0, il0.Create(OpCodes.Ldarg_1));
+            il0.InsertBefore(first0, il0.Create(OpCodes.Call, refs.Get("RepairKits", "Inspect")));
+            counts["RepairKits.Inspect"] = 1;
 
             // RepairKit.Action: the tyre repair kit refuses unless "tyre.isInEngine == 1"; the value
             // goes through RepairKits.InEngine.

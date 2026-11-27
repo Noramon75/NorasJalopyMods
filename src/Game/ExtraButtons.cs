@@ -6,7 +6,8 @@ namespace NorasJalopyMods
     // fixed keys of version 1.2 (rebinding follows in 2.1). The patch puts a prefix in each
     // control's Update() that calls Down(action) and then sends the control its click message
     // "Trigger"; the horn's and the ignition's "still held" / "released" checks are replaced by the
-    // *Held / *Released methods; the constant walking speed by WalkSpeed().
+    // *Held / *Released methods, the ignition's "cursor on the key" check by IgnitionHovered; the
+    // constant walking speed by WalkSpeed().
     public static class ExtraButtons
     {
         const float WalkingSpeed = 8f;   // RigidbodyController.FixedUpdate, game 1.0
@@ -61,6 +62,11 @@ namespace NorasJalopyMods
         public static bool IgnitionHeld(string original) { return Input.GetKey(original) || Held("Ignition"); }
         public static bool IgnitionReleased(string original) { return Input.GetKeyUp(original) || Released("Ignition"); }
         public static bool HornReleased(string original) { return Input.GetKeyUp(original) || Released("Horn"); }
+
+        // IgnitionLogic.Update cranks only while the cursor is on the ignition key (isGlowing, set
+        // by RaycastEnter/Exit); the patch passes that flag through here, so the held ignition key
+        // cranks as well.
+        public static bool IgnitionHovered(bool glowing) { return glowing || Held("Ignition"); }
 
         public static float WalkSpeed() { return Held("Run") ? RunningSpeed : WalkingSpeed; }
     }
