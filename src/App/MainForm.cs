@@ -104,7 +104,8 @@ namespace NorasJalopyMods.App
                         box.CheckedChanged += (s, e) => SelectionChanged();
                         var description = new Label
                         {
-                            Text = mod.Description + (mod.Warning ? "\n⚠ " + mod.WarningText : ""),
+                            // The warning text is in the tooltip only (user, 2026-11-27).
+                            Text = mod.Description,
                             AutoSize = true, ForeColor = SystemColors.GrayText,
                             Margin = new Padding(3 + ToggleSwitch.TextIndent(Font), 0, 3, 6),
                         };
@@ -157,7 +158,7 @@ namespace NorasJalopyMods.App
             row.Controls.Add(name);
             var description = new Label
             {
-                Text = mod.Description + (mod.Warning ? "\n\u26A0 " + mod.WarningText : ""),
+                Text = mod.Description,
                 AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(3 + ChoiceWidth + 6, 0, 3, 6),
             };
             choiceBoxes[mod.Key] = combo;
