@@ -33,5 +33,5 @@ The keys are set on the game's own key binding page (title menu and pause menu).
 ## Verification status (2026-11-26)
 
 - `src/test/Test-JalopyMod.ps1`: all prefixes and replacements are in place, including the menu hooks.
-- Not checked in game: the key binding page (placement, clicks, key capture, storage).
+- In game (user report, 2026-11-26, version 1.2.0): the keys work in the driver's seat without driving mode. The ignition key does not start the engine although it looks the same as with the mouse, and it acts even without the key in the ignition. Running works except on the stairs at the beach. The "MORE KEYS" page shows, but clicking a key field does not change the key; its headers do not match the actions, and the toggle's text is larger than the game's buttons.
 - In game (user report, 2026-11-26): the keys work while driving. The driver's seat check without driving mode is not checked in game.

@@ -12,6 +12,16 @@ A patcher for [Jalopy](https://store.steampowered.com/app/446020/Jalopy/) (Steam
 | Cheats | [Open all doors](docs/open-doors.md) | every lockable door opens without key |
 | Cheats | [No border search](docs/no-border-search.md) | the border guard never searches the car and always says "all OK" |
 
+## Status
+
+Work in progress. Version 1.2.1 is the state after the first in-game test (2026-11-26); some mods do not work yet:
+
+- Price info: the colors are not shown (the notepad label ignores the color markup); the rating itself shows.
+- Extra buttons: the ignition key does not start the engine (the mouse does) and works without the key in the ignition; running does not work on the stairs at the beach; on the key binding page the "MORE KEYS" page shows, but keys cannot be changed yet, its headers do not match, and the button text is larger than the game's.
+- Basket collects: does not work (the item ends up in hand 2).
+- Open all doors: the black doors at the Laika dealer and in the petrol station still do not open.
+- No border search: not verifiable in game so far.
+
 The patcher reads the status from the DLL's code, keeps the original DLL, and rebuilds the DLL from it with exactly the selected mods. Every build has a known SHA-256; with all mods off the original is restored byte for byte. How it works: [docs/patcher.md](docs/patcher.md).
 
 ## Requirements

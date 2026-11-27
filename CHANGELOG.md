@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.1] - 2026-11-27
+
+### Changed
+
+- Marked as work in progress after the first in-game test; the readme lists what does not work yet (price info colors, the ignition key, changing keys on the key binding page, basket collects, a few doors with Open all doors).
+
 ## [1.2.0] - 2026-11-26
 
 ### Added

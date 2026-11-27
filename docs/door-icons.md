@@ -18,4 +18,4 @@ Shows the game's animated exit sign (the running-man sign above the car door whe
 ## Verification status (2026-11-26)
 
 - `src/test/Test-JalopyMod.ps1`: the prefix and the flag are in place, and all combinations build with known hashes.
-- Not checked in game: placement, size (`IconSize` 0.4), and visibility.
+- In game (user report, 2026-11-26, version 1.2.0): works.

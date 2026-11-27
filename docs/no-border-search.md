@@ -16,4 +16,4 @@ The achievement logic is unchanged. `WineAchievementCheck` runs on the no-search
 ## Verification status (2026-11-26)
 
 - `src/test/Test-JalopyMod.ps1`: all nine starts in the papers check are `NoSearch`, and all combinations build with known hashes.
-- Not checked in game.
+- In game (user report, 2026-11-26, version 1.2.0): not verifiable; the search is random, so a passage without search does not show whether the cheat acted.

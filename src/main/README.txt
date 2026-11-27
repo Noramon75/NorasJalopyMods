@@ -1,4 +1,6 @@
-﻿Jalopy 1.0 mod patcher (experimental)
+﻿Jalopy 1.0 mod patcher (experimental, work in progress)
+
+Some mods do not work yet: price info colors, the ignition key, changing keys on the key binding page, basket collects, and a few doors with Open all doors.
 
 Quit Jalopy, back up your save game, and start JalopyMod.bat. The patcher finds Jalopy in your Steam libraries; otherwise it asks once for Assembly-UnityScript.dll in Jalopy_Data\Managed and remembers it.
 

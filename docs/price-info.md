@@ -21,4 +21,4 @@ Appends a rating to the buy and sell value of the six trade goods on the inspect
 
 - `src/test/Test-JalopyMod.ps1`: four call sites, and the injected method returns the expected labels when called by reflection.
 - In game (user report, 2026-11-26, prototype without colors, No Wear on): the rating shows on the notepad, for example `Verkaufswert : 3.3 (---)` for tobacco.
-- Not checked in game: the colors and the `Ø`.
+- In game (user report, 2026-11-26, version 1.2.0): the rating shows (`Einkaufswert : 1.7 (--)`), but without colors: the notepad label does not render NGUI's color markup; it is only red for illegal goods, which the game colors itself.

@@ -16,4 +16,4 @@ With a basket in hand 1, an item you pick up goes straight into the basket inste
 ## Verification status (2026-11-26)
 
 - `src/test/Test-JalopyMod.ps1`: both prefixes are in place, and all combinations build with known hashes.
-- Not checked in game.
+- In game (user report, 2026-11-26, version 1.2.0): does not work; with the basket in hand 1, a clicked item ends up in hand 2.
