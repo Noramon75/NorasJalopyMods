@@ -1,0 +1,33 @@
+Noras Jalopy Mods
+=================
+
+A mod collection for Jalopy, game version 1.0 (Steam: Properties > Betas > original_jalopy).
+
+Requirements: Windows 10 or 11 with .NET Framework 4.8 (part of Windows).
+
+Use
+---
+
+1. Unpack this folder anywhere and start NorasJalopyMods.exe.
+2. Choose the folder of Jalopy (the one with Jalopy.exe). Installations in your Steam
+   libraries are offered. Only game version 1.0 is supported.
+3. Select mods in the tabs Quality of Life, Cheats, and Economy and click Apply.
+   Mods that cannot be combined are greyed out; the tooltip says why.
+4. Click Start game. Changes take effect at the next game start.
+
+"Show mod messages in the game" shows a short line on the screen whenever a mod acts,
+for testing; the same lines go to Jalopy_Data\output_log.txt.
+
+Mods marked with a warning sign can cause bugs or break a game; save before using them.
+
+Files
+-----
+
+- The app changes Jalopy_Data\Managed\Assembly-UnityScript.dll once and puts
+  NorasJalopyMods.Game.dll next to it. Which mods act is read at game start from
+  %APPDATA%\NorasJalopyMods\mods.ini.
+- The original game file is backed up in %APPDATA%\NorasJalopyMods\backups.
+- "Restore original" puts the original game file back and removes the mods from the game.
+  Applying with no mod selected does the same.
+
+Uninstall: click Restore original, then delete this folder and %APPDATA%\NorasJalopyMods.

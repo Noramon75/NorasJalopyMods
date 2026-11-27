@@ -1,0 +1,149 @@
+﻿# Checks on Windows with .NET Framework 4.8, the runtime of the app (Windows PowerShell 5.1):
+#   1. the app's Core patches the original game DLL to PatchInfo.PatchedHash (same as the .NET 10 tests);
+#   2. the patched DLL binds to NorasJalopyMods.Game.dll in its folder, as the game's Mono loads it
+#      from Jalopy_Data\Managed, and the hooks behave per settings (engine-free parts only);
+#   3. the app's windows build with all controls; pictures of them go to -PictureDir.
+# Nothing outside a temporary folder is touched; %APPDATA% is not used.
+#   -AppDir      build output of src/App (bin\<Configuration>\net48)
+#   -GameManaged copy of Jalopy_Data\Managed with the ORIGINAL game 1.0 DLLs
+param(
+  [Parameter(Mandatory)] [string]$AppDir,
+  [Parameter(Mandatory)] [string]$GameManaged,
+  [string]$PictureDir
+)
+$ErrorActionPreference = 'Stop'
+$failures = 0
+function Check([bool]$ok, [string]$what) {
+  if ($ok) { Write-Output "ok   $what" } else { Write-Output "FAIL $what"; $script:failures++ }
+}
+
+$work = Join-Path ([IO.Path]::GetTempPath()) ('njm-test-' + [Guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory $work | Out-Null
+try {
+  # Copies, so nothing locks the build output or the game data.
+  $app = Join-Path $work 'app'
+  Copy-Item -Recurse $AppDir $app
+  $game = Join-Path $work 'steamapps\common\Jalopy'
+  $managed = Join-Path $game 'Jalopy_Data\Managed'
+  New-Item -ItemType Directory $managed | Out-Null
+  Get-ChildItem $GameManaged -Filter *.dll | Copy-Item -Destination $managed
+  [IO.File]::WriteAllBytes((Join-Path $game 'Jalopy.exe'), [byte[]](0x4d, 0x5a))
+
+  Add-Type -Path (Join-Path $app 'Mono.Cecil.dll')
+  Add-Type -Path (Join-Path $app 'NorasJalopyMods.Core.dll')
+  $info = [NorasJalopyMods.Core.PatchInfo]
+  $dll = Join-Path $managed $info::GameDllName
+  $modSource = Join-Path $app $info::ModAssemblyFile
+
+  # 1. Patch with the app's runtime.
+  $original = [IO.File]::ReadAllBytes($dll)
+  Check ([NorasJalopyMods.Core.Hashes]::Sha256($original) -eq $info::OriginalHash) 'game data holds the original game 1.0 DLL'
+  $patched = [NorasJalopyMods.Core.GamePatcher]::Patch($original, $modSource)
+  $hash = [NorasJalopyMods.Core.Hashes]::Sha256($patched)
+  Check ($hash -eq $info::PatchedHash) "patch on .NET Framework gives PatchInfo.PatchedHash ($hash)"
+
+  # 2. Binding and hook behavior. A separate folder, so the original stays for step 3.
+  $bind = Join-Path $work 'bind'
+  New-Item -ItemType Directory $bind | Out-Null
+  Get-ChildItem $managed -Filter *.dll | Where-Object { $_.Name -ne $info::GameDllName } | Copy-Item -Destination $bind
+  [IO.File]::WriteAllBytes((Join-Path $bind $info::GameDllName), $patched)
+  Copy-Item $modSource $bind
+  $gameAsm = [Reflection.Assembly]::LoadFrom((Join-Path $bind $info::GameDllName))
+  $found = @{}
+  for ($rid = 1; $rid -lt 20000; $rid++) {
+    try { $m = $gameAsm.ManifestModule.ResolveMethod(0x0A000000 + $rid) } catch [ArgumentOutOfRangeException] { break } catch { continue }
+    if ($m.DeclaringType.Assembly.GetName().Name -eq $info::ModAssemblyName) { $found[$m.DeclaringType.Name + '.' + $m.Name] = $m }
+  }
+  Check ($found.Count -eq 12) "patched DLL resolves 12 hook methods: $(($found.Keys | Sort-Object) -join ', ')"
+  $mods = $found['NoWear.SubF'].DeclaringType.Assembly
+  Check ($mods.Location -like "$bind*") 'NorasJalopyMods.Game.dll is loaded from the game folder'
+
+  # Settings injected; the real mods.ini is not read.
+  $dict = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([StringComparer]::OrdinalIgnoreCase)
+  $dict['NoWear.FuelAndOil'] = '1'; $dict['NoWear.Battery'] = '1'; $dict['PriceInfo'] = '1'; $dict['NoBorderSearch'] = '1'
+  $dict['OpenDoors'] = '1'; $dict['DebugMessages'] = '1'
+  $mods.GetType('NorasJalopyMods.Settings').GetField('values', [Reflection.BindingFlags]'NonPublic,Static').SetValue($null, $dict)
+  $noWear = $mods.GetType('NorasJalopyMods.NoWear')
+  $subF = $noWear.GetMethod('SubF'); $subI = $noWear.GetMethod('SubI'); $addF = $noWear.GetMethod('AddF')
+  # With DebugMessages on, the engine calls of the message fail outside Unity and must be swallowed.
+  Check ($subF.Invoke($null, @([single]10, [single]3, 1)) -eq 10) 'No Wear fuel and oil on: value stays (debug message outside Unity ignored)'
+  Check ($subF.Invoke($null, @([single]10, [single]3, 0)) -eq 7) 'No Wear tyres off: value drops'
+  Check ($subF.Invoke($null, @([single]10, [single]3, 4)) -eq 10) 'No Wear battery on'
+  Check ($subI.Invoke($null, @(10, 3, 2)) -eq 7) 'No Wear water off (int)'
+  Check ($addF.Invoke($null, @([single]10, [single]3, 3)) -eq 13) 'No Wear engine parts off (add site)'
+
+  $guard = $mods.GetType('NorasJalopyMods.BorderSearch').GetMethod('Guard')
+  Check ($guard.Invoke($null, @('GuardToBoot')) -eq 'NoSearch') 'No border search on: guard takes the NoSearch path'
+  Check ($guard.Invoke($null, @('Other')) -eq 'Other') 'No border search leaves other coroutines alone'
+
+  $doorType = $gameAsm.GetType('EnvironmentDoors')
+  $door = [Runtime.Serialization.FormatterServices]::GetUninitializedObject($doorType)
+  $doorType.GetField('isLocked').SetValue($door, $true)
+  $mods.GetType('NorasJalopyMods.OpenDoors').GetMethod('Trigger').Invoke($null, @($door)) | Out-Null
+  Check (-not $doorType.GetField('isLocked').GetValue($door)) 'Open all doors unlocks a locked door'
+
+  $pickupType = $gameAsm.GetType('ObjectPickup')
+  $suffix = $mods.GetType('NorasJalopyMods.PriceInfo').GetMethod('Suffix')
+  $p = [Runtime.Serialization.FormatterServices]::GetUninitializedObject($pickupType)
+  $pickupType.GetField('isTradeGood').SetValue($p, $true)
+  $pickupType.GetField('supplyNumber').SetValue($p, 4)
+  $pickupType.GetField('buyValue').SetValue($p, [single]7.3)
+  $o = [char]0x00D8
+  $text = $suffix.Invoke($null, @($p, $true))
+  Check ($text -eq " ($($o)13.8 >>>)") "price info on a tobacco buy price: $text"
+
+  # 3. The app's windows, built offscreen.
+  Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+  $exe = [Reflection.Assembly]::LoadFrom((Join-Path $app 'NorasJalopyMods.exe'))
+  $paths = New-Object NorasJalopyMods.Core.AppPaths (Join-Path $work 'appdata')
+  $folder = [NorasJalopyMods.Core.GameFolder]::Inspect($game, $paths)
+  Check ($folder.State -eq 'Original') "test game folder is recognized as original ($($folder.State))"
+  # Internal types: the single constructor is called directly (PowerShell wraps arguments for Activator).
+  function New-Internal([string]$type, [object[]]$arguments) {
+    $plain = New-Object object[] $arguments.Length
+    for ($i = 0; $i -lt $arguments.Length; $i++) {
+      $a = $arguments[$i]
+      # Assigned in the branches: an if expression would enumerate a list argument.
+      if ($a -is [Management.Automation.PSObject]) { $plain[$i] = $a.psobject.BaseObject } else { $plain[$i] = $a }
+    }
+    $exe.GetType($type).GetConstructors([Reflection.BindingFlags]'Public,NonPublic,Instance')[0].Invoke($plain)
+  }
+  $main = New-Internal 'NorasJalopyMods.App.MainForm' @($paths, $folder)
+  $installs = New-Object 'Collections.Generic.List[string]'
+  $installs.Add('C:\Program Files (x86)\Steam\steamapps\common\Jalopy')
+  $pathArgs = New-Object object[] 2
+  $pathArgs[0] = $installs
+  $pathForm = New-Internal 'NorasJalopyMods.App.GamePathForm' $pathArgs
+  function All($c) { $c; foreach ($child in $c.Controls) { All $child } }
+  $checks = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] })
+  $catalogCount = [NorasJalopyMods.Core.ModCatalog]::Current.Mods.Count
+  Check ($checks.Count -eq $catalogCount + 1) "main window has one check box per mod plus debug messages ($($checks.Count))"
+  Check ($main.Text -like 'Noras Jalopy Mods v2.0*') "title: $($main.Text)"
+  if ($PictureDir) {
+    New-Item -ItemType Directory -Force $PictureDir | Out-Null
+    $tabs = @(All $main | Where-Object { $_ -is [Windows.Forms.TabControl] })[0]
+    # Shown off the screen: a hidden form draws no child controls.
+    foreach ($form in @($main, $pathForm)) {
+      $form.StartPosition = 'Manual'; $form.Location = New-Object Drawing.Point -5000, -5000; $form.ShowInTaskbar = $false
+      $form.Show(); [Windows.Forms.Application]::DoEvents()
+    }
+    for ($i = 0; $i -lt $tabs.TabPages.Count; $i++) {
+      $tabs.SelectedIndex = $i
+      [Windows.Forms.Application]::DoEvents()
+      $bmp = New-Object Drawing.Bitmap $main.Width, $main.Height
+      $main.DrawToBitmap($bmp, (New-Object Drawing.Rectangle 0, 0, $main.Width, $main.Height))
+      $bmp.Save((Join-Path $PictureDir "main-tab$i.png"))
+      $bmp.Dispose()
+    }
+    $bmp = New-Object Drawing.Bitmap $pathForm.Width, $pathForm.Height
+    $pathForm.DrawToBitmap($bmp, (New-Object Drawing.Rectangle 0, 0, $pathForm.Width, $pathForm.Height))
+    $bmp.Save((Join-Path $PictureDir 'game-path.png'))
+    $bmp.Dispose()
+    Write-Output "pictures in $PictureDir"
+  }
+  $main.Close(); $pathForm.Close(); $main.Dispose(); $pathForm.Dispose()
+} finally {
+  Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
+}
+if ($failures) { Write-Output "$failures failure(s)"; exit 1 }
+Write-Output 'all checks passed'
