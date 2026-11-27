@@ -26,7 +26,7 @@ A typical update is `ldfld <field>; <load amount>; sub; stfld <field>`. `sub` co
 | Field (comment in the script) | Edits | Meaning |
 |---|---:|---|
 | `condition` | 55 | part condition and wear |
-| `charge` | 10 | charge values, mainly the battery |
+| `charge` | 10 | battery charge: `CarLogic.Update` drains 0.025 per second each for radio, wipers, headlights or hazard lights, and ceiling light while the engine is off (also on the title screen, whose car plays the radio); further sites in `CarHorn.Update` and `IgnitionLogic.Update` |
 | `currentFuelAmount` | 5 | fuel in the tank |
 | `fuelMix` | 4 | fuel-oil mix |
 | `fuelTillOilDown` | 4 | counter for mix degradation |
@@ -43,4 +43,5 @@ All 80 sites store into `EngineComponent` consumption fields only: `condition` (
 - Binary: applied to the original DLL in memory, all 80 original bytes matched and the patched hash was reached; reverting all edits reproduced the original hash.
 - In game (byte patcher 1.1, user report): a drive to Dresden and beyond without the fuel level dropping, parts stayed at full condition.
 - Not checked in game: the Cecil-based No Wear of the mod patcher.
-- Not checked in game: water, fuel-oil mix, battery, every damage path, switching off on Windows, and the achievements "There, and back again." and "It's a Classic".
+- In game (user, 2026-11-27, app 2.0.0-prev): with No Wear battery and the mod messages on, "No Wear kept battery from wearing" already appears on the title screen.
+- Not checked in game: water, fuel-oil mix, every damage path, switching off on Windows, and the achievements "There, and back again." and "It's a Classic".

@@ -131,7 +131,7 @@ namespace NorasJalopyMods.Core
             new ModInfo
             {
                 Key = ModKeys.NoWearBattery, Name = "No Wear: battery", Tab = ModTab.Cheats, Category = "No Wear",
-                Description = "The battery keeps its charge (horn, lights, ignition).",
+                Description = "The battery keeps its charge: no drain from radio, wipers, lights, or ceiling light with the engine off, from the horn, or from starting the engine.",
             },
             new ModInfo
             {

@@ -1,4 +1,4 @@
-﻿# Checks on Windows with .NET Framework 4.8, the runtime of the app (Windows PowerShell 5.1):
+# Checks on Windows with .NET Framework 4.8, the runtime of the app (Windows PowerShell 5.1):
 #   1. the app's Core patches the original game DLL to PatchInfo.PatchedHash (same as the .NET 10 tests);
 #   2. the patched DLL binds to NorasJalopyMods.Game.dll in its folder, as the game's Mono loads it
 #      from Jalopy_Data\Managed, and the hooks behave per settings (engine-free parts only);
@@ -115,9 +115,21 @@ try {
   $pathArgs[0] = $installs
   $pathForm = New-Internal 'NorasJalopyMods.App.GamePathForm' $pathArgs
   function All($c) { $c; foreach ($child in $c.Controls) { All $child } }
-  $checks = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] })
+  $modChecks = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Tag -is [NorasJalopyMods.Core.ModInfo] })
   $catalogCount = [NorasJalopyMods.Core.ModCatalog]::Current.Mods.Count
-  Check ($checks.Count -eq $catalogCount + 1) "main window has one check box per mod plus debug messages ($($checks.Count))"
+  Check ($modChecks.Count -eq $catalogCount) "main window has one check box per mod ($($modChecks.Count))"
+  $selectAll = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Text -eq 'Select all' })
+  Check ($selectAll.Count -eq 1) "one Select all box (No Wear): $($selectAll.Count)"
+  $noWear = @($modChecks | Where-Object { $_.Tag.Category -eq 'No Wear' })
+  $noWear[0].Checked = $true
+  Check ($selectAll[0].CheckState -eq 'Indeterminate') 'Select all shows a partial selection'
+  # A check box has no PerformClick; its OnClick raises the Click event like a mouse click.
+  $onClick = [Windows.Forms.Control].GetMethod('OnClick', [Reflection.BindingFlags]'NonPublic,Instance')
+  $onClick.Invoke($selectAll[0], @([EventArgs]::Empty)) | Out-Null
+  Check (@($noWear | Where-Object { $_.Checked }).Count -eq 5 -and $selectAll[0].CheckState -eq 'Checked') 'Select all switches all No Wear parts on'
+  $onClick.Invoke($selectAll[0], @([EventArgs]::Empty)) | Out-Null
+  Check (@($noWear | Where-Object { $_.Checked }).Count -eq 0 -and $selectAll[0].CheckState -eq 'Unchecked') 'a second click switches them all off'
+  $noWear[4].Checked = $true   # one selected for the picture
   Check ($main.Text -like 'Noras Jalopy Mods v2.0*') "title: $($main.Text)"
   if ($PictureDir) {
     New-Item -ItemType Directory -Force $PictureDir | Out-Null

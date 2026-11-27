@@ -19,6 +19,8 @@ namespace NorasJalopyMods.App
         readonly AppPaths paths;
         readonly string modAssemblySource = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, PatchInfo.ModAssemblyFile);
         readonly Dictionary<string, CheckBox> boxes = new Dictionary<string, CheckBox>(StringComparer.OrdinalIgnoreCase);
+        // "Select all" boxes of categories with several mods, with the keys they switch.
+        readonly Dictionary<CheckBox, List<string>> allBoxes = new Dictionary<CheckBox, List<string>>();
         readonly ToolTip tips = new ToolTip { AutoPopDelay = 20000, InitialDelay = 300, ReshowDelay = 100 };
         readonly Label folderLabel = new Label { AutoSize = false, AutoEllipsis = true };
         readonly Label stateLabel = new Label { AutoSize = false };
@@ -80,6 +82,15 @@ namespace NorasJalopyMods.App
                 {
                     var group = new GroupBox { Text = category, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowOnly, MinimumSize = new Size(590, 0), Padding = new Padding(8, 4, 8, 4) };
                     var inner = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Dock = DockStyle.Fill };
+                    var keys = mods.Where(m => m.Category == category).Select(m => m.Key).ToList();
+                    if (keys.Count > 1)
+                    {
+                        var all = new CheckBox { Text = "Select all", AutoSize = true, AutoCheck = false, ThreeState = true, Margin = new Padding(3, 3, 3, 6) };
+                        all.Click += (s, e) => ToggleAll(keys);
+                        tips.SetToolTip(all, "Switches all mods of " + category + " on or off.");
+                        allBoxes[all] = keys;
+                        inner.Controls.Add(all);
+                    }
                     foreach (var mod in mods.Where(m => m.Category == category))
                     {
                         var box = new CheckBox
@@ -159,6 +170,22 @@ namespace NorasJalopyMods.App
             UpdateControls();
         }
 
+        // All on unless all selectable ones are on already, then all off. Mods are switched one by
+        // one, so a mod blocked by one switched on before stays off.
+        void ToggleAll(List<string> keys)
+        {
+            var current = Current().Selected;
+            bool allOn = keys.All(k => boxes[k].Checked || Catalog.BlockReason(k, current) != null);
+            updating = true;
+            foreach (string k in keys)
+            {
+                if (allOn) { boxes[k].Checked = false; continue; }
+                if (!boxes[k].Checked && Catalog.BlockReason(k, Current().Selected) == null) { boxes[k].Checked = true; }
+            }
+            updating = false;
+            UpdateControls();
+        }
+
         // Conflicting mods are disabled while a conflicting one is selected; the tooltip says why.
         void UpdateControls()
         {
@@ -171,6 +198,11 @@ namespace NorasJalopyMods.App
                 string tip = mod.Description + (mod.Warning ? "\n⚠ " + mod.WarningText : "");
                 if (reason != null) { tip = "Not possible because " + reason + "\n\n" + tip; }
                 tips.SetToolTip(e.Value, tip);
+            }
+            foreach (var e in allBoxes)
+            {
+                int on = e.Value.Count(k => boxes[k].Checked);
+                e.Key.CheckState = on == 0 ? CheckState.Unchecked : on == e.Value.Count ? CheckState.Checked : CheckState.Indeterminate;
             }
             string pending = PendingText(current);
             pendingLabel.Text = pending ?? "";
