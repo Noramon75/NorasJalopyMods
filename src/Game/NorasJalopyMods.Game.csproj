@@ -21,5 +21,7 @@
   <ItemGroup>
     <Reference Include="UnityEngine"><HintPath>$(GameManaged)/UnityEngine.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Assembly-UnityScript"><HintPath>$(GameManaged)/Assembly-UnityScript.dll</HintPath><Private>false</Private></Reference>
+    <!-- iTween (tweening used by the game's own scripts). -->
+    <Reference Include="Assembly-CSharp-firstpass"><HintPath>$(GameManaged)/Assembly-CSharp-firstpass.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
 </Project>

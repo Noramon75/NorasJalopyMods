@@ -54,7 +54,12 @@ try {
     try { $m = $gameAsm.ManifestModule.ResolveMethod(0x0A000000 + $rid) } catch [ArgumentOutOfRangeException] { break } catch { continue }
     if ($m.DeclaringType.Assembly.GetName().Name -eq $info::ModAssemblyName) { $found[$m.DeclaringType.Name + '.' + $m.Name] = $m }
   }
-  Check ($found.Count -eq 12) "patched DLL resolves 12 hook methods: $(($found.Keys | Sort-Object) -join ', ')"
+  # Every method reference into the mod assembly (listed with Cecil) must resolve at runtime.
+  $cecil = [Mono.Cecil.AssemblyDefinition]::ReadAssembly((New-Object IO.MemoryStream (, $patched)))
+  $expected = @($cecil.MainModule.GetMemberReferences() | Where-Object { $_ -is [Mono.Cecil.MethodReference] -and $_.DeclaringType.Scope.Name -eq $info::ModAssemblyName } |
+    ForEach-Object { $_.DeclaringType.Name + '.' + $_.Name } | Sort-Object -Unique)
+  $cecil.Dispose()
+  Check ($found.Count -eq $expected.Count -and $expected.Count -gt 0) "patched DLL resolves all $($expected.Count) hook methods: $(($found.Keys | Sort-Object) -join ', ')"
   $mods = $found['NoWear.SubF'].DeclaringType.Assembly
   Check ($mods.Location -like "$bind*") 'NorasJalopyMods.Game.dll is loaded from the game folder'
 
@@ -62,6 +67,7 @@ try {
   $dict = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([StringComparer]::OrdinalIgnoreCase)
   $dict['NoWear.FuelAndOil'] = '1'; $dict['NoWear.Battery'] = '1'; $dict['PriceInfo'] = '1'; $dict['NoBorderSearch'] = '1'
   $dict['OpenDoors'] = '1'; $dict['DebugMessages'] = '1'
+  foreach ($k in 'SpongeUnlimited', 'SuperCleaner', 'RepairKitUnlimited', 'CarNeverDirty', 'NoBorderFines', 'NoIllegalGoods', 'InfiniteMoney') { $dict[$k] = '1' }
   $mods.GetType('NorasJalopyMods.Settings').GetField('values', [Reflection.BindingFlags]'NonPublic,Static').SetValue($null, $dict)
   $noWear = $mods.GetType('NorasJalopyMods.NoWear')
   $subF = $noWear.GetMethod('SubF'); $subI = $noWear.GetMethod('SubI'); $addF = $noWear.GetMethod('AddF')
@@ -75,6 +81,20 @@ try {
   $guard = $mods.GetType('NorasJalopyMods.BorderSearch').GetMethod('Guard')
   Check ($guard.Invoke($null, @('GuardToBoot')) -eq 'NoSearch') 'No border search on: guard takes the NoSearch path'
   Check ($guard.Invoke($null, @('Other')) -eq 'Other') 'No border search leaves other coroutines alone'
+
+  function Call([string]$type, [string]$method, [object[]]$arguments) { $mods.GetType('NorasJalopyMods.' + $type).GetMethod($method).Invoke($null, $arguments) }
+  Check ((Call 'Cleaning' 'SpongeCost' @()) -eq 0) 'Sponge never runs out: a wipe costs nothing'
+  Check ((Call 'Cleaning' 'Alpha' @([single]0.66)) -eq 0) 'Super cleaner: one wipe cleans'
+  Check ((Call 'RepairKits' 'Use' @([single]1, [single]0.5)) -eq 1) 'Repair kit unlimited: the budget stays'
+  Check ((Call 'Dirt' 'Rate' @([single]0.02)) -eq 0 -and (Call 'Dirt' 'Level' @([single]0.4)) -eq 0 -and (Call 'Dirt' 'Skip' @())) 'Car never dirty: no dirt rate, clean load, puddles skipped'
+  Check ((Call 'Border' 'Penalty' @(20)) -eq 0) 'No border fines: driving fine dropped'
+  Check ((Call 'Border' 'BannedNumber' @(3)) -eq -1) 'No illegal goods: nothing banned'
+  Check ((Call 'Money' 'Add' @(250, -40)) -eq 10000) 'Infinite money: the wallet stays at 10000'
+  $borderType = $gameAsm.GetType('BorderLogic')
+  $border = [Runtime.Serialization.FormatterServices]::GetUninitializedObject($borderType)
+  $borderType.GetField('bannedGoodsFound').SetValue($border, 2); $borderType.GetField('stolenGoodsFound').SetValue($border, 1)
+  Call 'Border' 'Search' @($border) | Out-Null
+  Check ($borderType.GetField('bannedGoodsFound').GetValue($border) + $borderType.GetField('stolenGoodsFound').GetValue($border) -eq 0) 'No border fines: nothing to charge for found goods'
 
   $doorType = $gameAsm.GetType('EnvironmentDoors')
   $door = [Runtime.Serialization.FormatterServices]::GetUninitializedObject($doorType)
@@ -116,10 +136,15 @@ try {
   $pathForm = New-Internal 'NorasJalopyMods.App.GamePathForm' $pathArgs
   function All($c) { $c; foreach ($child in $c.Controls) { All $child } }
   $modChecks = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Tag -is [NorasJalopyMods.Core.ModInfo] })
-  $catalogCount = [NorasJalopyMods.Core.ModCatalog]::Current.Mods.Count
-  Check ($modChecks.Count -eq $catalogCount) "main window has one check box per mod ($($modChecks.Count))"
-  $selectAll = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Text -eq 'Select all' })
-  Check ($selectAll.Count -eq 1) "one Select all box (No Wear): $($selectAll.Count)"
+  $catalogMods = @([NorasJalopyMods.Core.ModCatalog]::Current.Mods)
+  $switchMods = @($catalogMods | Where-Object { -not $_.HasOptions })
+  Check ($modChecks.Count -eq $switchMods.Count) "main window has one switch per on/off mod ($($modChecks.Count))"
+  $choices = @(All $main | Where-Object { $_ -is [Windows.Forms.ComboBox] })
+  Check ($choices.Count -eq $catalogMods.Count - $switchMods.Count) "one drop-down list per mod with options ($($choices.Count))"
+  $multi = @($switchMods | Group-Object { "$($_.Tab)/$($_.Category)" } | Where-Object { $_.Count -gt 1 })
+  $allSwitches = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Text -eq 'Select all' })
+  Check ($allSwitches.Count -eq $multi.Count) "one Select all per category with several mods ($($allSwitches.Count))"
+  $selectAll = @($allSwitches | Where-Object { $_.Parent.Parent.Text -eq 'No Wear' })
   $noWear = @($modChecks | Where-Object { $_.Tag.Category -eq 'No Wear' })
   $noWear[0].Checked = $true
   Check ($selectAll[0].CheckState -eq 'Indeterminate') 'Select all shows a partial selection'

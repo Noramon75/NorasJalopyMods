@@ -33,6 +33,24 @@ namespace NorasJalopyMods.Core
             ["ExtraButtons.IgnitionReleased"] = 2,
             ["ExtraButtons.HornReleased"] = 2,
             ["ExtraButtons.WalkSpeed"] = 1,
+            ["SpongeUnlimited"] = 1,
+            ["SuperCleaner"] = 20,
+            ["RepairKitUnlimited"] = 1,
+            ["TyreKitUnlimited"] = 1,
+            ["TyreKitNoBlowOut"] = 1,
+            ["Weather"] = 1,
+            ["TimeOfDay"] = 1,
+            ["CarNeverDirty.Rate"] = 8,
+            ["CarNeverDirty.Puddle"] = 8,
+            ["CarNeverDirty.Load"] = 22,
+            ["NoBorderFines.Driving"] = 2,
+            ["NoBorderFines.Goods"] = 1,
+            ["NoIllegalGoods.Compare"] = 6,
+            ["NoIllegalGoods.Sign"] = 1,
+            ["InfiniteMoney"] = 1,
+            ["RepairedPartsValue"] = 2,
+            ["SilentAlarmClock"] = 1,
+            ["RemoveBackSeatBundle"] = 1,
         };
 
         // Dashboard control class -> action name passed to ExtraButtons.Down.
@@ -67,6 +85,9 @@ namespace NorasJalopyMods.Core
                 counts["OpenDoors"] = Prefix(module, "EnvironmentDoors", "Trigger", refs.Get("OpenDoors", "Trigger"));
                 counts["NoBorderSearch"] = PatchBorderSearch(module, refs.Get("BorderSearch", "Guard"));
                 PatchExtraButtons(module, refs, counts);
+                PatchCleaningAndRepairs(module, refs, counts);
+                PatchWeatherAndDirt(module, refs, counts);
+                PatchBorderMoneyAndComfort(module, refs, counts);
 
                 foreach (var e in ExpectedCounts)
                 {
@@ -253,6 +274,247 @@ namespace NorasJalopyMods.Core
             }
             counts["ExtraButtons.WalkSpeed"] = speed;
         }
+
+        static void PatchCleaningAndRepairs(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
+        {
+            // Sponge.Dirty: "cleanness = cleanness - 1"; the constant becomes Cleaning.SpongeCost().
+            int sponge = 0;
+            var dirty = FindMethod(module, "Sponge", "Dirty").Body.Instructions.ToList();
+            for (int i = 1; i < dirty.Count - 2; i++)
+            {
+                if (IsField(dirty[i - 1], OpCodes.Ldfld, "Sponge", "cleanness") && dirty[i].OpCode == OpCodes.Ldc_I4_1 &&
+                    dirty[i + 1].OpCode == OpCodes.Sub && IsField(dirty[i + 2], OpCodes.Stfld, "Sponge", "cleanness"))
+                {
+                    dirty[i].OpCode = OpCodes.Call;
+                    dirty[i].Operand = refs.Get("Cleaning", "SpongeCost");
+                    sponge++;
+                }
+            }
+            counts["SpongeUnlimited"] = sponge;
+
+            // Director.<Part>DirtDown: "alpha - 0.33" goes through Cleaning.Alpha.
+            var alpha = refs.Get("Cleaning", "Alpha");
+            int cleaner = 0;
+            foreach (var m in module.GetType("Director").Methods.Where(m => m.HasBody && m.Name.EndsWith("DirtDown", StringComparison.Ordinal)))
+            {
+                var il = m.Body.GetILProcessor();
+                var list = m.Body.Instructions.ToList();
+                for (int i = 0; i < list.Count - 1; i++)
+                {
+                    if (list[i].OpCode == OpCodes.Ldc_R4 && (float)list[i].Operand == 0.33f && list[i + 1].OpCode == OpCodes.Sub)
+                    {
+                        il.InsertAfter(list[i + 1], il.Create(OpCodes.Call, alpha));
+                        cleaner++;
+                    }
+                }
+            }
+            counts["SuperCleaner"] = cleaner;
+
+            // RepairKit.SpannerRot: "spannerDamageLvl + used" (the used repair budget) -> RepairKits.Use.
+            int kit = 0;
+            var rot = FindMethod(module, "RepairKit", "SpannerRot").Body.Instructions.ToList();
+            for (int i = 2; i < rot.Count - 1; i++)
+            {
+                if (IsField(rot[i - 2], OpCodes.Ldfld, "RepairKit", "spannerDamageLvl") && rot[i].OpCode == OpCodes.Add &&
+                    IsField(rot[i + 1], OpCodes.Stfld, "RepairKit", "spannerDamageLvl"))
+                {
+                    rot[i].OpCode = OpCodes.Call;
+                    rot[i].Operand = refs.Get("RepairKits", "Use");
+                    kit++;
+                }
+            }
+            counts["RepairKitUnlimited"] = kit;
+
+            // RepairKit.TyreRepairKitRot: kit.Destroy() -> RepairKits.TyreKitDone(kit) (same stack).
+            int tyreKit = 0;
+            foreach (var ins in FindMethod(module, "RepairKit", "TyreRepairKitRot").Body.Instructions)
+            {
+                if (ins.OpCode == OpCodes.Callvirt && ins.Operand is MethodReference m && m.DeclaringType.Name == "RepairKit" && m.Name == "Destroy")
+                {
+                    ins.OpCode = OpCodes.Call;
+                    ins.Operand = refs.Get("RepairKits", "TyreKitDone");
+                    tyreKit++;
+                }
+            }
+            counts["TyreKitUnlimited"] = tyreKit;
+
+            // EngineComponent.TyreRepairKitActions: tyrePopCondition = Random.Range(0, 0.5) -> RepairKits.PopCondition.
+            counts["TyreKitNoBlowOut"] = Swap(FindMethod(module, "EngineComponent", "TyreRepairKitActions"),
+                "System.Single UnityEngine.Random::Range(System.Single,System.Single)", refs.Get("RepairKits", "PopCondition"));
+        }
+
+        static void PatchWeatherAndDirt(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
+        {
+            // RouteGenerator.GetPrecipitation ends with this.GetRoute1() (the roll); Weather.Roll(this)
+            // sets the thresholds first and then calls it. Operand-only change, same stack.
+            int weather = 0;
+            foreach (var ins in FindMethod(module, "RouteGenerator", "GetPrecipitation").Body.Instructions)
+            {
+                if (ins.OpCode == OpCodes.Callvirt && ins.Operand is MethodReference m && m.DeclaringType.Name == "RouteGenerator" && m.Name == "GetRoute1")
+                {
+                    ins.OpCode = OpCodes.Call;
+                    ins.Operand = refs.Get("Weather", "Roll");
+                    weather++;
+                }
+            }
+            counts["Weather"] = weather;
+            counts["TimeOfDay"] = Prefix(module, "RouteGenerator", "Start", refs.Get("TimeOfDay", "Attach"));
+
+            // CarLogic.Update: the dirt rates "c * deltaTime" stored into locals 1-4 (dirt road and
+            // grass, body and wheels) go through Dirt.Rate. Rain washing uses other locals.
+            var rate = refs.Get("Dirt", "Rate");
+            var update = FindMethod(module, "CarLogic", "Update");
+            var il = update.Body.GetILProcessor();
+            var list = update.Body.Instructions.ToList();
+            int rates = 0;
+            for (int i = 0; i < list.Count - 3; i++)
+            {
+                if (list[i].OpCode == OpCodes.Ldc_R4 && list[i + 1].OpCode == OpCodes.Call && list[i + 1].Operand is MethodReference dt &&
+                    dt.Name == "get_deltaTime" && list[i + 2].OpCode == OpCodes.Mul && StoredLocal(list[i + 3]) is int local && local >= 1 && local <= 4)
+                {
+                    il.InsertAfter(list[i + 2], il.Create(OpCodes.Call, rate));
+                    rates++;
+                }
+            }
+            counts["CarNeverDirty.Rate"] = rates;
+
+            // Director.<Wheel>PuddleSplash/Glide only fade dirt up: "if (Dirt.Skip()) return;" in front.
+            var skip = refs.Get("Dirt", "Skip");
+            int puddles = 0;
+            foreach (var m in module.GetType("Director").Methods.Where(m => m.HasBody &&
+                (m.Name.EndsWith("PuddleSplash", StringComparison.Ordinal) || m.Name.EndsWith("PuddleGlide", StringComparison.Ordinal))))
+            {
+                if (m.ReturnType.MetadataType != MetadataType.Void || m.HasParameters) { throw new PatchException($"Director.{m.Name}: unexpected signature."); }
+                var pil = m.Body.GetILProcessor();
+                var first = m.Body.Instructions[0];
+                pil.InsertBefore(first, pil.Create(OpCodes.Call, skip));
+                pil.InsertBefore(first, pil.Create(OpCodes.Brfalse, first));
+                pil.InsertBefore(first, pil.Create(OpCodes.Ret));
+                puddles++;
+            }
+            counts["CarNeverDirty.Puddle"] = puddles;
+
+            // Loading a save: every ES2.Load<float>("...dirt...") of the car's start coroutine and of
+            // CarPerformance.LoadTyreComponents goes through Dirt.Level.
+            var level = refs.Get("Dirt", "Level");
+            int loads = 0;
+            foreach (var m in new[] { CoroutineMoveNext(module, "CarLogic", "Start"), FindMethod(module, "CarPerformance", "LoadTyreComponents") })
+            {
+                var lil = m.Body.GetILProcessor();
+                var ins = m.Body.Instructions.ToList();
+                for (int i = 1; i < ins.Count; i++)
+                {
+                    if (ins[i].OpCode == OpCodes.Call && ins[i].Operand is GenericInstanceMethod g && g.ElementMethod.Name == "Load" &&
+                        g.DeclaringType.Name == "ES2" && g.GenericArguments.Count == 1 && g.GenericArguments[0].MetadataType == MetadataType.Single &&
+                        ins[i - 1].OpCode == OpCodes.Ldstr && ((string)ins[i - 1].Operand).IndexOf("dirt", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        lil.InsertAfter(ins[i], lil.Create(OpCodes.Call, level));
+                        loads++;
+                    }
+                }
+            }
+            counts["CarNeverDirty.Load"] = loads;
+        }
+
+        static void PatchBorderMoneyAndComfort(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
+        {
+            // CarLogic.TrafficLightPenalty and PenaltyUp: "penaltyFare + 10" goes through Border.Penalty.
+            var penalty = refs.Get("Border", "Penalty");
+            int driving = 0;
+            foreach (var name in new[] { "TrafficLightPenalty", "PenaltyUp" })
+            {
+                var m = FindMethod(module, "CarLogic", name);
+                var il = m.Body.GetILProcessor();
+                foreach (var ins in m.Body.Instructions.ToList())
+                {
+                    if (ins.OpCode == OpCodes.Add && IsField(ins.Next, OpCodes.Stfld, "CarLogic", "penaltyFare"))
+                    {
+                        il.InsertAfter(ins, il.Create(OpCodes.Call, penalty));
+                        driving++;
+                    }
+                }
+            }
+            counts["NoBorderFines.Driving"] = driving;
+            counts["NoBorderFines.Goods"] = Prefix(module, "BorderLogic", "BannedGoodsSearch", refs.Get("Border", "Search"));
+
+            // Boot and crate search: "good.supplyNumber != bannedNumber" with bannedNumber through
+            // Border.BannedNumber. WineAchievementCheck (the smuggler achievement) is left as it is.
+            var banned = refs.Get("Border", "BannedNumber");
+            int compares = 0;
+            foreach (var name in new[] { "PerformBootSearch", "PerformCrateSearch" })
+            {
+                var m = FindMethodByName(module, "BorderLogic", name);
+                var il = m.Body.GetILProcessor();
+                foreach (var ins in m.Body.Instructions.ToList())
+                {
+                    if (IsField(ins, OpCodes.Ldfld, "BorderLogic", "bannedNumber") && ins.Next.OpCode == OpCodes.Bne_Un)
+                    {
+                        il.InsertAfter(ins, il.Create(OpCodes.Call, banned));
+                        compares++;
+                    }
+                }
+            }
+            counts["NoIllegalGoods.Compare"] = compares;
+            counts["NoIllegalGoods.Sign"] = ReplaceCall(CoroutineMoveNext(module, "BorderLogic", "Start"), "BorderLogic", "SpawnSignage", refs.Get("Border", "Signage"));
+
+            // Wallet.ChangeMoneyPart2: "totalWealth + incomingFunds" -> Money.Add.
+            int money = 0;
+            foreach (var ins in FindMethod(module, "Wallet", "ChangeMoneyPart2").Body.Instructions)
+            {
+                if (ins.OpCode == OpCodes.Add && IsField(ins.Previous, OpCodes.Ldfld, "Wallet", "incomingFunds") && IsField(ins.Next, OpCodes.Stfld, "Wallet", "totalWealth"))
+                {
+                    ins.OpCode = OpCodes.Call;
+                    ins.Operand = refs.Get("Money", "Add");
+                    money++;
+                }
+            }
+            counts["InfiniteMoney"] = money;
+
+            var repaired = refs.Get("Comfort", "Repaired");
+            counts["RepairedPartsValue"] = ReplaceCall(FindMethod(module, "RepairKit", "SpannerRot"), "EngineComponent", "ReEnableFunctionality", repaired)
+                + ReplaceCall(FindMethod(module, "RepairKit", "ToolRackSpannerRot"), "EngineComponent", "ReEnableFunctionality", repaired);
+            counts["SilentAlarmClock"] = ReplaceCall(FindMethod(module, "AlarmClock", "Start"), "AlarmClock", "AlarmGo", refs.Get("Comfort", "Alarm"));
+            counts["RemoveBackSeatBundle"] = Prefix(module, "CarLogic", "Update", refs.Get("Comfort", "Tick"));
+        }
+
+        // Replaces every "callvirt Type::Method" (an instance method without arguments) in a method
+        // by a static hook taking the instance; the stack stays the same.
+        static int ReplaceCall(MethodDefinition method, string type, string name, MethodReference hook)
+        {
+            int n = 0;
+            foreach (var ins in method.Body.Instructions)
+            {
+                if (ins.OpCode == OpCodes.Callvirt && ins.Operand is MethodReference m && m.DeclaringType.Name == type && m.Name == name && !m.HasParameters)
+                {
+                    ins.OpCode = OpCodes.Call;
+                    ins.Operand = hook;
+                    n++;
+                }
+            }
+            return n;
+        }
+
+        static MethodDefinition FindMethodByName(ModuleDefinition module, string type, string method)
+        {
+            var t = module.GetType(type) ?? throw new PatchException($"Type {type} not found.");
+            var found = t.Methods.Where(m => m.Name == method && m.HasBody).ToList();
+            if (found.Count != 1) { throw new PatchException($"Method {type}.{method} not found."); }
+            return found[0];
+        }
+
+        // Index of the local an stloc instruction stores to, or null.
+        static int? StoredLocal(Instruction ins)
+        {
+            if (ins.OpCode == OpCodes.Stloc_0) { return 0; }
+            if (ins.OpCode == OpCodes.Stloc_1) { return 1; }
+            if (ins.OpCode == OpCodes.Stloc_2) { return 2; }
+            if (ins.OpCode == OpCodes.Stloc_3) { return 3; }
+            if ((ins.OpCode == OpCodes.Stloc_S || ins.OpCode == OpCodes.Stloc) && ins.Operand is VariableDefinition v) { return v.Index; }
+            return null;
+        }
+
+        static bool IsField(Instruction ins, OpCode op, string type, string field) =>
+            ins.OpCode == op && ins.Operand is FieldReference f && f.DeclaringType.Name == type && f.Name == field;
 
         static int Swap(MethodDefinition method, string from, MethodReference to)
         {

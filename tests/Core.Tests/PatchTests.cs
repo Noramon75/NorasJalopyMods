@@ -41,9 +41,12 @@ namespace NorasJalopyMods.Core.Tests
                 .Where(m => m.DeclaringType.Scope.Name == PatchInfo.ModAssemblyName).ToList();
             var expected = new[]
             {
-                "BorderSearch.Guard", "DoorIcons.Tick", "ExtraButtons.Down", "ExtraButtons.HornReleased", "ExtraButtons.IgnitionHeld",
-                "ExtraButtons.IgnitionReleased", "ExtraButtons.WalkSpeed", "NoWear.AddF", "NoWear.SubF", "NoWear.SubI",
-                "OpenDoors.Trigger", "PriceInfo.Suffix",
+                "Border.BannedNumber", "Border.Penalty", "Border.Search", "Border.Signage", "BorderSearch.Guard",
+                "Cleaning.Alpha", "Cleaning.SpongeCost", "Comfort.Alarm", "Comfort.Repaired", "Comfort.Tick",
+                "Dirt.Level", "Dirt.Rate", "Dirt.Skip", "DoorIcons.Tick",
+                "ExtraButtons.Down", "ExtraButtons.HornReleased", "ExtraButtons.IgnitionHeld", "ExtraButtons.IgnitionReleased", "ExtraButtons.WalkSpeed",
+                "Money.Add", "NoWear.AddF", "NoWear.SubF", "NoWear.SubI", "OpenDoors.Trigger", "PriceInfo.Suffix",
+                "RepairKits.PopCondition", "RepairKits.TyreKitDone", "RepairKits.Use", "TimeOfDay.Attach", "Weather.Roll",
             };
             Assert.Equal(expected, hooks.Select(h => h.DeclaringType.Name + "." + h.Name).Distinct().OrderBy(n => n, System.StringComparer.Ordinal));
             Assert.All(hooks, h => Assert.NotNull(h.Resolve()));

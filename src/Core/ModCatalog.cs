@@ -122,6 +122,21 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
+                Key = ModKeys.RepairedPartsValue, Name = "Repaired parts gain value", Tab = ModTab.QualityOfLife, Category = "Trading",
+                Description = "After a repair with the repair kit or the tool rack, a part's sell value follows its new condition, like the game does for tyres.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.SilentAlarmClock, Name = "Silent alarm clock", Tab = ModTab.QualityOfLife, Category = "Home",
+                Description = "The alarm clock at home does not ring when the game starts.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.RemoveBackSeatBundle, Name = "Remove the back seat bundle", Tab = ModTab.QualityOfLife, Category = "Car",
+                Description = "Hides the covered bundle on the back seat of the car.",
+            },
+            new ModInfo
+            {
                 Key = ModKeys.NoWearTyres, Name = "No Wear: tyres", Tab = ModTab.Cheats, Category = "No Wear",
                 Description = "Tyres keep their condition (driving, potholes, skidding).",
             },
@@ -153,8 +168,63 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
+                Key = ModKeys.Weather, Name = "Weather", Tab = ModTab.Cheats, Category = "Weather",
+                Description = "Fixes the weather of the routes whenever the game rolls it (loading, sleeping, changing the map). Fog is a weather of its own in the game.",
+                Options =
+                {
+                    new ModOption("default", "Game default"), new ModOption("sun", "Always sun"), new ModOption("lightrain", "Always light rain"),
+                    new ModOption("heavyrain", "Always heavy rain"), new ModOption("fog", "Always fog"), new ModOption("nofog", "Never fog"),
+                },
+            },
+            new ModInfo
+            {
+                Key = ModKeys.SpongeUnlimited, Name = "Sponge never runs out", Tab = ModTab.Cheats, Category = "Cleaning",
+                Description = "The sponge does not get dirty; no refilling at the bucket.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.SuperCleaner, Name = "Super cleaner", Tab = ModTab.Cheats, Category = "Cleaning",
+                Description = "One wipe cleans a part completely (normally three).",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.CarNeverDirty, Name = "Car never dirty", Tab = ModTab.Cheats, Category = "Cleaning",
+                Description = "Dirt roads, grass, and puddles leave no dirt; the car is clean after loading a save.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.RepairKitUnlimited, Name = "Repair kit unlimited", Tab = ModTab.Cheats, Category = "Repairs",
+                Description = "The repair kit is never used up.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.TyreKitUnlimited, Name = "Tyre repair kit unlimited", Tab = ModTab.Cheats, Category = "Repairs",
+                Description = "The tyre repair kit stays in your hand after a repair.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.TyreKitNoBlowOut, Name = "Tyre repair kit: no early blow-out", Tab = ModTab.Cheats, Category = "Repairs",
+                Description = "A repaired tyre blows out only when fully worn, like a new one (normally at a random point below half).",
+            },
+            new ModInfo
+            {
                 Key = ModKeys.NoBorderSearch, Name = "No border search", Tab = ModTab.Cheats, Category = "Border",
                 Description = "The border guard never searches the car and always waves you through, even with contraband or stolen goods.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.NoBorderFines, Name = "No border fines", Tab = ModTab.Cheats, Category = "Border",
+                Description = "No fines at the border: driving fines (red lights, hitting cars) and fines for found goods. Found goods are still taken away.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.NoIllegalGoods, Name = "No illegal goods", Tab = ModTab.Cheats, Category = "Border",
+                Description = "No trade good is banned: no sign at the border, and searches find no banned goods (unpaid items still count).",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.InfiniteMoney, Name = "Infinite money", Tab = ModTab.Cheats, Category = "Money",
+                Description = "The wallet always holds 10000; buying, selling, and fines do not change it. Shops still have their own cash limit when buying from you.",
             },
         });
     }

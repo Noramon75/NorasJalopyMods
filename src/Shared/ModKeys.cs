@@ -18,6 +18,19 @@ namespace NorasJalopyMods
         public const string NoWearBattery = "NoWear.Battery";
         public const string OpenDoors = "OpenDoors";
         public const string NoBorderSearch = "NoBorderSearch";
+        public const string SpongeUnlimited = "SpongeUnlimited";
+        public const string SuperCleaner = "SuperCleaner";
+        public const string RepairKitUnlimited = "RepairKitUnlimited";
+        public const string TyreKitUnlimited = "TyreKitUnlimited";
+        public const string TyreKitNoBlowOut = "TyreKitNoBlowOut";
+        public const string Weather = "Weather";
+        public const string CarNeverDirty = "CarNeverDirty";
+        public const string NoBorderFines = "NoBorderFines";
+        public const string NoIllegalGoods = "NoIllegalGoods";
+        public const string InfiniteMoney = "InfiniteMoney";
+        public const string RepairedPartsValue = "RepairedPartsValue";
+        public const string SilentAlarmClock = "SilentAlarmClock";
+        public const string RemoveBackSeatBundle = "RemoveBackSeatBundle";
 
         // Not a mod: on-screen messages whenever a mod acts (for testing).
         public const string DebugMessages = "DebugMessages";
