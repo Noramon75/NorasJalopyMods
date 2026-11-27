@@ -26,4 +26,4 @@ How each mod works in the game and how 1.2.1 implemented it:
 
 ## License
 
-No license file; all rights reserved by the author. Jalopy and its files belong to their rights holders and are not part of this repository.
+[MIT](LICENSE). Jalopy and its files belong to their rights holders and are not part of this repository; the license covers only this repository's own content.
