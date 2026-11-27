@@ -18,14 +18,14 @@ namespace NorasJalopyMods.App
 
         readonly AppPaths paths;
         readonly string modAssemblySource = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, PatchInfo.ModAssemblyFile);
-        readonly Dictionary<string, CheckBox> boxes = new Dictionary<string, CheckBox>(StringComparer.OrdinalIgnoreCase);
-        // "Select all" boxes of categories with several mods, with the keys they switch.
-        readonly Dictionary<CheckBox, List<string>> allBoxes = new Dictionary<CheckBox, List<string>>();
+        readonly Dictionary<string, ToggleSwitch> boxes = new Dictionary<string, ToggleSwitch>(StringComparer.OrdinalIgnoreCase);
+        // "Select all" switches of categories with several mods, with the keys they switch.
+        readonly Dictionary<ToggleSwitch, List<string>> allBoxes = new Dictionary<ToggleSwitch, List<string>>();
         readonly ToolTip tips = new ToolTip { AutoPopDelay = 20000, InitialDelay = 300, ReshowDelay = 100 };
         readonly Label folderLabel = new Label { AutoSize = false, AutoEllipsis = true };
         readonly Label stateLabel = new Label { AutoSize = false };
         readonly Label pendingLabel = new Label { AutoSize = false, ForeColor = Color.DarkGoldenrod };
-        readonly CheckBox debugBox = new CheckBox { Text = "Show mod messages in the game (for testing)", AutoSize = true };
+        readonly ToggleSwitch debugBox = new ToggleSwitch { Text = "Show mod messages in the game (for testing)" };
         readonly Button applyButton = new Button { Text = "Apply", Size = new Size(110, 30) };
         readonly Button restoreButton = new Button { Text = "Restore original", Size = new Size(130, 30) };
         readonly Button startButton = new Button { Text = "Start game", Size = new Size(110, 30) };
@@ -86,7 +86,7 @@ namespace NorasJalopyMods.App
                     var keys = mods.Where(m => m.Category == category).Select(m => m.Key).ToList();
                     if (keys.Count > 1)
                     {
-                        var all = new CheckBox { Text = "Select all", AutoSize = true, AutoCheck = false, ThreeState = true, Margin = new Padding(3, 3, 3, 6) };
+                        var all = new ToggleSwitch { Text = "Select all", AutoCheck = false, ThreeState = true, Margin = new Padding(3, 3, 3, 6) };
                         all.Click += (s, e) => ToggleAll(keys);
                         tips.SetToolTip(all, "Switches all mods of " + category + " on or off.");
                         allBoxes[all] = keys;
@@ -94,16 +94,17 @@ namespace NorasJalopyMods.App
                     }
                     foreach (var mod in mods.Where(m => m.Category == category))
                     {
-                        var box = new CheckBox
+                        var box = new ToggleSwitch
                         {
                             Text = mod.Name + (mod.Warning ? WarningMark : "") + (mod.Deluxe ? " [deluxe]" : ""),
-                            AutoSize = true, Tag = mod, Margin = new Padding(3, 3, 3, 0),
+                            Tag = mod, Margin = new Padding(3, 3, 3, 0),
                         };
                         box.CheckedChanged += (s, e) => SelectionChanged();
                         var description = new Label
                         {
                             Text = mod.Description + (mod.Warning ? "\n⚠ " + mod.WarningText : ""),
-                            AutoSize = true, MaximumSize = new Size(540, 0), ForeColor = SystemColors.GrayText, Margin = new Padding(21, 0, 3, 6),
+                            AutoSize = true, MaximumSize = new Size(560 - ToggleSwitch.TextIndent(Font), 0), ForeColor = SystemColors.GrayText,
+                            Margin = new Padding(3 + ToggleSwitch.TextIndent(Font), 0, 3, 6),
                         };
                         boxes[mod.Key] = box;
                         inner.Controls.Add(box);
