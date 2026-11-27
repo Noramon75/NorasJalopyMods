@@ -1,5 +1,7 @@
 # No Wear
 
+> Describes the game behavior behind this mod and its implementation in version 1.2.1 (PowerShell patcher; the paths below refer to commit `5a1e2d9`). Version 2.0 reimplements the mod.
+
 Stops consumption and wear: fuel, water, fuel-oil mix, battery charge, and part condition stay at their current level.
 
 ## Target

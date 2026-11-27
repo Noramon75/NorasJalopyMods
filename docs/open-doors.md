@@ -1,5 +1,7 @@
 # Open all doors
 
+> Describes the game behavior behind this mod and its implementation in version 1.2.1 (PowerShell patcher; the paths below refer to commit `5a1e2d9`). Version 2.0 reimplements the mod.
+
 Cheat: a click on any door with a lock opens it as if it were unlocked, without key and without the locked sound.
 
 ## How it works

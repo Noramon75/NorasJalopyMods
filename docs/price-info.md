@@ -1,5 +1,7 @@
 # Price info
 
+> Describes the game behavior behind this mod and its implementation in version 1.2.1 (PowerShell patcher; the paths below refer to commit `5a1e2d9`). Version 2.0 reimplements the mod.
+
 Appends a rating to the buy and sell value of the six trade goods on the inspector notepad, for example `Einkaufswert : 7.3 (---)`.
 
 ## Rating

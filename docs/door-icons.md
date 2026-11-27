@@ -1,5 +1,7 @@
 # Door icons
 
+> Describes the game behavior behind this mod and its implementation in version 1.2.1 (PowerShell patcher; the paths below refer to commit `5a1e2d9`). Version 2.0 reimplements the mod.
+
 Shows the game's animated exit sign (the running-man sign above the car door when you can get out) above every door that can be opened.
 
 ## Behavior
@@ -10,7 +12,7 @@ Shows the game's animated exit sign (the running-man sign above the car door whe
 
 ## How it works
 
-- The logic is the C# class `JalopyMod.DoorIcons` (`src/hooks/DoorIcons.cs`), copied into the game DLL (see [patcher.md](patcher.md)). A prefix `JalopyMod.DoorIcons.Tick(this)` at the start of `EnvironmentDoors.Update()` runs it for each door.
+- The logic is the C# class `JalopyMod.DoorIcons` (`src/hooks/DoorIcons.cs`), copied into the game DLL (see `docs/patcher.md` in version 1.2.1). A prefix `JalopyMod.DoorIcons.Tick(this)` at the start of `EnvironmentDoors.Update()` runs it for each door.
 - The sign is the sprite object `DoorExitLogic.spriteTarget` of the car's exit trigger (`DoorExit`), animated by `DoorExitLogic` with `sprites` and `spriteTimerCheck`. `DoorExit` is inactive most of the time, so the template is searched with `Resources.FindObjectsOfTypeAll` (at most every 2 s until found).
 - Each icon is a clone named `JalopyModDoorIcon`, a child of its door, so it disappears with the building. It copies the sign's orientation trick (`LookAt` with down as up, negative y scale) and compensates the door's scale.
 - `ShowLockedDoors()` returns false in the hook source; the patcher sets it to true when Open all doors is in the build.
