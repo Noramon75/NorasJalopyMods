@@ -65,9 +65,9 @@ try {
 
   # Settings injected; the real mods.ini is not read.
   $dict = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([StringComparer]::OrdinalIgnoreCase)
-  $dict['NoWear.FuelAndOil'] = '1'; $dict['NoWear.Battery'] = '1'; $dict['PriceInfo'] = '1'; $dict['NoBorderSearch'] = '1'
+  $dict['NoDrain.FuelAndOil'] = '1'; $dict['NoDrain.Battery'] = '1'; $dict['PriceInfo'] = '1'; $dict['NoBorderSearch'] = '1'
   $dict['OpenDoors'] = '1'; $dict['DebugMessages'] = '1'
-  foreach ($k in 'SpongeUnlimited', 'SuperCleaner', 'RepairKitUnlimited', 'CarNeverDirty', 'NoBorderFines', 'NoIllegalGoods', 'InfiniteMoney') { $dict[$k] = '1' }
+  foreach ($k in 'SpongeUnlimited', 'SuperCleaner', 'RepairKitUnlimited', 'CarNeverDirty', 'NoBorderFines', 'NoIllegalGoods', 'InfiniteMoney', 'IgnoreStolenGoods') { $dict[$k] = '1' }
   $mods.GetType('NorasJalopyMods.Settings').GetField('values', [Reflection.BindingFlags]'NonPublic,Static').SetValue($null, $dict)
   $noWear = $mods.GetType('NorasJalopyMods.NoWear')
   $subF = $noWear.GetMethod('SubF'); $subI = $noWear.GetMethod('SubI'); $addF = $noWear.GetMethod('AddF')
@@ -90,6 +90,7 @@ try {
   Check ((Call 'Border' 'Penalty' @(20)) -eq 0) 'No border fines: driving fine dropped'
   Check ((Call 'Border' 'BannedNumber' @(3)) -eq -1) 'No illegal goods: nothing banned'
   Check ((Call 'Money' 'Add' @(250, -40)) -eq 10000) 'Infinite money: the wallet stays at 10000'
+  Check ((Call 'Border' 'Purchased' @($false)) -and (Call 'Border' 'Purchased' @($true))) 'Ignore stolen goods: an unpaid item counts as paid in the search'
   Check ((Call 'RepairKits' 'InEngine' @(0)) -eq 0) 'Tyre repair kit always repairs off: loose tyres refused'
   $borderType = $gameAsm.GetType('BorderLogic')
   $border = [Runtime.Serialization.FormatterServices]::GetUninitializedObject($borderType)
@@ -149,17 +150,18 @@ try {
   # A check box has no PerformClick; its OnClick raises the Click event like a mouse click.
   $onClick = [Windows.Forms.Control].GetMethod('OnClick', [Reflection.BindingFlags]'NonPublic,Instance')
   $onClick.Invoke($selectAll[0], @([EventArgs]::Empty)) | Out-Null
-  Check (@($noWear | Where-Object { $_.Checked }).Count -eq 5 -and $selectAll[0].CheckState -eq 'Checked') 'Select all switches all No Wear parts on'
+  Check (@($noWear | Where-Object { $_.Checked }).Count -eq $noWear.Count -and $selectAll[0].CheckState -eq 'Checked') 'Select all switches all No Wear parts on'
   $onClick.Invoke($selectAll[0], @([EventArgs]::Empty)) | Out-Null
   Check (@($noWear | Where-Object { $_.Checked }).Count -eq 0 -and $selectAll[0].CheckState -eq 'Unchecked') 'a second click switches them all off'
   $weather = @($modChecks | Where-Object { $_.Tag.Category -eq 'Weather' })
   Check ($weather.Count -eq 4 -and @($weather | Where-Object { $_.Checked }).Count -eq 4) 'all four weathers are on by default'
   for ($i = 0; $i -lt 3; $i++) { $weather[$i].Checked = $false }
-  Check (-not $weather[3].Enabled) 'the last weather that is on cannot be switched off'
+  $onClick.Invoke($weather[3], @([EventArgs]::Empty)) | Out-Null
+  Check ($weather[3].Blocked -and $weather[3].Checked) 'the last weather that is on is blocked and a click does not switch it off'
   $weather[0].Checked = $true
-  Check ($weather[3].Enabled) 'with two weathers on both can be switched off again'
+  Check (-not $weather[3].Blocked) 'with two weathers on both can be switched off again'
   for ($i = 1; $i -lt 3; $i++) { $weather[$i].Checked = $true }
-  $noWear[4].Checked = $true   # one selected for the picture
+  $noWear[1].Checked = $true   # one selected for the picture
   Check ($main.Text -like 'Noras Jalopy Mods v2.0*') "title: $($main.Text)"
   if ($PictureDir) {
     New-Item -ItemType Directory -Force $PictureDir | Out-Null

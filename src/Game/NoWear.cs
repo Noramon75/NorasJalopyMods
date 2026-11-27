@@ -1,11 +1,11 @@
 namespace NorasJalopyMods
 {
-    // No Wear: the patch replaces each consumption "sub" (once "add") in the game with a call here;
-    // the last argument is the category (index into ModKeys.NoWear). With the category on, the
-    // value stays unchanged.
+    // No Wear (part condition) and No Drain (fluids, battery charge): the patch replaces each wear
+    // or consumption "sub" (or "add") in the game with a call here; the last argument is the
+    // category (index into ModKeys.NoWear). With the category on, the value stays unchanged.
     public static class NoWear
     {
-        static readonly string[] Names = { "tyres", "fuel and oil", "water", "engine parts", "battery" };
+        static readonly string[] Names = { "No Wear kept the tyres", "No Drain kept the fuel and oil", "No Drain kept the water", "No Wear kept the engine parts", "No Drain kept the battery charge" };
         static bool[] on;
 
         static bool On(int category)
@@ -22,7 +22,7 @@ namespace NorasJalopyMods
         // Many sites run every frame, often with amount 0; only real wear is reported.
         static void Report(int category, bool wear)
         {
-            if (wear) { Messages.Show(ModKeys.NoWear[category], "No Wear kept " + Names[category] + " from wearing"); }
+            if (wear) { Messages.Show(ModKeys.NoWear[category], Names[category]); }
         }
 
         // Battery keeps its charge while the engine runs (a QoL mod): of the battery sites only the

@@ -23,7 +23,7 @@ namespace NorasJalopyMods.Core
         // Expected number of sites per hook in game 1.0; any other count aborts the patch.
         internal static readonly Dictionary<string, int> ExpectedCounts = new Dictionary<string, int>
         {
-            ["NoWear"] = 80,
+            ["NoWear"] = 83,
             ["PriceInfo"] = 2,
             ["DoorIcons"] = 1,
             ["OpenDoors"] = 1,
@@ -55,6 +55,9 @@ namespace NorasJalopyMods.Core
             ["MirrorPosition"] = 1,
             ["ExtraButtons.IgnitionHovered"] = 1,
             ["RepairKits.Inspect"] = 1,
+            ["IgnoreStolenGoods"] = 6,
+            ["ViewDistance"] = 1,
+            ["NoDustClouds"] = 1,
         };
 
         // Dashboard control class -> action name passed to ExtraButtons.Down.
@@ -144,7 +147,7 @@ namespace NorasJalopyMods.Core
             var subI = refs.Get("NoWear", "SubI");
             var addF = refs.Get("NoWear", "AddF");
             var found = new List<KeyValuePair<Instruction, NoWearSite>>();
-            foreach (var site in NoWearSites.All)
+            foreach (var site in NoWearSites.All.Concat(NoWearSites.Reversing))
             {
                 var method = module.LookupToken(new MetadataToken(TokenType.Method, (uint)site.MethodRid)) as MethodDefinition;
                 var ins = method?.Body.Instructions.SingleOrDefault(i => i.Offset == site.ILOffset);
@@ -375,6 +378,22 @@ namespace NorasJalopyMods.Core
             }
             counts["Weather"] = weather;
             counts["TimeOfDay"] = Prefix(module, "RouteGenerator", "Start", refs.Get("TimeOfDay", "Attach"));
+            counts["ViewDistance"] = Prefix(module, "RouteGenerator", "Start", refs.Get("ViewDistance", "Attach"));
+
+            // SkiddingScript.Update: "skidMudSmoke.GetComponent<ParticleSystem>().Play()" (dust on
+            // dirt roads) -> Dust.Play(particleSystem).
+            int dust = 0;
+            foreach (var ins in FindMethod(module, "SkiddingScript", "Update").Body.Instructions)
+            {
+                if (ins.OpCode == OpCodes.Callvirt && ins.Operand is MethodReference play && play.DeclaringType.Name == "ParticleSystem" && play.Name == "Play"
+                    && !play.HasParameters && IsField(ins.Previous.Previous, OpCodes.Ldfld, "SkiddingScript", "skidMudSmoke"))
+                {
+                    ins.OpCode = OpCodes.Call;
+                    ins.Operand = refs.Get("Dust", "Play");
+                    dust++;
+                }
+            }
+            counts["NoDustClouds"] = dust;
 
             // CarLogic.Update: the dirt rates "c * deltaTime" stored into locals 1-4 (dirt road and
             // grass, body and wheels) go through Dirt.Rate. Rain washing uses other locals.
@@ -471,6 +490,25 @@ namespace NorasJalopyMods.Core
                 }
             }
             counts["NoIllegalGoods.Compare"] = compares;
+
+            // The same searches: "item.isPurchased" (unpaid non-trade item = stolen) through
+            // Border.Purchased.
+            var purchased = refs.Get("Border", "Purchased");
+            int stolen = 0;
+            foreach (var name in new[] { "PerformBootSearch", "PerformCrateSearch" })
+            {
+                var m = FindMethodByName(module, "BorderLogic", name);
+                var il = m.Body.GetILProcessor();
+                foreach (var ins in m.Body.Instructions.ToList())
+                {
+                    if (IsField(ins, OpCodes.Ldfld, "ObjectPickup", "isPurchased"))
+                    {
+                        il.InsertAfter(ins, il.Create(OpCodes.Call, purchased));
+                        stolen++;
+                    }
+                }
+            }
+            counts["IgnoreStolenGoods"] = stolen;
             counts["NoIllegalGoods.Sign"] = ReplaceCall(CoroutineMoveNext(module, "BorderLogic", "Start"), "BorderLogic", "SpawnSignage", refs.Get("Border", "Signage"));
 
             // Wallet.ChangeMoneyPart2: "totalWealth + incomingFunds" -> Money.Add.

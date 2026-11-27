@@ -1,8 +1,24 @@
-# No Wear
+# No Wear and No Drain
 
 > Describes the game behavior behind this mod and its implementation in version 1.2.1 (PowerShell patcher; the paths below refer to commit `5a1e2d9`). Version 2.0 reimplements the mod; its hook is listed in [architecture.md](architecture.md#hooks).
 
 Stops consumption and wear: fuel, water, fuel-oil mix, battery charge, and part condition stay at their current level.
+
+## Version 2.0: No Wear and No Drain
+
+Version 2.0 splits the mod by what is kept (user, 2026-11-27), using the same sites and their categories (`src/Core/NoWearSites.cs`):
+
+| Mod | Category | What wears or drains (game 1.0 code, checked 2026-11-27) | Sites |
+|---|---|---|---|
+| No Wear: engine parts | Parts | engine block, carburettor, air filter: driving wear in their `…DurabilityLossCalc` (also while reversing, 3 sites found in 2.0); collisions in `CarCollisions.ApplyDamage` for engine block, air filter, carburettor, fuel tank, water tank, ignition coil, and battery (the battery's condition, not its charge). Fuel tank, water tank, ignition coil, and battery wear only in collisions. | 13 |
+| No Wear: tyres | Tyres | `TyreDurabilityLossCalc`, skidding, potholes | 45 |
+| No Drain: fuel and oil | FuelAndOil | fuel use, the fuel-oil mix, fuel leaks | 13 |
+| No Drain: water | Water | the water tank: washer spray (`CarLogic.WaterSpray`) and leaks; the game has no radiator or coolant | 2 |
+| No Drain: battery | Battery | battery charge: radio, wipers, lights, ceiling light with the engine off, horn, cranking | 10 |
+
+The quality-of-life mod "Battery keeps its charge while the engine runs" uses the battery sites too and cannot be combined with No Drain: battery. Not covered: `Shop.ReturnAllToShelf` subtracts the fuel used during a shop's test drive (left as it is).
+
+The sections below describe version 1.2.1.
 
 ## Target
 
@@ -43,5 +59,5 @@ All 80 sites store into `EngineComponent` consumption fields only: `condition` (
 - Binary: applied to the original DLL in memory, all 80 original bytes matched and the patched hash was reached; reverting all edits reproduced the original hash.
 - In game (byte patcher 1.1, user report): a drive to Dresden and beyond without the fuel level dropping, parts stayed at full condition.
 - Not checked in game: the Cecil-based No Wear of the mod patcher.
-- In game (user, 2026-11-27, app 2.0.0-prev): with No Wear battery and the mod messages on, "No Wear kept battery from wearing" already appears on the title screen.
+- In game (user, 2026-11-27, app 2.0.0-prev): with No Wear battery (now No Drain: battery) and the mod messages on, "No Wear kept battery from wearing" already appeared on the title screen.
 - Not checked in game: water, fuel-oil mix, every damage path, switching off on Windows, and the achievements "There, and back again." and "It's a Classic".

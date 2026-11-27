@@ -111,5 +111,16 @@ namespace NorasJalopyMods.Core
             new NoWearSite(429781, 1148, 385, 0x59, NoWearCategory.FuelAndOil), // fuelMix: FuelSupplyRelay::PortableFuelActionOptimalOil
             new NoWearSite(429623, 1148, 227, 0x59, NoWearCategory.FuelAndOil), // fuelTillOilDown: FuelSupplyRelay::PortableFuelActionOptimalOil
         };
+
+        // Wear the 1.2.1 table missed (found 2026-11-27): the durability calculations of
+        // carburettor, air filter, and engine block also wear the part while reversing (negative
+        // speed rate, "condition + rate * deltaTime"). Not part of the 1.1 byte patch, so they have
+        // no file offset (-1) and stay out of All.
+        public static readonly NoWearSite[] Reversing =
+        {
+            new NoWearSite(-1, 694, 144, 0x58, NoWearCategory.Parts), // condition: EngineComponent::CarburettorDurabilityLossCalc
+            new NoWearSite(-1, 695, 144, 0x58, NoWearCategory.Parts), // condition: EngineComponent::AirFilterDurabilityLossCalc
+            new NoWearSite(-1, 696, 170, 0x58, NoWearCategory.Parts), // condition: EngineComponent::EngineDurabilityLossCalc
+        };
     }
 }

@@ -41,12 +41,12 @@ namespace NorasJalopyMods.Core.Tests
                 .Where(m => m.DeclaringType.Scope.Name == PatchInfo.ModAssemblyName).ToList();
             var expected = new[]
             {
-                "Border.BannedNumber", "Border.Penalty", "Border.Search", "Border.Signage", "BorderSearch.Guard",
+                "Border.BannedNumber", "Border.Penalty", "Border.Purchased", "Border.Search", "Border.Signage", "BorderSearch.Guard",
                 "Cleaning.Alpha", "Cleaning.SpongeCost", "Comfort.Alarm", "Comfort.Mirror", "Comfort.Repaired", "Comfort.Tick",
-                "Dirt.Level", "Dirt.Rate", "Dirt.Skip", "DoorIcons.Tick",
+                "Dirt.Level", "Dirt.Rate", "Dirt.Skip", "DoorIcons.Tick", "Dust.Play",
                 "ExtraButtons.Down", "ExtraButtons.HornReleased", "ExtraButtons.IgnitionHeld", "ExtraButtons.IgnitionHovered", "ExtraButtons.IgnitionReleased", "ExtraButtons.WalkSpeed",
                 "Money.Add", "NoWear.AddF", "NoWear.SubF", "NoWear.SubI", "OpenDoors.Trigger", "PriceInfo.Notepad",
-                "RepairKits.InEngine", "RepairKits.Inspect", "RepairKits.PopCondition", "RepairKits.TyreKitDone", "RepairKits.Use", "TimeOfDay.Attach", "Weather.Roll",
+                "RepairKits.InEngine", "RepairKits.Inspect", "RepairKits.PopCondition", "RepairKits.TyreKitDone", "RepairKits.Use", "TimeOfDay.Attach", "ViewDistance.Attach", "Weather.Roll",
             };
             Assert.Equal(expected, hooks.Select(h => h.DeclaringType.Name + "." + h.Name).Distinct().OrderBy(n => n, System.StringComparer.Ordinal));
             Assert.All(hooks, h => Assert.NotNull(h.Resolve()));

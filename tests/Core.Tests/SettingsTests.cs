@@ -31,7 +31,7 @@ namespace NorasJalopyMods.Core.Tests
         {
             using var dir = new TempDir();
             string file = dir.Sub("NorasJalopyMods", "mods.ini");
-            var settings = new ModSettings(new[] { ModKeys.PriceInfo, ModKeys.NoWearWater }, debugMessages: true);
+            var settings = new ModSettings(new[] { ModKeys.PriceInfo, ModKeys.NoDrainWater }, debugMessages: true);
             settings.Save(file, ModCatalog.Current);
 
             var lines = File.ReadAllLines(file);

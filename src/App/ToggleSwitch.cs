@@ -8,8 +8,24 @@ namespace NorasJalopyMods.App
     // A check box drawn as a switch with its text on the right: off (grey, thumb left), on (green,
     // thumb right), and with ThreeState the middle position (amber, thumb centred) for a partial
     // selection. Behaves like a CheckBox (Checked, CheckState, Space key, Click, AutoCheck).
+    // Blocked draws it greyed out and ignores clicks while it stays enabled, so its tooltip (the
+    // reason) still shows; Windows shows no tooltips on disabled controls.
     internal sealed class ToggleSwitch : CheckBox
     {
+        bool blocked;
+
+        public bool Blocked
+        {
+            get { return blocked; }
+            set
+            {
+                if (blocked == value) { return; }
+                blocked = value;
+                Cursor = value ? Cursors.No : Cursors.Hand;
+                Invalidate();
+            }
+        }
+
         static readonly Color OffColor = Color.FromArgb(158, 158, 158);
         static readonly Color PartialColor = Color.FromArgb(218, 160, 50);
         static readonly Color OnColor = Color.FromArgb(0, 150, 90);
@@ -54,7 +70,8 @@ namespace NorasJalopyMods.App
                 case CheckState.Indeterminate: color = PartialColor; position = 0.5f; break;
                 default: color = OffColor; position = 0f; break;
             }
-            if (!Enabled) { color = DisabledColor; }
+            bool grey = !Enabled || blocked;
+            if (grey) { color = DisabledColor; }
 
             using (var path = new GraphicsPath())
             {
@@ -70,12 +87,18 @@ namespace NorasJalopyMods.App
             using (var brush = new SolidBrush(Color.White)) { g.FillEllipse(brush, x, track.Y + inset, thumb, thumb); }
 
             var textRect = new Rectangle(TextIndent(Font), 0, Width - TextIndent(Font), Height);
-            TextRenderer.DrawText(g, Text, Font, textRect, Enabled ? ForeColor : SystemColors.GrayText, TextFlags);
+            TextRenderer.DrawText(g, Text, Font, textRect, grey ? SystemColors.GrayText : ForeColor, TextFlags);
             if (Focused && ShowFocusCues)
             {
                 var measured = TextRenderer.MeasureText(Text, Font, Size.Empty, TextFlags);
                 ControlPaint.DrawFocusRectangle(g, new Rectangle(textRect.X - 1, (Height - measured.Height) / 2, measured.Width + 2, measured.Height));
             }
+        }
+
+        protected override void OnClick(EventArgs e)
+        {
+            if (blocked) { return; }
+            base.OnClick(e);
         }
 
         protected override void OnCheckStateChanged(EventArgs e)

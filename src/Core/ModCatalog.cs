@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace NorasJalopyMods.Core
 {
-    public enum ModTab { QualityOfLife, Cheats, Economy }
+    public enum ModTab { QualityOfLife, Cheats, Economy, Graphics }
 
     public sealed class ModConflict
     {
@@ -134,16 +134,17 @@ namespace NorasJalopyMods.Core
             new ModInfo
             {
                 Key = ModKeys.PriceInfo, Name = "Price info", Tab = ModTab.QualityOfLife, Category = "Trading",
-                Description = "The inspector notepad rates the price of trade goods: the buy value in a shop, the sell value otherwise.\n" +
-                    "> to >>>   a good price\n" +
-                    "< to <<<   a bad price\n" +
-                    "Ø   an average price",
+                Description = "The inspector notepad rates the price of trade goods.",
+                Help = "The rating stands after the buy value in a shop and after the sell value once you own the good.\n\n" +
+                    "> to >>>\ta good price\n" +
+                    "< to <<<\ta bad price\n" +
+                    "Ø\tan average price\n\n" +
+                    "The reference is the good's usual price range over all countries.",
             },
             new ModInfo
             {
                 Key = ModKeys.PriceBothValues, Name = "Buy and sell value", Tab = ModTab.QualityOfLife, Category = "Trading",
-                Description = "The notepad of a trade good shows its buy value and below it its sell value, also in a shop. " +
-                    "With Price info both get the rating and the good's average price, e.g. \"7.3 >>  Ø13.8\".",
+                Description = "The inspector notepad always shows buy and sell value.",
             },
             new ModInfo
             {
@@ -161,7 +162,7 @@ namespace NorasJalopyMods.Core
             new ModInfo
             {
                 Key = ModKeys.RepairedPartsValue, Name = "Repaired parts gain value", Tab = ModTab.QualityOfLife, Category = "Trading",
-                Description = "After a repair with the repair kit or the tool rack, a part's sell value follows its new condition, like the game does for tyres.",
+                Description = "After a repair with the repair kit or the tool rack, a part's sell value follows its new condition.",
             },
             new ModInfo
             {
@@ -170,14 +171,14 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
-                Key = ModKeys.MirrorPosition, Name = "Mirror shows the car", Tab = ModTab.QualityOfLife, Category = "Car",
-                Description = "After loading, the wing mirror is in its second position (the one a click gives), so it shows the car.",
+                Key = ModKeys.MirrorPosition, Name = "Wing mirror", Tab = ModTab.QualityOfLife, Category = "Car",
+                Description = "After loading, the wing mirror is in its second position.",
             },
             new ModInfo
             {
                 Key = ModKeys.BatteryWhileEngineRuns, Name = "Battery keeps its charge while the engine runs", Tab = ModTab.QualityOfLife, Category = "Car",
-                Description = "No drain while the engine runs (in the game only the horn drains then).",
-                Conflicts = { new ModConflict(ModKeys.NoWearBattery, "No Wear: battery already keeps the charge in every case.") },
+                Description = "No drain while the engine runs.",
+                Conflicts = { new ModConflict(ModKeys.NoDrainBattery, "No Drain: battery already keeps the charge in every case.") },
             },
             new ModInfo
             {
@@ -187,33 +188,33 @@ namespace NorasJalopyMods.Core
             new ModInfo
             {
                 Key = ModKeys.NoWearParts, Name = "Engine parts", Tab = ModTab.Cheats, Category = "No Wear",
-                Description = "Engine block, carburettor, and air filter keep their condition, and collisions do not damage parts.",
-            },
-            new ModInfo
-            {
-                Key = ModKeys.NoWearFuelAndOil, Name = "Fuel and oil", Tab = ModTab.Cheats, Category = "No Wear",
-                Description = "Fuel is not used up, and the fuel-oil mix stays as it is.",
-            },
-            new ModInfo
-            {
-                Key = ModKeys.NoWearWater, Name = "Water", Tab = ModTab.Cheats, Category = "No Wear",
-                Description = "The radiator water is not used up.",
-            },
-            new ModInfo
-            {
-                Key = ModKeys.NoWearBattery, Name = "Battery", Tab = ModTab.Cheats, Category = "No Wear",
-                Description = "The battery keeps its charge: no drain from radio, wipers, lights, or ceiling light with the engine off, from the horn, or from starting the engine.",
+                Description = "Engine block, carburettor, air filter, fuel tank, water tank, ignition coil, and battery keep their condition.",
             },
             new ModInfo
             {
                 Key = ModKeys.NoWearTyres, Name = "Tyres", Tab = ModTab.Cheats, Category = "No Wear",
-                Description = "Tyres keep their condition (driving, potholes, skidding).",
+                Description = "Tyres keep their condition.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.NoDrainFuelAndOil, Name = "Fuel and oil", Tab = ModTab.Cheats, Category = "No Drain",
+                Description = "Fuel is not used up, and the fuel-oil mix stays as it is.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.NoDrainWater, Name = "Water", Tab = ModTab.Cheats, Category = "No Drain",
+                Description = "The water in the water tank is not used up by the washer spray and does not leak.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.NoDrainBattery, Name = "Battery", Tab = ModTab.Cheats, Category = "No Drain",
+                Description = "The battery keeps its charge.",
             },
             new ModInfo
             {
                 Key = ModKeys.OpenDoors, Name = "Open all doors", Tab = ModTab.Cheats, Category = "World", Warning = true,
                 WarningText = "Doors of buildings without an interior can lead into unbuilt parts of the world.",
-                Description = "Every locked door opens without a key.",
+                Description = "Every locked door can be opened (without a key!).",
             },
             // Weather: one switch per weather, on = it can occur (the game's default).
             Weather(ModKeys.WeatherNoSun, "Sun"),
@@ -228,7 +229,7 @@ namespace NorasJalopyMods.Core
             new ModInfo
             {
                 Key = ModKeys.SuperCleaner, Name = "Super cleaner", Tab = ModTab.Cheats, Category = "Cleaning",
-                Description = "One wipe cleans a part completely (normally three).",
+                Description = "One wipe cleans a part completely.",
             },
             new ModInfo
             {
@@ -248,27 +249,43 @@ namespace NorasJalopyMods.Core
             new ModInfo
             {
                 Key = ModKeys.TyreKitAlwaysRepairs, Name = "Tyre repair kit always repairs", Tab = ModTab.Cheats, Category = "Repairs",
-                Description = "The tyre repair kit also repairs loose tyres, and a repaired tyre blows out only when fully worn (normally at a random point below half).",
+                Description = "The tyre repair kit also repairs loose tyres.",
             },
             new ModInfo
             {
                 Key = ModKeys.NoBorderSearch, Name = "No border search", Tab = ModTab.Cheats, Category = "Border",
-                Description = "The border guard never searches the car and always waves you through, even with contraband or stolen goods.",
+                Description = "The border guard never searches the car and always waves you through.",
             },
             new ModInfo
             {
                 Key = ModKeys.NoBorderFines, Name = "No border fines", Tab = ModTab.Cheats, Category = "Border",
-                Description = "No fines at the border: driving fines (red lights, hitting cars) and fines for found goods. Found goods are still taken away.",
+                Description = "No fines at the border: driving fines and fines for illegal goods.",
             },
             new ModInfo
             {
                 Key = ModKeys.NoIllegalGoods, Name = "No illegal goods", Tab = ModTab.Cheats, Category = "Border",
-                Description = "No trade good is banned: no sign at the border, and searches find no banned goods (unpaid items still count).",
+                Description = "No trade good ever gets banned.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.IgnoreStolenGoods, Name = "Ignore stolen goods", Tab = ModTab.Cheats, Category = "Border",
+                Description = "The border search ignores stolen goods.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.ViewDistance, Name = "Longer view distance", Tab = ModTab.Graphics, Category = "View", Warning = true,
+                WarningText = "Can lower the frame rate.",
+                Description = "You see twice as far: the far view distance is doubled, the fog halved, and distant objects keep their detail longer.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.NoDustClouds, Name = "No dust clouds", Tab = ModTab.Graphics, Category = "Driving",
+                Description = "Driving on dirt roads raises no dust clouds.",
             },
             new ModInfo
             {
                 Key = ModKeys.InfiniteMoney, Name = "Infinite money", Tab = ModTab.Cheats, Category = "Money",
-                Description = "The wallet always holds 10000; buying, selling, and fines do not change it. Shops still have their own cash limit when buying from you.",
+                Description = "The wallet is set to 10,000. Buying or selling does not change it.",
             },
         });
     }

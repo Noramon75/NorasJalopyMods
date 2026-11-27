@@ -15,6 +15,7 @@ namespace NorasJalopyMods.App
     internal sealed class MainForm : Form
     {
         const string WarningMark = " ⚠";
+        const string WarningSign = "⚠";
         static readonly ModCatalog Catalog = ModCatalog.Current;
 
         readonly AppPaths paths;
@@ -68,10 +69,10 @@ namespace NorasJalopyMods.App
 
         void BuildLayout()
         {
-            // Tab order (user, 2026-11-27): Game, Quality of Life, Economy, Cheats.
+            // Tab order (user, 2026-11-27): Game, Quality of Life, Economy, Cheats; Graphics added last.
             var tabs = new TabControl { Dock = DockStyle.Fill };
             tabs.TabPages.Add(BuildGameTab());
-            foreach (ModTab tab in new[] { ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats })
+            foreach (ModTab tab in new[] { ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats, ModTab.Graphics })
             {
                 var page = new TabPage(TabTitle(tab)) { Padding = new Padding(6), UseVisualStyleBackColor = true };
                 var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true };
@@ -109,7 +110,7 @@ namespace NorasJalopyMods.App
                         bool described = !string.IsNullOrEmpty(mod.Description);
                         var box = new ToggleSwitch
                         {
-                            Text = mod.Name + (mod.Warning ? WarningMark : "") + (mod.Deluxe ? " [deluxe]" : ""),
+                            Text = mod.Name + (mod.Deluxe ? " [deluxe]" : ""),
                             // Without a description line the switch keeps the gap below itself.
                             Tag = mod, Margin = new Padding(3, 3, 3, described ? 0 : 6),
                         };
@@ -161,15 +162,26 @@ namespace NorasJalopyMods.App
             AcceptButton = applyButton;
         }
 
-        // The switch, followed by a "?" that shows the mod's help text (for example the default keys).
+        // The switch, followed by the warning sign (its text in the sign's own tooltip, user
+        // 2026-11-27) and a "?" that shows the mod's help text (for example the default keys).
         Control WithHelp(ToggleSwitch box, ModInfo mod)
         {
-            if (string.IsNullOrEmpty(mod.Help)) { return box; }
-            var line = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, Margin = Padding.Empty };
-            var help = new LinkLabel { Text = "?", AutoSize = true, Margin = new Padding(0, 6, 3, 0), Font = new Font(Font, FontStyle.Bold) };
-            help.LinkClicked += (s, e) => MessageBox.Show(this, mod.Help, mod.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            if (!mod.Warning && string.IsNullOrEmpty(mod.Help)) { return box; }
+            var line = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, Margin = box.Margin };
+            box.Margin = Padding.Empty;
             line.Controls.Add(box);
-            line.Controls.Add(help);
+            if (mod.Warning)
+            {
+                var warning = new Label { Text = WarningSign, AutoSize = true, Margin = new Padding(0, 4, 3, 0), ForeColor = Color.DarkGoldenrod, Cursor = Cursors.Help };
+                tips.SetToolTip(warning, mod.WarningText);
+                line.Controls.Add(warning);
+            }
+            if (!string.IsNullOrEmpty(mod.Help))
+            {
+                var help = new LinkLabel { Text = "?", AutoSize = true, Margin = new Padding(0, 4, 3, 0), Font = new Font(Font, FontStyle.Bold) };
+                help.LinkClicked += (s, e) => MessageBox.Show(this, mod.Help, mod.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                line.Controls.Add(help);
+            }
             return line;
         }
 
@@ -312,7 +324,7 @@ namespace NorasJalopyMods.App
             {
                 var mod = (ModInfo)e.Value.Tag;
                 string reason = KeySet(e.Value) ? null : Catalog.BlockReason(e.Key, current.Selected);
-                e.Value.Enabled = reason == null;
+                e.Value.Blocked = reason != null;
                 tips.SetToolTip(e.Value, Tip(mod, reason));
             }
             foreach (var e in choiceBoxes)
@@ -335,14 +347,12 @@ namespace NorasJalopyMods.App
             resetButton.Enabled = current.AnyMod || saved.AnyMod;
         }
 
-        // Tooltips only say what the switch itself does not show (user, 2026-11-27): why it is
-        // disabled, and the warning text.
+        // A switch's tooltip only says why it is blocked (user, 2026-11-27); the warning text is
+        // on the warning sign.
         static string Tip(ModInfo mod, string blockReason)
         {
-            var parts = new List<string>();
-            if (blockReason != null) { parts.Add((mod.Inverted ? "Cannot be switched off: " : "Not possible because ") + blockReason); }
-            if (mod.Warning) { parts.Add("\u26A0 " + mod.WarningText); }
-            return parts.Count == 0 ? null : string.Join("\n\n", parts);
+            if (blockReason == null) { return null; }
+            return (mod.Inverted ? "Cannot be switched off: " : "Not possible because ") + blockReason;
         }
 
         // What Apply would change, or null when the game already matches the selection.

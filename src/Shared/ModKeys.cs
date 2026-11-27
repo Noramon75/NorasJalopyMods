@@ -13,10 +13,11 @@ namespace NorasJalopyMods
         public const string ExtraButtons = "ExtraButtons";
 
         public const string NoWearTyres = "NoWear.Tyres";
-        public const string NoWearFuelAndOil = "NoWear.FuelAndOil";
-        public const string NoWearWater = "NoWear.Water";
+        // No Drain: fluids and battery charge (same patch sites as No Wear, other categories).
+        public const string NoDrainFuelAndOil = "NoDrain.FuelAndOil";
+        public const string NoDrainWater = "NoDrain.Water";
         public const string NoWearParts = "NoWear.Parts";
-        public const string NoWearBattery = "NoWear.Battery";
+        public const string NoDrainBattery = "NoDrain.Battery";
         public const string OpenDoors = "OpenDoors";
         public const string NoBorderSearch = "NoBorderSearch";
         public const string SpongeUnlimited = "SpongeUnlimited";
@@ -38,11 +39,15 @@ namespace NorasJalopyMods
         public const string RemoveBackSeatBundle = "RemoveBackSeatBundle";
         public const string BatteryWhileEngineRuns = "BatteryWhileEngineRuns";
         public const string MirrorPosition = "MirrorPosition";
+        public const string IgnoreStolenGoods = "IgnoreStolenGoods";
+        public const string ViewDistance = "ViewDistance";
+        public const string NoDustClouds = "NoDustClouds";
 
         // Not a mod: on-screen messages whenever a mod acts (for testing).
         public const string DebugMessages = "DebugMessages";
 
-        // No Wear categories in the order of NoWearCategory (the patcher passes the index).
-        public static readonly string[] NoWear = { NoWearTyres, NoWearFuelAndOil, NoWearWater, NoWearParts, NoWearBattery };
+        // Keys of the No Wear / No Drain site categories, in the order of NoWearCategory (the
+        // patcher passes the index).
+        public static readonly string[] NoWear = { NoWearTyres, NoDrainFuelAndOil, NoDrainWater, NoWearParts, NoDrainBattery };
     }
 }
