@@ -167,8 +167,12 @@ namespace NorasJalopyMods
             if (!ExtraButtons.InDriverSeat()) { GateLog(now, "not in the driver's seat"); return; }
             // Only while driving up to the gate: at home the parked car can stand within the range,
             // and getting in should not choose a route yet (coordinator's decision, 2026-11-28).
-            var control = car.GetComponent(typeof(CarControleScript)) as CarControleScript;
-            if (control == null || control.currentSpeed < MinApproachSpeed) { GateLog(now, "car not moving"); return; }
+            // CarControleScript sits on the car's root, two levels above CarLogic (CarPerformance:
+            // carLogic.transform.parent.parent); on CarLogic itself it is missing (test 10: always
+            // "car not moving").
+            var control = car.transform.root.GetComponent(typeof(CarControleScript)) as CarControleScript;
+            if (control == null) { GateLog(now, "no CarControleScript on the car"); return; }
+            if (control.currentSpeed < MinApproachSpeed) { GateLog(now, "car not moving"); return; }
             var map = generator.mapObject == null ? null : generator.mapObject.GetComponent(typeof(MapLogic)) as MapLogic;
             var book = map == null || map.animatedBook == null ? null : map.animatedBook.GetComponent(typeof(Animator)) as Animator;
             if (book != null && book.GetBool("isBookOpen")) { GateLog(now, "map open"); return; }
