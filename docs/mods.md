@@ -1,0 +1,79 @@
+# Mods
+
+The mods of Noras Jalopy Mods 2.0 for Jalopy 1.0, by tab of the app. Each name links to the game behavior behind the mod and how it is built. Mods with a warning sign (⚠) can cause bugs; save before trying them. Saves stay loadable without the mods.
+
+## Quality of Life
+
+| Mod | What it does |
+|---|---|
+| [Price ratings](price-info.md) | a price rating and the average price for trade goods in the inspector notepad, e.g. `Buy: 7.3 ⋙ Ø13.8` |
+| [Buy and sell value](price-info.md) | the notepad of a trade good shows buy and sell value, also in a shop |
+| [Door icons](door-icons.md) | an exit sign marks every door that can be opened |
+| [Info text](information.md) | region and economy level at the top left, above the debug messages |
+| [Extra key bindings](extra-buttons.md) | fixed keys for the controls in the driver's seat and a run key; the ignition needs the key |
+| [Wing mirror position](home-and-car.md) | after loading, the wing mirror is in its second position |
+| [No battery drain while the engine runs](home-and-car.md) | no drain while the engine runs |
+| [Close boot and bonnet when driving off](home-and-car.md) | releasing the handbrake closes an open boot and bonnet |
+| [Close doors when driving off](home-and-car.md) | releasing the handbrake closes the driver's and passenger's door |
+| [Insert the key when getting in](home-and-car.md) | sitting down in the driver's seat puts the key into the ignition, without starting the engine |
+| [Paint the whole car](home-and-car.md) | spraying a body part paints the whole outside, an interior part the whole interior |
+| [Repaired parts gain value](repair-kits.md) | a repaired part's sell value follows its new condition |
+| [Less slope braking](driving.md) ⚠ | uphill up to half again as much power; flat top speed unchanged |
+| [Minimum uphill speed](driving.md) ⚠ | below 30 km/h up to twice the power uphill |
+| [Map distance on odometer](driving.md) | a route adds about its map distance to the odometer |
+| [Odometer fix](driving.md) | fixes the odometer at high total distances |
+| [All extras in every Laika shop](laika-shop.md) | all 7 extras in the Laika catalogue instead of 3 |
+| [More paints and decals](laika-shop.md) | 2 paints, 2 pearl paints, and 3 decals in the Laika catalogue instead of 4 offers (the page's maximum) |
+| [Can't buy extras twice](laika-shop.md) | installed extras and the fitted replacement door are not offered again |
+| [Four tyres per kind](shops.md) | every market and petrol station offers 4 road, 4 wet, and 4 off-road tyres of one hardness |
+| [Always room 1A](motel-and-loot.md) | the motel always gives room 1A |
+| [Automatic passport handover](border-and-money.md) | the passport goes to the border guard without holding it and clicking |
+| [Automatic fine payment](border-and-money.md) | the fine is paid when the wallet holds enough, otherwise as in the game |
+| [Automatic route selection](border-and-money.md) | without a selected route the border, the home gate, and the town gates pick the first one |
+| [Route info](border-and-money.md) | a white text for 6 seconds names the automatically chosen route: length, stop, weather, road |
+| [Pre-compile game code](stability.md) | compiles the game's code at the title screen, against crashes of the game's runtime |
+
+## Cheats
+
+| Mod | What it does |
+|---|---|
+| [Infinite money](border-and-money.md) | the wallet always holds 10000 |
+| [Shops buy every good](shops.md) | shops pay the game's lowest sell value for goods they refuse (broken parts, empty bottles) |
+| [Motel guests give money](motel-and-loot.md): at random, always, never | whether knocking on motel doors gives money |
+| [No engine wear or window cracks, No tyre wear](no-wear.md) | the parts keep their condition; crashes do not crack the windows |
+| [Unlimited fuel and oil, water, battery charge](no-wear.md) | fuel, oil mix, water, and battery charge are not used up |
+| [Unlimited repair kit](repair-kits.md), [Unlimited tyre repair kit](repair-kits.md) | the kits are never used up |
+| [Super repair kit](repair-kits.md) | the repair kit, the tool rack's spanner, and the tyre repair kit repair completely |
+| [Tyre repair kit always repairs](repair-kits.md) | +1 condition on any tyre that is not new, also loose; no early blow-out |
+| [Unlimited sponge](dirt-and-cleaning.md), [Super cleaner](dirt-and-cleaning.md) | the sponge stays clean; one wipe cleans a part |
+| [Car never dirty](dirt-and-cleaning.md) | no dirt from roads, grass, and puddles |
+| [Scrapyard parts](motel-and-loot.md): game, half, all | how many shelf slots of the scrapyard hold a part |
+| [Fully stocked wrecks](motel-and-loot.md) | wrecks have every engine part and four tyres |
+| [Open all doors](open-doors.md) ⚠ | every lockable door opens without key |
+| [Scrapyard gate always works](motel-and-loot.md) | no part of the scrapyard gate is broken or missing |
+| [No border search](no-border-search.md) | the border guard never searches the car |
+| [No border fines](border-and-money.md) | no driving fines and no fines for found goods |
+| [No illegal goods](border-and-money.md) | no trade good is banned at the border |
+| [Ignore stolen goods](border-and-money.md) | the border search ignores stolen goods |
+| [High acceleration](driving.md) ⚠ | three times the drive torque; top speed unchanged |
+| [Weather](weather.md): sun, light rain, heavy rain, fog | which weathers can occur (all on: the game's weather) |
+
+## Graphics & Sound
+
+| Mod | What it does |
+|---|---|
+| [Third-person view](third-person.md) ⚠ | in the car, V switches to a view from behind the car |
+| [Longer view distance](graphics.md) ⚠ | twice the view distance, half the fog |
+| [No dust clouds](graphics.md) | no dust clouds on dirt roads, no smoke on grass |
+| [Hide back seat bundle](home-and-car.md) | hides the covered bundle on the back seat |
+| [Silent alarm clock](home-and-car.md) | the alarm clock at home does not ring |
+
+## Testing and limitations
+
+"Debug messages & logs" shows a line on the screen and in `output_log.txt` whenever a mod acts, and writes everything the game logs to a new file per game start in `%APPDATA%\NorasJalopyMods\logs` (the icon button next to the switch deletes these files).
+
+Known limitations:
+
+- Extra key bindings: running up the stairs at the beach does not work (running down does).
+
+[Trade good prices](trade-prices.md): price ranges of the six trade goods per country and economy state, derived from the game code.
