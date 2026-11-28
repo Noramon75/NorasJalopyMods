@@ -219,8 +219,19 @@ namespace NorasJalopyMods.App
             }
             if (!string.IsNullOrEmpty(mod.Help))
             {
-                var help = new LinkLabel { Text = "?", AutoSize = true, Margin = new Padding(0, 4, 3, 0), Font = new Font(Font, FontStyle.Bold) };
-                help.LinkClicked += (s, e) => MessageBox.Show(this, mod.Help, mod.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                // A flat, transparent button with blue text instead of a link: the bare "?" was hard to
+                // hit (user, 2026-11-29); the button's whole area reacts.
+                var help = new Button
+                {
+                    Text = "?", AccessibleName = "Help for " + mod.Name, Size = new Size(26, 24), Margin = new Padding(0, 0, 3, 0),
+                    Padding = Padding.Empty, FlatStyle = FlatStyle.Flat, BackColor = Color.Transparent, UseVisualStyleBackColor = false,
+                    ForeColor = Color.FromArgb(0, 102, 204), Font = new Font(Font, FontStyle.Bold), Cursor = Cursors.Hand, TabStop = true,
+                };
+                help.FlatAppearance.BorderSize = 0;
+                help.FlatAppearance.MouseOverBackColor = Color.FromArgb(40, 0, 102, 204);
+                help.FlatAppearance.MouseDownBackColor = Color.FromArgb(80, 0, 102, 204);
+                tips.SetToolTip(help, "Help");
+                help.Click += (s, e) => MessageBox.Show(this, mod.Help, mod.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 line.Controls.Add(help);
             }
             return line;

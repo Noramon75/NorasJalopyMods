@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.1.0] - 2026-11-29
+
+### Added
+
+- Key binding pages: with Extra key bindings on, a KEYS button on the game's own key binding page (Options > Gameplay > key input, in the title and the pause menu) shows two more pages with the mod's keys by mode. Click a key box, press a key, Accept; Back discards, Reset to default resets the page shown. Keys used twice, also against the game's own keys, are shown in red. The keys are stored in `keys.ini` next to `mods.ini`.
+- New keys in the car: indicators (left and right, blinking like the hazard lights on one side), insert the key, driver's door, driver's window, get out, wiper spray, travel book, Laika manual, passport, and wallet (a second press closes the book or puts the item back).
+
+### Changed
+
+- New default keys. In the car, always: Space handbrake / driving mode, R radio, T driver's window, L lights, Y / X indicators, F hazard lights, H horn, J wipers, U wiper spray. With driving mode off: K insert the key, I ignition, G driver's door, E get out, M travel book, Z Laika manual, P passport, C wallet. On foot: Left Shift run.
+- The help "?" next to a mod is a larger button.
+
+### Fixed
+
+- Rebinding "drop item" on the game's key page now works for every place the game drops an item; before, Q kept dropping in some places.
+
 ## [2.0.0] - 2026-11-28
 
 ### Added

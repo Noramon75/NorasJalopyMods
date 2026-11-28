@@ -186,7 +186,8 @@ namespace NorasJalopyMods.Core
             {
                 Key = ModKeys.ExtraButtons, Name = "Extra key bindings", Tab = ModTab.QualityOfLife, Category = "Controls",
                 Description = "Adds keyboard controls for the car and a key for running on foot.",
-                Help = "Default keys in the driver's seat:\n\nSpace\thandbrake\nF\thazard lights\nH\thorn (hold)\nJ\tignition (hold to crank)\nK\twipers\nL\tlights\nR\tradio\n\nOn foot:\n\nLeft Shift\trun",
+                // Short on purpose (user, 2026-11-29): the keys themselves are listed on the game's page.
+                Help = "Adds a number of new key functions: in the car (lights, indicators, horn, doors, windows, the key, the travel book and more) and on foot (running).\n\nYou can see and change all of them in the game's options menu: Options > Gameplay > key input, then the KEYS button at the bottom left.",
             },
             new ModInfo
             {

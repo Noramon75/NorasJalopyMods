@@ -25,16 +25,19 @@ namespace NorasJalopyMods
             catch (Exception e) { Settings.Log("insert key: " + e.Message); }
         }
 
-        static void Insert()
+        // The key of the Extra key bindings action InsertKey (user, 2026-11-28) goes the same way.
+        public enum Result { Inserted, AlreadyIn, NoKey }
+
+        public static Result Insert()
         {
             ObjectPickup key = FindKey();
             HoldingLogic ignition = IgnitionHolder();
-            if (key == null || ignition == null) { return; }
-            if (key.transform.parent == ignition.transform || ignition.isOccupied) { return; }
+            if (key == null || ignition == null) { return Result.NoKey; }
+            if (key.transform.parent == ignition.transform || ignition.isOccupied) { return Result.AlreadyIn; }
             // The key in the hand (DropAllItems, just started by SeatLogic.Trigger, keeps a car key
             // in hand slot 1 and throws everything else out) or under the sun visor.
             var hands = Camera.main == null ? null : Camera.main.GetComponent(typeof(DragRigidbody)) as DragRigidbody;
-            if (hands == null) { return; }
+            if (hands == null) { return Result.NoKey; }
             GameObject held = key.gameObject;
             if (hands.isHolding1 == held) { if (hands.isHolding2 != null) { hands.Holding2ToHands(); } else { hands.isHolding1 = null; } }
             else if (hands.isHolding2 == held) { hands.isHolding2 = null; }
@@ -43,7 +46,7 @@ namespace NorasJalopyMods
             else
             {
                 if (Messages.Enabled) { Settings.Log("insert key: the key is not in the hand (under " + (key.transform.parent == null ? "nothing" : key.transform.parent.name) + ")"); }
-                return;
+                return Result.NoKey;
             }
 
             iTween.Stop(key.gameObject);
@@ -56,6 +59,7 @@ namespace NorasJalopyMods
             ignition.SendMessage("DropOff", SendMessageOptions.DontRequireReceiver);
             key.SendMessage("AllowFunctionality", SendMessageOptions.DontRequireReceiver);
             Messages.Show(ModKeys.InsertKey, "Inserted the key into the ignition");
+            return Result.Inserted;
         }
 
         // The sun visor (L_Sunguard, MirrorLogic) holds the key in a child "CarKey Holder" and keeps
