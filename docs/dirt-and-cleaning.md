@@ -1,6 +1,6 @@
 # Dirt and cleaning
 
-Game behavior behind the mods Car never dirty, Sponge never runs out, and Super cleaner, derived from the code of game 1.0 (2026-11-27); not yet checked in game.
+Game behavior behind the mods Car never dirty, Unlimited sponge, and Super cleaner, derived from the code of game 1.0 (2026-11-27); not yet checked in game.
 
 ## Dirt
 
@@ -15,4 +15,4 @@ Game behavior behind the mods Car never dirty, Sponge never runs out, and Super 
 ## Sponge
 
 - The sponge has three uses (`Sponge.cleanness`, refilled at the water bucket). A wipe (`Sponge.Dirty`) sends `Clean` to the part (`FrameDirt.Clean` → `Director.<Part>DirtDown`), which fades the dirt alpha by 0.33, so a part needs three wipes; then the sponge loses one use. Each wipe counts for the cleaning achievement.
-- Sponge never runs out keeps the uses; Super cleaner sets the alpha to 0 in one wipe. The two mods are independent; a super wipe still costs a sponge use unless Sponge never runs out is on.
+- Unlimited sponge keeps the uses; Super cleaner sets the alpha to 0 in one wipe. The two mods are independent; a super wipe still costs a sponge use unless Unlimited sponge is on.

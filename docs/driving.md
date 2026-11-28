@@ -1,6 +1,6 @@
 # Driving and odometer
 
-Game behavior behind the mods Less slope braking, Minimum uphill speed, Odometer counts map km, and Odometer fix, derived from the code of game 1.0 (2026-11-28). Not yet checked in game. These are mods made for driving and the odometer, as the project rules require; with them off, the game drives and counts as before.
+Game behavior behind the mods Less slope braking, Minimum uphill speed, Map distance on odometer, and Odometer fix, derived from the code of game 1.0 (2026-11-28). Not yet checked in game. These are mods made for driving and the odometer, as the project rules require; with them off, the game drives and counts as before.
 
 ## Slopes
 
@@ -13,5 +13,5 @@ Game behavior behind the mods Less slope braking, Minimum uphill speed, Odometer
 
 - `CarControleScript.CalculateOdometer` adds the distance the car moved each frame (while the wheels turn) to the float `totalDistance`; `CarLogic.UpdateOdometer` shows `Round(totalDistance / 32)`, checked every 32 units. The value is saved as `odometerTotalDistance`.
 - A route segment is about 1000 units, which the map shows as 70 km and the odometer counts as about 31 km plus the bends (user, 2026-11-28: a 210 km route added about 120 km).
-- Odometer counts map km divides by 22 instead of 32, calibrated in game (user, 2026-11-28): with 18.3, the route Dresden to Sturovo (350 map km) added 420; roads are not straight and segments differ, so it stays an estimate. The saved distance stays the real one, so the mod can be switched off again; it makes the driving achievements come sooner. The odometer still steps by 1, so the exact 999,999 of the achievement "It's a Classic" is not skipped.
+- Map distance on odometer divides by 22 instead of 32, calibrated in game (user, 2026-11-28): with 18.3, the route Dresden to Sturovo (350 map km) added 420; roads are not straight and segments differ, so it stays an estimate. The saved distance stays the real one, so the mod can be switched off again; it makes the driving achievements come sooner. The odometer still steps by 1, so the exact 999,999 of the achievement "It's a Classic" is not skipped.
 - A float keeps 24 bits: above 8,388,608 units (262,144 on the odometer) a frame step below half a unit is lost, above 16,777,216 (524,288) a step below one unit, so at normal frame rates the odometer stops and 999,999 is out of reach. Odometer fix keeps the sum in a double (`Odometer.Add`) and writes it into the game's float, which is saved as before; after loading, the double starts from the saved float (at most two units lost per load).

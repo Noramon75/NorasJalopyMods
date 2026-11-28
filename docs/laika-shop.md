@@ -1,6 +1,6 @@
 # Laika shop catalogue
 
-Game behavior behind the mods Every Laika shop sells all extras, More paints and decals, and Can't buy extras twice, derived from the code and the scene data of game 1.0 (2026-11-28). Not yet checked in game.
+Game behavior behind the mods All extras in every Laika shop, More paints and decals, and Can't buy extras twice, derived from the code and the scene data of game 1.0 (2026-11-28). Not yet checked in game.
 
 ## The game
 
@@ -10,9 +10,9 @@ Game behavior behind the mods Every Laika shop sells all extras, More paints and
 
 ## The mods
 
-- Every Laika shop sells all extras (`LaikaAllExtras`): all 7 extras are offered. The start-area page lacks four of them; they are taken (prefab and sprite, by name) from the other catalogue pages in memory (`Resources.FindObjectsOfTypeAll`), whose own lists stay unchanged.
+- All extras in every Laika shop (`LaikaAllExtras`): all 7 extras are offered. The start-area page lacks four of them; they are taken (prefab and sprite, by name) from the other catalogue pages in memory (`Resources.FindObjectsOfTypeAll`), whose own lists stay unchanged.
 - More paints and decals (`LaikaMorePaints`): 7 instead of 4, the page's maximum.
-- Can't buy extras twice (`NoDoubleExtras`): extras the car already has are not offered; works with and without Every Laika shop sells all extras (without it the three picks are made from the extras that are left). Detected by the game's own flags: roof rack, bull bar, mud guards, digital dash, and light rack by `ExtraUpgrades.roofRackInstalled`, `bullBarInstalled`, `mudGuardsInstalled`, `dashUIInstalled`, `lightRackInstalled` (the prefab is identified by `ExtraComponent.componentID` 0 to 4, the number the game's fitting code uses); the replacement door (`R_Door`, a `FixDoorScript` prefab with `isReplacementDoor`) by `CarPerformance.carDoorRepaired`, which the game sets when the door is delivered and saves; the tool rack stays on offer until level 3 (the game already offers the next level), and at level 3 it is not offered. An extra that is bought but not yet fitted still counts as not installed. The game's `ExtrasGo` always fills three slots, so when fewer than three extras are left, installed ones pad the list and their slots are hidden again after `ExtrasGo`. In game (user, 2026-11-28, before this) a car with every extra installed still saw three of them, the visible padding; now that page shows no extras.
+- Can't buy extras twice (`NoDoubleExtras`): extras the car already has are not offered; works with and without All extras in every Laika shop (without it the three picks are made from the extras that are left). Detected by the game's own flags: roof rack, bull bar, mud guards, digital dash, and light rack by `ExtraUpgrades.roofRackInstalled`, `bullBarInstalled`, `mudGuardsInstalled`, `dashUIInstalled`, `lightRackInstalled` (the prefab is identified by `ExtraComponent.componentID` 0 to 4, the number the game's fitting code uses); the replacement door (`R_Door`, a `FixDoorScript` prefab with `isReplacementDoor`) by `CarPerformance.carDoorRepaired`, which the game sets when the door is delivered and saves; the tool rack stays on offer until level 3 (the game already offers the next level), and at level 3 it is not offered. An extra that is bought but not yet fitted still counts as not installed. The game's `ExtrasGo` always fills three slots, so when fewer than three extras are left, installed ones pad the list and their slots are hidden again after `ExtrasGo`. In game (user, 2026-11-28, before this) a car with every extra installed still saw three of them, the visible padding; now that page shows no extras.
 
 ## Hooks
 

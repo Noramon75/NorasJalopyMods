@@ -1,4 +1,4 @@
-# Price info and Buy and sell value
+# Price ratings and Buy and sell value
 
 Two mods for the inspector notepad of the six trade goods. Their hook is listed in [architecture.md](architecture.md#hooks); the text is built in `src/Shared/PriceRating.cs`.
 
@@ -11,7 +11,7 @@ Two mods for the inspector notepad of the six trade goods. Their hook is listed 
 
 The labels come from the game's localization (`Language.Get("ui_pickup_15"/"ui_pickup_14", "Inspector_UI")`); the examples are the German ones.
 
-## Price info
+## Price ratings
 
 Rates the price that matters in the situation: the buy value in a shop, the sell value once purchased. One symbol rates it: `>`, `≫`, `⋙` a good price for the player, `<`, `≪`, `⋘` a bad one, none an average one; after it comes the average of the regular range, for example `Eink.: 7.3 ⋙ Ø13.8`. The game's buy line stays in brackets.
 

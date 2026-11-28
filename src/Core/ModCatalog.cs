@@ -143,7 +143,7 @@ namespace NorasJalopyMods.Core
         // Notes shown at the top of a category box.
         public static IReadOnlyDictionary<string, string> CategoryNotes { get; } = new Dictionary<string, string>
         {
-            ["Weather"] = "Which weather can occur when the game rolls it.",
+            ["Weather"] = "Choose which weather can occur when the game rolls the weather.",
         };
 
         static ModInfo Weather(string key, string name) => new ModInfo
@@ -156,157 +156,226 @@ namespace NorasJalopyMods.Core
         {
             new ModInfo
             {
-                Key = ModKeys.PriceInfo, Name = "Price info", Tab = ModTab.QualityOfLife, Category = "Trading",
-                Description = "The inspector notepad rates the price of trade goods.",
-                Help = "The rating stands after the buy value in a shop and after the sell value once you own the good, " +
-                    "followed by the average price, for example \"Buy: 7.3 \u22D9 \u00D813.8\".\n\n" +
-                    "> \u226B \u22D9\ta good to very good price\n" +
-                    "< \u226A \u22D8\ta bad to very bad price\n" +
-                    "no symbol\tan average price\n\n" +
-                    "The reference is the good's usual price range over all countries.",
+                Key = ModKeys.PriceInfo, Name = "Price ratings", Tab = ModTab.QualityOfLife, Category = "Information",
+                Description = "Adds a price rating and the average price to trade goods in the inspector notepad.",
+                Help = "The rating appears after the buy value in a shop or after the sell value once you own the good, followed by the average price. Example: \"Buy: 7.3 \u22D9 \u00D813.8\".\n\n> \u226B \u22D9\tgood to very good price\n< \u226A \u22D8\tbad to very bad price\nno symbol\taverage price\n\nThe reference is the good's usual price range across all countries.",
             },
             new ModInfo
             {
-                Key = ModKeys.PriceBothValues, Name = "Buy and sell value", Tab = ModTab.QualityOfLife, Category = "Trading",
-                Description = "The inspector notepad always shows buy and sell value.",
+                Key = ModKeys.PriceBothValues, Name = "Buy and sell value", Tab = ModTab.QualityOfLife, Category = "Information",
+                Description = "Always shows both buy and sell values in the inspector notepad.",
             },
             new ModInfo
             {
-                Key = ModKeys.DoorIcons, Name = "Door icons", Tab = ModTab.QualityOfLife, Category = "World",
-                Description = "The game's exit sign floats above every door that can be opened (with Open all doors also above locked doors).",
+                Key = ModKeys.DoorIcons, Name = "Door icons", Tab = ModTab.QualityOfLife, Category = "Information",
+                Description = "Marks openable doors with an exit sign. Also marks locked doors when Open all doors is on.",
             },
             new ModInfo
             {
-                Key = ModKeys.ExtraButtons, Name = "Extra buttons", Tab = ModTab.QualityOfLife, Category = "Controls",
-                Description = "Keys for the controls in the driver's seat, and a key to run.",
-                Help = "Default keys:\n\n" +
-                    "Space\thandbrake\nF\thazard lights\nH\thorn (hold)\nJ\tignition (hold to crank)\nK\twipers\nL\tlights\nR\tradio\n" +
-                    "Left Shift\trun while walking\n\nThe keys work in the driver's seat. Changing them follows in a later version.",
+                Key = ModKeys.ExtraButtons, Name = "Extra key bindings", Tab = ModTab.QualityOfLife, Category = "Controls",
+                Description = "Adds keyboard controls for the car and a key for running on foot.",
+                Help = "Default keys in the driver's seat:\n\nSpace\thandbrake\nF\thazard lights\nH\thorn (hold)\nJ\tignition (hold to crank)\nK\twipers\nL\tlights\nR\tradio\n\nOn foot:\n\nLeft Shift\trun",
             },
             new ModInfo
             {
-                Key = ModKeys.RepairedPartsValue, Name = "Repaired parts gain value", Tab = ModTab.QualityOfLife, Category = "Trading",
-                Description = "After a repair with the repair kit or the tool rack, a part's sell value follows its new condition.",
+                Key = ModKeys.MirrorPosition, Name = "Wing mirror position", Tab = ModTab.QualityOfLife, Category = "Car",
+                Description = "Sets the wing mirror to its second position when loading the game.",
             },
             new ModInfo
             {
-                Key = ModKeys.SilentAlarmClock, Name = "Silent alarm clock", Tab = ModTab.QualityOfLife, Category = "Home",
-                Description = "The alarm clock at home does not ring when the game starts.",
+                Key = ModKeys.BatteryWhileEngineRuns, Name = "No battery drain while the engine runs", Tab = ModTab.QualityOfLife, Category = "Car",
+                Description = "Prevents battery drain while the engine is running.",
+                Conflicts = { new ModConflict(ModKeys.NoDrainBattery, "Unlimited battery charge already keeps the charge in every case.") }
             },
             new ModInfo
             {
-                Key = ModKeys.MirrorPosition, Name = "Wing mirror", Tab = ModTab.QualityOfLife, Category = "Car",
-                Description = "After loading, the wing mirror is in its second position.",
-            },
-            new ModInfo
-            {
-                Key = ModKeys.BatteryWhileEngineRuns, Name = "Battery keeps its charge while the engine runs", Tab = ModTab.QualityOfLife, Category = "Car",
-                Description = "No drain while the engine runs.",
-                Conflicts = { new ModConflict(ModKeys.NoDrainBattery, "No Drain: battery already keeps the charge in every case.") },
-            },
-            new ModInfo
-            {
-                Key = ModKeys.ThirdPerson, Name = "Third-person view", Tab = ModTab.QualityOfLife, Category = "Car", Warning = true,
-                WarningText = "First version: the camera position is still being tuned and can end up in walls or trees. In this view the mouse still aims from the seat.",
-                Description = "In the car, V switches to a view from behind the car and back.",
+                Key = ModKeys.RepairedPartsValue, Name = "Repaired parts gain value", Tab = ModTab.QualityOfLife, Category = "Car",
+                Description = "Updates a part's sell value to its condition after a repair with the repair kit or the tool rack.",
             },
             new ModInfo
             {
                 Key = ModKeys.SlopeAssist, Name = "Less slope braking", Tab = ModTab.QualityOfLife, Category = "Driving", Warning = true,
-                WarningText = "Changes the driving physics uphill. First version: the strength is still being tuned; on wet or steep roads the wheels may spin.",
-                Description = "Uphill the car loses much less speed.",
+                WarningText = "Wheels may spin on wet or steep roads.",
+                Description = "Reduces speed loss when driving uphill.",
+                Help = "Uphill, with throttle, most of the slope force is added back to the driven wheels. On the flat nothing changes, and the top speed stays the same.",
             },
             new ModInfo
             {
                 Key = ModKeys.MinUphillSpeed, Name = "Minimum uphill speed", Tab = ModTab.QualityOfLife, Category = "Driving", Warning = true,
-                WarningText = "Changes the driving physics uphill. On wet or steep roads the wheels may spin.",
+                WarningText = "Wheels may spin on wet or steep roads.",
                 Description = "Below 30 km/h the car climbs as if the road were flat.",
             },
             new ModInfo
             {
-                Key = ModKeys.OdometerMapKm, Name = "Odometer counts map km", Tab = ModTab.QualityOfLife, Category = "Odometer",
-                Description = "A route adds about its map distance to the odometer.",
+                Key = ModKeys.OdometerMapKm, Name = "Map distance on odometer", Tab = ModTab.QualityOfLife, Category = "Odometer",
+                Description = "Adds about the route's map distance to the odometer.",
             },
             new ModInfo
             {
                 Key = ModKeys.OdometerFix, Name = "Odometer fix", Tab = ModTab.QualityOfLife, Category = "Odometer",
                 Description = "Fixes the odometer at high total distances.",
-                Help = "The game adds up the distance in a number with limited precision.\n\n" +
-                    "From about 262,000 km on, the odometer loses part of every step and counts too slowly; " +
-                    "from about 524,000 km on, it stops. The 999,999 km achievement is then out of reach.\n\n" +
-                    "With this fix the distance is added up exactly. Below 262,000 km nothing changes.",
+                Help = "The game stores the total distance with limited precision. From about 262,000 km on, the odometer counts too little; from about 524,000 km on, it stops, so the 999,999 km achievement cannot be reached.\n\nThis fix adds the distance exactly. Below 262,000 km nothing changes.",
             },
             new ModInfo
             {
-                Key = ModKeys.MotelRoom1A, Name = "Always room 1A", Tab = ModTab.QualityOfLife, Category = "Motel",
-                Description = "The motel always gives you room 1A.",
-            },
-            new ModInfo
-            {
-                Key = ModKeys.LaikaAllExtras, Name = "Every Laika shop sells all extras", Tab = ModTab.QualityOfLife, Category = "Laika shop",
-                Description = "Every Laika shop offers all 7 extras.",
+                Key = ModKeys.LaikaAllExtras, Name = "All extras in every Laika shop", Tab = ModTab.QualityOfLife, Category = "Laika shop",
+                Description = "Every Laika shop stocks all 7 extras.",
             },
             new ModInfo
             {
                 Key = ModKeys.LaikaMorePaints, Name = "More paints and decals", Tab = ModTab.QualityOfLife, Category = "Laika shop",
-                Description = "Every Laika shop offers 7 paints and decals instead of 4.",
+                Description = "Every Laika shop offers 7 paints and decals.",
             },
             new ModInfo
             {
                 Key = ModKeys.NoDoubleExtras, Name = "Can't buy extras twice", Tab = ModTab.QualityOfLife, Category = "Laika shop",
-                Description = "Extras already on the car are not offered again; the tool rack until its highest level.",
+                Description = "Hides installed extras from the shop. The tool rack stays available until its highest level.",
             },
             new ModInfo
             {
-                Key = ModKeys.AutoPassport, Name = "Hand over the passport automatically", Tab = ModTab.QualityOfLife, Category = "Border",
-                Description = "At the border window the passport is handed over by itself.",
+                Key = ModKeys.MotelRoom1A, Name = "Always room 1A", Tab = ModTab.QualityOfLife, Category = "Motel",
+                Description = "Always assigns motel room 1A.",
             },
             new ModInfo
             {
-                Key = ModKeys.AutoPayFines, Name = "Pay border fines automatically", Tab = ModTab.QualityOfLife, Category = "Border",
-                Description = "The fine is paid by itself when the wallet holds enough money.",
+                Key = ModKeys.AutoPassport, Name = "Automatic passport handover", Tab = ModTab.QualityOfLife, Category = "Border & routes",
+                Description = "Automatically hands over the passport at the border window.",
             },
             new ModInfo
             {
-                Key = ModKeys.AutoRoute, Name = "Choose a route automatically", Tab = ModTab.QualityOfLife, Category = "Border",
-                Description = "Arriving at the border without a route, the first one is chosen.",
+                Key = ModKeys.AutoPayFines, Name = "Automatic fine payment", Tab = ModTab.QualityOfLife, Category = "Border & routes",
+                Description = "Automatically pays border fines when the wallet holds enough money.",
             },
             new ModInfo
             {
-                Key = ModKeys.RemoveBackSeatBundle, Name = "Remove the back seat bundle", Tab = ModTab.QualityOfLife, Category = "Car",
-                Description = "Hides the covered bundle on the back seat of the car.",
+                Key = ModKeys.AutoRoute, Name = "Automatic route selection", Tab = ModTab.QualityOfLife, Category = "Border & routes",
+                Description = "Selects the first route when arriving at the border without one.",
             },
             new ModInfo
             {
-                Key = ModKeys.NoWearParts, Name = "Engine parts", Tab = ModTab.Cheats, Category = "No Wear",
-                Description = "Engine block, carburettor, air filter, fuel tank, water tank, ignition coil, and battery keep their condition; crashes do not crack the windows.",
+                Key = ModKeys.InfiniteMoney, Name = "Infinite money", Tab = ModTab.Cheats, Category = "Money",
+                Description = "Sets the wallet to 10,000 and keeps it there when buying or selling.",
             },
             new ModInfo
             {
-                Key = ModKeys.NoWearTyres, Name = "Tyres", Tab = ModTab.Cheats, Category = "No Wear",
-                Description = "Tyres keep their condition.",
+                Key = ModKeys.MotelGuestMoney, Name = "Motel guests give money", Tab = ModTab.Cheats, Category = "Money",
+                Description = "Controls whether motel guests slide money under the door when you knock.",
+                Options =
+                {
+                    new ModOption("game", "at random", 1, SwitchTone.Partial),
+                    new ModOption("always", "always", 2, SwitchTone.On),
+                    new ModOption("never", "never", 0, SwitchTone.Red),
+                }
             },
             new ModInfo
             {
-                Key = ModKeys.NoDrainFuelAndOil, Name = "Fuel and oil", Tab = ModTab.Cheats, Category = "No Drain",
-                Description = "Fuel is not used up, and the fuel-oil mix stays as it is.",
-                Achievements = "Prevents: Rite of passage (run out of fuel). The fuel never runs out.",
+                Key = ModKeys.NoWearParts, Name = "No engine wear or window cracks", Tab = ModTab.Cheats, Category = "Wear & consumption",
+                Description = "Prevents engine part wear and window cracks from crashes.",
+                Help = "Protected parts: engine block, carburettor, air filter, fuel tank, water tank, ignition coil, and battery. Crashes also do not crack the windows.",
             },
             new ModInfo
             {
-                Key = ModKeys.NoDrainWater, Name = "Water", Tab = ModTab.Cheats, Category = "No Drain",
-                Description = "The water in the water tank is not used up by the washer spray and does not leak.",
+                Key = ModKeys.NoWearTyres, Name = "No tyre wear", Tab = ModTab.Cheats, Category = "Wear & consumption",
+                Description = "Prevents tyre wear.",
             },
             new ModInfo
             {
-                Key = ModKeys.NoDrainBattery, Name = "Battery", Tab = ModTab.Cheats, Category = "No Drain",
-                Description = "The battery keeps its charge.",
+                Key = ModKeys.NoDrainFuelAndOil, Name = "Unlimited fuel and oil", Tab = ModTab.Cheats, Category = "Wear & consumption",
+                Description = "Prevents fuel consumption and keeps the fuel-oil mix unchanged.",
+                Achievements = "Prevents: Rite of passage (run out of fuel).",
             },
             new ModInfo
             {
-                Key = ModKeys.OpenDoors, Name = "Open all doors", Tab = ModTab.Cheats, Category = "World", Warning = true,
-                WarningText = "Doors of buildings without an interior can lead into unbuilt parts of the world.",
-                Description = "Every locked door can be opened (without a key!).",
+                Key = ModKeys.NoDrainWater, Name = "Unlimited water", Tab = ModTab.Cheats, Category = "Wear & consumption",
+                Description = "Prevents water loss from the washer spray and from leaks.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.NoDrainBattery, Name = "Unlimited battery charge", Tab = ModTab.Cheats, Category = "Wear & consumption",
+                Description = "Prevents the battery from losing charge.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.RepairKitUnlimited, Name = "Unlimited repair kit", Tab = ModTab.Cheats, Category = "Repairs",
+                Description = "Prevents the repair kit from being used up.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.TyreKitUnlimited, Name = "Unlimited tyre repair kit", Tab = ModTab.Cheats, Category = "Repairs",
+                Description = "Keeps the tyre repair kit in your hand after each repair.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.SuperRepairKit, Name = "Super repair kit", Tab = ModTab.Cheats, Category = "Repairs",
+                Description = "Fully restores parts and tyres with the repair kit, the tool rack spanner, or the tyre repair kit; each repair costs one normal use.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.TyreKitAlwaysRepairs, Name = "Tyre repair kit always repairs", Tab = ModTab.Cheats, Category = "Repairs",
+                Description = "Repairs any tyre by a third of a new tyre, also unmounted tyres.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.SpongeUnlimited, Name = "Unlimited sponge", Tab = ModTab.Cheats, Category = "Cleaning",
+                Description = "Keeps the sponge clean without needing the bucket.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.SuperCleaner, Name = "Super cleaner", Tab = ModTab.Cheats, Category = "Cleaning",
+                Description = "Completely cleans a part with one wipe.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.CarNeverDirty, Name = "Car never dirty", Tab = ModTab.Cheats, Category = "Cleaning",
+                Description = "Prevents dirt from dirt roads, grass, and puddles, and cleans the car when a save is loaded.",
+                Achievements = "Prevents: Proud Owner (clean dirt off the car 50 times).",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.ScrapyardParts, Name = "Scrapyard parts", Tab = ModTab.Cheats, Category = "Parts",
+                Description = "Controls how many scrapyard shelf slots hold a part.",
+                Options =
+                {
+                    new ModOption("game", "game", 0, SwitchTone.Off),
+                    new ModOption("half", "half of the slots", 1, SwitchTone.Partial),
+                    new ModOption("all", "all slots", 2, SwitchTone.On),
+                }
+            },
+            new ModInfo
+            {
+                Key = ModKeys.WreckParts, Name = "Fully stocked wrecks", Tab = ModTab.Cheats, Category = "Parts",
+                Description = "Abandoned wrecks always hold every engine part and four tyres.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.OpenDoors, Name = "Open all doors", Tab = ModTab.Cheats, Category = "World access", Warning = true,
+                WarningText = "Doors without a built interior may lead into unfinished areas.",
+                Description = "Allows locked doors to be opened without a key.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.ScrapyardGate, Name = "Scrapyard gate always works", Tab = ModTab.Cheats, Category = "World access",
+                Description = "Keeps all scrapyard gate parts intact, with just enough fuel and charge to open it once.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.NoBorderSearch, Name = "No border search", Tab = ModTab.Cheats, Category = "Border",
+                Description = "Makes the border guard let you through without searching the car.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.NoBorderFines, Name = "No border fines", Tab = ModTab.Cheats, Category = "Border",
+                Description = "Disables border fines for driving offences and illegal goods.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.NoIllegalGoods, Name = "No illegal goods", Tab = ModTab.Cheats, Category = "Border",
+                Description = "Prevents trade goods from being banned.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.IgnoreStolenGoods, Name = "Ignore stolen goods", Tab = ModTab.Cheats, Category = "Border",
+                Description = "Excludes stolen goods from border searches.",
             },
             // Weather: one switch per weather, on = it can occur (the game's default).
             Weather(ModKeys.WeatherNoSun, "Sun"),
@@ -315,107 +384,30 @@ namespace NorasJalopyMods.Core
             Weather(ModKeys.WeatherNoFog, "Fog"),
             new ModInfo
             {
-                Key = ModKeys.SpongeUnlimited, Name = "Sponge never runs out", Tab = ModTab.Cheats, Category = "Cleaning",
-                Description = "The sponge does not get dirty; no refilling at the bucket.",
+                Key = ModKeys.ThirdPerson, Name = "Third-person view", Tab = ModTab.Graphics, Category = "Camera & visibility", Warning = true,
+                WarningText = "The camera may clip into walls or trees. The mouse still aims from the driver's seat.",
+                Description = "Press V in the car to switch between the driver's view and a camera behind the car.",
             },
             new ModInfo
             {
-                Key = ModKeys.SuperCleaner, Name = "Super cleaner", Tab = ModTab.Cheats, Category = "Cleaning",
-                Description = "One wipe cleans a part completely.",
+                Key = ModKeys.ViewDistance, Name = "Longer view distance", Tab = ModTab.Graphics, Category = "Camera & visibility", Warning = true,
+                WarningText = "May lower the frame rate.",
+                Description = "Doubles the far view distance, halves the fog, and keeps object detail at greater distances.",
             },
             new ModInfo
             {
-                Key = ModKeys.CarNeverDirty, Name = "Car never dirty", Tab = ModTab.Cheats, Category = "Cleaning",
-                Description = "Dirt roads, grass, and puddles leave no dirt; the car is clean after loading a save.",
-                Achievements = "Prevents: Proud Owner (clean dirt off the car 50 times). The car never gets dirty, so no wipe counts.",
+                Key = ModKeys.NoDustClouds, Name = "No dust clouds", Tab = ModTab.Graphics, Category = "Visuals & sound",
+                Description = "Removes dust clouds on dirt roads and smoke on grass while driving.",
             },
             new ModInfo
             {
-                Key = ModKeys.RepairKitUnlimited, Name = "Repair kit unlimited", Tab = ModTab.Cheats, Category = "Repairs",
-                Description = "The repair kit is never used up.",
+                Key = ModKeys.RemoveBackSeatBundle, Name = "Hide back seat bundle", Tab = ModTab.Graphics, Category = "Visuals & sound",
+                Description = "Hides the covered bundle on the back seat.",
             },
             new ModInfo
             {
-                Key = ModKeys.SuperRepairKit, Name = "Super repair kit", Tab = ModTab.Cheats, Category = "Repairs",
-                Description = "The repair kit, the spanner of the tool rack, and the tyre repair kit repair completely; each repair costs a normal use.",
-            },
-            new ModInfo
-            {
-                Key = ModKeys.TyreKitUnlimited, Name = "Tyre repair kit unlimited", Tab = ModTab.Cheats, Category = "Repairs",
-                Description = "The tyre repair kit stays in your hand after a repair.",
-            },
-            new ModInfo
-            {
-                Key = ModKeys.TyreKitAlwaysRepairs, Name = "Tyre repair kit always repairs", Tab = ModTab.Cheats, Category = "Repairs",
-                Description = "The tyre repair kit works like the repair kit: it repairs any tyre by one third, also loose tyres.",
-            },
-            new ModInfo
-            {
-                Key = ModKeys.NoBorderSearch, Name = "No border search", Tab = ModTab.Cheats, Category = "Border",
-                Description = "The border guard never searches the car and always waves you through.",
-            },
-            new ModInfo
-            {
-                Key = ModKeys.NoBorderFines, Name = "No border fines", Tab = ModTab.Cheats, Category = "Border",
-                Description = "No fines at the border: driving fines and fines for illegal goods.",
-            },
-            new ModInfo
-            {
-                Key = ModKeys.NoIllegalGoods, Name = "No illegal goods", Tab = ModTab.Cheats, Category = "Border",
-                Description = "No trade good ever gets banned.",
-            },
-            new ModInfo
-            {
-                Key = ModKeys.IgnoreStolenGoods, Name = "Ignore stolen goods", Tab = ModTab.Cheats, Category = "Border",
-                Description = "The border search ignores stolen goods.",
-            },
-            new ModInfo
-            {
-                Key = ModKeys.ViewDistance, Name = "Longer view distance", Tab = ModTab.Graphics, Category = "View", Warning = true,
-                WarningText = "Can lower the frame rate.",
-                Description = "You see twice as far: the far view distance is doubled, the fog halved, and distant objects keep their detail longer.",
-            },
-            new ModInfo
-            {
-                Key = ModKeys.NoDustClouds, Name = "No dust clouds", Tab = ModTab.Graphics, Category = "Driving",
-                Description = "Driving on dirt roads raises no dust clouds, and grass no smoke.",
-            },
-            new ModInfo
-            {
-                Key = ModKeys.ScrapyardParts, Name = "Scrapyard parts", Tab = ModTab.Cheats, Category = "Loot",
-                Description = "How many shelf slots of the scrapyard hold a part.",
-                Options =
-                {
-                    new ModOption("game", "game", 0, SwitchTone.Off),
-                    new ModOption("half", "half of the slots", 1, SwitchTone.Partial),
-                    new ModOption("all", "all slots", 2, SwitchTone.On),
-                },
-            },
-            new ModInfo
-            {
-                Key = ModKeys.WreckParts, Name = "Wrecks with all engine parts", Tab = ModTab.Cheats, Category = "Loot",
-                Description = "Abandoned wrecks always have every engine part and four tyres.",
-            },
-            new ModInfo
-            {
-                Key = ModKeys.ScrapyardGate, Name = "Scrapyard gate always works", Tab = ModTab.Cheats, Category = "Loot",
-                Description = "No part of the scrapyard gate is broken or missing; it has just enough fuel and charge to open once.",
-            },
-            new ModInfo
-            {
-                Key = ModKeys.MotelGuestMoney, Name = "Motel guests give money", Tab = ModTab.Cheats, Category = "Money",
-                Description = "Knocking on the other motel doors: a guest slides money under the door.",
-                Options =
-                {
-                    new ModOption("game", "at random", 1, SwitchTone.Partial),
-                    new ModOption("always", "always", 2, SwitchTone.On),
-                    new ModOption("never", "never", 0, SwitchTone.Red),
-                },
-            },
-            new ModInfo
-            {
-                Key = ModKeys.InfiniteMoney, Name = "Infinite money", Tab = ModTab.Cheats, Category = "Money",
-                Description = "The wallet is set to 10,000. Buying or selling does not change it.",
+                Key = ModKeys.SilentAlarmClock, Name = "Silent alarm clock", Tab = ModTab.Graphics, Category = "Visuals & sound",
+                Description = "Silences the alarm clock at home when the game starts.",
             },
         });
     }

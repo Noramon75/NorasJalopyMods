@@ -151,14 +151,14 @@ try {
   $multi = @($switchMods | Group-Object { "$($_.Tab)/$($_.Category)" } | Where-Object { $_.Count -gt 1 -and -not ($_.Group | Where-Object { $_.Inverted -or $_.KeepOne }) })
   $allSwitches = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Text -eq 'Select all' })
   Check ($allSwitches.Count -eq $multi.Count) "one Select all per category with several mods ($($allSwitches.Count))"
-  $selectAll = @($allSwitches | Where-Object { $_.Parent.Parent.Text -eq 'No Wear' })
-  $noWear = @($modChecks | Where-Object { $_.Tag.Category -eq 'No Wear' })
+  $selectAll = @($allSwitches | Where-Object { $_.Parent.Parent.Text -eq 'Wear && consumption' })
+  $noWear = @($modChecks | Where-Object { $_.Tag.Category -eq 'Wear & consumption' })
   $noWear[0].Checked = $true
   Check ($selectAll[0].CheckState -eq 'Indeterminate') 'Select all shows a partial selection'
   # A check box has no PerformClick; its OnClick raises the Click event like a mouse click.
   $onClick = [Windows.Forms.Control].GetMethod('OnClick', [Reflection.BindingFlags]'NonPublic,Instance')
   $onClick.Invoke($selectAll[0], @([EventArgs]::Empty)) | Out-Null
-  Check (@($noWear | Where-Object { $_.Checked }).Count -eq $noWear.Count -and $selectAll[0].CheckState -eq 'Checked') 'Select all switches all No Wear parts on'
+  Check (@($noWear | Where-Object { $_.Checked }).Count -eq $noWear.Count -and $selectAll[0].CheckState -eq 'Checked') 'Select all switches all Wear & consumption mods on'
   $onClick.Invoke($selectAll[0], @([EventArgs]::Empty)) | Out-Null
   Check (@($noWear | Where-Object { $_.Checked }).Count -eq 0 -and $selectAll[0].CheckState -eq 'Unchecked') 'a second click switches them all off'
   $weather = @($modChecks | Where-Object { $_.Tag.Category -eq 'Weather' })

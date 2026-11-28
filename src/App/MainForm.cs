@@ -83,7 +83,8 @@ namespace NorasJalopyMods.App
         void BuildLayout()
         {
             // Tab order (user, 2026-11-27): Game, Quality of Life, Economy, Cheats; Graphics added last;
-            // About after Graphics (user, 2026-11-28).
+            // About after Graphics (user, 2026-11-28), shown as "Graphics & Sound" since sound mods
+            // joined it (user, 2026-11-28).
             var tabs = new TabControl { Dock = DockStyle.Fill };
             tabs.TabPages.Add(BuildGameTab());
             foreach (ModTab tab in new[] { ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats, ModTab.Graphics })
@@ -97,7 +98,8 @@ namespace NorasJalopyMods.App
                 }
                 foreach (var category in mods.Select(m => m.Category).Distinct())
                 {
-                    var group = new GroupBox { Text = category, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowOnly, Padding = new Padding(8, 4, 8, 4) };
+                    // A GroupBox treats "&" as a mnemonic prefix ("Border & routes"), so it is doubled.
+                    var group = new GroupBox { Text = category.Replace("&", "&&"), AutoSize = true, AutoSizeMode = AutoSizeMode.GrowOnly, Padding = new Padding(8, 4, 8, 4) };
                     var inner = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Dock = DockStyle.Fill };
                     var inCategory = mods.Where(m => m.Category == category).ToList();
                     string note;
@@ -368,7 +370,7 @@ namespace NorasJalopyMods.App
             flow.ResumeLayout();
         }
 
-        static string TabTitle(ModTab tab) => tab == ModTab.QualityOfLife ? "Quality of Life" : tab.ToString();
+        static string TabTitle(ModTab tab) => tab == ModTab.QualityOfLife ? "Quality of Life" : tab == ModTab.Graphics ? "Graphics & Sound" : tab.ToString();
 
         static void CreateHandles(Control c)
         {

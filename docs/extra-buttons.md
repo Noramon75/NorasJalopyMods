@@ -1,4 +1,4 @@
-# Extra buttons
+# Extra key bindings
 
 > Describes the game behavior behind this mod and its implementation in version 1.2.1 (PowerShell patcher; the paths below refer to commit `5a1e2d9`). Version 2.0 reimplements the mod; its hook is listed in [architecture.md](architecture.md#hooks).
 
@@ -23,7 +23,7 @@ The keys are set on the game's own key binding page (title menu and pause menu).
 
 ## How it works
 
-- Clicking a control makes `DragRigidbody` send the message `Trigger` to its GameObject. Extra buttons puts a prefix in front of each control's `Update()` that sends the same message when the key goes down, so the game's own conditions apply (battery, driver's seat, border).
+- Clicking a control makes `DragRigidbody` send the message `Trigger` to its GameObject. Extra key bindings puts a prefix in front of each control's `Update()` that sends the same message when the key goes down, so the game's own conditions apply (battery, driver's seat, border).
 - The logic is C#: `src/hooks/ExtraButtons.cs` (key checks), `KeyBindings.cs` (storage), `KeyNames.cs` (the 103 key names of the game's binding page with their pictures, taken from `mainMenu.UpdateKeyboardInputChange`), `KeyBindingsMenu.cs` (the second page). The prefixes call `ExtraButtons.Down("<action>")`.
 - The prefix only acts while the player sits in the driver's seat and `Time.timeScale` is above 0 (not paused). Sitting is `SeatLogic.isSat` of the seat in `RigidbodyController.seatObj` (set by a click on the seat); `RigidbodyController.driving` (set by a click on the steering wheel) counts as well. The controller is found once with `FindObjectOfType` and cached.
 - Horn and ignition decide "still held" and "released" with `Input.GetKey`/`GetKeyUp` on the mouse button. Those calls in `CarHorn.Update`, `IgnitionLogic.Update`, and the ignition's trigger coroutine are replaced by methods that also check the bound key.

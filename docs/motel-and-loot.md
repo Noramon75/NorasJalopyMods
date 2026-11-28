@@ -1,6 +1,6 @@
 # Motel, scrapyard, and wrecks
 
-Game behavior behind the mods Always room 1A, Motel guests give money, Scrapyard parts, Scrapyard gate always works, and Wrecks with all engine parts, derived from the code and the scene data of game 1.0 (2026-11-28). Not yet checked in game.
+Game behavior behind the mods Always room 1A, Motel guests give money, Scrapyard parts, Scrapyard gate always works, and Fully stocked wrecks, derived from the code and the scene data of game 1.0 (2026-11-28). Not yet checked in game.
 
 ## Motel
 
@@ -24,4 +24,4 @@ Game behavior behind the mods Always room 1A, Motel guests give money, Scrapyard
 ## Wrecks
 
 - An abandoned wreck (`abandonCar`) rolls each engine part (engine, air filter, carburettor, ignition coil, fuel tank, battery, water tank) with `Random.Range(0, 101)`, plus 10 or 20 when the player's own part of that kind is worn, and spawns it above 75 (about a quarter). Tyres: one roll, plus 10 per free wheel holder of the player's car; above 25 one tyre, above 60 two, 80 three, 90 four, 95 five. The boot (`SpawnBoot`) has its own roll.
-- Wrecks with all engine parts returns 101 for the part rolls and 93 for the tyre roll (exactly four tyres); conditions, models, fuel, and the boot stay random.
+- Fully stocked wrecks returns 101 for the part rolls and 93 for the tyre roll (exactly four tyres); conditions, models, fuel, and the boot stay random.
