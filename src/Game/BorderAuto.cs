@@ -220,6 +220,16 @@ namespace NorasJalopyMods
 
         static string Round(float metres) { return metres == float.MaxValue ? "-" : Mathf.RoundToInt(metres).ToString(); }
 
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void OpenTownGate(RouteGenerator generator)
+        {
+            GameObject town = generator.spawnedHub != null ? generator.spawnedHub : generator.startingEnvironment;
+            var hub = town == null ? null : town.GetComponent(typeof(Hub_CitySpawn)) as Hub_CitySpawn;
+            if (hub == null || hub.gateObj == null) { return; }
+            hub.GateOpen();
+            Messages.Show(ModKeys.AutoRoute + ".TownGate", "Gate: town gate opened (the uncle holds no gate)");
+        }
+
         static string PathOf(Transform t)
         {
             string path = t.name;
@@ -255,7 +265,13 @@ namespace NorasJalopyMods
             var cycle = generator.uDayCycle == null ? null : generator.uDayCycle.GetComponent(typeof(DNC_DayNight)) as DNC_DayNight;
             if (cycle != null) { cycle.isMorning = false; }
             GameObject uncle = GameObject.FindWithTag("Uncle");
-            if (uncle != null) { (uncle.GetComponent(typeof(UncleLogic)) as UncleLogic).StartCoroutine("OpenHomeGate"); }
+            var uncleLogic = uncle == null ? null : uncle.GetComponent(typeof(UncleLogic)) as UncleLogic;
+            if (uncleLogic != null) { uncleLogic.StartCoroutine("OpenHomeGate"); }
+            // On the way out the town's gate opens only through the uncle, whose gateObj BedLogic
+            // sets when the player sleeps; after loading a save it is empty, so the gate stayed
+            // shut (user, test 11, 2026-11-28: route chosen, gate closed). Then the town's own gate
+            // opens as on the way back (SpawnRouteN calls GateOpen only towards home).
+            if (!generator.drivingTowardsHome && (uncleLogic == null || uncleLogic.gateObj == null)) { OpenTownGate(generator); }
             switch (chosen.routeNumber)
             {
                 case 1: generator.SpawnRoute1(); break;
