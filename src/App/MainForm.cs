@@ -81,10 +81,9 @@ namespace NorasJalopyMods.App
         void BuildLayout()
         {
             // Tab order (user, 2026-11-27): Game, Quality of Life, Economy, Cheats; Graphics added last;
-            // About right after Game (user, 2026-11-28).
+            // About after Graphics (user, 2026-11-28).
             var tabs = new TabControl { Dock = DockStyle.Fill };
             tabs.TabPages.Add(BuildGameTab());
-            tabs.TabPages.Add(BuildAboutTab());
             foreach (ModTab tab in new[] { ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats, ModTab.Graphics })
             {
                 var page = new TabPage(TabTitle(tab)) { Padding = new Padding(6), UseVisualStyleBackColor = true };
@@ -148,6 +147,8 @@ namespace NorasJalopyMods.App
                 page.Controls.Add(flow);
                 tabs.TabPages.Add(page);
             }
+
+            tabs.TabPages.Add(BuildAboutTab());
 
             var footer = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = 92, ColumnCount = 4, Padding = new Padding(10, 6, 10, 10) };
             footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
