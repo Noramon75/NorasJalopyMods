@@ -293,9 +293,10 @@ namespace NorasJalopyMods.App
             flow.Controls.Add(Para("Apply patches the game file Assembly-UnityScript.dll once and puts NorasJalopyMods.Game.dll next to it. " +
                 "At every game start the mods read your selection from mods.ini, so changing mods means Apply and restarting Jalopy, nothing more. " +
                 "A mod that is off leaves the game exactly as it is; Restore original puts the original game file back byte for byte."));
+            flow.Controls.Add(Head("Use at your own risk"));
+            flow.Controls.Add(Para("The mods change the game's code. Back up your saves (folder button on the tab Game) before you use them."));
             flow.Controls.Add(Head("Good to know"));
-            flow.Controls.Add(Para("• Use at your own risk: the mods change the game's code. Back up your saves (folder button on the tab Game) before you use them.\n" +
-                "• Save before trying a mod with a warning sign (" + WarningSign + "); hover the sign to see why.\n" +
+            flow.Controls.Add(Para("• Save before trying a mod with a warning sign (" + WarningSign + "); hover the sign to see why.\n" +
                 "• \"Debug messages & logs\" prints a yellow line whenever a mod acts, handy to see that it works, and keeps a log file of every game start in the folder logs of the settings folder.\n" +
                 "• Saves stay loadable without the mods. What a cheat did in the game (money, repaired parts) stays in the save.\n" +
                 "• Only game version 1.0 is supported; the app checks the game file before it changes anything and keeps a backup of the original."));
@@ -398,9 +399,9 @@ namespace NorasJalopyMods.App
                 e.Value.SelectedIndex = Math.Max(0, mod.Options.ToList().FindIndex(o => o.Value == saved.Choice(mod)));
             }
             debugBox.Checked = saved.DebugMessages;
-            updating = false;
             hideWearBox.Checked = saved.HideWearMessages;
             hideWearBox.Enabled = saved.DebugMessages;
+            updating = false;
         }
 
         // Whether the mods.ini key of a switch is set (an inverted switch is off then).

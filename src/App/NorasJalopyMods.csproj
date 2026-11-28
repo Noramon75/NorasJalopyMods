@@ -22,6 +22,11 @@
          an exe started from a network path (for example \\wsl.localhost). -->
     <EmbeddedResource Include="$(AppIcon)" LogicalName="NorasJalopyMods.app.ico" />
   </ItemGroup>
+  <ItemGroup Condition="'$(BuildNumber)' != ''">
+    <!-- Set by scripts/package.sh; shown in the title. Only the app carries it, so the mod
+         assembly stays byte for byte the same for the same sources. -->
+    <AssemblyMetadata Include="BuildNumber" Value="$(BuildNumber)" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Core/NorasJalopyMods.Core.csproj" />
     <!-- Shipped next to the app and copied into the game; not referenced (net35, Unity). -->
