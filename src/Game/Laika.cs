@@ -81,11 +81,15 @@ namespace NorasJalopyMods
             catch (Exception e) { Settings.Log("Laika extras page: " + e.Message); }
         }
 
-        // End of PaintDecalsGo: fills the slots 5..n the game hides.
+        // End of PaintDecalsGo: shows the first slots again that AfterExtrasGo hid, and fills the
+        // slots 5..n the game hides.
         public static void AfterPaintDecalsGo(EngineComponentsCataloguePage page)
         {
-            if (!MorePaints) { return; }
-            try { GoPaints(page); }
+            try
+            {
+                if (AllExtras || NoTwice) { ShowHiddenSlots(page); }
+                if (MorePaints) { GoPaints(page); }
+            }
             catch (Exception e) { Settings.Log("Laika paints page: " + e.Message); }
         }
 
@@ -283,6 +287,26 @@ namespace NorasJalopyMods
             if (relay != null && relay.descObj != null) { relay.descObj.transform.parent.gameObject.SetActive(false); }
             if (relay != null && relay.priceBackdrop != null) { relay.priceBackdrop.transform.parent.gameObject.SetActive(false); }
             target.SetActive(false);
+        }
+
+        // The paints and decals page shares the slots with the extras page, and PaintDecalsGo only
+        // sets the sprites of the first three, expecting them visible. With every extra installed
+        // they stayed hidden from the extras page, so the paint page showed only some offers
+        // (user, test 6, 2026-11-28: all extras installed, three offers at 40 could not be bought).
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void ShowHiddenSlots(EngineComponentsCataloguePage page)
+        {
+            int real;
+            if (!realExtras.TryGetValue(page.GetInstanceID(), out real)) { return; }
+            for (int i = real; i < GameExtras; i++)
+            {
+                GameObject target = Target(page, i);
+                if (target == null) { continue; }
+                target.SetActive(true);
+                var relay = target.GetComponent(typeof(CataloguePagePurchaseRelay)) as CataloguePagePurchaseRelay;
+                if (relay != null && relay.descObj != null) { relay.descObj.transform.parent.gameObject.SetActive(true); }
+                if (relay != null && relay.priceBackdrop != null) { relay.priceBackdrop.transform.parent.gameObject.SetActive(true); }
+            }
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
