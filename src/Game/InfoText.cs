@@ -34,6 +34,23 @@ namespace NorasJalopyMods
             catch (Exception e) { Settings.Log("info text unavailable: " + e.Message); }
         }
 
+        // The border of the current leg: BorderAuto.EnsureRoute (prefix on BorderLogic.OpenGate) calls
+        // Crossed when a gate opens with a route chosen; a new route level or direction resets it.
+        static int crossedLevel = -1;
+        static bool crossedHome;
+
+        public static void Crossed(RouteGenerator generator)
+        {
+            if ((object)generator == null || !generator.routeGenerated) { return; }
+            crossedLevel = generator.routeLevel;
+            crossedHome = generator.drivingTowardsHome;
+        }
+
+        static bool BorderCrossed(RouteGenerator generator)
+        {
+            return crossedLevel == generator.routeLevel && crossedHome == generator.drivingTowardsHome;
+        }
+
         // The lines to draw now, or null outside the game scene or while the values are unknown.
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static string[] Lines()
@@ -50,7 +67,7 @@ namespace NorasJalopyMods
             }
             return new[]
             {
-                InfoStrings.Region(generator.routeLevel, generator.drivingTowardsHome),
+                InfoStrings.Region(generator.routeLevel, generator.drivingTowardsHome, BorderCrossed(generator)),
                 InfoStrings.Economy(generator.economyState),
             };
         }

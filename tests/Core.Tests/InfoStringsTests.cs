@@ -3,28 +3,29 @@ namespace NorasJalopyMods.Core.Tests
     public class InfoStringsTests
     {
         [Theory]
-        [InlineData(0, false, "Germany")]
-        [InlineData(1, false, "Czechoslovakia")]
-        [InlineData(5, false, "Turkey")]
-        [InlineData(1, true, "Germany")]
-        [InlineData(6, true, "Turkey")]
-        [InlineData(3, true, "Hungary")]
-        public void Country_follows_the_route_level_and_direction(int level, bool home, string expected)
+        [InlineData(0, false, false, "Germany")]        // at home before the first trip
+        [InlineData(1, false, false, "Germany")]        // still before the border to Czechoslovakia
+        [InlineData(1, false, true, "Czechoslovakia")]
+        [InlineData(5, false, false, "Bulgaria")]       // in Tarnovo, the night before Turkey
+        [InlineData(5, false, true, "Turkey")]
+        [InlineData(3, true, false, "Hungary")]         // on the way home as the shops count
+        [InlineData(3, true, true, "Hungary")]
+        public void Country_follows_the_route_level_the_direction_and_the_border(int level, bool home, bool crossed, string expected)
         {
-            Assert.Equal(expected, InfoStrings.Country(level, home));
+            Assert.Equal(expected, InfoStrings.Country(level, home, crossed));
         }
 
         [Fact]
         public void Country_is_clamped()
         {
-            Assert.Equal("Germany", InfoStrings.Country(0, true));
-            Assert.Equal("Turkey", InfoStrings.Country(6, false));
+            Assert.Equal("Germany", InfoStrings.Country(0, true, false));
+            Assert.Equal("Turkey", InfoStrings.Country(6, false, true));
         }
 
         [Fact]
         public void Lines_of_the_info_text()
         {
-            Assert.Equal("Region: Hungary", InfoStrings.Region(2, false));
+            Assert.Equal("Region: Hungary", InfoStrings.Region(2, false, true));
             Assert.Equal("Economy: 4", InfoStrings.Economy(4));
         }
 

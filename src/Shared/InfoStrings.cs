@@ -11,17 +11,21 @@ namespace NorasJalopyMods
         static readonly string[] Weathers = { "sun", "fog", "light rain", "heavy rain" };
         static readonly string[] Roads = { "good road", "poor road", "bad road" };
 
-        // Country code as Store.SetValues derives it: routeLevel on the way out, routeLevel - 1
-        // on the way home; clamped, because the game counts one level further at the last border.
-        public static string Country(int routeLevel, bool drivingTowardsHome)
+        // The country the player is in. The game counts routeLevel up when the player sleeps in a
+        // town on the way out (BedLogic), so it names the destination of the next leg, and on the
+        // way out that leg starts with the border at the town's exit: until that border is crossed
+        // the player is still in country routeLevel - 1 (user, test 9, 2026-11-28: Tarnovo showed
+        // Turkey). On the way home the shops use routeLevel - 1 (Store.SetValues); that stays.
+        // Clamped, because the game counts one level further at the end of the way out.
+        public static string Country(int routeLevel, bool drivingTowardsHome, bool borderCrossed)
         {
-            int code = drivingTowardsHome ? routeLevel - 1 : routeLevel;
+            int code = drivingTowardsHome || !borderCrossed ? routeLevel - 1 : routeLevel;
             if (code < 0) { code = 0; }
             if (code >= Countries.Length) { code = Countries.Length - 1; }
             return Countries[code];
         }
 
-        public static string Region(int routeLevel, bool drivingTowardsHome) => "Region: " + Country(routeLevel, drivingTowardsHome);
+        public static string Region(int routeLevel, bool drivingTowardsHome, bool borderCrossed) => "Region: " + Country(routeLevel, drivingTowardsHome, borderCrossed);
 
         public static string Economy(int economyState) => "Economy: " + economyState;
 
