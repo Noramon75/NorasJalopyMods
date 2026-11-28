@@ -31,7 +31,7 @@ Use: unpack the package, start `NorasJalopyMods.exe`, choose the Jalopy folder, 
 | Quality of Life | [Can't buy extras twice](docs/laika-shop.md) | installed extras and the fitted replacement door are not offered again |
 | Quality of Life | [Hand over the passport automatically](docs/border-and-money.md) | the passport goes to the border guard without holding it and clicking |
 | Quality of Life | [Pay border fines automatically](docs/border-and-money.md) | the fine is paid when the wallet holds enough, otherwise as in the game |
-| Quality of Life | [Choose a route automatically](docs/border-and-money.md) | without a selected route the border picks the shortest one |
+| Quality of Life | [Choose a route automatically](docs/border-and-money.md) | without a selected route the border picks the first one |
 | Cheats | [No Wear](docs/no-wear.md): engine parts, tyres | the parts keep their condition; crashes do not crack the windows |
 | Cheats | [No Drain](docs/no-wear.md): fuel and oil, water, battery | fuel, oil mix, water, and battery charge are not used up |
 | Cheats | [Open all doors](docs/open-doors.md) ⚠ | every lockable door opens without key |

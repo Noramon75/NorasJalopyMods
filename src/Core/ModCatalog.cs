@@ -258,7 +258,7 @@ namespace NorasJalopyMods.Core
             new ModInfo
             {
                 Key = ModKeys.AutoRoute, Name = "Choose a route automatically", Tab = ModTab.QualityOfLife, Category = "Border",
-                Description = "Arriving at the border without a route, the shortest one is chosen.",
+                Description = "Arriving at the border without a route, the first one is chosen.",
             },
             new ModInfo
             {

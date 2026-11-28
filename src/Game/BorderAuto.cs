@@ -116,8 +116,8 @@ namespace NorasJalopyMods
             if (!wasHeld && drag.isHolding1 == walletObject) { drag.isHolding1 = null; }
         }
 
-        // Start of BorderLogic.OpenGate: without a selected route the shortest one is chosen, then
-        // the original runs and opens the gate at once.
+        // Start of BorderLogic.OpenGate: without a selected route the first one on the map is chosen,
+        // then the original runs and opens the gate at once.
         public static void EnsureRoute(BorderLogic border)
         {
             if (!Route) { return; }
@@ -133,32 +133,34 @@ namespace NorasJalopyMods
             // On the way home from the last country the map shows no routes.
             if (generator.routeLevel == 6 && generator.drivingTowardsHome) { return; }
 
-            MapRelay best = null;
+            // The first route of the map (route 1, else the next one available); user, 2026-11-28.
+            MapRelay chosen = null;
             foreach (GameObject text in new[] { generator.mapText1, generator.mapText2, generator.mapText3 })
             {
                 MapRelay relay = text == null ? null : text.GetComponent(typeof(MapRelay)) as MapRelay;
                 if (relay == null || relay.distance <= 0 || relay.mapIsLocked) { continue; }
-                if (best == null || relay.distance < best.distance) { best = relay; }
+                chosen = relay;
+                break;
             }
-            if (best == null) { return; }
+            if (chosen == null) { return; }
 
             // MapRelay.Update starts SpawnRoute only while the map page is open; do its work here
             // (same calls and order as the game's coroutine, without the loading text) and mark
             // the relay so Update cannot do it a second time.
-            best.LockMap();
-            best.loadRouteGo = true;
-            generator.routeChosenLength = best.distance;
+            chosen.LockMap();
+            chosen.loadRouteGo = true;
+            generator.routeChosenLength = chosen.distance;
             var cycle = generator.uDayCycle == null ? null : generator.uDayCycle.GetComponent(typeof(DNC_DayNight)) as DNC_DayNight;
             if (cycle != null) { cycle.isMorning = false; }
             GameObject uncle = GameObject.FindWithTag("Uncle");
             if (uncle != null) { (uncle.GetComponent(typeof(UncleLogic)) as UncleLogic).StartCoroutine("OpenHomeGate"); }
-            switch (best.routeNumber)
+            switch (chosen.routeNumber)
             {
                 case 1: generator.SpawnRoute1(); break;
                 case 2: generator.SpawnRoute2(); break;
                 case 3: generator.SpawnRoute3(); break;
             }
-            Messages.Show(ModKeys.AutoRoute, "Border: route " + best.routeNumber + " chosen (" + best.distance + ")");
+            Messages.Show(ModKeys.AutoRoute, "Border: route " + chosen.routeNumber + " chosen (" + chosen.distance + ")");
         }
     }
 }
