@@ -14,23 +14,44 @@ namespace NorasJalopyMods
         // Share of the slope force added back (1 would cancel it) and the steepest slope counted (sin).
         public const float Share = 0.7f;
         public const float MaxSlope = 0.35f;
+        // Minimum uphill speed (its own switch): below this speedometer value the slope force is
+        // added back completely, so the car keeps accelerating uphill as on the flat (user,
+        // 2026-11-28: about 20 km/h with Less slope braking alone, 30 wanted).
+        public const float MinSpeed = 30f;
+        public const float FullMaxSlope = 0.6f;
         static bool? on;
+        static bool? minSpeed;
         static readonly Dictionary<int, int> driven = new Dictionary<int, int>();
 
         // Extra torque per driven wheel for the car's mass, the slope (sin of the pitch, uphill > 0),
         // the wheel radius, and the number of driven wheels.
         public static float ExtraTorque(float mass, float slope, float radius, int drivenWheels)
         {
+            return ExtraTorque(mass, slope, radius, drivenWheels, Share, MaxSlope);
+        }
+
+        public static float ExtraTorque(float mass, float slope, float radius, int drivenWheels, float share, float maxSlope)
+        {
             if (slope <= 0f || drivenWheels <= 0) { return 0f; }
-            if (slope > MaxSlope) { slope = MaxSlope; }
-            return Share * mass * 9.81f * slope * radius / drivenWheels;
+            if (slope > maxSlope) { slope = maxSlope; }
+            return share * mass * 9.81f * slope * radius / drivenWheels;
+        }
+
+        // Share and slope limit for the current speed: full below MinSpeed when that mod is on,
+        // otherwise Less slope braking's values, or none (share 0) when neither applies.
+        public static void Strength(bool assist, bool minimum, float speed, out float share, out float maxSlope)
+        {
+            if (minimum && speed < MinSpeed) { share = 1f; maxSlope = FullMaxSlope; }
+            else if (assist) { share = Share; maxSlope = MaxSlope; }
+            else { share = 0f; maxSlope = 0f; }
         }
 
         // Right after WheelScriptPC.TorqueControle() in WheelScriptPC.FixedUpdate.
         public static void After(WheelScriptPC wheel)
         {
             if (on == null) { on = Settings.On(ModKeys.SlopeAssist); }
-            if (!on.Value || (object)wheel == null) { return; }
+            if (minSpeed == null) { minSpeed = Settings.On(ModKeys.MinUphillSpeed); }
+            if ((!on.Value && !minSpeed.Value) || (object)wheel == null) { return; }
             Apply(wheel);
         }
 
@@ -44,10 +65,15 @@ namespace NorasJalopyMods
             if (body == null) { return; }
             float slope = body.transform.forward.y;
             if (slope <= 0.01f) { return; }
-            float extra = ExtraTorque(body.mass, slope, collider.radius, DrivenWheels(body.transform));
+            CarControleScript car = body.transform.root.GetComponent(typeof(CarControleScript)) as CarControleScript;
+            float speed = car == null ? MinSpeed : car.currentSpeed;
+            float share, maxSlope;
+            Strength(on.Value, minSpeed.Value, speed, out share, out maxSlope);
+            float extra = ExtraTorque(body.mass, slope, collider.radius, DrivenWheels(body.transform), share, maxSlope);
             if (extra <= 0f) { return; }
             collider.motorTorque += extra;
-            Messages.Show(ModKeys.SlopeAssist, "Less slope braking: uphill " + Mathf.RoundToInt(slope * 100f) + " %");
+            if (share >= 1f) { Messages.Show(ModKeys.MinUphillSpeed, "Minimum uphill speed: uphill " + Mathf.RoundToInt(slope * 100f) + " % at " + speed + " km/h"); }
+            else { Messages.Show(ModKeys.SlopeAssist, "Less slope braking: uphill " + Mathf.RoundToInt(slope * 100f) + " %"); }
         }
 
         static int DrivenWheels(Transform car)
@@ -76,7 +102,7 @@ namespace NorasJalopyMods
     public static class Odometer
     {
         // From the user's measurement (2026-11-28): a 210 km route added about 120 km, so 32 / 1.75.
-        public const float MapDivisor = 18.3f;
+        public const float MapDivisor = 22f;
         static bool? fix;
         static bool? map;
         static double exact;

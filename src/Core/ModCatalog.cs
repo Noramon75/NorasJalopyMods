@@ -217,6 +217,12 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
+                Key = ModKeys.MinUphillSpeed, Name = "Minimum uphill speed", Tab = ModTab.QualityOfLife, Category = "Driving", Warning = true,
+                WarningText = "Changes the driving physics uphill. On wet or steep roads the wheels may spin.",
+                Description = "Below 30 km/h the car climbs as if the road were flat.",
+            },
+            new ModInfo
+            {
                 Key = ModKeys.OdometerMapKm, Name = "Odometer counts map km", Tab = ModTab.QualityOfLife, Category = "Odometer",
                 Description = "A route adds about its map distance to the odometer.",
             },
@@ -330,7 +336,7 @@ namespace NorasJalopyMods.Core
             new ModInfo
             {
                 Key = ModKeys.SuperRepairKit, Name = "Super repair kit", Tab = ModTab.Cheats, Category = "Repairs",
-                Description = "The repair kit and the spanner of the tool rack repair a part completely; each repair costs a normal use.",
+                Description = "The repair kit, the spanner of the tool rack, and the tyre repair kit repair completely; each repair costs a normal use.",
             },
             new ModInfo
             {

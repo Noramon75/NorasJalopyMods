@@ -108,19 +108,22 @@ namespace NorasJalopyMods
         }
 
         // RepairKit.Action refuses a tyre whose condition is 1.0 or more ("condition >= 1.0"); with
-        // the mod every tyre below its durability qualifies (DragRigidbody checks that before).
+        // Tyre repair kit always repairs or Super repair kit every tyre below its durability
+        // qualifies (DragRigidbody checks that before).
         public static float TyreLimit(float limit)
         {
-            return AlwaysRepairs ? float.PositiveInfinity : limit;
+            return AlwaysRepairs || Super ? float.PositiveInfinity : limit;
         }
 
-        // EngineComponent.TyreRepairKitActions sets "condition = 1.0"; with the mod the tyre gains 1.0
-        // instead (a third of a new tyre), up to its durability.
+        // EngineComponent.TyreRepairKitActions sets "condition = 1.0". With Super repair kit the tyre
+        // is repaired fully (user, 2026-11-28); with Tyre repair kit always repairs it gains 1.0
+        // (a third of a new tyre), up to its durability.
         public static float TyreRepaired(float repaired, EngineComponent tyre)
         {
-            if (!AlwaysRepairs || tyre == null) { return repaired; }
-            float condition = Mathf.Min(tyre.condition + 1f, tyre.durability);
-            Messages.Show(ModKeys.TyreKitAlwaysRepairs + ".Repaired", "Tyre repair kit always repairs: condition " + tyre.condition.ToString("0.00") + " -> " + condition.ToString("0.00") + " of " + tyre.durability);
+            if (tyre == null || (!AlwaysRepairs && !Super)) { return repaired; }
+            float condition = Super ? tyre.durability : Mathf.Min(tyre.condition + 1f, tyre.durability);
+            string mod = Super ? "Super repair kit" : "Tyre repair kit always repairs";
+            Messages.Show(ModKeys.TyreKitAlwaysRepairs + ".Repaired", mod + ": tyre condition " + tyre.condition.ToString("0.00") + " -> " + condition.ToString("0.00") + " of " + tyre.durability);
             return condition;
         }
 

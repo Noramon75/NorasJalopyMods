@@ -24,6 +24,7 @@ Use: unpack the package, start `NorasJalopyMods.exe`, choose the Jalopy folder, 
 | Quality of Life | [Third-person view](docs/third-person.md) ⚠ | in the car, V switches to a view from behind the car |
 | Quality of Life | [Always room 1A](docs/motel-and-loot.md) | the motel always gives room 1A |
 | Quality of Life | [Less slope braking](docs/driving.md) ⚠ | uphill the car loses much less speed; flat top speed unchanged |
+| Quality of Life | [Minimum uphill speed](docs/driving.md) ⚠ | below 30 km/h the car climbs as if the road were flat |
 | Quality of Life | [Odometer counts map km](docs/driving.md) | a route adds about its map distance to the odometer |
 | Quality of Life | [Odometer fix](docs/driving.md) | fixes the odometer at high total distances |
 | Quality of Life | [Every Laika shop sells all extras](docs/laika-shop.md) | all 7 extras in the Laika catalogue instead of 3 |
@@ -52,7 +53,7 @@ Use: unpack the package, start `NorasJalopyMods.exe`, choose the Jalopy folder, 
 | Graphics | [Longer view distance](docs/graphics.md) ⚠ | twice the view distance, half the fog |
 | Graphics | [No dust clouds](docs/graphics.md) | no dust clouds on dirt roads, no smoke on grass |
 
-The Economy tab has no mods in this version. "Show mod messages in the game" shows a line on the screen and in `output_log.txt` whenever a mod acts.
+The Economy tab has no mods in this version. "Debug messages & logs" shows a line on the screen and in `output_log.txt` whenever a mod acts, and writes everything the game logs to a new file per game start in `%APPDATA%\NorasJalopyMods\logs` (the icon button next to the switch deletes these files).
 
 [Trade good prices](docs/trade-prices.md): price ranges of the six trade goods per country and economy state, derived from the game code.
 

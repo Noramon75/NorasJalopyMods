@@ -49,7 +49,7 @@ Counts are those of game 1.0; any other count aborts the patch.
 | Laika shop (`LaikaAllExtras`, `LaikaMorePaints`, `NoDoubleExtras`) | the only `ret` of `EngineComponentsCataloguePage.SelectExtras`, `SelectPaintDecals`, `ExtrasGo`, and `PaintDecalsGo` becomes `ldarg.0`, followed by `call Laika.After<Method>(this)` and a new `ret` (postfix; branches to the `ret` stay valid) ([laika-shop.md](laika-shop.md)) | 4 (one each) |
 | Border automation (`AutoPassport`, `AutoPayFines`) | prefix `BorderAuto.Tick(this)` in `BorderLogic.Update` ([border-and-money.md](border-and-money.md)) | 1 |
 | Choose a route automatically (`AutoRoute`) | prefix `BorderAuto.EnsureRoute(this)` in `BorderLogic.OpenGate` | 1 |
-| Less slope braking (`SlopeAssist`) | in `WheelScriptPC.FixedUpdate`, after `TorqueControle()`: `SlopeAssist.After(this)` ([driving.md](driving.md)) | 1 |
+| Less slope braking (`SlopeAssist`), Minimum uphill speed (`MinUphillSpeed`) | in `WheelScriptPC.FixedUpdate`, after `TorqueControle()`: `SlopeAssist.After(this)` ([driving.md](driving.md)) | 1 |
 | Odometer fix (`OdometerFix`) | in `CarControleScript.CalculateOdometer`, the `add` of `totalDistance + step` becomes `Odometer.Add` (sum kept in a double) | 1 |
 | Odometer counts map km (`OdometerMapKm`) | the constant 32 (units per odometer km) in `CarLogic.UpdateOdometer`, `CarLogic.SetOdometer`, `CarControleScript.CalculateOdometer`, and the `OdometerGo` coroutine goes through `Odometer.Divisor` | 4 |
 | Scrapyard parts (`ScrapyardParts` = `game`, `half`, `all`) | in `ScrapYard.SpawnJunk`, `Random.Range(2, 4)` becomes `Loot.ScrapCount(2, 4, this)` | 1 |
@@ -72,7 +72,7 @@ Extra buttons uses the fixed keys of version 1.2 (Space, F, H, J, K, L, R, Left 
 
 ## Debug messages
 
-The setting `DebugMessages` (app: "Show mod messages in the game") makes the mods report when they act: a line `mod acted: …` in `output_log.txt` and a yellow line at the top left of the screen (a `MonoBehaviour` created on the first message). The same message appears at most once every five seconds, and only in the game scene (`Scn2_CheckpointBravo`): the main menu runs a car of its own, whose consumption messages would mean nothing there. No border search also reports when the guard starts a search while the mod is off.
+The setting `DebugMessages` (app: "Debug messages & logs") makes the mods report when they act: a line `mod acted: …` in `output_log.txt` and a yellow line at the top left of the screen (a `MonoBehaviour` created on the first message). The same message appears at most once every five seconds, and only in the game scene (`Scn2_CheckpointBravo`): the main menu runs a car of its own, whose consumption messages would mean nothing there. No border search also reports when the guard starts a search while the mod is off. With it on, `LogFile` registers `Application.RegisterLogCallback` when the settings are loaded and appends every line the game logs (its own lines, errors with stack traces, and the mods' lines) to a new file `%APPDATA%\NorasJalopyMods\logs\game-<date>_<time>.log` per game start; Unity's `output_log.txt` is overwritten at every start. The app's icon button next to the switch deletes the `*.log` files there.
 
 ## The app
 
