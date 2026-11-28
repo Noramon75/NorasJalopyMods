@@ -1,12 +1,17 @@
+using System;
 using UnityEngine;
 
 namespace NorasJalopyMods
 {
     // Insert the key when getting in (docs/home-and-car.md). Postfix of SeatLogic.Trigger, which
-    // the click on the driver's seat ends in. The key is put into the ignition's drop-off point
-    // the way DragRigidbody.DropOffCheck does it when the player drops the key there, so the game
-    // treats it as placed by hand (and saves it so); the ignition is not turned (user request,
-    // 2026-11-28).
+    // the click on the driver's seat ends in. The key moves from its holder under the sun visor
+    // into the ignition; the ignition is not turned (user request, 2026-11-28).
+    //
+    // Only from the sun visor (user, test 12, 2026-11-28: "nur von der Sonnenblende aus"). The
+    // first version sent the key the DropOff message, whose 0.2 s iTween failed on every physics
+    // step (NullReferenceException in iTween.ApplyMoveToTargets, about 17,500 times), so the key
+    // stayed under the visor. Now the end state of ObjectPickup.DropOffSecure is set directly:
+    // parent, posAdjust/rotAdjust of the ignition holder, its DropOff message, targetObject.
     public static class InsertKey
     {
         static bool? enabled;
@@ -15,46 +20,40 @@ namespace NorasJalopyMods
         {
             if (enabled == null) { enabled = Settings.On(ModKeys.InsertKey); }
             if (!enabled.Value) { return; }
+            try { Insert(); }
+            catch (Exception e) { Settings.Log("insert key: " + e.Message); }
+        }
 
+        static void Insert()
+        {
             ObjectPickup key = FindKey();
-            if (key == null) { return; }
-            HoldingLogic slot = FindIgnitionSlot(key);
-            if (slot == null || slot.isOccupied || key.transform.parent == slot.transform) { return; }
+            HoldingLogic ignition = IgnitionHolder();
+            if (key == null || ignition == null) { return; }
+            Transform parent = key.transform.parent;
+            if (parent == ignition.transform || ignition.isOccupied) { return; }
+            // The holder under the sun visor: a HoldingLogic in the same car as the ignition.
+            HoldingLogic visor = parent == null ? null : parent.GetComponent(typeof(HoldingLogic)) as HoldingLogic;
+            if (visor == null || parent.root != ignition.transform.root) { return; }
 
-            // SeatLogic.Trigger has just thrown everything but the car key in slot 1 out of the
-            // hands (DropAllItems), so only slot 1 can still hold it; the other slots are cleared
-            // for safety. Wherever else it lies (ground, boot, shelf at home) it is taken from
-            // there: the pick-up state is a trigger collider without rigidbody (ObjectPickup
-            // MoveToSlot1) and DropOff takes it from there.
-            var hands = Camera.main.GetComponent(typeof(DragRigidbody)) as DragRigidbody;
+            visor.isOccupied = false;
+            if (visor.targetObject == key.gameObject) { visor.targetObject = null; }
+
             iTween.Stop(key.gameObject);
-            if (hands != null)
-            {
-                if (hands.isHolding3 == key.gameObject) { hands.isHolding3 = null; }
-                if (hands.isHolding2 == key.gameObject) { hands.isHolding2 = null; }
-                if (hands.isHolding1 == key.gameObject)
-                {
-                    if (hands.isHolding2 != null) { hands.Holding2ToHands(); } else { hands.isHolding1 = null; }
-                }
-            }
-            if (key.rigidbody != null) { Object.Destroy(key.rigidbody); }
-            foreach (Collider c in key.GetComponents<Collider>()) { c.isTrigger = true; c.enabled = false; }
-
-            // Same steps as DropOffCheck: the DropOff message tweens the key to the slot and
-            // HoldingLogic.DropOff (called from DropOffSecure) marks the slot occupied.
-            key.targetDropOff = slot.gameObject;
-            if (hands != null) { hands.droppingOff = true; }
-            key.SendMessage("DropOff", SendMessageOptions.DontRequireReceiver);
-            slot.targetObject = key.gameObject;
             foreach (Transform t in key.GetComponentsInChildren(typeof(Transform))) { t.gameObject.layer = LayerMask.NameToLayer("Default"); }
+            key.targetDropOff = ignition.gameObject;
+            key.transform.parent = ignition.transform;
+            key.transform.localPosition = ignition.posAdjust;
+            key.transform.localEulerAngles = ignition.rotAdjust;
+            ignition.targetObject = key.gameObject;
+            ignition.SendMessage("DropOff", SendMessageOptions.DontRequireReceiver);
+            key.SendMessage("AllowFunctionality", SendMessageOptions.DontRequireReceiver);
             Messages.Show(ModKeys.InsertKey, "Inserted the key into the ignition");
         }
 
-        // The car key is the only pick-up named "CarKey" (the check the game's inventory uses);
-        // door keys lose their ObjectPickup when used.
+        // The car key is the only pick-up named "CarKey" (the check the game's inventory uses).
         static ObjectPickup FindKey()
         {
-            foreach (Object o in Object.FindObjectsOfType(typeof(ObjectPickup)))
+            foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsOfType(typeof(ObjectPickup)))
             {
                 var pickup = o as ObjectPickup;
                 if (pickup != null && pickup.name == "CarKey" && pickup.objectID == 0) { return pickup; }
@@ -62,15 +61,13 @@ namespace NorasJalopyMods
             return null;
         }
 
-        static HoldingLogic FindIgnitionSlot(ObjectPickup key)
+        // The key's place in the ignition: IgnitionLogic tests transform.parent.GetChild(1) for the
+        // key (docs/extra-buttons.md), the drop-off point the key is parented to.
+        static HoldingLogic IgnitionHolder()
         {
-            if (key.dropOffPoints == null) { return null; }
-            foreach (GameObject point in key.dropOffPoints)
-            {
-                var slot = point == null ? null : point.GetComponent(typeof(HoldingLogic)) as HoldingLogic;
-                if (slot != null && slot.isCarKey) { return slot; }
-            }
-            return null;
+            var ignition = UnityEngine.Object.FindObjectOfType(typeof(IgnitionLogic)) as IgnitionLogic;
+            if (ignition == null || ignition.transform.parent == null || ignition.transform.parent.childCount < 2) { return null; }
+            return ignition.transform.parent.GetChild(1).GetComponent(typeof(HoldingLogic)) as HoldingLogic;
         }
     }
 }
