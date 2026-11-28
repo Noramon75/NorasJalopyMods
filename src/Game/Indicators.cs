@@ -92,7 +92,10 @@ namespace NorasJalopyMods
             SetLamp(left ? car.frontLHeadlight : car.frontRHeadlight, glowing ? car.frontHeadlightMatOn : frontOff);
             SetLamp(left ? car.rearLHeadlight : car.rearRHeadlight, glowing ? car.rearHeadlightMatOn : car.rearHeadlightMatOff);
             SetLight(left ? car.lightFrontLHeadlight : car.lightFrontRHeadlight, lights);
-            SetLight(left ? car.lightRearLHeadlight : car.lightRearRHeadlight, lights);
+            // The rear light sources are crossed in the game: lightRearLHeadlight lights the right
+            // side and lightRearRHeadlight the left one (user's test 2 of 2.1, 2026-11-29: left lamp
+            // on, right light source on). The hazard lights switch both, so the game never shows it.
+            SetLight(left ? car.lightRearRHeadlight : car.lightRearLHeadlight, lights);
         }
 
         static void SetLamp(GameObject lamp, Material material)

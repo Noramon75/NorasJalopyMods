@@ -34,7 +34,7 @@ Jalopy 1.0 has no turn signals. The hazard lights (`HazardsLogic.Trigger` starts
 - The hazard lights take over: while they are on, the indicator keys do nothing; switching them on ends the indicator. An indicator needs what the hazard button needs (a battery that has charge or a running engine, and is not broken) and ends when that is gone.
 - When the indicator ends, its side's lamps go back to what the headlight switch says (`CarLogic.headlightsOn`). The blinking goes on when the player gets out, like the hazard lights; it is not saved and is off after loading a game. The battery is not drained by the indicator.
 - Sides: `frontLHeadlight` and `rearLHeadlight` are the meshes `FL_HeadLight` and `L_RearLight`, on the side of the driver's seat `L_Seat` and the driver's door `L_Door`, i.e. the left side (scene data of game 1.0, read 2026-11-28).
-- Implementation: `src/Game/Indicators.cs`, a prefix `Indicators.Tick(this)` in `HazardsLogic.Update` (the hazard button exists once, in the player's car). Built from the decompiled code and scene data; not checked in game yet.
+- Implementation: `src/Game/Indicators.cs`, a prefix `Indicators.Tick(this)` in `HazardsLogic.Update` (the hazard button exists once, in the player's car). Built from the decompiled code and scene data; not checked in game yet. The rear light sources are crossed in the game (`lightRearLHeadlight` lights the right side, `lightRearRHeadlight` the left one); the hazard lights switch both, so only one side shows it, and the indicator uses the source of its own side (user's test 2 of 2.1, 2026-11-29).
 
 ## Travel book, manual, passport, wallet
 
