@@ -254,8 +254,8 @@ namespace NorasJalopyMods.Core
             new ModInfo
             {
                 Key = ModKeys.PreCompile, Name = "Pre-compile game code", Tab = ModTab.QualityOfLife, Category = "Stability",
-                Description = "Compiles the game's code when the game loads, to prevent rare crashes later.",
-                Help = "The game's runtime compiles code the first time it runs. Late in a session, new code can end up too far away from older code; a call between them then crashes the game (\"Oops! The game crashed\"), typically at a first action such as getting into the car or switching on the lights.\n\nThis option compiles all of the game's code while the game loads, so later actions need no new code. Loading takes a few seconds longer; the mod messages show how long.",
+                Description = "Compiles the game's code at the title screen, to prevent crashes later.",
+                Help = "The game's runtime compiles code the first time it runs. Late in a session, new code can end up too far away from older code; a call between them then crashes the game (\"Oops! The game crashed\"), typically at a first action such as getting into the car or switching on the lights.\n\nThis option compiles the game's code and the libraries it uses at the title screen, while the memory is still nearly empty, so later actions need no new code. The title screen takes a few seconds longer; the mod messages show how long.",
             },
             new ModInfo
             {
