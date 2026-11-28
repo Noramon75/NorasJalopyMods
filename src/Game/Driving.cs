@@ -63,7 +63,11 @@ namespace NorasJalopyMods
             if (collider == null || collider.motorTorque <= 0f || !collider.isGrounded) { return; }
             Rigidbody body = collider.attachedRigidbody;
             if (body == null) { return; }
-            float slope = body.transform.forward.y;
+            // The wheel rolls along its own forward axis, and positive motor torque pushes the car that
+            // way, so its height component is the slope in the driving direction. The car body's
+            // forward axis points sideways (third-person finding, 2026-11-28); reading it measured
+            // the road's camber and assisted on the flat (user, test 6: 0 to 120 km/h in 2 s).
+            float slope = collider.transform.forward.y;
             if (slope <= 0.01f) { return; }
             CarControleScript car = body.transform.root.GetComponent(typeof(CarControleScript)) as CarControleScript;
             float speed = car == null ? MinSpeed : car.currentSpeed;

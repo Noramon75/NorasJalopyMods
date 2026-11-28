@@ -11,13 +11,31 @@ namespace NorasJalopyMods
         static bool? rating;
         static bool? both;
         static string lastText;
+        static string lastShown;
         static DragRigidbody drag;
 
         public static void Notepad(UILabel label, string text, ObjectPickup pickup)
         {
             string result = Text(text, pickup);
             SetText(label, result);
-            if ((object)result != (object)text) { ResetColour(label); }
+            if ((object)result != (object)text)
+            {
+                ResetColour(label);
+                if (Messages.Enabled && result != lastShown) { lastShown = result; LogLabel(label); }
+            }
+        }
+
+        // Diagnostics for test 6 (2026-11-28): with Buy and sell value the notepad showed only the
+        // first of the two lines. Logs how the label is set up and what it really shows.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void LogLabel(UILabel label)
+        {
+            try
+            {
+                Settings.Log("price label: overflow " + label.overflowMethod + ", max lines " + label.maxLineCount + ", size " + label.width + "x" + label.height
+                    + ", font size " + label.fontSize + ", shown '" + (label.processedText ?? "").Replace("\n", " | ") + "'");
+            }
+            catch (System.Exception e) { Settings.Log("price label: " + e.Message); }
         }
 
         // DragRigidbody colours the price line only for engine parts (red at sell value 0, orange

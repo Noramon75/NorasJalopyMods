@@ -83,17 +83,6 @@ namespace NorasJalopyMods
             return removed;
         }
 
-        // Replaces "rigidbody.isKinematic = false" in ScrapYard.SpawnJunk. With the mod many parts
-        // spawn next to each other in one frame; the game's parts touch their neighbours and the
-        // physics pushed them off the boards. They are put to sleep instead, so they stay where
-        // they spawned until something touches them.
-        public static void ScrapDrop(Rigidbody body, bool kinematic)
-        {
-            body.isKinematic = kinematic;
-            string mode = Settings.Value(ModKeys.ScrapyardParts);
-            if (!kinematic && (mode == "all" || mode == "half")) { body.Sleep(); }
-        }
-
         // Replaces Random.Range(0, 8) in ScrapYard.DefineLockSystem, the roll that breaks one part
         // of the gate at the scrapyard entrance (fuel tank, battery, engine, carburettor). With
         // Scrapyard gate always works the roll matches no case, and the four parts get just what
