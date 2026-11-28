@@ -62,6 +62,7 @@ namespace NorasJalopyMods.Core
             ["ExtraButtons.KeyChild"] = 1,
             ["ExtraButtons.Grounded"] = 1,
             ["SlopeAssist"] = 1,
+            ["Diagnostics.CarHit"] = 1,
             ["OdometerFix"] = 1,
             ["OdometerMapKm"] = 4,
             ["TyreKitAlwaysRepairs.Limit"] = 1,
@@ -646,6 +647,15 @@ namespace NorasJalopyMods.Core
                 }
             }
             counts["SlopeAssist"] = slope;
+
+            // CarCollisions.OnCollisionEnter(collision): prefix "Diagnostics.CarHit(this, collision)".
+            var hit = FindMethodByName(module, "CarCollisions", "OnCollisionEnter");
+            var hfirst = hit.Body.Instructions[0];
+            var hil = hit.Body.GetILProcessor();
+            hil.InsertBefore(hfirst, hil.Create(OpCodes.Ldarg_0));
+            hil.InsertBefore(hfirst, hil.Create(OpCodes.Ldarg_1));
+            hil.InsertBefore(hfirst, hil.Create(OpCodes.Call, refs.Get("Diagnostics", "CarHit")));
+            counts["Diagnostics.CarHit"] = 1;
 
             // CarControleScript.CalculateOdometer: "totalDistance + step" -> Odometer.Add (same stack).
             var calc = FindMethod(module, "CarControleScript", "CalculateOdometer");
