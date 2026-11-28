@@ -17,7 +17,9 @@ namespace NorasJalopyMods
         const float WindowRange = 25f;
         // Distance from the car to the home gate or the town gate within which the route is chosen
         // (user, 2026-11-28: "within about 10 m of the fence").
-        const float GateRange = 10f;
+        // Game units (about 2.5 per metre, from the player's height): 25 is roughly 10 m (user, test 12,
+        // 2026-11-28: 25 instead of 10).
+        const float GateRange = 25f;
         // Seconds between two checks of the gates.
         const float GateInterval = 0.25f;
 
@@ -208,6 +210,14 @@ namespace NorasJalopyMods
                 TurnHome(generator);
             }
             ChooseRoute(generator, "Gate");
+            // SpawnRouteN opens the town's gate for a route home; in test 12 (2026-11-28) the route
+            // home was chosen and the fence stayed shut, so the gate is opened here as well (the
+            // same tween to the same place, harmless when the game already started it).
+            if (townGate <= GateRange && townGate <= home && generator.routeGenerated && generator.drivingTowardsHome && hub != null && hub.gateObj != null)
+            {
+                hub.GateOpen();
+                Messages.Show(ModKeys.AutoRoute + ".TownGate", "Gate: town gate opened");
+            }
         }
 
         // What the map book's direction button does when it turns to "head back".
