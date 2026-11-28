@@ -106,11 +106,14 @@ namespace NorasJalopyMods.App
                     {
                         inner.Controls.Add(new Label { Text = note, AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(3, 3, 3, 6) });
                     }
-                    var keys = inCategory.Where(m => !m.HasOptions).Select(m => m.Key).ToList();
+                    // On/off mods and three-way mods with an "on" option (Scrapyard parts: all slots), so a
+                    // category like Parts with one of each gets a "Select all" too (user, 2026-11-28).
+                    var keys = inCategory.Where(m => !m.HasOptions || OnIndex(m) > 0).Select(m => m.Key).ToList();
                     // No "Select all" where switches are inverted or one must stay on (Weather).
                     if (keys.Count > 1 && !inCategory.Any(m => m.Inverted || m.KeepOne != null))
                     {
-                        var all = new ToggleSwitch { Text = "Select all", AutoCheck = false, ThreeState = true, Margin = new Padding(3, 3, 3, 6) };
+                        // Bold, so it stands out from the mods (user, 2026-11-28).
+                        var all = new ToggleSwitch { Text = "Select all", AutoCheck = false, ThreeState = true, Margin = new Padding(3, 3, 3, 6), Font = new Font(Font, FontStyle.Bold) };
                         all.Click += (s, e) => ToggleAll(keys);
                         allBoxes[all] = keys;
                         inner.Controls.Add(all);
@@ -425,15 +428,43 @@ namespace NorasJalopyMods.App
         void ToggleAll(List<string> keys)
         {
             var current = Current().Selected;
-            bool allOn = keys.All(k => boxes[k].Checked || Catalog.BlockReason(k, current) != null);
+            bool allOn = keys.All(k => IsFullyOn(k) || Catalog.BlockReason(k, current) != null);
             updating = true;
             foreach (string k in keys)
             {
-                if (allOn) { boxes[k].Checked = false; continue; }
-                if (!boxes[k].Checked && Catalog.BlockReason(k, Current().Selected) == null) { boxes[k].Checked = true; }
+                Choice choice;
+                bool isChoice = choiceBoxes.TryGetValue(k, out choice);
+                if (allOn)
+                {
+                    if (isChoice) { choice.SelectedIndex = 0; } else { boxes[k].Checked = false; }
+                    continue;
+                }
+                if (IsFullyOn(k)) { continue; }
+                bool free = (isChoice && choice.SelectedIndex > 0) || Catalog.BlockReason(k, Current().Selected) == null;
+                if (!free) { continue; }
+                if (isChoice) { choice.SelectedIndex = OnIndex(choice.Mod); } else { boxes[k].Checked = true; }
             }
             updating = false;
             UpdateControls();
+        }
+
+        // The index of a three-way mod's "on" option (its right position), -1 when it has none.
+        static int OnIndex(ModInfo mod) => mod.Options.ToList().FindIndex(o => o.Tone == SwitchTone.On);
+
+        // A switch that is on, or a three-way mod at its "on" option.
+        bool IsFullyOn(string key)
+        {
+            Choice choice;
+            if (choiceBoxes.TryGetValue(key, out choice)) { return choice.SelectedIndex == OnIndex(choice.Mod); }
+            return boxes[key].Checked;
+        }
+
+        // A switch that is on, or a three-way mod at any option other than the game's.
+        bool IsAnyOn(string key)
+        {
+            Choice choice;
+            if (choiceBoxes.TryGetValue(key, out choice)) { return choice.SelectedIndex > 0; }
+            return boxes[key].Checked;
         }
 
         // Conflicting mods are disabled while a conflicting one is selected; the tooltip says why.
@@ -456,8 +487,9 @@ namespace NorasJalopyMods.App
             }
             foreach (var e in allBoxes)
             {
-                int on = e.Value.Count(k => boxes[k].Checked);
-                e.Key.CheckState = on == 0 ? CheckState.Unchecked : on == e.Value.Count ? CheckState.Checked : CheckState.Indeterminate;
+                bool full = e.Value.All(IsFullyOn);
+                bool none = !e.Value.Any(IsAnyOn);
+                e.Key.CheckState = none ? CheckState.Unchecked : full ? CheckState.Checked : CheckState.Indeterminate;
             }
             string pending = PendingText(current);
             pendingLabel.Text = pending ?? "";

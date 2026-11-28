@@ -148,7 +148,9 @@ try {
   $guests.SelectedIndex = 2
   Check ($guests.Text -eq 'Motel guests give money: never') "a three-way switch shows the chosen option ($($guests.Text))"
   $guests.SelectedIndex = 0
-  $multi = @($switchMods | Group-Object { "$($_.Tab)/$($_.Category)" } | Where-Object { $_.Count -gt 1 -and -not ($_.Group | Where-Object { $_.Inverted -or $_.KeepOne }) })
+  # Select all covers on/off mods and three-way mods with an "on" option.
+  $allMods = @($catalogMods | Where-Object { -not $_.HasOptions -or @($_.Options | Where-Object { "$($_.Tone)" -eq 'On' }).Count -gt 0 })
+  $multi = @($allMods | Group-Object { "$($_.Tab)/$($_.Category)" } | Where-Object { $_.Count -gt 1 -and -not ($_.Group | Where-Object { $_.Inverted -or $_.KeepOne }) })
   $allSwitches = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Text -eq 'Select all' })
   Check ($allSwitches.Count -eq $multi.Count) "one Select all per category with several mods ($($allSwitches.Count))"
   $selectAll = @($allSwitches | Where-Object { $_.Parent.Parent.Text -eq 'Wear && consumption' })
@@ -161,6 +163,13 @@ try {
   Check (@($noWear | Where-Object { $_.Checked }).Count -eq $noWear.Count -and $selectAll[0].CheckState -eq 'Checked') 'Select all switches all Wear & consumption mods on'
   $onClick.Invoke($selectAll[0], @([EventArgs]::Empty)) | Out-Null
   Check (@($noWear | Where-Object { $_.Checked }).Count -eq 0 -and $selectAll[0].CheckState -eq 'Unchecked') 'a second click switches them all off'
+  $partsAll = @($allSwitches | Where-Object { $_.Parent.Parent.Text -eq 'Parts' })[0]
+  $scrapyard = @($threeWays | Where-Object { $_.Tag.Key -eq 'ScrapyardParts' })[0]
+  Check ($partsAll -ne $null -and $partsAll.Font.Bold) 'Parts has a bold Select all'
+  $onClick.Invoke($partsAll, @([EventArgs]::Empty)) | Out-Null
+  Check ($scrapyard.SelectedIndex -eq 2 -and $partsAll.CheckState -eq 'Checked') "Select all puts a three-way switch on its 'on' option ($($scrapyard.Text))"
+  $onClick.Invoke($partsAll, @([EventArgs]::Empty)) | Out-Null
+  Check ($scrapyard.SelectedIndex -eq 0 -and $partsAll.CheckState -eq 'Unchecked') 'a second click puts it back to the game'
   $weather = @($modChecks | Where-Object { $_.Tag.Category -eq 'Weather' })
   Check ($weather.Count -eq 4 -and @($weather | Where-Object { $_.Checked }).Count -eq 4) 'all four weathers are on by default'
   for ($i = 0; $i -lt 3; $i++) { $weather[$i].Checked = $false }
