@@ -10,17 +10,20 @@ namespace NorasJalopyMods
     // only, it is raised by a share from SlopeBoost (at most +50 % or +100 %). On the flat nothing
     // changes, and above the game's speed limit the game sets no positive torque, so the top speed
     // stays as it is.
+    // High acceleration (cheat) uses the same hook and multiplies every positive torque of the game.
     public static class SlopeAssist
     {
         static bool? on;
         static bool? minSpeed;
+        static bool? high;
 
         // Right after WheelScriptPC.TorqueControle() in WheelScriptPC.FixedUpdate.
         public static void After(WheelScriptPC wheel)
         {
             if (on == null) { on = Settings.On(ModKeys.SlopeAssist); }
             if (minSpeed == null) { minSpeed = Settings.On(ModKeys.MinUphillSpeed); }
-            if ((!on.Value && !minSpeed.Value) || (object)wheel == null) { return; }
+            if (high == null) { high = Settings.On(ModKeys.HighAcceleration); }
+            if ((!on.Value && !minSpeed.Value && !high.Value) || (object)wheel == null) { return; }
             Apply(wheel);
         }
 
@@ -52,10 +55,20 @@ namespace NorasJalopyMods
             // Unchanged since this mod wrote it: the game did not set a new torque in this step.
             bool stale = known && current == last.Torque;
             float baseTorque = stale ? last.Base : current;
-            float share = stale || !grounded ? 0f : Share(wheel, collider, baseTorque, slope);
+            float share = stale || !grounded ? 0f : Share(wheel, collider, baseTorque, slope) + High(wheel, baseTorque);
             float torque = baseTorque * (1f + share);
             if (torque != current) { collider.motorTorque = torque; }
             wheels[id] = new Wheel { Torque = torque, Base = baseTorque, Slope = slope };
+        }
+
+        // High acceleration: the game sets positive torque only below its speed limit, so the top
+        // speed stays and the engine sound table is not overrun (the cause of the overspeed in
+        // test 6 was the uphill assist without a limit).
+        static float High(WheelScriptPC wheel, float baseTorque)
+        {
+            if (!high.Value || !wheel.isBeingDriven || wheel.isBeingPushed || baseTorque <= 0f) { return 0f; }
+            Messages.Show(ModKeys.HighAcceleration, "High acceleration: torque x" + (1f + SlopeBoost.HighAccelerationExtra));
+            return SlopeBoost.HighAccelerationExtra;
         }
 
         // The share added to the game's torque of this step, 0 when no assistance applies.

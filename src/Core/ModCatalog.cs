@@ -383,6 +383,12 @@ namespace NorasJalopyMods.Core
                 Key = ModKeys.IgnoreStolenGoods, Name = "Ignore stolen goods", Tab = ModTab.Cheats, Category = "Border",
                 Description = "Excludes stolen goods from border searches.",
             },
+            new ModInfo
+            {
+                Key = ModKeys.HighAcceleration, Name = "High acceleration", Tab = ModTab.Cheats, Category = "Driving", Warning = true,
+                WarningText = "Wheels may spin, and the car is hard to control on wet roads.",
+                Description = "The car accelerates three times as fast; the top speed stays the same.",
+            },
             // Weather: one switch per weather, on = it can occur (the game's default).
             Weather(ModKeys.WeatherNoSun, "Sun"),
             Weather(ModKeys.WeatherNoLightRain, "Light rain"),
