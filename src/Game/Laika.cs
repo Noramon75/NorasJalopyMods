@@ -6,8 +6,9 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // Laika catalogue (EngineComponentsCataloguePage, 19 identical pages): every visit of the town
-    // scene the page picks 3 of the 7 extras and 4 of the 33 paints and decals, and its Go methods
+    // Laika catalogue (EngineComponentsCataloguePage: 17 full town pages, 16 stubs, and the page of
+    // the start-area shop with only 3 extras and no paints): the page picks 3 extras and 4 of the 33 paints and
+    // decals at its start, and its Go methods
     // hide the target slots 4 to 7. The postfix hooks (on the single ret of SelectExtras,
     // SelectPaintDecals, ExtrasGo and PaintDecalsGo) add the missing picks and fill the extra
     // slots exactly like the game fills the first ones. The page has seven slots (Icon1..Icon7),
@@ -22,6 +23,9 @@ namespace NorasJalopyMods
         static bool? allExtras;
         static bool? morePaints;
         static bool? noTwice;
+        // Per page (instance id): how many of the first three extra slots hold a real offer; the
+        // rest only pad the game's three-entry lists and are hidden in ExtrasGo.
+        static readonly Dictionary<int, int> realExtras = new Dictionary<int, int>();
 
         static bool AllExtras
         {
@@ -92,8 +96,11 @@ namespace NorasJalopyMods
             var spr = page.prefabExtrasSprites;
             var lib = page.prefabExtras;
             var libSpr = page.prefabExtrasSpritesLibrary;
-            // The 13 stub pages (1 extra, no paints) make the game's own pick fail before this runs.
+            Diag("page " + PathOf(page.transform) + " in " + Application.loadedLevelName + ", " + Count(sel) + " picked, " + Count(lib) + " left");
+            // The stub pages (1 extra, no paints) make the game's own pick fail before this runs.
             if (sel == null || spr == null || lib == null || libSpr == null || sel.Count != GameExtras || spr.Count != sel.Count || lib.Count != libSpr.Count) { return; }
+            // The start-area shop's page has only 3 extras; the others are borrowed from a full town page.
+            if (all && sel.Count + lib.Count < Slots) { Borrow(page, sel, lib, libSpr); }
 
             var spareItems = new List<GameObject>();
             var spareSprites = new List<Sprite>();
@@ -102,6 +109,13 @@ namespace NorasJalopyMods
                 GameObject car = GameObject.FindWithTag("CarLogic");
                 ExtraUpgrades upgrades = car == null ? null : car.GetComponent(typeof(ExtraUpgrades)) as ExtraUpgrades;
                 CarPerformance performance = car == null ? null : car.GetComponent(typeof(CarPerformance)) as CarPerformance;
+                if (upgrades == null) { Diag("no ExtraUpgrades on the car found"); }
+                else
+                {
+                    Diag("installed: roof rack " + upgrades.roofRackInstalled + ", bull bar " + upgrades.bullBarInstalled + ", mud guards " + upgrades.mudGuardsInstalled
+                        + ", digital dash " + upgrades.dashUIInstalled + ", light rack " + upgrades.lightRackInstalled + ", tool rack level " + upgrades.toolRackLevel
+                        + ", door repaired " + (performance != null && performance.carDoorRepaired));
+                }
                 int removed = 0;
                 for (int i = sel.Count - 1; i >= 0; i--)
                 {
@@ -123,11 +137,65 @@ namespace NorasJalopyMods
                 sel.Add(lib[index]); spr.Add(libSpr[index]);
                 lib.RemoveAt(index); libSpr.RemoveAt(index);
             }
-            // The page needs three entries; when nearly everything is installed, offer installed ones.
+            // The game's ExtrasGo reads three entries: pad with installed ones, whose slots
+            // AfterExtrasGo hides again.
+            realExtras[page.GetInstanceID()] = sel.Count;
+            int offered = sel.Count;
             for (int i = 0; sel.Count < GameExtras && i < spareItems.Count; i++) { sel.Add(spareItems[i]); spr.Add(spareSprites[i]); }
 
             ToolRackLevel(page, sel);
-            if (all) { Messages.Show(ModKeys.LaikaAllExtras, "Laika: " + sel.Count + " extras offered"); }
+            Diag(offered + " offered" + (sel.Count > offered ? ", " + (sel.Count - offered) + " padding slot(s) hidden" : ""));
+            if (all) { Messages.Show(ModKeys.LaikaAllExtras, "Laika: " + offered + " extras offered"); }
+        }
+
+        // Adds the extras this page lacks (by prefab name) from the other catalogue pages in memory,
+        // with their sprites; the other pages' lists are only read.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void Borrow(EngineComponentsCataloguePage page, List<GameObject> sel, List<GameObject> lib, List<Sprite> libSpr)
+        {
+            var have = new Dictionary<string, bool>();
+            foreach (GameObject g in sel) { if (g != null) { have[g.name] = true; } }
+            foreach (GameObject g in lib) { if (g != null) { have[g.name] = true; } }
+            int added = 0;
+            foreach (UnityEngine.Object o in Resources.FindObjectsOfTypeAll(typeof(EngineComponentsCataloguePage)))
+            {
+                var other = o as EngineComponentsCataloguePage;
+                if (other == null || other == page) { continue; }
+                added += Take(other.prefabExtras, other.prefabExtrasSpritesLibrary, have, lib, libSpr);
+                added += Take(other.prefabExtrasSelected, other.prefabExtrasSprites, have, lib, libSpr);
+                if (sel.Count + lib.Count >= Slots) { break; }
+            }
+            Diag(added + " extra(s) borrowed from other catalogue pages");
+        }
+
+        static int Take(List<GameObject> items, List<Sprite> sprites, Dictionary<string, bool> have, List<GameObject> lib, List<Sprite> libSpr)
+        {
+            if (items == null || sprites == null || items.Count != sprites.Count) { return 0; }
+            int n = 0;
+            for (int i = 0; i < items.Count; i++)
+            {
+                GameObject g = items[i];
+                if (g == null || have.ContainsKey(g.name)) { continue; }
+                have[g.name] = true;
+                lib.Add(g); libSpr.Add(sprites[i]); n++;
+            }
+            return n;
+        }
+
+        // Diagnostics for the test of 2026-11-28 (extras unchanged in game): only with debug
+        // messages on, into output_log.txt and the log file.
+        static void Diag(string text)
+        {
+            if (Messages.Enabled) { Settings.Log("Laika extras: " + text); }
+        }
+
+        static int Count<T>(List<T> list) { return list == null ? -1 : list.Count; }
+
+        static string PathOf(Transform t)
+        {
+            string path = t == null ? "?" : t.name;
+            for (Transform p = t == null ? null : t.parent; p != null; p = p.parent) { path = p.name + "/" + path; }
+            return path;
         }
 
         // Same substitution as the game (level 1 -> upgrade to level 2, level 2 -> level 3; at level
@@ -198,6 +266,23 @@ namespace NorasJalopyMods
             if (sel == null || spr == null) { return; }
             int n = Math.Min(Math.Min(sel.Count, spr.Count), Slots);
             for (int i = GameExtras; i < n; i++) { FillSlot(page, i, sel[i], spr[i], false); }
+            int real;
+            if (realExtras.TryGetValue(page.GetInstanceID(), out real))
+            {
+                for (int i = real; i < GameExtras && i < n; i++) { HideSlot(page, i); }
+            }
+        }
+
+        // Hides a slot the game filled with a padding entry: the icon, its text, and its price.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void HideSlot(EngineComponentsCataloguePage page, int index)
+        {
+            GameObject target = Target(page, index);
+            if (target == null) { return; }
+            var relay = target.GetComponent(typeof(CataloguePagePurchaseRelay)) as CataloguePagePurchaseRelay;
+            if (relay != null && relay.descObj != null) { relay.descObj.transform.parent.gameObject.SetActive(false); }
+            if (relay != null && relay.priceBackdrop != null) { relay.priceBackdrop.transform.parent.gameObject.SetActive(false); }
+            target.SetActive(false);
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
