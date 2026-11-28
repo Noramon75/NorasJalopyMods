@@ -155,19 +155,20 @@ namespace NorasJalopyMods
         [MethodImpl(MethodImplOptions.NoInlining)]
         static void CheckGates(CarLogic car)
         {
+            float now = Time.time;
             GameObject director = GameObject.FindWithTag("Director");
             var generator = director == null ? null : director.GetComponent(typeof(RouteGenerator)) as RouteGenerator;
             if (generator == null || generator.routeGenerated) { return; }
             if (generator.routeLevel == 6 && generator.drivingTowardsHome) { return; }
             // The player drives the car (also stops while the game is paused) and does not read the map.
-            if (!ExtraButtons.InDriverSeat()) { return; }
+            if (!ExtraButtons.InDriverSeat()) { GateLog(now, "not in the driver's seat"); return; }
             // Only while driving up to the gate: at home the parked car can stand within the range,
             // and getting in should not choose a route yet (coordinator's decision, 2026-11-28).
             var control = car.GetComponent(typeof(CarControleScript)) as CarControleScript;
-            if (control == null || control.currentSpeed < MinApproachSpeed) { return; }
+            if (control == null || control.currentSpeed < MinApproachSpeed) { GateLog(now, "car not moving"); return; }
             var map = generator.mapObject == null ? null : generator.mapObject.GetComponent(typeof(MapLogic)) as MapLogic;
             var book = map == null || map.animatedBook == null ? null : map.animatedBook.GetComponent(typeof(Animator)) as Animator;
-            if (book != null && book.GetBool("isBookOpen")) { return; }
+            if (book != null && book.GetBool("isBookOpen")) { GateLog(now, "map open"); return; }
 
             // Home gate (the uncle's gateObj, the one OpenHomeGate moves) and the gate of the town
             // the night was spent in (Hub_CitySpawn.gateObj, opened by SpawnRouteN on the way back;
@@ -177,16 +178,63 @@ namespace NorasJalopyMods
             var logic = uncle == null ? null : uncle.GetComponent(typeof(UncleLogic)) as UncleLogic;
             GameObject town = generator.spawnedHub != null ? generator.spawnedHub : generator.startingEnvironment;
             var hub = town == null ? null : town.GetComponent(typeof(Hub_CitySpawn)) as Hub_CitySpawn;
-            if (!Near(carPosition, logic == null ? null : logic.gateObj) && !Near(carPosition, hub == null ? null : hub.gateObj)) { return; }
+            float home = Distance(carPosition, logic == null ? null : logic.gateObj);
+            float townGate = Distance(carPosition, hub == null ? null : hub.gateObj);
+            // On the way out a town has no gate of its own; its exit is the border checkpoint, whose
+            // gate (BorderLogic.gate) otherwise waits for the passport before the route is asked for
+            // (user, test 9, 2026-11-28: drove up to the fence in Tarnovo, nothing happened).
+            float borderGate = NearestBorderGate(carPosition, now);
+            float nearest = Mathf.Min(home, Mathf.Min(townGate, borderGate));
+            if (nearest > GateRange)
+            {
+                if (nearest < 40f) { GateLog(now, "no gate within " + GateRange + " m (home " + Round(home) + ", town " + Round(townGate) + ", border " + Round(borderGate) + ")"); }
+                return;
+            }
             ChooseRoute(generator, "Gate");
         }
 
         // km/h on the speedometer.
         const float MinApproachSpeed = 2f;
 
-        static bool Near(Vector3 position, GameObject gate)
+        static float nextGateLog;
+
+        // Diagnostics for test 9 (2026-11-28, the fence in Tarnovo): why no route was chosen, into
+        // the log only, with debug messages on, at most every 2 seconds.
+        static void GateLog(float now, string reason)
         {
-            return gate != null && Vector3.Distance(position, gate.transform.position) <= GateRange;
+            if (!Messages.Enabled || now < nextGateLog) { return; }
+            nextGateLog = now + 2f;
+            Settings.Log("Gate route: " + reason);
+        }
+        static BorderLogic[] borders = new BorderLogic[0];
+        static float nextBorderScan;
+
+        static float Distance(Vector3 position, GameObject gate)
+        {
+            return gate == null ? float.MaxValue : Vector3.Distance(position, gate.transform.position);
+        }
+
+        static string Round(float metres) { return metres == float.MaxValue ? "-" : Mathf.RoundToInt(metres).ToString(); }
+
+        // The border checkpoints come and go with the towns; the list is refreshed every 5 seconds.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static float NearestBorderGate(Vector3 position, float now)
+        {
+            if (now >= nextBorderScan)
+            {
+                nextBorderScan = now + 5f;
+                UnityEngine.Object[] found = UnityEngine.Object.FindObjectsOfType(typeof(BorderLogic));
+                borders = new BorderLogic[found.Length];
+                for (int i = 0; i < found.Length; i++) { borders[i] = found[i] as BorderLogic; }
+            }
+            float best = float.MaxValue;
+            foreach (BorderLogic b in borders)
+            {
+                if (b == null) { continue; }
+                float d = Distance(position, b.gate);
+                if (d < best) { best = d; }
+            }
+            return best;
         }
 
         // label: where the choice was made, for the debug message ("Border", "Gate").
