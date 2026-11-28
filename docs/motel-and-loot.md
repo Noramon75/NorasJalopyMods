@@ -24,4 +24,4 @@ Game behavior behind the mods Always room 1A, Motel guests give money, Scrapyard
 ## Wrecks
 
 - An abandoned wreck (`abandonCar`) rolls each engine part (engine, air filter, carburettor, ignition coil, fuel tank, battery, water tank) with `Random.Range(0, 101)`, plus 10 or 20 when the player's own part of that kind is worn, and spawns it above 75 (about a quarter). Tyres: one roll, plus 10 per free wheel holder of the player's car; above 25 one tyre, above 60 two, 80 three, 90 four, 95 five. The boot (`SpawnBoot`) has its own roll.
-- Fully stocked wrecks returns 101 for the part rolls and 93 for the tyre roll (exactly four tyres); conditions, models, fuel, and the boot stay random.
+- Fully stocked wrecks returns 101 for the part rolls and 93 for the tyre roll (exactly four tyres); conditions, models, fuel, and the boot stay random. `abandonCar.SpawnTyre` picks the tyre prefab once (`Random.Range(0, tyres.Length)`) and spawns every tyre of the wreck from it, so all tyres of one wreck are of the same kind and hardness already in the game; the mod keeps that (user's wish, test 6, 2026-11-28).
