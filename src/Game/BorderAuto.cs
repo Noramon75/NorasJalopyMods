@@ -17,9 +17,11 @@ namespace NorasJalopyMods
         const float WindowRange = 25f;
         // Distance from the car to the home gate or the town gate within which the route is chosen
         // (user, 2026-11-28: "within about 10 m of the fence").
-        // Game units (about 2.5 per metre, from the player's height): 25 is roughly 10 m (user, test 12,
-        // 2026-11-28: 25 instead of 10).
-        const float GateRange = 25f;
+        // Game units (about 2.5 per metre, from the player's height): 60 is roughly 25 m (user, tests
+        // 12 and 13, 2026-11-28: 25 m; at 25 units the moving car reached the gate before it opened).
+        const float GateRange = 60f;
+        // Seconds the town gate takes to open with the mod (the game's tween takes 8).
+        const float GateOpenSeconds = 2.5f;
         // Seconds between two checks of the gates.
         const float GateInterval = 0.25f;
 
@@ -216,6 +218,9 @@ namespace NorasJalopyMods
             if (townGate <= GateRange && townGate <= home && generator.routeGenerated && generator.drivingTowardsHome && hub != null && hub.gateObj != null)
             {
                 hub.GateOpen();
+                // The same target as GateOpen (x 37.5 on the last level, else 15), but faster, so the
+                // gate is open before the car arrives; the newer tween replaces the game's.
+                iTween.MoveTo(hub.gateObj, iTween.Hash("x", generator.routeLevel == 6 ? 37.5f : 15f, "time", GateOpenSeconds, "islocal", true, "easetype", "easeoutsine"));
                 Messages.Show(ModKeys.AutoRoute + ".TownGate", "Gate: town gate opened");
             }
         }
