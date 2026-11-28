@@ -170,9 +170,9 @@ namespace NorasJalopyMods.App
             pendingLabel.Dock = DockStyle.Fill;
             footer.Controls.Add(debugRow, 0, 0);
             footer.SetColumnSpan(debugRow, 4);
-            // Below the debug switch, indented like a sub-option (user, test 7, 2026-11-28).
+            // Directly below the debug switch (user, 2026-11-28).
             hideWearBox.AutoSize = true;
-            hideWearBox.Margin = new Padding(3 + ToggleSwitch.TextIndent(Font), 0, 0, 2);
+            hideWearBox.Margin = new Padding(3, 0, 0, 2);
             footer.Controls.Add(hideWearBox, 0, 1);
             footer.SetColumnSpan(hideWearBox, 4);
             footer.Controls.Add(pendingLabel, 0, 2);
