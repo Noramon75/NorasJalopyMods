@@ -185,9 +185,8 @@ namespace NorasJalopyMods
             var logic = uncle == null ? null : uncle.GetComponent(typeof(UncleLogic)) as UncleLogic;
             GameObject town = generator.spawnedHub != null ? generator.spawnedHub : generator.startingEnvironment;
             var hub = town == null ? null : town.GetComponent(typeof(Hub_CitySpawn)) as Hub_CitySpawn;
-            // After a night in a motel courtyard the game hands that courtyard's gate to the uncle
-            // (BedLogic: uncle.gateObj = HomeLogic.gateObj), so the home gate also covers the fence
-            // of the town on the way out (user, test 9, 2026-11-28: the courtyard fence in Tarnovo).
+            // The uncle's gate is the home gate (BedLogic sets it to HomeLogic.gateObj only when
+            // sleeping at home); a motel town's courtyard fence is the town's gate.
             GameObject homeGate = logic == null ? null : logic.gateObj;
             float home = Distance(carPosition, homeGate);
             float townGate = Distance(carPosition, hub == null ? null : hub.gateObj);
@@ -197,7 +196,33 @@ namespace NorasJalopyMods
                 GateLog(now, "no gate within " + GateRange + " m (uncle " + (logic == null ? "missing" : "found") + ", home gate " + (homeGate == null ? "-" : PathOf(homeGate.transform)) + " at " + Round(home) + " m, town gate at " + Round(townGate) + " m)");
                 return;
             }
+            // The town's gate (Hub_CitySpawn.gateObj) is the exit towards home: the game opens it only
+            // for a route home (SpawnRouteN -> GateOpen), the way on starts at the border. Every
+            // morning BedLogic sets the direction to "onward", and the player turns it in the map
+            // book ("head back", MapRelay route 8). Driving up to the town's gate therefore turns the
+            // direction home first, as that button does (user, test 12, 2026-11-28: route chosen,
+            // fence stayed shut; with the book the gate always opened).
+            if (townGate <= GateRange && townGate <= home && !generator.drivingTowardsHome)
+            {
+                if (generator.routeLevel == 0) { GateLog(now, "town gate at home level"); return; }
+                TurnHome(generator);
+            }
             ChooseRoute(generator, "Gate");
+        }
+
+        // What the map book's direction button does when it turns to "head back".
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void TurnHome(RouteGenerator generator)
+        {
+            var director = generator.GetComponent(typeof(Director)) as Director;
+            if (director != null && director.isSatAtBorder) { return; }
+            generator.drivingTowardsHome = true;
+            var map = generator.mapObject == null ? null : generator.mapObject.GetComponent(typeof(MapLogic)) as MapLogic;
+            if (map == null) { return; }
+            var text = map.changeDirectionText == null ? null : map.changeDirectionText.GetComponent(typeof(TextMesh)) as TextMesh;
+            if (text != null) { text.text = Language.Get("ui_headback_02", "Inspector_UI"); }
+            map.ChangeMap1();
+            Messages.Show(ModKeys.AutoRoute + ".Home", "Gate: direction set to head back");
         }
 
         // km/h on the speedometer.
@@ -219,16 +244,6 @@ namespace NorasJalopyMods
         }
 
         static string Round(float metres) { return metres == float.MaxValue ? "-" : Mathf.RoundToInt(metres).ToString(); }
-
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        static void OpenTownGate(RouteGenerator generator)
-        {
-            GameObject town = generator.spawnedHub != null ? generator.spawnedHub : generator.startingEnvironment;
-            var hub = town == null ? null : town.GetComponent(typeof(Hub_CitySpawn)) as Hub_CitySpawn;
-            if (hub == null || hub.gateObj == null) { return; }
-            hub.GateOpen();
-            Messages.Show(ModKeys.AutoRoute + ".TownGate", "Gate: town gate opened (the uncle holds no gate)");
-        }
 
         static string PathOf(Transform t)
         {
@@ -267,11 +282,7 @@ namespace NorasJalopyMods
             GameObject uncle = GameObject.FindWithTag("Uncle");
             var uncleLogic = uncle == null ? null : uncle.GetComponent(typeof(UncleLogic)) as UncleLogic;
             if (uncleLogic != null) { uncleLogic.StartCoroutine("OpenHomeGate"); }
-            // On the way out the town's gate opens only through the uncle, whose gateObj BedLogic
-            // sets when the player sleeps; after loading a save it is empty, so the gate stayed
-            // shut (user, test 11, 2026-11-28: route chosen, gate closed). Then the town's own gate
-            // opens as on the way back (SpawnRouteN calls GateOpen only towards home).
-            if (!generator.drivingTowardsHome && (uncleLogic == null || uncleLogic.gateObj == null)) { OpenTownGate(generator); }
+
             switch (chosen.routeNumber)
             {
                 case 1: generator.SpawnRoute1(); break;
