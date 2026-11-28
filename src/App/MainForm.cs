@@ -51,7 +51,7 @@ namespace NorasJalopyMods.App
         readonly ToggleSwitch debugBox = new ToggleSwitch { Text = "Show mod messages in the game (for testing)" };
         readonly Button applyButton = new Button { Text = "Apply", Size = new Size(110, 30) };
         readonly Button resetButton = new Button { Text = "Reset", Size = new Size(110, 30) };
-        readonly Button restoreButton = new Button { Text = "Restore original", AutoSize = true, Margin = new Padding(6, 0, 0, 0) };
+        readonly Button restoreButton = IconButton(GlyphRestore, "Restore original");
         readonly Button startButton = new Button { Text = "Start game", Size = new Size(110, 30) };
         GameFolder game;
         ModSettings saved;
@@ -161,7 +161,7 @@ namespace NorasJalopyMods.App
             footer.Controls.Add(startButton, 3, 1);
             tips.SetToolTip(applyButton, "Installs the selected mods. They take effect at the next game start.");
             tips.SetToolTip(resetButton, "Switches all mods off now. The game stays prepared for the mods, so switching them on again needs only Apply.");
-            tips.SetToolTip(restoreButton, "Puts the original game file back and removes the mods from the game. The selection is kept.");
+            tips.SetToolTip(restoreButton, "Restore original: puts the original game file back and removes the mods from the game. The selection is kept.");
             tips.SetToolTip(startButton, "Starts Jalopy.");
             applyButton.Click += (s, e) => Apply();
             resetButton.Click += (s, e) => ResetMods();
@@ -234,7 +234,21 @@ namespace NorasJalopyMods.App
             inner.Controls.Add(description);
         }
 
-        static Label NewValue() => new Label { AutoSize = true, Margin = new Padding(3, 6, 3, 6), MaximumSize = new Size(560, 0) };
+        // Small icon buttons on the tab Game keep its rows the height of one text line (user,
+        // 2026-11-28); the glyphs are from Segoe MDL2 Assets (Windows 10 and 11), the tooltip names
+        // the action.
+        const string GlyphSelect = "\uE70F";    // Edit
+        const string GlyphRestore = "\uE7A7";   // Undo
+        const string GlyphOpen = "\uE8B7";      // Folder
+
+        static Button IconButton(string glyph, string name) => new Button
+        {
+            Text = glyph, AccessibleName = name, Font = new Font("Segoe MDL2 Assets", 10f), Size = new Size(30, 24),
+            FlatStyle = FlatStyle.Flat, Margin = new Padding(6, 2, 0, 2), Padding = Padding.Empty, UseVisualStyleBackColor = true,
+            Cursor = Cursors.Hand, FlatAppearance = { BorderColor = SystemColors.ControlDark },
+        };
+
+        static Label NewValue() => new Label { AutoSize = true, Margin = new Padding(3, 6, 3, 6), MaximumSize = new Size(610, 0) };
 
         TabPage BuildGameTab()
         {
@@ -243,24 +257,36 @@ namespace NorasJalopyMods.App
             table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            var select = new Button { Text = "Select...", AutoSize = true, Margin = new Padding(6, 0, 0, 0) };
+            var select = IconButton(GlyphSelect, "Select another game folder");
             select.Click += (s, e) => ChangeFolder();
             tips.SetToolTip(select, "Choose another Jalopy folder.");
             var rows = new[]
             {
-                ("Game folder", folderValue), ("Game version", versionValue), ("Steam", steamValue),
-                ("Game file", gameFileValue), ("Mod file", modFileValue), ("Backup", backupValue), ("Settings", settingsValue),
-                ("Save games", savesValue),
+                ("Game folder", folderValue, "The Jalopy folder the app works on (the one with Jalopy.exe)."),
+                ("Game version", versionValue, "Identified by the SHA-256 of Assembly-UnityScript.dll; only game version 1.0 is supported."),
+                ("Steam", steamValue, "Build and branch from Steam's app manifest, for information."),
+                ("Game file", gameFileValue, "State of Jalopy_Data\\Managed\\Assembly-UnityScript.dll: original or patched for the mods."),
+                ("Mod file", modFileValue, "NorasJalopyMods.Game.dll next to the game file, compared with the one that came with this app."),
+                ("Backup", backupValue, "The app's copy of the original game file, used by Restore original."),
+                ("Settings", settingsValue, "Folder with mods.ini (the mod selection the game reads at its start), app.ini, and the backups."),
+                ("Save games", savesValue, "The game's own save folder."),
             };
             for (int i = 0; i < rows.Length; i++)
             {
-                table.Controls.Add(new Label { Text = rows[i].Item1 + ":", AutoSize = true, Margin = new Padding(3, 6, 12, 6), Font = new Font(Font, FontStyle.Bold) }, 0, i);
+                var title = new Label { Text = rows[i].Item1 + ":", AutoSize = true, Margin = new Padding(3, 6, 12, 6), Font = new Font(Font, FontStyle.Bold) };
+                tips.SetToolTip(title, rows[i].Item3);
+                table.Controls.Add(title, 0, i);
                 table.Controls.Add(rows[i].Item2, 1, i);
             }
             table.Controls.Add(select, 2, 0);
             // Restore original sits at the backup it uses (user, 2026-11-27).
             table.Controls.Add(restoreButton, 2, Array.FindIndex(rows, r => r.Item2 == backupValue));
-            var openSaves = new Button { Text = "Open", AutoSize = true, Margin = new Padding(6, 0, 0, 0) };
+            var openSaves = IconButton(GlyphOpen, "Open the save game folder");
+            tips.SetToolTip(openSaves, "Opens the folder with your save games in Explorer.");
+            var openSettings = IconButton(GlyphOpen, "Open the settings folder");
+            tips.SetToolTip(openSettings, "Opens the folder with mods.ini and the backups in Explorer.");
+            openSettings.Click += (s, e) => OpenFolder(paths.Root);
+            table.Controls.Add(openSettings, 2, Array.FindIndex(rows, r => r.Item2 == settingsValue));
             openSaves.Click += (s, e) => OpenFolder(AppPaths.SaveGameDir);
             table.Controls.Add(openSaves, 2, rows.Length - 1);
             page.Controls.Add(table);
