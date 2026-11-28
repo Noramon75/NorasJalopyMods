@@ -80,9 +80,11 @@ namespace NorasJalopyMods.App
 
         void BuildLayout()
         {
-            // Tab order (user, 2026-11-27): Game, Quality of Life, Economy, Cheats; Graphics added last.
+            // Tab order (user, 2026-11-27): Game, Quality of Life, Economy, Cheats; Graphics added last;
+            // About right after Game (user, 2026-11-28).
             var tabs = new TabControl { Dock = DockStyle.Fill };
             tabs.TabPages.Add(BuildGameTab());
+            tabs.TabPages.Add(BuildAboutTab());
             foreach (ModTab tab in new[] { ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats, ModTab.Graphics })
             {
                 var page = new TabPage(TabTitle(tab)) { Padding = new Padding(6), UseVisualStyleBackColor = true };
@@ -249,6 +251,38 @@ namespace NorasJalopyMods.App
         };
 
         static Label NewValue() => new Label { AutoSize = true, Margin = new Padding(3, 6, 3, 6), MaximumSize = new Size(610, 0) };
+
+        // The tab About (user, 2026-11-28): what the app is, how it works, and its license.
+        TabPage BuildAboutTab()
+        {
+            var page = new TabPage("About") { Padding = new Padding(12), UseVisualStyleBackColor = true };
+            var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true };
+            const int width = 720;
+            Label Para(string text, Font font = null, int top = 0) => new Label
+            {
+                Text = text, AutoSize = true, MaximumSize = new Size(width, 0), Margin = new Padding(3, top, 3, 6), Font = font ?? Font,
+            };
+            Label Head(string text) => Para(text, new Font(Font, FontStyle.Bold), 10);
+            flow.Controls.Add(Para(Program.Title, new Font(Font.FontFamily, Font.Size * 1.6f, FontStyle.Bold)));
+            flow.Controls.Add(Para("A mod collection for Jalopy, game version 1.0 (Steam: Properties > Betas > original_jalopy): " +
+                "quality-of-life tweaks, cheats, and a few graphics options, switched on and off in this app."));
+            flow.Controls.Add(Head("How it works"));
+            flow.Controls.Add(Para("Apply patches the game file Assembly-UnityScript.dll once and puts NorasJalopyMods.Game.dll next to it. " +
+                "At every game start the mods read your selection from mods.ini, so changing mods means Apply and restarting Jalopy, nothing more. " +
+                "A mod that is off leaves the game exactly as it is; Restore original puts the original game file back byte for byte."));
+            flow.Controls.Add(Head("Good to know"));
+            flow.Controls.Add(Para("• Save before trying a mod with a warning sign (" + WarningSign + "); hover the sign to see why.\n" +
+                "• \"Show mod messages in the game\" prints a yellow line whenever a mod acts, handy to see that it works.\n" +
+                "• Saves stay loadable without the mods. What a cheat did in the game (money, repaired parts) stays in the save.\n" +
+                "• Only game version 1.0 is supported; the app checks the game file before it changes anything and keeps a backup of the original."));
+            flow.Controls.Add(Head("Have fun"));
+            flow.Controls.Add(Para("Mind the potholes, keep an eye on the fuel gauge (or don't, with No Drain), and say hello to your uncle."));
+            flow.Controls.Add(Head("License"));
+            flow.Controls.Add(Para("MIT License, see LICENSE.txt. An unofficial fan project, not connected to the makers of Jalopy. " +
+                "The game file is patched with Mono.Cecil (MIT License, Jb Evain), see THIRD-PARTY-NOTICES.txt."));
+            page.Controls.Add(flow);
+            return page;
+        }
 
         TabPage BuildGameTab()
         {
