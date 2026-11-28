@@ -69,6 +69,10 @@ Mods with a warning sign (⚠) can cause bugs; save before trying them. Saves st
 
 "Debug messages & logs" shows a line on the screen and in `output_log.txt` whenever a mod acts, and writes everything the game logs to a new file per game start in `%APPDATA%\NorasJalopyMods\logs` (the icon button next to the switch deletes these files).
 
+Known limitations:
+
+- Extra key bindings: running up the stairs at the beach does not work (running down does).
+
 [Trade good prices](docs/trade-prices.md): price ranges of the six trade goods per country and economy state, derived from the game code.
 
 Version 1.2.1, a PowerShell console patcher, is the state of the branch `main` before 2.0 (commit `5a1e2d9`); its changes are listed in [CHANGELOG.md](CHANGELOG.md).

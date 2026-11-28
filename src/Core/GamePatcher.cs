@@ -60,7 +60,6 @@ namespace NorasJalopyMods.Core
             ["ThirdPerson"] = 1,
             ["PreCompile"] = 1,
             ["ExtraButtons.KeyChild"] = 1,
-            ["ExtraButtons.Grounded"] = 1,
             ["SlopeAssist"] = 1,
             ["OdometerFix"] = 1,
             ["OdometerMapKm"] = 4,
@@ -317,21 +316,6 @@ namespace NorasJalopyMods.Core
                 }
             }
             counts["ExtraButtons.KeyChild"] = keyChild;
-
-            // RigidbodyController.FixedUpdate: "if (grounded)" before the steering; the flag goes
-            // through ExtraButtons.Grounded (grace time while running).
-            var move = FindMethod(module, "RigidbodyController", "FixedUpdate");
-            var mil = move.Body.GetILProcessor();
-            int grounded = 0;
-            foreach (var ins in move.Body.Instructions.ToList())
-            {
-                if (IsField(ins, OpCodes.Ldfld, "RigidbodyController", "grounded"))
-                {
-                    mil.InsertAfter(ins, mil.Create(OpCodes.Call, refs.Get("ExtraButtons", "Grounded")));
-                    grounded++;
-                }
-            }
-            counts["ExtraButtons.Grounded"] = grounded;
 
             // Walking speed: RigidbodyController.FixedUpdate sets speed = 8 (ldc.i4.8; conv.r4;
             // stfld speed) when standing; the constant becomes a call (conv.r4 on a float is a no-op).

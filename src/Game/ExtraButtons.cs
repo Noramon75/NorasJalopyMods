@@ -70,20 +70,6 @@ namespace NorasJalopyMods
 
         public static float WalkSpeed() { return Held("Run") ? RunningSpeed : WalkingSpeed; }
 
-        // RigidbodyController.FixedUpdate steers only while "grounded" (set by OnCollisionStay, cleared
-        // every physics step). Running up stairs (the beach stairs, user 2026-11-28) the player hops
-        // off each step and loses control; while the run key is held, the player still counts as
-        // grounded for a short time after the last contact (assumption from the code, to be checked
-        // in game).
-        const float RunGroundGrace = 0.25f;
-        static float lastGrounded = -1f;
-
-        public static bool Grounded(bool grounded)
-        {
-            if (grounded) { lastGrounded = Time.time; return true; }
-            return Held("Run") && lastGrounded >= 0f && Time.time - lastGrounded < RunGroundGrace;
-        }
-
         // IgnitionLogic.Trigger (mouse click and the ignition key) tests "transform.parent.GetChild(1)"
         // for the key, but child 1 is the key's drop-off point, which always exists, so the game
         // starts without the key. With the mod the drop-off point counts only while the key (an
