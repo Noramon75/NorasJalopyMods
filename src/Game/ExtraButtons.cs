@@ -2,8 +2,9 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // Extra buttons: keys for the dashboard controls in the driver's seat and a run key, with the
-    // fixed keys of version 1.2 (rebinding follows in 2.2). The ignition needs the key inserted. The patch puts a prefix in each
+    // Extra buttons: keys for the dashboard controls in the driver's seat and a run key. The keys
+    // come from keys.ini (KeyBindings) and each action acts only in its mode (KeyBindingsFormat:
+    // on foot, in the car, driving mode off or on). The ignition needs the key inserted. The patch puts a prefix in each
     // control's Update() that calls Down(action) and then sends the control its click message
     // "Trigger"; the horn's and the ignition's "still held" / "released" checks are replaced by the
     // *Held / *Released methods, the ignition's "cursor on the key" check by IgnitionHovered; the
@@ -13,9 +14,7 @@ namespace NorasJalopyMods
         const float WalkingSpeed = 8f;   // RigidbodyController.FixedUpdate, game 1.0
         const float RunningSpeed = 16f;
 
-        // Action names as passed by the patched controls -> Unity key names.
-        static readonly string[] Actions = { "Handbrake", "HazardLights", "Horn", "Ignition", "Wipers", "Lights", "Radio", "Run" };
-        static readonly string[] Keys = { "space", "f", "h", "j", "k", "l", "r", "left shift" };
+        // The action names passed by the patched controls are the ids of KeyBindingsFormat.Actions.
 
         static bool? on;
         static RigidbodyController player;
@@ -27,12 +26,6 @@ namespace NorasJalopyMods
                 if (on == null) { on = Settings.On(ModKeys.ExtraButtons); }
                 return on.Value;
             }
-        }
-
-        static string Key(string action)
-        {
-            for (int i = 0; i < Actions.Length; i++) { if (Actions[i] == action) { return Keys[i]; } }
-            return null;
         }
 
         // The player sits in the driver's seat (SeatLogic.isSat of the controller's seat) or drives
@@ -47,17 +40,52 @@ namespace NorasJalopyMods
             return seat != null && seat.isSat;
         }
 
+        // The action's mode is active now. Driving mode is RigidbodyController.driving (set by
+        // CarLogic.DrivingGo, cleared by DrivingStop); on foot is every moment outside the driver's seat.
+        static bool ModeActive(string action)
+        {
+            KeyAction a = KeyBindingsFormat.Find(action);
+            if (a == null) { return false; }
+            if (a.Mode == KeyMode.OnFoot) { return !InDriverSeat(); }
+            if (!InDriverSeat()) { return false; }
+            if (a.Mode == KeyMode.DrivingOn) { return player.driving; }
+            if (a.Mode == KeyMode.DrivingOff) { return !player.driving; }
+            return true;
+        }
+
+        static bool AnyKey(string action, bool down)
+        {
+            string[] slots = KeyBindings.Of(action);
+            if (slots == null) { return false; }
+            foreach (string key in slots)
+            {
+                if (key.Length > 0 && (down ? Input.GetKeyDown(key) : Input.GetKey(key))) { return true; }
+            }
+            return false;
+        }
+
         public static bool Down(string action)
         {
-            if (!On) { return false; }
-            string key = Key(action);
-            if (key == null || !Input.GetKeyDown(key) || !InDriverSeat()) { return false; }
+            if (!On || !AnyKey(action, true) || !ModeActive(action)) { return false; }
             Messages.Show("ExtraButtons." + action, "Extra buttons: " + action);
             return true;
         }
 
-        static bool Held(string action) { return On && Input.GetKey(Key(action)); }
-        static bool Released(string action) { return On && Input.GetKeyUp(Key(action)); }
+        // The key test comes first: the mode check looks the player up and must not run every frame.
+        static bool Held(string action) { return On && AnyKey(action, false) && ModeActive(action); }
+
+        // A release counts in every mode, so a key held when the mode ends is not missed.
+        static bool Released(string action)
+        {
+            if (!On) { return false; }
+            string[] slots = KeyBindings.Of(action);
+            if (slots == null) { return false; }
+            foreach (string key in slots)
+            {
+                if (key.Length > 0 && Input.GetKeyUp(key)) { return true; }
+            }
+            return false;
+        }
 
         public static bool IgnitionHeld(string original) { return Input.GetKey(original) || Held("Ignition"); }
         public static bool IgnitionReleased(string original) { return Input.GetKeyUp(original) || Released("Ignition"); }

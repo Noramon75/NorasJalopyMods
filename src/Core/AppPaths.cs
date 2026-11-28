@@ -5,7 +5,7 @@ using System.Text;
 namespace NorasJalopyMods.Core
 {
     // Everything the app stores lives in one folder, by default %APPDATA%\NorasJalopyMods:
-    // mods.ini (read by the game), app.ini (game path), backups\<game folder id>\ (original DLL),
+    // mods.ini and keys.ini (read by the game; keys.ini is written by the game), app.ini (game path), backups\<game folder id>\ (original DLL),
     // logs\ (written by the game while debug messages are on).
     public sealed class AppPaths
     {
@@ -16,6 +16,7 @@ namespace NorasJalopyMods.Core
 
         public string Root { get; }
         public string ModSettingsFile => Path.Combine(Root, SettingsFormat.FileName);
+        public string KeyBindingsFile => Path.Combine(Root, SettingsFormat.KeysFileName);
         public string AppSettingsFile => Path.Combine(Root, "app.ini");
         public string LogDir => Path.Combine(Root, SettingsFormat.LogFolderName);
 

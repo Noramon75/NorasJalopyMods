@@ -9,7 +9,7 @@ How version 2.0 changes the game and how the parts fit together. The game behavi
 | `src/App` | `NorasJalopyMods.exe` (.NET Framework 4.8, WinForms) | Windows | the user interface: game folder, mod selection, Apply, Restore original, Start game |
 | `src/Core` | `NorasJalopyMods.Core.dll` (net48 for the app, net10.0 for the tests) | the app | mod catalog, settings files, game folder and its state, backups, the patcher (Mono.Cecil) |
 | `src/Game` | `NorasJalopyMods.Game.dll` (net35) | the game (Unity 4.5, Mono, .NET 2.0/3.5 profile) | all mod logic; reads `mods.ini` |
-| `src/Shared` | compiled into Core and Game | both | the `mods.ini` keys and format, the price rating |
+| `src/Shared` | compiled into Core and Game | both | the `mods.ini` keys and format, the `keys.ini` action table and format, the price rating |
 
 `src/Game` is built against the original game DLLs (`UnityEngine.dll`, `Assembly-UnityScript.dll`). They are not part of the repository; the build reads them from the folder in the MSBuild property `GameManaged` (see the README).
 
@@ -36,6 +36,7 @@ Counts are those of game 1.0; any other count aborts the patch.
 | Third-person view (`ThirdPerson`) | prefix `ThirdPerson.Attach(this)` in `RouteGenerator.Start`; puts a component on the player camera ([third-person.md](third-person.md)) | 1 |
 | No border search (`NoBorderSearch`) | in the `BorderLogic.ReadThroughPapers` coroutine, every `"GuardToBoot"` passed to `StartCoroutine` goes through `BorderSearch.Guard`, which returns `"NoSearch"` when the mod is on | 6 |
 | Extra key bindings (`ExtraButtons`) | prefix `if (ExtraButtons.Down(action)) gameObject.SendMessage("Trigger")` in the `Update` of seven dashboard controls; the hold and release checks of ignition and horn (`Input.GetKey/GetKeyUp`) replaced by `ExtraButtons.IgnitionHeld/IgnitionReleased/HornReleased`; in `IgnitionLogic.Update` the cranking check's `isGlowing` (cursor on the key) goes through `ExtraButtons.IgnitionHovered`; the walking speed constant 8 in `RigidbodyController.FixedUpdate` replaced by `ExtraButtons.WalkSpeed()`; in the `IgnitionLogic.Trigger` coroutine the key test `transform.parent.GetChild(1)` becomes `ExtraButtons.KeyChild` ([extra-buttons.md](extra-buttons.md)) | 7 + 4 + 2 + 2 + 1 + 1 + 1 |
+| Extra key bindings (`ExtraButtons`), key page | postfix `KeyMenu.OpenedTitle(this)` in `MainMenuBook.OpenOptionsKeyInput` and `KeyMenu.OpenedPause(this)` in `mainMenu.OpenOptionsSetKeyBindings`; prefix `KeyMenu.SaveTitle/SavePause(this)` in both `SaveKeyBindings` (Accept) and `KeyMenu.DiscardTitle/DiscardPause(this)` in both `ResetKeyBindingsToPrevSetting` (Back); `if (KeyMenu.ResetTitle/ResetPause(this)) return;` in front of both `ResetKeyInputToDefault` ([extra-buttons.md](extra-buttons.md#the-key-binding-page)) | 2 + 2 + 2 + 2 |
 | Unlimited sponge (`SpongeUnlimited`) | in `Sponge.Dirty`, the constant 1 of `cleanness - 1` becomes `Cleaning.SpongeCost()` | 1 |
 | Super cleaner (`SuperCleaner`) | in every `Director.*DirtDown`, the result of `alpha - 0.33` goes through `Cleaning.Alpha` | 20 |
 | Car never dirty (`CarNeverDirty`) | in `CarLogic.Update`, the dirt rates `c * deltaTime` (locals 1–4) go through `Dirt.Rate`; prefix `if (Dirt.Skip()) return;` in the 8 `Director.*PuddleSplash/Glide`; every `ES2.Load<float>("…dirt…")` of the car's start coroutine and `CarPerformance.LoadTyreComponents` goes through `Dirt.Level` | 8 + 8 + 22 |
@@ -73,7 +74,7 @@ Counts are those of game 1.0; any other count aborts the patch.
 
 The game behavior behind the newer mods: [weather.md](weather.md), [dirt-and-cleaning.md](dirt-and-cleaning.md), [repair-kits.md](repair-kits.md), [border-and-money.md](border-and-money.md), [home-and-car.md](home-and-car.md) (alarm clock, back seat, mirror, battery).
 
-Extra key bindings uses the fixed keys of version 1.2 (Space, F, H, J, K, L, R, Left Shift; see [extra-buttons.md](extra-buttons.md)), without the key binding page of 1.2; the app lists them behind the "?" next to the mod.
+Extra key bindings reads its keys from `%APPDATA%\NorasJalopyMods\keys.ini` (default keys and modes: [extra-buttons.md](extra-buttons.md)); the game's key binding page writes it (Accept on its pages `KEYS 2/3` and `KEYS 3/3`), and the app lists the defaults behind the "?" next to the mod.
 
 ## Debug messages
 
@@ -81,7 +82,7 @@ The setting `DebugMessages` (app: "Debug messages & logs") makes the mods report
 
 ## The app
 
-- Settings and backups live in `%APPDATA%\NorasJalopyMods`: `mods.ini` (mod selection, read by the game), `app.ini` (game folder), `backups\<id>\Assembly-UnityScript.dll` (the original, per game folder; `<id>` is derived from the folder path, `game-path.txt` names it).
+- Settings and backups live in `%APPDATA%\NorasJalopyMods`: `mods.ini` (mod selection, read by the game), `keys.ini` (keys of Extra key bindings, read by the game, written by the game's key page; the app leaves it alone), `app.ini` (game folder), `backups\<id>\Assembly-UnityScript.dll` (the original, per game folder; `<id>` is derived from the folder path, `game-path.txt` names it).
 - The game folder is valid when it contains `Jalopy_Data/Managed/Assembly-UnityScript.dll`; the app accepts the folder itself, `Jalopy_Data`, `Managed`, or a file in them. Steam libraries (registry `SteamPath`, `libraryfolders.vdf`) are offered; the Steam build id and branch from `appmanifest_446020.acf` are shown as information.
 - The game version is identified only by the SHA-256 of `Assembly-UnityScript.dll`. States: original; patched by this version; changed by an older version or another tool, with the original recoverable; unsupported. The original is recovered from the app's backup, the DLL itself, or a backup of an older tool next to it (`Assembly-UnityScript.dll.*`, e.g. `.jalopymod-original` of 1.x or `.before-prototype`); the 1.1 byte No Wear patch is undone with the file offsets of the No Wear sites.
 - Apply with at least one mod: back up the original, patch, install the mod assembly, write `mods.ini`. Apply with no mod, or Restore original: write the original back byte for byte and remove the mod assembly. Both refuse to run while Jalopy runs and check the rules of the catalog (`src/Core/ModCatalog.cs`) again before writing.

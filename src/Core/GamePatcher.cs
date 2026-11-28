@@ -90,6 +90,10 @@ namespace NorasJalopyMods.Core
             ["CloseOnDrivingOff"] = 1,
             ["InsertKey"] = 1,
             ["PaintWholeCar"] = 1,
+            ["KeyMenu.Opened"] = 2,
+            ["KeyMenu.Save"] = 2,
+            ["KeyMenu.Discard"] = 2,
+            ["KeyMenu.Reset"] = 2,
         };
 
         // Dashboard control class -> action name passed to ExtraButtons.Down.
@@ -132,6 +136,7 @@ namespace NorasJalopyMods.Core
                 PatchLaikaAndBorderAuto(module, refs, counts);
                 PatchShops(module, refs, counts);
                 PatchCarAutomation(module, refs, counts);
+                PatchKeyMenu(module, refs, counts);
 
                 foreach (var e in ExpectedCounts)
                 {
@@ -913,6 +918,37 @@ namespace NorasJalopyMods.Core
                 }
             }
             counts["PaintWholeCar"] = n;
+        }
+
+        // Extra key bindings pages on the game's key binding page, title menu (MainMenuBook) and pause
+        // menu (mainMenu): postfix on the open methods, prefix on SaveKeyBindings (Accept) and
+        // ResetKeyBindingsToPrevSetting (Back), "if (KeyMenu.Reset*(this)) return;" in front of
+        // ResetKeyInputToDefault (Reset to default on the mod's pages resets only the mod's keys).
+        static void PatchKeyMenu(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
+        {
+            counts["KeyMenu.Opened"] = Postfix(module, "MainMenuBook", "OpenOptionsKeyInput", refs.Get("KeyMenu", "OpenedTitle"))
+                + Postfix(module, "mainMenu", "OpenOptionsSetKeyBindings", refs.Get("KeyMenu", "OpenedPause"));
+            counts["KeyMenu.Save"] = Prefix(module, "MainMenuBook", "SaveKeyBindings", refs.Get("KeyMenu", "SaveTitle"))
+                + Prefix(module, "mainMenu", "SaveKeyBindings", refs.Get("KeyMenu", "SavePause"));
+            counts["KeyMenu.Discard"] = Prefix(module, "MainMenuBook", "ResetKeyBindingsToPrevSetting", refs.Get("KeyMenu", "DiscardTitle"))
+                + Prefix(module, "mainMenu", "ResetKeyBindingsToPrevSetting", refs.Get("KeyMenu", "DiscardPause"));
+            counts["KeyMenu.Reset"] = SkipPrefix(module, "MainMenuBook", "ResetKeyInputToDefault", refs.Get("KeyMenu", "ResetTitle"))
+                + SkipPrefix(module, "mainMenu", "ResetKeyInputToDefault", refs.Get("KeyMenu", "ResetPause"));
+        }
+
+        // "if (hook(this)) return;" at the start of a parameterless void instance method (the same
+        // shape as the Dirt.Skip prefix, with "this" passed).
+        static int SkipPrefix(ModuleDefinition module, string type, string method, MethodReference hook)
+        {
+            var target = FindMethod(module, type, method);
+            if (target.ReturnType.MetadataType != MetadataType.Void) { throw new PatchException($"{type}.{method}: unexpected signature."); }
+            var il = target.Body.GetILProcessor();
+            var first = target.Body.Instructions[0];
+            il.InsertBefore(first, il.Create(OpCodes.Ldarg_0));
+            il.InsertBefore(first, il.Create(OpCodes.Call, hook));
+            il.InsertBefore(first, il.Create(OpCodes.Brfalse, first));
+            il.InsertBefore(first, il.Create(OpCodes.Ret));
+            return 1;
         }
 
         static int SwapSellValue(ModuleDefinition module, string type, MethodReference hook)
