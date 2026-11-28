@@ -153,7 +153,7 @@ namespace NorasJalopyMods.App
 
             tabs.TabPages.Add(BuildAboutTab());
 
-            var footer = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = 92, ColumnCount = 4, Padding = new Padding(10, 6, 10, 10) };
+            var footer = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = 118, ColumnCount = 4, Padding = new Padding(10, 6, 10, 10) };
             footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             for (int i = 0; i < 3; i++) { footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize)); }
             debugBox.CheckedChanged += (s, e) => { hideWearBox.Enabled = debugBox.Checked; SelectionChanged(); };
@@ -167,15 +167,18 @@ namespace NorasJalopyMods.App
             debugBox.Margin = new Padding(3, 4, 0, 0);
             debugRow.Controls.Add(debugBox);
             debugRow.Controls.Add(deleteLogsButton);
-            hideWearBox.Margin = new Padding(18, 4, 0, 0);
-            debugRow.Controls.Add(hideWearBox);
             pendingLabel.Dock = DockStyle.Fill;
             footer.Controls.Add(debugRow, 0, 0);
             footer.SetColumnSpan(debugRow, 4);
-            footer.Controls.Add(pendingLabel, 0, 1);
-            footer.Controls.Add(applyButton, 1, 1);
-            footer.Controls.Add(resetButton, 2, 1);
-            footer.Controls.Add(startButton, 3, 1);
+            // Below the debug switch, indented like a sub-option (user, test 7, 2026-11-28).
+            hideWearBox.AutoSize = true;
+            hideWearBox.Margin = new Padding(3 + ToggleSwitch.TextIndent(Font), 0, 0, 2);
+            footer.Controls.Add(hideWearBox, 0, 1);
+            footer.SetColumnSpan(hideWearBox, 4);
+            footer.Controls.Add(pendingLabel, 0, 2);
+            footer.Controls.Add(applyButton, 1, 2);
+            footer.Controls.Add(resetButton, 2, 2);
+            footer.Controls.Add(startButton, 3, 2);
             tips.SetToolTip(applyButton, "Installs the selected mods. They take effect at the next game start.");
             tips.SetToolTip(resetButton, "Switches all mods off now. The game stays prepared for the mods, so switching them on again needs only Apply.");
             tips.SetToolTip(restoreButton, "Restore original: puts the original game file back and removes the mods from the game. The selection is kept.");
