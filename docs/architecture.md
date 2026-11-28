@@ -49,6 +49,7 @@ Counts are those of game 1.0; any other count aborts the patch.
 | Laika shop (`LaikaAllExtras`, `LaikaMorePaints`, `NoDoubleExtras`) | the only `ret` of `EngineComponentsCataloguePage.SelectExtras`, `SelectPaintDecals`, `ExtrasGo`, and `PaintDecalsGo` becomes `ldarg.0`, followed by `call Laika.After<Method>(this)` and a new `ret` (postfix; branches to the `ret` stay valid) ([laika-shop.md](laika-shop.md)) | 4 (one each) |
 | Border automation (`AutoPassport`, `AutoPayFines`) | prefix `BorderAuto.Tick(this)` in `BorderLogic.Update` ([border-and-money.md](border-and-money.md)) | 1 |
 | Automatic route selection (`AutoRoute`) | prefix `BorderAuto.EnsureRoute(this)` in `BorderLogic.OpenGate` | 1 |
+| Pre-compile game code (`PreCompile`) | prefix `Stability.Attach(this)` in `RouteGenerator.Start`, inserted last so it runs before the other prefixes ([stability.md](stability.md)) | 1 |
 | Less slope braking (`SlopeAssist`), Minimum uphill speed (`MinUphillSpeed`) | in `WheelScriptPC.FixedUpdate`, after `TorqueControle()`: `SlopeAssist.After(this)` ([driving.md](driving.md)) | 1 |
 | Odometer fix (`OdometerFix`) | in `CarControleScript.CalculateOdometer`, the `add` of `totalDistance + step` becomes `Odometer.Add` (sum kept in a double) | 1 |
 | Map distance on odometer (`OdometerMapKm`) | the constant 32 (units per odometer km) in `CarLogic.UpdateOdometer`, `CarLogic.SetOdometer`, `CarControleScript.CalculateOdometer`, and the `OdometerGo` coroutine goes through `Odometer.Divisor` | 4 |
