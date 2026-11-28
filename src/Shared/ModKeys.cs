@@ -1,0 +1,85 @@
+namespace NorasJalopyMods
+{
+    // Keys in mods.ini. Compiled into the app side (Core) and the game side (Game), so both
+    // use the same names; the app's catalog (Core/ModCatalog.cs) lists one entry per key.
+    internal static class ModKeys
+    {
+        // Settings file format version, written by the app.
+        public const string Version = "Version";
+
+        public const string PriceInfo = "PriceInfo";
+        public const string PriceBothValues = "PriceBothValues";
+        public const string DoorIcons = "DoorIcons";
+        public const string ExtraButtons = "ExtraButtons";
+
+        public const string NoWearTyres = "NoWear.Tyres";
+        // No Drain: fluids and battery charge (same patch sites as No Wear, other categories).
+        public const string NoDrainFuelAndOil = "NoDrain.FuelAndOil";
+        public const string NoDrainWater = "NoDrain.Water";
+        public const string NoWearParts = "NoWear.Parts";
+        public const string NoDrainBattery = "NoDrain.Battery";
+        public const string OpenDoors = "OpenDoors";
+        public const string NoBorderSearch = "NoBorderSearch";
+        public const string SpongeUnlimited = "SpongeUnlimited";
+        public const string SuperCleaner = "SuperCleaner";
+        public const string RepairKitUnlimited = "RepairKitUnlimited";
+        public const string TyreKitUnlimited = "TyreKitUnlimited";
+        public const string TyreKitAlwaysRepairs = "TyreKitAlwaysRepairs";
+        // Weather: each key leaves one weather out ("1"); none set = the game's weather.
+        public const string WeatherNoSun = "Weather.NoSun";
+        public const string WeatherNoLightRain = "Weather.NoLightRain";
+        public const string WeatherNoHeavyRain = "Weather.NoHeavyRain";
+        public const string WeatherNoFog = "Weather.NoFog";
+        public const string CarNeverDirty = "CarNeverDirty";
+        public const string NoBorderFines = "NoBorderFines";
+        public const string NoIllegalGoods = "NoIllegalGoods";
+        public const string InfiniteMoney = "InfiniteMoney";
+        public const string RepairedPartsValue = "RepairedPartsValue";
+        public const string SilentAlarmClock = "SilentAlarmClock";
+        public const string RemoveBackSeatBundle = "RemoveBackSeatBundle";
+        public const string BatteryWhileEngineRuns = "BatteryWhileEngineRuns";
+        public const string MirrorPosition = "MirrorPosition";
+        public const string IgnoreStolenGoods = "IgnoreStolenGoods";
+        public const string ViewDistance = "ViewDistance";
+        public const string NoDustClouds = "NoDustClouds";
+        public const string ThirdPerson = "ThirdPerson";
+        public const string PreCompile = "PreCompile";
+        public const string SuperRepairKit = "SuperRepairKit";
+        public const string MotelRoom1A = "MotelRoom1A";
+        // Three-way: "game" (default), "always", "never".
+        public const string MotelGuestMoney = "MotelGuestMoney";
+        // Three-way: "game" (default), "half", "all".
+        public const string ScrapyardParts = "ScrapyardParts";
+        public const string WreckParts = "WreckParts";
+        public const string ScrapyardGate = "ScrapyardGate";
+        public const string SlopeAssist = "SlopeAssist";
+        public const string MinUphillSpeed = "MinUphillSpeed";
+        public const string HighAcceleration = "HighAcceleration";
+        public const string OdometerFix = "OdometerFix";
+        public const string OdometerMapKm = "OdometerMapKm";
+        public const string LaikaAllExtras = "LaikaAllExtras";
+        public const string LaikaMorePaints = "LaikaMorePaints";
+        public const string NoDoubleExtras = "NoDoubleExtras";
+        public const string AutoPassport = "AutoPassport";
+        public const string AutoPayFines = "AutoPayFines";
+        public const string AutoRoute = "AutoRoute";
+        public const string RouteInfo = "RouteInfo";
+        public const string InfoText = "InfoText";
+        public const string FourTyresPerKind = "FourTyresPerKind";
+        public const string ShopsBuyEverything = "ShopsBuyEverything";
+        public const string CloseBootAndBonnet = "CloseBootAndBonnet";
+        public const string CloseDoors = "CloseDoors";
+        public const string InsertKey = "InsertKey";
+        public const string PaintWholeCar = "PaintWholeCar";
+
+        // Not a mod: on-screen messages whenever a mod acts (for testing).
+        public const string DebugMessages = "DebugMessages";
+        // With DebugMessages: leave out the No Wear and No Drain messages, which come every few
+        // seconds while driving.
+        public const string HideWearMessages = "HideWearMessages";
+
+        // Keys of the No Wear / No Drain site categories, in the order of NoWearCategory (the
+        // patcher passes the index).
+        public static readonly string[] NoWear = { NoWearTyres, NoDrainFuelAndOil, NoDrainWater, NoWearParts, NoDrainBattery };
+    }
+}

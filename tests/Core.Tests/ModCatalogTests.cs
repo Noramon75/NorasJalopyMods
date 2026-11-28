@@ -1,0 +1,113 @@
+using System;
+using System.Linq;
+using System.Reflection;
+
+namespace NorasJalopyMods.Core.Tests
+{
+    public class ModCatalogTests
+    {
+        static ModCatalog Sample() => new ModCatalog(new[]
+        {
+            new ModInfo { Key = "A", Name = "Mod A", Conflicts = { new ModConflict("B", "B changes the same value") } },
+            new ModInfo { Key = "B", Name = "Mod B" },
+            new ModInfo { Key = "C", Name = "Mod C" },
+        });
+
+        [Fact]
+        public void Conflicts_block_both_directions()
+        {
+            var catalog = Sample();
+            Assert.Equal("B changes the same value", catalog.BlockReason("A", new[] { "B" }));
+            Assert.Equal("B changes the same value", catalog.BlockReason("B", new[] { "A" }));
+            Assert.Null(catalog.BlockReason("C", new[] { "A", "B" }));
+            Assert.Null(catalog.BlockReason("A", new[] { "C" }));
+        }
+
+        [Fact]
+        public void Violations_list_conflicting_selections()
+        {
+            var catalog = Sample();
+            Assert.Equal(new[] { "Mod A + Mod B: B changes the same value" }, catalog.Violations(new[] { "A", "B", "C" }));
+            Assert.Empty(catalog.Violations(new[] { "A", "C" }));
+        }
+
+        [Fact]
+        public void Rejects_duplicate_keys_and_unknown_conflicts()
+        {
+            Assert.Throws<ArgumentException>(() => new ModCatalog(new[] { new ModInfo { Key = "A" }, new ModInfo { Key = "a" } }));
+            Assert.Throws<ArgumentException>(() => new ModCatalog(new[] { new ModInfo { Key = "A", Conflicts = { new ModConflict("X", "x") } } }));
+            Assert.Throws<ArgumentException>(() => new ModCatalog(new[] { new ModInfo { Key = "A", Options = { new ModOption("default", "Default") } } }));
+        }
+
+        [Fact]
+        public void Three_way_switch_needs_the_three_positions()
+        {
+            var ok = new ModInfo
+            {
+                Key = "A",
+                Options = { new ModOption("random", "Random", 1, SwitchTone.Partial), new ModOption("always", "Always", 2, SwitchTone.On), new ModOption("never", "Never", 0, SwitchTone.Red) },
+            };
+            Assert.True(new ModCatalog(new[] { ok }).Find("A").ThreeWay);
+            Assert.False(new ModInfo { Key = "B", Options = { new ModOption("x", "X"), new ModOption("y", "Y"), new ModOption("z", "Z") } }.ThreeWay);
+            Assert.Throws<ArgumentException>(() => new ModCatalog(new[] { new ModInfo
+            {
+                Key = "C", Options = { new ModOption("a", "A", 0, SwitchTone.Off), new ModOption("b", "B", 2, SwitchTone.On) },
+            } }));
+            Assert.Throws<ArgumentException>(() => new ModCatalog(new[] { new ModInfo
+            {
+                Key = "D", Options = { new ModOption("a", "A", 0, SwitchTone.Off), new ModOption("b", "B", 1, SwitchTone.Partial), new ModOption("c", "C", 1, SwitchTone.On) },
+            } }));
+        }
+
+        [Fact]
+        public void Current_catalog_covers_every_mod_key()
+        {
+            var keys = typeof(ModKeys).GetFields(BindingFlags.Public | BindingFlags.Static)
+                .Where(f => f.IsLiteral).Select(f => (string)f.GetValue(null))
+                .Except(new[] { ModKeys.Version, ModKeys.DebugMessages, ModKeys.HideWearMessages }).OrderBy(k => k);
+            Assert.Equal(keys, ModCatalog.Current.Mods.Select(m => m.Key).OrderBy(k => k));
+            Assert.All(ModCatalog.Current.Mods, m =>
+            {
+                Assert.False(string.IsNullOrEmpty(m.Name));
+                Assert.True(m.Inverted || !string.IsNullOrEmpty(m.Description), m.Key + " has no description");
+                Assert.False(string.IsNullOrEmpty(m.Category));
+                Assert.True(!m.Warning || !string.IsNullOrEmpty(m.WarningText), m.Key + " warns without text");
+                Assert.True(m.Achievements == null || m.Achievements.StartsWith("Prevents: ") || m.Achievements.StartsWith("Endangers: "), m.Key + " has an achievement text of another kind");
+            });
+        }
+
+        [Fact]
+        public void Keep_one_group_cannot_be_selected_completely()
+        {
+            var catalog = new ModCatalog(new[]
+            {
+                new ModInfo { Key = "X", Name = "X", Category = "W", Inverted = true, KeepOne = "one must stay" },
+                new ModInfo { Key = "Y", Name = "Y", Category = "W", Inverted = true, KeepOne = "one must stay" },
+                new ModInfo { Key = "Z", Name = "Z", Category = "Other" },
+            });
+            Assert.Null(catalog.BlockReason("X", new[] { "Z" }));
+            Assert.Equal("one must stay", catalog.BlockReason("X", new[] { "Y" }));
+            Assert.Empty(catalog.Violations(new[] { "X", "Z" }));
+            Assert.Equal(new[] { "W: one must stay" }, catalog.Violations(new[] { "X", "Y" }));
+        }
+
+        [Fact]
+        public void Weather_switches_keep_one_weather()
+        {
+            var weather = ModCatalog.Current.Mods.Where(m => m.Category == "Weather").Select(m => m.Key).ToList();
+            Assert.Equal(4, weather.Count);
+            Assert.NotNull(ModCatalog.Current.BlockReason(weather[0], weather.Skip(1).ToList()));
+            Assert.NotEmpty(ModCatalog.Current.Violations(weather));
+        }
+
+        [Fact]
+        public void No_wear_categories_match_the_patcher()
+        {
+            Assert.Equal(Enum.GetNames(typeof(NoWearCategory)).Length, ModKeys.NoWear.Length);
+            foreach (NoWearCategory c in Enum.GetValues(typeof(NoWearCategory)))
+            {
+                Assert.EndsWith("." + c, ModKeys.NoWear[(int)c]);
+            }
+        }
+    }
+}

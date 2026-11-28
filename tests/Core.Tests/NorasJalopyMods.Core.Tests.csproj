@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <Nullable>disable</Nullable>
+    <RootNamespace>NorasJalopyMods.Core.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="4.0.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Core/NorasJalopyMods.Core.csproj" />
+    <!-- Built first; the game-data tests patch against its output. Not referenced (net35, Unity). -->
+    <ProjectReference Include="../../src/Game/NorasJalopyMods.Game.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
+  </ItemGroup>
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>GameManaged</_Parameter1>
+      <_Parameter2>$(GameManaged)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>ModAssembly</_Parameter1>
+      <_Parameter2>$(MSBuildThisFileDirectory)../../src/Game/bin/$(Configuration)/net35/NorasJalopyMods.Game.dll</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+</Project>

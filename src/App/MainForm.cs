@@ -1,0 +1,705 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Windows.Forms;
+using NorasJalopyMods.Core;
+
+namespace NorasJalopyMods.App
+{
+    // Main window (fixed 800x800): the game folder and its state in the tab Game (with Restore
+    // original and the save folder), the mods in the tabs Quality of Life, Economy (hidden while empty), and Cheats,
+    // and the buttons Apply, Reset, and Start game.
+    internal sealed class MainForm : Form
+    {
+        const string WarningMark = " ⚠";
+        const string WarningSign = "⚠";
+        const string TrophySign = "\U0001F3C6";
+        static readonly ModCatalog Catalog = ModCatalog.Current;
+
+        readonly AppPaths paths;
+        readonly string modAssemblySource = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, PatchInfo.ModAssemblyFile);
+        readonly Dictionary<string, ToggleSwitch> boxes = new Dictionary<string, ToggleSwitch>(StringComparer.OrdinalIgnoreCase);
+        // "Select all" switches of categories with several mods, with the keys they switch.
+        readonly Dictionary<ToggleSwitch, List<string>> allBoxes = new Dictionary<ToggleSwitch, List<string>>();
+        // Mods with options: a drop-down list, first entry = the game's default (mod off).
+        readonly Dictionary<string, Choice> choiceBoxes = new Dictionary<string, Choice>(StringComparer.OrdinalIgnoreCase);
+
+        // A mod with options: a drop-down list or a three-way switch (ThreeWaySwitch).
+        sealed class Choice
+        {
+            public ModInfo Mod;
+            public Control Control;
+            public Func<int> Get;
+            public Action<int> Set;
+            public Action<bool> Block;
+            public int SelectedIndex { get { return Get(); } set { Set(value); } }
+        }
+        const int ChoiceWidth = 150;
+        readonly ToolTip tips = new ToolTip { AutoPopDelay = 20000, InitialDelay = 300, ReshowDelay = 100 };
+        // Values on the Game tab.
+        readonly Label folderValue = NewValue();
+        readonly Label versionValue = NewValue();
+        readonly Label steamValue = NewValue();
+        readonly Label gameFileValue = NewValue();
+        readonly Label modFileValue = NewValue();
+        readonly Label backupValue = NewValue();
+        readonly Label settingsValue = NewValue();
+        readonly Label savesValue = NewValue();
+        readonly Label pendingLabel = new Label { AutoSize = false, ForeColor = Color.DarkGoldenrod };
+        readonly ToggleSwitch debugBox = new ToggleSwitch { Text = "Debug messages & logs (for testing)" };
+        readonly Button deleteLogsButton = IconButton(GlyphDelete, "Delete the log files");
+        readonly ToggleSwitch hideWearBox = new ToggleSwitch { Text = "Hide wear and drain messages" };
+        readonly Button applyButton = new Button { Text = "Apply", Size = new Size(110, 30) };
+        readonly Button resetButton = new Button { Text = "Reset", Size = new Size(110, 30) };
+        readonly Button restoreButton = IconButton(GlyphRestore, "Restore original");
+        readonly Button startButton = new Button { Text = "Start game", Size = new Size(110, 30) };
+        GameFolder game;
+        ModSettings saved;
+        bool updating;
+
+        public MainForm(AppPaths paths, GameFolder game)
+        {
+            this.paths = paths;
+            this.game = game;
+            Text = Program.Title;
+            Font = SystemFonts.MessageBoxFont;
+            Icon = Program.AppIcon;
+            AutoScaleMode = AutoScaleMode.Font;
+            StartPosition = FormStartPosition.CenterScreen;
+            Size = new Size(800, 800);
+            FormBorderStyle = FormBorderStyle.FixedSingle;
+            MaximizeBox = false;
+            DoubleBuffered = true;
+
+            BuildLayout();
+            LoadSelection();
+            ShowGame(game);
+            // Create every tab's controls now, so switching tabs does not flicker.
+            Load += (s, e) => CreateHandles(this);
+        }
+
+        void BuildLayout()
+        {
+            // Tab order (user, 2026-11-27): Game, Quality of Life, Economy, Cheats; Graphics added last;
+            // About after Graphics (user, 2026-11-28), shown as "Graphics & Sound" since sound mods
+            // joined it (user, 2026-11-28). A tab without mods (Economy in 2.0) is not shown (user,
+            // 2026-11-28).
+            var tabs = new TabControl { Dock = DockStyle.Fill };
+            tabs.TabPages.Add(BuildGameTab());
+            foreach (ModTab tab in new[] { ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats, ModTab.Graphics })
+            {
+                var mods = Catalog.Mods.Where(m => m.Tab == tab).ToList();
+                if (mods.Count == 0) { continue; }
+                var page = new TabPage(TabTitle(tab)) { Padding = new Padding(6), UseVisualStyleBackColor = true };
+                var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true };
+                foreach (var category in mods.Select(m => m.Category).Distinct())
+                {
+                    // A GroupBox treats "&" as a mnemonic prefix ("Border & routes"), so it is doubled.
+                    var group = new GroupBox { Text = category.Replace("&", "&&"), AutoSize = true, AutoSizeMode = AutoSizeMode.GrowOnly, Padding = new Padding(8, 4, 8, 4) };
+                    var inner = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Dock = DockStyle.Fill };
+                    var inCategory = mods.Where(m => m.Category == category).ToList();
+                    string note;
+                    if (ModCatalog.CategoryNotes.TryGetValue(category, out note))
+                    {
+                        inner.Controls.Add(new Label { Text = note, AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(3, 3, 3, 6) });
+                    }
+                    // On/off mods and three-way mods with an "on" option (Scrapyard parts: all slots), so a
+                    // category like Parts with one of each gets a "Select all" too (user, 2026-11-28).
+                    var keys = inCategory.Where(m => !m.HasOptions || OnIndex(m) > 0).Select(m => m.Key).ToList();
+                    // No "Select all" where switches are inverted or one must stay on (Weather).
+                    if (keys.Count > 1 && !inCategory.Any(m => m.Inverted || m.KeepOne != null))
+                    {
+                        // Bold, so it stands out from the mods (user, 2026-11-28).
+                        var all = new ToggleSwitch { Text = "Select all", AutoCheck = false, ThreeState = true, Margin = new Padding(3, 3, 3, 6), Font = new Font(Font, FontStyle.Bold) };
+                        all.Click += (s, e) => ToggleAll(keys);
+                        allBoxes[all] = keys;
+                        inner.Controls.Add(all);
+                    }
+                    foreach (var mod in inCategory)
+                    {
+                        if (mod.HasOptions)
+                        {
+                            AddChoice(inner, mod);
+                            continue;
+                        }
+                        bool described = !string.IsNullOrEmpty(mod.Description);
+                        var box = new ToggleSwitch
+                        {
+                            Text = mod.Name + (mod.Deluxe ? " [deluxe]" : ""),
+                            // Without a description line the switch keeps the gap below itself.
+                            Tag = mod, Margin = new Padding(3, 3, 3, described ? 0 : 6),
+                        };
+                        box.CheckedChanged += (s, e) => SelectionChanged();
+                        boxes[mod.Key] = box;
+                        inner.Controls.Add(WithHelp(box, mod));
+                        if (described)
+                        {
+                            // The warning text is in the tooltip only (user, 2026-11-27).
+                            inner.Controls.Add(new Label
+                            {
+                                Text = mod.Description,
+                                AutoSize = true, ForeColor = SystemColors.GrayText,
+                                Margin = new Padding(3 + ToggleSwitch.TextIndent(Font), 0, 3, 6),
+                            });
+                        }
+                    }
+                    group.Controls.Add(inner);
+                    flow.Controls.Add(group);
+                }
+                flow.SizeChanged += (s, e) => FillWidth(flow);
+                page.Controls.Add(flow);
+                tabs.TabPages.Add(page);
+            }
+
+            tabs.TabPages.Add(BuildAboutTab());
+
+            var footer = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = 118, ColumnCount = 4, Padding = new Padding(10, 6, 10, 10) };
+            footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            for (int i = 0; i < 3; i++) { footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize)); }
+            debugBox.CheckedChanged += (s, e) => { hideWearBox.Enabled = debugBox.Checked; SelectionChanged(); };
+            hideWearBox.CheckedChanged += (s, e) => SelectionChanged();
+            tips.SetToolTip(hideWearBox, "Leaves out the No Wear and No Drain lines, which come every few seconds while driving, on the screen and in the log.");
+            tips.SetToolTip(debugBox, "Shows a short line on the screen whenever a mod acts, and writes everything the game logs " +
+                "to a new file per game start in the folder logs of the settings folder.");
+            tips.SetToolTip(deleteLogsButton, "Delete the log files");
+            deleteLogsButton.Click += (s, e) => DeleteLogs();
+            var debugRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
+            debugBox.Margin = new Padding(3, 4, 0, 0);
+            debugRow.Controls.Add(debugBox);
+            debugRow.Controls.Add(deleteLogsButton);
+            pendingLabel.Dock = DockStyle.Fill;
+            footer.Controls.Add(debugRow, 0, 0);
+            footer.SetColumnSpan(debugRow, 4);
+            // Directly below the debug switch (user, 2026-11-28).
+            hideWearBox.AutoSize = true;
+            hideWearBox.Margin = new Padding(3, 0, 0, 2);
+            footer.Controls.Add(hideWearBox, 0, 1);
+            footer.SetColumnSpan(hideWearBox, 4);
+            footer.Controls.Add(pendingLabel, 0, 2);
+            footer.Controls.Add(applyButton, 1, 2);
+            footer.Controls.Add(resetButton, 2, 2);
+            footer.Controls.Add(startButton, 3, 2);
+            tips.SetToolTip(applyButton, "Installs the selected mods. They take effect at the next game start.");
+            tips.SetToolTip(resetButton, "Switches all mods off now. The game stays prepared for the mods, so switching them on again needs only Apply.");
+            tips.SetToolTip(restoreButton, "Restore original: puts the original game file back and removes the mods from the game. The selection is kept.");
+            tips.SetToolTip(startButton, "Starts Jalopy.");
+            applyButton.Click += (s, e) => Apply();
+            resetButton.Click += (s, e) => ResetMods();
+            restoreButton.Click += (s, e) => RestoreOriginal();
+            startButton.Click += (s, e) => StartGame();
+
+            Controls.Add(tabs);
+            Controls.Add(footer);
+            AcceptButton = applyButton;
+        }
+
+        // The switch, followed by the warning sign (its text in the sign's own tooltip, user
+        // 2026-11-27) and a "?" that shows the mod's help text (for example the default keys).
+        Control WithHelp(Control box, ModInfo mod)
+        {
+            if (!mod.Warning && string.IsNullOrEmpty(mod.Help) && string.IsNullOrEmpty(mod.Achievements)) { return box; }
+            var line = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, Margin = box.Margin };
+            box.Margin = Padding.Empty;
+            line.Controls.Add(box);
+            if (mod.Warning)
+            {
+                var warning = new Label { Text = WarningSign, AutoSize = true, Margin = new Padding(0, 4, 3, 0), ForeColor = Color.DarkGoldenrod, Cursor = Cursors.Help };
+                tips.SetToolTip(warning, mod.WarningText);
+                line.Controls.Add(warning);
+            }
+            if (!string.IsNullOrEmpty(mod.Achievements))
+            {
+                // Red trophy: the mod prevents or endangers achievements; the tooltip names them.
+                var trophy = new Label { Text = TrophySign, AutoSize = true, Margin = new Padding(0, 3, 3, 0), ForeColor = Color.Firebrick, Cursor = Cursors.Help, Font = new Font("Segoe UI Symbol", Font.Size) };
+                tips.SetToolTip(trophy, mod.Achievements);
+                line.Controls.Add(trophy);
+            }
+            if (!string.IsNullOrEmpty(mod.Help))
+            {
+                var help = new LinkLabel { Text = "?", AutoSize = true, Margin = new Padding(0, 4, 3, 0), Font = new Font(Font, FontStyle.Bold) };
+                help.LinkClicked += (s, e) => MessageBox.Show(this, mod.Help, mod.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                line.Controls.Add(help);
+            }
+            return line;
+        }
+
+        void AddChoice(FlowLayoutPanel inner, ModInfo mod)
+        {
+            if (mod.ThreeWay)
+            {
+                bool described = !string.IsNullOrEmpty(mod.Description);
+                var sw = new ThreeWaySwitch(mod.Name + (mod.Deluxe ? " [deluxe]" : ""), mod.Options) { Tag = mod, Margin = new Padding(3, 3, 3, described ? 0 : 6) };
+                sw.SelectedIndexChanged += (s, e) => SelectionChanged();
+                choiceBoxes[mod.Key] = new Choice { Mod = mod, Control = sw, Get = () => sw.SelectedIndex, Set = i => sw.SelectedIndex = i, Block = b => sw.Blocked = b };
+                inner.Controls.Add(WithHelp(sw, mod));
+                if (described)
+                {
+                    inner.Controls.Add(new Label
+                    {
+                        Text = mod.Description,
+                        AutoSize = true, ForeColor = SystemColors.GrayText,
+                        Margin = new Padding(3 + ToggleSwitch.TextIndent(Font), 0, 3, 6),
+                    });
+                }
+                return;
+            }
+            var row = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, Margin = new Padding(0, 3, 3, 0) };
+            var combo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = ChoiceWidth, Tag = mod, Margin = new Padding(3, 0, 6, 0) };
+            foreach (var o in mod.Options) { combo.Items.Add(o.Label); }
+            combo.SelectedIndex = 0;
+            combo.SelectedIndexChanged += (s, e) => SelectionChanged();
+            var name = new Label { Text = mod.Name + (mod.Warning ? WarningMark : "") + (mod.Deluxe ? " [deluxe]" : ""), AutoSize = true, Margin = new Padding(0, 4, 3, 0) };
+            row.Controls.Add(combo);
+            row.Controls.Add(name);
+            var description = new Label
+            {
+                Text = mod.Description,
+                AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(3 + ChoiceWidth + 6, 0, 3, 6),
+            };
+            choiceBoxes[mod.Key] = new Choice { Mod = mod, Control = combo, Get = () => combo.SelectedIndex, Set = i => combo.SelectedIndex = i, Block = b => combo.Enabled = !b };
+            inner.Controls.Add(row);
+            inner.Controls.Add(description);
+        }
+
+        // Small icon buttons on the tab Game keep its rows the height of one text line (user,
+        // 2026-11-28); the glyphs are from Segoe MDL2 Assets (Windows 10 and 11), the tooltip names
+        // the action.
+        const string GlyphSelect = "\uE70F";    // Edit
+        const string GlyphRestore = "\uE7A7";   // Undo
+        const string GlyphOpen = "\uE8B7";      // Folder
+        const string GlyphDelete = "\uE74D";    // Delete
+
+        static Button IconButton(string glyph, string name) => new Button
+        {
+            Text = glyph, AccessibleName = name, Font = new Font("Segoe MDL2 Assets", 10f), Size = new Size(30, 24),
+            FlatStyle = FlatStyle.Flat, Margin = new Padding(6, 2, 0, 2), Padding = Padding.Empty, UseVisualStyleBackColor = true,
+            Cursor = Cursors.Hand, FlatAppearance = { BorderColor = SystemColors.ControlDark },
+        };
+
+        static Label NewValue() => new Label { AutoSize = true, Margin = new Padding(3, 6, 3, 6), MaximumSize = new Size(610, 0) };
+
+        // The tab About (user, 2026-11-28): what the app is, how it works, and its license.
+        TabPage BuildAboutTab()
+        {
+            var page = new TabPage("About") { Padding = new Padding(12), UseVisualStyleBackColor = true };
+            var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true };
+            const int width = 720;
+            Label Para(string text, Font font = null, int top = 0) => new Label
+            {
+                Text = text, AutoSize = true, MaximumSize = new Size(width, 0), Margin = new Padding(3, top, 3, 6), Font = font ?? Font,
+            };
+            Label Head(string text) => Para(text, new Font(Font, FontStyle.Bold), 10);
+            flow.Controls.Add(Para(Program.Title, new Font(Font.FontFamily, Font.Size * 1.6f, FontStyle.Bold)));
+            flow.Controls.Add(Para("A mod collection for Jalopy, game version 1.0 (Steam: Properties > Betas > original_jalopy): " +
+                "quality-of-life tweaks, cheats, and a few graphics options, switched on and off in this app."));
+            flow.Controls.Add(Head("How it works"));
+            flow.Controls.Add(Para("Apply patches the game file Assembly-UnityScript.dll once and puts NorasJalopyMods.Game.dll next to it. " +
+                "At every game start the mods read your selection from mods.ini, so changing mods means Apply and restarting Jalopy, nothing more. " +
+                "A mod that is off leaves the game exactly as it is; Restore original puts the original game file back byte for byte."));
+            flow.Controls.Add(Head("Use at your own risk"));
+            flow.Controls.Add(Para("The mods change the game's code. Back up your saves (folder button on the tab Game) before you use them."));
+            flow.Controls.Add(Head("Good to know"));
+            flow.Controls.Add(Para("• Save before trying a mod with a warning sign (" + WarningSign + "); hover the sign to see why.\n" +
+                "• \"Debug messages & logs\" prints a yellow line whenever a mod acts, handy to see that it works, and keeps a log file of every game start in the folder logs of the settings folder.\n" +
+                "• Saves stay loadable without the mods. What a cheat did in the game (money, repaired parts) stays in the save.\n" +
+                "• Only game version 1.0 is supported; the app checks the game file before it changes anything and keeps a backup of the original."));
+            flow.Controls.Add(Head("Have fun"));
+            flow.Controls.Add(Para("Mind the potholes, keep an eye on the fuel gauge (or don't, with No Drain), and say hello to your uncle."));
+            flow.Controls.Add(Head("License"));
+            flow.Controls.Add(Para("MIT License, see LICENSE.txt. An unofficial fan project, not connected to the makers of Jalopy. " +
+                "The game file is patched with Mono.Cecil (MIT License, Jb Evain), see THIRD-PARTY-NOTICES.txt."));
+            page.Controls.Add(flow);
+            return page;
+        }
+
+        TabPage BuildGameTab()
+        {
+            var page = new TabPage("Game") { Padding = new Padding(12), UseVisualStyleBackColor = true };
+            var table = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 3 };
+            table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            var select = IconButton(GlyphSelect, "Select another game folder");
+            select.Click += (s, e) => ChangeFolder();
+            tips.SetToolTip(select, "Choose another Jalopy folder.");
+            var rows = new[]
+            {
+                ("Game folder", folderValue, "The Jalopy folder the app works on (the one with Jalopy.exe)."),
+                ("Game version", versionValue, "Identified by the SHA-256 of Assembly-UnityScript.dll; only game version 1.0 is supported."),
+                ("Steam", steamValue, "Build and branch from Steam's app manifest, for information."),
+                ("Game file", gameFileValue, "State of Jalopy_Data\\Managed\\Assembly-UnityScript.dll: original or patched for the mods."),
+                ("Mod file", modFileValue, "NorasJalopyMods.Game.dll next to the game file, compared with the one that came with this app."),
+                ("Backup", backupValue, "The app's copy of the original game file, used by Restore original."),
+                ("Settings", settingsValue, "Folder with mods.ini (the mod selection the game reads at its start), app.ini, and the backups."),
+                ("Save games", savesValue, "The game's own save folder."),
+            };
+            for (int i = 0; i < rows.Length; i++)
+            {
+                var title = new Label { Text = rows[i].Item1 + ":", AutoSize = true, Margin = new Padding(3, 6, 12, 6), Font = new Font(Font, FontStyle.Bold) };
+                tips.SetToolTip(title, rows[i].Item3);
+                table.Controls.Add(title, 0, i);
+                table.Controls.Add(rows[i].Item2, 1, i);
+            }
+            table.Controls.Add(select, 2, 0);
+            // Restore original sits at the backup it uses (user, 2026-11-27).
+            table.Controls.Add(restoreButton, 2, Array.FindIndex(rows, r => r.Item2 == backupValue));
+            var openSaves = IconButton(GlyphOpen, "Open the save game folder");
+            tips.SetToolTip(openSaves, "Opens the folder with your save games in Explorer.");
+            var openSettings = IconButton(GlyphOpen, "Open the settings folder");
+            tips.SetToolTip(openSettings, "Opens the folder with mods.ini and the backups in Explorer.");
+            openSettings.Click += (s, e) => OpenFolder(paths.Root);
+            table.Controls.Add(openSettings, 2, Array.FindIndex(rows, r => r.Item2 == settingsValue));
+            openSaves.Click += (s, e) => OpenFolder(AppPaths.SaveGameDir);
+            table.Controls.Add(openSaves, 2, rows.Length - 1);
+            page.Controls.Add(table);
+            return page;
+        }
+
+        // Category boxes span the tab's width (room for a scroll bar is kept, so the width does not
+        // jump when one appears); descriptions wrap inside them.
+        void FillWidth(FlowLayoutPanel flow)
+        {
+            int width = flow.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 6;
+            if (width < 200) { return; }
+            flow.SuspendLayout();
+            foreach (Control c in flow.Controls)
+            {
+                if (!(c is GroupBox group)) { continue; }
+                group.MinimumSize = new Size(width, 0);
+                group.MaximumSize = new Size(width, 0);
+                foreach (Control inner in group.Controls)
+                {
+                    foreach (Control item in inner.Controls)
+                    {
+                        if (item is Label label) { label.MaximumSize = new Size(width - label.Margin.Left - group.Padding.Horizontal - 12, 0); }
+                    }
+                }
+            }
+            flow.ResumeLayout();
+        }
+
+        static string TabTitle(ModTab tab) => tab == ModTab.QualityOfLife ? "Quality of Life" : tab == ModTab.Graphics ? "Graphics & Sound" : tab.ToString();
+
+        static void CreateHandles(Control c)
+        {
+            var unused = c.Handle;
+            foreach (Control child in c.Controls) { CreateHandles(child); }
+        }
+
+        void LoadSelection()
+        {
+            try { saved = ModSettings.Load(paths.ModSettingsFile, Catalog); }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                saved = new ModSettings(Enumerable.Empty<string>(), false);
+                MessageBox.Show(this, "The mod settings could not be read:\n" + e.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            updating = true;
+            foreach (var e in boxes) { e.Value.Checked = saved.Selected.Contains(e.Key) != ((ModInfo)e.Value.Tag).Inverted; }
+            foreach (var e in choiceBoxes)
+            {
+                var mod = e.Value.Mod;
+                e.Value.SelectedIndex = Math.Max(0, mod.Options.ToList().FindIndex(o => o.Value == saved.Choice(mod)));
+            }
+            debugBox.Checked = saved.DebugMessages;
+            hideWearBox.Checked = saved.HideWearMessages;
+            hideWearBox.Enabled = saved.DebugMessages;
+            updating = false;
+        }
+
+        // Whether the mods.ini key of a switch is set (an inverted switch is off then).
+        static bool KeySet(ToggleSwitch box) => box.Checked != ((ModInfo)box.Tag).Inverted;
+
+        ModSettings Current() => new ModSettings(boxes.Where(b => KeySet(b.Value)).Select(b => b.Key), debugBox.Checked,
+            choiceBoxes.Where(c => c.Value.SelectedIndex > 0).ToDictionary(c => c.Key, c => c.Value.Mod.Options[c.Value.SelectedIndex].Value),
+            hideWearBox.Checked);
+
+        void SelectionChanged()
+        {
+            if (updating) { return; }
+            UpdateControls();
+        }
+
+        // All on unless all selectable ones are on already, then all off. Mods are switched one by
+        // one, so a mod blocked by one switched on before stays off.
+        void ToggleAll(List<string> keys)
+        {
+            var current = Current().Selected;
+            bool allOn = keys.All(k => IsFullyOn(k) || Catalog.BlockReason(k, current) != null);
+            updating = true;
+            foreach (string k in keys)
+            {
+                Choice choice;
+                bool isChoice = choiceBoxes.TryGetValue(k, out choice);
+                if (allOn)
+                {
+                    if (isChoice) { choice.SelectedIndex = 0; } else { boxes[k].Checked = false; }
+                    continue;
+                }
+                if (IsFullyOn(k)) { continue; }
+                bool free = (isChoice && choice.SelectedIndex > 0) || Catalog.BlockReason(k, Current().Selected) == null;
+                if (!free) { continue; }
+                if (isChoice) { choice.SelectedIndex = OnIndex(choice.Mod); } else { boxes[k].Checked = true; }
+            }
+            updating = false;
+            UpdateControls();
+        }
+
+        // The index of a three-way mod's "on" option (its right position), -1 when it has none.
+        static int OnIndex(ModInfo mod) => mod.Options.ToList().FindIndex(o => o.Tone == SwitchTone.On);
+
+        // A switch that is on, or a three-way mod at its "on" option.
+        bool IsFullyOn(string key)
+        {
+            Choice choice;
+            if (choiceBoxes.TryGetValue(key, out choice)) { return choice.SelectedIndex == OnIndex(choice.Mod); }
+            return boxes[key].Checked;
+        }
+
+        // A switch that is on, or a three-way mod at any option other than the game's.
+        bool IsAnyOn(string key)
+        {
+            Choice choice;
+            if (choiceBoxes.TryGetValue(key, out choice)) { return choice.SelectedIndex > 0; }
+            return boxes[key].Checked;
+        }
+
+        // Conflicting mods are disabled while a conflicting one is selected; the tooltip says why.
+        void UpdateControls()
+        {
+            var current = Current();
+            foreach (var e in boxes)
+            {
+                var mod = (ModInfo)e.Value.Tag;
+                string reason = KeySet(e.Value) ? null : Catalog.BlockReason(e.Key, current.Selected);
+                e.Value.Blocked = reason != null;
+                tips.SetToolTip(e.Value, Tip(mod, reason));
+            }
+            foreach (var e in choiceBoxes)
+            {
+                var mod = e.Value.Mod;
+                string reason = e.Value.SelectedIndex > 0 ? null : Catalog.BlockReason(e.Key, current.Selected);
+                e.Value.Block(reason != null);
+                tips.SetToolTip(e.Value.Control, Tip(mod, reason));
+            }
+            foreach (var e in allBoxes)
+            {
+                bool full = e.Value.All(IsFullyOn);
+                bool none = !e.Value.Any(IsAnyOn);
+                e.Key.CheckState = none ? CheckState.Unchecked : full ? CheckState.Checked : CheckState.Indeterminate;
+            }
+            string pending = PendingText(current);
+            pendingLabel.Text = pending ?? "";
+            pendingLabel.ForeColor = Color.DarkGoldenrod;
+            applyButton.Enabled = pending != null;
+            restoreButton.Enabled = game.State != DllState.Original || game.ModAssemblyPresent;
+            resetButton.Enabled = current.AnyMod || saved.AnyMod;
+        }
+
+        // A switch's tooltip only says why it is blocked (user, 2026-11-27); the warning text is
+        // on the warning sign.
+        static string Tip(ModInfo mod, string blockReason)
+        {
+            if (blockReason == null) { return null; }
+            return (mod.Inverted ? "Cannot be switched off: " : "Not possible because ") + blockReason;
+        }
+
+        // What Apply would change, or null when the game already matches the selection.
+        string PendingText(ModSettings current)
+        {
+            if (!current.SameAs(saved)) { return "Changes not applied yet."; }
+            if (current.AnyMod && game.State != DllState.Patched) { return "The selected mods are not installed in the game."; }
+            if (current.AnyMod && !ModAssemblyCurrent()) { return "The mod file in the game differs from this app's; Apply updates it."; }
+            // Patched with all mods off is fine (Reset), as long as the mod file the hooks call is there.
+            if (!current.AnyMod && game.State == DllState.Modified) { return "The game is modified although no mod is selected."; }
+            if (!current.AnyMod && game.State == DllState.Patched && !ModAssemblyCurrent()) { return "The game is prepared for mods, but the mod file is missing or differs; Apply puts the original back."; }
+            return null;
+        }
+
+        bool ModAssemblyCurrent()
+        {
+            try { return game.ModAssemblyPresent && Hashes.Sha256File(game.ModAssemblyPath) == Hashes.Sha256File(modAssemblySource); }
+            catch (IOException) { return false; }
+        }
+
+        void ShowGame(GameFolder updated)
+        {
+            game = updated;
+            folderValue.Text = game.Dir;
+            // Every state but Unsupported identifies game 1.0 (hash of the original, of this patch,
+            // or an original found for a changed file).
+            versionValue.Text = "Jalopy 1.0 (identified by its Assembly-UnityScript.dll), supported";
+            steamValue.Text = game.BuildInfo ?? "not in a Steam library";
+            gameFileValue.Text = GameFileText();
+            modFileValue.Text = !game.ModAssemblyPresent ? "not installed"
+                : ModAssemblyCurrent() ? "installed, same as this app's" : "installed, differs from this app's (Apply updates it)";
+            backupValue.Text = BackupText();
+            settingsValue.Text = paths.Root;
+            savesValue.Text = Directory.Exists(AppPaths.SaveGameDir) ? AppPaths.SaveGameDir : AppPaths.SaveGameDir + " (not found)";
+            UpdateControls();
+        }
+
+        string GameFileText()
+        {
+            switch (game.State)
+            {
+                case DllState.Original: return "original, no mods installed";
+                case DllState.Patched: return "mods installed (patched by this app version)";
+                case DllState.Modified: return "changed by an older mod version or another tool; Apply replaces it, Restore original brings back the original";
+                default: return "not supported";
+            }
+        }
+
+        string BackupText()
+        {
+            string own = Path.Combine(paths.BackupDir(game.Dir), PatchInfo.GameDllName);
+            if (game.OriginalSource == null) { return "no original found; Restore original is not possible"; }
+            if (string.Equals(game.OriginalSource, own, StringComparison.OrdinalIgnoreCase)) { return "original saved in " + Path.GetDirectoryName(own); }
+            if (string.Equals(game.OriginalSource, game.DllPath, StringComparison.OrdinalIgnoreCase)) { return "none yet; the first Apply saves the original"; }
+            return "original found at " + game.OriginalSource + "; the first Apply saves a copy";
+        }
+
+        bool Reinspect()
+        {
+            try { ShowGame(GameFolder.Inspect(game.Dir, paths)); return true; }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                MessageBox.Show(this, "The game folder could not be read:\n" + e.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+        }
+
+        bool GameNotRunning()
+        {
+            if (!Installer.GameRunning()) { return true; }
+            MessageBox.Show(this, "Jalopy is running. Quit the game first.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return false;
+        }
+
+        bool Apply()
+        {
+            if (!GameNotRunning() || !Reinspect()) { return false; }
+            var current = Current();
+            // Checked again here in case the check boxes were changed by other means.
+            var violations = Catalog.Violations(current.Selected);
+            if (violations.Count > 0)
+            {
+                MessageBox.Show(this, "These mods cannot be combined:\n\n" + string.Join("\n", violations), Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+            if (!File.Exists(modAssemblySource))
+            {
+                MessageBox.Show(this, PatchInfo.ModAssemblyFile + " is missing next to the app. Unpack the whole package again.", Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+            return Run(() => Installer.Apply(game, current, Catalog, paths, modAssemblySource), () => saved = current,
+                current.AnyMod ? "Applied. The changes take effect at the next game start." : "No mod selected: the original game files are back.");
+        }
+
+        // All mods off at once (user, 2026-11-27): writes mods.ini, leaves the game files as they
+        // are; with all keys off the patched game behaves like the original.
+        void ResetMods()
+        {
+            if (MessageBox.Show(this, "Switch all mods off now?\nThe game stays prepared for the mods; switch them on again and press Apply to use them.",
+                Text, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) { return; }
+            updating = true;
+            foreach (var e in boxes) { e.Value.Checked = ((ModInfo)e.Value.Tag).Inverted; }
+            foreach (var e in choiceBoxes) { e.Value.SelectedIndex = 0; }
+            updating = false;
+            var current = Current();
+            Run(() => current.Save(paths.ModSettingsFile, Catalog), () => saved = current, "All mods are off.");
+        }
+
+        void RestoreOriginal()
+        {
+            if (!GameNotRunning() || !Reinspect()) { return; }
+            if (MessageBox.Show(this, "Put the original game file back and remove the mods from the game?\nYour mod selection is kept for the next Apply.",
+                Text, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) { return; }
+            Run(() => Installer.Restore(game, paths), null, "The original game files are back.");
+        }
+
+        bool Run(Action action, Action onSuccess, string done)
+        {
+            UseWaitCursor = true;
+            Enabled = false;
+            try
+            {
+                action();
+                onSuccess?.Invoke();
+                return true;
+            }
+            catch (Exception e) when (!(e is OutOfMemoryException))
+            {
+                MessageBox.Show(this, e.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                done = null;
+                return false;
+            }
+            finally
+            {
+                Enabled = true;
+                UseWaitCursor = false;
+                Reinspect();
+                if (done != null && pendingLabel.Text.Length == 0) { pendingLabel.Text = done; pendingLabel.ForeColor = Color.DarkGreen; }
+            }
+        }
+
+        void StartGame()
+        {
+            if (Installer.GameRunning())
+            {
+                MessageBox.Show(this, "Jalopy is already running.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            if (applyButton.Enabled)
+            {
+                var answer = MessageBox.Show(this, "Apply the changes before starting the game?", Text, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+                if (answer == DialogResult.Cancel) { return; }
+                if (answer == DialogResult.Yes && !Apply()) { return; }
+            }
+            try { Process.Start(new ProcessStartInfo(game.ExePath) { WorkingDirectory = game.Dir, UseShellExecute = true }); }
+            catch (Exception e) when (e is System.ComponentModel.Win32Exception || e is FileNotFoundException)
+            {
+                MessageBox.Show(this, "Jalopy could not be started:\n" + e.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        void DeleteLogs()
+        {
+            int count = paths.LogFiles().Length;
+            if (count == 0)
+            {
+                MessageBox.Show(this, "There are no log files.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            if (MessageBox.Show(this, "Delete " + count + " log file(s) in\n" + paths.LogDir + "?", Text, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) { return; }
+            int deleted = paths.DeleteLogFiles();
+            if (deleted < count)
+            {
+                MessageBox.Show(this, (count - deleted) + " log file(s) could not be deleted; a running game keeps its file open.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
+        void OpenFolder(string dir)
+        {
+            if (!Directory.Exists(dir))
+            {
+                MessageBox.Show(this, "The folder does not exist (yet):\n" + dir, Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            try { Process.Start(new ProcessStartInfo(dir) { UseShellExecute = true }); }
+            catch (System.ComponentModel.Win32Exception e)
+            {
+                MessageBox.Show(this, "The folder could not be opened:\n" + e.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        void ChangeFolder()
+        {
+            var chosen = Program.AskForGame(paths, this, initial: false);
+            if (chosen != null) { ShowGame(chosen); }
+        }
+    }
+}
