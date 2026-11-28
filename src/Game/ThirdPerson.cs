@@ -12,12 +12,16 @@ namespace NorasJalopyMods
     public static class ThirdPerson
     {
         public const string Key = "v";
-        // Pose relative to the car (metres): behind the car's centre and above the ground under it,
-        // looking at a point slightly above the centre. To be tuned in game (user, 2026-11-28: about
-        // one car length behind and one car height above the car).
-        public const float Behind = 6.5f;
-        public const float Above = 3f;
+        // The camera orbits a point slightly above the car's origin at this distance (metres),
+        // in the direction the player looks from the seat (mouse look), tilted down by Tilt degrees:
+        // looking ahead puts it behind and above the car (user, 2026-11-28: about one car length
+        // behind and one car height above). The car model's own axes are not used; its forward
+        // axis points sideways (first test, 2026-11-28).
+        public const float Distance = 7.2f;
+        public const float Tilt = 25f;
         public const float LookAbove = 0.8f;
+        // Never lower than this above the orbit point (looking up from the seat).
+        public const float MinHeight = 0.5f;
 
         // V pressed an odd number of times: third person while seated.
         public static bool Active;
@@ -76,12 +80,10 @@ namespace NorasJalopyMods
             savedPosition = transform.position;
             savedRotation = transform.rotation;
             moved = true;
-            Vector3 forward = car.forward;
-            forward.y = 0f;
-            if (forward.sqrMagnitude < 0.01f) { forward = Vector3.forward; }
-            forward.Normalize();
             Vector3 target = car.position + Vector3.up * ThirdPerson.LookAbove;
-            Vector3 position = car.position - forward * ThirdPerson.Behind + Vector3.up * ThirdPerson.Above;
+            Quaternion look = savedRotation * Quaternion.Euler(ThirdPerson.Tilt, 0f, 0f);
+            Vector3 position = target - look * Vector3.forward * ThirdPerson.Distance;
+            if (position.y < target.y + ThirdPerson.MinHeight) { position.y = target.y + ThirdPerson.MinHeight; }
             transform.position = position;
             transform.rotation = Quaternion.LookRotation(target - position);
         }
