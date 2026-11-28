@@ -397,6 +397,11 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
+                Key = ModKeys.ScrapyardGate, Name = "Scrapyard gate always works", Tab = ModTab.Cheats, Category = "Loot",
+                Description = "No part of the scrapyard gate is broken or missing; it has just enough fuel and charge to open once.",
+            },
+            new ModInfo
+            {
                 Key = ModKeys.MotelGuestMoney, Name = "Motel guests give money", Tab = ModTab.Cheats, Category = "Money",
                 Description = "Knocking on the other motel doors: a guest slides money under the door.",
                 Options =

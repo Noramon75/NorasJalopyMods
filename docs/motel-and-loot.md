@@ -1,6 +1,6 @@
 # Motel, scrapyard, and wrecks
 
-Game behavior behind the mods Always room 1A, Motel guests give money, Scrapyard parts, and Wrecks with all engine parts, derived from the code and the scene data of game 1.0 (2026-11-28). Not yet checked in game.
+Game behavior behind the mods Always room 1A, Motel guests give money, Scrapyard parts, Scrapyard gate always works, and Wrecks with all engine parts, derived from the code and the scene data of game 1.0 (2026-11-28). Not yet checked in game.
 
 ## Motel
 
@@ -12,7 +12,14 @@ Game behavior behind the mods Always room 1A, Motel guests give money, Scrapyard
 
 - `ScrapYard.SpawnJunk` puts `Random.Range(2, 4)` parts (2 or 3) on the shelves: each on a random free slot of `spawnLocs`, each a random entry of `spawnCatalogue`; slot and entry are removed after use, so there is at most one part per slot. Each part is free (`isPurchased`), has a condition between 0 and 1, no fuel or water, and a random small charge.
 - Scene data: 60 slots (two per shelf place, at least 1.73 m apart) and 148 catalogue entries (air filters, batteries, carburettors, engine blocks, fuel tanks, ignition coils, water tanks).
-- Scrapyard parts: all slots fills the 60 slots, half of the slots 30; game is the game's 2 or 3. The count goes through `Loot.ScrapCount` (the call `Random.Range(2, 4)`).
+- Slot heights: 52 slots lie on two shelf-board heights (26 each); 4 sit 0.19 m below the boards and 4 are off the shelves. The game spawns every part as a dynamic body at the slot's position and rotation (`isTrigger = false`, `isKinematic = false`), all in one frame; with 2 or 3 parts they hardly ever touch.
+- Scrapyard parts: all fills the shelf slots, half half of them; game is the game's 2 or 3. The count goes through `Loot.ScrapCount` (the call `Random.Range(2, 4)`), which first removes the 8 slots that are not on a board height (a slot needs 10 others within 0.1 m height). In game (user, 2026-11-28, before that filter) parts lay on the aisle floor and in mid-air. The game's `isKinematic = false` goes through `Loot.ScrapDrop`, which also puts the part to sleep with the mod on, so neighbours that touch are not pushed off the boards; a part wakes up when something touches it.
+
+## Scrapyard gate
+
+- At the entrance a gate needs four mounted parts: fuel tank, battery, engine, carburettor (`ScrapYard.gateGasTank`, `gateBattery`, `gateEngine`, `gateCarburettor`, held by `HoldingLogic`). The lever opens it (`CancelTransaction`) when all four are there, the fuel is at least 1, the charge at least 1, and every condition above 0; `GateOpen` uses 1 fuel and 10 charge. The scene values are full (condition 3 of 3, fuel 1.0, charge 100); there is no water tank.
+- `ScrapYard.DefineLockSystem` breaks one thing at random with `Random.Range(0, 8)`: no fuel, no charge, fuel tank, battery, carburettor, or engine missing, engine or carburettor at condition 0 (its case 8 is never rolled).
+- Scrapyard gate always works: the roll goes through `Loot.GateLock`, which returns a value that matches no case and gives the four parts what one opening needs, as the user asked (2026-11-28): condition 1, 1 litre fuel, 10 % charge.
 
 ## Wrecks
 

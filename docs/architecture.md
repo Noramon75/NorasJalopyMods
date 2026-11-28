@@ -52,7 +52,8 @@ Counts are those of game 1.0; any other count aborts the patch.
 | Less slope braking (`SlopeAssist`), Minimum uphill speed (`MinUphillSpeed`) | in `WheelScriptPC.FixedUpdate`, after `TorqueControle()`: `SlopeAssist.After(this)` ([driving.md](driving.md)) | 1 |
 | Odometer fix (`OdometerFix`) | in `CarControleScript.CalculateOdometer`, the `add` of `totalDistance + step` becomes `Odometer.Add` (sum kept in a double) | 1 |
 | Odometer counts map km (`OdometerMapKm`) | the constant 32 (units per odometer km) in `CarLogic.UpdateOdometer`, `CarLogic.SetOdometer`, `CarControleScript.CalculateOdometer`, and the `OdometerGo` coroutine goes through `Odometer.Divisor` | 4 |
-| Scrapyard parts (`ScrapyardParts` = `game`, `half`, `all`) | in `ScrapYard.SpawnJunk`, `Random.Range(2, 4)` becomes `Loot.ScrapCount(2, 4, this)` | 1 |
+| Scrapyard parts (`ScrapyardParts` = `game`, `half`, `all`) | in `ScrapYard.SpawnJunk`, `Random.Range(2, 4)` becomes `Loot.ScrapCount(2, 4, this)` and `rigidbody.isKinematic = false` becomes `Loot.ScrapDrop(rigidbody, false)` | 1 + 1 |
+| Scrapyard gate always works (`ScrapyardGate`) | in `ScrapYard.DefineLockSystem`, `Random.Range(0, 8)` becomes `Loot.GateLock(0, 8, this)` | 1 |
 | Wrecks with all engine parts (`WreckParts`) | in the seven `abandonCar.Spawn<Part>`, `Random.Range(0, 101)` becomes `Loot.WreckRoll`; in `abandonCar.SpawnTyre`, the roll read for the first compare goes through `Loot.WreckTyres` and is stored back | 7 + 1 |
 | Weather (`Weather.NoSun`, `.NoLightRain`, `.NoHeavyRain`, `.NoFog`) | in `RouteGenerator.GetPrecipitation`, the final `GetRoute1()` becomes `Weather.Roll(this)`, which sets the four thresholds first | 1 |
 | No border fines (`NoBorderFines`) | in `CarLogic.TrafficLightPenalty` and `PenaltyUp`, `penaltyFare + 10` goes through `Border.Penalty`; prefix `Border.Search(this)` in `BorderLogic.BannedGoodsSearch` | 2 + 1 |

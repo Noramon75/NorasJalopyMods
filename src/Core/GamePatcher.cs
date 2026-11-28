@@ -73,6 +73,8 @@ namespace NorasJalopyMods.Core
             ["MotelRoom1A"] = 2,
             ["MotelGuestMoney"] = 1,
             ["ScrapyardParts"] = 1,
+            ["ScrapyardParts.Drop"] = 1,
+            ["ScrapyardGate"] = 1,
             ["WreckParts.Roll"] = 7,
             ["WreckParts.Tyres"] = 1,
             ["Laika.SelectExtras"] = 1,
@@ -821,6 +823,34 @@ namespace NorasJalopyMods.Core
                 }
             }
             counts["ScrapyardParts"] = scrap;
+
+            // ScrapYard.SpawnJunk: "rigidbody.isKinematic = false" -> Loot.ScrapDrop(rigidbody, false).
+            int drop = 0;
+            foreach (var ins in junk.Body.Instructions)
+            {
+                if (ins.OpCode == OpCodes.Callvirt && ins.Operand is MethodReference m && m.DeclaringType.Name == "Rigidbody" && m.Name == "set_isKinematic")
+                {
+                    ins.OpCode = OpCodes.Call;
+                    ins.Operand = refs.Get("Loot", "ScrapDrop");
+                    drop++;
+                }
+            }
+            counts["ScrapyardParts.Drop"] = drop;
+
+            // ScrapYard.DefineLockSystem: the broken-part roll Random.Range(0, 8) -> Loot.GateLock(0, 8, this).
+            var lockSystem = FindMethod(module, "ScrapYard", "DefineLockSystem");
+            var lil = lockSystem.Body.GetILProcessor();
+            int gate = 0;
+            foreach (var ins in lockSystem.Body.Instructions.ToList())
+            {
+                if (IsCall(ins, IntRange) && IsI4(ins.Previous, 8) && IsI4(ins.Previous.Previous, 0))
+                {
+                    lil.InsertBefore(ins, lil.Create(OpCodes.Ldarg_0));
+                    ins.Operand = refs.Get("Loot", "GateLock");
+                    gate++;
+                }
+            }
+            counts["ScrapyardGate"] = gate;
 
             // abandonCar.Spawn<Part>: the roll Random.Range(0, 101) -> Loot.WreckRoll (spawned above 75).
             int wreck = 0;

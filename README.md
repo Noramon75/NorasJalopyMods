@@ -48,6 +48,7 @@ Use: unpack the package, start `NorasJalopyMods.exe`, choose the Jalopy folder, 
 | Cheats | [Super repair kit](docs/repair-kits.md) | the repair kit and the tool rack's spanner repair a part completely |
 | Cheats | [Tyre repair kit always repairs](docs/repair-kits.md) | +1 condition on any tyre that is not new, also loose; no early blow-out |
 | Cheats | [Scrapyard parts](docs/motel-and-loot.md): game, half, all | how many shelf slots of the scrapyard hold a part |
+| Cheats | [Scrapyard gate always works](docs/motel-and-loot.md) | no part of the scrapyard gate is broken or missing |
 | Cheats | [Wrecks with all engine parts](docs/motel-and-loot.md) | wrecks have every engine part and four tyres |
 | Cheats | [Motel guests give money](docs/motel-and-loot.md): at random, always, never | whether knocking on motel doors gives money |
 | Graphics | [Longer view distance](docs/graphics.md) ⚠ | twice the view distance, half the fog |

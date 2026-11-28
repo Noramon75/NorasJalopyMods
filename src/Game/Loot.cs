@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace NorasJalopyMods
@@ -45,15 +46,73 @@ namespace NorasJalopyMods
 
         // Replaces Random.Range(2, 4) in ScrapYard.SpawnJunk (the number of parts). The game puts
         // each part on a free shelf slot and removes the slot, so at most one part per slot.
+        // With the mod the slots that are not on a shelf board are removed first: 52 of the 60
+        // SpawnNodes lie on two board heights (26 each); the other 8 sit lower or off the shelves,
+        // and their parts ended on the floor or in mid-air (user screenshots, 2026-11-28).
         public static int ScrapCount(int min, int max, ScrapYard yard)
         {
             string mode = Settings.Value(ModKeys.ScrapyardParts);
-            int slots = yard != null && yard.spawnLocs != null ? yard.spawnLocs.Count : 0;
-            int count = mode == "all" ? slots : mode == "half" ? slots / 2 : 0;
-            if (count <= 0) { return Random.Range(min, max); }
+            if ((mode != "all" && mode != "half") || yard == null || yard.spawnLocs == null) { return Random.Range(min, max); }
+            int removed = KeepShelfSlots(yard.spawnLocs);
+            int slots = yard.spawnLocs.Count;
+            int count = mode == "all" ? slots : slots / 2;
             if (yard.spawnCatalogue != null && count > yard.spawnCatalogue.Count) { count = yard.spawnCatalogue.Count; }
-            Messages.Show(ModKeys.ScrapyardParts, "Scrapyard: " + count + " parts on " + slots + " slots");
+            if (count <= 0) { return Random.Range(min, max); }
+            Messages.Show(ModKeys.ScrapyardParts, "Scrapyard: " + count + " parts on " + slots + " shelf slots (" + removed + " other slots skipped)");
             return count;
+        }
+
+        // A slot is on a shelf board when at least MinPerBoard other slots share its height.
+        const float BoardTolerance = 0.1f;
+        const int MinPerBoard = 10;
+
+        static int KeepShelfSlots(List<Transform> slots)
+        {
+            var heights = new List<float>();
+            foreach (Transform t in slots) { heights.Add((object)t == null ? float.NaN : t.position.y); }
+            int removed = 0;
+            for (int i = slots.Count - 1; i >= 0; i--)
+            {
+                int same = 0;
+                for (int j = 0; j < heights.Count; j++)
+                {
+                    if (j != i && Mathf.Abs(heights[j] - heights[i]) <= BoardTolerance) { same++; }
+                }
+                if (same < MinPerBoard) { slots.RemoveAt(i); removed++; }
+            }
+            return removed;
+        }
+
+        // Replaces "rigidbody.isKinematic = false" in ScrapYard.SpawnJunk. With the mod many parts
+        // spawn next to each other in one frame; the game's parts touch their neighbours and the
+        // physics pushed them off the boards. They are put to sleep instead, so they stay where
+        // they spawned until something touches them.
+        public static void ScrapDrop(Rigidbody body, bool kinematic)
+        {
+            body.isKinematic = kinematic;
+            string mode = Settings.Value(ModKeys.ScrapyardParts);
+            if (!kinematic && (mode == "all" || mode == "half")) { body.Sleep(); }
+        }
+
+        // Replaces Random.Range(0, 8) in ScrapYard.DefineLockSystem, the roll that breaks one part
+        // of the gate at the scrapyard entrance (fuel tank, battery, engine, carburettor). With
+        // Scrapyard gate always works the roll matches no case, and the four parts get just what
+        // one opening needs (user, 2026-11-28): condition 1, 1 litre fuel, 10 % charge (GateOpen
+        // uses 1 fuel and 10 charge). The gate has no water tank.
+        public static int GateLock(int min, int max, ScrapYard yard)
+        {
+            if (!Settings.On(ModKeys.ScrapyardGate) || yard == null) { return Random.Range(min, max); }
+            foreach (GameObject part in new[] { yard.gateGasTank, yard.gateBattery, yard.gateEngine, yard.gateCarburettor })
+            {
+                EngineComponent c = part == null ? null : part.GetComponent(typeof(EngineComponent)) as EngineComponent;
+                if (c != null) { c.condition = Mathf.Min(1f, c.durability); }
+            }
+            EngineComponent tank = yard.gateGasTank == null ? null : yard.gateGasTank.GetComponent(typeof(EngineComponent)) as EngineComponent;
+            if (tank != null) { tank.currentFuelAmount = 1f; }
+            EngineComponent battery = yard.gateBattery == null ? null : yard.gateBattery.GetComponent(typeof(EngineComponent)) as EngineComponent;
+            if (battery != null) { battery.charge = 10f; }
+            Messages.Show(ModKeys.ScrapyardGate, "Scrapyard gate: all parts work (condition 1, 1 l fuel, 10 % charge)");
+            return 99;
         }
 
         static bool WreckParts
