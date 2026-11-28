@@ -11,7 +11,7 @@ Game behavior behind the mods No border fines, No illegal goods, Infinite money,
 ## Illegal goods
 
 - `BorderLogic.bannedNumber` is the banned trade good (`supplyNumber` 0..5) of the border, set from the route level and the economy state; the border shows its sign (`SpawnSignage`), and the searches compare each good with it.
-- No illegal goods makes the comparisons of the boot and crate search match no good and leaves out the sign. The smuggler achievement check (`WineAchievementCheck`) is left as it is.
+- No illegal goods makes the comparisons of the boot and crate search match no good and leaves out the sign. It also hides the "(X)" card on the shelf of the good without stock (`BannedCard`, see [shops.md](shops.md)). The smuggler achievement check (`WineAchievementCheck`) is left as it is.
 
 ## Money
 

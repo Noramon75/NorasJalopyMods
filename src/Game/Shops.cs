@@ -112,6 +112,22 @@ namespace NorasJalopyMods
         // fuel cans); the shop refuses those at "sellValue == 0". With the mod such a good has the lowest
         // value of the rule in ShopRules.SellValue instead (user, 2026-11-28). The field itself is not
         // changed, so the game's own tiers and the other mods that read it stay as they are.
+        // End of Store.SpawnSupplies: the shelf card "(X)" (saleSigns[0], named BannedCard in the scene
+        // data) marks the good the shop has no stock of. With Shops buy every good or No illegal goods
+        // it is hidden (user, 2026-11-28: "das (X) soll nicht mehr angezeigt werden").
+        public static void AfterSupplies(Store store)
+        {
+            if ((object)store == null || (!BuyAll && !Settings.On(ModKeys.NoIllegalGoods))) { return; }
+            try
+            {
+                GameObject[] signs = store.saleSigns;
+                if (signs == null || signs.Length == 0 || signs[0] == null || !signs[0].activeSelf) { return; }
+                signs[0].SetActive(false);
+                Messages.Show(ModKeys.ShopsBuyEverything + ".Card", "Shops: banned card on the shelf hidden");
+            }
+            catch (System.Exception e) { Settings.Log("banned card: " + e.Message); }
+        }
+
         public static float SellValue(ObjectPickup pickup)
         {
             if ((object)pickup == null) { return 0f; }

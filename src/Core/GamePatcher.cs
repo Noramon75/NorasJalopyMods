@@ -85,6 +85,7 @@ namespace NorasJalopyMods.Core
             ["ShopsBuyEverything.Shop"] = 10,
             ["ShopsBuyEverything.Notepad"] = 5,
             ["ShopsBuyEverything.Director"] = 1,
+            ["ShopsBuyEverything.BannedCard"] = 1,
             ["CloseOnDrivingOff"] = 1,
             ["PaintWholeCar"] = 1,
         };
@@ -882,6 +883,9 @@ namespace NorasJalopyMods.Core
             counts["ShopsBuyEverything.Shop"] = SwapSellValue(module, "Shop", sell);
             counts["ShopsBuyEverything.Notepad"] = SwapSellValue(module, "DragRigidbody", sell);
             counts["ShopsBuyEverything.Director"] = SwapSellValue(module, "Director", sell);
+            // Store.SpawnSupplies hangs the "(X)" card (saleSigns[0], BannedCard) on the good without
+            // stock; postfix Shops.AfterSupplies(this) hides it.
+            counts["ShopsBuyEverything.BannedCard"] = Postfix(module, "Store", "SpawnSupplies", refs.Get("Shops", "AfterSupplies"));
         }
 
         // CarLogic.DrivingGo (handbrake lever and key both end in it): prefix CarAutomation.DrivingGo(this).
