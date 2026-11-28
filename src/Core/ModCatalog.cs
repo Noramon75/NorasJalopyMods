@@ -250,6 +250,11 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
+                Key = ModKeys.FourTyresPerKind, Name = "Four tyres per kind", Tab = ModTab.QualityOfLife, Category = "Shops",
+                Description = "Every market and petrol station offers 4 road, 4 wet, and 4 off-road tyres, all of one hardness per shop.",
+            },
+            new ModInfo
+            {
                 Key = ModKeys.AutoPassport, Name = "Automatic passport handover", Tab = ModTab.QualityOfLife, Category = "Border & routes",
                 Description = "Automatically hands over the passport at the border window.",
             },
@@ -272,6 +277,11 @@ namespace NorasJalopyMods.Core
             {
                 Key = ModKeys.InfiniteMoney, Name = "Infinite money", Tab = ModTab.Cheats, Category = "Money",
                 Description = "Sets the wallet to 10,000 and keeps it there when buying or selling.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.ShopsBuyEverything, Name = "Shops buy every good", Tab = ModTab.Cheats, Category = "Money",
+                Description = "Shops pay for goods they refuse, such as broken parts and empty bottles, at the game's lowest sell value.",
             },
             new ModInfo
             {

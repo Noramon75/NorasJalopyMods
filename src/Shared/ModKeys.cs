@@ -65,6 +65,8 @@ namespace NorasJalopyMods
         public const string AutoRoute = "AutoRoute";
         public const string RouteInfo = "RouteInfo";
         public const string InfoText = "InfoText";
+        public const string FourTyresPerKind = "FourTyresPerKind";
+        public const string ShopsBuyEverything = "ShopsBuyEverything";
 
         // Not a mod: on-screen messages whenever a mod acts (for testing).
         public const string DebugMessages = "DebugMessages";

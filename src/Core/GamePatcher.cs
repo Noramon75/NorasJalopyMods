@@ -80,6 +80,11 @@ namespace NorasJalopyMods.Core
             ["Laika.PaintDecalsGo"] = 1,
             ["BorderAuto.Tick"] = 1,
             ["BorderAuto.EnsureRoute"] = 1,
+            ["FourTyresPerKind.Prefix"] = 3,
+            ["FourTyresPerKind.Count"] = 3,
+            ["ShopsBuyEverything.Shop"] = 10,
+            ["ShopsBuyEverything.Notepad"] = 5,
+            ["ShopsBuyEverything.Director"] = 1,
         };
 
         // Dashboard control class -> action name passed to ExtraButtons.Down.
@@ -120,6 +125,7 @@ namespace NorasJalopyMods.Core
                 PatchRepairsAndLoot(module, refs, counts);
                 PatchDriving(module, refs, counts);
                 PatchLaikaAndBorderAuto(module, refs, counts);
+                PatchShops(module, refs, counts);
 
                 foreach (var e in ExpectedCounts)
                 {
@@ -842,6 +848,71 @@ namespace NorasJalopyMods.Core
                 }
             }
             counts["WreckParts.Tyres"] = tyreRolls;
+        }
+
+        static void PatchShops(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
+        {
+            // Store.Spawn{OnRoad,Wet,OffRoad}Tyres: prefix Shops.Tyres(this, kind), and the first
+            // Random.Range (the tyre count, before the loop) becomes Shops.TyreCount.
+            var kinds = new[] { "SpawnOnRoadTyres", "SpawnWetTyres", "SpawnOffRoadTyres" };
+            int prefixes = 0, ranges = 0;
+            for (int kind = 0; kind < kinds.Length; kind++)
+            {
+                var spawn = FindMethod(module, "Store", kinds[kind]);
+                var il = spawn.Body.GetILProcessor();
+                var first = spawn.Body.Instructions[0];
+                var range = spawn.Body.Instructions.FirstOrDefault(i => IsCall(i, IntRange)) ?? throw new PatchException($"Store.{kinds[kind]}: no Random.Range.");
+                range.Operand = refs.Get("Shops", "TyreCount");
+                ranges++;
+                il.InsertBefore(first, il.Create(OpCodes.Ldarg_0));
+                il.InsertBefore(first, il.Create(OpCodes.Ldc_I4, kind));
+                il.InsertBefore(first, il.Create(OpCodes.Call, refs.Get("Shops", "Tyres")));
+                prefixes++;
+            }
+            counts["FourTyresPerKind.Prefix"] = prefixes;
+            counts["FourTyresPerKind.Count"] = ranges;
+
+            // Every read of ObjectPickup.sellValue in Shop, in DragRigidbody (notepad), and in the
+            // Director's sold-goods log goes through Shops.SellValue(pickup): "ldfld sellValue" becomes
+            // "call Shops.SellValue", the stack (an ObjectPickup in, a float out) stays the same.
+            var sell = refs.Get("Shops", "SellValue");
+            counts["ShopsBuyEverything.Shop"] = SwapSellValue(module, "Shop", sell);
+            counts["ShopsBuyEverything.Notepad"] = SwapSellValue(module, "DragRigidbody", sell);
+            counts["ShopsBuyEverything.Director"] = SwapSellValue(module, "Director", sell);
+        }
+
+        static int SwapSellValue(ModuleDefinition module, string type, MethodReference hook)
+        {
+            var root = module.GetType(type) ?? throw new PatchException($"Type {type} not found.");
+            int n = 0;
+            var pending = new Stack<TypeDefinition>();
+            pending.Push(root);
+            while (pending.Count > 0)
+            {
+                var t = pending.Pop();
+                foreach (var nested in t.NestedTypes) { pending.Push(nested); }
+                foreach (var m in t.Methods.Where(m => m.HasBody))
+                {
+                    VariableDefinition temp = null;
+                    foreach (var ins in m.Body.Instructions.ToList())
+                    {
+                        if (IsField(ins, OpCodes.Ldfld, "ObjectPickup", "sellValue")) { ins.OpCode = OpCodes.Call; ins.Operand = hook; n++; }
+                        else if (IsField(ins, OpCodes.Ldflda, "ObjectPickup", "sellValue"))
+                        {
+                            // The notepad calls sellValue.ToString() on the field's address; the value goes
+                            // through a new local so the call still has an address to work on.
+                            if (temp == null) { temp = new VariableDefinition(module.TypeSystem.Single); m.Body.Variables.Add(temp); }
+                            var il = m.Body.GetILProcessor();
+                            ins.OpCode = OpCodes.Call; ins.Operand = hook;
+                            var store = il.Create(OpCodes.Stloc, temp);
+                            il.InsertAfter(ins, store);
+                            il.InsertAfter(store, il.Create(OpCodes.Ldloca, temp));
+                            n++;
+                        }
+                    }
+                }
+            }
+            return n;
         }
 
         // Replaces every "callvirt Type::Method" (an instance method without arguments) in a method

@@ -39,6 +39,7 @@ Mods with a warning sign (⚠) can cause bugs; save before trying them. Saves st
 | Quality of Life | [All extras in every Laika shop](docs/laika-shop.md) | all 7 extras in the Laika catalogue instead of 3 |
 | Quality of Life | [More paints and decals](docs/laika-shop.md) | 3 paints and 4 decals in the Laika catalogue instead of 4 offers (the page's maximum) |
 | Quality of Life | [Can't buy extras twice](docs/laika-shop.md) | installed extras and the fitted replacement door are not offered again |
+| Quality of Life | [Four tyres per kind](docs/shops.md) | every market and petrol station offers 4 road, 4 wet, and 4 off-road tyres of one hardness |
 | Quality of Life | [Always room 1A](docs/motel-and-loot.md) | the motel always gives room 1A |
 | Quality of Life | [Automatic passport handover](docs/border-and-money.md) | the passport goes to the border guard without holding it and clicking |
 | Quality of Life | [Automatic fine payment](docs/border-and-money.md) | the fine is paid when the wallet holds enough, otherwise as in the game |
@@ -46,6 +47,7 @@ Mods with a warning sign (⚠) can cause bugs; save before trying them. Saves st
 | Quality of Life | [Route info](docs/border-and-money.md) | a white text for 6 seconds names the automatically chosen route: length, stop, weather, road |
 | Quality of Life | [Pre-compile game code](docs/stability.md) | compiles the game's code at the title screen, against crashes of the game's runtime |
 | Cheats | [Infinite money](docs/border-and-money.md) | the wallet always holds 10000 |
+| Cheats | [Shops buy every good](docs/shops.md) | shops pay the game's lowest sell value for goods they refuse (broken parts, empty bottles) |
 | Cheats | [Motel guests give money](docs/motel-and-loot.md): at random, always, never | whether knocking on motel doors gives money |
 | Cheats | [No engine wear or window cracks, No tyre wear](docs/no-wear.md) | the parts keep their condition; crashes do not crack the windows |
 | Cheats | [Unlimited fuel and oil, water, battery charge](docs/no-wear.md) | fuel, oil mix, water, and battery charge are not used up |
