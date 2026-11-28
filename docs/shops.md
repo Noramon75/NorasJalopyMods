@@ -1,6 +1,6 @@
 # Shops
 
-Game behavior behind the mods Four tyres per kind and Shops buy every good, derived from the code and the scene data of game 1.0 (2026-11-28). Not yet checked in game.
+Game behavior behind the mods Four tyres per kind and Shops buy every good, derived from the code and the scene data of game 1.0 (2026-11-28). In game (user, test 8, 2026-11-28): Four tyres per kind and Shops buy every good work, including the hidden "(X)" card.
 
 ## Tyres in markets and petrol stations
 

@@ -1,6 +1,6 @@
 # Driving and odometer
 
-Game behavior behind the mods Less slope braking, Minimum uphill speed, High acceleration, Map distance on odometer, and Odometer fix, derived from the code of game 1.0 (2026-11-28). Not yet checked in game. These are mods made for driving and the odometer, as the project rules require; with them off, the game drives and counts as before.
+Game behavior behind the mods Less slope braking, Minimum uphill speed, High acceleration, Map distance on odometer, and Odometer fix, derived from the code of game 1.0 (2026-11-28). In game (user, 2026-11-28, game 1.0): Less slope braking works (test 7: "ok so"), High acceleration works (test 8). Not checked in game: Minimum uphill speed, Map distance on odometer, and Odometer fix; the user dropped their in-game test (a check needs more than 200 km), so they are verified by code and unit tests only. These are mods made for driving and the odometer, as the project rules require; with them off, the game drives and counts as before.
 
 ## Slopes
 

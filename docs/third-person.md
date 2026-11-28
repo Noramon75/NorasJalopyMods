@@ -1,6 +1,6 @@
 # Third-person view
 
-Behavior of the mod Third-person view and the game behavior it relies on, derived from the code of game 1.0 (2026-11-28). In game (user, 2026-11-28): the view switches; the first version showed the car only from the side and could not be turned.
+Behavior of the mod Third-person view and the game behavior it relies on, derived from the code of game 1.0 (2026-11-28). In game (user, 2026-11-28, version 2.0 preview): the view switches; the first version showed the car only from the side and could not be turned (test 4); the orbiting camera with a tilt of 10 degrees is confirmed (test 10).
 
 - The player camera (tag `MainCamera`) carries `MouseLook` (pitch), `HeadBobber`, and `DragRigidbody`, which casts every interaction ray from it; its parent, the player, carries `MouseLook` (yaw) and `RigidbodyController`, which rewrites the camera's local height every physics step. While seated the chain is car → `SeatLogic.seatLoc` → player → camera; `SeatLogic.isSat` is set when sitting down starts and cleared when getting out starts.
 - The game uses V only on its key binding page; a game action bound to V by the player would fire as well.

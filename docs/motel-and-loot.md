@@ -1,6 +1,6 @@
 # Motel, scrapyard, and wrecks
 
-Game behavior behind the mods Always room 1A, Motel guests give money, Scrapyard parts, Scrapyard gate always works, and Fully stocked wrecks, derived from the code and the scene data of game 1.0 (2026-11-28). Not yet checked in game.
+Game behavior behind the mods Always room 1A, Motel guests give money, Scrapyard parts, Scrapyard gate always works, and Fully stocked wrecks, derived from the code and the scene data of game 1.0 (2026-11-28). In game (user, test 6, 2026-11-28, game 1.0): the scrapyard parts are accepted as they are (a few lie on the floor, which the user finds normal for a scrapyard). Not checked in game: Always room 1A, Motel guests give money, Scrapyard gate always works, and Fully stocked wrecks.
 
 ## Motel
 

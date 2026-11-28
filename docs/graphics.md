@@ -1,6 +1,6 @@
 # Graphics
 
-The tab Graphics holds mods that change only what is drawn, not the game's mechanics. Their hooks are listed in [architecture.md](architecture.md#hooks); derived from the code of game 1.0 (2026-11-27), not yet checked in game.
+The tab Graphics holds mods that change only what is drawn, not the game's mechanics. Their hooks are listed in [architecture.md](architecture.md#hooks); derived from the code of game 1.0 (2026-11-27). Not checked in game: Longer view distance and No dust clouds (no test result is recorded for either).
 
 ## Longer view distance ⚠
 

@@ -58,6 +58,5 @@ All 80 sites store into `EngineComponent` consumption fields only: `condition` (
 
 - Binary: applied to the original DLL in memory, all 80 original bytes matched and the patched hash was reached; reverting all edits reproduced the original hash.
 - In game (byte patcher 1.1, user report): a drive to Dresden and beyond without the fuel level dropping, parts stayed at full condition.
-- Not checked in game: the Cecil-based No Wear of the mod patcher.
 - In game (user, 2026-11-27, app 2.0.0-prev): with No Wear battery (now Unlimited battery charge) and the mod messages on, "No Wear kept battery from wearing" already appeared on the title screen.
-- Not checked in game: water, fuel-oil mix, every damage path, switching off on Windows, and the achievements "There, and back again." and "It's a Classic".
+- In game (user, 2026-11-27, app 2.0.0-prev): No Wear checked with tyres off and the other parts on, then tyres on; the windows' cracks follow the parts' condition (collision site added 2026-11-28, no result recorded). Not checked in game: water, fuel-oil mix, every damage path, switching off on Windows, and the achievements "There, and back again." and "It's a Classic".

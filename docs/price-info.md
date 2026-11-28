@@ -37,4 +37,4 @@ Together with Price info both lines get the rating, for example `Eink.: 7.3 ⋙ 
 
 ## Verification status
 
-- Core tests: rating bands, averages, and the notepad texts of both mods. In game: version 1.2.0 showed the rating of version 1.2 (`Einkaufswert : 1.7 (--)`, user report 2026-11-26); the texts of version 2.0 are not yet checked in game.
+- Core tests: rating bands, averages, and the notepad texts of both mods. In game: version 1.2.0 showed the rating of version 1.2 (`Einkaufswert : 1.7 (--)`, user report 2026-11-26); the texts of version 2.0 work in game (user, test 7, 2026-11-28: both price lines). A good found in the car with buy value 0 (wine, user screenshots 2026-11-28) showed only the buy line; it could not be reproduced again and is not explained by the code, so the `price info:` log line (debug messages on) records the game's and the mod's text.
