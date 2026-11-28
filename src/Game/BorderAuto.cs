@@ -17,9 +17,9 @@ namespace NorasJalopyMods
         const float WindowRange = 25f;
         // Distance from the car to the home gate or the town gate within which the route is chosen
         // (user, 2026-11-28: "within about 10 m of the fence").
-        // Game units (about 2.5 per metre, from the player's height): 60 is roughly 25 m (user, tests
-        // 12 and 13, 2026-11-28: 25 m; at 25 units the moving car reached the gate before it opened).
-        const float GateRange = 60f;
+        // Game units (about 2.5 per metre, from the player's height): 30 is roughly 12 m (user, tests
+        // 12 to 14, 2026-11-28: 10 and 25 were too few, 60 too many).
+        const float GateRange = 30f;
         // Seconds the town gate takes to open with the mod (the game's tween takes 8).
         const float GateOpenSeconds = 2.5f;
         // Seconds between two checks of the gates.
