@@ -85,6 +85,8 @@ namespace NorasJalopyMods.Core
             ["ShopsBuyEverything.Shop"] = 10,
             ["ShopsBuyEverything.Notepad"] = 5,
             ["ShopsBuyEverything.Director"] = 1,
+            ["CloseOnDrivingOff"] = 1,
+            ["PaintWholeCar"] = 1,
         };
 
         // Dashboard control class -> action name passed to ExtraButtons.Down.
@@ -126,6 +128,7 @@ namespace NorasJalopyMods.Core
                 PatchDriving(module, refs, counts);
                 PatchLaikaAndBorderAuto(module, refs, counts);
                 PatchShops(module, refs, counts);
+                PatchCarAutomation(module, refs, counts);
 
                 foreach (var e in ExpectedCounts)
                 {
@@ -879,6 +882,28 @@ namespace NorasJalopyMods.Core
             counts["ShopsBuyEverything.Shop"] = SwapSellValue(module, "Shop", sell);
             counts["ShopsBuyEverything.Notepad"] = SwapSellValue(module, "DragRigidbody", sell);
             counts["ShopsBuyEverything.Director"] = SwapSellValue(module, "Director", sell);
+        }
+
+        // CarLogic.DrivingGo (handbrake lever and key both end in it): prefix CarAutomation.DrivingGo(this).
+        // PaintCan.Update: "call PaintCar.Apply(this)" right after the only "stfld ammo", which is
+        // reached only on frames that paint; the game's own colour writes come before it.
+        static void PatchCarAutomation(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
+        {
+            counts["CloseOnDrivingOff"] = Prefix(module, "CarLogic", "DrivingGo", refs.Get("CarAutomation", "DrivingGo"));
+            var update = FindMethod(module, "PaintCan", "Update");
+            var il = update.Body.GetILProcessor();
+            int n = 0;
+            foreach (var ins in update.Body.Instructions.ToList())
+            {
+                if (IsField(ins, OpCodes.Stfld, "PaintCan", "ammo"))
+                {
+                    var load = il.Create(OpCodes.Ldarg_0);
+                    il.InsertAfter(ins, load);
+                    il.InsertAfter(load, il.Create(OpCodes.Call, refs.Get("PaintCar", "Apply")));
+                    n++;
+                }
+            }
+            counts["PaintWholeCar"] = n;
         }
 
         static int SwapSellValue(ModuleDefinition module, string type, MethodReference hook)

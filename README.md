@@ -31,6 +31,9 @@ Mods with a warning sign (⚠) can cause bugs; save before trying them. Saves st
 | Quality of Life | [Extra key bindings](docs/extra-buttons.md) | fixed keys for the controls in the driver's seat and a run key; the ignition needs the key |
 | Quality of Life | [Wing mirror position](docs/home-and-car.md) | after loading, the wing mirror is in its second position |
 | Quality of Life | [No battery drain while the engine runs](docs/home-and-car.md) | no drain while the engine runs |
+| Quality of Life | [Close boot and bonnet when driving off](docs/home-and-car.md) | releasing the handbrake closes an open boot and bonnet |
+| Quality of Life | [Close doors when driving off](docs/home-and-car.md) | releasing the handbrake closes the driver's and passenger's door |
+| Quality of Life | [Paint the whole car](docs/home-and-car.md) | spraying a body part paints the whole outside, an interior part the whole interior |
 | Quality of Life | [Repaired parts gain value](docs/repair-kits.md) | a repaired part's sell value follows its new condition |
 | Quality of Life | [Less slope braking](docs/driving.md) ⚠ | uphill up to half again as much power; flat top speed unchanged |
 | Quality of Life | [Minimum uphill speed](docs/driving.md) ⚠ | below 30 km/h up to twice the power uphill |

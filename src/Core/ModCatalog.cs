@@ -195,6 +195,21 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
+                Key = ModKeys.CloseBootAndBonnet, Name = "Close boot and bonnet when driving off", Tab = ModTab.QualityOfLife, Category = "Car",
+                Description = "Releasing the handbrake closes an open boot and bonnet.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.CloseDoors, Name = "Close doors when driving off", Tab = ModTab.QualityOfLife, Category = "Car",
+                Description = "Releasing the handbrake closes the driver's and passenger's door. Locked doors stay as they are.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.PaintWholeCar, Name = "Paint the whole car", Tab = ModTab.QualityOfLife, Category = "Car",
+                Description = "Spraying a body part paints the whole outside, spraying an interior part the whole interior.",
+            },
+            new ModInfo
+            {
                 Key = ModKeys.BatteryWhileEngineRuns, Name = "No battery drain while the engine runs", Tab = ModTab.QualityOfLife, Category = "Car",
                 Description = "Prevents battery drain while the engine is running.",
                 Conflicts = { new ModConflict(ModKeys.NoDrainBattery, "Unlimited battery charge already keeps the charge in every case.") }
