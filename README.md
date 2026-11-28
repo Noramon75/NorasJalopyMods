@@ -31,8 +31,8 @@ Mods with a warning sign (⚠) can cause bugs; save before trying them. Saves st
 | Quality of Life | [Wing mirror position](docs/home-and-car.md) | after loading, the wing mirror is in its second position |
 | Quality of Life | [No battery drain while the engine runs](docs/home-and-car.md) | no drain while the engine runs |
 | Quality of Life | [Repaired parts gain value](docs/repair-kits.md) | a repaired part's sell value follows its new condition |
-| Quality of Life | [Less slope braking](docs/driving.md) ⚠ | uphill the car loses much less speed; flat top speed unchanged |
-| Quality of Life | [Minimum uphill speed](docs/driving.md) ⚠ | below 30 km/h the car climbs as if the road were flat |
+| Quality of Life | [Less slope braking](docs/driving.md) ⚠ | uphill up to half again as much power; flat top speed unchanged |
+| Quality of Life | [Minimum uphill speed](docs/driving.md) ⚠ | below 30 km/h up to twice the power uphill |
 | Quality of Life | [Map distance on odometer](docs/driving.md) | a route adds about its map distance to the odometer |
 | Quality of Life | [Odometer fix](docs/driving.md) | fixes the odometer at high total distances |
 | Quality of Life | [All extras in every Laika shop](docs/laika-shop.md) | all 7 extras in the Laika catalogue instead of 3 |

@@ -203,13 +203,13 @@ namespace NorasJalopyMods.Core
                 Key = ModKeys.SlopeAssist, Name = "Less slope braking", Tab = ModTab.QualityOfLife, Category = "Driving", Warning = true,
                 WarningText = "Wheels may spin on wet or steep roads.",
                 Description = "Reduces speed loss when driving uphill.",
-                Help = "Uphill, with throttle, most of the slope force is added back to the driven wheels. On the flat nothing changes, and the top speed stays the same.",
+                Help = "Uphill, with throttle, the driven wheels get up to half again as much power, depending on the slope. On the flat nothing changes, and the top speed stays the same.",
             },
             new ModInfo
             {
                 Key = ModKeys.MinUphillSpeed, Name = "Minimum uphill speed", Tab = ModTab.QualityOfLife, Category = "Driving", Warning = true,
                 WarningText = "Wheels may spin on wet or steep roads.",
-                Description = "Below 30 km/h the car climbs as if the road were flat.",
+                Description = "Below 30 km/h the car gets up to twice the power uphill.",
             },
             new ModInfo
             {

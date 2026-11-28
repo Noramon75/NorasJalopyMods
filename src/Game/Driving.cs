@@ -4,47 +4,16 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // Less slope braking (a driving mod, opt-in): the game drives the car with a constant motor
-    // torque per driven wheel (WheelScriptPC.TorqueControle, no gearbox), so even small inclines eat
-    // most of it. After the game set the torque, uphill and with throttle only, the slope force is
-    // partly added back. On the flat nothing changes, and above the game's speed limit the game sets
-    // no positive torque, so the top speed stays as it is.
+    // Less slope braking and Minimum uphill speed (driving mods, opt-in): the game drives the car
+    // with a constant motor torque per driven wheel (WheelScriptPC.TorqueControle, no gearbox), so
+    // even small inclines eat most of it. After the game set the torque, uphill and with throttle
+    // only, it is raised by a share from SlopeBoost (at most +50 % or +100 %). On the flat nothing
+    // changes, and above the game's speed limit the game sets no positive torque, so the top speed
+    // stays as it is.
     public static class SlopeAssist
     {
-        // Share of the slope force added back (1 would cancel it) and the steepest slope counted (sin).
-        public const float Share = 0.7f;
-        public const float MaxSlope = 0.35f;
-        // Minimum uphill speed (its own switch): below this speedometer value the slope force is
-        // added back completely, so the car keeps accelerating uphill as on the flat (user,
-        // 2026-11-28: about 20 km/h with Less slope braking alone, 30 wanted).
-        public const float MinSpeed = 30f;
-        public const float FullMaxSlope = 0.6f;
         static bool? on;
         static bool? minSpeed;
-        static readonly Dictionary<int, int> driven = new Dictionary<int, int>();
-
-        // Extra torque per driven wheel for the car's mass, the slope (sin of the pitch, uphill > 0),
-        // the wheel radius, and the number of driven wheels.
-        public static float ExtraTorque(float mass, float slope, float radius, int drivenWheels)
-        {
-            return ExtraTorque(mass, slope, radius, drivenWheels, Share, MaxSlope);
-        }
-
-        public static float ExtraTorque(float mass, float slope, float radius, int drivenWheels, float share, float maxSlope)
-        {
-            if (slope <= 0f || drivenWheels <= 0) { return 0f; }
-            if (slope > maxSlope) { slope = maxSlope; }
-            return share * mass * 9.81f * slope * radius / drivenWheels;
-        }
-
-        // Share and slope limit for the current speed: full below MinSpeed when that mod is on,
-        // otherwise Less slope braking's values, or none (share 0) when neither applies.
-        public static void Strength(bool assist, bool minimum, float speed, out float share, out float maxSlope)
-        {
-            if (minimum && speed < MinSpeed) { share = 1f; maxSlope = FullMaxSlope; }
-            else if (assist) { share = Share; maxSlope = MaxSlope; }
-            else { share = 0f; maxSlope = 0f; }
-        }
 
         // Right after WheelScriptPC.TorqueControle() in WheelScriptPC.FixedUpdate.
         public static void After(WheelScriptPC wheel)
@@ -55,13 +24,14 @@ namespace NorasJalopyMods
             Apply(wheel);
         }
 
-        // Per wheel (instance id): the torque this mod wrote last step and the game's torque it was
-        // based on. TorqueControle does not set the torque in every step (handbrake on, nobody
-        // driving, standing still at the speed limit checks), so the collider keeps the old value;
-        // adding to that again every step made the torque grow without limit, and the car shot
-        // off when the handbrake was released (user, test 6, 2026-11-28: 0 to 120 km/h in 2 s).
-        struct Written { public float Torque; public float Base; }
-        static readonly Dictionary<int, Written> written = new Dictionary<int, Written>();
+        // Per wheel (instance id): the torque this mod wrote last step, the game's torque it was
+        // based on, and the smoothed slope. TorqueControle does not set the torque in every step
+        // (handbrake on, nobody driving, standing still at the speed limit checks), so the collider
+        // keeps the old value; adding to that again every step made the torque grow without limit,
+        // and the car shot off when the handbrake was released (user, test 6, 2026-11-28: 0 to
+        // 120 km/h in 2 s).
+        struct Wheel { public float Torque; public float Base; public float Slope; }
+        static readonly Dictionary<int, Wheel> wheels = new Dictionary<int, Wheel>();
 
         [MethodImpl(MethodImplOptions.NoInlining)]
         static void Apply(WheelScriptPC wheel)
@@ -70,54 +40,37 @@ namespace NorasJalopyMods
             if (collider == null) { return; }
             int id = wheel.GetInstanceID();
             float current = collider.motorTorque;
-            Written last;
-            bool known = written.TryGetValue(id, out last);
+            Wheel last;
+            bool known = wheels.TryGetValue(id, out last);
+            // The direction the wheel rolls along the ground; positive torque pushes that way, so its
+            // height component is the slope in the driving direction. The car body's own forward
+            // axis points sideways (third-person finding, 2026-11-28). In the air the slope eases
+            // back towards flat.
+            WheelHit hit;
+            bool grounded = collider.GetGroundHit(out hit);
+            float slope = SlopeBoost.Smooth(known ? last.Slope : 0f, grounded ? hit.forwardDir.y : 0f, Time.fixedDeltaTime);
             // Unchanged since this mod wrote it: the game did not set a new torque in this step.
             bool stale = known && current == last.Torque;
             float baseTorque = stale ? last.Base : current;
-            float extra = stale ? 0f : Extra(wheel, collider, baseTorque);
-            float torque = baseTorque + extra;
+            float share = stale || !grounded ? 0f : Share(wheel, collider, baseTorque, slope);
+            float torque = baseTorque * (1f + share);
             if (torque != current) { collider.motorTorque = torque; }
-            written[id] = new Written { Torque = torque, Base = baseTorque };
+            wheels[id] = new Wheel { Torque = torque, Base = baseTorque, Slope = slope };
         }
 
-        // The extra torque for the game's torque of this step, 0 when no assistance applies.
-        static float Extra(WheelScriptPC wheel, WheelCollider collider, float baseTorque)
+        // The share added to the game's torque of this step, 0 when no assistance applies.
+        static float Share(WheelScriptPC wheel, WheelCollider collider, float baseTorque, float slope)
         {
-            if (!wheel.isBeingDriven || wheel.isBeingPushed || baseTorque <= 0f) { return 0f; }
-            WheelHit hit;
-            if (!collider.GetGroundHit(out hit)) { return 0f; }
+            if (!wheel.isBeingDriven || wheel.isBeingPushed || baseTorque <= 0f || slope < SlopeBoost.DeadZone) { return 0f; }
             Rigidbody body = collider.attachedRigidbody;
-            if (body == null) { return 0f; }
-            // The direction the wheel rolls along the ground; positive torque pushes that way, so its
-            // height component is the slope in the driving direction. The car body's own forward
-            // axis points sideways (third-person finding, 2026-11-28).
-            float slope = hit.forwardDir.y;
-            if (slope <= 0.01f) { return 0f; }
-            CarControleScript car = body.transform.root.GetComponent(typeof(CarControleScript)) as CarControleScript;
-            float speed = car == null ? MinSpeed : car.currentSpeed;
-            float share, maxSlope;
-            Strength(on.Value, minSpeed.Value, speed, out share, out maxSlope);
-            float extra = ExtraTorque(body.mass, slope, collider.radius, DrivenWheels(body.transform), share, maxSlope);
-            if (extra <= 0f) { return 0f; }
-            if (share >= 1f) { Messages.Show(ModKeys.MinUphillSpeed, "Minimum uphill speed: uphill " + Mathf.RoundToInt(slope * 100f) + " % at " + speed + " km/h"); }
-            else { Messages.Show(ModKeys.SlopeAssist, "Less slope braking: uphill " + Mathf.RoundToInt(slope * 100f) + " %"); }
-            return extra;
-        }
-
-        static int DrivenWheels(Transform car)
-        {
-            int id = car.GetInstanceID();
-            int n;
-            if (driven.TryGetValue(id, out n)) { return n; }
-            n = 0;
-            foreach (Component c in car.GetComponentsInChildren(typeof(WheelScriptPC)))
-            {
-                WheelScriptPC w = (WheelScriptPC)c;
-                if (w.typeOfWheel == wheelType.Motor || w.typeOfWheel == wheelType.SteerAndMotor) { n++; }
-            }
-            driven[id] = n;
-            return n;
+            CarControleScript car = body == null ? null : body.transform.root.GetComponent(typeof(CarControleScript)) as CarControleScript;
+            float speed = car == null ? SlopeBoost.MinSpeed : car.currentSpeed;
+            float share = SlopeBoost.Extra(on.Value, minSpeed.Value, speed, slope);
+            if (share <= 0f) { return 0f; }
+            string text = "uphill " + Mathf.RoundToInt(slope * 100f) + " %, torque +" + Mathf.RoundToInt(share * 100f) + " % at " + Mathf.RoundToInt(speed) + " km/h";
+            if (minSpeed.Value && speed < SlopeBoost.MinSpeed) { Messages.Show(ModKeys.MinUphillSpeed, "Minimum uphill speed: " + text); }
+            else { Messages.Show(ModKeys.SlopeAssist, "Less slope braking: " + text); }
+            return share;
         }
     }
 
