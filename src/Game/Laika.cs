@@ -100,7 +100,6 @@ namespace NorasJalopyMods
             var spr = page.prefabExtrasSprites;
             var lib = page.prefabExtras;
             var libSpr = page.prefabExtrasSpritesLibrary;
-            Diag("page " + PathOf(page.transform) + " in " + Application.loadedLevelName + ", " + Count(sel) + " picked, " + Count(lib) + " left");
             // The stub pages (1 extra, no paints) make the game's own pick fail before this runs.
             if (sel == null || spr == null || lib == null || libSpr == null || sel.Count != GameExtras || spr.Count != sel.Count || lib.Count != libSpr.Count) { return; }
             // The start-area shop's page has only 3 extras; the others are borrowed from a full town page.
@@ -113,13 +112,6 @@ namespace NorasJalopyMods
                 GameObject car = GameObject.FindWithTag("CarLogic");
                 ExtraUpgrades upgrades = car == null ? null : car.GetComponent(typeof(ExtraUpgrades)) as ExtraUpgrades;
                 CarPerformance performance = car == null ? null : car.GetComponent(typeof(CarPerformance)) as CarPerformance;
-                if (upgrades == null) { Diag("no ExtraUpgrades on the car found"); }
-                else
-                {
-                    Diag("installed: roof rack " + upgrades.roofRackInstalled + ", bull bar " + upgrades.bullBarInstalled + ", mud guards " + upgrades.mudGuardsInstalled
-                        + ", digital dash " + upgrades.dashUIInstalled + ", light rack " + upgrades.lightRackInstalled + ", tool rack level " + upgrades.toolRackLevel
-                        + ", door repaired " + (performance != null && performance.carDoorRepaired));
-                }
                 int removed = 0;
                 for (int i = sel.Count - 1; i >= 0; i--)
                 {
@@ -148,7 +140,6 @@ namespace NorasJalopyMods
             for (int i = 0; sel.Count < GameExtras && i < spareItems.Count; i++) { sel.Add(spareItems[i]); spr.Add(spareSprites[i]); }
 
             ToolRackLevel(page, sel);
-            Diag(offered + " offered" + (sel.Count > offered ? ", " + (sel.Count - offered) + " padding slot(s) hidden" : ""));
             if (all) { Messages.Show(ModKeys.LaikaAllExtras, "Laika: " + offered + " extras offered"); }
         }
 
@@ -169,7 +160,6 @@ namespace NorasJalopyMods
                 added += Take(other.prefabExtrasSelected, other.prefabExtrasSprites, have, lib, libSpr);
                 if (sel.Count + lib.Count >= Slots) { break; }
             }
-            Diag(added + " extra(s) borrowed from other catalogue pages");
         }
 
         static int Take(List<GameObject> items, List<Sprite> sprites, Dictionary<string, bool> have, List<GameObject> lib, List<Sprite> libSpr)
@@ -184,22 +174,6 @@ namespace NorasJalopyMods
                 lib.Add(g); libSpr.Add(sprites[i]); n++;
             }
             return n;
-        }
-
-        // Diagnostics for the test of 2026-11-28 (extras unchanged in game): only with debug
-        // messages on, into output_log.txt and the log file.
-        static void Diag(string text)
-        {
-            if (Messages.Enabled) { Settings.Log("Laika extras: " + text); }
-        }
-
-        static int Count<T>(List<T> list) { return list == null ? -1 : list.Count; }
-
-        static string PathOf(Transform t)
-        {
-            string path = t == null ? "?" : t.name;
-            for (Transform p = t == null ? null : t.parent; p != null; p = p.parent) { path = p.name + "/" + path; }
-            return path;
         }
 
         // Same substitution as the game (level 1 -> upgrade to level 2, level 2 -> level 3; at level
