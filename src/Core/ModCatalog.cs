@@ -174,7 +174,7 @@ namespace NorasJalopyMods.Core
             new ModInfo
             {
                 Key = ModKeys.ExtraButtons, Name = "Extra buttons", Tab = ModTab.QualityOfLife, Category = "Controls",
-                Description = "Keys for the controls in the driver's seat, and a key to run. The ignition needs the key inserted.",
+                Description = "Keys for the controls in the driver's seat, and a key to run.",
                 Help = "Default keys:\n\n" +
                     "Space\thandbrake\nF\thazard lights\nH\thorn (hold)\nJ\tignition (hold to crank)\nK\twipers\nL\tlights\nR\tradio\n" +
                     "Left Shift\trun while walking\n\nThe keys work in the driver's seat. Changing them follows in a later version.",
@@ -204,7 +204,7 @@ namespace NorasJalopyMods.Core
             {
                 Key = ModKeys.ThirdPerson, Name = "Third-person view", Tab = ModTab.QualityOfLife, Category = "Car", Warning = true,
                 WarningText = "First version: the camera position is still being tuned and can end up in walls or trees. In this view the mouse still aims from the seat.",
-                Description = "In the car, V switches to a view from behind the car and back. The view stays when you get out and in again.",
+                Description = "In the car, V switches to a view from behind the car and back.",
             },
             new ModInfo
             {
@@ -275,7 +275,7 @@ namespace NorasJalopyMods.Core
             new ModInfo
             {
                 Key = ModKeys.SuperRepairKit, Name = "Super repair kit", Tab = ModTab.Cheats, Category = "Repairs",
-                Description = "The repair kit repairs a part completely instead of by one third; each repair costs the kit no more than a normal one.",
+                Description = "The repair kit repairs a part completely; each repair costs a normal use.",
             },
             new ModInfo
             {
@@ -285,7 +285,7 @@ namespace NorasJalopyMods.Core
             new ModInfo
             {
                 Key = ModKeys.TyreKitAlwaysRepairs, Name = "Tyre repair kit always repairs", Tab = ModTab.Cheats, Category = "Repairs",
-                Description = "The tyre repair kit repairs any tyre that is not new by one third (the game: only nearly flat tyres, to one third), also loose tyres; no early blow-out afterwards.",
+                Description = "The tyre repair kit works like the repair kit: it repairs any tyre by one third, also loose tyres.",
             },
             new ModInfo
             {
@@ -321,7 +321,7 @@ namespace NorasJalopyMods.Core
             new ModInfo
             {
                 Key = ModKeys.ScrapyardParts, Name = "Scrapyard parts", Tab = ModTab.Cheats, Category = "Loot",
-                Description = "How many shelf slots of the scrapyard hold a part (the game: 2 or 3 parts).",
+                Description = "How many shelf slots of the scrapyard hold a part.",
                 Options =
                 {
                     new ModOption("game", "game", 0, SwitchTone.Off),
@@ -332,12 +332,12 @@ namespace NorasJalopyMods.Core
             new ModInfo
             {
                 Key = ModKeys.WreckParts, Name = "Wrecks with all engine parts", Tab = ModTab.Cheats, Category = "Loot",
-                Description = "Abandoned wrecks always have every engine part and four tyres; the boot holds what the game puts there.",
+                Description = "Abandoned wrecks always have every engine part and four tyres.",
             },
             new ModInfo
             {
                 Key = ModKeys.MotelGuestMoney, Name = "Motel guests give money", Tab = ModTab.Cheats, Category = "Money",
-                Description = "Knocking on the other motel doors: a guest slides money under the door always, at random (the game), or never.",
+                Description = "Knocking on the other motel doors: a guest slides money under the door.",
                 Options =
                 {
                     new ModOption("game", "at random", 1, SwitchTone.Partial),
