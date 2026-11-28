@@ -15,8 +15,10 @@ Use
    Mods that cannot be combined are greyed out; the tooltip says why.
 4. Click Start game. Changes take effect at the next game start.
 
-"Show mod messages in the game" shows a short line on the screen whenever a mod acts,
-for testing; the same lines go to Jalopy_Data\output_log.txt.
+"Debug messages & logs" shows a short line on the screen whenever a mod acts, for
+testing; the same lines go to Jalopy_Data\output_log.txt, and everything the game logs
+goes to a new file per game start in the folder logs of the settings folder. The icon
+button next to the switch deletes these files.
 
 Mods marked with a warning sign can cause bugs or break a game; save before using them.
 

@@ -43,6 +43,7 @@ namespace NorasJalopyMods
                 if (File.Exists(file))
                 {
                     values = SettingsFormat.Parse(File.ReadAllLines(file));
+                    if (SettingsFormat.IsOn(values, ModKeys.DebugMessages)) { LogFile.Start(); }
                     Log("settings loaded from " + file + ", " + values.Count + " entries, game assembly " + typeof(Settings).Assembly.GetName().Version);
                 }
                 else { Log("settings file missing: " + file + "; all mods off"); }
@@ -50,7 +51,8 @@ namespace NorasJalopyMods
             catch (Exception e) { Log("settings could not be read: " + e.Message + "; all mods off"); }
         }
 
-        // Writes to the game's output_log.txt; outside Unity (tests) the engine call fails and is ignored.
+        // Writes to the game's output_log.txt (and the log file, see LogFile); outside Unity (tests)
+        // the engine call fails and is ignored.
         public static void Log(string message)
         {
             try { UnityLog("[NorasJalopyMods] " + message); } catch { }

@@ -9,6 +9,8 @@ namespace NorasJalopyMods
     {
         public const string FileName = "mods.ini";
         public const string FolderName = "NorasJalopyMods";
+        // Log files of the game (one per game start while DebugMessages is on), below FolderName.
+        public const string LogFolderName = "logs";
         public const int CurrentVersion = 1;
 
         public static Dictionary<string, string> Parse(IEnumerable<string> lines)

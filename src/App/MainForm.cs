@@ -49,7 +49,8 @@ namespace NorasJalopyMods.App
         readonly Label settingsValue = NewValue();
         readonly Label savesValue = NewValue();
         readonly Label pendingLabel = new Label { AutoSize = false, ForeColor = Color.DarkGoldenrod };
-        readonly ToggleSwitch debugBox = new ToggleSwitch { Text = "Show mod messages in the game (for testing)" };
+        readonly ToggleSwitch debugBox = new ToggleSwitch { Text = "Debug messages & logs (for testing)" };
+        readonly Button deleteLogsButton = IconButton(GlyphDelete, "Delete the log files");
         readonly Button applyButton = new Button { Text = "Apply", Size = new Size(110, 30) };
         readonly Button resetButton = new Button { Text = "Reset", Size = new Size(110, 30) };
         readonly Button restoreButton = IconButton(GlyphRestore, "Restore original");
@@ -155,10 +156,17 @@ namespace NorasJalopyMods.App
             footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             for (int i = 0; i < 3; i++) { footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize)); }
             debugBox.CheckedChanged += (s, e) => SelectionChanged();
-            tips.SetToolTip(debugBox, "Shows a short line on the screen (and in output_log.txt) whenever a mod acts.");
+            tips.SetToolTip(debugBox, "Shows a short line on the screen whenever a mod acts, and writes everything the game logs " +
+                "to a new file per game start in the folder logs of the settings folder.");
+            tips.SetToolTip(deleteLogsButton, "Delete the log files");
+            deleteLogsButton.Click += (s, e) => DeleteLogs();
+            var debugRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
+            debugBox.Margin = new Padding(3, 4, 0, 0);
+            debugRow.Controls.Add(debugBox);
+            debugRow.Controls.Add(deleteLogsButton);
             pendingLabel.Dock = DockStyle.Fill;
-            footer.Controls.Add(debugBox, 0, 0);
-            footer.SetColumnSpan(debugBox, 4);
+            footer.Controls.Add(debugRow, 0, 0);
+            footer.SetColumnSpan(debugRow, 4);
             footer.Controls.Add(pendingLabel, 0, 1);
             footer.Controls.Add(applyButton, 1, 1);
             footer.Controls.Add(resetButton, 2, 1);
@@ -251,6 +259,7 @@ namespace NorasJalopyMods.App
         const string GlyphSelect = "\uE70F";    // Edit
         const string GlyphRestore = "\uE7A7";   // Undo
         const string GlyphOpen = "\uE8B7";      // Folder
+        const string GlyphDelete = "\uE74D";    // Delete
 
         static Button IconButton(string glyph, string name) => new Button
         {
@@ -281,7 +290,7 @@ namespace NorasJalopyMods.App
                 "A mod that is off leaves the game exactly as it is; Restore original puts the original game file back byte for byte."));
             flow.Controls.Add(Head("Good to know"));
             flow.Controls.Add(Para("• Save before trying a mod with a warning sign (" + WarningSign + "); hover the sign to see why.\n" +
-                "• \"Show mod messages in the game\" prints a yellow line whenever a mod acts, handy to see that it works.\n" +
+                "• \"Debug messages & logs\" prints a yellow line whenever a mod acts, handy to see that it works, and keeps a log file of every game start in the folder logs of the settings folder.\n" +
                 "• Saves stay loadable without the mods. What a cheat did in the game (money, repaired parts) stays in the save.\n" +
                 "• Only game version 1.0 is supported; the app checks the game file before it changes anything and keeps a backup of the original."));
             flow.Controls.Add(Head("Have fun"));
@@ -609,6 +618,22 @@ namespace NorasJalopyMods.App
             catch (Exception e) when (e is System.ComponentModel.Win32Exception || e is FileNotFoundException)
             {
                 MessageBox.Show(this, "Jalopy could not be started:\n" + e.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        void DeleteLogs()
+        {
+            int count = paths.LogFiles().Length;
+            if (count == 0)
+            {
+                MessageBox.Show(this, "There are no log files.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            if (MessageBox.Show(this, "Delete " + count + " log file(s) in\n" + paths.LogDir + "?", Text, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) { return; }
+            int deleted = paths.DeleteLogFiles();
+            if (deleted < count)
+            {
+                MessageBox.Show(this, (count - deleted) + " log file(s) could not be deleted; a running game keeps its file open.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
 
