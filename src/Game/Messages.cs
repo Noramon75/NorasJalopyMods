@@ -13,6 +13,7 @@ namespace NorasJalopyMods
         const float Interval = 5f;
         static readonly Dictionary<string, float> lastShown = new Dictionary<string, float>();
         static bool? enabled;
+        static bool? hideWear;
         static bool overlayFailed;
 
         public static bool Enabled
@@ -30,13 +31,30 @@ namespace NorasJalopyMods
 
         public static void Show(string key, string text)
         {
-            if (!Enabled) { return; }
+            if (!Enabled || IsHiddenWear(key)) { return; }
             try
             {
                 if (!InGame()) { return; }
                 ShowNow(key, text);
             }
             catch (Exception e) { Settings.Log("message failed: " + e.Message); }
+        }
+
+        // For the few messages that belong to the title screen (Pre-compile game code), which
+        // Show leaves out (test 6, 2026-11-28: the line never appeared).
+        public static void ShowAnywhere(string key, string text)
+        {
+            if (!Enabled) { return; }
+            try { ShowNow(key, text); }
+            catch (Exception e) { Settings.Log("message failed: " + e.Message); }
+        }
+
+        // "Hide wear and drain messages" (user, test 6, 2026-11-28: they fill the log and say little).
+        static bool IsHiddenWear(string key)
+        {
+            if (hideWear == null) { hideWear = Settings.On(ModKeys.HideWearMessages); }
+            if (!hideWear.Value) { return false; }
+            return key.StartsWith("NoWear.", StringComparison.Ordinal) || key.StartsWith("NoDrain.", StringComparison.Ordinal) || key == ModKeys.BatteryWhileEngineRuns;
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]

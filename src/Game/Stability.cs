@@ -56,7 +56,7 @@ namespace NorasJalopyMods
             }
             string text = "Pre-compile game code: " + compiled + " methods in " + watch.Elapsed.TotalSeconds.ToString("0.0") + " s (" + skipped + " skipped)";
             Settings.Log(text);
-            Messages.Show(ModKeys.PreCompile, text);
+            Messages.ShowAnywhere(ModKeys.PreCompile, text);
         }
 
         // Mono compiles a method when its function pointer is requested.

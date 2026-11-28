@@ -64,7 +64,7 @@ namespace NorasJalopyMods.Core.Tests
         {
             var keys = typeof(ModKeys).GetFields(BindingFlags.Public | BindingFlags.Static)
                 .Where(f => f.IsLiteral).Select(f => (string)f.GetValue(null))
-                .Except(new[] { ModKeys.Version, ModKeys.DebugMessages }).OrderBy(k => k);
+                .Except(new[] { ModKeys.Version, ModKeys.DebugMessages, ModKeys.HideWearMessages }).OrderBy(k => k);
             Assert.Equal(keys, ModCatalog.Current.Mods.Select(m => m.Key).OrderBy(k => k));
             Assert.All(ModCatalog.Current.Mods, m =>
             {

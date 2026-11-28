@@ -51,6 +51,7 @@ namespace NorasJalopyMods.App
         readonly Label pendingLabel = new Label { AutoSize = false, ForeColor = Color.DarkGoldenrod };
         readonly ToggleSwitch debugBox = new ToggleSwitch { Text = "Debug messages & logs (for testing)" };
         readonly Button deleteLogsButton = IconButton(GlyphDelete, "Delete the log files");
+        readonly ToggleSwitch hideWearBox = new ToggleSwitch { Text = "Hide wear and drain messages" };
         readonly Button applyButton = new Button { Text = "Apply", Size = new Size(110, 30) };
         readonly Button resetButton = new Button { Text = "Reset", Size = new Size(110, 30) };
         readonly Button restoreButton = IconButton(GlyphRestore, "Restore original");
@@ -155,7 +156,9 @@ namespace NorasJalopyMods.App
             var footer = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = 92, ColumnCount = 4, Padding = new Padding(10, 6, 10, 10) };
             footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             for (int i = 0; i < 3; i++) { footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize)); }
-            debugBox.CheckedChanged += (s, e) => SelectionChanged();
+            debugBox.CheckedChanged += (s, e) => { hideWearBox.Enabled = debugBox.Checked; SelectionChanged(); };
+            hideWearBox.CheckedChanged += (s, e) => SelectionChanged();
+            tips.SetToolTip(hideWearBox, "Leaves out the No Wear and No Drain lines, which come every few seconds while driving, on the screen and in the log.");
             tips.SetToolTip(debugBox, "Shows a short line on the screen whenever a mod acts, and writes everything the game logs " +
                 "to a new file per game start in the folder logs of the settings folder.");
             tips.SetToolTip(deleteLogsButton, "Delete the log files");
@@ -164,6 +167,8 @@ namespace NorasJalopyMods.App
             debugBox.Margin = new Padding(3, 4, 0, 0);
             debugRow.Controls.Add(debugBox);
             debugRow.Controls.Add(deleteLogsButton);
+            hideWearBox.Margin = new Padding(18, 4, 0, 0);
+            debugRow.Controls.Add(hideWearBox);
             pendingLabel.Dock = DockStyle.Fill;
             footer.Controls.Add(debugRow, 0, 0);
             footer.SetColumnSpan(debugRow, 4);
@@ -394,13 +399,16 @@ namespace NorasJalopyMods.App
             }
             debugBox.Checked = saved.DebugMessages;
             updating = false;
+            hideWearBox.Checked = saved.HideWearMessages;
+            hideWearBox.Enabled = saved.DebugMessages;
         }
 
         // Whether the mods.ini key of a switch is set (an inverted switch is off then).
         static bool KeySet(ToggleSwitch box) => box.Checked != ((ModInfo)box.Tag).Inverted;
 
         ModSettings Current() => new ModSettings(boxes.Where(b => KeySet(b.Value)).Select(b => b.Key), debugBox.Checked,
-            choiceBoxes.Where(c => c.Value.SelectedIndex > 0).ToDictionary(c => c.Key, c => c.Value.Mod.Options[c.Value.SelectedIndex].Value));
+            choiceBoxes.Where(c => c.Value.SelectedIndex > 0).ToDictionary(c => c.Key, c => c.Value.Mod.Options[c.Value.SelectedIndex].Value),
+            hideWearBox.Checked);
 
         void SelectionChanged()
         {

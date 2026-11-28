@@ -65,6 +65,9 @@ namespace NorasJalopyMods
 
         // Not a mod: on-screen messages whenever a mod acts (for testing).
         public const string DebugMessages = "DebugMessages";
+        // With DebugMessages: leave out the No Wear and No Drain messages, which come every few
+        // seconds while driving.
+        public const string HideWearMessages = "HideWearMessages";
 
         // Keys of the No Wear / No Drain site categories, in the order of NoWearCategory (the
         // patcher passes the index).
