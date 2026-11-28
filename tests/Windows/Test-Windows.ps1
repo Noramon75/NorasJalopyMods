@@ -179,7 +179,7 @@ try {
   Check (-not $weather[3].Blocked) 'with two weathers on both can be switched off again'
   for ($i = 1; $i -lt 3; $i++) { $weather[$i].Checked = $true }
   $noWear[1].Checked = $true   # one selected for the picture
-  Check ($main.Text -like 'Noras Jalopy Mods v2.0*') "title: $($main.Text)"
+  Check ($main.Text -match '^Noras Jalopy Mods v\d+\.\d+') "title: $($main.Text)"
   if ($PictureDir) {
     New-Item -ItemType Directory -Force $PictureDir | Out-Null
     $tabs = @(All $main | Where-Object { $_ -is [Windows.Forms.TabControl] })[0]
