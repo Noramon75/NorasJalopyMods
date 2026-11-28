@@ -5,6 +5,10 @@ A mod collection for Jalopy, game version 1.0 (Steam: Properties > Betas > origi
 
 Requirements: Windows 10 or 11 with .NET Framework 4.8 (part of Windows).
 
+Use at your own risk. The mods change the game's code; back up your saves
+(AppData\LocalLow\MinskWorks\Jalopy in your user folder) before you use them.
+The software comes without any warranty (see LICENSE.txt).
+
 Use
 ---
 

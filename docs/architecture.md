@@ -49,7 +49,7 @@ Counts are those of game 1.0; any other count aborts the patch.
 | Laika shop (`LaikaAllExtras`, `LaikaMorePaints`, `NoDoubleExtras`) | the only `ret` of `EngineComponentsCataloguePage.SelectExtras`, `SelectPaintDecals`, `ExtrasGo`, and `PaintDecalsGo` becomes `ldarg.0`, followed by `call Laika.After<Method>(this)` and a new `ret` (postfix; branches to the `ret` stay valid) ([laika-shop.md](laika-shop.md)) | 4 (one each) |
 | Border automation (`AutoPassport`, `AutoPayFines`) | prefix `BorderAuto.Tick(this)` in `BorderLogic.Update` ([border-and-money.md](border-and-money.md)) | 1 |
 | Automatic route selection (`AutoRoute`) | prefix `BorderAuto.EnsureRoute(this)` in `BorderLogic.OpenGate` | 1 |
-| Pre-compile game code (`PreCompile`) | prefix `Stability.Menu(this)` in `MainMenuBook.Start` (the title screen); prefix `Stability.Attach(this)` in `RouteGenerator.Start` for the hidden diagnostics `JitProbe` ([stability.md](stability.md)) | 2 |
+| Pre-compile game code (`PreCompile`) | prefix `Stability.Menu(this)` in `MainMenuBook.Start` (the title screen) ([stability.md](stability.md)) | 1 |
 | Less slope braking (`SlopeAssist`), Minimum uphill speed (`MinUphillSpeed`) | in `WheelScriptPC.FixedUpdate`, after `TorqueControle()`: `SlopeAssist.After(this)` ([driving.md](driving.md)) | 1 |
 | Odometer fix (`OdometerFix`) | in `CarControleScript.CalculateOdometer`, the `add` of `totalDistance + step` becomes `Odometer.Add` (sum kept in a double) | 1 |
 | Map distance on odometer (`OdometerMapKm`) | the constant 32 (units per odometer km) in `CarLogic.UpdateOdometer`, `CarLogic.SetOdometer`, `CarControleScript.CalculateOdometer`, and the `OdometerGo` coroutine goes through `Odometer.Divisor` | 4 |
@@ -65,8 +65,6 @@ Counts are those of game 1.0; any other count aborts the patch.
 | Hide back seat bundle (`RemoveBackSeatBundle`) | prefix `Comfort.Tick(this)` in `CarLogic.Update` | 1 |
 | Wing mirror (`MirrorPosition`) | prefix `Comfort.Mirror(this)` in `MirrorLogic.Start`; acts on the wing mirror only | 1 |
 | No battery drain while the engine runs (`BatteryWhileEngineRuns`) | no hook of its own: the battery charge sites (`NoWear.SubF`, category battery) keep the charge while `CarLogic.engineOn` is set and Unlimited battery charge is off | 0 |
-| (diagnostics: what the car hits) | prefix `Diagnostics.CarHit(this, collision)` in `CarCollisions.OnCollisionEnter`; with mod messages on it reports the collider's path, type, whether it is invisible, the position, and the speed (for the invisible wall before Berlin) | 1 |
-| (diagnostics for a planned time-of-day mod) | prefix `TimeOfDay.Attach(this)` in `RouteGenerator.Start`; with mod messages on it logs the day-night transitions of `DNC_DayNight` | 1 |
 
 The game behavior behind the newer mods: [weather.md](weather.md), [dirt-and-cleaning.md](dirt-and-cleaning.md), [repair-kits.md](repair-kits.md), [border-and-money.md](border-and-money.md), [home-and-car.md](home-and-car.md) (alarm clock, back seat, mirror, battery).
 

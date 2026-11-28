@@ -4,6 +4,8 @@ A mod collection for [Jalopy](https://store.steampowered.com/app/446020/Jalopy/)
 
 An unofficial fan project, not connected to the makers of Jalopy. The game and its files are not part of this repository.
 
+**Use at your own risk.** The mods change the game's code; back up your saves (`%USERPROFILE%\AppData\LocalLow\MinskWorks\Jalopy`) before you use them. The software comes without any warranty (see [LICENSE](LICENSE)).
+
 ## The app
 
 `NorasJalopyMods.exe` (version 2.0.0-prev, a preview of 2.0) installs the mods into the game and switches them on and off. It patches the game DLL once and puts the mod assembly `NorasJalopyMods.Game.dll` next to it; which mods act is read at game start from `%APPDATA%\NorasJalopyMods\mods.ini`. Before it changes anything, the app checks that the game file is the original of version 1.0 and keeps a backup of it. How it works: [docs/architecture.md](docs/architecture.md).

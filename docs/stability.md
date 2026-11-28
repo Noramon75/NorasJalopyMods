@@ -10,7 +10,7 @@ Behavior behind the mod Pre-compile game code, from crash dumps of game 1.0 (Win
 
 ## Measurements
 
-With the hidden diagnostics setting `JitProbe=1` in `mods.ini` (not offered in the app), the mod compiles one unused method every 15 seconds in the game scene and logs where its code lands and how far that is from code compiled at the title screen (automated runs on the user's PC, 2026-11-28, save continued at home, 2560 x 1440):
+A temporary diagnostics probe (removed again for the release) compiled one unused method every 15 seconds in the game scene and logged where its code lands and how far that is from code compiled at the title screen (automated runs on the user's PC, 2026-11-28, save continued at home, 2560 x 1440):
 
 - One harmless mod or all mods on: new code lands about 1740 MiB from the early code, at the moment the game scene starts even about 1950 MiB. The limit is 2048 MiB, so the game itself runs close to it; the mods hardly change the distance.
 - Compiling everything while the game scene loads put the code past the limit and crashed every time.

@@ -39,7 +39,6 @@ namespace NorasJalopyMods.Core
             ["TyreKitUnlimited"] = 1,
             ["TyreKitAlwaysRepairs"] = 1,
             ["Weather"] = 1,
-            ["TimeOfDay"] = 1,
             ["CarNeverDirty.Rate"] = 8,
             ["CarNeverDirty.Puddle"] = 8,
             ["CarNeverDirty.Load"] = 22,
@@ -59,11 +58,10 @@ namespace NorasJalopyMods.Core
             ["ViewDistance"] = 1,
             ["NoDustClouds"] = 2,
             ["ThirdPerson"] = 1,
-            ["PreCompile"] = 2,
+            ["PreCompile"] = 1,
             ["ExtraButtons.KeyChild"] = 1,
             ["ExtraButtons.Grounded"] = 1,
             ["SlopeAssist"] = 1,
-            ["Diagnostics.CarHit"] = 1,
             ["OdometerFix"] = 1,
             ["OdometerMapKm"] = 4,
             ["TyreKitAlwaysRepairs.Limit"] = 1,
@@ -436,12 +434,10 @@ namespace NorasJalopyMods.Core
                 }
             }
             counts["Weather"] = weather;
-            counts["TimeOfDay"] = Prefix(module, "RouteGenerator", "Start", refs.Get("TimeOfDay", "Attach"));
             counts["ViewDistance"] = Prefix(module, "RouteGenerator", "Start", refs.Get("ViewDistance", "Attach"));
             counts["ThirdPerson"] = Prefix(module, "RouteGenerator", "Start", refs.Get("ThirdPerson", "Attach"));
             // Inserted last, so it runs first: the code is compiled before the other mods start.
-            counts["PreCompile"] = Prefix(module, "RouteGenerator", "Start", refs.Get("Stability", "Attach"))
-                + Prefix(module, "MainMenuBook", "Start", refs.Get("Stability", "Menu"));
+            counts["PreCompile"] = Prefix(module, "MainMenuBook", "Start", refs.Get("Stability", "Menu"));
 
             // SkiddingScript.Update: "skidMudSmoke/skidGrassSmoke.GetComponent<ParticleSystem>().Play()"
             // (dust on dirt roads, smoke on grass) -> Dust.Play(particleSystem).
@@ -652,15 +648,6 @@ namespace NorasJalopyMods.Core
                 }
             }
             counts["SlopeAssist"] = slope;
-
-            // CarCollisions.OnCollisionEnter(collision): prefix "Diagnostics.CarHit(this, collision)".
-            var hit = FindMethodByName(module, "CarCollisions", "OnCollisionEnter");
-            var hfirst = hit.Body.Instructions[0];
-            var hil = hit.Body.GetILProcessor();
-            hil.InsertBefore(hfirst, hil.Create(OpCodes.Ldarg_0));
-            hil.InsertBefore(hfirst, hil.Create(OpCodes.Ldarg_1));
-            hil.InsertBefore(hfirst, hil.Create(OpCodes.Call, refs.Get("Diagnostics", "CarHit")));
-            counts["Diagnostics.CarHit"] = 1;
 
             // CarControleScript.CalculateOdometer: "totalDistance + step" -> Odometer.Add (same stack).
             var calc = FindMethod(module, "CarControleScript", "CalculateOdometer");
