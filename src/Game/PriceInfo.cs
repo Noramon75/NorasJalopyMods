@@ -27,18 +27,34 @@ namespace NorasJalopyMods
             }
         }
 
-        // The price label is 26 px high, one line at font size 16, and NGUI's ShrinkContent dropped
-        // the second line instead of shrinking it (test 6, 2026-11-28: "price label: ... size 134x26
-        // ... shown" only the first line). For the mods' two lines the label gets twice the height;
-        // for everything else it is set back to the game's height.
-        static int gameHeight = -1;
+        // The price label is 26 px high, one line at font size 16, overflow ShrinkContent. NGUI wraps
+        // at most height / line height lines and drops the rest without shrinking, so the second line
+        // vanished (it does so for the game's own two-line text too). Setting a larger height had no
+        // effect (test 6, 2026-11-28: still 134x26 after the change; the label keeps its aspect ratio
+        // based on the width). For the mods' two lines the label switches to ResizeHeight, which makes
+        // NGUI size the height to the text itself; for everything else the game's overflow and size
+        // come back.
+        static bool resized;
+        static UILabel.Overflow gameOverflow;
+        static int gameWidth, gameHeight;
 
         [MethodImpl(MethodImplOptions.NoInlining)]
         static void FitHeight(UILabel label, bool twoLines)
         {
-            if (gameHeight < 0) { gameHeight = label.height; }
-            int wanted = twoLines ? gameHeight * 2 + 2 : gameHeight;
-            if (label.height != wanted) { label.height = wanted; }
+            if (twoLines && !resized)
+            {
+                gameOverflow = label.overflowMethod;
+                gameWidth = label.width;
+                gameHeight = label.height;
+                label.overflowMethod = UILabel.Overflow.ResizeHeight;
+                resized = true;
+            }
+            else if (!twoLines && resized)
+            {
+                label.overflowMethod = gameOverflow;
+                label.SetDimensions(gameWidth, gameHeight);
+                resized = false;
+            }
         }
 
         // Diagnostics for test 6 (2026-11-28): with Buy and sell value the notepad showed only the
@@ -48,7 +64,7 @@ namespace NorasJalopyMods
         {
             try
             {
-                Settings.Log("price label: overflow " + label.overflowMethod + ", pivot " + label.pivot + ", max lines " + label.maxLineCount + ", size " + label.width + "x" + label.height
+                Settings.Log("price label: overflow " + label.overflowMethod + ", pivot " + label.pivot + ", aspect " + label.keepAspectRatio + ", anchored " + label.isAnchored + ", max lines " + label.maxLineCount + ", size " + label.width + "x" + label.height
                     + ", font size " + label.fontSize + ", shown '" + (label.processedText ?? "").Replace("\n", " | ") + "'");
             }
             catch (System.Exception e) { Settings.Log("price label: " + e.Message); }
