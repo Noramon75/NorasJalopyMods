@@ -12,7 +12,7 @@ namespace NorasJalopyMods
     // physics step (NullReferenceException in iTween.ApplyMoveToTargets), so it stayed in the
     // hand. The end state of ObjectPickup.DropOffSecure is set directly instead: parent, posAdjust
     // and rotAdjust of the ignition holder, the holder's targetObject and DropOff message.
-    // Test 13: the car has no holder at the sun visor; the key there is the one in the hand.
+    // The key comes from the hand or from the sun visor (MirrorLogic's "CarKey Holder").
     public static class InsertKey
     {
         static bool? enabled;
@@ -31,14 +31,15 @@ namespace NorasJalopyMods
             HoldingLogic ignition = IgnitionHolder();
             if (key == null || ignition == null) { return; }
             if (key.transform.parent == ignition.transform || ignition.isOccupied) { return; }
-            // Only the key in the hand: DropAllItems (just started by SeatLogic.Trigger) keeps a car
-            // key in hand slot 1 and throws everything else out.
+            // The key in the hand (DropAllItems, just started by SeatLogic.Trigger, keeps a car key
+            // in hand slot 1 and throws everything else out) or under the sun visor.
             var hands = Camera.main == null ? null : Camera.main.GetComponent(typeof(DragRigidbody)) as DragRigidbody;
             if (hands == null) { return; }
             GameObject held = key.gameObject;
             if (hands.isHolding1 == held) { if (hands.isHolding2 != null) { hands.Holding2ToHands(); } else { hands.isHolding1 = null; } }
             else if (hands.isHolding2 == held) { hands.isHolding2 = null; }
             else if (hands.isHolding3 == held) { hands.isHolding3 = null; }
+            else if (FromVisor(key)) { }
             else
             {
                 if (Messages.Enabled) { Settings.Log("insert key: the key is not in the hand (under " + (key.transform.parent == null ? "nothing" : key.transform.parent.name) + ")"); }
@@ -55,6 +56,19 @@ namespace NorasJalopyMods
             ignition.SendMessage("DropOff", SendMessageOptions.DontRequireReceiver);
             key.SendMessage("AllowFunctionality", SendMessageOptions.DontRequireReceiver);
             Messages.Show(ModKeys.InsertKey, "Inserted the key into the ignition");
+        }
+
+        // The sun visor (L_Sunguard, MirrorLogic) holds the key in a child "CarKey Holder" and keeps
+        // it in MirrorLogic.keyHolder; picking the key up clears that reference (ObjectPickup), which
+        // is all the game does to free it (test 14, 2026-11-28: the key hung under the visor).
+        static bool FromVisor(ObjectPickup key)
+        {
+            Transform holder = key.transform.parent;
+            if (holder == null || holder.parent == null) { return false; }
+            var visor = holder.parent.GetComponent(typeof(MirrorLogic)) as MirrorLogic;
+            if (visor == null) { return false; }
+            visor.keyHolder = null;
+            return true;
         }
 
         // The car key is the only pick-up named "CarKey" (the check the game's inventory uses).
