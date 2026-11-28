@@ -13,6 +13,7 @@ namespace NorasJalopyMods
     {
         static string path;
         static bool started;
+        static bool noiseNoted;
 
         // Called once when the settings are loaded and DebugMessages is on.
         public static void Start()
@@ -37,6 +38,12 @@ namespace NorasJalopyMods
         // Must not log itself: Debug.Log here would call it again.
         static void Handle(string message, string stackTrace, LogType type)
         {
+            if (LogNoise.IsNoise(message))
+            {
+                // Said once per file, so the gap is explained.
+                if (!noiseNoted) { noiseNoted = true; Write("(The uncle's path search warnings \"Couldn't find ... node\" are left out of this file; output_log.txt has them.)"); }
+                return;
+            }
             if (type == LogType.Log) { Write(message); return; }
             Write(type + ": " + message + (string.IsNullOrEmpty(stackTrace) ? "" : Environment.NewLine + stackTrace.TrimEnd()));
         }
