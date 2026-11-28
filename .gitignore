@@ -2,9 +2,10 @@
 /.local/
 /tmp/
 
-# Local agent instructions and settings
-/.claude/CLAUDE.md
-/.claude/settings.local.json
+# Local agent instructions and settings (the agent rules of this repository stay local)
+/CLAUDE.md
+/AGENTS.md
+/.claude/
 
 # Secrets and environment files
 .env

@@ -1,14 +1,24 @@
 # Noras Jalopy Mods
 
-A mod collection for [Jalopy](https://store.steampowered.com/app/446020/Jalopy/) (Steam App 446020), game version 1.0 (Steam beta branch `original_jalopy`). The mods change the game's `Jalopy_Data/Managed/Assembly-UnityScript.dll`; there is no mod loader.
+A mod collection for [Jalopy](https://store.steampowered.com/app/446020/Jalopy/) (Steam App 446020), game version 1.0 (Steam beta branch `original_jalopy`): quality-of-life changes, cheats, and graphics and sound tweaks, switched on and off in a small Windows app. The mods change the game's `Jalopy_Data/Managed/Assembly-UnityScript.dll`; there is no mod loader.
+
+An unofficial fan project, not connected to the makers of Jalopy. The game and its files are not part of this repository.
 
 ## The app
 
-`NorasJalopyMods.exe` (version 2.0.0-prev, a preview of 2.0) installs the mods into the game and switches them on and off. It patches the game DLL once and puts the mod assembly `NorasJalopyMods.Game.dll` next to it; which mods act is read at game start from `%APPDATA%\NorasJalopyMods\mods.ini`. How it works: [docs/architecture.md](docs/architecture.md).
+`NorasJalopyMods.exe` (version 2.0.0-prev, a preview of 2.0) installs the mods into the game and switches them on and off. It patches the game DLL once and puts the mod assembly `NorasJalopyMods.Game.dll` next to it; which mods act is read at game start from `%APPDATA%\NorasJalopyMods\mods.ini`. Before it changes anything, the app checks that the game file is the original of version 1.0 and keeps a backup of it. How it works: [docs/architecture.md](docs/architecture.md).
 
-Requirements: Windows 10 or 11 with .NET Framework 4.8; Jalopy 1.0 (Steam beta branch `original_jalopy`).
+Requirements: Windows 10 or 11 with .NET Framework 4.8; Jalopy 1.0 (in Steam: Properties, Betas, `original_jalopy`).
 
-Use: unpack the package, start `NorasJalopyMods.exe`, choose the Jalopy folder, select mods, Apply, Start game. Reset switches all mods off and leaves the game prepared for them. Restore original on the tab Game (or Apply with no mod selected) puts the original game file back byte for byte; the original is backed up in `%APPDATA%\NorasJalopyMods\backups`. The package's `README.txt` has the details for players.
+Use:
+
+1. Unpack the package (a release package or your own build, see [Building from source](#building-from-source)) and start `NorasJalopyMods.exe`.
+2. Choose the Jalopy folder, select mods in the tabs, click Apply, then Start game. Changes take effect at the next game start.
+3. Reset switches all mods off and leaves the game prepared for them. Restore original on the tab Game (or Apply with no mod selected) puts the original game file back byte for byte; the backup is in `%APPDATA%\NorasJalopyMods\backups`.
+
+Mods with a warning sign (⚠) can cause bugs; save before trying them. Saves stay loadable without the mods. The package's `README.txt` has the details for players.
+
+## Mods
 
 | Tab | Mod | What it does |
 |---|---|---|
@@ -58,15 +68,41 @@ The Economy tab has no mods in this version. "Debug messages & logs" shows a lin
 
 [Trade good prices](docs/trade-prices.md): price ranges of the six trade goods per country and economy state, derived from the game code.
 
-Version 1.2.1, a PowerShell console patcher, is in the Git history up to commit `5a1e2d9`; its changes are listed in [CHANGELOG.md](CHANGELOG.md).
+Version 1.2.1, a PowerShell console patcher, is the state of the branch `main` before 2.0 (commit `5a1e2d9`); its changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
-## Development
+## Building from source
 
-- .NET SDK 10 (`global.json`); the app targets .NET Framework 4.8, the mod assembly .NET 3.5, both through reference assembly packages, so the build also runs on Linux and WSL.
-- The game files are not in the repository. The mod assembly and the tests that patch need a copy of the game's `Jalopy_Data/Managed` folder with the original DLLs; its location is the MSBuild property `GameManaged`, default `.local/data/Managed` (`-p:GameManaged=<path>` to change it).
-- Gate: `scripts/gate.sh` builds the solution in Release and runs the tests; on WSL with Windows PowerShell it also runs `tests/Windows/Test-Windows.ps1` (patch, binding, and windows on .NET Framework 4.8). Tests that need the game copy are skipped without it.
-- Package: `scripts/package.sh` builds `dist/NorasJalopyMods-<version>.zip` with the app, `NorasJalopyMods.Core.dll`, `NorasJalopyMods.Game.dll`, `Mono.Cecil.dll`, and the texts in `src/App/package`.
+The game files are not in the repository, so the build needs a copy of the game's `Jalopy_Data/Managed` folder with the **original** DLLs (take it before installing the mods, or after Restore original). The mod assembly is compiled against it, and the tests patch copies of it.
+
+Requirements:
+
+- .NET SDK 10 (pinned in `global.json`). The app targets .NET Framework 4.8 and the mod assembly .NET 3.5, both through reference assembly packages, so the build also runs on Linux and WSL.
+- The game copy in `.local/data/Managed` (the default of the MSBuild property `GameManaged`), or anywhere else with `-p:GameManaged=<path>`.
+- For the scripts: bash (Linux, WSL, or Git Bash).
+
+Build the app (output in `src/App/bin/Release/net48`):
+
+```bash
+dotnet build NorasJalopyMods.slnx -c Release -p:GameManaged="<path to the copy of Jalopy_Data/Managed>"
+```
+
+Gate (build in Release and all tests; run it before every commit that changes code):
+
+```bash
+scripts/gate.sh
+```
+
+On WSL with Windows PowerShell the gate also runs `tests/Windows/Test-Windows.ps1` (patch, binding, and windows on .NET Framework 4.8). Tests that need the game copy are skipped without it.
+
+Package (`dist/NorasJalopyMods-<version>.zip` with the app, `NorasJalopyMods.Core.dll`, `NorasJalopyMods.Game.dll`, `Mono.Cecil.dll`, and the texts in `src/App/package`):
+
+```bash
+scripts/package.sh
+```
+
+- Both scripts pass their arguments to `dotnet`, for example `scripts/gate.sh -p:GameManaged=<path>`.
 - The version is `VersionPrefix`/`VersionSuffix` in `Directory.Build.props`; the window title shows it (`v2.0-prev`).
+- The patched game DLL must have a known hash (`src/Core/PatchInfo.cs`); when the hooks change, the tests print the new hash.
 - The app icon is made from the game's Steam artwork and is not in the repository; the build embeds the file in the MSBuild property `AppIcon` (default `.local/data/app.ico`) when it exists, otherwise the app has the default icon.
 
 | Folder | Content |
