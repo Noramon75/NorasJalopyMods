@@ -76,8 +76,8 @@ namespace NorasJalopyMods
         }
     }
 
-    // Draws the recent messages in the top left corner (below the info text at the top right, right-
-    // aligned, when Info text is on), white notes (Route info) in the upper centre, and the info text.
+    // Draws the info text and below it the recent messages in the top left corner, and white notes
+    // (Route info) in the upper centre.
     // Created on the first message or note, or by Info text at the start of the game scene, and
     // kept across scene loads.
     public class MessageOverlay : MonoBehaviour
@@ -141,18 +141,16 @@ namespace NorasJalopyMods
                 white.normal.textColor = Color.white;
                 whiteShadow = new GUIStyle(shadow);
             }
-            // Info text: top right, right-aligned, one line each.
+            // Info text: top left, one line each (user, test 8, 2026-11-28: left, not right).
             int top = 0;
             if (info != null)
             {
-                white.alignment = TextAnchor.UpperRight;
-                whiteShadow.alignment = TextAnchor.UpperRight;
+                white.alignment = TextAnchor.UpperLeft;
+                whiteShadow.alignment = TextAnchor.UpperLeft;
                 for (int i = 0; i < info.Length; i++) { Draw(new Rect(12f, 10f + LineHeight * i, Screen.width - 24f, LineHeight), info[i], white, whiteShadow); }
                 top = info.Length;
             }
-            // Debug messages: top left, or below the info text at the right with Info text on.
-            style.alignment = info != null ? TextAnchor.UpperRight : TextAnchor.UpperLeft;
-            shadow.alignment = style.alignment;
+            // Debug messages: top left, below the info text when Info text is on.
             for (int i = 0; i < lines.Count; i++)
             {
                 Draw(new Rect(12f, 10f + LineHeight * (i + top) + (top > 0 ? 6f : 0f), Screen.width - 24f, LineHeight), lines[i].Key, style, shadow);

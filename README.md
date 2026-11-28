@@ -27,7 +27,7 @@ Mods with a warning sign (⚠) can cause bugs; save before trying them. Saves st
 | Quality of Life | [Price ratings](docs/price-info.md) | a price rating and the average price for trade goods in the inspector notepad, e.g. `Buy: 7.3 ⋙ Ø13.8` |
 | Quality of Life | [Buy and sell value](docs/price-info.md) | the notepad of a trade good shows buy and sell value, also in a shop |
 | Quality of Life | [Door icons](docs/door-icons.md) | an exit sign marks every door that can be opened |
-| Quality of Life | [Info text](docs/information.md) | region and economy level at the top right; debug messages move below |
+| Quality of Life | [Info text](docs/information.md) | region and economy level at the top left, above the debug messages |
 | Quality of Life | [Extra key bindings](docs/extra-buttons.md) | fixed keys for the controls in the driver's seat and a run key; the ignition needs the key |
 | Quality of Life | [Wing mirror position](docs/home-and-car.md) | after loading, the wing mirror is in its second position |
 | Quality of Life | [No battery drain while the engine runs](docs/home-and-car.md) | no drain while the engine runs |
@@ -40,7 +40,7 @@ Mods with a warning sign (⚠) can cause bugs; save before trying them. Saves st
 | Quality of Life | [Map distance on odometer](docs/driving.md) | a route adds about its map distance to the odometer |
 | Quality of Life | [Odometer fix](docs/driving.md) | fixes the odometer at high total distances |
 | Quality of Life | [All extras in every Laika shop](docs/laika-shop.md) | all 7 extras in the Laika catalogue instead of 3 |
-| Quality of Life | [More paints and decals](docs/laika-shop.md) | 3 paints and 4 decals in the Laika catalogue instead of 4 offers (the page's maximum) |
+| Quality of Life | [More paints and decals](docs/laika-shop.md) | 2 paints, 2 pearl paints, and 3 decals in the Laika catalogue instead of 4 offers (the page's maximum) |
 | Quality of Life | [Can't buy extras twice](docs/laika-shop.md) | installed extras and the fitted replacement door are not offered again |
 | Quality of Life | [Four tyres per kind](docs/shops.md) | every market and petrol station offers 4 road, 4 wet, and 4 off-road tyres of one hardness |
 | Quality of Life | [Always room 1A](docs/motel-and-loot.md) | the motel always gives room 1A |

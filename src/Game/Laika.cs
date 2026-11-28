@@ -245,10 +245,10 @@ namespace NorasJalopyMods
             }
         }
 
-        // Always 3 paint cans (slots 1-3) and 4 decals (slots 4-7) (user, test 7, 2026-11-28): the
-        // game's 4 picks go back into the pool, and the 7 offers are drawn from all 33 again; when
-        // one kind runs short the other fills up.
-        const int PaintSlots = 3;
+        // Always 2 plain paints (slots 1-2), 2 pearl paints (metallic cans, slots 3-4), and 3 decals
+        // (slots 5-7) (user, test 8, 2026-11-28): the game's 4 picks go back into the pool, and the
+        // 7 offers are drawn from all 33 again; when one kind runs short the others fill up.
+        const int PlainSlots = 2, PearlSlots = 2;
 
         [MethodImpl(MethodImplOptions.NoInlining)]
         static void SelectPaints(EngineComponentsCataloguePage page)
@@ -260,16 +260,20 @@ namespace NorasJalopyMods
             if (sel == null || spr == null || lib == null || libSpr == null || sel.Count != GamePaints || spr.Count != sel.Count || lib.Count != libSpr.Count) { return; }
             lib.AddRange(sel); libSpr.AddRange(spr);
             sel.Clear(); spr.Clear();
-            var paints = new List<int>();
+            var plain = new List<int>();
+            var pearl = new List<int>();
             var decals = new List<int>();
             for (int i = 0; i < lib.Count; i++)
             {
-                if (lib[i] != null && lib[i].GetComponent(typeof(PaintCan)) != null) { paints.Add(i); } else { decals.Add(i); }
+                PaintCan can = lib[i] == null ? null : lib[i].GetComponent(typeof(PaintCan)) as PaintCan;
+                if (can == null) { decals.Add(i); } else if (can.isMetalic) { pearl.Add(i); } else { plain.Add(i); }
             }
             var picked = new List<int>();
-            Draw(paints, Math.Min(PaintSlots, paints.Count), picked);
+            Draw(plain, Math.Min(PlainSlots, plain.Count), picked);
+            Draw(pearl, Math.Min(PearlSlots, pearl.Count), picked);
             Draw(decals, Math.Min(Slots - picked.Count, decals.Count), picked);
-            Draw(paints, Math.Min(Slots - picked.Count, paints.Count), picked);
+            Draw(plain, Math.Min(Slots - picked.Count, plain.Count), picked);
+            Draw(pearl, Math.Min(Slots - picked.Count, pearl.Count), picked);
             foreach (int i in picked) { sel.Add(lib[i]); spr.Add(libSpr[i]); }
             picked.Sort();
             for (int k = picked.Count - 1; k >= 0; k--) { lib.RemoveAt(picked[k]); libSpr.RemoveAt(picked[k]); }

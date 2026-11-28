@@ -42,7 +42,7 @@ namespace NorasJalopyMods
 
         public static string Route(int routeNumber, int segments, int stopOff, int weather, int road)
         {
-            return "Route " + routeNumber + ": " + segments * KmPerSegment + " km (" + segments + " segments), "
+            return "Route " + routeNumber + ": " + segments * KmPerSegment + " km, "
                 + StopOff(segments, stopOff) + ", " + Weather(weather) + ", " + Road(road);
         }
     }

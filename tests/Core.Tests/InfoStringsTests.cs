@@ -40,9 +40,9 @@ namespace NorasJalopyMods.Core.Tests
         [Fact]
         public void Route_line_names_length_stop_weather_and_road()
         {
-            Assert.Equal("Route 2: 350 km (5 segments), scrapyard, light rain, poor road", InfoStrings.Route(2, 5, 1, 2, 1));
-            Assert.Equal("Route 1: 210 km (3 segments), no stop, sun, good road", InfoStrings.Route(1, 3, 0, 0, 0));
-            Assert.Equal("Route 1: 210 km (3 segments), no stop, unknown weather, unknown road", InfoStrings.Route(1, 3, 0, 9, -1));
+            Assert.Equal("Route 2: 350 km, scrapyard, light rain, poor road", InfoStrings.Route(2, 5, 1, 2, 1));
+            Assert.Equal("Route 1: 210 km, no stop, sun, good road", InfoStrings.Route(1, 3, 0, 0, 0));
+            Assert.Equal("Route 1: 210 km, no stop, unknown weather, unknown road", InfoStrings.Route(1, 3, 0, 9, -1));
         }
     }
 }

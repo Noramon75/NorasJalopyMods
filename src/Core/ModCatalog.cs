@@ -179,8 +179,8 @@ namespace NorasJalopyMods.Core
             new ModInfo
             {
                 Key = ModKeys.InfoText, Name = "Info text", Tab = ModTab.QualityOfLife, Category = "Information",
-                Description = "Shows the region and the economy level at the top right; debug messages move below.",
-                Help = "Shows two lines at the top right of the screen: the country you are in (Region) and its economy level (Economy). The mod's debug messages, if switched on, are then drawn below them, right-aligned.\n\nThe economy level is one number from 1 to 5 for the whole trip. The game rolls it whenever the game starts at home: a new game, or loading a save made at home. On the road it keeps the saved number, also after loading, and driving from country to country does not change it; the next trip from home gets a new one. The same number gives each country its own prices: it decides, per country, which trade goods the shops and petrol stations stock scarce and dear, which plentiful and cheap, and which they only buy (see docs/trade-prices.md in the project). The game code gives no ranking of the levels, so a higher number is not better or worse, only a different set of prices.",
+                Description = "Shows the region and the economy level at the top left, above the debug messages.",
+                Help = "Shows two lines at the top left of the screen: the country you are in (Region) and its economy level (Economy). The mod's debug messages, if switched on, are drawn below them.\n\nThe economy level is one number from 1 to 5 for the whole trip. The game rolls it whenever the game starts at home: a new game, or loading a save made at home. On the road it keeps the saved number, also after loading, and driving from country to country does not change it; the next trip from home gets a new one. The same number gives each country its own prices: it decides, per country, which trade goods the shops and petrol stations stock scarce and dear, which plentiful and cheap, and which they only buy (see docs/trade-prices.md in the project). The game code gives no ranking of the levels, so a higher number is not better or worse, only a different set of prices.",
             },
             new ModInfo
             {
@@ -251,7 +251,8 @@ namespace NorasJalopyMods.Core
             new ModInfo
             {
                 Key = ModKeys.LaikaMorePaints, Name = "More paints and decals", Tab = ModTab.QualityOfLife, Category = "Laika shop",
-                Description = "Every Laika shop offers 3 paints and 4 decals.",
+                Description = "Every Laika shop offers 2 paints, 2 pearl paints, and 3 decals.",
+                Help = "The paints and decals page of the Laika catalogue shows 7 offers instead of 4, always in this order:\n\nSlots 1-2\tpaints: colour the part you spray\nSlots 3-4\tpearl paints: change only the shine of the part, its colour stays\nSlots 5-7\tdecals: stickers for the car\n\nThe offers are drawn at random from all paints and decals of the game.",
             },
             new ModInfo
             {
@@ -424,6 +425,12 @@ namespace NorasJalopyMods.Core
                 Key = ModKeys.HighAcceleration, Name = "High acceleration", Tab = ModTab.Cheats, Category = "Driving", Warning = true,
                 WarningText = "Wheels may spin, and the car is hard to control on wet roads.",
                 Description = "The car accelerates three times as fast; the top speed stays the same.",
+                // Both raise the same torque; together uphill they gave up to 4.5 times (user, test 8).
+                Conflicts =
+                {
+                    new ModConflict(ModKeys.SlopeAssist, "High acceleration already gives the car more power uphill too."),
+                    new ModConflict(ModKeys.MinUphillSpeed, "High acceleration already gives the car more power uphill too."),
+                },
             },
             // Weather: one switch per weather, on = it can occur (the game's default).
             Weather(ModKeys.WeatherNoSun, "Sun"),
