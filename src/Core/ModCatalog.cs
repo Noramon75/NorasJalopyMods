@@ -158,10 +158,11 @@ namespace NorasJalopyMods.Core
             {
                 Key = ModKeys.PriceInfo, Name = "Price info", Tab = ModTab.QualityOfLife, Category = "Trading",
                 Description = "The inspector notepad rates the price of trade goods.",
-                Help = "The rating stands after the buy value in a shop and after the sell value once you own the good.\n\n" +
-                    "> to >>>\ta good price\n" +
-                    "< to <<<\ta bad price\n" +
-                    "Ø\tan average price\n\n" +
+                Help = "The rating stands after the buy value in a shop and after the sell value once you own the good, " +
+                    "followed by the average price, for example \"Buy: 7.3 \u22D9 \u00D813.8\".\n\n" +
+                    "> \u226B \u22D9\ta good to very good price\n" +
+                    "< \u226A \u22D8\ta bad to very bad price\n" +
+                    "no symbol\tan average price\n\n" +
                     "The reference is the good's usual price range over all countries.",
             },
             new ModInfo
