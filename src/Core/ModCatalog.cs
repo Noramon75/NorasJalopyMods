@@ -54,6 +54,9 @@ namespace NorasJalopyMods.Core
         public bool HasOptions => Options.Count > 0;
         // The options are the three positions of a switch (user, 2026-11-28) instead of a list.
         public bool ThreeWay => Options.Count == 3 && Options.All(o => o.Position >= 0);
+        // Steam achievements the mod prevents or endangers (null: none); the app shows a red trophy
+        // with this text as its tooltip (user, 2026-11-28).
+        public string Achievements { get; set; }
         // More text behind a "?" next to the name (for example the default keys).
         public string Help { get; set; }
         // The switch shows the opposite of the mods.ini key: on = the game's behavior (key not
@@ -208,8 +211,54 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
+                Key = ModKeys.SlopeAssist, Name = "Less slope braking", Tab = ModTab.QualityOfLife, Category = "Driving", Warning = true,
+                WarningText = "Changes the driving physics uphill. First version: the strength is still being tuned; on wet or steep roads the wheels may spin.",
+                Description = "Uphill the car loses much less speed.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.OdometerMapKm, Name = "Odometer counts map km", Tab = ModTab.QualityOfLife, Category = "Odometer",
+                Description = "A route adds about its map distance to the odometer.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.OdometerFix, Name = "Odometer keeps counting", Tab = ModTab.QualityOfLife, Category = "Odometer",
+                Description = "The odometer does not stop at high totals.",
+            },
+            new ModInfo
+            {
                 Key = ModKeys.MotelRoom1A, Name = "Always room 1A", Tab = ModTab.QualityOfLife, Category = "Motel",
                 Description = "The motel always gives you room 1A.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.LaikaAllExtras, Name = "Every Laika shop sells all extras", Tab = ModTab.QualityOfLife, Category = "Laika shop",
+                Description = "Every Laika shop offers all 7 extras.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.LaikaMorePaints, Name = "More paints and decals", Tab = ModTab.QualityOfLife, Category = "Laika shop",
+                Description = "Every Laika shop offers 7 paints and decals instead of 4.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.NoDoubleExtras, Name = "Can't buy extras twice", Tab = ModTab.QualityOfLife, Category = "Laika shop",
+                Description = "Extras already on the car are not offered again; the tool rack until its highest level.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.AutoPassport, Name = "Hand over the passport automatically", Tab = ModTab.QualityOfLife, Category = "Border",
+                Description = "At the border window the passport is handed over by itself.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.AutoPayFines, Name = "Pay border fines automatically", Tab = ModTab.QualityOfLife, Category = "Border",
+                Description = "The fine is paid by itself when the wallet holds enough money.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.AutoRoute, Name = "Choose a route automatically", Tab = ModTab.QualityOfLife, Category = "Border",
+                Description = "Arriving at the border without a route, the shortest one is chosen.",
             },
             new ModInfo
             {
@@ -230,6 +279,7 @@ namespace NorasJalopyMods.Core
             {
                 Key = ModKeys.NoDrainFuelAndOil, Name = "Fuel and oil", Tab = ModTab.Cheats, Category = "No Drain",
                 Description = "Fuel is not used up, and the fuel-oil mix stays as it is.",
+                Achievements = "Prevents: Rite of passage (run out of fuel). The fuel never runs out.",
             },
             new ModInfo
             {
@@ -266,6 +316,7 @@ namespace NorasJalopyMods.Core
             {
                 Key = ModKeys.CarNeverDirty, Name = "Car never dirty", Tab = ModTab.Cheats, Category = "Cleaning",
                 Description = "Dirt roads, grass, and puddles leave no dirt; the car is clean after loading a save.",
+                Achievements = "Prevents: Proud Owner (clean dirt off the car 50 times). The car never gets dirty, so no wipe counts.",
             },
             new ModInfo
             {

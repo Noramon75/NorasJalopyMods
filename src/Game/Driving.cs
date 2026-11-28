@@ -1,0 +1,110 @@
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using UnityEngine;
+
+namespace NorasJalopyMods
+{
+    // Less slope braking (a driving mod, opt-in): the game drives the car with a constant motor
+    // torque per driven wheel (WheelScriptPC.TorqueControle, no gearbox), so even small inclines eat
+    // most of it. After the game set the torque, uphill and with throttle only, the slope force is
+    // partly added back. On the flat nothing changes, and above the game's speed limit the game sets
+    // no positive torque, so the top speed stays as it is.
+    public static class SlopeAssist
+    {
+        // Share of the slope force added back (1 would cancel it) and the steepest slope counted (sin).
+        public const float Share = 0.7f;
+        public const float MaxSlope = 0.35f;
+        static bool? on;
+        static readonly Dictionary<int, int> driven = new Dictionary<int, int>();
+
+        // Extra torque per driven wheel for the car's mass, the slope (sin of the pitch, uphill > 0),
+        // the wheel radius, and the number of driven wheels.
+        public static float ExtraTorque(float mass, float slope, float radius, int drivenWheels)
+        {
+            if (slope <= 0f || drivenWheels <= 0) { return 0f; }
+            if (slope > MaxSlope) { slope = MaxSlope; }
+            return Share * mass * 9.81f * slope * radius / drivenWheels;
+        }
+
+        // Right after WheelScriptPC.TorqueControle() in WheelScriptPC.FixedUpdate.
+        public static void After(WheelScriptPC wheel)
+        {
+            if (on == null) { on = Settings.On(ModKeys.SlopeAssist); }
+            if (!on.Value || (object)wheel == null) { return; }
+            Apply(wheel);
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void Apply(WheelScriptPC wheel)
+        {
+            if (wheel.isBeingPushed) { return; }
+            WheelCollider collider = wheel.GetComponent(typeof(WheelCollider)) as WheelCollider;
+            if (collider == null || collider.motorTorque <= 0f || !collider.isGrounded) { return; }
+            Rigidbody body = collider.attachedRigidbody;
+            if (body == null) { return; }
+            float slope = body.transform.forward.y;
+            if (slope <= 0.01f) { return; }
+            float extra = ExtraTorque(body.mass, slope, collider.radius, DrivenWheels(body.transform));
+            if (extra <= 0f) { return; }
+            collider.motorTorque += extra;
+            Messages.Show(ModKeys.SlopeAssist, "Less slope braking: uphill " + Mathf.RoundToInt(slope * 100f) + " %");
+        }
+
+        static int DrivenWheels(Transform car)
+        {
+            int id = car.GetInstanceID();
+            int n;
+            if (driven.TryGetValue(id, out n)) { return n; }
+            n = 0;
+            foreach (Component c in car.GetComponentsInChildren(typeof(WheelScriptPC)))
+            {
+                WheelScriptPC w = (WheelScriptPC)c;
+                if (w.typeOfWheel == wheelType.Motor || w.typeOfWheel == wheelType.SteerAndMotor) { n++; }
+            }
+            driven[id] = n;
+            return n;
+        }
+    }
+
+    // Odometer mods (opt-in, made for the odometer as the project rules require).
+    // Odometer fix: the game sums the driven distance in the float CarControleScript.totalDistance;
+    // above about 8.4 million units (262,144 on the odometer) per-frame steps below half a unit are
+    // lost, above 16.8 million (524,288) steps below one unit, so the odometer stops. The sum is
+    // kept in a double here; the game's float only receives it (for display and the save).
+    // Map km: the odometer shows units / 32 (about 31 per 1000-unit segment), the map 70 per segment;
+    // with the mod the divisor is MapDivisor, so a route adds about its map km.
+    public static class Odometer
+    {
+        // From the user's measurement (2026-11-28): a 210 km route added about 120 km, so 32 / 1.75.
+        public const float MapDivisor = 18.3f;
+        static bool? fix;
+        static bool? map;
+        static double exact;
+        static float lastWritten = float.NaN;
+
+        // Replaces "totalDistance + step" in CarControleScript.CalculateOdometer.
+        public static float Add(float total, float step)
+        {
+            if (fix == null) { fix = Settings.On(ModKeys.OdometerFix); }
+            if (!fix.Value) { return total + step; }
+            return Accumulate(total, step);
+        }
+
+        // The double sum; a total the mod did not write (loading, a new game) starts it anew.
+        public static float Accumulate(float total, float step)
+        {
+            if (total != lastWritten) { exact = total; }
+            exact += step;
+            lastWritten = (float)exact;
+            return lastWritten;
+        }
+
+        // The constant 32 (units per odometer km) in CarLogic.UpdateOdometer / SetOdometerUp and in
+        // the "+ 32" update checks of CarControleScript.
+        public static float Divisor(float divisor)
+        {
+            if (map == null) { map = Settings.On(ModKeys.OdometerMapKm); }
+            return map.Value ? MapDivisor : divisor;
+        }
+    }
+}

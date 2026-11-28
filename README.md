@@ -23,6 +23,15 @@ Use: unpack the package, start `NorasJalopyMods.exe`, choose the Jalopy folder, 
 | Quality of Life | [Battery keeps its charge while the engine runs](docs/home-and-car.md) | no drain while the engine runs |
 | Quality of Life | [Third-person view](docs/third-person.md) ⚠ | in the car, V switches to a view from behind the car |
 | Quality of Life | [Always room 1A](docs/motel-and-loot.md) | the motel always gives room 1A |
+| Quality of Life | [Less slope braking](docs/driving.md) ⚠ | uphill the car loses much less speed; flat top speed unchanged |
+| Quality of Life | [Odometer counts map km](docs/driving.md) | a route adds about its map distance to the odometer |
+| Quality of Life | [Odometer keeps counting](docs/driving.md) | the odometer does not stop at high totals |
+| Quality of Life | [Every Laika shop sells all extras](docs/laika-shop.md) | all 7 extras in the Laika catalogue instead of 3 |
+| Quality of Life | [More paints and decals](docs/laika-shop.md) | 7 paints and decals in the Laika catalogue instead of 4 (the page's maximum) |
+| Quality of Life | [Can't buy extras twice](docs/laika-shop.md) | installed extras and the fitted replacement door are not offered again |
+| Quality of Life | [Hand over the passport automatically](docs/border-and-money.md) | the passport goes to the border guard without holding it and clicking |
+| Quality of Life | [Pay border fines automatically](docs/border-and-money.md) | the fine is paid when the wallet holds enough, otherwise as in the game |
+| Quality of Life | [Choose a route automatically](docs/border-and-money.md) | without a selected route the border picks the shortest one |
 | Cheats | [No Wear](docs/no-wear.md): engine parts, tyres | the parts keep their condition; crashes do not crack the windows |
 | Cheats | [No Drain](docs/no-wear.md): fuel and oil, water, battery | fuel, oil mix, water, and battery charge are not used up |
 | Cheats | [Open all doors](docs/open-doors.md) ⚠ | every lockable door opens without key |

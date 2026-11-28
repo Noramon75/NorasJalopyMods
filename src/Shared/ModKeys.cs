@@ -50,6 +50,15 @@ namespace NorasJalopyMods
         // Three-way: "game" (default), "half", "all".
         public const string ScrapyardParts = "ScrapyardParts";
         public const string WreckParts = "WreckParts";
+        public const string SlopeAssist = "SlopeAssist";
+        public const string OdometerFix = "OdometerFix";
+        public const string OdometerMapKm = "OdometerMapKm";
+        public const string LaikaAllExtras = "LaikaAllExtras";
+        public const string LaikaMorePaints = "LaikaMorePaints";
+        public const string NoDoubleExtras = "NoDoubleExtras";
+        public const string AutoPassport = "AutoPassport";
+        public const string AutoPayFines = "AutoPayFines";
+        public const string AutoRoute = "AutoRoute";
 
         // Not a mod: on-screen messages whenever a mod acts (for testing).
         public const string DebugMessages = "DebugMessages";

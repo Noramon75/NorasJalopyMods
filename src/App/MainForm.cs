@@ -16,6 +16,7 @@ namespace NorasJalopyMods.App
     {
         const string WarningMark = " ⚠";
         const string WarningSign = "⚠";
+        const string TrophySign = "\U0001F3C6";
         static readonly ModCatalog Catalog = ModCatalog.Current;
 
         readonly AppPaths paths;
@@ -178,9 +179,9 @@ namespace NorasJalopyMods.App
 
         // The switch, followed by the warning sign (its text in the sign's own tooltip, user
         // 2026-11-27) and a "?" that shows the mod's help text (for example the default keys).
-        Control WithHelp(ToggleSwitch box, ModInfo mod)
+        Control WithHelp(Control box, ModInfo mod)
         {
-            if (!mod.Warning && string.IsNullOrEmpty(mod.Help)) { return box; }
+            if (!mod.Warning && string.IsNullOrEmpty(mod.Help) && string.IsNullOrEmpty(mod.Achievements)) { return box; }
             var line = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, Margin = box.Margin };
             box.Margin = Padding.Empty;
             line.Controls.Add(box);
@@ -189,6 +190,13 @@ namespace NorasJalopyMods.App
                 var warning = new Label { Text = WarningSign, AutoSize = true, Margin = new Padding(0, 4, 3, 0), ForeColor = Color.DarkGoldenrod, Cursor = Cursors.Help };
                 tips.SetToolTip(warning, mod.WarningText);
                 line.Controls.Add(warning);
+            }
+            if (!string.IsNullOrEmpty(mod.Achievements))
+            {
+                // Red trophy: the mod prevents or endangers achievements; the tooltip names them.
+                var trophy = new Label { Text = TrophySign, AutoSize = true, Margin = new Padding(0, 3, 3, 0), ForeColor = Color.Firebrick, Cursor = Cursors.Help, Font = new Font("Segoe UI Symbol", Font.Size) };
+                tips.SetToolTip(trophy, mod.Achievements);
+                line.Controls.Add(trophy);
             }
             if (!string.IsNullOrEmpty(mod.Help))
             {
@@ -207,7 +215,7 @@ namespace NorasJalopyMods.App
                 var sw = new ThreeWaySwitch(mod.Name + (mod.Deluxe ? " [deluxe]" : ""), mod.Options) { Tag = mod, Margin = new Padding(3, 3, 3, described ? 0 : 6) };
                 sw.SelectedIndexChanged += (s, e) => SelectionChanged();
                 choiceBoxes[mod.Key] = new Choice { Mod = mod, Control = sw, Get = () => sw.SelectedIndex, Set = i => sw.SelectedIndex = i, Block = b => sw.Blocked = b };
-                inner.Controls.Add(sw);
+                inner.Controls.Add(WithHelp(sw, mod));
                 if (described)
                 {
                     inner.Controls.Add(new Label

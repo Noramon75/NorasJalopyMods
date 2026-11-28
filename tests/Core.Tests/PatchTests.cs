@@ -41,12 +41,12 @@ namespace NorasJalopyMods.Core.Tests
                 .Where(m => m.DeclaringType.Scope.Name == PatchInfo.ModAssemblyName).ToList();
             var expected = new[]
             {
-                "Border.BannedNumber", "Border.Penalty", "Border.Purchased", "Border.Search", "Border.Signage", "BorderSearch.Guard",
+                "Border.BannedNumber", "Border.Penalty", "Border.Purchased", "Border.Search", "Border.Signage", "BorderAuto.EnsureRoute", "BorderAuto.Tick", "BorderSearch.Guard",
                 "Cleaning.Alpha", "Cleaning.SpongeCost", "Comfort.Alarm", "Comfort.Mirror", "Comfort.Repaired", "Comfort.Tick",
                 "Dirt.Level", "Dirt.Rate", "Dirt.Skip", "DoorIcons.Tick", "Dust.Play",
-                "ExtraButtons.Down", "ExtraButtons.HornReleased", "ExtraButtons.IgnitionHeld", "ExtraButtons.IgnitionHovered", "ExtraButtons.IgnitionReleased", "ExtraButtons.KeyChild", "ExtraButtons.WalkSpeed",
-                "Loot.ScrapCount", "Loot.WreckRoll", "Loot.WreckTyres", "Money.Add", "Motel.GuestRoll", "Motel.Room", "NoWear.AddF", "NoWear.SubF", "NoWear.SubI", "OpenDoors.Trigger", "PriceInfo.Notepad",
-                "RepairKits.InEngine", "RepairKits.Inspect", "RepairKits.PopCondition", "RepairKits.RackLevel", "RepairKits.RepairCap", "RepairKits.TyreKitDone", "RepairKits.TyreLimit", "RepairKits.TyreRepaired", "RepairKits.Use", "ThirdPerson.Attach", "TimeOfDay.Attach", "ViewDistance.Attach", "Weather.Roll",
+                "ExtraButtons.Down", "ExtraButtons.Grounded", "ExtraButtons.HornReleased", "ExtraButtons.IgnitionHeld", "ExtraButtons.IgnitionHovered", "ExtraButtons.IgnitionReleased", "ExtraButtons.KeyChild", "ExtraButtons.WalkSpeed",
+                "Laika.AfterExtrasGo", "Laika.AfterPaintDecalsGo", "Laika.AfterSelectExtras", "Laika.AfterSelectPaintDecals", "Loot.ScrapCount", "Loot.WreckRoll", "Loot.WreckTyres", "Money.Add", "Motel.GuestRoll", "Motel.Room", "NoWear.AddF", "NoWear.SubF", "NoWear.SubI", "Odometer.Add", "Odometer.Divisor", "OpenDoors.Trigger", "PriceInfo.Notepad",
+                "RepairKits.InEngine", "RepairKits.Inspect", "RepairKits.PopCondition", "RepairKits.RackLevel", "RepairKits.RepairCap", "RepairKits.TyreKitDone", "RepairKits.TyreLimit", "RepairKits.TyreRepaired", "RepairKits.Use", "SlopeAssist.After", "ThirdPerson.Attach", "TimeOfDay.Attach", "ViewDistance.Attach", "Weather.Roll",
             };
             Assert.Equal(expected, hooks.Select(h => h.DeclaringType.Name + "." + h.Name).Distinct().OrderBy(n => n, System.StringComparer.Ordinal));
             Assert.All(hooks, h => Assert.NotNull(h.Resolve()));

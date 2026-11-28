@@ -60,6 +60,10 @@ namespace NorasJalopyMods.Core
             ["NoDustClouds"] = 2,
             ["ThirdPerson"] = 1,
             ["ExtraButtons.KeyChild"] = 1,
+            ["ExtraButtons.Grounded"] = 1,
+            ["SlopeAssist"] = 1,
+            ["OdometerFix"] = 1,
+            ["OdometerMapKm"] = 4,
             ["TyreKitAlwaysRepairs.Limit"] = 1,
             ["TyreKitAlwaysRepairs.Repaired"] = 1,
             ["SuperRepairKit"] = 1,
@@ -70,6 +74,12 @@ namespace NorasJalopyMods.Core
             ["ScrapyardParts"] = 1,
             ["WreckParts.Roll"] = 7,
             ["WreckParts.Tyres"] = 1,
+            ["Laika.SelectExtras"] = 1,
+            ["Laika.SelectPaintDecals"] = 1,
+            ["Laika.ExtrasGo"] = 1,
+            ["Laika.PaintDecalsGo"] = 1,
+            ["BorderAuto.Tick"] = 1,
+            ["BorderAuto.EnsureRoute"] = 1,
         };
 
         // Dashboard control class -> action name passed to ExtraButtons.Down.
@@ -108,6 +118,8 @@ namespace NorasJalopyMods.Core
                 PatchWeatherAndDirt(module, refs, counts);
                 PatchBorderMoneyAndComfort(module, refs, counts);
                 PatchRepairsAndLoot(module, refs, counts);
+                PatchDriving(module, refs, counts);
+                PatchLaikaAndBorderAuto(module, refs, counts);
 
                 foreach (var e in ExpectedCounts)
                 {
@@ -304,6 +316,21 @@ namespace NorasJalopyMods.Core
                 }
             }
             counts["ExtraButtons.KeyChild"] = keyChild;
+
+            // RigidbodyController.FixedUpdate: "if (grounded)" before the steering; the flag goes
+            // through ExtraButtons.Grounded (grace time while running).
+            var move = FindMethod(module, "RigidbodyController", "FixedUpdate");
+            var mil = move.Body.GetILProcessor();
+            int grounded = 0;
+            foreach (var ins in move.Body.Instructions.ToList())
+            {
+                if (IsField(ins, OpCodes.Ldfld, "RigidbodyController", "grounded"))
+                {
+                    mil.InsertAfter(ins, mil.Create(OpCodes.Call, refs.Get("ExtraButtons", "Grounded")));
+                    grounded++;
+                }
+            }
+            counts["ExtraButtons.Grounded"] = grounded;
 
             // Walking speed: RigidbodyController.FixedUpdate sets speed = 8 (ldc.i4.8; conv.r4;
             // stfld speed) when standing; the constant becomes a call (conv.r4 on a float is a no-op).
@@ -601,6 +628,83 @@ namespace NorasJalopyMods.Core
         static bool IsLdloc(Instruction ins, int index) =>
             (index == 1 && ins.OpCode == OpCodes.Ldloc_1) || (index == 2 && ins.OpCode == OpCodes.Ldloc_2)
             || ((ins.OpCode == OpCodes.Ldloc_S || ins.OpCode == OpCodes.Ldloc) && ins.Operand is VariableDefinition v && v.Index == index);
+
+        static void PatchDriving(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
+        {
+            // WheelScriptPC.FixedUpdate: after "this.TorqueControle()" -> SlopeAssist.After(this).
+            var wheel = FindMethod(module, "WheelScriptPC", "FixedUpdate");
+            var wil = wheel.Body.GetILProcessor();
+            int slope = 0;
+            foreach (var ins in wheel.Body.Instructions.ToList())
+            {
+                if ((ins.OpCode == OpCodes.Callvirt || ins.OpCode == OpCodes.Call) && ins.Operand is MethodReference m && m.DeclaringType.Name == "WheelScriptPC" && m.Name == "TorqueControle")
+                {
+                    var load = wil.Create(OpCodes.Ldarg_0);
+                    wil.InsertAfter(ins, load);
+                    wil.InsertAfter(load, wil.Create(OpCodes.Call, refs.Get("SlopeAssist", "After")));
+                    slope++;
+                }
+            }
+            counts["SlopeAssist"] = slope;
+
+            // CarControleScript.CalculateOdometer: "totalDistance + step" -> Odometer.Add (same stack).
+            var calc = FindMethod(module, "CarControleScript", "CalculateOdometer");
+            int add = 0;
+            foreach (var ins in calc.Body.Instructions)
+            {
+                if (ins.OpCode == OpCodes.Add && IsField(ins.Next, OpCodes.Stfld, "CarControleScript", "totalDistance"))
+                {
+                    ins.OpCode = OpCodes.Call;
+                    ins.Operand = refs.Get("Odometer", "Add");
+                    add++;
+                }
+            }
+            counts["OdometerFix"] = add;
+
+            // The 32 units per odometer km: "total / 32" in CarLogic.UpdateOdometer and SetOdometer
+            // (ldc.i4.s 32; conv.r4) and "total + 32" in CarControleScript.CalculateOdometer and the
+            // OdometerGo coroutine (ldc.r4 32); each goes through Odometer.Divisor.
+            var divisor = refs.Get("Odometer", "Divisor");
+            int map = 0;
+            foreach (var m in new[] { FindMethodByName(module, "CarLogic", "UpdateOdometer"), FindMethodByName(module, "CarLogic", "SetOdometer"), calc,
+                CoroutineMoveNext(module, "CarControleScript", "OdometerGo") })
+            {
+                var il = m.Body.GetILProcessor();
+                foreach (var ins in m.Body.Instructions.ToList())
+                {
+                    if (IsR4(ins, 32f)) { il.InsertAfter(ins, il.Create(OpCodes.Call, divisor)); map++; }
+                    else if (IsI4(ins, 32) && ins.Next.OpCode == OpCodes.Conv_R4) { il.InsertAfter(ins.Next, il.Create(OpCodes.Call, divisor)); map++; }
+                }
+            }
+            counts["OdometerMapKm"] = map;
+        }
+
+        // Laika catalogue postfixes and border automation prefixes.
+        static void PatchLaikaAndBorderAuto(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
+        {
+            counts["Laika.SelectExtras"] = Postfix(module, "EngineComponentsCataloguePage", "SelectExtras", refs.Get("Laika", "AfterSelectExtras"));
+            counts["Laika.SelectPaintDecals"] = Postfix(module, "EngineComponentsCataloguePage", "SelectPaintDecals", refs.Get("Laika", "AfterSelectPaintDecals"));
+            counts["Laika.ExtrasGo"] = Postfix(module, "EngineComponentsCataloguePage", "ExtrasGo", refs.Get("Laika", "AfterExtrasGo"));
+            counts["Laika.PaintDecalsGo"] = Postfix(module, "EngineComponentsCataloguePage", "PaintDecalsGo", refs.Get("Laika", "AfterPaintDecalsGo"));
+            counts["BorderAuto.Tick"] = Prefix(module, "BorderLogic", "Update", refs.Get("BorderAuto", "Tick"));
+            counts["BorderAuto.EnsureRoute"] = Prefix(module, "BorderLogic", "OpenGate", refs.Get("BorderAuto", "EnsureRoute"));
+        }
+
+        // "this" passed to a hook at the end of a parameterless instance method. The method's only
+        // ret becomes "ldarg.0" (branches to it stay valid) and "call hook; ret" follow it.
+        static int Postfix(ModuleDefinition module, string type, string method, MethodReference hook)
+        {
+            var target = FindMethod(module, type, method);
+            var rets = target.Body.Instructions.Where(i => i.OpCode == OpCodes.Ret).ToList();
+            if (rets.Count != 1 || target.Body.HasExceptionHandlers) { throw new PatchException($"{type}.{method}: expected one ret and no handlers."); }
+            var il = target.Body.GetILProcessor();
+            var ret = rets[0];
+            var call = il.Create(OpCodes.Call, hook);
+            ret.OpCode = OpCodes.Ldarg_0;
+            il.InsertAfter(ret, call);
+            il.InsertAfter(call, il.Create(OpCodes.Ret));
+            return 1;
+        }
 
         static void PatchRepairsAndLoot(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
         {
