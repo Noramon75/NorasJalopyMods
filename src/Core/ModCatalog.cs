@@ -178,6 +178,12 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
+                Key = ModKeys.InfoText, Name = "Info text", Tab = ModTab.QualityOfLife, Category = "Information",
+                Description = "Shows the region and the economy level at the top right; debug messages move below.",
+                Help = "Shows two lines at the top right of the screen: the country you are in (Region) and its economy level (Economy). The mod's debug messages, if switched on, are then drawn below them, right-aligned.\n\nThe economy level is a number from 1 to 5 that the game rolls for each country at the start of a game. It decides, per country, which trade goods the shops and petrol stations stock scarce and dear, which plentiful and cheap, and which they only buy (see docs/trade-prices.md in the project). The game code gives no ranking of the levels, so a higher number is not better or worse, only a different set of prices.",
+            },
+            new ModInfo
+            {
                 Key = ModKeys.ExtraButtons, Name = "Extra key bindings", Tab = ModTab.QualityOfLife, Category = "Controls",
                 Description = "Adds keyboard controls for the car and a key for running on foot.",
                 Help = "Default keys in the driver's seat:\n\nSpace\thandbrake\nF\thazard lights\nH\thorn (hold)\nJ\tignition (hold to crank)\nK\twipers\nL\tlights\nR\tradio\n\nOn foot:\n\nLeft Shift\trun",
@@ -256,6 +262,11 @@ namespace NorasJalopyMods.Core
             {
                 Key = ModKeys.AutoRoute, Name = "Automatic route selection", Tab = ModTab.QualityOfLife, Category = "Border & routes",
                 Description = "Selects the first route when arriving at the border without one.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.RouteInfo, Name = "Route info", Tab = ModTab.QualityOfLife, Category = "Border & routes",
+                Description = "Shows length, stop, weather, and road of the route that Automatic route selection chose.",
             },
             new ModInfo
             {

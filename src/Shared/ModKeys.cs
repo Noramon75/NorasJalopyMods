@@ -63,6 +63,8 @@ namespace NorasJalopyMods
         public const string AutoPassport = "AutoPassport";
         public const string AutoPayFines = "AutoPayFines";
         public const string AutoRoute = "AutoRoute";
+        public const string RouteInfo = "RouteInfo";
+        public const string InfoText = "InfoText";
 
         // Not a mod: on-screen messages whenever a mod acts (for testing).
         public const string DebugMessages = "DebugMessages";

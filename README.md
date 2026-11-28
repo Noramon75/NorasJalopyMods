@@ -27,6 +27,7 @@ Mods with a warning sign (⚠) can cause bugs; save before trying them. Saves st
 | Quality of Life | [Price ratings](docs/price-info.md) | a price rating and the average price for trade goods in the inspector notepad, e.g. `Buy: 7.3 ⋙ Ø13.8` |
 | Quality of Life | [Buy and sell value](docs/price-info.md) | the notepad of a trade good shows buy and sell value, also in a shop |
 | Quality of Life | [Door icons](docs/door-icons.md) | an exit sign marks every door that can be opened |
+| Quality of Life | [Info text](docs/information.md) | region and economy level at the top right; debug messages move below |
 | Quality of Life | [Extra key bindings](docs/extra-buttons.md) | fixed keys for the controls in the driver's seat and a run key; the ignition needs the key |
 | Quality of Life | [Wing mirror position](docs/home-and-car.md) | after loading, the wing mirror is in its second position |
 | Quality of Life | [No battery drain while the engine runs](docs/home-and-car.md) | no drain while the engine runs |
@@ -42,6 +43,7 @@ Mods with a warning sign (⚠) can cause bugs; save before trying them. Saves st
 | Quality of Life | [Automatic passport handover](docs/border-and-money.md) | the passport goes to the border guard without holding it and clicking |
 | Quality of Life | [Automatic fine payment](docs/border-and-money.md) | the fine is paid when the wallet holds enough, otherwise as in the game |
 | Quality of Life | [Automatic route selection](docs/border-and-money.md) | without a selected route the border picks the first one |
+| Quality of Life | [Route info](docs/border-and-money.md) | a white text for 6 seconds names the automatically chosen route: length, stop, weather, road |
 | Quality of Life | [Pre-compile game code](docs/stability.md) | compiles the game's code at the title screen, against crashes of the game's runtime |
 | Cheats | [Infinite money](docs/border-and-money.md) | the wallet always holds 10000 |
 | Cheats | [Motel guests give money](docs/motel-and-loot.md): at random, always, never | whether knocking on motel doors gives money |

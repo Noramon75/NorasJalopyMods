@@ -76,54 +76,100 @@ namespace NorasJalopyMods
         }
     }
 
-    // Draws the recent messages in the top left corner. Created on the first message and kept
-    // across scene loads.
+    // Draws the recent messages in the top left corner (below the info text at the top right, right-
+    // aligned, when Info text is on), white notes (Route info) in the upper centre, and the info text.
+    // Created on the first message or note, or by Info text at the start of the game scene, and
+    // kept across scene loads.
     public class MessageOverlay : MonoBehaviour
     {
         const float Duration = 6f;
         const int MaxLines = 8;
+        const float LineHeight = 22f;
         static MessageOverlay instance;
         static readonly List<KeyValuePair<string, float>> lines = new List<KeyValuePair<string, float>>();
+        static readonly List<KeyValuePair<string, float>> notes = new List<KeyValuePair<string, float>>();
         GUIStyle style;
         GUIStyle shadow;
+        GUIStyle white;
+        GUIStyle whiteShadow;
+
+        public static void Ensure()
+        {
+            if (instance != null) { return; }
+            GameObject go = new GameObject("NorasJalopyMods.Messages");
+            UnityEngine.Object.DontDestroyOnLoad(go);
+            instance = go.AddComponent(typeof(MessageOverlay)) as MessageOverlay;
+            // Unity may refuse a component from an assembly it did not build; then it logs an
+            // error and returns null. Without this check every message would add a new object.
+            if ((object)instance == null)
+            {
+                UnityEngine.Object.Destroy(go);
+                throw new InvalidOperationException("the overlay component could not be added");
+            }
+        }
 
         public static void Add(string text, float now)
         {
-            if (instance == null)
-            {
-                GameObject go = new GameObject("NorasJalopyMods.Messages");
-                UnityEngine.Object.DontDestroyOnLoad(go);
-                instance = go.AddComponent(typeof(MessageOverlay)) as MessageOverlay;
-                // Unity may refuse a component from an assembly it did not build; then it logs an
-                // error and returns null. Without this check every message would add a new object.
-                if ((object)instance == null)
-                {
-                    UnityEngine.Object.Destroy(go);
-                    throw new InvalidOperationException("the overlay component could not be added");
-                }
-            }
+            Ensure();
             lines.Add(new KeyValuePair<string, float>("[Noras Jalopy Mods] " + text, now));
             if (lines.Count > MaxLines) { lines.RemoveAt(0); }
+        }
+
+        // A white text for Duration seconds, independent of the debug switch and without prefix
+        // (Route info, user, 2026-11-28).
+        public static void AddNote(string text, float now)
+        {
+            Ensure();
+            notes.Add(new KeyValuePair<string, float>(text, now));
+            if (notes.Count > MaxLines) { notes.RemoveAt(0); }
         }
 
         void OnGUI()
         {
             float now = Time.realtimeSinceStartup;
             lines.RemoveAll(l => now - l.Value > Duration);
-            if (lines.Count == 0) { return; }
+            notes.RemoveAll(l => now - l.Value > Duration);
+            string[] info = InfoText.Lines();
+            if (lines.Count == 0 && notes.Count == 0 && info == null) { return; }
             if (style == null)
             {
                 style = new GUIStyle(GUI.skin.label) { fontSize = 16 };
                 style.normal.textColor = new Color(1f, 0.85f, 0.2f);
                 shadow = new GUIStyle(style);
                 shadow.normal.textColor = Color.black;
+                white = new GUIStyle(style);
+                white.normal.textColor = Color.white;
+                whiteShadow = new GUIStyle(shadow);
             }
+            // Info text: top right, right-aligned, one line each.
+            int top = 0;
+            if (info != null)
+            {
+                white.alignment = TextAnchor.UpperRight;
+                whiteShadow.alignment = TextAnchor.UpperRight;
+                for (int i = 0; i < info.Length; i++) { Draw(new Rect(12f, 10f + LineHeight * i, Screen.width - 24f, LineHeight), info[i], white, whiteShadow); }
+                top = info.Length;
+            }
+            // Debug messages: top left, or below the info text at the right with Info text on.
+            style.alignment = info != null ? TextAnchor.UpperRight : TextAnchor.UpperLeft;
+            shadow.alignment = style.alignment;
             for (int i = 0; i < lines.Count; i++)
             {
-                Rect r = new Rect(12f, 10f + 22f * i, Screen.width - 24f, 22f);
-                GUI.Label(new Rect(r.x + 1f, r.y + 1f, r.width, r.height), lines[i].Key, shadow);
-                GUI.Label(r, lines[i].Key, style);
+                Draw(new Rect(12f, 10f + LineHeight * (i + top) + (top > 0 ? 6f : 0f), Screen.width - 24f, LineHeight), lines[i].Key, style, shadow);
             }
+            // Notes: upper centre, below the corner texts, so they do not run into debug lines.
+            white.alignment = TextAnchor.UpperCenter;
+            whiteShadow.alignment = TextAnchor.UpperCenter;
+            for (int i = 0; i < notes.Count; i++)
+            {
+                Draw(new Rect(12f, Screen.height * 0.2f + LineHeight * i, Screen.width - 24f, LineHeight), notes[i].Key, white, whiteShadow);
+            }
+        }
+
+        static void Draw(Rect r, string text, GUIStyle front, GUIStyle back)
+        {
+            GUI.Label(new Rect(r.x + 1f, r.y + 1f, r.width, r.height), text, back);
+            GUI.Label(r, text, front);
         }
     }
 }

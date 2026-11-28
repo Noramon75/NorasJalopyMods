@@ -15,6 +15,9 @@ namespace NorasJalopyMods
         // Start of RouteGenerator.Start (the game scene).
         public static void Attach(RouteGenerator rg)
         {
+            // Info text starts here too: this prefix already exists, so it needs no patch site of
+            // its own (user, 2026-11-28).
+            InfoText.Attach();
             if (!Settings.On(ModKeys.ViewDistance)) { return; }
             Camera cam = Camera.main;
             if (cam == null || cam.GetComponent(typeof(ViewDistanceCamera)) != null) { return; }
