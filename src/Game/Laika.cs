@@ -245,6 +245,11 @@ namespace NorasJalopyMods
             }
         }
 
+        // Always 3 paint cans (slots 1-3) and 4 decals (slots 4-7) (user, test 7, 2026-11-28): the
+        // game's 4 picks go back into the pool, and the 7 offers are drawn from all 33 again; when
+        // one kind runs short the other fills up.
+        const int PaintSlots = 3;
+
         [MethodImpl(MethodImplOptions.NoInlining)]
         static void SelectPaints(EngineComponentsCataloguePage page)
         {
@@ -253,13 +258,32 @@ namespace NorasJalopyMods
             var lib = page.prefabPaintDecals;
             var libSpr = page.prefabPaintDecalsSpritesLibrary;
             if (sel == null || spr == null || lib == null || libSpr == null || sel.Count != GamePaints || spr.Count != sel.Count || lib.Count != libSpr.Count) { return; }
-            while (sel.Count < Slots && lib.Count > 0)
+            lib.AddRange(sel); libSpr.AddRange(spr);
+            sel.Clear(); spr.Clear();
+            var paints = new List<int>();
+            var decals = new List<int>();
+            for (int i = 0; i < lib.Count; i++)
             {
-                int index = UnityEngine.Random.Range(0, lib.Count);
-                sel.Add(lib[index]); spr.Add(libSpr[index]);
-                lib.RemoveAt(index); libSpr.RemoveAt(index);
+                if (lib[i] != null && lib[i].GetComponent(typeof(PaintCan)) != null) { paints.Add(i); } else { decals.Add(i); }
             }
+            var picked = new List<int>();
+            Draw(paints, Math.Min(PaintSlots, paints.Count), picked);
+            Draw(decals, Math.Min(Slots - picked.Count, decals.Count), picked);
+            Draw(paints, Math.Min(Slots - picked.Count, paints.Count), picked);
+            foreach (int i in picked) { sel.Add(lib[i]); spr.Add(libSpr[i]); }
+            picked.Sort();
+            for (int k = picked.Count - 1; k >= 0; k--) { lib.RemoveAt(picked[k]); libSpr.RemoveAt(picked[k]); }
             Messages.Show(ModKeys.LaikaMorePaints, "Laika: " + sel.Count + " paints and decals offered");
+        }
+
+        // Moves count random indices from pool to picked.
+        static void Draw(List<int> pool, int count, List<int> picked)
+        {
+            for (int n = 0; n < count && pool.Count > 0; n++)
+            {
+                int k = UnityEngine.Random.Range(0, pool.Count);
+                picked.Add(pool[k]); pool.RemoveAt(k);
+            }
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]

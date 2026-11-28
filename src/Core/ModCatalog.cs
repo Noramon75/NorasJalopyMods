@@ -230,7 +230,7 @@ namespace NorasJalopyMods.Core
             new ModInfo
             {
                 Key = ModKeys.LaikaMorePaints, Name = "More paints and decals", Tab = ModTab.QualityOfLife, Category = "Laika shop",
-                Description = "Every Laika shop offers 7 paints and decals.",
+                Description = "Every Laika shop offers 3 paints and 4 decals.",
             },
             new ModInfo
             {

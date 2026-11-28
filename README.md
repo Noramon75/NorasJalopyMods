@@ -36,7 +36,7 @@ Mods with a warning sign (⚠) can cause bugs; save before trying them. Saves st
 | Quality of Life | [Map distance on odometer](docs/driving.md) | a route adds about its map distance to the odometer |
 | Quality of Life | [Odometer fix](docs/driving.md) | fixes the odometer at high total distances |
 | Quality of Life | [All extras in every Laika shop](docs/laika-shop.md) | all 7 extras in the Laika catalogue instead of 3 |
-| Quality of Life | [More paints and decals](docs/laika-shop.md) | 7 paints and decals in the Laika catalogue instead of 4 (the page's maximum) |
+| Quality of Life | [More paints and decals](docs/laika-shop.md) | 3 paints and 4 decals in the Laika catalogue instead of 4 offers (the page's maximum) |
 | Quality of Life | [Can't buy extras twice](docs/laika-shop.md) | installed extras and the fitted replacement door are not offered again |
 | Quality of Life | [Always room 1A](docs/motel-and-loot.md) | the motel always gives room 1A |
 | Quality of Life | [Automatic passport handover](docs/border-and-money.md) | the passport goes to the border guard without holding it and clicking |
