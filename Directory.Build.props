@@ -1,8 +1,7 @@
 <Project>
-  <!-- Shared settings of all projects. The app version is VersionPrefix (plus VersionSuffix until the release). -->
+  <!-- Shared settings of all projects. The app version is VersionPrefix (plus VersionSuffix for previews). -->
   <PropertyGroup>
     <VersionPrefix>2.0.0</VersionPrefix>
-    <VersionSuffix>prev</VersionSuffix>
     <LangVersion>latest</LangVersion>
     <Deterministic>true</Deterministic>
     <!-- No commit id in the informational version: the same sources give the same bytes, so the

@@ -8,7 +8,7 @@ An unofficial fan project, not connected to the makers of Jalopy. The game and i
 
 ## The app
 
-`NorasJalopyMods.exe` (version 2.0.0-prev, a preview of 2.0) installs the mods into the game and switches them on and off. It patches the game DLL once and puts the mod assembly `NorasJalopyMods.Game.dll` next to it; which mods act is read at game start from `%APPDATA%\NorasJalopyMods\mods.ini`. Before it changes anything, the app checks that the game file is the original of version 1.0 and keeps a backup of it. How it works: [docs/architecture.md](docs/architecture.md).
+`NorasJalopyMods.exe` (version 2.0.0) installs the mods into the game and switches them on and off. It patches the game DLL once and puts the mod assembly `NorasJalopyMods.Game.dll` next to it; which mods act is read at game start from `%APPDATA%\NorasJalopyMods\mods.ini`. Before it changes anything, the app checks that the game file is the original of version 1.0 and keeps a backup of it. How it works: [docs/architecture.md](docs/architecture.md).
 
 Requirements: Windows 10 or 11 with .NET Framework 4.8; Jalopy 1.0 (in Steam: Properties, Betas, `original_jalopy`).
 
@@ -84,7 +84,7 @@ Known limitations:
 
 [Trade good prices](docs/trade-prices.md): price ranges of the six trade goods per country and economy state, derived from the game code.
 
-Version 1.2.1, a PowerShell console patcher, is the state of the branch `main` before 2.0 (commit `5a1e2d9`); its changes are listed in [CHANGELOG.md](CHANGELOG.md).
+Changes per version: [CHANGELOG.md](CHANGELOG.md). Version 1.2.1 was a PowerShell console patcher (commit `5a1e2d9`).
 
 ## Building from source
 
@@ -117,7 +117,7 @@ scripts/package.sh
 ```
 
 - Both scripts pass their arguments to `dotnet`, for example `scripts/gate.sh -p:GameManaged=<path>`.
-- The version is `VersionPrefix`/`VersionSuffix` in `Directory.Build.props`; the window title shows it (`v2.0-prev`). A package build adds its build number (`v2.0-prev (Build: 68)`), counted up by every run of `scripts/package.sh` in the untracked file `.local/data/build-number`.
+- The version is `VersionPrefix`/`VersionSuffix` in `Directory.Build.props`; the window title shows it (`v2.0`, a preview `v2.0-prev`). A package build adds its build number (`v2.0 (Build: 84)`), counted up by every run of `scripts/package.sh` in the untracked file `.local/data/build-number`.
 - The patched game DLL must have a known hash (`src/Core/PatchInfo.cs`); when the hooks change, the tests print the new hash.
 - The app icon is made from the game's Steam artwork and is not in the repository; the build embeds the file in the MSBuild property `AppIcon` (default `.local/data/app.ico`) when it exists, otherwise the app has the default icon.
 
