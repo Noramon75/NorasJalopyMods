@@ -10,7 +10,7 @@ using NorasJalopyMods.Core;
 namespace NorasJalopyMods.App
 {
     // Main window (fixed 800x800): the game folder and its state in the tab Game (with Restore
-    // original and the save folder), the mods in the tabs Quality of Life, Economy, and Cheats,
+    // original and the save folder), the mods in the tabs Quality of Life, Economy (hidden while empty), and Cheats,
     // and the buttons Apply, Reset, and Start game.
     internal sealed class MainForm : Form
     {
@@ -84,18 +84,16 @@ namespace NorasJalopyMods.App
         {
             // Tab order (user, 2026-11-27): Game, Quality of Life, Economy, Cheats; Graphics added last;
             // About after Graphics (user, 2026-11-28), shown as "Graphics & Sound" since sound mods
-            // joined it (user, 2026-11-28).
+            // joined it (user, 2026-11-28). A tab without mods (Economy in 2.0) is not shown (user,
+            // 2026-11-28).
             var tabs = new TabControl { Dock = DockStyle.Fill };
             tabs.TabPages.Add(BuildGameTab());
             foreach (ModTab tab in new[] { ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats, ModTab.Graphics })
             {
+                var mods = Catalog.Mods.Where(m => m.Tab == tab).ToList();
+                if (mods.Count == 0) { continue; }
                 var page = new TabPage(TabTitle(tab)) { Padding = new Padding(6), UseVisualStyleBackColor = true };
                 var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true };
-                var mods = Catalog.Mods.Where(m => m.Tab == tab).ToList();
-                if (mods.Count == 0)
-                {
-                    flow.Controls.Add(new Label { Text = "No mods in this tab yet.", AutoSize = true, Margin = new Padding(6) });
-                }
                 foreach (var category in mods.Select(m => m.Category).Distinct())
                 {
                     // A GroupBox treats "&" as a mnemonic prefix ("Border & routes"), so it is doubled.

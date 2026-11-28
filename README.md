@@ -65,7 +65,7 @@ Mods with a warning sign (⚠) can cause bugs; save before trying them. Saves st
 | Graphics & Sound | [Hide back seat bundle](docs/home-and-car.md) | hides the covered bundle on the back seat |
 | Graphics & Sound | [Silent alarm clock](docs/home-and-car.md) | the alarm clock at home does not ring |
 
-The Economy tab has no mods in this version. "Debug messages & logs" shows a line on the screen and in `output_log.txt` whenever a mod acts, and writes everything the game logs to a new file per game start in `%APPDATA%\NorasJalopyMods\logs` (the icon button next to the switch deletes these files).
+"Debug messages & logs" shows a line on the screen and in `output_log.txt` whenever a mod acts, and writes everything the game logs to a new file per game start in `%APPDATA%\NorasJalopyMods\logs` (the icon button next to the switch deletes these files).
 
 [Trade good prices](docs/trade-prices.md): price ranges of the six trade goods per country and economy state, derived from the game code.
 
