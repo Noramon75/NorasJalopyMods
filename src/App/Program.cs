@@ -20,13 +20,16 @@ namespace NorasJalopyMods.App
             Application.Run(new MainForm(paths, game));
         }
 
-        // The icon embedded in the exe (default icon when the build had none).
+        // The app icon from the managed resource (null, the default icon, when the build had none).
+        // Not read from the exe file: Icon.ExtractAssociatedIcon fails for network paths.
         public static System.Drawing.Icon AppIcon
         {
             get
             {
-                try { return System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath); }
-                catch (ArgumentException) { return null; }
+                using (var stream = typeof(Program).Assembly.GetManifestResourceStream("NorasJalopyMods.app.ico"))
+                {
+                    return stream == null ? null : new System.Drawing.Icon(stream);
+                }
             }
         }
 

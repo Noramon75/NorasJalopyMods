@@ -17,6 +17,11 @@
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Drawing" />
   </ItemGroup>
+  <ItemGroup Condition="Exists('$(AppIcon)')">
+    <!-- The same icon as a managed resource for the window: Icon.ExtractAssociatedIcon fails for
+         an exe started from a network path (for example \\wsl.localhost). -->
+    <EmbeddedResource Include="$(AppIcon)" LogicalName="NorasJalopyMods.app.ico" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Core/NorasJalopyMods.Core.csproj" />
     <!-- Shipped next to the app and copied into the game; not referenced (net35, Unity). -->
