@@ -16,10 +16,15 @@ namespace NorasJalopyMods.Core.Tests
             Assert.Equal("r", Keys(keys, "Radio")[0]);
             Assert.Equal("i", Keys(keys, "Ignition")[0]);
             Assert.Equal("j", Keys(keys, "Wipers")[0]);
+            Assert.Equal("u", Keys(keys, "WiperSpray")[0]);
             Assert.Equal("k", Keys(keys, "InsertKey")[0]);
-            Assert.Equal("k", Keys(keys, "WiperSpray")[0]);
-            Assert.Equal("h", Keys(keys, "Manual")[0]);
+            Assert.Equal("z", Keys(keys, "Manual")[0]);
             Assert.Equal("h", Keys(keys, "Horn")[0]);
+            Assert.Equal("t", Keys(keys, "DriverWindow")[0]);
+            Assert.Equal("g", Keys(keys, "DriverDoor")[0]);
+            // No default key is shared between two actions.
+            var all = KeyBindingsFormat.Actions.Select(a => Keys(keys, a.Id)[0]).ToList();
+            Assert.Equal(all.Count, all.Distinct().Count());
             Assert.Empty(KeyBindingsFormat.Conflicts(keys));
         }
 
@@ -75,11 +80,10 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
-        public void Same_key_in_overlapping_modes_conflicts_but_driving_off_and_on_do_not()
+        public void Same_key_in_overlapping_modes_conflicts_but_on_foot_and_in_the_car_do_not()
         {
             var keys = KeyBindingsFormat.Defaults();
-            // K for insert key (off) and wiper spray (on) and H for manual/horn are the defaults: no conflict.
-            keys["Radio"] = new[] { "l", "" };   // in the car vs Lights (driving on)
+            keys["Radio"] = new[] { "l", "" };   // in the car vs Lights (in the car)
             var conflicts = KeyBindingsFormat.Conflicts(keys);
             Assert.Single(conflicts);
             Assert.Equal("l", conflicts[0].Key);
@@ -89,6 +93,19 @@ namespace NorasJalopyMods.Core.Tests
             keys = KeyBindingsFormat.Defaults();
             keys["Wallet"] = new[] { "", "e" };  // second slot, same driving-off mode as Get out
             Assert.Single(KeyBindingsFormat.Conflicts(keys));
+
+            keys = KeyBindingsFormat.Defaults();
+            keys["Wallet"] = new[] { "j", "" };  // driving off vs Wipers (in the car, always): overlap
+            Assert.Single(KeyBindingsFormat.Conflicts(keys));
+        }
+
+        [Fact]
+        public void Sharing_a_key_across_modes_that_never_overlap_is_allowed()
+        {
+            var keys = KeyBindingsFormat.Defaults();
+            keys["Run"] = new[] { "k", "" };     // on foot vs Insert the key (driving off)
+            Assert.Empty(KeyBindingsFormat.Conflicts(keys));
+            Assert.False(KeyBindingsFormat.Overlap(KeyMode.DrivingOff, KeyMode.DrivingOn));
         }
 
         [Fact]
@@ -137,8 +154,8 @@ namespace NorasJalopyMods.Core.Tests
         public void Game_keys_count_in_their_modes()
         {
             var keys = KeyBindingsFormat.Defaults();
-            keys["Lights"] = new[] { "w", "" };   // accelerate, driving on
-            keys["Wallet"] = new[] { "w", "" };   // driving off: the game's walking keys are on foot only
+            keys["Lights"] = new[] { "w", "" };   // accelerate (driving on) overlaps the car, always
+            keys["Wallet"] = new[] { "a", "" };   // driving off: the game's strafe key is on foot (and steering is driving on) only
             keys["Radio"] = new[] { "1", "" };    // item 1 works in every mode
             var conflicts = KeyBindingsFormat.Conflicts(keys);
             Assert.Equal(2, conflicts.Count);
@@ -169,13 +186,15 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
-        public void Actions_not_built_create_no_conflicts()
+        public void Indicators_are_built_and_take_part_in_conflicts()
         {
             var keys = KeyBindingsFormat.Defaults();
             keys["IndicatorLeft"] = new[] { "l", "" };   // Lights' key
-            keys["Lights"] = new[] { "l", "" };
-            Assert.Empty(KeyBindingsFormat.Conflicts(keys));
-            Assert.False(KeyBindingsFormat.Find("IndicatorLeft").Built);
+            var conflicts = KeyBindingsFormat.Conflicts(keys);
+            Assert.Single(conflicts);
+            Assert.Equal("l", conflicts[0].Key);
+            Assert.True(KeyBindingsFormat.Find("IndicatorLeft").Built);
+            Assert.True(KeyBindingsFormat.Find("IndicatorRight").Built);
         }
     }
 }

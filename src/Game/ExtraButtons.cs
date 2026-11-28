@@ -64,11 +64,90 @@ namespace NorasJalopyMods
             return false;
         }
 
+        // The key went down in the action's mode (no message: the per-instance hooks below check
+        // the instance first, so a door that is not the driver's stays silent). Also used by Indicators.
+        internal static bool Pressed(string action) { return On && AnyKey(action, true) && ModeActive(action); }
+
         public static bool Down(string action)
         {
-            if (!On || !AnyKey(action, true) || !ModeActive(action)) { return false; }
+            if (!Pressed(action)) { return false; }
             Messages.Show("ExtraButtons." + action, "Extra buttons: " + action);
             return true;
+        }
+
+        // The player's own car (the one the player sits in), and its driver's door; the other
+        // cars and the uncle's doors have the same scripts.
+        internal static bool OwnCar(Component c)
+        {
+            return player != null && player.seatObj != null && c.transform.root == player.seatObj.transform.root;
+        }
+
+        static SeatLogic Seat()
+        {
+            return player == null || player.seatObj == null ? null : player.seatObj.GetComponent(typeof(SeatLogic)) as SeatLogic;
+        }
+
+        static bool IsDriverDoor(GameObject door)
+        {
+            SeatLogic seat = Seat();
+            return seat != null && door != null && door == seat.driverDoor;
+        }
+
+        // The hooks below are prefixes in the Update of the game's controls (docs/extra-buttons.md),
+        // each sending the control the message "Trigger" its mouse click sends (user, 2026-11-28).
+        public static void WiperSpray(WindowWiperSprayLogic spray)
+        {
+            if (!Pressed("WiperSpray") || !OwnCar(spray)) { return; }
+            Messages.Show("ExtraButtons.WiperSpray", "Extra buttons: wiper spray");
+            spray.gameObject.SendMessage("Trigger");
+        }
+
+        public static void DriverDoor(DoorLogic door)
+        {
+            if (!Pressed("DriverDoor") || !OwnCar(door) || !IsDriverDoor(door.gameObject)) { return; }
+            Messages.Show("ExtraButtons.DriverDoor", "Extra buttons: driver's door");
+            door.gameObject.SendMessage("Trigger");
+        }
+
+        public static void DriverWindow(WindowLogic window)
+        {
+            if (!Pressed("DriverWindow") || !OwnCar(window) || window.isUncleWindow || !IsDriverDoor(window.doorScriptTrgt)) { return; }
+            Messages.Show("ExtraButtons.DriverWindow", "Extra buttons: driver's window");
+            window.gameObject.SendMessage("Trigger");
+        }
+
+        // The exit sign of the open driver's door is active only while the door is open and the
+        // player sits (DoorLogic.Trigger), so its Update runs only when the game offers the exit.
+        public static void GetOut(DoorExitLogic exit)
+        {
+            if (!Pressed("GetOut") || !OwnCar(exit)) { return; }
+            SeatLogic seat = exit.seatObj == null ? null : exit.seatObj.GetComponent(typeof(SeatLogic)) as SeatLogic;
+            if (seat == null || !seat.isSat) { return; }
+            Messages.Show("ExtraButtons.GetOut", "Extra buttons: get out");
+            exit.gameObject.SendMessage("Trigger");
+        }
+
+        // The key into the ignition, from the ignition's Update (it exists once, in the player's
+        // car). Error sound as IgnitionLogic plays it when the engine is on or no key can be reached.
+        public static void InsertKeyPressed(IgnitionLogic ignition)
+        {
+            if (!Pressed("InsertKey") || !OwnCar(ignition)) { return; }
+            try
+            {
+                var car = ignition.carLogic == null ? null : ignition.carLogic.GetComponent(typeof(CarLogic)) as CarLogic;
+                if (car != null && car.engineOn) { ErrorSound(ignition, "the engine is on"); return; }
+                InsertKey.Result result = InsertKey.Insert();
+                if (result == InsertKey.Result.NoKey) { ErrorSound(ignition, "no key within reach"); }
+                else if (result == InsertKey.Result.AlreadyIn) { Messages.Show("ExtraButtons.InsertKey", "Extra buttons: the key is already in"); }
+            }
+            catch (System.Exception e) { Settings.Log("insert key: " + e.Message); }
+        }
+
+        static void ErrorSound(IgnitionLogic ignition, string why)
+        {
+            Messages.Show("ExtraButtons.InsertKey", "Extra buttons: key not inserted, " + why);
+            var source = ignition.engineObject == null ? null : ignition.engineObject.GetComponent(typeof(AudioSource)) as AudioSource;
+            if (source != null) { source.PlayOneShot(ignition.errorAudio, 0.7f); }
         }
 
         // The key test comes first: the mode check looks the player up and must not run every frame.
@@ -95,6 +174,15 @@ namespace NorasJalopyMods
         // by RaycastEnter/Exit); the patch passes that flag through here, so the held ignition key
         // cranks as well.
         public static bool IgnitionHovered(bool glowing) { return glowing || Held("Ignition"); }
+
+        // The game drops the held item on assignedInputStrings[18]/[19] (the key page) and also on the
+        // input manager's "Drop" button, which is fixed to Q. With the mod on that button is ignored,
+        // so Q follows the binding like every other key (user's test, 2026-11-28). Other buttons pass.
+        public static bool DropButton(string name)
+        {
+            if (name == "Drop" && On) { return false; }
+            return Input.GetButtonDown(name);
+        }
 
         public static float WalkSpeed() { return Held("Run") ? RunningSpeed : WalkingSpeed; }
 

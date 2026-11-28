@@ -33,6 +33,13 @@ namespace NorasJalopyMods.Core
             ["ExtraButtons.IgnitionReleased"] = 2,
             ["ExtraButtons.HornReleased"] = 2,
             ["ExtraButtons.WalkSpeed"] = 1,
+            ["ExtraButtons.WiperSpray"] = 1,
+            ["ExtraButtons.DriverDoor"] = 1,
+            ["ExtraButtons.DriverWindow"] = 1,
+            ["ExtraButtons.GetOut"] = 1,
+            ["ExtraButtons.InsertKey"] = 1,
+            ["ExtraButtons.DropButton"] = 9,
+            ["ExtraButtons.Indicators"] = 1,
             ["SpongeUnlimited"] = 1,
             ["SuperCleaner"] = 20,
             ["RepairKitUnlimited"] = 1,
@@ -94,6 +101,7 @@ namespace NorasJalopyMods.Core
             ["KeyMenu.Save"] = 2,
             ["KeyMenu.Discard"] = 2,
             ["KeyMenu.Reset"] = 2,
+            ["ExtraButtons.PickUps"] = 1,
         };
 
         // Dashboard control class -> action name passed to ExtraButtons.Down.
@@ -290,6 +298,19 @@ namespace NorasJalopyMods.Core
             }
             counts["ExtraButtons.Prefix"] = prefixes;
 
+            // Key actions of controls the game has several of or that need an object: the hook gets
+            // the control (this) and picks the player's own instance.
+            counts["ExtraButtons.WiperSpray"] = Prefix(module, "WindowWiperSprayLogic", "Update", refs.Get("ExtraButtons", "WiperSpray"));
+            counts["ExtraButtons.DriverDoor"] = Prefix(module, "DoorLogic", "Update", refs.Get("ExtraButtons", "DriverDoor"));
+            counts["ExtraButtons.DriverWindow"] = Prefix(module, "WindowLogic", "Update", refs.Get("ExtraButtons", "DriverWindow"));
+            counts["ExtraButtons.GetOut"] = Prefix(module, "DoorExitLogic", "Update", refs.Get("ExtraButtons", "GetOut"));
+            counts["ExtraButtons.InsertKey"] = Prefix(module, "IgnitionLogic", "Update", refs.Get("ExtraButtons", "InsertKeyPressed"));
+
+            // Indicators (user, 2026-11-28): Indicators.Tick(this) in HazardsLogic.Update blinks one
+            // side's lamps. Inserted after the loop above, so it goes in front of the hazard key's
+            // prefix, whose branch skips to the original first instruction; the tick runs every frame.
+            counts["ExtraButtons.Indicators"] = Prefix(module, "HazardsLogic", "Update", refs.Get("Indicators", "Tick"));
+
             // Hold and release checks of horn and ignition: Input.GetKey/GetKeyUp(mouse button) is
             // replaced by a method with the same argument that also checks the key.
             const string getKey = "System.Boolean UnityEngine.Input::GetKey(System.String)";
@@ -350,6 +371,36 @@ namespace NorasJalopyMods.Core
                 }
             }
             counts["ExtraButtons.WalkSpeed"] = speed;
+
+            // Drop item (user's test, 2026-11-28): besides assignedInputStrings[18]/[19] the game tests
+            // Input.GetButtonDown("Drop"), an input manager button that stays on Q whatever is bound on
+            // the key page. Every such call goes through ExtraButtons.DropButton, which ignores it
+            // while Extra key bindings is on. "Pause" and other buttons stay as they are.
+            var dropButton = refs.Get("ExtraButtons", "DropButton");
+            int drops = 0;
+            var drop = new Stack<TypeDefinition>(module.Types);
+            while (drop.Count > 0)
+            {
+                var t = drop.Pop();
+                foreach (var nested in t.NestedTypes) { drop.Push(nested); }
+                foreach (var m in t.Methods.Where(m => m.HasBody))
+                {
+                    foreach (var ins in m.Body.Instructions)
+                    {
+                        if (ins.OpCode == OpCodes.Call && ins.Operand is MethodReference g && g.FullName == "System.Boolean UnityEngine.Input::GetButtonDown(System.String)"
+                            && ins.Previous != null && ins.Previous.OpCode == OpCodes.Ldstr && (string)ins.Previous.Operand == "Drop")
+                        {
+                            ins.Operand = dropButton;
+                            drops++;
+                        }
+                    }
+                }
+            }
+            counts["ExtraButtons.DropButton"] = drops;
+
+            // Travel book, Laika manual, passport, wallet (user, 2026-11-28): PickUpKeys.Press(this) in
+            // DragRigidbody.Update sends the item in the car "PickUp" as a click on it does.
+            counts["ExtraButtons.PickUps"] = Prefix(module, "DragRigidbody", "Update", refs.Get("PickUpKeys", "Press"));
         }
 
         static void PatchCleaningAndRepairs(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)

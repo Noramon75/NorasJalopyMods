@@ -54,33 +54,33 @@ namespace NorasJalopyMods
     {
         public const int Slots = 2;
 
-        // Order = order on the page. Defaults are the user's (plan 2.1, 2026-11-28).
+        // Order = order on the page. Defaults and modes are the user's (2026-11-28): in the car, always:
+        // the controls that make sense in any driving mode; driving mode off: getting in, starting, and
+        // the pick-ups; driving mode on has no actions of its own. No default key is shared.
         public static readonly KeyAction[] Actions =
         {
             new KeyAction("Run", "Run", KeyMode.OnFoot, "left shift", true),
 
-            new KeyAction("Radio", "Radio", KeyMode.InCar, "r", true),
-            new KeyAction("Ignition", "Ignition", KeyMode.InCar, "i", true),
             new KeyAction("Handbrake", "Handbrake / driving mode", KeyMode.InCar, "space", true),
-            new KeyAction("DriverDoor", "Driver's door", KeyMode.InCar, "t", true),
-            new KeyAction("DriverWindow", "Driver's window", KeyMode.InCar, "z", true),
+            new KeyAction("Radio", "Radio", KeyMode.InCar, "r", true),
+            new KeyAction("DriverWindow", "Driver's window", KeyMode.InCar, "t", true),
+            new KeyAction("Lights", "Lights", KeyMode.InCar, "l", true),
+            // The game has no turn signals; these blink one side's lamps like the hazard lights (user, 2026-11-28).
+            new KeyAction("IndicatorLeft", "Left indicator", KeyMode.InCar, "y", true),
+            new KeyAction("IndicatorRight", "Right indicator", KeyMode.InCar, "x", true),
+            new KeyAction("HazardLights", "Hazard lights", KeyMode.InCar, "f", true),
+            new KeyAction("Horn", "Horn", KeyMode.InCar, "h", true),
+            new KeyAction("Wipers", "Wipers", KeyMode.InCar, "j", true),
+            new KeyAction("WiperSpray", "Wiper spray", KeyMode.InCar, "u", true),
 
             new KeyAction("InsertKey", "Insert the key", KeyMode.DrivingOff, "k", true),
+            new KeyAction("Ignition", "Ignition", KeyMode.DrivingOff, "i", true),
+            new KeyAction("DriverDoor", "Driver's door", KeyMode.DrivingOff, "g", true),
             new KeyAction("GetOut", "Get out", KeyMode.DrivingOff, "e", true),
             new KeyAction("TravelBook", "Travel book", KeyMode.DrivingOff, "m", true),
-            new KeyAction("Manual", "Laika manual", KeyMode.DrivingOff, "h", true),
+            new KeyAction("Manual", "Laika manual", KeyMode.DrivingOff, "z", true),
             new KeyAction("Passport", "Passport", KeyMode.DrivingOff, "p", true),
             new KeyAction("Wallet", "Wallet", KeyMode.DrivingOff, "c", true),
-
-            new KeyAction("Lights", "Lights", KeyMode.DrivingOn, "l", true),
-            // The game has no turn signals (open decision): kept in the table, no conflicts.
-            new KeyAction("IndicatorLeft", "Left indicator", KeyMode.DrivingOn, "y", false),
-            new KeyAction("IndicatorRight", "Right indicator", KeyMode.DrivingOn, "x", false),
-            new KeyAction("HazardLights", "Hazard lights", KeyMode.DrivingOn, "f", true),
-            new KeyAction("Horn", "Horn", KeyMode.DrivingOn, "h", true),
-            new KeyAction("Wipers", "Wipers", KeyMode.DrivingOn, "j", true),
-            // K is also Insert the key; that acts only with driving mode off, this only with it on (user, 2026-11-28).
-            new KeyAction("WiperSpray", "Wiper spray", KeyMode.DrivingOn, "k", true),
         };
 
         // Keyboard defaults of the game's key page (mainMenu.ResetKeyInputToDefault, design note); mouse
@@ -107,13 +107,14 @@ namespace NorasJalopyMods
         // The mod's pages on the game's key binding page (user, 2026-11-28): page 2 and page 3 of
         // "KEYS n/3", three columns each, header and action ids top down. Page 3's third column is
         // the conflict list, so it has a header and no actions. The pause menu has room for six rows
-        // per column, the title menu for ten; no column may have more than six.
+        // per column, the title menu for ten; no column may have more than six. Driving mode on has
+        // no actions and no column.
         public const int MaxRows = 6;
 
         public static readonly string[][] PageHeaders =
         {
-            new[] { "On foot", "In the car", "Driving mode off" },
-            new[] { "Driving mode on", "", "Conflicts" },
+            new[] { "On foot", "In the car", "In the car (cont.)" },
+            new[] { "Driving mode off", "Driving mode off (cont.)", "Conflicts" },
         };
 
         public static readonly string[][][] PageColumns =
@@ -121,13 +122,13 @@ namespace NorasJalopyMods
             new[]
             {
                 new[] { "Run" },
-                new[] { "Radio", "Ignition", "Handbrake", "DriverDoor", "DriverWindow" },
-                new[] { "InsertKey", "GetOut", "TravelBook", "Manual", "Passport", "Wallet" },
+                new[] { "Handbrake", "Radio", "DriverWindow", "Lights", "IndicatorLeft", "IndicatorRight" },
+                new[] { "HazardLights", "Horn", "Wipers", "WiperSpray" },
             },
             new[]
             {
-                new[] { "Lights", "IndicatorLeft", "IndicatorRight", "HazardLights" },
-                new[] { "Horn", "Wipers", "WiperSpray" },
+                new[] { "InsertKey", "Ignition", "DriverDoor", "GetOut", "TravelBook", "Manual" },
+                new[] { "Passport", "Wallet" },
                 new string[0],
             },
         };
