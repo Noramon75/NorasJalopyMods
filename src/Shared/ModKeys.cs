@@ -43,7 +43,6 @@ namespace NorasJalopyMods
         public const string ViewDistance = "ViewDistance";
         public const string NoDustClouds = "NoDustClouds";
         public const string ThirdPerson = "ThirdPerson";
-        public const string PreCompile = "PreCompile";
         public const string SuperRepairKit = "SuperRepairKit";
         public const string MotelRoom1A = "MotelRoom1A";
         // Three-way: "game" (default), "always", "never".

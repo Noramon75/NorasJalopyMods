@@ -40,7 +40,6 @@ Mods with a warning sign (⚠) can cause bugs; save before trying them. Saves st
 | Quality of Life | [Automatic passport handover](docs/border-and-money.md) | the passport goes to the border guard without holding it and clicking |
 | Quality of Life | [Automatic fine payment](docs/border-and-money.md) | the fine is paid when the wallet holds enough, otherwise as in the game |
 | Quality of Life | [Automatic route selection](docs/border-and-money.md) | without a selected route the border picks the first one |
-| Quality of Life | [Pre-compile game code](docs/stability.md) | compiles the game's code while loading, against a rare crash of the game's runtime |
 | Cheats | [Infinite money](docs/border-and-money.md) | the wallet always holds 10000 |
 | Cheats | [Motel guests give money](docs/motel-and-loot.md): at random, always, never | whether knocking on motel doors gives money |
 | Cheats | [No engine wear or window cracks, No tyre wear](docs/no-wear.md) | the parts keep their condition; crashes do not crack the windows |

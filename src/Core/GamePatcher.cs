@@ -59,7 +59,6 @@ namespace NorasJalopyMods.Core
             ["ViewDistance"] = 1,
             ["NoDustClouds"] = 2,
             ["ThirdPerson"] = 1,
-            ["PreCompile"] = 1,
             ["ExtraButtons.KeyChild"] = 1,
             ["ExtraButtons.Grounded"] = 1,
             ["SlopeAssist"] = 1,
@@ -439,8 +438,6 @@ namespace NorasJalopyMods.Core
             counts["TimeOfDay"] = Prefix(module, "RouteGenerator", "Start", refs.Get("TimeOfDay", "Attach"));
             counts["ViewDistance"] = Prefix(module, "RouteGenerator", "Start", refs.Get("ViewDistance", "Attach"));
             counts["ThirdPerson"] = Prefix(module, "RouteGenerator", "Start", refs.Get("ThirdPerson", "Attach"));
-            // Inserted last, so it runs first: the code is compiled before the other mods start.
-            counts["PreCompile"] = Prefix(module, "RouteGenerator", "Start", refs.Get("Stability", "Attach"));
 
             // SkiddingScript.Update: "skidMudSmoke/skidGrassSmoke.GetComponent<ParticleSystem>().Play()"
             // (dust on dirt roads, smoke on grass) -> Dust.Play(particleSystem).

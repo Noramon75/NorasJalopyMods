@@ -253,12 +253,6 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
-                Key = ModKeys.PreCompile, Name = "Pre-compile game code", Tab = ModTab.QualityOfLife, Category = "Stability",
-                Description = "Compiles the game's code when the game loads, to prevent rare crashes later.",
-                Help = "The game's runtime compiles code the first time it runs. Late in a session, new code can end up too far away from older code; a call between them then crashes the game (\"Oops! The game crashed\"), typically at a first action such as getting into the car or switching on the lights.\n\nThis option compiles all of the game's code while the game loads, so later actions need no new code. Loading takes a few seconds longer; the mod messages show how long.",
-            },
-            new ModInfo
-            {
                 Key = ModKeys.InfiniteMoney, Name = "Infinite money", Tab = ModTab.Cheats, Category = "Money",
                 Description = "Sets the wallet to 10,000 and keeps it there when buying or selling.",
             },
