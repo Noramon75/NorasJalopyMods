@@ -4,14 +4,15 @@ using UnityEngine;
 namespace NorasJalopyMods
 {
     // Insert the key when getting in (docs/home-and-car.md). Postfix of SeatLogic.Trigger, which
-    // the click on the driver's seat ends in. The key moves from its holder under the sun visor
-    // into the ignition; the ignition is not turned (user request, 2026-11-28).
+    // the click on the driver's seat ends in. The key the player holds (seated, a held item shows
+    // at the top of the view, "under the sun visor") moves into the ignition; the ignition is not
+    // turned (user request, 2026-11-28).
     //
-    // Only from the sun visor (user, test 12, 2026-11-28: "nur von der Sonnenblende aus"). The
-    // first version sent the key the DropOff message, whose 0.2 s iTween failed on every physics
-    // step (NullReferenceException in iTween.ApplyMoveToTargets, about 17,500 times), so the key
-    // stayed under the visor. Now the end state of ObjectPickup.DropOffSecure is set directly:
-    // parent, posAdjust/rotAdjust of the ignition holder, its DropOff message, targetObject.
+    // Test 12 (2026-11-28): sending the key the DropOff message made its 0.2 s iTween fail on every
+    // physics step (NullReferenceException in iTween.ApplyMoveToTargets), so it stayed in the
+    // hand. The end state of ObjectPickup.DropOffSecure is set directly instead: parent, posAdjust
+    // and rotAdjust of the ignition holder, the holder's targetObject and DropOff message.
+    // Test 13: the car has no holder at the sun visor; the key there is the one in the hand.
     public static class InsertKey
     {
         static bool? enabled;
@@ -29,14 +30,20 @@ namespace NorasJalopyMods
             ObjectPickup key = FindKey();
             HoldingLogic ignition = IgnitionHolder();
             if (key == null || ignition == null) { return; }
-            Transform parent = key.transform.parent;
-            if (parent == ignition.transform || ignition.isOccupied) { return; }
-            // The holder under the sun visor: a HoldingLogic in the same car as the ignition.
-            HoldingLogic visor = parent == null ? null : parent.GetComponent(typeof(HoldingLogic)) as HoldingLogic;
-            if (visor == null || parent.root != ignition.transform.root) { return; }
-
-            visor.isOccupied = false;
-            if (visor.targetObject == key.gameObject) { visor.targetObject = null; }
+            if (key.transform.parent == ignition.transform || ignition.isOccupied) { return; }
+            // Only the key in the hand: DropAllItems (just started by SeatLogic.Trigger) keeps a car
+            // key in hand slot 1 and throws everything else out.
+            var hands = Camera.main == null ? null : Camera.main.GetComponent(typeof(DragRigidbody)) as DragRigidbody;
+            if (hands == null) { return; }
+            GameObject held = key.gameObject;
+            if (hands.isHolding1 == held) { if (hands.isHolding2 != null) { hands.Holding2ToHands(); } else { hands.isHolding1 = null; } }
+            else if (hands.isHolding2 == held) { hands.isHolding2 = null; }
+            else if (hands.isHolding3 == held) { hands.isHolding3 = null; }
+            else
+            {
+                if (Messages.Enabled) { Settings.Log("insert key: the key is not in the hand (under " + (key.transform.parent == null ? "nothing" : key.transform.parent.name) + ")"); }
+                return;
+            }
 
             iTween.Stop(key.gameObject);
             foreach (Transform t in key.GetComponentsInChildren(typeof(Transform))) { t.gameObject.layer = LayerMask.NameToLayer("Default"); }
