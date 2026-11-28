@@ -18,11 +18,27 @@ namespace NorasJalopyMods
         {
             string result = Text(text, pickup);
             SetText(label, result);
-            if ((object)result != (object)text)
+            bool ours = (object)result != (object)text;
+            FitHeight(label, ours && result.IndexOf('\n') >= 0);
+            if (ours)
             {
                 ResetColour(label);
                 if (Messages.Enabled && result != lastShown) { lastShown = result; LogLabel(label); }
             }
+        }
+
+        // The price label is 26 px high, one line at font size 16, and NGUI's ShrinkContent dropped
+        // the second line instead of shrinking it (test 6, 2026-11-28: "price label: ... size 134x26
+        // ... shown" only the first line). For the mods' two lines the label gets twice the height;
+        // for everything else it is set back to the game's height.
+        static int gameHeight = -1;
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void FitHeight(UILabel label, bool twoLines)
+        {
+            if (gameHeight < 0) { gameHeight = label.height; }
+            int wanted = twoLines ? gameHeight * 2 + 2 : gameHeight;
+            if (label.height != wanted) { label.height = wanted; }
         }
 
         // Diagnostics for test 6 (2026-11-28): with Buy and sell value the notepad showed only the
@@ -32,7 +48,7 @@ namespace NorasJalopyMods
         {
             try
             {
-                Settings.Log("price label: overflow " + label.overflowMethod + ", max lines " + label.maxLineCount + ", size " + label.width + "x" + label.height
+                Settings.Log("price label: overflow " + label.overflowMethod + ", pivot " + label.pivot + ", max lines " + label.maxLineCount + ", size " + label.width + "x" + label.height
                     + ", font size " + label.fontSize + ", shown '" + (label.processedText ?? "").Replace("\n", " | ") + "'");
             }
             catch (System.Exception e) { Settings.Log("price label: " + e.Message); }

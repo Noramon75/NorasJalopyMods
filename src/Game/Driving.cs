@@ -55,29 +55,54 @@ namespace NorasJalopyMods
             Apply(wheel);
         }
 
+        // Per wheel (instance id): the torque this mod wrote last step and the game's torque it was
+        // based on. TorqueControle does not set the torque in every step (handbrake on, nobody
+        // driving, standing still at the speed limit checks), so the collider keeps the old value;
+        // adding to that again every step made the torque grow without limit, and the car shot
+        // off when the handbrake was released (user, test 6, 2026-11-28: 0 to 120 km/h in 2 s).
+        struct Written { public float Torque; public float Base; }
+        static readonly Dictionary<int, Written> written = new Dictionary<int, Written>();
+
         [MethodImpl(MethodImplOptions.NoInlining)]
         static void Apply(WheelScriptPC wheel)
         {
-            if (wheel.isBeingPushed) { return; }
             WheelCollider collider = wheel.GetComponent(typeof(WheelCollider)) as WheelCollider;
-            if (collider == null || collider.motorTorque <= 0f || !collider.isGrounded) { return; }
+            if (collider == null) { return; }
+            int id = wheel.GetInstanceID();
+            float current = collider.motorTorque;
+            Written last;
+            bool known = written.TryGetValue(id, out last);
+            // Unchanged since this mod wrote it: the game did not set a new torque in this step.
+            bool stale = known && current == last.Torque;
+            float baseTorque = stale ? last.Base : current;
+            float extra = stale ? 0f : Extra(wheel, collider, baseTorque);
+            float torque = baseTorque + extra;
+            if (torque != current) { collider.motorTorque = torque; }
+            written[id] = new Written { Torque = torque, Base = baseTorque };
+        }
+
+        // The extra torque for the game's torque of this step, 0 when no assistance applies.
+        static float Extra(WheelScriptPC wheel, WheelCollider collider, float baseTorque)
+        {
+            if (!wheel.isBeingDriven || wheel.isBeingPushed || baseTorque <= 0f) { return 0f; }
+            WheelHit hit;
+            if (!collider.GetGroundHit(out hit)) { return 0f; }
             Rigidbody body = collider.attachedRigidbody;
-            if (body == null) { return; }
-            // The wheel rolls along its own forward axis, and positive motor torque pushes the car that
-            // way, so its height component is the slope in the driving direction. The car body's
-            // forward axis points sideways (third-person finding, 2026-11-28); reading it measured
-            // the road's camber and assisted on the flat (user, test 6: 0 to 120 km/h in 2 s).
-            float slope = collider.transform.forward.y;
-            if (slope <= 0.01f) { return; }
+            if (body == null) { return 0f; }
+            // The direction the wheel rolls along the ground; positive torque pushes that way, so its
+            // height component is the slope in the driving direction. The car body's own forward
+            // axis points sideways (third-person finding, 2026-11-28).
+            float slope = hit.forwardDir.y;
+            if (slope <= 0.01f) { return 0f; }
             CarControleScript car = body.transform.root.GetComponent(typeof(CarControleScript)) as CarControleScript;
             float speed = car == null ? MinSpeed : car.currentSpeed;
             float share, maxSlope;
             Strength(on.Value, minSpeed.Value, speed, out share, out maxSlope);
             float extra = ExtraTorque(body.mass, slope, collider.radius, DrivenWheels(body.transform), share, maxSlope);
-            if (extra <= 0f) { return; }
-            collider.motorTorque += extra;
+            if (extra <= 0f) { return 0f; }
             if (share >= 1f) { Messages.Show(ModKeys.MinUphillSpeed, "Minimum uphill speed: uphill " + Mathf.RoundToInt(slope * 100f) + " % at " + speed + " km/h"); }
             else { Messages.Show(ModKeys.SlopeAssist, "Less slope braking: uphill " + Mathf.RoundToInt(slope * 100f) + " %"); }
+            return extra;
         }
 
         static int DrivenWheels(Transform car)
