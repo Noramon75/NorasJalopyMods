@@ -38,43 +38,74 @@ namespace NorasJalopyMods
             return buy ? -expensive : expensive;
         }
 
-        // ">>>" .. ">" good, "Ø" average, "<" .. "<<<" bad; "" for unknown goods or no price.
+        // One symbol per rating (user, 2026-11-28), so the line stays short: ">" "≫" "⋙" good,
+        // "<" "≪" "⋘" bad, "" for the middle band, unknown goods, or no price.
+        static readonly string[] Good = { ">", "\u226B", "\u22D9" };
+        static readonly string[] Bad = { "<", "\u226A", "\u22D8" };
+
         public static string Arrows(int good, float value, bool buy)
         {
             if (!Known(good) || value <= 0f) { return ""; }
             int g = Goodness(good, value, buy);
-            return g > 0 ? new string('>', g) : g < 0 ? new string('<', -g) : "Ø";
+            return g > 0 ? Good[g - 1] : g < 0 ? Bad[-g - 1] : "";
+        }
+
+        // Average of the regular range, e.g. "Ø13.8"; "" for unknown goods.
+        public static string Mean(int good, bool buy)
+        {
+            if (!Known(good)) { return ""; }
+            float lo, hi;
+            Range(good, buy, out lo, out hi);
+            return "\u00D8" + ((lo + hi) / 2f).ToString("0.0", CultureInfo.InvariantCulture);
+        }
+
+        // The game's label shortened for the narrow price line: the first word of a label with
+        // several words ("Buy Value" -> "Buy"), otherwise the first four letters and a dot
+        // ("Einkaufswert" -> "Eink.").
+        public static string Short(string label)
+        {
+            string l = (label ?? "").Trim();
+            int space = l.IndexOf(' ');
+            if (space > 0) { return l.Substring(0, space); }
+            return l.Length > 5 ? l.Substring(0, 4) + "." : l;
         }
 
         // The notepad text for a trade good. The game writes "<sell label> : <sell>\n(<buy label> :
-        // : <buy>)" for a purchased good and "<buy label> : <buy>" otherwise.
+        // <buy>)" for a purchased good and "<buy label> : <buy>" otherwise.
         // rating (Price info): the relevant line, buy in the shop and sell once purchased, gets the
-        // arrows. both (Buy and sell value): both lines, buy first, without the brackets, each
-        // with arrows when rating is on too. Neither: null (keep the game's text). The notepad's
-        // price label is only about 23 characters wide; a longer line wraps and shrinks the font,
-        // so the average (Mean) is not part of the line (user screenshot, 2026-11-28).
+        // rating symbol and the average of the regular range. both (Buy and sell value): both
+        // lines, buy first, without the brackets, each rated when rating is on too. Neither: null
+        // (keep the game's text). The notepad's price label is only about 23 characters wide (a
+        // longer line wraps and shrinks the font), so the labels are shortened and the rating is
+        // one symbol: "Verk.: 999.99 ⋘ Ø99.9" (user, 2026-11-28).
         public static string Notepad(string buyLabel, string sellLabel, float buy, float sell, int good, bool purchased, bool rating, bool both)
         {
             if (!rating && !both) { return null; }
-            string buyText = buyLabel + " : " + Number(buy);
-            string sellText = sellLabel + " : " + Number(sell);
+            string buyText = Short(buyLabel) + ": " + Number(buy);
+            string sellText = Short(sellLabel) + ": " + Number(sell);
             if (both)
             {
                 if (rating)
                 {
-                    buyText += Space(Arrows(good, buy, true));
-                    sellText += Space(Arrows(good, sell, false));
+                    buyText += Detail(good, buy, true);
+                    sellText += Detail(good, sell, false);
                 }
                 return buyText + "\n" + sellText;
             }
             if (purchased)
             {
-                return sellText + Space(Arrows(good, sell, false)) + "\n(" + buyText + ")";
+                return sellText + Detail(good, sell, false) + "\n(" + buyText + ")";
             }
-            return buyText + Space(Arrows(good, buy, true));
+            return buyText + Detail(good, buy, true);
         }
 
-        static string Space(string s) => s.Length == 0 ? "" : " " + s;
+        // " ⋘ Ø7.8", or " Ø7.8" in the middle band; "" without a price or for unknown goods.
+        static string Detail(int good, float value, bool buy)
+        {
+            if (!Known(good) || value <= 0f) { return ""; }
+            string arrows = Arrows(good, value, buy);
+            return (arrows.Length == 0 ? "" : " " + arrows) + " " + Mean(good, buy);
+        }
 
         // Like the game's float.ToString() in the game (Mono, invariant format).
         static string Number(float v) => v.ToString(CultureInfo.InvariantCulture);

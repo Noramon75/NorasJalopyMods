@@ -13,25 +13,25 @@ The labels come from the game's localization (`Language.Get("ui_pickup_15"/"ui_p
 
 ## Price info
 
-Rates the price that matters in the situation: the buy value in a shop, the sell value once purchased. `>` to `>>>` is a good price for the player, `<` to `<<<` a bad one, `Ø` an average one, for example `Einkaufswert : 7.3 >>>`. The game's buy line in brackets stays as it is.
+Rates the price that matters in the situation: the buy value in a shop, the sell value once purchased. One symbol rates it: `>`, `≫`, `⋙` a good price for the player, `<`, `≪`, `⋘` a bad one, none an average one; after it comes the average of the regular range, for example `Eink.: 7.3 ⋙ Ø13.8`. The game's buy line stays in brackets.
 
 ## Buy and sell value
 
 Shows both values, also in a shop, buy value first and without brackets:
 
 ```
-Einkaufswert : 7.3
-Verkaufswert : 3.6
+Eink.: 7.3
+Verk.: 3.6
 ```
 
 Both mods also set the price line to the game's normal price colour (`DragRigidbody.blue`). The game colours that line only for engine parts (red at sell value 0, orange when worn, otherwise blue) and leaves it unchanged for other pickups, so a trade good showed the colour of the part inspected before, for example a red price (user screenshot, 2026-11-28).
 
-Together with Price info both lines get the rating, for example `Einkaufswert : 7.3 >>>`. The notepad's price label holds about 23 characters per line (134 pixels at font size 16, NGUI shrinks the font when the text does not fit); a longer line wraps and the font shrinks, so the average price is not shown (user screenshot, 2026-11-28).
+Together with Price info both lines get the rating, for example `Eink.: 7.3 ⋙ Ø13.8`. The notepad's price label holds about 23 characters per line (134 pixels at font size 16, NGUI shrinks the font when the text does not fit); a longer line wraps and the font shrinks (user screenshot, 2026-11-28). So both mods shorten the game's labels (the first word, or the first four letters and a dot: `Einkaufswert` becomes `Eink.`, `Buy Value` becomes `Buy`) and use one symbol per rating (user, 2026-11-28); `Verk.: 999.99 ⋘ Ø99.9` has 21 characters.
 
 ## Rating
 
 - The reference is the good's regular price range over all countries and economy states, without the anomalies listed in [trade-prices.md](trade-prices.md): buy 0.5 × base minimum to 1.5 × base maximum, sell 0.25 × base minimum to 2.0 × base maximum; coffee sell uses the buy range because the game sets the coffee sell price to its buy price. The average is the middle of that range.
-- The range is split into seven equal bands, from `>>>` over `Ø` (middle) to `<<<`; buying, cheap is good, selling, dear is good. Prices outside the range fall into the outer bands.
+- The range is split into seven equal bands, from `⋙` over the middle band (no symbol) to `⋘`; buying, cheap is good, selling, dear is good. Prices outside the range fall into the outer bands.
 - Other objects, unknown goods, and a price of 0 get no rating; other objects keep the game's text.
 - The notepad label does not render NGUI's color markup (user report, 2026-11-26, version 1.2.0); the rating is therefore plain text.
 
