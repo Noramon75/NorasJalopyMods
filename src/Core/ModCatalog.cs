@@ -222,8 +222,12 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
-                Key = ModKeys.OdometerFix, Name = "Odometer keeps counting", Tab = ModTab.QualityOfLife, Category = "Odometer",
-                Description = "The odometer does not stop at high totals.",
+                Key = ModKeys.OdometerFix, Name = "Odometer fix", Tab = ModTab.QualityOfLife, Category = "Odometer",
+                Description = "Fixes the odometer at high total distances.",
+                Help = "The game adds up the distance in a number with limited precision.\n\n" +
+                    "From about 262,000 km on, the odometer loses part of every step and counts too slowly; " +
+                    "from about 524,000 km on, it stops. The 999,999 km achievement is then out of reach.\n\n" +
+                    "With this fix the distance is added up exactly. Below 262,000 km nothing changes.",
             },
             new ModInfo
             {
