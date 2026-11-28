@@ -88,6 +88,7 @@ namespace NorasJalopyMods.Core
             ["ShopsBuyEverything.Director"] = 1,
             ["ShopsBuyEverything.BannedCard"] = 1,
             ["CloseOnDrivingOff"] = 1,
+            ["InsertKey"] = 1,
             ["PaintWholeCar"] = 1,
         };
 
@@ -896,6 +897,8 @@ namespace NorasJalopyMods.Core
         static void PatchCarAutomation(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
         {
             counts["CloseOnDrivingOff"] = Prefix(module, "CarLogic", "DrivingGo", refs.Get("CarAutomation", "DrivingGo"));
+            // SeatLogic.Trigger (click on the driver's seat): postfix InsertKey.Seated(this).
+            counts["InsertKey"] = Postfix(module, "SeatLogic", "Trigger", refs.Get("InsertKey", "Seated"));
             var update = FindMethod(module, "PaintCan", "Update");
             var il = update.Body.GetILProcessor();
             int n = 0;

@@ -69,6 +69,7 @@ namespace NorasJalopyMods
         public const string ShopsBuyEverything = "ShopsBuyEverything";
         public const string CloseBootAndBonnet = "CloseBootAndBonnet";
         public const string CloseDoors = "CloseDoors";
+        public const string InsertKey = "InsertKey";
         public const string PaintWholeCar = "PaintWholeCar";
 
         // Not a mod: on-screen messages whenever a mod acts (for testing).

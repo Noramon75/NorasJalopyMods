@@ -205,6 +205,11 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
+                Key = ModKeys.InsertKey, Name = "Insert the key when getting in", Tab = ModTab.QualityOfLife, Category = "Car",
+                Description = "Sitting down in the driver's seat puts the car key into the ignition. The engine is not started.",
+            },
+            new ModInfo
+            {
                 Key = ModKeys.PaintWholeCar, Name = "Paint the whole car", Tab = ModTab.QualityOfLife, Category = "Car",
                 Description = "Spraying a body part paints the whole outside, spraying an interior part the whole interior.",
             },
