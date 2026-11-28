@@ -3,7 +3,7 @@ using UnityEngine;
 namespace NorasJalopyMods
 {
     // Extra buttons: keys for the dashboard controls in the driver's seat and a run key, with the
-    // fixed keys of version 1.2 (rebinding follows in 2.1). The patch puts a prefix in each
+    // fixed keys of version 1.2 (rebinding follows in 2.2). The ignition needs the key inserted. The patch puts a prefix in each
     // control's Update() that calls Down(action) and then sends the control its click message
     // "Trigger"; the horn's and the ignition's "still held" / "released" checks are replaced by the
     // *Held / *Released methods, the ignition's "cursor on the key" check by IgnitionHovered; the
@@ -69,5 +69,18 @@ namespace NorasJalopyMods
         public static bool IgnitionHovered(bool glowing) { return glowing || Held("Ignition"); }
 
         public static float WalkSpeed() { return Held("Run") ? RunningSpeed : WalkingSpeed; }
+
+        // IgnitionLogic.Trigger (mouse click and the ignition key) tests "transform.parent.GetChild(1)"
+        // for the key, but child 1 is the key's drop-off point, which always exists, so the game
+        // starts without the key. With the mod the drop-off point counts only while the key (an
+        // ObjectPickup, parented to it by ObjectPickup.DropOff) is in it (user, 2026-11-28).
+        public static Transform KeyChild(Transform parent, int index)
+        {
+            Transform child = parent.GetChild(index);
+            if (!On || index != 1 || child == null) { return child; }
+            if (child.GetComponentInChildren(typeof(ObjectPickup)) != null) { return child; }
+            Messages.Show("ExtraButtons.NoKey", "Extra buttons: ignition refused, no key inserted");
+            return null;
+        }
     }
 }

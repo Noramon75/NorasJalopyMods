@@ -10,4 +10,4 @@ The tab Graphics holds mods that change only what is drawn, not the game's mecha
 
 ## No dust clouds
 
-- `SkiddingScript.Update` plays two particle systems per wheel above a speed of 10: `skidMudSmoke` on dirt roads (tag `Dirt`) and `skidGrassSmoke` on grass. The mod leaves out the mud smoke, the dust of the dirt roads. Grass smoke, the skid smoke on tarmac, exhaust and engine smoke, the dirt on the car, grip, tyre wear, and sounds stay as they are.
+- `SkiddingScript.Update` plays two particle systems per wheel above a speed of 10: `skidMudSmoke` on dirt roads (tag `Dirt`) and `skidGrassSmoke` on grass. The mod leaves out both: the mud smoke (the dust of the dirt roads) and the grass smoke (user decision, 2026-11-28). The skid smoke on tarmac, exhaust and engine smoke, the dirt on the car, grip, tyre wear, and sounds stay as they are.

@@ -23,7 +23,7 @@ namespace NorasJalopyMods.Core
         // Expected number of sites per hook in game 1.0; any other count aborts the patch.
         internal static readonly Dictionary<string, int> ExpectedCounts = new Dictionary<string, int>
         {
-            ["NoWear"] = 83,
+            ["NoWear"] = 84,
             ["PriceInfo"] = 2,
             ["DoorIcons"] = 1,
             ["OpenDoors"] = 1,
@@ -57,7 +57,17 @@ namespace NorasJalopyMods.Core
             ["RepairKits.Inspect"] = 1,
             ["IgnoreStolenGoods"] = 6,
             ["ViewDistance"] = 1,
-            ["NoDustClouds"] = 1,
+            ["NoDustClouds"] = 2,
+            ["ThirdPerson"] = 1,
+            ["ExtraButtons.KeyChild"] = 1,
+            ["TyreKitAlwaysRepairs.Limit"] = 1,
+            ["TyreKitAlwaysRepairs.Repaired"] = 1,
+            ["SuperRepairKit"] = 1,
+            ["MotelRoom1A"] = 2,
+            ["MotelGuestMoney"] = 1,
+            ["ScrapyardParts"] = 1,
+            ["WreckParts.Roll"] = 7,
+            ["WreckParts.Tyres"] = 1,
         };
 
         // Dashboard control class -> action name passed to ExtraButtons.Down.
@@ -95,6 +105,7 @@ namespace NorasJalopyMods.Core
                 PatchCleaningAndRepairs(module, refs, counts);
                 PatchWeatherAndDirt(module, refs, counts);
                 PatchBorderMoneyAndComfort(module, refs, counts);
+                PatchRepairsAndLoot(module, refs, counts);
 
                 foreach (var e in ExpectedCounts)
                 {
@@ -147,7 +158,7 @@ namespace NorasJalopyMods.Core
             var subI = refs.Get("NoWear", "SubI");
             var addF = refs.Get("NoWear", "AddF");
             var found = new List<KeyValuePair<Instruction, NoWearSite>>();
-            foreach (var site in NoWearSites.All.Concat(NoWearSites.Reversing))
+            foreach (var site in NoWearSites.All.Concat(NoWearSites.Added))
             {
                 var method = module.LookupToken(new MetadataToken(TokenType.Method, (uint)site.MethodRid)) as MethodDefinition;
                 var ins = method?.Body.Instructions.SingleOrDefault(i => i.Offset == site.ILOffset);
@@ -276,6 +287,22 @@ namespace NorasJalopyMods.Core
             }
             counts["ExtraButtons.IgnitionHovered"] = hover;
 
+            // IgnitionLogic.Trigger: the game's only key test is "transform.parent.GetChild(1)", the
+            // key's drop-off point, which always exists; GetChild goes through ExtraButtons.KeyChild,
+            // which returns null while no key is inserted.
+            int keyChild = 0;
+            foreach (var ins in CoroutineMoveNext(module, "IgnitionLogic", "Trigger").Body.Instructions)
+            {
+                if (ins.OpCode == OpCodes.Callvirt && ins.Operand is MethodReference gc && gc.DeclaringType.Name == "Transform" && gc.Name == "GetChild"
+                    && IsI4(ins.Previous, 1) && ins.Previous.Previous.OpCode == OpCodes.Callvirt && ins.Previous.Previous.Operand is MethodReference gp && gp.Name == "get_parent")
+                {
+                    ins.OpCode = OpCodes.Call;
+                    ins.Operand = refs.Get("ExtraButtons", "KeyChild");
+                    keyChild++;
+                }
+            }
+            counts["ExtraButtons.KeyChild"] = keyChild;
+
             // Walking speed: RigidbodyController.FixedUpdate sets speed = 8 (ldc.i4.8; conv.r4;
             // stfld speed) when standing; the constant becomes a call (conv.r4 on a float is a no-op).
             var walkSpeed = refs.Get("ExtraButtons", "WalkSpeed");
@@ -379,14 +406,16 @@ namespace NorasJalopyMods.Core
             counts["Weather"] = weather;
             counts["TimeOfDay"] = Prefix(module, "RouteGenerator", "Start", refs.Get("TimeOfDay", "Attach"));
             counts["ViewDistance"] = Prefix(module, "RouteGenerator", "Start", refs.Get("ViewDistance", "Attach"));
+            counts["ThirdPerson"] = Prefix(module, "RouteGenerator", "Start", refs.Get("ThirdPerson", "Attach"));
 
-            // SkiddingScript.Update: "skidMudSmoke.GetComponent<ParticleSystem>().Play()" (dust on
-            // dirt roads) -> Dust.Play(particleSystem).
+            // SkiddingScript.Update: "skidMudSmoke/skidGrassSmoke.GetComponent<ParticleSystem>().Play()"
+            // (dust on dirt roads, smoke on grass) -> Dust.Play(particleSystem).
             int dust = 0;
             foreach (var ins in FindMethod(module, "SkiddingScript", "Update").Body.Instructions)
             {
                 if (ins.OpCode == OpCodes.Callvirt && ins.Operand is MethodReference play && play.DeclaringType.Name == "ParticleSystem" && play.Name == "Play"
-                    && !play.HasParameters && IsField(ins.Previous.Previous, OpCodes.Ldfld, "SkiddingScript", "skidMudSmoke"))
+                    && !play.HasParameters && (IsField(ins.Previous.Previous, OpCodes.Ldfld, "SkiddingScript", "skidMudSmoke")
+                    || IsField(ins.Previous.Previous, OpCodes.Ldfld, "SkiddingScript", "skidGrassSmoke")))
                 {
                     ins.OpCode = OpCodes.Call;
                     ins.Operand = refs.Get("Dust", "Play");
@@ -555,6 +584,136 @@ namespace NorasJalopyMods.Core
                 }
             }
             counts["TyreKitAlwaysRepairs.Loose"] = loose;
+        }
+
+        const string IntRange = "System.Int32 UnityEngine.Random::Range(System.Int32,System.Int32)";
+
+        static bool IsR4(Instruction ins, float value) => ins.OpCode == OpCodes.Ldc_R4 && (float)ins.Operand == value;
+        static readonly OpCode[] ShortI4 = { OpCodes.Ldc_I4_0, OpCodes.Ldc_I4_1, OpCodes.Ldc_I4_2, OpCodes.Ldc_I4_3, OpCodes.Ldc_I4_4, OpCodes.Ldc_I4_5, OpCodes.Ldc_I4_6, OpCodes.Ldc_I4_7, OpCodes.Ldc_I4_8 };
+        static bool IsI4(Instruction ins, int value) =>
+            ins != null && ((ins.OpCode == OpCodes.Ldc_I4_S && (sbyte)ins.Operand == value) || (ins.OpCode == OpCodes.Ldc_I4 && (int)ins.Operand == value)
+            || (value >= 0 && value < ShortI4.Length && ins.OpCode == ShortI4[value]));
+        static bool IsCall(Instruction ins, string fullName) => ins.OpCode == OpCodes.Call && ins.Operand is MethodReference m && m.FullName == fullName;
+        static bool IsBle(Instruction ins) => ins.OpCode == OpCodes.Ble || ins.OpCode == OpCodes.Ble_S || ins.OpCode == OpCodes.Ble_Un || ins.OpCode == OpCodes.Ble_Un_S;
+        static bool IsBge(Instruction ins) => ins.OpCode == OpCodes.Bge || ins.OpCode == OpCodes.Bge_S || ins.OpCode == OpCodes.Bge_Un || ins.OpCode == OpCodes.Bge_Un_S;
+        static bool IsLdloc(Instruction ins, int index) =>
+            (index == 1 && ins.OpCode == OpCodes.Ldloc_1) || (index == 2 && ins.OpCode == OpCodes.Ldloc_2)
+            || ((ins.OpCode == OpCodes.Ldloc_S || ins.OpCode == OpCodes.Ldloc) && ins.Operand is VariableDefinition v && v.Index == index);
+
+        static void PatchRepairsAndLoot(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
+        {
+            // RepairKit.Action: the tyre repair kit refuses "condition >= 1.0"; the limit goes through
+            // RepairKits.TyreLimit.
+            var action = FindMethodByName(module, "RepairKit", "Action");
+            var ail = action.Body.GetILProcessor();
+            int limit = 0;
+            foreach (var ins in action.Body.Instructions.ToList())
+            {
+                if (IsField(ins, OpCodes.Ldfld, "EngineComponent", "condition") && IsR4(ins.Next, 1f) && IsBge(ins.Next.Next))
+                {
+                    ail.InsertAfter(ins.Next, ail.Create(OpCodes.Call, refs.Get("RepairKits", "TyreLimit")));
+                    limit++;
+                }
+            }
+            counts["TyreKitAlwaysRepairs.Limit"] = limit;
+
+            // EngineComponent.TyreRepairKitActions: "condition = 1.0" -> RepairKits.TyreRepaired(1.0, this).
+            var tyreActions = FindMethod(module, "EngineComponent", "TyreRepairKitActions");
+            var til = tyreActions.Body.GetILProcessor();
+            int repaired = 0;
+            foreach (var ins in tyreActions.Body.Instructions.ToList())
+            {
+                if (IsR4(ins, 1f) && IsField(ins.Next, OpCodes.Stfld, "EngineComponent", "condition"))
+                {
+                    var load = til.Create(OpCodes.Ldarg_0);
+                    til.InsertAfter(ins, load);
+                    til.InsertAfter(load, til.Create(OpCodes.Call, refs.Get("RepairKits", "TyreRepaired")));
+                    repaired++;
+                }
+            }
+            counts["TyreKitAlwaysRepairs.Repaired"] = repaired;
+
+            // RepairKit.SpannerRot: "if (missing > 1.0) missing = 1.0"; the compared 1.0 goes through
+            // RepairKits.RepairCap (infinity = no cap).
+            var rot = FindMethod(module, "RepairKit", "SpannerRot");
+            var ril = rot.Body.GetILProcessor();
+            int cap = 0;
+            foreach (var ins in rot.Body.Instructions.ToList())
+            {
+                if (IsLdloc(ins, 2) && IsR4(ins.Next, 1f) && IsBle(ins.Next.Next))
+                {
+                    ril.InsertAfter(ins.Next, ril.Create(OpCodes.Call, refs.Get("RepairKits", "RepairCap")));
+                    cap++;
+                }
+            }
+            counts["SuperRepairKit"] = cap;
+
+            // Motel: roomNumber = Random.Range(0, roomKey.Length) in the start coroutine, and the
+            // fallback Random.Range(0, roomBeds.Length) in WakeUpInTown -> Motel.Room.
+            var room = refs.Get("Motel", "Room");
+            int rooms = 0;
+            foreach (var ins in CoroutineMoveNext(module, "MotelLogic", "Start").Body.Instructions)
+            {
+                if (IsCall(ins, IntRange) && IsField(ins.Next, OpCodes.Stfld, "MotelLogic", "roomNumber")) { ins.Operand = room; rooms++; }
+            }
+            foreach (var ins in FindMethod(module, "MotelLogic", "WakeUpInTown").Body.Instructions)
+            {
+                if (IsCall(ins, IntRange) && ins.Previous.Previous != null && IsField(ins.Previous.Previous, OpCodes.Ldfld, "MotelLogic", "roomBeds")) { ins.Operand = room; rooms++; }
+            }
+            counts["MotelRoom1A"] = rooms;
+
+            // MotelLogic.SetGuests: Random.Range(0, 100) per door -> Motel.GuestRoll.
+            int guests = 0;
+            foreach (var ins in FindMethod(module, "MotelLogic", "SetGuests").Body.Instructions)
+            {
+                if (IsCall(ins, IntRange) && IsI4(ins.Previous, 100) && IsI4(ins.Previous.Previous, 0)) { ins.Operand = refs.Get("Motel", "GuestRoll"); guests++; }
+            }
+            counts["MotelGuestMoney"] = guests;
+
+            // ScrapYard.SpawnJunk: the part count Random.Range(2, 4) -> Loot.ScrapCount(2, 4, this).
+            var junk = FindMethod(module, "ScrapYard", "SpawnJunk");
+            var jil = junk.Body.GetILProcessor();
+            int scrap = 0;
+            foreach (var ins in junk.Body.Instructions.ToList())
+            {
+                if (IsCall(ins, IntRange) && IsI4(ins.Previous, 4) && IsI4(ins.Previous.Previous, 2))
+                {
+                    jil.InsertBefore(ins, jil.Create(OpCodes.Ldarg_0));
+                    ins.Operand = refs.Get("Loot", "ScrapCount");
+                    scrap++;
+                }
+            }
+            counts["ScrapyardParts"] = scrap;
+
+            // abandonCar.Spawn<Part>: the roll Random.Range(0, 101) -> Loot.WreckRoll (spawned above 75).
+            int wreck = 0;
+            foreach (string part in new[] { "SpawnEngine", "SpawnAirFilter", "SpawnCarburettor", "SpawnIgnitionCoil", "SpawnFuelTank", "SpawnBattery", "SpawnWaterTank" })
+            {
+                foreach (var ins in FindMethod(module, "abandonCar", part).Body.Instructions)
+                {
+                    if (IsCall(ins, IntRange) && IsI4(ins.Previous, 101) && IsI4(ins.Previous.Previous, 0)) { ins.Operand = refs.Get("Loot", "WreckRoll"); wreck++; }
+                }
+            }
+            counts["WreckParts.Roll"] = wreck;
+
+            // abandonCar.SpawnTyre: the first compare "roll <= 25" reads the roll from local 1; after
+            // that load "call Loot.WreckTyres; dup; stloc.1" so every later compare sees the result.
+            var tyres = FindMethod(module, "abandonCar", "SpawnTyre");
+            var wil = tyres.Body.GetILProcessor();
+            int tyreRolls = 0;
+            foreach (var ins in tyres.Body.Instructions.ToList())
+            {
+                if (IsLdloc(ins, 1) && IsI4(ins.Next, 25) && IsBle(ins.Next.Next))
+                {
+                    var call = wil.Create(OpCodes.Call, refs.Get("Loot", "WreckTyres"));
+                    var dup = wil.Create(OpCodes.Dup);
+                    wil.InsertAfter(ins, call);
+                    wil.InsertAfter(call, dup);
+                    wil.InsertAfter(dup, wil.Create(OpCodes.Stloc_1));
+                    tyreRolls++;
+                }
+            }
+            counts["WreckParts.Tyres"] = tyreRolls;
         }
 
         // Replaces every "callvirt Type::Method" (an instance method without arguments) in a method

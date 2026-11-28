@@ -15,13 +15,15 @@ Use: unpack the package, start `NorasJalopyMods.exe`, choose the Jalopy folder, 
 | Quality of Life | [Price info](docs/price-info.md) | the inspector notepad rates the price of trade goods, e.g. `7.3 >>>` |
 | Quality of Life | [Buy and sell value](docs/price-info.md) | the notepad of a trade good shows buy and sell value, also in a shop |
 | Quality of Life | [Door icons](docs/door-icons.md) | the game's exit sign floats above every door that can be opened |
-| Quality of Life | [Extra buttons](docs/extra-buttons.md) | fixed keys for dashboard controls in the driver's seat and a run key |
+| Quality of Life | [Extra buttons](docs/extra-buttons.md) | fixed keys for dashboard controls in the driver's seat and a run key; the ignition needs the key |
 | Quality of Life | [Repaired parts gain value](docs/repair-kits.md) | a repaired part's sell value follows its new condition |
 | Quality of Life | [Silent alarm clock](docs/home-and-car.md) | the alarm clock at home does not ring |
 | Quality of Life | [Remove the back seat bundle](docs/home-and-car.md) | hides the covered bundle on the back seat |
 | Quality of Life | [Wing mirror](docs/home-and-car.md) | after loading, the wing mirror is in its second position |
 | Quality of Life | [Battery keeps its charge while the engine runs](docs/home-and-car.md) | no drain while the engine runs |
-| Cheats | [No Wear](docs/no-wear.md): engine parts, tyres | the parts keep their condition |
+| Quality of Life | [Third-person view](docs/third-person.md) ⚠ | in the car, V switches to a view from behind the car |
+| Quality of Life | [Always room 1A](docs/motel-and-loot.md) | the motel always gives room 1A |
+| Cheats | [No Wear](docs/no-wear.md): engine parts, tyres | the parts keep their condition; crashes do not crack the windows |
 | Cheats | [No Drain](docs/no-wear.md): fuel and oil, water, battery | fuel, oil mix, water, and battery charge are not used up |
 | Cheats | [Open all doors](docs/open-doors.md) ⚠ | every lockable door opens without key |
 | Cheats | [No border search](docs/no-border-search.md) | the border guard never searches the car |
@@ -33,9 +35,13 @@ Use: unpack the package, start `NorasJalopyMods.exe`, choose the Jalopy folder, 
 | Cheats | [Car never dirty](docs/dirt-and-cleaning.md) | no dirt from roads, grass, and puddles |
 | Cheats | [Sponge never runs out](docs/dirt-and-cleaning.md), [Super cleaner](docs/dirt-and-cleaning.md) | the sponge stays clean; one wipe cleans a part |
 | Cheats | [Repair kit unlimited](docs/repair-kits.md), [Tyre repair kit unlimited](docs/repair-kits.md) | the kits are never used up |
-| Cheats | [Tyre repair kit always repairs](docs/repair-kits.md) | also loose tyres; a repaired tyre bursts only when fully worn |
+| Cheats | [Super repair kit](docs/repair-kits.md) | the repair kit repairs a part completely |
+| Cheats | [Tyre repair kit always repairs](docs/repair-kits.md) | +1 condition on any tyre that is not new, also loose; no early blow-out |
+| Cheats | [Scrapyard parts](docs/motel-and-loot.md): game, half, all | how many shelf slots of the scrapyard hold a part |
+| Cheats | [Wrecks with all engine parts](docs/motel-and-loot.md) | wrecks have every engine part and four tyres |
+| Cheats | [Motel guests give money](docs/motel-and-loot.md): at random, always, never | whether knocking on motel doors gives money |
 | Graphics | [Longer view distance](docs/graphics.md) ⚠ | twice the view distance, half the fog |
-| Graphics | [No dust clouds](docs/graphics.md) | no dust clouds on dirt roads |
+| Graphics | [No dust clouds](docs/graphics.md) | no dust clouds on dirt roads, no smoke on grass |
 
 The Economy tab has no mods in this version. "Show mod messages in the game" shows a line on the screen and in `output_log.txt` whenever a mod acts.
 

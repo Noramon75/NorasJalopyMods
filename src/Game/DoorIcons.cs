@@ -11,6 +11,9 @@ namespace NorasJalopyMods
         const float MaxDistance = 30f;
         const float IconSize = 0.4f;     // world scale of the sprite; the car's own sign uses 0.5 locally
         const float AboveDoor = 0.3f;    // gap between the top of the door's collider and the icon
+        // EnvironmentDoors sits on the door handle, in the plane of the door, so the frame or the
+        // wall could hide the icon; it is pulled toward the camera (user, 2026-11-28).
+        const float TowardCamera = 0.4f;
         const float SearchInterval = 2f;
 
         static bool? on;
@@ -56,6 +59,10 @@ namespace NorasJalopyMods
                 Bounds b = c.bounds;
                 position = new Vector3(b.center.x, b.max.y + AboveDoor, b.center.z);
             }
+            Vector3 toCamera = cam.transform.position - position;
+            toCamera.y = 0f;
+            float distance = toCamera.magnitude;
+            if (distance > 0.01f) { position += toCamera / distance * Mathf.Min(TowardCamera, distance / 2f); }
             icon.position = position;
             // Same orientation trick as DoorExitLogic: look at the camera with "up" pointing down
             // and a negative y scale. The local scale compensates the door's own scale.

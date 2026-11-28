@@ -24,7 +24,18 @@ namespace NorasJalopyMods.App
         // "Select all" switches of categories with several mods, with the keys they switch.
         readonly Dictionary<ToggleSwitch, List<string>> allBoxes = new Dictionary<ToggleSwitch, List<string>>();
         // Mods with options: a drop-down list, first entry = the game's default (mod off).
-        readonly Dictionary<string, ComboBox> choiceBoxes = new Dictionary<string, ComboBox>(StringComparer.OrdinalIgnoreCase);
+        readonly Dictionary<string, Choice> choiceBoxes = new Dictionary<string, Choice>(StringComparer.OrdinalIgnoreCase);
+
+        // A mod with options: a drop-down list or a three-way switch (ThreeWaySwitch).
+        sealed class Choice
+        {
+            public ModInfo Mod;
+            public Control Control;
+            public Func<int> Get;
+            public Action<int> Set;
+            public Action<bool> Block;
+            public int SelectedIndex { get { return Get(); } set { Set(value); } }
+        }
         const int ChoiceWidth = 150;
         readonly ToolTip tips = new ToolTip { AutoPopDelay = 20000, InitialDelay = 300, ReshowDelay = 100 };
         // Values on the Game tab.
@@ -187,6 +198,24 @@ namespace NorasJalopyMods.App
 
         void AddChoice(FlowLayoutPanel inner, ModInfo mod)
         {
+            if (mod.ThreeWay)
+            {
+                bool described = !string.IsNullOrEmpty(mod.Description);
+                var sw = new ThreeWaySwitch(mod.Name + (mod.Deluxe ? " [deluxe]" : ""), mod.Options) { Tag = mod, Margin = new Padding(3, 3, 3, described ? 0 : 6) };
+                sw.SelectedIndexChanged += (s, e) => SelectionChanged();
+                choiceBoxes[mod.Key] = new Choice { Mod = mod, Control = sw, Get = () => sw.SelectedIndex, Set = i => sw.SelectedIndex = i, Block = b => sw.Blocked = b };
+                inner.Controls.Add(sw);
+                if (described)
+                {
+                    inner.Controls.Add(new Label
+                    {
+                        Text = mod.Description,
+                        AutoSize = true, ForeColor = SystemColors.GrayText,
+                        Margin = new Padding(3 + ToggleSwitch.TextIndent(Font), 0, 3, 6),
+                    });
+                }
+                return;
+            }
             var row = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, Margin = new Padding(0, 3, 3, 0) };
             var combo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = ChoiceWidth, Tag = mod, Margin = new Padding(3, 0, 6, 0) };
             foreach (var o in mod.Options) { combo.Items.Add(o.Label); }
@@ -200,7 +229,7 @@ namespace NorasJalopyMods.App
                 Text = mod.Description,
                 AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(3 + ChoiceWidth + 6, 0, 3, 6),
             };
-            choiceBoxes[mod.Key] = combo;
+            choiceBoxes[mod.Key] = new Choice { Mod = mod, Control = combo, Get = () => combo.SelectedIndex, Set = i => combo.SelectedIndex = i, Block = b => combo.Enabled = !b };
             inner.Controls.Add(row);
             inner.Controls.Add(description);
         }
@@ -281,7 +310,7 @@ namespace NorasJalopyMods.App
             foreach (var e in boxes) { e.Value.Checked = saved.Selected.Contains(e.Key) != ((ModInfo)e.Value.Tag).Inverted; }
             foreach (var e in choiceBoxes)
             {
-                var mod = (ModInfo)e.Value.Tag;
+                var mod = e.Value.Mod;
                 e.Value.SelectedIndex = Math.Max(0, mod.Options.ToList().FindIndex(o => o.Value == saved.Choice(mod)));
             }
             debugBox.Checked = saved.DebugMessages;
@@ -292,7 +321,7 @@ namespace NorasJalopyMods.App
         static bool KeySet(ToggleSwitch box) => box.Checked != ((ModInfo)box.Tag).Inverted;
 
         ModSettings Current() => new ModSettings(boxes.Where(b => KeySet(b.Value)).Select(b => b.Key), debugBox.Checked,
-            choiceBoxes.Where(c => c.Value.SelectedIndex > 0).ToDictionary(c => c.Key, c => ((ModInfo)c.Value.Tag).Options[c.Value.SelectedIndex].Value));
+            choiceBoxes.Where(c => c.Value.SelectedIndex > 0).ToDictionary(c => c.Key, c => c.Value.Mod.Options[c.Value.SelectedIndex].Value));
 
         void SelectionChanged()
         {
@@ -329,10 +358,10 @@ namespace NorasJalopyMods.App
             }
             foreach (var e in choiceBoxes)
             {
-                var mod = (ModInfo)e.Value.Tag;
+                var mod = e.Value.Mod;
                 string reason = e.Value.SelectedIndex > 0 ? null : Catalog.BlockReason(e.Key, current.Selected);
-                e.Value.Enabled = reason == null;
-                tips.SetToolTip(e.Value, Tip(mod, reason));
+                e.Value.Block(reason != null);
+                tips.SetToolTip(e.Value.Control, Tip(mod, reason));
             }
             foreach (var e in allBoxes)
             {

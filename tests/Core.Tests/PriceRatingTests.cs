@@ -26,13 +26,6 @@ namespace NorasJalopyMods.Core.Tests
             Assert.Equal("", PriceRating.Arrows(good, value, true));
         }
 
-        [Fact]
-        public void Mean_is_the_middle_of_the_regular_range()
-        {
-            Assert.Equal("Ø13.8", PriceRating.Mean(4, true));
-            Assert.Equal("Ø16.3", PriceRating.Mean(4, false));
-        }
-
         const string Buy = "Einkaufswert", Sell = "Verkaufswert";
 
         [Fact]
@@ -59,7 +52,7 @@ namespace NorasJalopyMods.Core.Tests
         public void Both_values_put_buy_first_without_brackets(bool purchased)
         {
             Assert.Equal("Einkaufswert : 7.3\nVerkaufswert : 3.6", PriceRating.Notepad(Buy, Sell, 7.3f, 3.6f, 4, purchased, false, true));
-            Assert.Equal("Einkaufswert : 7.3 >>>  Ø13.8\nVerkaufswert : 3.6 <<<  Ø16.3", PriceRating.Notepad(Buy, Sell, 7.3f, 3.6f, 4, purchased, true, true));
+            Assert.Equal("Einkaufswert : 7.3 >>>\nVerkaufswert : 3.6 <<<", PriceRating.Notepad(Buy, Sell, 7.3f, 3.6f, 4, purchased, true, true));
         }
     }
 }

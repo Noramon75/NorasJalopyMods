@@ -40,6 +40,26 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
+        public void Three_way_switch_needs_the_three_positions()
+        {
+            var ok = new ModInfo
+            {
+                Key = "A",
+                Options = { new ModOption("random", "Random", 1, SwitchTone.Partial), new ModOption("always", "Always", 2, SwitchTone.On), new ModOption("never", "Never", 0, SwitchTone.Red) },
+            };
+            Assert.True(new ModCatalog(new[] { ok }).Find("A").ThreeWay);
+            Assert.False(new ModInfo { Key = "B", Options = { new ModOption("x", "X"), new ModOption("y", "Y"), new ModOption("z", "Z") } }.ThreeWay);
+            Assert.Throws<ArgumentException>(() => new ModCatalog(new[] { new ModInfo
+            {
+                Key = "C", Options = { new ModOption("a", "A", 0, SwitchTone.Off), new ModOption("b", "B", 2, SwitchTone.On) },
+            } }));
+            Assert.Throws<ArgumentException>(() => new ModCatalog(new[] { new ModInfo
+            {
+                Key = "D", Options = { new ModOption("a", "A", 0, SwitchTone.Off), new ModOption("b", "B", 1, SwitchTone.Partial), new ModOption("c", "C", 1, SwitchTone.On) },
+            } }));
+        }
+
+        [Fact]
         public void Current_catalog_covers_every_mod_key()
         {
             var keys = typeof(ModKeys).GetFields(BindingFlags.Public | BindingFlags.Static)

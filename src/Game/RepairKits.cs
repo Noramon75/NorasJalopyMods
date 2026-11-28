@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // Repair kit unlimited, Tyre repair kit unlimited, Tyre repair kit always repairs.
+    // Repair kit unlimited, Super repair kit, Tyre repair kit unlimited, Tyre repair kit always repairs.
     // RepairKit is one script for the repair kit, the tyre repair kit (isTyreRepairKit), and the
     // garage tool rack. The repair kit has a budget of 3.0 condition units (spannerDamageLvl, up to
     // 1.0 per use); the tyre repair kit is destroyed after one use.
@@ -12,14 +12,35 @@ namespace NorasJalopyMods
         static bool? kitUnlimited;
         static bool? tyreKitUnlimited;
         static bool? alwaysRepairs;
+        static bool? super;
 
-        // Replaces "spannerDamageLvl + used" in RepairKit.SpannerRot: the used budget stays.
+        static bool Super
+        {
+            get
+            {
+                if (super == null) { super = Settings.On(ModKeys.SuperRepairKit); }
+                return super.Value;
+            }
+        }
+
+        // Replaces "spannerDamageLvl + used" in RepairKit.SpannerRot: the used budget stays. With
+        // Super repair kit a full repair costs the budget of a normal use (at most 1.0), so the kit
+        // still lasts three repairs.
         public static float Use(float spent, float used)
         {
             if (kitUnlimited == null) { kitUnlimited = Settings.On(ModKeys.RepairKitUnlimited); }
-            if (!kitUnlimited.Value) { return spent + used; }
+            if (!kitUnlimited.Value) { return spent + (Super ? Mathf.Min(used, 1f) : used); }
             Messages.Show(ModKeys.RepairKitUnlimited, "Repair kit unlimited: the kit is not used up");
             return spent;
+        }
+
+        // The per-use cap 1.0 in RepairKit.SpannerRot ("if (missing > 1) missing = 1"): with Super
+        // repair kit there is no cap, so the part is repaired up to its durability.
+        public static float RepairCap(float cap)
+        {
+            if (!Super) { return cap; }
+            Messages.Show(ModKeys.SuperRepairKit, "Super repair kit: full repair");
+            return float.PositiveInfinity;
         }
 
         // Replaces kit.Destroy() in RepairKit.TyreRepairKitRot (after the tyre is repaired). With the
@@ -74,6 +95,23 @@ namespace NorasJalopyMods
                 if (alwaysRepairs == null) { alwaysRepairs = Settings.On(ModKeys.TyreKitAlwaysRepairs); }
                 return alwaysRepairs.Value;
             }
+        }
+
+        // RepairKit.Action refuses a tyre whose condition is 1.0 or more ("condition >= 1.0"); with
+        // the mod every tyre below its durability qualifies (DragRigidbody checks that before).
+        public static float TyreLimit(float limit)
+        {
+            return AlwaysRepairs ? float.PositiveInfinity : limit;
+        }
+
+        // EngineComponent.TyreRepairKitActions sets "condition = 1.0"; with the mod the tyre gains 1.0
+        // instead (a third of a new tyre), up to its durability.
+        public static float TyreRepaired(float repaired, EngineComponent tyre)
+        {
+            if (!AlwaysRepairs || tyre == null) { return repaired; }
+            float condition = Mathf.Min(tyre.condition + 1f, tyre.durability);
+            Messages.Show(ModKeys.TyreKitAlwaysRepairs + ".Repaired", "Tyre repair kit always repairs: condition " + tyre.condition.ToString("0.00") + " -> " + condition.ToString("0.00") + " of " + tyre.durability);
+            return condition;
         }
 
         // ObjectPickup.isInEngine of the tyre in RepairKit.Action: the tyre repair kit works only on

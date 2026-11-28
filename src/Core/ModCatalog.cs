@@ -14,12 +14,26 @@ namespace NorasJalopyMods.Core
         public string Reason { get; }
     }
 
+    // Colour of a three-way switch position: grey (the game's behavior), amber, green, red.
+    public enum SwitchTone { Off, Partial, On, Red }
+
     public sealed class ModOption
     {
-        public ModOption(string value, string label) { Value = value; Label = label; }
+        public ModOption(string value, string label) { Value = value; Label = label; Position = -1; }
+
+        // An option of a three-way switch: position 0 (left), 1 (middle), or 2 (right).
+        public ModOption(string value, string label, int position, SwitchTone tone) : this(value, label)
+        {
+            Position = position;
+            Tone = tone;
+        }
+
         // Written to mods.ini.
         public string Value { get; }
         public string Label { get; }
+        // -1 for a choice in a drop-down list.
+        public int Position { get; }
+        public SwitchTone Tone { get; }
     }
 
     public sealed class ModInfo
@@ -38,6 +52,8 @@ namespace NorasJalopyMods.Core
         // Choices instead of on/off; the first one is the game's own behavior (mod off).
         public IList<ModOption> Options { get; set; } = new List<ModOption>();
         public bool HasOptions => Options.Count > 0;
+        // The options are the three positions of a switch (user, 2026-11-28) instead of a list.
+        public bool ThreeWay => Options.Count == 3 && Options.All(o => o.Position >= 0);
         // More text behind a "?" next to the name (for example the default keys).
         public string Help { get; set; }
         // The switch shows the opposite of the mods.ini key: on = the game's behavior (key not
@@ -67,6 +83,10 @@ namespace NorasJalopyMods.Core
                     if (!keys.Contains(c.OtherKey)) { throw new ArgumentException($"{m.Key}: unknown conflict {c.OtherKey}"); }
                 }
                 if (m.Options.Count == 1) { throw new ArgumentException($"{m.Key}: a mod with options needs at least two"); }
+                if (m.Options.Any(o => o.Position >= 0) && !(m.Options.Count == 3 && m.Options.Select(o => o.Position).OrderBy(p => p).SequenceEqual(new[] { 0, 1, 2 })))
+                {
+                    throw new ArgumentException($"{m.Key}: a three-way switch needs exactly the positions 0, 1, and 2");
+                }
             }
         }
 
@@ -154,7 +174,7 @@ namespace NorasJalopyMods.Core
             new ModInfo
             {
                 Key = ModKeys.ExtraButtons, Name = "Extra buttons", Tab = ModTab.QualityOfLife, Category = "Controls",
-                Description = "Keys for the controls in the driver's seat, and a key to run.",
+                Description = "Keys for the controls in the driver's seat, and a key to run. The ignition needs the key inserted.",
                 Help = "Default keys:\n\n" +
                     "Space\thandbrake\nF\thazard lights\nH\thorn (hold)\nJ\tignition (hold to crank)\nK\twipers\nL\tlights\nR\tradio\n" +
                     "Left Shift\trun while walking\n\nThe keys work in the driver's seat. Changing them follows in a later version.",
@@ -182,13 +202,24 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
+                Key = ModKeys.ThirdPerson, Name = "Third-person view", Tab = ModTab.QualityOfLife, Category = "Car", Warning = true,
+                WarningText = "First version: the camera position is still being tuned and can end up in walls or trees. In this view the mouse still aims from the seat.",
+                Description = "In the car, V switches to a view from behind the car and back. The view stays when you get out and in again.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.MotelRoom1A, Name = "Always room 1A", Tab = ModTab.QualityOfLife, Category = "Motel",
+                Description = "The motel always gives you room 1A.",
+            },
+            new ModInfo
+            {
                 Key = ModKeys.RemoveBackSeatBundle, Name = "Remove the back seat bundle", Tab = ModTab.QualityOfLife, Category = "Car",
                 Description = "Hides the covered bundle on the back seat of the car.",
             },
             new ModInfo
             {
                 Key = ModKeys.NoWearParts, Name = "Engine parts", Tab = ModTab.Cheats, Category = "No Wear",
-                Description = "Engine block, carburettor, air filter, fuel tank, water tank, ignition coil, and battery keep their condition.",
+                Description = "Engine block, carburettor, air filter, fuel tank, water tank, ignition coil, and battery keep their condition; crashes do not crack the windows.",
             },
             new ModInfo
             {
@@ -243,13 +274,18 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
+                Key = ModKeys.SuperRepairKit, Name = "Super repair kit", Tab = ModTab.Cheats, Category = "Repairs",
+                Description = "The repair kit repairs a part completely instead of by one third; each repair costs the kit no more than a normal one.",
+            },
+            new ModInfo
+            {
                 Key = ModKeys.TyreKitUnlimited, Name = "Tyre repair kit unlimited", Tab = ModTab.Cheats, Category = "Repairs",
                 Description = "The tyre repair kit stays in your hand after a repair.",
             },
             new ModInfo
             {
                 Key = ModKeys.TyreKitAlwaysRepairs, Name = "Tyre repair kit always repairs", Tab = ModTab.Cheats, Category = "Repairs",
-                Description = "The tyre repair kit also repairs loose tyres.",
+                Description = "The tyre repair kit repairs any tyre that is not new by one third (the game: only nearly flat tyres, to one third), also loose tyres; no early blow-out afterwards.",
             },
             new ModInfo
             {
@@ -280,7 +316,34 @@ namespace NorasJalopyMods.Core
             new ModInfo
             {
                 Key = ModKeys.NoDustClouds, Name = "No dust clouds", Tab = ModTab.Graphics, Category = "Driving",
-                Description = "Driving on dirt roads raises no dust clouds.",
+                Description = "Driving on dirt roads raises no dust clouds, and grass no smoke.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.ScrapyardParts, Name = "Scrapyard parts", Tab = ModTab.Cheats, Category = "Loot",
+                Description = "How many shelf slots of the scrapyard hold a part (the game: 2 or 3 parts).",
+                Options =
+                {
+                    new ModOption("game", "game", 0, SwitchTone.Off),
+                    new ModOption("half", "half of the slots", 1, SwitchTone.Partial),
+                    new ModOption("all", "all slots", 2, SwitchTone.On),
+                },
+            },
+            new ModInfo
+            {
+                Key = ModKeys.WreckParts, Name = "Wrecks with all engine parts", Tab = ModTab.Cheats, Category = "Loot",
+                Description = "Abandoned wrecks always have every engine part and four tyres; the boot holds what the game puts there.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.MotelGuestMoney, Name = "Motel guests give money", Tab = ModTab.Cheats, Category = "Money",
+                Description = "Knocking on the other motel doors: a guest slides money under the door always, at random (the game), or never.",
+                Options =
+                {
+                    new ModOption("game", "at random", 1, SwitchTone.Partial),
+                    new ModOption("always", "always", 2, SwitchTone.On),
+                    new ModOption("never", "never", 0, SwitchTone.Red),
+                },
             },
             new ModInfo
             {

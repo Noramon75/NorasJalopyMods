@@ -42,6 +42,14 @@ namespace NorasJalopyMods
         public const string IgnoreStolenGoods = "IgnoreStolenGoods";
         public const string ViewDistance = "ViewDistance";
         public const string NoDustClouds = "NoDustClouds";
+        public const string ThirdPerson = "ThirdPerson";
+        public const string SuperRepairKit = "SuperRepairKit";
+        public const string MotelRoom1A = "MotelRoom1A";
+        // Three-way: "game" (default), "always", "never".
+        public const string MotelGuestMoney = "MotelGuestMoney";
+        // Three-way: "game" (default), "half", "all".
+        public const string ScrapyardParts = "ScrapyardParts";
+        public const string WreckParts = "WreckParts";
 
         // Not a mod: on-screen messages whenever a mod acts (for testing).
         public const string DebugMessages = "DebugMessages";

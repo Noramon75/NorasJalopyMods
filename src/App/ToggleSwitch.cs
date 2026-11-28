@@ -26,11 +26,11 @@ namespace NorasJalopyMods.App
             }
         }
 
-        static readonly Color OffColor = Color.FromArgb(158, 158, 158);
-        static readonly Color PartialColor = Color.FromArgb(218, 160, 50);
-        static readonly Color OnColor = Color.FromArgb(0, 150, 90);
-        static readonly Color DisabledColor = Color.FromArgb(215, 215, 215);
-        const TextFormatFlags TextFlags = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix;
+        internal static readonly Color OffColor = Color.FromArgb(158, 158, 158);
+        internal static readonly Color PartialColor = Color.FromArgb(218, 160, 50);
+        internal static readonly Color OnColor = Color.FromArgb(0, 150, 90);
+        internal static readonly Color DisabledColor = Color.FromArgb(215, 215, 215);
+        internal const TextFormatFlags TextFlags = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix;
 
         public ToggleSwitch()
         {
@@ -41,8 +41,8 @@ namespace NorasJalopyMods.App
         }
 
         // Track size and the gap before the text, from the font, so the switch scales with DPI.
-        static Size TrackSize(Font font) { int h = font.Height + 3; return new Size(h * 2, h); }
-        static int Gap(Font font) => font.Height / 2;
+        internal static Size TrackSize(Font font) { int h = font.Height + 3; return new Size(h * 2, h); }
+        internal static int Gap(Font font) => font.Height / 2;
 
         // Left offset of the text; used to align description lines under the text.
         public static int TextIndent(Font font) => TrackSize(font).Width + Gap(font);
@@ -73,6 +73,20 @@ namespace NorasJalopyMods.App
             bool grey = !Enabled || blocked;
             if (grey) { color = DisabledColor; }
 
+            DrawTrack(g, track, color, position);
+
+            var textRect = new Rectangle(TextIndent(Font), 0, Width - TextIndent(Font), Height);
+            TextRenderer.DrawText(g, Text, Font, textRect, grey ? SystemColors.GrayText : ForeColor, TextFlags);
+            if (Focused && ShowFocusCues)
+            {
+                var measured = TextRenderer.MeasureText(Text, Font, Size.Empty, TextFlags);
+                ControlPaint.DrawFocusRectangle(g, new Rectangle(textRect.X - 1, (Height - measured.Height) / 2, measured.Width + 2, measured.Height));
+            }
+        }
+
+        // A rounded track in the given colour with the white thumb at position 0 (left) .. 1 (right).
+        internal static void DrawTrack(Graphics g, Rectangle track, Color color, float position)
+        {
             using (var path = new GraphicsPath())
             {
                 int d = track.Height;
@@ -85,14 +99,6 @@ namespace NorasJalopyMods.App
             int thumb = track.Height - 2 * inset;
             float x = track.X + inset + position * (track.Width - thumb - 2 * inset);
             using (var brush = new SolidBrush(Color.White)) { g.FillEllipse(brush, x, track.Y + inset, thumb, thumb); }
-
-            var textRect = new Rectangle(TextIndent(Font), 0, Width - TextIndent(Font), Height);
-            TextRenderer.DrawText(g, Text, Font, textRect, grey ? SystemColors.GrayText : ForeColor, TextFlags);
-            if (Focused && ShowFocusCues)
-            {
-                var measured = TextRenderer.MeasureText(Text, Font, Size.Empty, TextFlags);
-                ControlPaint.DrawFocusRectangle(g, new Rectangle(textRect.X - 1, (Height - measured.Height) / 2, measured.Width + 2, measured.Height));
-            }
         }
 
         protected override void OnClick(EventArgs e)

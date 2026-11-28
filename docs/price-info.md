@@ -24,7 +24,7 @@ Einkaufswert : 7.3
 Verkaufswert : 3.6
 ```
 
-Together with Price info both lines get the rating and the good's average price, for example `Einkaufswert : 7.3 >>>  Ø13.8`.
+Together with Price info both lines get the rating, for example `Einkaufswert : 7.3 >>>`. The notepad's price label holds about 23 characters per line (134 pixels at font size 16, NGUI shrinks the font when the text does not fit); a longer line wraps and the font shrinks, so the average price is not shown (user screenshot, 2026-11-28).
 
 ## Rating
 

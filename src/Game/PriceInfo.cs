@@ -9,6 +9,7 @@ namespace NorasJalopyMods
     {
         static bool? rating;
         static bool? both;
+        static string lastText;
 
         public static void Notepad(UILabel label, string text, ObjectPickup pickup)
         {
@@ -24,6 +25,13 @@ namespace NorasJalopyMods
             if ((!rating.Value && !both.Value) || (object)pickup == null || !pickup.isTradeGood) { return text; }
             string result = PriceRating.Notepad(Label("ui_pickup_15"), Label("ui_pickup_14"), pickup.buyValue, pickup.sellValue,
                 pickup.supplyNumber, pickup.isPurchased, rating.Value, both.Value);
+            // Diagnostics for test 4: a good showed only "buy : 0" (2026-11-28).
+            if (Messages.Enabled && text != lastText)
+            {
+                lastText = text;
+                Settings.Log("price info: good " + pickup.supplyNumber + ", purchased " + pickup.isPurchased + ", buy " + pickup.buyValue + ", sell " + pickup.sellValue
+                    + ", game text '" + text.Replace("\n", " | ") + "', mod text '" + (result ?? "").Replace("\n", " | ") + "'");
+            }
             return result ?? text;
         }
 

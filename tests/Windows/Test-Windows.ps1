@@ -139,7 +139,15 @@ try {
   $switchMods = @($catalogMods | Where-Object { -not $_.HasOptions })
   Check ($modChecks.Count -eq $switchMods.Count) "main window has one switch per on/off mod ($($modChecks.Count))"
   $choices = @(All $main | Where-Object { $_ -is [Windows.Forms.ComboBox] })
-  Check ($choices.Count -eq $catalogMods.Count - $switchMods.Count) "one drop-down list per mod with options ($($choices.Count))"
+  $threeWays = @(All $main | Where-Object { $_.GetType().Name -eq 'ThreeWaySwitch' })
+  $threeWayMods = @($catalogMods | Where-Object { $_.ThreeWay })
+  Check ($threeWays.Count -eq $threeWayMods.Count -and $threeWays.Count -gt 0) "one three-way switch per three-way mod ($($threeWays.Count))"
+  Check ($choices.Count -eq $catalogMods.Count - $switchMods.Count - $threeWayMods.Count) "one drop-down list per other mod with options ($($choices.Count))"
+  $guests = @($threeWays | Where-Object { $_.Tag.Key -eq 'MotelGuestMoney' })[0]
+  Check ($guests.Text -eq 'Motel guests give money: at random') "a three-way switch starts at the game's option ($($guests.Text))"
+  $guests.SelectedIndex = 2
+  Check ($guests.Text -eq 'Motel guests give money: never') "a three-way switch shows the chosen option ($($guests.Text))"
+  $guests.SelectedIndex = 0
   $multi = @($switchMods | Group-Object { "$($_.Tab)/$($_.Category)" } | Where-Object { $_.Count -gt 1 -and -not ($_.Group | Where-Object { $_.Inverted -or $_.KeepOne }) })
   $allSwitches = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Text -eq 'Select all' })
   Check ($allSwitches.Count -eq $multi.Count) "one Select all per category with several mods ($($allSwitches.Count))"
@@ -178,6 +186,16 @@ try {
       $main.DrawToBitmap($bmp, (New-Object Drawing.Rectangle 0, 0, $main.Width, $main.Height))
       $bmp.Save((Join-Path $PictureDir "main-tab$i.png"))
       $bmp.Dispose()
+      # A tab longer than the window gets a second picture scrolled to its end.
+      $flow = @($tabs.TabPages[$i].Controls | Where-Object { $_ -is [Windows.Forms.FlowLayoutPanel] })
+      if ($flow.Count -gt 0 -and $flow[0].VerticalScroll.Visible) {
+        $flow[0].AutoScrollPosition = New-Object Drawing.Point 0, $flow[0].DisplayRectangle.Height
+        [Windows.Forms.Application]::DoEvents()
+        $bmp = New-Object Drawing.Bitmap $main.Width, $main.Height
+        $main.DrawToBitmap($bmp, (New-Object Drawing.Rectangle 0, 0, $main.Width, $main.Height))
+        $bmp.Save((Join-Path $PictureDir "main-tab$i-end.png"))
+        $bmp.Dispose()
+      }
     }
     $bmp = New-Object Drawing.Bitmap $pathForm.Width, $pathForm.Height
     $pathForm.DrawToBitmap($bmp, (New-Object Drawing.Rectangle 0, 0, $pathForm.Width, $pathForm.Height))

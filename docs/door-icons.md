@@ -8,6 +8,7 @@ Shows the game's animated exit sign (the running-man sign above the car door whe
 
 - Icons appear above closed, unlocked doors (`EnvironmentDoors` with `open` and `isLocked` false) within 30 m of the camera. With [Open all doors](open-doors.md) in the same build, locked doors get one too.
 - The icon sits 0.3 m above the top of the door's collider (2.2 m above the door's origin without collider), turns to the camera, and plays the sign's frames.
+- Version 2.0: `EnvironmentDoors` sits on the door handle, in the plane of the door, so the frame or the wall could hide the icon (user, 2026-11-28). The icon is pulled 0.4 m toward the camera horizontally (at most half the distance).
 - Doors without `EnvironmentDoors` cannot be opened in the game and get no icon.
 
 ## How it works

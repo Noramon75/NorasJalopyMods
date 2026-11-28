@@ -46,20 +46,13 @@ namespace NorasJalopyMods
             return g > 0 ? new string('>', g) : g < 0 ? new string('<', -g) : "Ø";
         }
 
-        // Average of the regular range, e.g. "Ø13.8".
-        public static string Mean(int good, bool buy)
-        {
-            if (!Known(good)) { return ""; }
-            float lo, hi;
-            Range(good, buy, out lo, out hi);
-            return "Ø" + ((lo + hi) / 2f).ToString("0.0", CultureInfo.InvariantCulture);
-        }
-
         // The notepad text for a trade good. The game writes "<sell label> : <sell>\n(<buy label> :
         // : <buy>)" for a purchased good and "<buy label> : <buy>" otherwise.
         // rating (Price info): the relevant line, buy in the shop and sell once purchased, gets the
         // arrows. both (Buy and sell value): both lines, buy first, without the brackets, each
-        // with arrows and the average when rating is on too. Neither: null (keep the game's text).
+        // with arrows when rating is on too. Neither: null (keep the game's text). The notepad's
+        // price label is only about 23 characters wide; a longer line wraps and shrinks the font,
+        // so the average (Mean) is not part of the line (user screenshot, 2026-11-28).
         public static string Notepad(string buyLabel, string sellLabel, float buy, float sell, int good, bool purchased, bool rating, bool both)
         {
             if (!rating && !both) { return null; }
@@ -69,8 +62,8 @@ namespace NorasJalopyMods
             {
                 if (rating)
                 {
-                    buyText += Detail(good, buy, true);
-                    sellText += Detail(good, sell, false);
+                    buyText += Space(Arrows(good, buy, true));
+                    sellText += Space(Arrows(good, sell, false));
                 }
                 return buyText + "\n" + sellText;
             }
@@ -79,12 +72,6 @@ namespace NorasJalopyMods
                 return sellText + Space(Arrows(good, sell, false)) + "\n(" + buyText + ")";
             }
             return buyText + Space(Arrows(good, buy, true));
-        }
-
-        static string Detail(int good, float value, bool buy)
-        {
-            string arrows = Arrows(good, value, buy);
-            return arrows.Length == 0 ? "" : " " + arrows + "  " + Mean(good, buy);
         }
 
         static string Space(string s) => s.Length == 0 ? "" : " " + s;

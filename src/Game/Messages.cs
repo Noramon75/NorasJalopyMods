@@ -24,11 +24,23 @@ namespace NorasJalopyMods
             }
         }
 
+        // The game scene; the main menu runs a car of its own (consumption, mirrors), whose
+        // messages would mean nothing there (user, 2026-11-28).
+        const string GameScene = "Scn2_CheckpointBravo";
+
         public static void Show(string key, string text)
         {
             if (!Enabled) { return; }
-            try { ShowNow(key, text); } catch (Exception e) { Settings.Log("message failed: " + e.Message); }
+            try
+            {
+                if (!InGame()) { return; }
+                ShowNow(key, text);
+            }
+            catch (Exception e) { Settings.Log("message failed: " + e.Message); }
         }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static bool InGame() { return Application.loadedLevelName == GameScene; }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
         static void ShowNow(string key, string text)
