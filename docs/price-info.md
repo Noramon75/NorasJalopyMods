@@ -24,6 +24,8 @@ Einkaufswert : 7.3
 Verkaufswert : 3.6
 ```
 
+Both mods also set the price line to the game's normal price colour (`DragRigidbody.blue`). The game colours that line only for engine parts (red at sell value 0, orange when worn, otherwise blue) and leaves it unchanged for other pickups, so a trade good showed the colour of the part inspected before, for example a red price (user screenshot, 2026-11-28).
+
 Together with Price info both lines get the rating, for example `Einkaufswert : 7.3 >>>`. The notepad's price label holds about 23 characters per line (134 pixels at font size 16, NGUI shrinks the font when the text does not fit); a longer line wraps and the font shrinks, so the average price is not shown (user screenshot, 2026-11-28).
 
 ## Rating

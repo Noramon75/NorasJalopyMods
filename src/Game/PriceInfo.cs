@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using UnityEngine;
 
 namespace NorasJalopyMods
 {
@@ -10,10 +11,24 @@ namespace NorasJalopyMods
         static bool? rating;
         static bool? both;
         static string lastText;
+        static DragRigidbody drag;
 
         public static void Notepad(UILabel label, string text, ObjectPickup pickup)
         {
-            SetText(label, Text(text, pickup));
+            string result = Text(text, pickup);
+            SetText(label, result);
+            if ((object)result != (object)text) { ResetColour(label); }
+        }
+
+        // DragRigidbody colours the price line only for engine parts (red at sell value 0, orange
+        // when worn, else blue) and leaves the colour as it is for other pickups, so a trade good
+        // showed the colour of the part inspected before, for example red (user screenshot,
+        // 2026-11-28). With the mods' text the line gets the game's normal price colour.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void ResetColour(UILabel label)
+        {
+            if (drag == null) { drag = Object.FindObjectOfType(typeof(DragRigidbody)) as DragRigidbody; }
+            if (drag != null) { label.color = drag.blue; }
         }
 
         // The game's text, or the mods' text for a trade good.
