@@ -41,7 +41,7 @@ namespace NorasJalopyMods
             if (LogNoise.IsNoise(message))
             {
                 // Said once per file, so the gap is explained.
-                if (!noiseNoted) { noiseNoted = true; Write("(The uncle's path search warnings \"Couldn't find ... node\" are left out of this file; output_log.txt has them.)"); }
+                if (!noiseNoted) { noiseNoted = true; Write("(Repeated game warnings, the uncle's path search \"Couldn't find ... node\" and \"CollisionMeshData couldn't be created\", are left out of this file; output_log.txt has them.)"); }
                 return;
             }
             if (type == LogType.Log) { Write(message); return; }
