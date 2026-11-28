@@ -15,6 +15,13 @@ namespace NorasJalopyMods
         const float SpeechWait = 6f;
         // Distance from the car to the border window within which a fine is paid.
         const float WindowRange = 25f;
+        // Distance from the car to the home gate or the town gate within which the route is chosen
+        // (user, 2026-11-28: "within about 10 m of the fence").
+        const float GateRange = 10f;
+        // Seconds between two checks of the gates.
+        const float GateInterval = 0.25f;
+
+        static float nextGateCheck;
 
         static bool? passport;
         static bool? fines;
@@ -121,14 +128,71 @@ namespace NorasJalopyMods
         public static void EnsureRoute(BorderLogic border)
         {
             if (!Route) { return; }
-            try { ChooseRoute(border); }
+            try
+            {
+                var generator = border.director == null ? null : border.director.GetComponent(typeof(RouteGenerator)) as RouteGenerator;
+                ChooseRoute(generator, "Border");
+            }
             catch (Exception e) { Settings.Log("Border route: " + e.Message); }
         }
 
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        static void ChooseRoute(BorderLogic border)
+        // Start of CarLogic.Update (every frame, one car): the way on also needs a route where the
+        // uncle opens the home gate or the town gate (user, 2026-11-28: "can we do this for the way
+        // back too? When you get within about 10 m of the fence (also at home), a route is chosen
+        // as well."). Checked 4 times per second. RouteGenerator.routeGenerated is false only from
+        // the night's sleep (BedLogic: DeleteRoute) until a route is chosen, so the choice cannot
+        // repeat, and it does not fire when arriving at a gate with a route already chosen.
+        public static void Approach(CarLogic car)
         {
-            var generator = border.director == null ? null : border.director.GetComponent(typeof(RouteGenerator)) as RouteGenerator;
+            if (!Route) { return; }
+            float now = Time.time;
+            if (now < nextGateCheck) { return; }
+            nextGateCheck = now + GateInterval;
+            try { CheckGates(car); }
+            catch (Exception e) { Settings.Log("Gate route: " + e.Message); }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void CheckGates(CarLogic car)
+        {
+            GameObject director = GameObject.FindWithTag("Director");
+            var generator = director == null ? null : director.GetComponent(typeof(RouteGenerator)) as RouteGenerator;
+            if (generator == null || generator.routeGenerated) { return; }
+            if (generator.routeLevel == 6 && generator.drivingTowardsHome) { return; }
+            // The player drives the car (also stops while the game is paused) and does not read the map.
+            if (!ExtraButtons.InDriverSeat()) { return; }
+            // Only while driving up to the gate: at home the parked car can stand within the range,
+            // and getting in should not choose a route yet (coordinator's decision, 2026-11-28).
+            var control = car.GetComponent(typeof(CarControleScript)) as CarControleScript;
+            if (control == null || control.currentSpeed < MinApproachSpeed) { return; }
+            var map = generator.mapObject == null ? null : generator.mapObject.GetComponent(typeof(MapLogic)) as MapLogic;
+            var book = map == null || map.animatedBook == null ? null : map.animatedBook.GetComponent(typeof(Animator)) as Animator;
+            if (book != null && book.GetBool("isBookOpen")) { return; }
+
+            // Home gate (the uncle's gateObj, the one OpenHomeGate moves) and the gate of the town
+            // the night was spent in (Hub_CitySpawn.gateObj, opened by SpawnRouteN on the way back;
+            // the game takes spawnedHub, else startingEnvironment).
+            Vector3 carPosition = car.transform.position;
+            GameObject uncle = GameObject.FindWithTag("Uncle");
+            var logic = uncle == null ? null : uncle.GetComponent(typeof(UncleLogic)) as UncleLogic;
+            GameObject town = generator.spawnedHub != null ? generator.spawnedHub : generator.startingEnvironment;
+            var hub = town == null ? null : town.GetComponent(typeof(Hub_CitySpawn)) as Hub_CitySpawn;
+            if (!Near(carPosition, logic == null ? null : logic.gateObj) && !Near(carPosition, hub == null ? null : hub.gateObj)) { return; }
+            ChooseRoute(generator, "Gate");
+        }
+
+        // km/h on the speedometer.
+        const float MinApproachSpeed = 2f;
+
+        static bool Near(Vector3 position, GameObject gate)
+        {
+            return gate != null && Vector3.Distance(position, gate.transform.position) <= GateRange;
+        }
+
+        // label: where the choice was made, for the debug message ("Border", "Gate").
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void ChooseRoute(RouteGenerator generator, string label)
+        {
             if (generator == null || generator.routeGenerated) { return; }
             // On the way home from the last country the map shows no routes.
             if (generator.routeLevel == 6 && generator.drivingTowardsHome) { return; }
@@ -160,7 +224,7 @@ namespace NorasJalopyMods
                 case 2: generator.SpawnRoute2(); break;
                 case 3: generator.SpawnRoute3(); break;
             }
-            Messages.Show(ModKeys.AutoRoute, "Border: route " + chosen.routeNumber + " chosen (" + chosen.distance + ")");
+            Messages.Show(ModKeys.AutoRoute, label + ": route " + chosen.routeNumber + " chosen (" + chosen.distance + ")");
             ShowRouteInfo(generator, chosen);
         }
 

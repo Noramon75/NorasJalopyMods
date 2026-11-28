@@ -46,7 +46,7 @@ Mods with a warning sign (⚠) can cause bugs; save before trying them. Saves st
 | Quality of Life | [Always room 1A](docs/motel-and-loot.md) | the motel always gives room 1A |
 | Quality of Life | [Automatic passport handover](docs/border-and-money.md) | the passport goes to the border guard without holding it and clicking |
 | Quality of Life | [Automatic fine payment](docs/border-and-money.md) | the fine is paid when the wallet holds enough, otherwise as in the game |
-| Quality of Life | [Automatic route selection](docs/border-and-money.md) | without a selected route the border picks the first one |
+| Quality of Life | [Automatic route selection](docs/border-and-money.md) | without a selected route the border, the home gate, and the town gates pick the first one |
 | Quality of Life | [Route info](docs/border-and-money.md) | a white text for 6 seconds names the automatically chosen route: length, stop, weather, road |
 | Quality of Life | [Pre-compile game code](docs/stability.md) | compiles the game's code at the title screen, against crashes of the game's runtime |
 | Cheats | [Infinite money](docs/border-and-money.md) | the wallet always holds 10000 |

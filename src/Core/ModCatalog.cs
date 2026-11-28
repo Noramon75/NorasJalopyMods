@@ -282,7 +282,7 @@ namespace NorasJalopyMods.Core
             new ModInfo
             {
                 Key = ModKeys.AutoRoute, Name = "Automatic route selection", Tab = ModTab.QualityOfLife, Category = "Border & routes",
-                Description = "Selects the first route when arriving at the border without one.",
+                Description = "Selects the first route at the border, the home gate, and the town gates when none is chosen.",
             },
             new ModInfo
             {

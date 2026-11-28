@@ -41,7 +41,7 @@ namespace NorasJalopyMods.Core.Tests
                 .Where(m => m.DeclaringType.Scope.Name == PatchInfo.ModAssemblyName).ToList();
             var expected = new[]
             {
-                "Border.BannedNumber", "Border.Penalty", "Border.Purchased", "Border.Search", "Border.Signage", "BorderAuto.EnsureRoute", "BorderAuto.Tick", "BorderSearch.Guard", "CarAutomation.DrivingGo",
+                "Border.BannedNumber", "Border.Penalty", "Border.Purchased", "Border.Search", "Border.Signage", "BorderAuto.Approach", "BorderAuto.EnsureRoute", "BorderAuto.Tick", "BorderSearch.Guard", "CarAutomation.DrivingGo",
                 "Cleaning.Alpha", "Cleaning.SpongeCost", "Comfort.Alarm", "Comfort.Mirror", "Comfort.Repaired", "Comfort.Tick",
                 "Dirt.Level", "Dirt.Rate", "Dirt.Skip", "DoorIcons.Tick", "Dust.Play",
                 "ExtraButtons.Down", "ExtraButtons.HornReleased", "ExtraButtons.IgnitionHeld", "ExtraButtons.IgnitionHovered", "ExtraButtons.IgnitionReleased", "ExtraButtons.KeyChild", "ExtraButtons.WalkSpeed",

@@ -80,6 +80,7 @@ namespace NorasJalopyMods.Core
             ["Laika.PaintDecalsGo"] = 1,
             ["BorderAuto.Tick"] = 1,
             ["BorderAuto.EnsureRoute"] = 1,
+            ["BorderAuto.Approach"] = 1,
             ["FourTyresPerKind.Prefix"] = 3,
             ["FourTyresPerKind.Count"] = 3,
             ["ShopsBuyEverything.Shop"] = 10,
@@ -684,6 +685,7 @@ namespace NorasJalopyMods.Core
             counts["Laika.PaintDecalsGo"] = Postfix(module, "EngineComponentsCataloguePage", "PaintDecalsGo", refs.Get("Laika", "AfterPaintDecalsGo"));
             counts["BorderAuto.Tick"] = Prefix(module, "BorderLogic", "Update", refs.Get("BorderAuto", "Tick"));
             counts["BorderAuto.EnsureRoute"] = Prefix(module, "BorderLogic", "OpenGate", refs.Get("BorderAuto", "EnsureRoute"));
+            counts["BorderAuto.Approach"] = Prefix(module, "CarLogic", "Update", refs.Get("BorderAuto", "Approach"));
         }
 
         // "this" passed to a hook at the end of a parameterless instance method. The method's only

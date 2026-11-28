@@ -37,7 +37,7 @@ namespace NorasJalopyMods
 
         // The player sits in the driver's seat (SeatLogic.isSat of the controller's seat) or drives
         // (RigidbodyController.driving, after a click on the steering wheel), and the game runs.
-        static bool InDriverSeat()
+        internal static bool InDriverSeat()
         {
             if (player == null) { player = Object.FindObjectOfType(typeof(RigidbodyController)) as RigidbodyController; }
             if (player == null || Time.timeScale <= 0f) { return false; }
