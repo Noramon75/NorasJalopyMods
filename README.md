@@ -60,6 +60,7 @@ Mods with a warning sign (⚠) can cause bugs; save before trying them. Saves st
 | Cheats | [No border fines](docs/border-and-money.md) | no driving fines and no fines for found goods |
 | Cheats | [No illegal goods](docs/border-and-money.md) | no trade good is banned at the border |
 | Cheats | [Ignore stolen goods](docs/border-and-money.md) | the border search ignores stolen goods |
+| Cheats | [High acceleration](docs/driving.md) ⚠ | three times the drive torque; top speed unchanged |
 | Cheats | [Weather](docs/weather.md): sun, light rain, heavy rain, fog | which weathers can occur (all on: the game's weather) |
 | Graphics & Sound | [Third-person view](docs/third-person.md) ⚠ | in the car, V switches to a view from behind the car |
 | Graphics & Sound | [Longer view distance](docs/graphics.md) ⚠ | twice the view distance, half the fog |
