@@ -156,6 +156,12 @@ namespace NorasJalopyMods.Core
         {
             new ModInfo
             {
+                Key = ModKeys.PreCompile, Name = "Pre-compile game code", Tab = ModTab.QualityOfLife, Category = "Stability",
+                Description = "Makes the game's random crashes (\"Oops! The game crashed\") much rarer.",
+                Help = "Jalopy runs on an old 64-bit version of the Mono runtime (Unity 4.5). It translates the game's code into machine code only when a piece of code runs for the first time. Those translated pieces call each other with jumps that reach at most 2 GiB in memory.\n\nThe game uses so much memory that code translated late in a session lands far away from the code translated at the start, close to that 2 GiB limit. When a jump crosses it, it lands in the wrong place and the game stops with \"Oops! The game crashed\". This happens at random at a first action of a session: getting into the car, switching on the lights, choosing a route, buying storage. It is a bug of the game's runtime, not of a mod, and the mods hardly change the risk.\n\nThis option translates the code of the game, of the engine, and of the mods at the title screen, while the memory is still nearly empty, so all of it lies close together. Later actions then need almost no new code, and the long jumps no longer happen.\n\nCost: the title screen takes about one and a half seconds longer once per game start. Saves, achievements, and the game's behavior are not changed. The risk becomes much smaller but not zero: the little code that is still translated later can land near the limit.",
+            },
+            new ModInfo
+            {
                 Key = ModKeys.PriceInfo, Name = "Price ratings", Tab = ModTab.QualityOfLife, Category = "Information",
                 Description = "Adds a price rating and the average price to trade goods in the inspector notepad.",
                 Help = "The rating appears after the buy value in a shop or after the sell value once you own the good, followed by the average price. Example: \"Buy: 7.3 \u22D9 \u00D813.8\".\n\n> \u226B \u22D9\tgood to very good price\n< \u226A \u22D8\tbad to very bad price\nno symbol\taverage price\n\nThe reference is the good's usual price range across all countries.",
@@ -250,12 +256,6 @@ namespace NorasJalopyMods.Core
             {
                 Key = ModKeys.AutoRoute, Name = "Automatic route selection", Tab = ModTab.QualityOfLife, Category = "Border & routes",
                 Description = "Selects the first route when arriving at the border without one.",
-            },
-            new ModInfo
-            {
-                Key = ModKeys.PreCompile, Name = "Pre-compile game code", Tab = ModTab.QualityOfLife, Category = "Stability",
-                Description = "Compiles the game's code at the title screen, to prevent crashes later.",
-                Help = "The game's runtime compiles code the first time it runs. Late in a session, new code can end up too far away from older code; a call between them then crashes the game (\"Oops! The game crashed\"), typically at a first action such as getting into the car or switching on the lights.\n\nThis option compiles the game's code and the libraries it uses at the title screen, while the memory is still nearly empty, so later actions need no new code. The title screen takes a few seconds longer; the mod messages show how long.",
             },
             new ModInfo
             {
