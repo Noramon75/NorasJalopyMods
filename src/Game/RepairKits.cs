@@ -97,6 +97,16 @@ namespace NorasJalopyMods
             }
         }
 
+        // The tool rack's spanner (RepairKit.ToolRackSpannerRot) repairs +1 per use up to
+        // durability * spannerDamageLvl (0.33 in the scene, a third). With Super repair kit the
+        // limit is the durability and one use repairs fully (the step goes through RepairCap).
+        public static float RackLevel(float level)
+        {
+            if (!Super) { return level; }
+            Messages.Show(ModKeys.SuperRepairKit + ".Rack", "Super repair kit: the tool rack repairs fully");
+            return 1f;
+        }
+
         // RepairKit.Action refuses a tyre whose condition is 1.0 or more ("condition >= 1.0"); with
         // the mod every tyre below its durability qualifies (DragRigidbody checks that before).
         public static float TyreLimit(float limit)

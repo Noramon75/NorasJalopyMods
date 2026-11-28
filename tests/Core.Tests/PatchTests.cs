@@ -46,7 +46,7 @@ namespace NorasJalopyMods.Core.Tests
                 "Dirt.Level", "Dirt.Rate", "Dirt.Skip", "DoorIcons.Tick", "Dust.Play",
                 "ExtraButtons.Down", "ExtraButtons.HornReleased", "ExtraButtons.IgnitionHeld", "ExtraButtons.IgnitionHovered", "ExtraButtons.IgnitionReleased", "ExtraButtons.KeyChild", "ExtraButtons.WalkSpeed",
                 "Loot.ScrapCount", "Loot.WreckRoll", "Loot.WreckTyres", "Money.Add", "Motel.GuestRoll", "Motel.Room", "NoWear.AddF", "NoWear.SubF", "NoWear.SubI", "OpenDoors.Trigger", "PriceInfo.Notepad",
-                "RepairKits.InEngine", "RepairKits.Inspect", "RepairKits.PopCondition", "RepairKits.RepairCap", "RepairKits.TyreKitDone", "RepairKits.TyreLimit", "RepairKits.TyreRepaired", "RepairKits.Use", "ThirdPerson.Attach", "TimeOfDay.Attach", "ViewDistance.Attach", "Weather.Roll",
+                "RepairKits.InEngine", "RepairKits.Inspect", "RepairKits.PopCondition", "RepairKits.RackLevel", "RepairKits.RepairCap", "RepairKits.TyreKitDone", "RepairKits.TyreLimit", "RepairKits.TyreRepaired", "RepairKits.Use", "ThirdPerson.Attach", "TimeOfDay.Attach", "ViewDistance.Attach", "Weather.Roll",
             };
             Assert.Equal(expected, hooks.Select(h => h.DeclaringType.Name + "." + h.Name).Distinct().OrderBy(n => n, System.StringComparer.Ordinal));
             Assert.All(hooks, h => Assert.NotNull(h.Resolve()));

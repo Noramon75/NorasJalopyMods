@@ -275,7 +275,7 @@ namespace NorasJalopyMods.Core
             new ModInfo
             {
                 Key = ModKeys.SuperRepairKit, Name = "Super repair kit", Tab = ModTab.Cheats, Category = "Repairs",
-                Description = "The repair kit repairs a part completely; each repair costs a normal use.",
+                Description = "The repair kit and the spanner of the tool rack repair a part completely; each repair costs a normal use.",
             },
             new ModInfo
             {

@@ -35,7 +35,7 @@ Use: unpack the package, start `NorasJalopyMods.exe`, choose the Jalopy folder, 
 | Cheats | [Car never dirty](docs/dirt-and-cleaning.md) | no dirt from roads, grass, and puddles |
 | Cheats | [Sponge never runs out](docs/dirt-and-cleaning.md), [Super cleaner](docs/dirt-and-cleaning.md) | the sponge stays clean; one wipe cleans a part |
 | Cheats | [Repair kit unlimited](docs/repair-kits.md), [Tyre repair kit unlimited](docs/repair-kits.md) | the kits are never used up |
-| Cheats | [Super repair kit](docs/repair-kits.md) | the repair kit repairs a part completely |
+| Cheats | [Super repair kit](docs/repair-kits.md) | the repair kit and the tool rack's spanner repair a part completely |
 | Cheats | [Tyre repair kit always repairs](docs/repair-kits.md) | +1 condition on any tyre that is not new, also loose; no early blow-out |
 | Cheats | [Scrapyard parts](docs/motel-and-loot.md): game, half, all | how many shelf slots of the scrapyard hold a part |
 | Cheats | [Wrecks with all engine parts](docs/motel-and-loot.md) | wrecks have every engine part and four tyres |

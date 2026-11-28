@@ -63,6 +63,8 @@ namespace NorasJalopyMods.Core
             ["TyreKitAlwaysRepairs.Limit"] = 1,
             ["TyreKitAlwaysRepairs.Repaired"] = 1,
             ["SuperRepairKit"] = 1,
+            ["SuperRepairKit.RackLevel"] = 1,
+            ["SuperRepairKit.RackStep"] = 1,
             ["MotelRoom1A"] = 2,
             ["MotelGuestMoney"] = 1,
             ["ScrapyardParts"] = 1,
@@ -647,6 +649,27 @@ namespace NorasJalopyMods.Core
                 }
             }
             counts["SuperRepairKit"] = cap;
+
+            // RepairKit.ToolRackSpannerRot: "limit = durability * spannerDamageLvl" (the rack's level
+            // through RepairKits.RackLevel) and "condition + 1.0" (the step through RepairKits.RepairCap).
+            var rack = FindMethod(module, "RepairKit", "ToolRackSpannerRot");
+            var kil = rack.Body.GetILProcessor();
+            int rackLevel = 0, rackStep = 0;
+            foreach (var ins in rack.Body.Instructions.ToList())
+            {
+                if (IsField(ins, OpCodes.Ldfld, "RepairKit", "spannerDamageLvl") && ins.Next.OpCode == OpCodes.Mul)
+                {
+                    kil.InsertAfter(ins, kil.Create(OpCodes.Call, refs.Get("RepairKits", "RackLevel")));
+                    rackLevel++;
+                }
+                else if (IsField(ins, OpCodes.Ldfld, "EngineComponent", "condition") && IsR4(ins.Next, 1f) && ins.Next.Next.OpCode == OpCodes.Add)
+                {
+                    kil.InsertAfter(ins.Next, kil.Create(OpCodes.Call, refs.Get("RepairKits", "RepairCap")));
+                    rackStep++;
+                }
+            }
+            counts["SuperRepairKit.RackLevel"] = rackLevel;
+            counts["SuperRepairKit.RackStep"] = rackStep;
 
             // Motel: roomNumber = Random.Range(0, roomKey.Length) in the start coroutine, and the
             // fallback Random.Range(0, roomBeds.Length) in WakeUpInTown -> Motel.Room.
