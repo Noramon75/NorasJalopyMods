@@ -127,11 +127,14 @@ namespace NorasJalopyMods
         // then the original runs and opens the gate at once.
         public static void EnsureRoute(BorderLogic border)
         {
-            if (!Route) { return; }
+            if (!Route && !InfoText.Enabled) { return; }
             try
             {
                 var generator = border.director == null ? null : border.director.GetComponent(typeof(RouteGenerator)) as RouteGenerator;
-                ChooseRoute(generator, "Border");
+                if (Route) { ChooseRoute(generator, "Border"); }
+                // The gate opens only with a route chosen (OpenGate asks for one otherwise): the
+                // player crosses this border now (Info text's Region).
+                if (InfoText.Enabled) { InfoText.Crossed(generator); }
             }
             catch (Exception e) { Settings.Log("Border route: " + e.Message); }
         }
@@ -178,16 +181,16 @@ namespace NorasJalopyMods
             var logic = uncle == null ? null : uncle.GetComponent(typeof(UncleLogic)) as UncleLogic;
             GameObject town = generator.spawnedHub != null ? generator.spawnedHub : generator.startingEnvironment;
             var hub = town == null ? null : town.GetComponent(typeof(Hub_CitySpawn)) as Hub_CitySpawn;
-            float home = Distance(carPosition, logic == null ? null : logic.gateObj);
+            // After a night in a motel courtyard the game hands that courtyard's gate to the uncle
+            // (BedLogic: uncle.gateObj = HomeLogic.gateObj), so the home gate also covers the fence
+            // of the town on the way out (user, test 9, 2026-11-28: the courtyard fence in Tarnovo).
+            GameObject homeGate = logic == null ? null : logic.gateObj;
+            float home = Distance(carPosition, homeGate);
             float townGate = Distance(carPosition, hub == null ? null : hub.gateObj);
-            // On the way out a town has no gate of its own; its exit is the border checkpoint, whose
-            // gate (BorderLogic.gate) otherwise waits for the passport before the route is asked for
-            // (user, test 9, 2026-11-28: drove up to the fence in Tarnovo, nothing happened).
-            float borderGate = NearestBorderGate(carPosition, now);
-            float nearest = Mathf.Min(home, Mathf.Min(townGate, borderGate));
+            float nearest = Mathf.Min(home, townGate);
             if (nearest > GateRange)
             {
-                if (nearest < 40f) { GateLog(now, "no gate within " + GateRange + " m (home " + Round(home) + ", town " + Round(townGate) + ", border " + Round(borderGate) + ")"); }
+                GateLog(now, "no gate within " + GateRange + " m (uncle " + (logic == null ? "missing" : "found") + ", home gate " + (homeGate == null ? "-" : PathOf(homeGate.transform)) + " at " + Round(home) + " m, town gate at " + Round(townGate) + " m)");
                 return;
             }
             ChooseRoute(generator, "Gate");
@@ -206,9 +209,6 @@ namespace NorasJalopyMods
             nextGateLog = now + 2f;
             Settings.Log("Gate route: " + reason);
         }
-        static BorderLogic[] borders = new BorderLogic[0];
-        static float nextBorderScan;
-
         static float Distance(Vector3 position, GameObject gate)
         {
             return gate == null ? float.MaxValue : Vector3.Distance(position, gate.transform.position);
@@ -216,25 +216,11 @@ namespace NorasJalopyMods
 
         static string Round(float metres) { return metres == float.MaxValue ? "-" : Mathf.RoundToInt(metres).ToString(); }
 
-        // The border checkpoints come and go with the towns; the list is refreshed every 5 seconds.
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        static float NearestBorderGate(Vector3 position, float now)
+        static string PathOf(Transform t)
         {
-            if (now >= nextBorderScan)
-            {
-                nextBorderScan = now + 5f;
-                UnityEngine.Object[] found = UnityEngine.Object.FindObjectsOfType(typeof(BorderLogic));
-                borders = new BorderLogic[found.Length];
-                for (int i = 0; i < found.Length; i++) { borders[i] = found[i] as BorderLogic; }
-            }
-            float best = float.MaxValue;
-            foreach (BorderLogic b in borders)
-            {
-                if (b == null) { continue; }
-                float d = Distance(position, b.gate);
-                if (d < best) { best = d; }
-            }
-            return best;
+            string path = t.name;
+            for (Transform p = t.parent; p != null; p = p.parent) { path = p.name + "/" + path; }
+            return path;
         }
 
         // label: where the choice was made, for the debug message ("Border", "Gate").
