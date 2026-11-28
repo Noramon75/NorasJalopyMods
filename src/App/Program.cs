@@ -34,7 +34,7 @@ namespace NorasJalopyMods.App
             }
         }
 
-        // "Noras Jalopy Mods v2.0-prev (68)": major.minor (patch if not 0), the suffix until the
+        // "Noras Jalopy Mods v2.0-prev (Build: 68)": major.minor (patch if not 0), the suffix until the
         // release, and the build number of a package build (scripts/package.sh).
         public static string Title
         {
@@ -48,7 +48,7 @@ namespace NorasJalopyMods.App
                 var v = typeof(Program).Assembly.GetName().Version;
                 string number = v.Major + "." + v.Minor + (v.Build > 0 ? "." + v.Build : "");
                 string build = typeof(Program).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "BuildNumber")?.Value;
-                return "Noras Jalopy Mods v" + number + suffix + (string.IsNullOrEmpty(build) ? "" : " (" + build + ")");
+                return "Noras Jalopy Mods v" + number + suffix + (string.IsNullOrEmpty(build) ? "" : " (Build: " + build + ")");
             }
         }
 

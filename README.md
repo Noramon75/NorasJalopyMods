@@ -116,7 +116,7 @@ scripts/package.sh
 ```
 
 - Both scripts pass their arguments to `dotnet`, for example `scripts/gate.sh -p:GameManaged=<path>`.
-- The version is `VersionPrefix`/`VersionSuffix` in `Directory.Build.props`; the window title shows it (`v2.0-prev`). A package build adds its build number (`v2.0-prev (68)`), counted up by every run of `scripts/package.sh` in the untracked file `.local/data/build-number`.
+- The version is `VersionPrefix`/`VersionSuffix` in `Directory.Build.props`; the window title shows it (`v2.0-prev`). A package build adds its build number (`v2.0-prev (Build: 68)`), counted up by every run of `scripts/package.sh` in the untracked file `.local/data/build-number`.
 - The patched game DLL must have a known hash (`src/Core/PatchInfo.cs`); when the hooks change, the tests print the new hash.
 - The app icon is made from the game's Steam artwork and is not in the repository; the build embeds the file in the MSBuild property `AppIcon` (default `.local/data/app.ico`) when it exists, otherwise the app has the default icon.
 
