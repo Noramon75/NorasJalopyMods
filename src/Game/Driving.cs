@@ -31,7 +31,7 @@ namespace NorasJalopyMods
         // based on, and the smoothed slope. TorqueControle does not set the torque in every step
         // (handbrake on, nobody driving, standing still at the speed limit checks), so the collider
         // keeps the old value; adding to that again every step made the torque grow without limit,
-        // and the car shot off when the handbrake was released (user, test 6, 2026-11-28: 0 to
+        // and the car shot off when the handbrake was released (0 to
         // 120 km/h in 2 s).
         struct Wheel { public float Torque; public float Base; public float Slope; }
         static readonly Dictionary<int, Wheel> wheels = new Dictionary<int, Wheel>();
@@ -47,7 +47,7 @@ namespace NorasJalopyMods
             bool known = wheels.TryGetValue(id, out last);
             // The direction the wheel rolls along the ground; positive torque pushes that way, so its
             // height component is the slope in the driving direction. The car body's own forward
-            // axis points sideways (third-person finding, 2026-11-28). In the air the slope eases
+            // axis points sideways (third-person finding). In the air the slope eases
             // back towards flat.
             WheelHit hit;
             bool grounded = collider.GetGroundHit(out hit);
@@ -63,7 +63,7 @@ namespace NorasJalopyMods
 
         // High acceleration: the game sets positive torque only below its speed limit, so the top
         // speed stays and the engine sound table is not overrun (the cause of the overspeed in
-        // test 6 was the uphill assist without a limit).
+        // an earlier version was the uphill assist without a limit).
         static float High(WheelScriptPC wheel, float baseTorque)
         {
             if (!high.Value || !wheel.isBeingDriven || wheel.isBeingPushed || baseTorque <= 0f) { return 0f; }
@@ -96,7 +96,7 @@ namespace NorasJalopyMods
     // with the mod the divisor is MapDivisor, so a route adds about its map km.
     public static class Odometer
     {
-        // From the user's measurement (2026-11-28): a 210 km route added about 120 km, so 32 / 1.75.
+        // From a measurement: a 210 km route added about 120 km, so 32 / 1.75.
         public const float MapDivisor = 22f;
         static bool? fix;
         static bool? map;

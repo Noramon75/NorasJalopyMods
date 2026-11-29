@@ -48,19 +48,19 @@ namespace NorasJalopyMods.Core
         public bool Warning { get; set; }
         public string WarningText { get; set; }
         public IList<ModConflict> Conflicts { get; set; } = new List<ModConflict>();
-        // Mods that must be on while this one is set differently from the game (user, 2026-11-29:
-        // Fully stocked wrecks needs the wreck fix); the app switches them on and keeps them on.
+        // Mods that must be on while this one is set differently from the game
+        // (Fully stocked wrecks needs the wreck fix); the app switches them on and keeps them on.
         public IList<string> Requires { get; set; } = new List<string>();
         // Choices instead of on/off; the first one is the game's own behavior (mod off).
         public IList<ModOption> Options { get; set; } = new List<ModOption>();
         public bool HasOptions => Options.Count > 0;
-        // The options are the three positions of a switch (user, 2026-11-28) instead of a list.
+        // The options are the three positions of a switch instead of a list.
         public bool ThreeWay => Options.Count == 3 && Options.All(o => o.Position >= 0);
-        // A switch plus a drop-down list (user, 2026-11-29): off = the first option (the game),
+        // A switch plus a drop-down list: off = the first option (the game),
         // on = the option chosen in the list, which holds the other options.
         public bool SwitchWithList { get; set; }
         // Steam achievements the mod prevents or endangers (null: none); the app shows a red trophy
-        // with this text as its tooltip (user, 2026-11-28).
+        // with this text as its tooltip.
         public string Achievements { get; set; }
         // More text behind a "?" next to the name (for example the default keys).
         public string Help { get; set; }
@@ -229,7 +229,7 @@ namespace NorasJalopyMods.Core
             {
                 Key = ModKeys.ExtraButtons, Name = "Extra key bindings", Tab = ModTab.QualityOfLife, Category = "Controls",
                 Description = "Adds keyboard controls for the car and a key for running on foot.",
-                // Short on purpose (user, 2026-11-29): the keys themselves are listed on the game's page.
+                // Short on purpose: the keys themselves are listed on the game's page.
                 Help = "Adds a number of new key functions: in the car (lights, indicators, horn, doors, windows, the key, the travel book and more) and on foot (running).\n\nYou can see and change all of them in the game's options menu: Options > Gameplay > key input, then the KEYS button at the bottom left.",
             },
             new ModInfo
@@ -494,7 +494,7 @@ namespace NorasJalopyMods.Core
                 Key = ModKeys.HighAcceleration, Name = "High acceleration", Tab = ModTab.Cheats, Category = "Driving", Warning = true,
                 WarningText = "Wheels may spin, and the car is hard to control on wet roads.",
                 Description = "The car accelerates three times as fast; the top speed stays the same.",
-                // Both raise the same torque; together uphill they gave up to 4.5 times (user, test 8).
+                // Both raise the same torque; together uphill they gave up to 4.5 times.
                 Conflicts =
                 {
                     new ModConflict(ModKeys.SlopeAssist, "High acceleration already gives the car more power uphill too."),

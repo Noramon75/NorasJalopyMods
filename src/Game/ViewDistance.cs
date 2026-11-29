@@ -16,11 +16,11 @@ namespace NorasJalopyMods
         public static void Attach(RouteGenerator rg)
         {
             // Info text starts here too: this prefix already exists, so it needs no patch site of
-            // its own (user, 2026-11-28).
+            // its own.
             InfoText.Attach();
-            // Fixed time of day as well (user, 2026-11-29).
+            // Fixed time of day as well.
             TimeOfDay.Attach(rg);
-            // And the Laika shop in Berlin (user, 2026-11-29).
+            // And the Laika shop in Berlin.
             LaikaBerlin.Attach(rg);
             if (!Settings.On(ModKeys.ViewDistance)) { return; }
             Camera cam = Camera.main;

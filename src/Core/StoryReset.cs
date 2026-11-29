@@ -3,14 +3,14 @@ using System.IO;
 
 namespace NorasJalopyMods.Core
 {
-    // Reset story (Cheats, a button; user, 2026-11-29): the uncle's story can be played again on an
+    // Reset story (Cheats, a button): the uncle's story can be played again on an
     // existing save. The game keeps "story finished" in the save entry uncleStoryCompleted (Easy
     // Save 2, one file per entry in the save folder); while it is true the uncle is sent away on
     // every load. A new game deletes that entry, and so does the reset. The diary stamps
     // (stampSave0..5) and uncleTutorialCompleted stay (false would stop the game from saving the car).
     // The reset also puts the save at home, as the pause menu's "save and return home" does
     // (SaveData(3): routeLevel 0, hubSpawn.txt deleted), so the story starts again from Berlin
-    // without driving or porting home first (user, 2026-11-29).
+    // without driving or porting home first.
     public static class StoryReset
     {
         public const string Entry = "uncleStoryCompleted";

@@ -48,7 +48,7 @@ namespace NorasJalopyMods
         // each part on a free shelf slot and removes the slot, so at most one part per slot.
         // With the mod the slots that are not on a shelf board are removed first: 52 of the 60
         // SpawnNodes lie on two board heights (26 each); the other 8 sit lower or off the shelves,
-        // and their parts ended on the floor or in mid-air (user screenshots, 2026-11-28).
+        // and their parts ended on the floor or in mid-air.
         public static int ScrapCount(int min, int max, ScrapYard yard)
         {
             string mode = Settings.Value(ModKeys.ScrapyardParts);
@@ -86,7 +86,7 @@ namespace NorasJalopyMods
         // Replaces Random.Range(0, 8) in ScrapYard.DefineLockSystem, the roll that breaks one part
         // of the gate at the scrapyard entrance (fuel tank, battery, engine, carburettor). With
         // Scrapyard gate always works the roll matches no case, and the four parts get just what
-        // one opening needs (user, 2026-11-28): condition 1, 1 litre fuel, 10 % charge (GateOpen
+        // one opening needs: condition 1, 1 litre fuel, 10 % charge (GateOpen
         // uses 1 fuel and 10 charge). The gate has no water tank.
         public static int GateLock(int min, int max, ScrapYard yard)
         {
@@ -137,7 +137,7 @@ namespace NorasJalopyMods
         // tyres, and no licence plate (about one wreck in 16). Nine of the ten compares have that
         // off-by-one; the length they compare against goes through here and is one less with the
         // fix, so "n > length - 1" is the game's own "n >= length" of the tenth compare. Fully
-        // stocked wrecks needs the fix (user, 2026-11-29), so it is on with either switch.
+        // stocked wrecks needs the fix, so it is on with either switch.
         public static int BootLength(int length)
         {
             if (bootFix == null) { bootFix = Settings.On(ModKeys.WreckBootFix) || Settings.On(ModKeys.WreckParts); }

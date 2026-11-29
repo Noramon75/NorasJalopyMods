@@ -48,7 +48,7 @@ namespace NorasJalopyMods.App
         readonly Label backupValue = NewValue();
         readonly Label settingsValue = NewValue();
         readonly Label savesValue = NewValue();
-        // Active mods per tab under Settings (user, 2026-11-29); the last line is the total.
+        // Active mods per tab under Settings; the last line is the total.
         readonly FlowLayoutPanel modsValue = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false, Margin = new Padding(15, 0, 3, 8) };
         // The status line (StatusStrip at the bottom): what Apply would change, or the result of the last action.
         readonly ToolStripStatusLabel pendingLabel = new ToolStripStatusLabel { Spring = true, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.DarkGoldenrod };
@@ -88,10 +88,9 @@ namespace NorasJalopyMods.App
 
         void BuildLayout()
         {
-            // Tab order (user, 2026-11-27): Game, Quality of Life, Economy, Cheats; Graphics added last;
-            // About after Graphics (user, 2026-11-28), shown as "Graphics & Sound" since sound mods
-            // joined it (user, 2026-11-28). A tab without mods (Economy in 2.0) is not shown (user,
-            // 2026-11-28).
+            // Tab order: Game, Quality of Life, Economy, Cheats; Graphics added last;
+            // About after Graphics, shown as "Graphics & Sound" since sound mods
+            // joined it. A tab without mods (Economy in 2.0) is not shown.
             var tabs = new TabControl { Dock = DockStyle.Fill };
             tabs.TabPages.Add(BuildGameTab());
             foreach (ModTab tab in TabOrder)
@@ -112,12 +111,12 @@ namespace NorasJalopyMods.App
                         inner.Controls.Add(new Label { Text = note, AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(3, 3, 3, 6) });
                     }
                     // On/off mods and three-way mods with an "on" option (Scrapyard parts: all slots), so a
-                    // category like Parts with one of each gets a "Select all" too (user, 2026-11-28).
+                    // category like Parts with one of each gets a "Select all" too.
                     var keys = inCategory.Where(m => !m.HasOptions || OnIndex(m) > 0).Select(m => m.Key).ToList();
                     // No "Select all" where switches are inverted or one must stay on (Weather).
                     if (keys.Count > 1 && !inCategory.Any(m => m.Inverted || m.KeepOne != null))
                     {
-                        // Bold, so it stands out from the mods (user, 2026-11-28).
+                        // Bold, so it stands out from the mods.
                         var all = new ToggleSwitch { Text = "Select all", AutoCheck = false, ThreeState = true, Margin = new Padding(3, 3, 3, 6), Font = new Font(Font, FontStyle.Bold) };
                         all.Click += (s, e) => ToggleAll(keys);
                         allBoxes[all] = keys;
@@ -142,7 +141,7 @@ namespace NorasJalopyMods.App
                         inner.Controls.Add(WithHelp(box, mod));
                         if (described)
                         {
-                            // The warning text is in the tooltip only (user, 2026-11-27).
+                            // The warning text is in the tooltip only.
                             inner.Controls.Add(new Label
                             {
                                 Text = mod.Description,
@@ -162,7 +161,7 @@ namespace NorasJalopyMods.App
 
             tabs.TabPages.Add(BuildAboutTab());
 
-            // Footer (user, 2026-11-29): the debug switches on the left, Apply and Reset beside them
+            // Footer: the debug switches on the left, Apply and Reset beside them
             // with Start game below Reset; the status line is a StatusStrip below.
             var footer = new TableLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 3, Padding = new Padding(10, 6, 10, 8) };
             footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -181,7 +180,7 @@ namespace NorasJalopyMods.App
             footer.Controls.Add(debugRow, 0, 0);
             footer.Controls.Add(applyButton, 1, 0);
             footer.Controls.Add(resetButton, 2, 0);
-            // Directly below the debug switch (user, 2026-11-28).
+            // Directly below the debug switch.
             hideWearBox.AutoSize = true;
             hideWearBox.Margin = new Padding(3, 6, 0, 2);
             footer.Controls.Add(hideWearBox, 0, 1);
@@ -204,8 +203,8 @@ namespace NorasJalopyMods.App
             AcceptButton = applyButton;
         }
 
-        // The switch, followed by the warning sign (its text in the sign's own tooltip, user
-        // 2026-11-27) and a "?" that shows the mod's help text (for example the default keys).
+        // The switch, followed by the warning sign (its text in the sign's own
+        // tooltip) and a "?" that shows the mod's help text (for example the default keys).
         Control WithHelp(Control box, ModInfo mod)
         {
             if (!mod.Warning && string.IsNullOrEmpty(mod.Help) && string.IsNullOrEmpty(mod.Achievements)) { return box; }
@@ -229,8 +228,8 @@ namespace NorasJalopyMods.App
             return line;
         }
 
-        // A flat, transparent button with blue text instead of a link: the bare "?" was hard to hit
-        // (user, 2026-11-29); the button's whole area reacts.
+        // A flat, transparent button with blue text instead of a link: the bare "?" was hard to hit;
+        // the button's whole area reacts.
         Button MakeHelpButton(string name, string text)
         {
             var help = new Button
@@ -290,7 +289,7 @@ namespace NorasJalopyMods.App
             inner.Controls.Add(description);
         }
 
-        // A switch plus a drop-down list (user, 2026-11-29: Fixed time of day): off = the game (option
+        // A switch plus a drop-down list (Fixed time of day): off = the game (option
         // 0), on = the option chosen in the list. The list holds options 1..n, is usable only while
         // the switch is on, and keeps its choice while the switch is off.
         void AddSwitchWithList(FlowLayoutPanel inner, ModInfo mod)
@@ -331,7 +330,7 @@ namespace NorasJalopyMods.App
             }
         }
 
-        // Reset story (user, 2026-11-29): a one-time action, so a button instead of a switch, with
+        // Reset story: a one-time action, so a button instead of a switch, with
         // the rewind glyph, a warning sign, and a question before it acts. Not a mod: no mods.ini
         // key, not counted under Mods active.
         GroupBox BuildStoryGroup()
@@ -362,7 +361,7 @@ namespace NorasJalopyMods.App
             return group;
         }
 
-        // The button only marks the reset; Apply does it (user, 2026-11-29: the move to Berlin
+        // The button only marks the reset; Apply does it (the move to Berlin
         // happens on Apply, with the warning that it cannot be undone after that). A second click
         // drops the mark.
         readonly Label storyName = new Label { Text = "Reset story", AutoSize = true, Margin = new Padding(0, 7, 3, 0) };
@@ -375,7 +374,7 @@ namespace NorasJalopyMods.App
                 SetStoryResetPending(false);
                 return;
             }
-            // Short on purpose; the details are in the "?" (user, 2026-11-29).
+            // Short on purpose; the details are in the "?".
             if (MessageBox.Show(this, "Reset the uncle's story on Apply? Are you sure?\nThe save is moved home to Berlin; this cannot be undone after Apply.",
                 "Reset story", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) { return; }
             SetStoryResetPending(true);
@@ -413,16 +412,15 @@ namespace NorasJalopyMods.App
             }
         }
 
-        // Small icon buttons on the tab Game keep its rows the height of one text line (user,
-        // 2026-11-28); the glyphs are from Segoe MDL2 Assets (Windows 10 and 11), the tooltip names
-        // the action.
+        // Small icon buttons on the tab Game keep its rows the height of one text line;
+        // the glyphs are from Segoe MDL2 Assets (Windows 10 and 11), the tooltip names the action.
         const string GlyphSelect = "\uE70F";    // Edit
         const string GlyphRestore = "\uE7A7";   // Undo
         const string GlyphOpen = "\uE8B7";      // Folder
         const string GlyphDelete = "\uE74D";    // Delete
         const string GlyphRewind = "\uEB9E";    // Rewind
 
-        // Flat and transparent like the "?" buttons, black glyph (user, 2026-11-29); high enough that
+        // Flat and transparent like the "?" buttons, black glyph; high enough that
         // the glyph is not cut off at the bottom.
         static Button IconButton(string glyph, string name)
         {
@@ -439,10 +437,10 @@ namespace NorasJalopyMods.App
             return button;
         }
 
-        // A value below its bold title (user, 2026-11-29: more room for long paths).
+        // A value below its bold title (more room for long paths).
         static Label NewValue() => new Label { AutoSize = true, Margin = new Padding(15, 0, 3, 8), MaximumSize = new Size(690, 0) };
 
-        // The tab About (user, 2026-11-28): what the app is, how it works, and its license.
+        // The tab About: what the app is, how it works, and its license.
         TabPage BuildAboutTab()
         {
             var page = new TabPage("About") { Padding = new Padding(12), UseVisualStyleBackColor = true };
@@ -462,7 +460,7 @@ namespace NorasJalopyMods.App
                 row.Controls.Add(new Label { Text = text, AutoSize = true, MaximumSize = new Size(width - 20, 0), Margin = Padding.Empty, UseMnemonic = false });
                 return row;
             }
-            // Shortened (user, 2026-11-29): no title line, no "How it works", no "Have fun".
+            // Shortened: no title line, no "How it works", no "Have fun".
             flow.Controls.Add(Para("A mod collection for Jalopy, game version 1.0 (Steam: Properties > Betas > original_jalopy): " +
                 "quality-of-life tweaks, cheats, and a few graphics options, switched on and off in this app."));
             flow.Controls.Add(Head("Use at your own risk"));
@@ -494,8 +492,8 @@ namespace NorasJalopyMods.App
             var openSettings = IconButton(GlyphOpen, "Open the settings folder");
             tips.SetToolTip(openSettings, "Opens the folder with mods.ini and the backups in Explorer.");
             openSettings.Click += (s, e) => OpenFolder(paths.Root);
-            // Order (user, 2026-11-29): the game and its files first, then what the app keeps;
-            // null marks the separator. Restore original sits at the backup it uses (user, 2026-11-27).
+            // Order: the game and its files first, then what the app keeps;
+            // null marks the separator. Restore original sits at the backup it uses.
             var rows = new (string Title, Control Value, string Tip, Button Action)?[]
             {
                 ("Game version", versionValue, "Identified by the SHA-256 of Assembly-UnityScript.dll; only game version 1.0 is supported.", null),
@@ -727,7 +725,7 @@ namespace NorasJalopyMods.App
             resetButton.Enabled = current.AnyMod || saved.AnyMod;
         }
 
-        // A switch's tooltip only says why it is blocked (user, 2026-11-27); the warning text is
+        // A switch's tooltip only says why it is blocked; the warning text is
         // on the warning sign.
         static string Tip(ModInfo mod, string blockReason)
         {
@@ -754,7 +752,7 @@ namespace NorasJalopyMods.App
         }
 
         // "up to date" when byte for byte the same as this app's; otherwise "different version" with
-        // the installed one in brackets (user, 2026-11-29): its file version is the app version plus
+        // the installed one in brackets: its file version is the app version plus
         // the build number of the package (none for a development build).
         string ModFileText()
         {
@@ -792,7 +790,7 @@ namespace NorasJalopyMods.App
             steamValue.Text = game.BuildInfo ?? "not in a Steam library";
             gameFileValue.Text = GameFileText();
             modFileValue.Text = ModFileText();
-            // Not installed black, up to date green, a different version orange (user, 2026-11-29).
+            // Not installed black, up to date green, a different version orange.
             modFileValue.ForeColor = !game.ModAssemblyPresent ? SystemColors.ControlText
                 : ModAssemblyCurrent() ? Color.Green : Color.DarkOrange;
             backupValue.Text = BackupText();
@@ -869,7 +867,7 @@ namespace NorasJalopyMods.App
                 current.AnyMod ? "Applied. The changes take effect at the next game start." : "No mod selected: the original game files are back.");
         }
 
-        // All mods off at once (user, 2026-11-27): writes mods.ini, leaves the game files as they
+        // All mods off at once: writes mods.ini, leaves the game files as they
         // are; with all keys off the patched game behaves like the original.
         void ResetMods()
         {

@@ -3,8 +3,8 @@ namespace NorasJalopyMods
     // Weightless items: goods, parts, crates, and other items (ObjectPickup) add nothing to the
     // car's boot and total weight, so a full car drives like an empty one. Only items: the car with
     // its installed parts (EngineComponent.weight, extras), the player, and the uncle keep their
-    // weight (user, 2026-11-29). The items' physics mass stays as in the game, so throwing and
-    // bumping feel the same; the user's fallback of 0.1 for physics is therefore not needed.
+    // weight. The items' physics mass stays as in the game, so throwing and
+    // bumping feel the same; a fallback of 0.1 for physics is therefore not needed.
     public static class Weightless
     {
         static bool? on;

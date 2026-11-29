@@ -46,7 +46,7 @@ namespace NorasJalopyMods.Core
 
         // A mod differs from the game's behavior: an on/off mod whose key is set (for an inverted
         // switch that is the switch off), a mod with options at any option but the first. A switch
-        // with a list (Fixed time of day) is one mod whatever hour is chosen (user, 2026-11-29).
+        // with a list (Fixed time of day) is one mod whatever hour is chosen.
         public bool IsActive(ModInfo mod) => mod.HasOptions
             ? !string.Equals(Choice(mod), mod.Options[0].Value, StringComparison.OrdinalIgnoreCase)
             : Selected.Contains(mod.Key);

@@ -85,7 +85,7 @@ namespace NorasJalopyMods
         // first slots again that AfterExtrasGo hid on an extras page with fewer than three offers;
         // the extras page hides them again at its end. Before, only the paints page showed them
         // again, so after an empty extras page the next other category lacked its first three
-        // entries (user, test 9, 2026-11-29).
+        // entries.
         public static void BeforeComponentGo(EngineComponentsCataloguePage page)
         {
             if (!AllExtras && !NoTwice) { return; }
@@ -232,7 +232,7 @@ namespace NorasJalopyMods
         }
 
         // Always 2 plain paints (slots 1-2), 2 pearl paints (metallic cans, slots 3-4), and 3 decals
-        // (slots 5-7) (user, test 8, 2026-11-28): the game's 4 picks go back into the pool, and the
+        // (slots 5-7): the game's 4 picks go back into the pool, and the
         // 7 offers are drawn from all 33 again; when one kind runs short the others fill up.
         const int PlainSlots = 2, PearlSlots = 2;
 
@@ -306,7 +306,7 @@ namespace NorasJalopyMods
         // The paints and decals page shares the slots with the extras page, and PaintDecalsGo only
         // sets the sprites of the first three, expecting them visible. With every extra installed
         // they stayed hidden from the extras page, so the paint page showed only some offers
-        // (user, test 6, 2026-11-28: all extras installed, three offers at 40 could not be bought).
+        // (all extras installed, three offers at 40 could not be bought).
         [MethodImpl(MethodImplOptions.NoInlining)]
         static void ShowHiddenSlots(EngineComponentsCataloguePage page)
         {

@@ -9,7 +9,7 @@
          app's comparison of the installed mod assembly reports only real changes. -->
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <!-- The build number of scripts/package.sh as the fourth part of every file version (app,
-         Core, mod assembly; user, 2026-11-29); the app shows the installed mod file's. Builds
+         Core, mod assembly); the app shows the installed mod file's. Builds
          without it (the gate) have 0 there. -->
     <FileVersion Condition="'$(BuildNumber)' != ''">$(VersionPrefix).$(BuildNumber)</FileVersion>
     <Authors>Noramon75</Authors>

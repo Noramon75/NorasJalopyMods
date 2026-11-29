@@ -27,7 +27,7 @@ namespace NorasJalopyMods
             return places < TyresPerKind ? places : TyresPerKind;
         }
 
-        // The sell value a shop pays (user, 2026-11-28: a shop never refuses a good). A value above 0
+        // The sell value a shop pays (a shop never refuses a good). A value above 0
         // is the game's; otherwise 34 % of the original sell value (the game's lowest tier for worn
         // parts, rounded to whole money like the game does, at least 1), else half the buy value. An
         // item without any price (key, passport, wallet, map) stays at 0, so a shop still refuses it

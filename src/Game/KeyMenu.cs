@@ -7,7 +7,7 @@ using Object = UnityEngine.Object;
 namespace NorasJalopyMods
 {
     // The Extra key bindings pages on the game's key binding page, in the title menu (MainMenuBook)
-    // and the pause menu (mainMenu) (user, 2026-11-28; the game's own page has no room for the
+    // and the pause menu (mainMenu) (the game's own page has no room for the
     // mod's actions). A "KEYS n/3" button, a clone of Accept, cycles the game's page (1), page 2 and
     // page 3 (KeyBindingsFormat.PageColumns). The rows are clones of the game's first row of each
     // column, so fonts, positions, and key pictures match; while page 2 or 3 shows, the game's rows
@@ -172,7 +172,7 @@ namespace NorasJalopyMods
         internal static List<KeyConflict> Conflicts()
         {
             if (work == null) { return new List<KeyConflict>(); }
-            // The game's current bindings, edits on its own page included (user, 2026-11-29).
+            // The game's current bindings, edits on its own page included.
             string[] assigned = openTitle != null ? openTitle.assignedInputStrings : openPause != null ? openPause.assignedInputStrings : null;
             return KeyBindingsFormat.Conflicts(work, assigned);
         }

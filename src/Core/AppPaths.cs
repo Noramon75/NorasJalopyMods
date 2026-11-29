@@ -51,7 +51,7 @@ namespace NorasJalopyMods.Core
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "AppData", "LocalLow", "MinskWorks", "Jalopy");
 
         // A path as the app shows it: the user's folders as %APPDATA%, %LOCALAPPDATA%, or
-        // %USERPROFILE% (user, 2026-11-29: saves width). Matches whole folder names only, ignoring
+        // %USERPROFILE% (saves width). Matches whole folder names only, ignoring
         // case; other paths stay as they are.
         public static string Short(string path) => Short(path, new[]
         {

@@ -1,6 +1,6 @@
 # Stability: pre-compile game code
 
-Behavior behind the mod Pre-compile game code, from crash dumps of game 1.0 (Windows, 64-bit player, Unity 4.5.3) of 2026-11-27 and 2026-11-28.
+Behavior behind the mod Pre-compile game code, from crash dumps of game 1.0 (Windows, 64-bit player, Unity 4.5.3).
 
 ## The crash
 
@@ -10,7 +10,7 @@ Behavior behind the mod Pre-compile game code, from crash dumps of game 1.0 (Win
 
 ## Measurements
 
-A temporary diagnostics probe (removed again for the release) compiled one unused method every 15 seconds in the game scene and logged where its code lands and how far that is from code compiled at the title screen (automated runs on the user's PC, 2026-11-28, save continued at home, 2560 x 1440):
+A temporary diagnostics probe (removed again for the release) compiled one unused method every 15 seconds in the game scene and logged where its code lands and how far that is from code compiled at the title screen (automated runs, save continued at home, 2560 x 1440):
 
 - One harmless mod or all mods on: new code lands about 1740 MiB from the early code, at the moment the game scene starts even about 1950 MiB. The limit is 2048 MiB, so the game itself runs close to it; the mods hardly change the distance.
 - Compiling everything while the game scene loads put the code past the limit and crashed every time.
@@ -21,6 +21,6 @@ A temporary diagnostics probe (removed again for the release) compiled one unuse
 
 - Pre-compile game code (`PreCompile`, off by default): at the title screen (`MainMenuBook.Start`, once per game start) it requests the function pointer of every method and constructor of `Assembly-UnityScript`, `Assembly-UnityScript-firstpass`, `Assembly-CSharp`, `Assembly-CSharp-firstpass`, `NorasJalopyMods.Game`, `UnityEngine`, `Boo.Lang`, and `UnityScript.Lang`; Mono compiles a method when its function pointer is requested. The memory is still nearly empty at the title screen, so all of this code lands close together, and later first actions compile almost nothing new.
 - Skipped: abstract methods, generic definitions, and engine calls (`InternalCall`); they are compiled when used, as without the mod. The .NET base libraries are left out.
-- Cost: the title screen takes about 1.5 seconds longer once per game start, right after the language choice (user, test 6, 2026-11-28). With debug messages on, the mod reports the number of methods and the time in the log and as a line on the title screen (the other mod messages show only in the game scene). In game (user, test 6, 2026-11-28): about two hours of play without a crash.
+- Cost: the title screen takes about 1.5 seconds longer once per game start, right after the language choice. With debug messages on, the mod reports the number of methods and the time in the log and as a line on the title screen (the other mod messages show only in the game scene). Checked in game: about two hours of play without a crash.
 - Saves, achievements, and the game's behavior are not touched.
 - It lowers the risk; it cannot remove it, because methods compiled late still land near the limit.

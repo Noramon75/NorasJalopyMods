@@ -15,7 +15,7 @@ Cheat: the border guard never searches the boot or the crates and always lets th
 
 The achievement logic is unchanged. `WineAchievementCheck` runs on the no-search path as in the game, so with this cheat every border passage counts as unchecked.
 
-## Verification status (2026-11-26)
+## Verification status
 
 - `src/test/Test-JalopyMod.ps1`: all nine starts in the papers check are `NoSearch`, and all combinations build with known hashes.
-- In game (user report, 2026-11-26, version 1.2.0): not verifiable; the search is random, so a passage without search does not show whether the cheat acted.
+- Checked in game (version 1.2.0): not verifiable; the search is random, so a passage without search does not show whether the cheat acted.

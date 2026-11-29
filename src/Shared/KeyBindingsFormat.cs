@@ -4,7 +4,7 @@ using System.Text;
 
 namespace NorasJalopyMods
 {
-    // When an action acts (user, 2026-11-28): on foot, in the driver's seat (always), in the driver's
+    // When an action acts: on foot, in the driver's seat (always), in the driver's
     // seat with driving mode off, or with driving mode on (RigidbodyController.driving). Any is for
     // the game's own keys that work in every mode; no mod action uses it.
     internal enum KeyMode { OnFoot, InCar, DrivingOff, DrivingOn, Any }
@@ -54,7 +54,7 @@ namespace NorasJalopyMods
     {
         public const int Slots = 2;
 
-        // Order = order on the page. Defaults and modes are the user's (2026-11-28): in the car, always:
+        // Order = order on the page. Defaults and modes: in the car, always:
         // the controls that make sense in any driving mode; driving mode off: getting in, starting, and
         // the pick-ups; driving mode on has no actions of its own. No default key is shared.
         public static readonly KeyAction[] Actions =
@@ -65,7 +65,7 @@ namespace NorasJalopyMods
             new KeyAction("Radio", "Radio", KeyMode.InCar, "r", true),
             new KeyAction("DriverWindow", "Driver's window", KeyMode.InCar, "t", true),
             new KeyAction("Lights", "Lights", KeyMode.InCar, "l", true),
-            // The game has no turn signals; these blink one side's lamps like the hazard lights (user, 2026-11-28).
+            // The game has no turn signals; these blink one side's lamps like the hazard lights.
             new KeyAction("IndicatorLeft", "Left indicator", KeyMode.InCar, "y", true),
             new KeyAction("IndicatorRight", "Right indicator", KeyMode.InCar, "x", true),
             new KeyAction("HazardLights", "Hazard lights", KeyMode.InCar, "f", true),
@@ -84,7 +84,7 @@ namespace NorasJalopyMods
         };
 
         // Keyboard defaults of the game's key page (mainMenu.ResetKeyInputToDefault, design note); mouse
-        // buttons are left out, the mod cannot bind them. The user can rebind these in the game, so
+        // buttons are left out, the mod cannot bind them. The player can rebind these in the game, so
         // this is only a warning for the defaults.
         public static readonly GameKey[] GameKeys =
         {
@@ -104,7 +104,7 @@ namespace NorasJalopyMods
             new GameKey("Item 3", KeyMode.Any, "3"),
         };
 
-        // The mod's pages on the game's key binding page (user, 2026-11-28): page 2 and page 3 of
+        // The mod's pages on the game's key binding page: page 2 and page 3 of
         // "KEYS n/3", three columns each, header and action ids top down. Page 3's third column is
         // the conflict list, so it has a header and no actions. The pause menu has room for six rows
         // per column, the title menu for ten; no column may have more than six. Driving mode on has
@@ -263,7 +263,7 @@ namespace NorasJalopyMods
             return action < 8 ? KeyMode.DrivingOn : KeyMode.Any;
         }
 
-        // The game's keys as the game holds them now (user test, 2026-11-29: a drop key rebound to
+        // The game's keys as the game holds them now (a drop key rebound to
         // the Wallet's C was not flagged because only the defaults were compared).
         public static GameKey[] GameKeysFrom(string[] assigned)
         {

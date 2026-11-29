@@ -94,7 +94,7 @@ namespace NorasJalopyMods
         }
 
         // The hooks below are prefixes in the Update of the game's controls (docs/extra-buttons.md),
-        // each sending the control the message "Trigger" its mouse click sends (user, 2026-11-28).
+        // each sending the control the message "Trigger" its mouse click sends.
         public static void WiperSpray(WindowWiperSprayLogic spray)
         {
             if (!Pressed("WiperSpray") || !OwnCar(spray)) { return; }
@@ -177,7 +177,7 @@ namespace NorasJalopyMods
 
         // The game drops the held item on assignedInputStrings[18]/[19] (the key page) and also on the
         // input manager's "Drop" button, which is fixed to Q. With the mod on that button is ignored,
-        // so Q follows the binding like every other key (user's test, 2026-11-28). Other buttons pass.
+        // so Q follows the binding like every other key. Other buttons pass.
         public static bool DropButton(string name)
         {
             if (name == "Drop" && On) { return false; }
@@ -189,7 +189,7 @@ namespace NorasJalopyMods
         // IgnitionLogic.Trigger (mouse click and the ignition key) tests "transform.parent.GetChild(1)"
         // for the key, but child 1 is the key's drop-off point, which always exists, so the game
         // starts without the key. With the mod the drop-off point counts only while the key (an
-        // ObjectPickup, parented to it by ObjectPickup.DropOff) is in it (user, 2026-11-28).
+        // ObjectPickup, parented to it by ObjectPickup.DropOff) is in it.
         public static Transform KeyChild(Transform parent, int index)
         {
             Transform child = parent.GetChild(index);

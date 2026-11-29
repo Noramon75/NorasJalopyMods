@@ -6,8 +6,7 @@ namespace NorasJalopyMods
     // Close boot and bonnet / Close doors when driving off (docs/home-and-car.md). Prefix of
     // CarLogic.DrivingGo, which the handbrake lever and the handbrake key both end in. The parts
     // are closed the way the game closes the boot at the border: SendMessage("Trigger"). Trigger
-    // toggles, so it is sent only to a part that is open; on a closed bonnet it would open it
-    // (user request, 2026-11-28).
+    // toggles, so it is sent only to a part that is open; on a closed bonnet it would open it.
     public static class CarAutomation
     {
         static bool? closeBoot;

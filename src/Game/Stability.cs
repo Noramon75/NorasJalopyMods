@@ -8,11 +8,11 @@ namespace NorasJalopyMods
     // Pre-compile game code (opt-in, docs/stability.md). The 64-bit Mono runtime of Unity 4.5
     // compiles a method when it first runs and calls other methods with a 32-bit displacement.
     // Late in a session, new code can be placed more than 2 GiB away from code compiled early;
-    // the call then lands exactly 4 GiB off and the game crashes (crash dumps of 2026-11-28).
+    // the call then lands exactly 4 GiB off and the game crashes (crash dumps).
     // Compiling the game's and the mods' code once while the game scene loads keeps all of it
     // close together, so first actions later (getting into the car, lights) compile nothing new.
     // It runs at the title screen: compiled while the game scene loads, the code landed near the
-    // 2 GiB limit already and the game crashed (2026-11-28); at the title screen the memory is
+    // 2 GiB limit already and the game crashed; at the title screen the memory is
     // still nearly empty.
     public static class Stability
     {
@@ -20,7 +20,7 @@ namespace NorasJalopyMods
 
         // The game's code and the engine and script runtimes it calls. All loaded assemblies were
         // tried and crashed: compiling System.Drawing runs class constructors that load native
-        // libraries (2026-11-28). The .NET base libraries are left out for the same reason.
+        // libraries. The .NET base libraries are left out for the same reason.
         static readonly string[] Assemblies =
         {
             "Assembly-UnityScript", "Assembly-UnityScript-firstpass", "Assembly-CSharp", "Assembly-CSharp-firstpass", "NorasJalopyMods.Game",

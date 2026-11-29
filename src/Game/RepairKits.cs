@@ -116,7 +116,7 @@ namespace NorasJalopyMods
         }
 
         // EngineComponent.TyreRepairKitActions sets "condition = 1.0". With Super repair kit the tyre
-        // is repaired fully (user, 2026-11-28); with Tyre repair kit always repairs it gains 1.0
+        // is repaired fully; with Tyre repair kit always repairs it gains 1.0
         // (a third of a new tyre), up to its durability.
         public static float TyreRepaired(float repaired, EngineComponent tyre)
         {

@@ -10,8 +10,8 @@ namespace NorasJalopyMods
     public static class LootMarkers
     {
         public const string MarkerName = "NorasJalopyModsLootMarker";
-        // Shown within this distance of the camera (game units, about 2.5 per metre); 100 at first,
-        // more after the first test (user, 2026-11-29).
+        // Shown within this distance of the camera (game units, about 2.5 per metre); 100 was
+        // too short.
         public const float MaxDistance = 200f;
         // The arrow keeps about the same size on the screen: height = distance * ScreenShare,
         // never below MinHeight (game units).

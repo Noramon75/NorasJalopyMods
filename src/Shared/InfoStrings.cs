@@ -14,7 +14,7 @@ namespace NorasJalopyMods
         // The country the player is in. The game counts routeLevel up when the player sleeps in a
         // town on the way out (BedLogic), so it names the destination of the next leg, and on the
         // way out that leg starts with the border at the town's exit: until that border is crossed
-        // the player is still in country routeLevel - 1 (user, test 9, 2026-11-28: Tarnovo showed
+        // the player is still in country routeLevel - 1 (Tarnovo showed
         // Turkey). On the way home the shops use routeLevel - 1 (Store.SetValues); that stays.
         // Clamped, because the game counts one level further at the end of the way out.
         public static string Country(int routeLevel, bool drivingTowardsHome, bool borderCrossed)

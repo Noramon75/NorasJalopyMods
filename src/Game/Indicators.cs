@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // Indicators of Extra key bindings (user's decision, 2026-11-28): Jalopy has no turn signals.
+    // Indicators of Extra key bindings: Jalopy has no turn signals.
     // The hazard lights blink all four lamps (CarLogic.HazardLights: lamps on 0.5 s, off 0.5 s); an
     // indicator blinks the lamps of one side only, front and rear, the same way, without the
     // hazard's click sound. Its key switches it on and off; the other side's key moves the blinking
@@ -93,7 +93,7 @@ namespace NorasJalopyMods
             SetLamp(left ? car.rearLHeadlight : car.rearRHeadlight, glowing ? car.rearHeadlightMatOn : car.rearHeadlightMatOff);
             SetLight(left ? car.lightFrontLHeadlight : car.lightFrontRHeadlight, lights);
             // The rear light sources are crossed in the game: lightRearLHeadlight lights the right
-            // side and lightRearRHeadlight the left one (user's test 2 of 2.1, 2026-11-29: left lamp
+            // side and lightRearRHeadlight the left one (left lamp
             // on, right light source on). The hazard lights switch both, so the game never shows it.
             SetLight(left ? car.lightRearRHeadlight : car.lightRearLHeadlight, lights);
         }

@@ -6,12 +6,12 @@ namespace NorasJalopyMods
     // The first versions added the physical slope force (mass x g x slope) back. The slope read at
     // the wheel jumps on every pothole, kerb, or ridge, and that force is many times the game's
     // small constant drive force, so the car shot forward on every bump and climbed with far too
-    // much power (user, test 6, 2026-11-28). Now the slope is smoothed over about a second and the
+    // much power. Now the slope is smoothed over about a second and the
     // game's torque is only multiplied, with a fixed upper limit.
     internal static class SlopeBoost
     {
         // Below this smoothed slope (sin of the pitch) nothing changes: the roads read about 1 %
-        // even where they look flat (log of test 6).
+        // even where they look flat (measured).
         public const float DeadZone = 0.02f;
         // A single reading counts at most this much, so a kerb cannot dominate the average.
         public const float MaxSample = 0.2f;
@@ -22,7 +22,7 @@ namespace NorasJalopyMods
         // Minimum uphill speed below MinSpeed km/h: torque + 10 x slope, at most +100 %.
         public const float MinimumGain = 10f, MinimumMax = 1f;
         public const float MinSpeed = 30f;
-        // High acceleration (cheat, user test 7, 2026-11-28): three times the game's torque.
+        // High acceleration (cheat): three times the game's torque.
         public const float HighAccelerationExtra = 2f;
 
         // The next smoothed slope from the previous one and this step's reading.

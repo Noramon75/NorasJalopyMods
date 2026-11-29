@@ -12,7 +12,7 @@ namespace NorasJalopyMods
         const float IconSize = 0.4f;     // world scale of the sprite; the car's own sign uses 0.5 locally
         const float AboveDoor = 0.3f;    // gap between the top of the door's collider and the icon
         // EnvironmentDoors sits on the door handle, in the plane of the door, so the frame or the
-        // wall could hide the icon; it is pulled toward the camera (user, 2026-11-28).
+        // wall could hide the icon; it is pulled toward the camera.
         const float TowardCamera = 0.4f;
         const float SearchInterval = 2f;
 

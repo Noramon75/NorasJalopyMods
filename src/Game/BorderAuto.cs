@@ -16,9 +16,8 @@ namespace NorasJalopyMods
         // Distance from the car to the border window within which a fine is paid.
         const float WindowRange = 25f;
         // Distance from the car to the home gate or the town gate within which the route is chosen
-        // (user, 2026-11-28: "within about 10 m of the fence").
-        // Game units (about 2.5 per metre, from the player's height): 30 is roughly 12 m (user, tests
-        // 12 to 14, 2026-11-28: 10 and 25 were too few, 60 too many).
+        // (about 10 m from the fence). Game units (about 2.5 per metre, from the player's height):
+        // 30 is roughly 12 m (10 and 25 were too few, 60 too many).
         const float GateRange = 30f;
         // Seconds the town gate takes to open with the mod (the game's tween takes 8).
         const float GateOpenSeconds = 2.5f;
@@ -144,9 +143,8 @@ namespace NorasJalopyMods
         }
 
         // Start of CarLogic.Update (every frame, one car): the way on also needs a route where the
-        // uncle opens the home gate or the town gate (user, 2026-11-28: "can we do this for the way
-        // back too? When you get within about 10 m of the fence (also at home), a route is chosen
-        // as well."). Checked 4 times per second. RouteGenerator.routeGenerated is false only from
+        // uncle opens the home gate or the town gate: within about 10 m of the fence (also at home) a route is
+        // chosen as well. Checked 4 times per second. RouteGenerator.routeGenerated is false only from
         // the night's sleep (BedLogic: DeleteRoute) until a route is chosen, so the choice cannot
         // repeat, and it does not fire when arriving at a gate with a route already chosen.
         public static void Approach(CarLogic car)
@@ -170,9 +168,9 @@ namespace NorasJalopyMods
             // The player drives the car (also stops while the game is paused) and does not read the map.
             if (!ExtraButtons.InDriverSeat()) { GateLog(now, "not in the driver's seat"); return; }
             // Only while driving up to the gate: at home the parked car can stand within the range,
-            // and getting in should not choose a route yet (coordinator's decision, 2026-11-28).
+            // and getting in should not choose a route yet.
             // CarControleScript sits on the car's root, two levels above CarLogic (CarPerformance:
-            // carLogic.transform.parent.parent); on CarLogic itself it is missing (test 10: always
+            // carLogic.transform.parent.parent); on CarLogic itself it is missing (always
             // "car not moving").
             var control = car.transform.root.GetComponent(typeof(CarControleScript)) as CarControleScript;
             if (control == null) { GateLog(now, "no CarControleScript on the car"); return; }
@@ -204,7 +202,7 @@ namespace NorasJalopyMods
             // for a route home (SpawnRouteN -> GateOpen), the way on starts at the border. Every
             // morning BedLogic sets the direction to "onward", and the player turns it in the map
             // book ("head back", MapRelay route 8). Driving up to the town's gate therefore turns the
-            // direction home first, as that button does (user, test 12, 2026-11-28: route chosen,
+            // direction home first, as that button does (route chosen,
             // fence stayed shut; with the book the gate always opened).
             bool turned = false;
             if (townGate <= GateRange && townGate <= home && !generator.drivingTowardsHome)
@@ -215,10 +213,10 @@ namespace NorasJalopyMods
             bool chosen = ChooseRoute(generator, "Gate");
             // A turn without a chosen route would leave the direction on "head back" for the
             // player's own choice in the map book, which then spawns a route home although the map
-            // was read as the way on (user, test 12, 2026-11-29: route 2 chosen, route 2 home
+            // was read as the way on (route 2 chosen, route 2 home
             // spawned). So the direction goes back to "on" when no route could be chosen.
             if (turned && !chosen) { TurnOnward(generator); }
-            // SpawnRouteN opens the town's gate for a route home; in test 12 (2026-11-28) the route
+            // SpawnRouteN opens the town's gate for a route home; in game the route
             // home was chosen and the fence stayed shut, so the gate is opened here as well (the
             // same tween to the same place, harmless when the game already started it).
             if (townGate <= GateRange && townGate <= home && generator.routeGenerated && generator.drivingTowardsHome && hub != null && hub.gateObj != null)
@@ -270,7 +268,7 @@ namespace NorasJalopyMods
 
         static float nextGateLog;
 
-        // Diagnostics for test 9 (2026-11-28, the fence in Tarnovo): why no route was chosen, into
+        // Diagnostics (the fence in Tarnovo): why no route was chosen, into
         // the log only, with debug messages on, at most every 2 seconds.
         static void GateLog(float now, string reason)
         {
@@ -301,7 +299,7 @@ namespace NorasJalopyMods
             // On the way home from the last country the map shows no routes.
             if (generator.routeLevel == 6 && generator.drivingTowardsHome) { return false; }
 
-            // The first route of the map (route 1, else the next one available); user, 2026-11-28.
+            // The first route of the map (route 1, else the next one available).
             MapRelay chosen = null;
             foreach (GameObject text in new[] { generator.mapText1, generator.mapText2, generator.mapText3 })
             {
@@ -335,7 +333,7 @@ namespace NorasJalopyMods
             return true;
         }
 
-        // Route info (user, 2026-11-28): a white text for 6 seconds naming the route that was just
+        // Route info: a white text for 6 seconds naming the route that was just
         // chosen. SpawnRouteN has set currentWeatherCondition and currentRoadCondition for it.
         [MethodImpl(MethodImplOptions.NoInlining)]
         static void ShowRouteInfo(RouteGenerator generator, MapRelay chosen)

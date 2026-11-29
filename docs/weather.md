@@ -1,6 +1,6 @@
 # Weather
 
-Game behavior behind the mod Weather, derived from the code of game 1.0 (2026-11-27). In game (user, 2026-11-27): "always heavy rain" of the first version works; the four weather switches that replaced it are not checked in game.
+Game behavior behind the mod Weather, derived from the code of game 1.0. Checked in game: "always heavy rain" of the first version works; the four weather switches that replaced it are not checked in game.
 
 ## How the game picks the weather
 

@@ -5,7 +5,7 @@ namespace NorasJalopyMods
     // Keep items when getting in (docs/home-and-car.md). SeatLogic.Trigger, the click on the
     // driver's seat, starts the coroutine "DropAllItems" of the player's DragRigidbody by name; the
     // call is replaced by this hook. With the mod on the coroutine is not started, so the held
-    // items stay in the hands (user, 2026-11-29). DropAllItems does nothing but drop them; the
+    // items stay in the hands. DropAllItems does nothing but drop them; the
     // bed and the magazine (MagazineLogic) start it too and are not touched.
     public static class KeepItems
     {

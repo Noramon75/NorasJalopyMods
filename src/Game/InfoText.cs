@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // Info text (user, 2026-11-28): "Region: <country>" and "Economy: <level>" at the top left in
+    // Info text: "Region: <country>" and "Economy: <level>" at the top left in
     // the game scene, drawn by MessageOverlay; with the mod on the debug messages move below them.
     // The values come from the RouteGenerator on the Director (docs/information.md).
     public static class InfoText

@@ -320,7 +320,7 @@ namespace NorasJalopyMods.Core
             counts["ExtraButtons.GetOut"] = Prefix(module, "DoorExitLogic", "Update", refs.Get("ExtraButtons", "GetOut"));
             counts["ExtraButtons.InsertKey"] = Prefix(module, "IgnitionLogic", "Update", refs.Get("ExtraButtons", "InsertKeyPressed"));
 
-            // Indicators (user, 2026-11-28): Indicators.Tick(this) in HazardsLogic.Update blinks one
+            // Indicators: Indicators.Tick(this) in HazardsLogic.Update blinks one
             // side's lamps. Inserted after the loop above, so it goes in front of the hazard key's
             // prefix, whose branch skips to the original first instruction; the tick runs every frame.
             counts["ExtraButtons.Indicators"] = Prefix(module, "HazardsLogic", "Update", refs.Get("Indicators", "Tick"));
@@ -386,7 +386,7 @@ namespace NorasJalopyMods.Core
             }
             counts["ExtraButtons.WalkSpeed"] = speed;
 
-            // Drop item (user's test, 2026-11-28): besides assignedInputStrings[18]/[19] the game tests
+            // Drop item: besides assignedInputStrings[18]/[19] the game tests
             // Input.GetButtonDown("Drop"), an input manager button that stays on Q whatever is bound on
             // the key page. Every such call goes through ExtraButtons.DropButton, which ignores it
             // while Extra key bindings is on. "Pause" and other buttons stay as they are.
@@ -412,7 +412,7 @@ namespace NorasJalopyMods.Core
             }
             counts["ExtraButtons.DropButton"] = drops;
 
-            // Travel book, Laika manual, passport, wallet (user, 2026-11-28): PickUpKeys.Press(this) in
+            // Travel book, Laika manual, passport, wallet: PickUpKeys.Press(this) in
             // DragRigidbody.Update sends the item in the car "PickUp" as a click on it does.
             counts["ExtraButtons.PickUps"] = Prefix(module, "DragRigidbody", "Update", refs.Get("PickUpKeys", "Press"));
         }
@@ -1074,8 +1074,8 @@ namespace NorasJalopyMods.Core
                     {
                         if (IsField(ins, OpCodes.Ldflda, "ObjectPickup", "rigidMass"))
                         {
-                            // The storage manual calls rigidMass.ToString() on the field's address (test
-                            // 8, 2026-11-29: single items still showed their weight); the value goes
+                            // The storage manual calls rigidMass.ToString() on the field's address
+                            // (single items still showed their weight); the value goes
                             // through a new local so the call still has an address to work on.
                             if (temp == null) { temp = new VariableDefinition(module.TypeSystem.Single); m.Body.Variables.Add(temp); }
                             var il = m.Body.GetILProcessor();

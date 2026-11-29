@@ -26,7 +26,7 @@ namespace NorasJalopyMods
         }
 
         // The game scene; the main menu runs a car of its own (consumption, mirrors), whose
-        // messages would mean nothing there (user, 2026-11-28).
+        // messages would mean nothing there.
         const string GameScene = "Scn2_CheckpointBravo";
 
         public static void Show(string key, string text)
@@ -41,7 +41,7 @@ namespace NorasJalopyMods
         }
 
         // For the few messages that belong to the title screen (Pre-compile game code), which
-        // Show leaves out (test 6, 2026-11-28: the line never appeared).
+        // Show leaves out (the line never appeared).
         public static void ShowAnywhere(string key, string text)
         {
             if (!Enabled) { return; }
@@ -49,7 +49,7 @@ namespace NorasJalopyMods
             catch (Exception e) { Settings.Log("message failed: " + e.Message); }
         }
 
-        // "Hide wear and drain messages" (user, test 6, 2026-11-28: they fill the log and say little).
+        // "Hide wear and drain messages" (they fill the log and say little).
         static bool IsHiddenWear(string key)
         {
             if (hideWear == null) { hideWear = Settings.On(ModKeys.HideWearMessages); }
@@ -116,7 +116,7 @@ namespace NorasJalopyMods
         }
 
         // A white text for Duration seconds, independent of the debug switch and without prefix
-        // (Route info, user, 2026-11-28).
+        // (Route info).
         public static void AddNote(string text, float now)
         {
             Ensure();
@@ -141,7 +141,7 @@ namespace NorasJalopyMods
                 white.normal.textColor = Color.white;
                 whiteShadow = new GUIStyle(shadow);
             }
-            // Info text: top left, one line each (user, test 8, 2026-11-28: left, not right).
+            // Info text: top left, one line each.
             int top = 0;
             if (info != null)
             {

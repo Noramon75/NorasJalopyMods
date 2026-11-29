@@ -12,7 +12,7 @@ namespace NorasJalopyMods
     // building lacks the LaikaBuilding component. The mod opens it like a town shop: "turkey" once the
     // uncle's story is over, "always" at once. The story flag (uncleGoneForever, saved as
     // uncleStoryCompleted) is set in the night in Istanbul and saved on the wake-up there, so it
-    // proves Turkey (the user's saves, 2026-11-29).
+    // proves Turkey (saved games).
     public static class LaikaBerlin
     {
         // Called from ViewDistance.Attach (start of RouteGenerator.Start), so no patch site of its own.
@@ -97,7 +97,7 @@ namespace NorasJalopyMods
 
         // Front double door: both leaves (DoorPlain_02) have EnvironmentDoors.isLocked on their handle
         // with an empty key name, so no key opens them. Unlocked, every click path works (the leaf's
-        // doorKnocking, the handle, ReverseDoorLogic from inside). The inner doors stay locked (user).
+        // doorKnocking, the handle, ReverseDoorLogic from inside). The inner doors stay locked.
         static void UnlockDoors(Transform b)
         {
             int n = 0;
@@ -115,7 +115,7 @@ namespace NorasJalopyMods
 
         // The shop is boarded up from inside with plasterboard panels (RoomDetails/Wall_plastaboard_*,
         // no colliders, not in the town shops): three behind the shop front with the door, three in
-        // front of the windows behind the sofas (user, test 9, 2026-11-29). Only the panels in the
+        // front of the windows behind the sofas. Only the panels in the
         // shop part (building z below 2) go; the same group's panels in the home and garage stay.
         static void RemoveBoards(Transform b)
         {
@@ -156,7 +156,7 @@ namespace NorasJalopyMods
                 // A component from the scene data has "" in its string fields, one added by code
                 // has null where the constructor sets nothing (currentConvoItem, interruptConvoItem,
                 // dialogueConvoItem). DialogueCheck takes a non-empty dialogueConvoItem for a running
-                // conversation, so the shopkeeper never spoke (user, test 10, 2026-11-29).
+                // conversation, so the shopkeeper never spoke.
                 foreach (FieldInfo field in typeof(LaikaBuilding).GetFields(BindingFlags.Instance | BindingFlags.Public))
                 {
                     if (field.FieldType == typeof(string) && field.GetValue(shop) == null) { field.SetValue(shop, string.Empty); }
@@ -165,7 +165,7 @@ namespace NorasJalopyMods
             teller.gameObject.SetActive(true);
         }
 
-        // The full town catalogue (7 extras, 33 paints and decals; user) into Berlin's empty
+        // The full town catalogue (7 extras, 33 paints and decals) into Berlin's empty
         // MagazineHolder. The clone is made inactive, so none of its scripts starts before its
         // references point at Berlin; then holder and clone are activated.
         static void AddCatalogue(Transform b, LaikaBuilding town)
@@ -195,7 +195,7 @@ namespace NorasJalopyMods
         }
 
         // Berlin's delivery spot hangs 0.2 higher above the same pallet than the town's (1.14 against
-        // 0.94); the shop floor is level in both, so it takes the town's place (user, 2026-11-29).
+        // 0.94); the shop floor is level in both, so it takes the town's place.
         static void MoveDelivery(Transform b, LaikaBuilding town)
         {
             Transform spot = b.Find("Spawner_Parts");

@@ -14,11 +14,11 @@ namespace NorasJalopyMods
         public const string Key = "v";
         // The camera orbits a point slightly above the car's origin at this distance (metres),
         // in the direction the player looks from the seat (mouse look), tilted down by Tilt degrees:
-        // looking ahead puts it behind and above the car (user, 2026-11-28: about one car length
+        // looking ahead puts it behind and above the car (about one car length
         // behind and one car height above). The car model's own axes are not used; its forward
-        // axis points sideways (first test, 2026-11-28).
+        // axis points sideways.
         public const float Distance = 7.2f;
-        // 10 degrees (25 at first): lower, with more road ahead (user, tests 8 and 9, 2026-11-28).
+        // 10 degrees (25 at first): lower, with more road ahead.
         public const float Tilt = 10f;
         public const float LookAbove = 0.8f;
         // Never lower than this above the orbit point (looking up from the seat).

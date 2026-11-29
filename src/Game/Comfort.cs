@@ -39,7 +39,7 @@ namespace NorasJalopyMods
 
         // Start of MirrorLogic.Start. MirrorLogic moves every clickable flap of the car: the wing
         // mirror ("WingMirror"), the rear-view mirror, and both sun visors ("Mirror L/R Sunguard",
-        // user's in-game log 2026-11-27). A click toggles between two positions (currentPos 0 and 1,
+        // names from the game log). A click toggles between two positions (currentPos 0 and 1,
         // rotations positionRotation[0] and [1]); after loading each is in position 0. With the
         // mod only the wing mirror starts in position 1.
         public static void Mirror(MirrorLogic m)

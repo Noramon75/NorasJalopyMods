@@ -15,7 +15,7 @@ With a basket in hand 1, an item you pick up goes straight into the basket inste
 - A prefix in `ObjectPickup.PickUp()` remembers the item when `DragRigidbody.isHolding1` is a basket. The game then picks it up as usual: item into hand 1, basket into hand 2.
 - A prefix in `DragRigidbody.Update()` waits until the pick-up is finished (`pickingUp` false, item in hand 1, basket in hand 2) and calls the basket's `InventoryLogic.InstantTrigger()`. That places the item from hand 1 into the basket and ends with `MoveItemsRightInventory`, which moves the basket back to hand 1. While the basket is busy, the call does nothing and is repeated in the next frame, for at most 3 s.
 
-## Verification status (2026-11-26)
+## Verification status
 
 - `src/test/Test-JalopyMod.ps1`: both prefixes are in place, and all combinations build with known hashes.
-- In game (user report, 2026-11-26, version 1.2.0): does not work; with the basket in hand 1, a clicked item ends up in hand 2.
+- Checked in game (version 1.2.0): does not work; with the basket in hand 1, a clicked item ends up in hand 2.

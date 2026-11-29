@@ -114,9 +114,9 @@ namespace NorasJalopyMods.Core
 
         // Wear the 1.2.1 table missed. Not part of the 1.1 byte patch, so they have no file offset
         // (-1) and stay out of All.
-        // - Found 2026-11-27: the durability calculations of carburettor, air filter, and engine
+        // - The durability calculations of carburettor, air filter, and engine
         //   block also wear the part while reversing (negative speed rate, "condition + rate * deltaTime").
-        // - Found 2026-11-28: a collision also lowers the car's total condition directly; the window
+        // - A collision also lowers the car's total condition directly; the window
         //   cracks (CarLogic.CarDamageUp) show 1 - carCondition / carDurability, so without this site
         //   a crash cracked the windows although no part lost condition.
         public static readonly NoWearSite[] Added =
