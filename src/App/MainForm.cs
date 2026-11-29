@@ -128,7 +128,7 @@ namespace NorasJalopyMods.App
                         bool described = !string.IsNullOrEmpty(mod.Description);
                         var box = new ToggleSwitch
                         {
-                            Text = mod.Name + (mod.Deluxe ? " [deluxe]" : ""),
+                            Text = mod.Name,
                             // Without a description line the switch keeps the gap below itself.
                             Tag = mod, Margin = new Padding(3, 3, 3, described ? 0 : 6),
                         };
@@ -242,7 +242,7 @@ namespace NorasJalopyMods.App
             if (mod.ThreeWay)
             {
                 bool described = !string.IsNullOrEmpty(mod.Description);
-                var sw = new ThreeWaySwitch(mod.Name + (mod.Deluxe ? " [deluxe]" : ""), mod.Options) { Tag = mod, Margin = new Padding(3, 3, 3, described ? 0 : 6) };
+                var sw = new ThreeWaySwitch(mod.Name, mod.Options) { Tag = mod, Margin = new Padding(3, 3, 3, described ? 0 : 6) };
                 sw.SelectedIndexChanged += (s, e) => SelectionChanged();
                 choiceBoxes[mod.Key] = new Choice { Mod = mod, Control = sw, Get = () => sw.SelectedIndex, Set = i => sw.SelectedIndex = i, Block = b => sw.Blocked = b };
                 inner.Controls.Add(WithHelp(sw, mod));
@@ -262,7 +262,7 @@ namespace NorasJalopyMods.App
             foreach (var o in mod.Options) { combo.Items.Add(o.Label); }
             combo.SelectedIndex = 0;
             combo.SelectedIndexChanged += (s, e) => SelectionChanged();
-            var name = new Label { Text = mod.Name + (mod.Warning ? WarningMark : "") + (mod.Deluxe ? " [deluxe]" : ""), AutoSize = true, Margin = new Padding(0, 4, 3, 0) };
+            var name = new Label { Text = mod.Name + (mod.Warning ? WarningMark : ""), AutoSize = true, Margin = new Padding(0, 4, 3, 0) };
             row.Controls.Add(combo);
             row.Controls.Add(name);
             var description = new Label

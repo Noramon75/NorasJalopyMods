@@ -43,8 +43,6 @@ namespace NorasJalopyMods.Core
         public string Description { get; set; }
         public ModTab Tab { get; set; }
         public string Category { get; set; }
-        // Bigger change to the game, built and tested on its own (plan: "deluxe").
-        public bool Deluxe { get; set; }
         // Possible bugs or game breaks; the app shows a warning symbol.
         public bool Warning { get; set; }
         public string WarningText { get; set; }
