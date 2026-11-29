@@ -64,6 +64,7 @@ The mods of Noras Jalopy Mods 2.0 for Jalopy 1.0, by tab of the app. Each name l
 | [No border fines](border-and-money.md) | no driving fines and no fines for found goods |
 | [No illegal goods](border-and-money.md) | no trade good is banned at the border |
 | [Ignore stolen goods](border-and-money.md) | the border search ignores stolen goods |
+| [Stolen goods stay](border-and-money.md) | unpaid goods in the boot and on the roof are never swapped for junk overnight; prevents the achievement Garbage Cannot |
 | [High acceleration](driving.md) ⚠ | three times the drive torque, forwards and in reverse, and three times the push by hand; top speeds unchanged |
 | [Weightless items](weightless-items.md) | items in the car add no weight |
 | [Weather](weather.md): sun, light rain, heavy rain, fog | which weathers can occur (all on: the game's weather) |

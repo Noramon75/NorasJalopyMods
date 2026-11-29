@@ -518,6 +518,12 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
+                Key = ModKeys.NoKarma, Name = "Stolen goods stay", Tab = ModTab.Cheats, Category = "Border",
+                Description = "Unpaid goods in the boot and on the roof are never swapped for junk overnight.",
+                Achievements = "Prevents: Garbage Cannot (experienced karma).",
+            },
+            new ModInfo
+            {
                 Key = ModKeys.HighAcceleration, Name = "High acceleration", Tab = ModTab.Cheats, Category = "Driving", Warning = true,
                 WarningText = "Wheels may spin, and the car is hard to control on wet roads.",
                 Description = "The car accelerates three times as fast, forwards and in reverse, and a push by hand moves it three times as hard; the top speeds stay the same.",

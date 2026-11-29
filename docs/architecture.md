@@ -75,6 +75,7 @@ Counts are those of game 1.0; any other count aborts the patch.
 | Weather (`Weather.NoSun`, `.NoLightRain`, `.NoHeavyRain`, `.NoFog`) | in `RouteGenerator.GetPrecipitation`, the final `GetRoute1()` becomes `Weather.Roll(this)`, which sets the four thresholds first | 1 |
 | No border fines (`NoBorderFines`) | in `CarLogic.TrafficLightPenalty` and `PenaltyUp`, `penaltyFare + 10` goes through `Border.Penalty`; prefix `Border.Search(this)` in `BorderLogic.BannedGoodsSearch` | 2 + 1 |
 | No illegal goods (`NoIllegalGoods`) | in `BorderLogic.PerformBootSearch` and `PerformCrateSearch`, `bannedNumber` in the comparisons goes through `Border.BannedNumber`; `SpawnSignage()` in the border's start coroutine becomes `Border.Signage(this)` | 6 + 1 |
+| Stolen goods stay (`NoKarma`) | in `mainMenu.SaveInventory`, `SavingStolenGoods()` becomes `Border.SavingStolenGoods(this)` | 1 |
 | Infinite money (`InfiniteMoney`) | in `Wallet.ChangeMoneyPart2`, the `add` of `totalWealth + incomingFunds` becomes `Money.Add` | 1 |
 | Repaired parts gain value (`RepairedPartsValue`) | in `RepairKit.SpannerRot` and `ToolRackSpannerRot`, `part.ReEnableFunctionality()` becomes `Comfort.Repaired(part)` | 2 |
 | Silent alarm clock (`SilentAlarmClock`) | in `AlarmClock.Start`, `AlarmGo()` becomes `Comfort.Alarm(this)` | 1 |

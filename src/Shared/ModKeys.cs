@@ -42,6 +42,7 @@ namespace NorasJalopyMods
         public const string BatteryWhileEngineRuns = "BatteryWhileEngineRuns";
         public const string MirrorPosition = "MirrorPosition";
         public const string IgnoreStolenGoods = "IgnoreStolenGoods";
+        public const string NoKarma = "NoKarma";
         public const string FixedTime = "FixedTime";
         public const string ViewDistance = "ViewDistance";
         public const string NoDustClouds = "NoDustClouds";

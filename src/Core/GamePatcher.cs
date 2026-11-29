@@ -65,6 +65,7 @@ namespace NorasJalopyMods.Core
             ["ExtraButtons.IgnitionHovered"] = 1,
             ["RepairKits.Inspect"] = 1,
             ["IgnoreStolenGoods"] = 6,
+            ["NoKarma"] = 1,
             ["ViewDistance"] = 1,
             ["NoDustClouds"] = 2,
             ["ThirdPerson"] = 1,
@@ -640,6 +641,8 @@ namespace NorasJalopyMods.Core
                 }
             }
             counts["IgnoreStolenGoods"] = stolen;
+            // mainMenu.SaveInventory: "this.SavingStolenGoods()" (the karma roll) -> Border.SavingStolenGoods(this).
+            counts["NoKarma"] = ReplaceCall(FindMethod(module, "mainMenu", "SaveInventory"), "mainMenu", "SavingStolenGoods", refs.Get("Border", "SavingStolenGoods"));
             counts["NoIllegalGoods.Sign"] = ReplaceCall(CoroutineMoveNext(module, "BorderLogic", "Start"), "BorderLogic", "SpawnSignage", refs.Get("Border", "Signage"));
 
             // Wallet.ChangeMoneyPart2: "totalWealth + incomingFunds" -> Money.Add.
