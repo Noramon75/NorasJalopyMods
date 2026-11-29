@@ -211,6 +211,12 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
+                Key = ModKeys.KeepItemsInCar, Name = "Keep items when getting in", Tab = ModTab.QualityOfLife, Category = "Car", Warning = true,
+                WarningText = "Held items stay in your hands while you drive; heavy items and loose ones may behave oddly.",
+                Description = "Getting into the car keeps the items in your hands.",
+            },
+            new ModInfo
+            {
                 Key = ModKeys.PaintWholeCar, Name = "Paint the whole car", Tab = ModTab.QualityOfLife, Category = "Car",
                 Description = "Spraying a body part paints the whole outside, spraying an interior part the whole interior.",
             },

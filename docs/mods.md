@@ -16,6 +16,7 @@ The mods of Noras Jalopy Mods 2.0 for Jalopy 1.0, by tab of the app. Each name l
 | [Close boot and bonnet when driving off](home-and-car.md) | releasing the handbrake closes an open boot and bonnet |
 | [Close doors when driving off](home-and-car.md) | releasing the handbrake closes the driver's and passenger's door |
 | [Insert the key when getting in](home-and-car.md) | sitting down in the driver's seat puts the key into the ignition, without starting the engine |
+| [Keep items when getting in](home-and-car.md) ⚠ | getting into the car does not drop the items in your hands |
 | [Paint the whole car](home-and-car.md) | spraying a body part paints the whole outside, an interior part the whole interior |
 | [Repaired parts gain value](repair-kits.md) | a repaired part's sell value follows its new condition |
 | [Less slope braking](driving.md) ⚠ | uphill up to half again as much power; flat top speed unchanged |

@@ -96,6 +96,7 @@ namespace NorasJalopyMods.Core
             ["ShopsBuyEverything.BannedCard"] = 1,
             ["CloseOnDrivingOff"] = 1,
             ["InsertKey"] = 1,
+            ["KeepItemsInCar"] = 1,
             ["PaintWholeCar"] = 1,
             ["KeyMenu.Opened"] = 2,
             ["KeyMenu.Save"] = 2,
@@ -955,6 +956,9 @@ namespace NorasJalopyMods.Core
             counts["CloseOnDrivingOff"] = Prefix(module, "CarLogic", "DrivingGo", refs.Get("CarAutomation", "DrivingGo"));
             // SeatLogic.Trigger (click on the driver's seat): postfix InsertKey.Seated(this).
             counts["InsertKey"] = Postfix(module, "SeatLogic", "Trigger", refs.Get("InsertKey", "Seated"));
+            // The same method starts the coroutine "DropAllItems" by name (ldstr, callvirt
+            // StartCoroutine(string)); the call becomes KeepItems.Start(this, name), same stack.
+            counts["KeepItemsInCar"] = ReplaceDropAllItems(FindMethod(module, "SeatLogic", "Trigger"), refs.Get("KeepItems", "Start"));
             var update = FindMethod(module, "PaintCan", "Update");
             var il = update.Body.GetILProcessor();
             int n = 0;
@@ -1044,6 +1048,25 @@ namespace NorasJalopyMods.Core
             foreach (var ins in method.Body.Instructions)
             {
                 if (ins.OpCode == OpCodes.Callvirt && ins.Operand is MethodReference m && m.DeclaringType.Name == type && m.Name == name && !m.HasParameters)
+                {
+                    ins.OpCode = OpCodes.Call;
+                    ins.Operand = hook;
+                    n++;
+                }
+            }
+            return n;
+        }
+
+        static int ReplaceDropAllItems(MethodDefinition method, MethodReference hook)
+        {
+            int n = 0;
+            var code = method.Body.Instructions;
+            for (int i = 1; i < code.Count; i++)
+            {
+                var ins = code[i];
+                if (ins.OpCode == OpCodes.Callvirt && ins.Operand is MethodReference m && m.Name == "StartCoroutine" && m.Parameters.Count == 1
+                    && m.Parameters[0].ParameterType.FullName == "System.String"
+                    && code.Skip(Math.Max(0, i - 3)).Take(3).Any(x => x.OpCode == OpCodes.Ldstr && (string)x.Operand == "DropAllItems"))
                 {
                     ins.OpCode = OpCodes.Call;
                     ins.Operand = hook;
