@@ -45,7 +45,7 @@ namespace NorasJalopyMods
             Squeaking runner = door.gameObject.AddComponent(typeof(Squeaking)) as Squeaking;
             if (runner == null) { return; }
             runner.Begin(door, squeak);
-            Messages.Show(ModKeys.MotelNeighbours, "???: did you hear that?");
+            Messages.Log(ModKeys.MotelNeighbours, "???: did you hear that?");
         }
 
         static bool Busy(doorKnocking door)

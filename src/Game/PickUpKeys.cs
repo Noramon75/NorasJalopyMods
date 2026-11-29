@@ -42,7 +42,7 @@ namespace NorasJalopyMods
                     Messages.Show("ExtraButtons." + action + ".Busy", "Extra buttons: " + action + " cannot be taken now");
                     return;
                 }
-                Messages.Show("ExtraButtons." + action, "Extra buttons: " + action);
+                Messages.Log("ExtraButtons." + action, "Extra buttons: " + action);
                 if (item is PassportLogic || item is Wallet) { Remember(go); }
                 hands.pickingUp = true;
                 go.SendMessage("PickUp", SendMessageOptions.DontRequireReceiver);
@@ -138,7 +138,7 @@ namespace NorasJalopyMods
                 holder.SendMessage("DropOff", SendMessageOptions.DontRequireReceiver);
             }
             held.SendMessage("AllowFunctionality", SendMessageOptions.DontRequireReceiver);
-            Messages.Show("ExtraButtons." + action + ".PutBack", "Extra buttons: " + action + " put back");
+            Messages.Log("ExtraButtons." + action + ".PutBack", "Extra buttons: " + action + " put back");
         }
 
         // The place counts as taken only by another item: HoldingLogic.isOccupied stays set after the
@@ -170,7 +170,7 @@ namespace NorasJalopyMods
                 Messages.Show("ExtraButtons." + action + ".Busy", "Extra buttons: " + action + " cannot be put back now");
                 return;
             }
-            Messages.Show("ExtraButtons." + action + ".PutBack", "Extra buttons: " + action + " put back");
+            Messages.Log("ExtraButtons." + action + ".PutBack", "Extra buttons: " + action + " put back");
             var map = item as MapLogic;
             if (map != null) { CloseMap(map, menu); return; }
             var manual = (MagazineLogic)item;

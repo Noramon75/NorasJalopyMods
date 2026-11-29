@@ -20,7 +20,7 @@ namespace NorasJalopyMods
         public static float Rate(float rate)
         {
             if (!On) { return rate; }
-            if (rate != 0f) { Messages.Show(ModKeys.CarNeverDirty, "Car never dirty: no dirt from the road"); }
+            if (rate != 0f) { Messages.Log(ModKeys.CarNeverDirty, "Car never dirty: no dirt from the road"); }
             return 0f;
         }
 
@@ -28,7 +28,7 @@ namespace NorasJalopyMods
         public static bool Skip()
         {
             if (!On) { return false; }
-            Messages.Show(ModKeys.CarNeverDirty + ".Puddle", "Car never dirty: no dirt from the puddle");
+            Messages.Log(ModKeys.CarNeverDirty + ".Puddle", "Car never dirty: no dirt from the puddle");
             return true;
         }
 

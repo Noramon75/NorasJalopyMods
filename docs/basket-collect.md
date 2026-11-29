@@ -40,4 +40,4 @@ With "Debug messages & logs" on, each step writes a line starting with `Basket c
 - the result: `done: <item> is in <basket> (slot <slot>, free slots <n>); hands …`, or a line starting with `normal:` or `given up` with the reason and the hands;
 - `taken out again: <item> left <basket> …` when a collected item leaves the basket within two seconds without a click.
 
-The decision and the result also show on screen, each distinct line at most once every five seconds; a successful collection shows `Basket collects: <item> into <basket>`.
+The decision and the result are written to the log as `mod acted: Basket collects: …`, each distinct line at most once every five seconds; a successful collection writes `Basket collects: <item> into <basket>`.

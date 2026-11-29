@@ -52,7 +52,7 @@ namespace NorasJalopyMods
             if (!reported)
             {
                 reported = true;
-                Messages.Show(ModKeys.NoAirTilt, "No tilt in mid-air: the car keeps its tilt in the air");
+                Messages.Log(ModKeys.NoAirTilt, "No tilt in mid-air: the car keeps its tilt in the air");
             }
         }
     }

@@ -31,7 +31,7 @@ namespace NorasJalopyMods
         // A debug line (only with debug messages on); one key per topic, so the build lines all show.
         internal static void Report(string topic, string text)
         {
-            Messages.Show("MiniLaika." + topic, "Mini Laika: " + text);
+            Messages.Log("MiniLaika." + topic, "Mini Laika: " + text);
         }
     }
 

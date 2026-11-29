@@ -83,10 +83,10 @@ namespace NorasJalopyMods
                 Rigidbody body = collider == null ? null : collider.attachedRigidbody;
                 CarControleScript car = body == null ? null : body.transform.root.GetComponent(typeof(CarControleScript)) as CarControleScript;
                 if (car == null || car.currentSpeed > 0.5f) { return 0f; }
-                if (!reverseShown) { reverseShown = true; Messages.Show(ModKeys.HighAcceleration + ".Reverse", "High acceleration: reverse torque x" + (1f + SlopeBoost.HighAccelerationExtra)); }
+                if (!reverseShown) { reverseShown = true; Messages.Log(ModKeys.HighAcceleration + ".Reverse", "High acceleration: reverse torque x" + (1f + SlopeBoost.HighAccelerationExtra)); }
                 return SlopeBoost.HighAccelerationExtra;
             }
-            if (!forwardShown) { forwardShown = true; Messages.Show(ModKeys.HighAcceleration, "High acceleration: torque x" + (1f + SlopeBoost.HighAccelerationExtra)); }
+            if (!forwardShown) { forwardShown = true; Messages.Log(ModKeys.HighAcceleration, "High acceleration: torque x" + (1f + SlopeBoost.HighAccelerationExtra)); }
             return SlopeBoost.HighAccelerationExtra;
         }
 
@@ -111,8 +111,8 @@ namespace NorasJalopyMods
             float share = SlopeBoost.Extra(on.Value, minSpeed.Value, speed, slope);
             if (share <= 0f) { return 0f; }
             string text = "uphill " + Mathf.RoundToInt(slope * 100f) + " %, torque +" + Mathf.RoundToInt(share * 100f) + " % at " + Mathf.RoundToInt(speed) + " km/h";
-            if (minSpeed.Value && speed < SlopeBoost.MinSpeed) { Messages.Show(ModKeys.MinUphillSpeed, "Minimum uphill speed: " + text); }
-            else { Messages.Show(ModKeys.SlopeAssist, "Less slope braking: " + text); }
+            if (minSpeed.Value && speed < SlopeBoost.MinSpeed) { Messages.Log(ModKeys.MinUphillSpeed, "Minimum uphill speed: " + text); }
+            else { Messages.Log(ModKeys.SlopeAssist, "Less slope braking: " + text); }
             return share;
         }
     }

@@ -38,7 +38,7 @@ namespace NorasJalopyMods
             var door = part.GetComponent(typeof(DoorLogic)) as DoorLogic;
             if (door == null || !door.open || door.isLocked) { return; }
             part.SendMessage("Trigger", SendMessageOptions.DontRequireReceiver);
-            Messages.Show(name == "boot" ? ModKeys.CloseBootAndBonnet : ModKeys.CloseDoors, "Closed the " + name + " when driving off");
+            Messages.Log(name == "boot" ? ModKeys.CloseBootAndBonnet : ModKeys.CloseDoors, "Closed the " + name + " when driving off");
         }
 
         // BonnetLogic.open is private; it is the flag Trigger itself tests (a closed but popped
@@ -51,7 +51,7 @@ namespace NorasJalopyMods
             if (bonnetOpen == null) { bonnetOpen = typeof(BonnetLogic).GetField("open", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public); }
             if (bonnetOpen == null || !(bool)bonnetOpen.GetValue(bonnet)) { return; }
             part.SendMessage("Trigger", SendMessageOptions.DontRequireReceiver);
-            Messages.Show(ModKeys.CloseBootAndBonnet, "Closed the bonnet when driving off");
+            Messages.Log(ModKeys.CloseBootAndBonnet, "Closed the bonnet when driving off");
         }
     }
 }

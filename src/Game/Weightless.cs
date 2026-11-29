@@ -18,7 +18,7 @@ namespace NorasJalopyMods
         {
             if (on == null) { on = Settings.On(ModKeys.WeightlessItems); }
             if (!on.Value) { return pickup.rigidMass; }
-            Messages.Show(ModKeys.WeightlessItems, "Weightless items: " + pickup.name + " adds no weight");
+            Messages.Log(ModKeys.WeightlessItems, "Weightless items: " + pickup.name + " adds no weight");
             return 0f;
         }
     }

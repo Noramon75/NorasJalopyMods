@@ -139,7 +139,7 @@ namespace NorasJalopyMods
 
         static void DriveOnShow(string key, string text)
         {
-            Messages.Show(ModKeys.BorderDriveOn + "." + key, "Drive on after border control: " + text);
+            Messages.Log(ModKeys.BorderDriveOn + "." + key, "Drive on after border control: " + text);
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -162,7 +162,7 @@ namespace NorasJalopyMods
                 {
                     handed[id] = true;
                     drag.isHolding1 = pass;
-                    Messages.Show(ModKeys.AutoPassport, "Border: passport handed over");
+                    Messages.Log(ModKeys.AutoPassport, "Border: passport handed over");
                     border.ActionRelay();
                 }
                 return;
@@ -195,7 +195,7 @@ namespace NorasJalopyMods
 
             bool wasHeld = drag.isHolding1 == walletObject;
             drag.isHolding1 = walletObject;
-            Messages.Show(ModKeys.AutoPayFines, "Border: fine of " + fine + " paid");
+            Messages.Log(ModKeys.AutoPayFines, "Border: fine of " + fine + " paid");
             border.ActionRelay();
             // ActionRelay leaves the wallet in the hand (the player's own click does too).
             if (!wasHeld && drag.isHolding1 == walletObject) { drag.isHolding1 = null; }
@@ -293,7 +293,7 @@ namespace NorasJalopyMods
             if (chosen && bookOpen && map != null)
             {
                 mainMenu menu = UnityEngine.Object.FindObjectOfType(typeof(mainMenu)) as mainMenu;
-                if (menu != null) { PickUpKeys.CloseMap(map, menu); Messages.Show(ModKeys.AutoRoute + ".Book", "Gate: travel book closed"); }
+                if (menu != null) { PickUpKeys.CloseMap(map, menu); Messages.Log(ModKeys.AutoRoute + ".Book", "Gate: travel book closed"); }
             }
             // A turn without a chosen route would leave the direction on "head back" for the
             // player's own choice in the map book, which then spawns a route home although the map
@@ -309,7 +309,7 @@ namespace NorasJalopyMods
                 // The same target as GateOpen (x 37.5 on the last level, else 15), but faster, so the
                 // gate is open before the car arrives; the newer tween replaces the game's.
                 iTween.MoveTo(hub.gateObj, iTween.Hash("x", generator.routeLevel == 6 ? 37.5f : 15f, "time", GateOpenSeconds, "islocal", true, "easetype", "easeoutsine"));
-                Messages.Show(ModKeys.AutoRoute + ".TownGate", "Gate: town gate opened");
+                Messages.Log(ModKeys.AutoRoute + ".TownGate", "Gate: town gate opened");
             }
         }
 
@@ -329,7 +329,7 @@ namespace NorasJalopyMods
                 map.ChangeMap1();
                 if (!bookOpen) { HidePages(map); }
             }
-            Messages.Show(ModKeys.AutoRoute + ".Home", "Gate: direction set to head back");
+            Messages.Log(ModKeys.AutoRoute + ".Home", "Gate: direction set to head back");
             return true;
         }
 
@@ -435,7 +435,7 @@ namespace NorasJalopyMods
                 case 2: generator.SpawnRoute2(); break;
                 case 3: generator.SpawnRoute3(); break;
             }
-            Messages.Show(ModKeys.AutoRoute, label + ": route " + chosen.routeNumber + " chosen (" + chosen.distance + ")");
+            Messages.Log(ModKeys.AutoRoute, label + ": route " + chosen.routeNumber + " chosen (" + chosen.distance + ")");
             ShowRouteInfo(generator, chosen);
             return true;
         }

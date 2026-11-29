@@ -23,7 +23,7 @@ namespace NorasJalopyMods
         {
             if (noKarma == null) { noKarma = Settings.On(ModKeys.NoKarma); }
             if (!noKarma.Value) { menu.SavingStolenGoods(); return; }
-            Messages.Show(ModKeys.NoKarma, "Stolen goods stay: no junk swap while saving");
+            Messages.Log(ModKeys.NoKarma, "Stolen goods stay: no junk swap while saving");
         }
 
         // ObjectPickup.isPurchased as the boot and crate search read it: an unpaid item that is not
@@ -33,7 +33,7 @@ namespace NorasJalopyMods
             if (paid) { return true; }
             if (ignoreStolen == null) { ignoreStolen = Settings.On(ModKeys.IgnoreStolenGoods); }
             if (!ignoreStolen.Value) { return false; }
-            Messages.Show(ModKeys.IgnoreStolenGoods, "Ignore stolen goods: the search ignored an unpaid item");
+            Messages.Log(ModKeys.IgnoreStolenGoods, "Ignore stolen goods: the search ignored an unpaid item");
             return true;
         }
 
@@ -59,7 +59,7 @@ namespace NorasJalopyMods
         public static int Penalty(int fare)
         {
             if (!NoFines) { return fare; }
-            Messages.Show(ModKeys.NoBorderFines + ".Driving", "No border fines: driving fine dropped");
+            Messages.Log(ModKeys.NoBorderFines + ".Driving", "No border fines: driving fine dropped");
             return 0;
         }
 
@@ -68,7 +68,7 @@ namespace NorasJalopyMods
         public static void Search(BorderLogic border)
         {
             if (!NoFines || (object)border == null || border.bannedGoodsFound + border.stolenGoodsFound == 0) { return; }
-            Messages.Show(ModKeys.NoBorderFines, "No border fines: fine for " + (border.bannedGoodsFound + border.stolenGoodsFound) + " item(s) dropped");
+            Messages.Log(ModKeys.NoBorderFines, "No border fines: fine for " + (border.bannedGoodsFound + border.stolenGoodsFound) + " item(s) dropped");
             border.bannedGoodsFound = 0;
             border.stolenGoodsFound = 0;
         }
@@ -77,7 +77,7 @@ namespace NorasJalopyMods
         public static int BannedNumber(int number)
         {
             if (!NoIllegal) { return number; }
-            Messages.Show(ModKeys.NoIllegalGoods, "No illegal goods: nothing is banned at this border");
+            Messages.Log(ModKeys.NoIllegalGoods, "No illegal goods: nothing is banned at this border");
             return -1;
         }
 

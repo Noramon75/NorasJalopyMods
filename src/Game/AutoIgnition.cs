@@ -182,9 +182,12 @@ namespace NorasJalopyMods
         // check needs currentPos == 1, so it would miss the key-up and leave the key turned.
         internal static bool Released() { return cranking != null && On && !AnyKey(false); }
 
+        // On screen only the refusals of a pressed key that the player can fix (key, hand, border);
+        // the rest goes to the log.
         static void Show(string key, string text)
         {
-            Messages.Show(ModKeys.AutoIgnition + "." + key, "Automatic ignition: " + text);
+            if (key == "NoKey" || key == "Hand" || key == "Blocked") { Messages.Show(ModKeys.AutoIgnition + "." + key, "Automatic ignition: " + text); }
+            else { Messages.Log(ModKeys.AutoIgnition + "." + key, "Automatic ignition: " + text); }
         }
     }
 }

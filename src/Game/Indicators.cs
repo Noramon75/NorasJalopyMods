@@ -46,7 +46,7 @@ namespace NorasJalopyMods
             if (side == pressed)
             {
                 Stop();
-                Messages.Show("ExtraButtons.IndicatorOff", "Extra buttons: " + name + " indicator off");
+                Messages.Log("ExtraButtons.IndicatorOff", "Extra buttons: " + name + " indicator off");
                 return;
             }
             if (!Powered(c)) { Messages.Show("ExtraButtons.IndicatorRefused", "Extra buttons: " + name + " indicator not switched, no battery power"); return; }
@@ -56,7 +56,7 @@ namespace NorasJalopyMods
 
             started = Time.time;
             lit = false;
-            Messages.Show("ExtraButtons.IndicatorOn", "Extra buttons: " + name + " indicator on");
+            Messages.Log("ExtraButtons.IndicatorOn", "Extra buttons: " + name + " indicator on");
         }
 
         // The hazard button's conditions (HazardsLogic.Trigger and Update): a battery is installed,

@@ -304,7 +304,7 @@ namespace NorasJalopyMods
             string slot = item.inventoryPlacedAt == null ? "?" : item.inventoryPlacedAt.name;
             InventoryLogic inventory = Carried(basket);
             Debug("done: " + item.name + " is in " + basket.name + " (slot " + slot + ", free slots " + (inventory == null ? "?" : inventory.slotsAvailable.ToString()) + "); hands " + Describe(hands));
-            Messages.Show(ModKeys.BasketCollects, Prefix + item.name + " into " + basket.name);
+            Messages.Log(ModKeys.BasketCollects, Prefix + item.name + " into " + basket.name);
             MatchLayer(hands, item.gameObject, basket);
             watched = item;
             watchedBasket = basket;
@@ -471,11 +471,11 @@ namespace NorasJalopyMods
             if (Messages.Enabled) { Settings.Log(Prefix + text); }
         }
 
-        // Decisions and results also on screen (and in the log as "mod acted"); the key per text
+        // Decisions and results in the log as "mod acted" (Messages.Log); the key per text
         // keeps a repeat of the same line from flooding the screen.
         static void Screen(string text)
         {
-            Messages.Show(ModKeys.BasketCollects + "." + text, Prefix + text);
+            Messages.Log(ModKeys.BasketCollects + "." + text, Prefix + text);
         }
     }
 }

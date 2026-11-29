@@ -40,6 +40,28 @@ namespace NorasJalopyMods
             catch (Exception e) { Settings.Log("message failed: " + e.Message); }
         }
 
+        // A mod acted: with debug messages on, one line "mod acted: …" in the log only (at most once
+        // every Interval seconds per key, like Show). The screen shows only what explains why a
+        // pressed key did nothing (Show).
+        public static void Log(string key, string text)
+        {
+            if (!Enabled || IsHiddenWear(key)) { return; }
+            try { LogNow(key, text); }
+            catch (Exception e) { Settings.Log("message failed: " + e.Message); }
+        }
+
+        // Engine calls (Time) in their own method, as in ShowNow: outside Unity (the Windows checks)
+        // only calling it fails, not the caller.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void LogNow(string key, string text)
+        {
+            float now = Time.realtimeSinceStartup;
+            float last;
+            if (lastShown.TryGetValue(key, out last) && now - last < Interval) { return; }
+            lastShown[key] = now;
+            Settings.Log("mod acted: " + text);
+        }
+
         // For the few messages that belong to the title screen (Pre-compile game code), which
         // Show leaves out (the line never appeared).
         public static void ShowAnywhere(string key, string text)

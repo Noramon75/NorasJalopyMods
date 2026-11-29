@@ -90,7 +90,7 @@ namespace NorasJalopyMods
                     {
                         marker = Create(target, color);
                         if (marker == null) { return; }
-                        Messages.Show(ModKeys.LootMarkers, message);
+                        Messages.Log(ModKeys.LootMarkers, message);
                     }
                     if (!marker.gameObject.activeSelf) { marker.gameObject.SetActive(true); }
                     float height = Mathf.Max(MinHeight, distance * ScreenShare);

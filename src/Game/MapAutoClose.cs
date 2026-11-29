@@ -59,7 +59,7 @@ namespace NorasJalopyMods
             mainMenu menu = FindObjectOfType(typeof(mainMenu)) as mainMenu;
             if (menu == null) { return; }
             PickUpKeys.CloseMap(map, menu);
-            Messages.Show(ModKeys.CloseMapAfterRoute, "Close map after route selection: travel book closed");
+            Messages.Log(ModKeys.CloseMapAfterRoute, "Close map after route selection: travel book closed");
         }
 
         // The chosen relay has started its route (or an automatic choice has set the flag).

@@ -30,7 +30,7 @@ namespace NorasJalopyMods
                 rg.heavyRainChance = t[WeatherBands.HeavyRain];
                 var names = new List<string>();
                 for (int i = 0; i < 4; i++) { if (allowed[i]) { names.Add(WeatherBands.Names[i]); } }
-                Messages.Show(ModKeys.WeatherNoSun, "Weather: only " + string.Join(", ", names.ToArray()) + " for the next routes");
+                Messages.Log(ModKeys.WeatherNoSun, "Weather: only " + string.Join(", ", names.ToArray()) + " for the next routes");
             }
             rg.GetRoute1();
         }

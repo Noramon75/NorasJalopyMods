@@ -52,7 +52,7 @@ namespace NorasJalopyMods
                 return;
             }
             SetArray(store, kind, new[] { prefab });
-            Messages.Show(ModKeys.FourTyresPerKind, "Shop " + store.name + ": " + KindNames[kind] + " tyres of hardness " + h);
+            Messages.Log(ModKeys.FourTyresPerKind, "Shop " + store.name + ": " + KindNames[kind] + " tyres of hardness " + h);
         }
 
         // Replaces the roll Random.Range(min, places + 1) of the tyre count in the three methods.
@@ -123,7 +123,7 @@ namespace NorasJalopyMods
                 GameObject[] signs = store.saleSigns;
                 if (signs == null || signs.Length == 0 || signs[0] == null || !signs[0].activeSelf) { return; }
                 signs[0].SetActive(false);
-                Messages.Show(ModKeys.ShopsBuyEverything + ".Card", "Shops: banned card on the shelf hidden");
+                Messages.Log(ModKeys.ShopsBuyEverything + ".Card", "Shops: banned card on the shelf hidden");
             }
             catch (System.Exception e) { Settings.Log("banned card: " + e.Message); }
         }
@@ -134,7 +134,7 @@ namespace NorasJalopyMods
             float sell = pickup.sellValue;
             if (!BuyAll || sell > 0f) { return sell; }
             float value = ShopRules.SellValue(sell, pickup.originalSellValue, pickup.buyValue);
-            Messages.Show(ModKeys.ShopsBuyEverything, "Shops buy every good: " + pickup.name + " is worth " + value);
+            Messages.Log(ModKeys.ShopsBuyEverything, "Shops buy every good: " + pickup.name + " is worth " + value);
             return value;
         }
     }

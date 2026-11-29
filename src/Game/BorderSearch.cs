@@ -17,10 +17,10 @@ namespace NorasJalopyMods
             {
                 if (!on.Value)
                 {
-                    Messages.Show("BorderSearch.Start", "Border guard starts the search (No border search is off)");
+                    Messages.Log("BorderSearch.Start", "Border guard starts the search (No border search is off)");
                     return coroutine;
                 }
-                Messages.Show(ModKeys.NoBorderSearch, "Border search skipped (No border search)");
+                Messages.Log(ModKeys.NoBorderSearch, "Border search skipped (No border search)");
                 return NoSearch;
             }
             return coroutine;

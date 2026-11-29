@@ -39,7 +39,7 @@ namespace NorasJalopyMods
             }
             cam.farClipPlane *= Factor;
             cam.gameObject.AddComponent(typeof(ViewDistanceCamera));
-            Messages.Show(ModKeys.ViewDistance, "Longer view distance: x" + Factor);
+            Messages.Log(ModKeys.ViewDistance, "Longer view distance: x" + Factor);
         }
     }
 
@@ -71,7 +71,7 @@ namespace NorasJalopyMods
         {
             if (on == null) { on = Settings.On(ModKeys.NoDustClouds); }
             if (!on.Value) { ps.Play(); return; }
-            Messages.Show(ModKeys.NoDustClouds, "No dust clouds: dust or grass smoke left out");
+            Messages.Log(ModKeys.NoDustClouds, "No dust clouds: dust or grass smoke left out");
         }
     }
 }

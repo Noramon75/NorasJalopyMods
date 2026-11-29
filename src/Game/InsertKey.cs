@@ -58,7 +58,7 @@ namespace NorasJalopyMods
             ignition.targetObject = key.gameObject;
             ignition.SendMessage("DropOff", SendMessageOptions.DontRequireReceiver);
             key.SendMessage("AllowFunctionality", SendMessageOptions.DontRequireReceiver);
-            Messages.Show(ModKeys.InsertKey, "Inserted the key into the ignition");
+            Messages.Log(ModKeys.InsertKey, "Inserted the key into the ignition");
             return Result.Inserted;
         }
 

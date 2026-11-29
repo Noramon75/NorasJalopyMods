@@ -105,7 +105,7 @@ namespace NorasJalopyMods
         public static bool Down(string action)
         {
             if (!Pressed(action)) { return false; }
-            Messages.Show("ExtraButtons." + action, "Extra buttons: " + action);
+            Messages.Log("ExtraButtons." + action, "Extra buttons: " + action);
             return true;
         }
 
@@ -132,21 +132,21 @@ namespace NorasJalopyMods
         public static void WiperSpray(WindowWiperSprayLogic spray)
         {
             if (!Pressed("WiperSpray") || !OwnCar(spray)) { return; }
-            Messages.Show("ExtraButtons.WiperSpray", "Extra buttons: wiper spray");
+            Messages.Log("ExtraButtons.WiperSpray", "Extra buttons: wiper spray");
             spray.gameObject.SendMessage("Trigger");
         }
 
         public static void DriverDoor(DoorLogic door)
         {
             if (!Pressed("DriverDoor") || !OwnCar(door) || !IsDriverDoor(door.gameObject)) { return; }
-            Messages.Show("ExtraButtons.DriverDoor", "Extra buttons: driver's door");
+            Messages.Log("ExtraButtons.DriverDoor", "Extra buttons: driver's door");
             door.gameObject.SendMessage("Trigger");
         }
 
         public static void DriverWindow(WindowLogic window)
         {
             if (!Pressed("DriverWindow") || !OwnCar(window) || window.isUncleWindow || !IsDriverDoor(window.doorScriptTrgt)) { return; }
-            Messages.Show("ExtraButtons.DriverWindow", "Extra buttons: driver's window");
+            Messages.Log("ExtraButtons.DriverWindow", "Extra buttons: driver's window");
             window.gameObject.SendMessage("Trigger");
         }
 
@@ -157,7 +157,7 @@ namespace NorasJalopyMods
             if (!Pressed("GetOut") || !OwnCar(exit)) { return; }
             SeatLogic seat = exit.seatObj == null ? null : exit.seatObj.GetComponent(typeof(SeatLogic)) as SeatLogic;
             if (seat == null || !seat.isSat) { return; }
-            Messages.Show("ExtraButtons.GetOut", "Extra buttons: get out");
+            Messages.Log("ExtraButtons.GetOut", "Extra buttons: get out");
             exit.gameObject.SendMessage("Trigger");
         }
 

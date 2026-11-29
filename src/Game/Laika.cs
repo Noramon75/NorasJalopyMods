@@ -135,7 +135,7 @@ namespace NorasJalopyMods
                     if (!Owned(lib[i], upgrades, performance)) { continue; }
                     spareItems.Add(lib[i]); spareSprites.Add(libSpr[i]); lib.RemoveAt(i); libSpr.RemoveAt(i); removed++;
                 }
-                if (removed > 0) { Messages.Show(ModKeys.NoDoubleExtras, "Laika: " + removed + " installed extra(s) not offered"); }
+                if (removed > 0) { Messages.Log(ModKeys.NoDoubleExtras, "Laika: " + removed + " installed extra(s) not offered"); }
             }
 
             int target = all ? Slots : GameExtras;
@@ -152,7 +152,7 @@ namespace NorasJalopyMods
             for (int i = 0; sel.Count < GameExtras && i < spareItems.Count; i++) { sel.Add(spareItems[i]); spr.Add(spareSprites[i]); }
 
             ToolRackLevel(page, sel);
-            if (all) { Messages.Show(ModKeys.LaikaAllExtras, "Laika: " + offered + " extras offered"); }
+            if (all) { Messages.Log(ModKeys.LaikaAllExtras, "Laika: " + offered + " extras offered"); }
         }
 
         // Adds the extras this page lacks (by prefab name) from the other catalogue pages in memory,
@@ -263,7 +263,7 @@ namespace NorasJalopyMods
             foreach (int i in picked) { sel.Add(lib[i]); spr.Add(libSpr[i]); }
             picked.Sort();
             for (int k = picked.Count - 1; k >= 0; k--) { lib.RemoveAt(picked[k]); libSpr.RemoveAt(picked[k]); }
-            Messages.Show(ModKeys.LaikaMorePaints, "Laika: " + sel.Count + " paints and decals offered");
+            Messages.Log(ModKeys.LaikaMorePaints, "Laika: " + sel.Count + " paints and decals offered");
         }
 
         // Moves count random indices from pool to picked.

@@ -14,7 +14,7 @@ namespace NorasJalopyMods
         {
             if (room1A == null) { room1A = Settings.On(ModKeys.MotelRoom1A); }
             if (!room1A.Value) { return Random.Range(min, max); }
-            Messages.Show(ModKeys.MotelRoom1A, "Motel: room 1A");
+            Messages.Log(ModKeys.MotelRoom1A, "Motel: room 1A");
             return 0;
         }
 
@@ -26,13 +26,13 @@ namespace NorasJalopyMods
             string mode = Settings.Value(ModKeys.MotelGuestMoney);
             if (mode == "always")
             {
-                Messages.Show(ModKeys.MotelGuestMoney, "Motel guests: every guest gives money");
+                Messages.Log(ModKeys.MotelGuestMoney, "Motel guests: every guest gives money");
                 return 0;
             }
             int roll = Random.Range(min, max);
             if (mode == "never" && roll <= 20)
             {
-                Messages.Show(ModKeys.MotelGuestMoney, "Motel guests: no guest gives money");
+                Messages.Log(ModKeys.MotelGuestMoney, "Motel guests: no guest gives money");
                 return 99;
             }
             return roll;
@@ -58,7 +58,7 @@ namespace NorasJalopyMods
             int count = mode == "all" ? slots : slots / 2;
             if (yard.spawnCatalogue != null && count > yard.spawnCatalogue.Count) { count = yard.spawnCatalogue.Count; }
             if (count <= 0) { return Random.Range(min, max); }
-            Messages.Show(ModKeys.ScrapyardParts, "Scrapyard: " + count + " parts on " + slots + " shelf slots (" + removed + " other slots skipped)");
+            Messages.Log(ModKeys.ScrapyardParts, "Scrapyard: " + count + " parts on " + slots + " shelf slots (" + removed + " other slots skipped)");
             return count;
         }
 
@@ -100,7 +100,7 @@ namespace NorasJalopyMods
             if (tank != null) { tank.currentFuelAmount = 1f; }
             EngineComponent battery = yard.gateBattery == null ? null : yard.gateBattery.GetComponent(typeof(EngineComponent)) as EngineComponent;
             if (battery != null) { battery.charge = 10f; }
-            Messages.Show(ModKeys.ScrapyardGate, "Scrapyard gate: all parts work (condition 1, 1 l fuel, 10 % charge)");
+            Messages.Log(ModKeys.ScrapyardGate, "Scrapyard gate: all parts work (condition 1, 1 l fuel, 10 % charge)");
             return 99;
         }
 
@@ -118,7 +118,7 @@ namespace NorasJalopyMods
         public static int WreckRoll(int min, int max)
         {
             if (!WreckParts) { return Random.Range(min, max); }
-            Messages.Show(ModKeys.WreckParts, "Wrecks: all engine parts");
+            Messages.Log(ModKeys.WreckParts, "Wrecks: all engine parts");
             return max;
         }
 

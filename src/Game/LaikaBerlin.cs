@@ -73,7 +73,7 @@ namespace NorasJalopyMods
             Step("shopkeeper", () => AddShopkeeper(b, town));
             Step("catalogue", () => AddCatalogue(b, town));
             Step("delivery", () => MoveDelivery(b, town));
-            Messages.Show(ModKeys.LaikaBerlin, "Laika shop in Berlin: open");
+            Messages.Log(ModKeys.LaikaBerlin, "Laika shop in Berlin: open");
         }
 
         static void Step(string name, Action action)

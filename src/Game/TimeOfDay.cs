@@ -28,7 +28,7 @@ namespace NorasJalopyMods
             FixedTimeDriver driver = cycle.gameObject.AddComponent(typeof(FixedTimeDriver)) as FixedTimeDriver;
             driver.Hour = hour;
             Settings.Log("fixed time: attached at " + hour + ":00");
-            Messages.Show(ModKeys.FixedTime, "Fixed time of day: " + hour + ":00");
+            Messages.Log(ModKeys.FixedTime, "Fixed time of day: " + hour + ":00");
         }
     }
 
