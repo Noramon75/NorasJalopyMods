@@ -501,7 +501,7 @@ namespace NorasJalopyMods.Core
             {
                 Key = ModKeys.HighAcceleration, Name = "High acceleration", Tab = ModTab.Cheats, Category = "Driving", Warning = true,
                 WarningText = "Wheels may spin, and the car is hard to control on wet roads.",
-                Description = "The car accelerates three times as fast; the top speed stays the same.",
+                Description = "The car accelerates three times as fast, forwards and in reverse, and a push by hand moves it three times as hard; the top speeds stay the same.",
                 // Both raise the same torque; together uphill they gave up to 4.5 times.
                 Conflicts =
                 {

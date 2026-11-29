@@ -55,6 +55,7 @@ Counts are those of game 1.0; any other count aborts the patch.
 | Automatic route selection (`AutoRoute`), Route info (`RouteInfo`) | prefix `BorderAuto.EnsureRoute(this)` in `BorderLogic.OpenGate`; Route info is shown from there after a route was chosen | 1 |
 | Pre-compile game code (`PreCompile`) | prefix `Stability.Menu(this)` in `MainMenuBook.Start` (the title screen) ([stability.md](stability.md)) | 1 |
 | Less slope braking (`SlopeAssist`), Minimum uphill speed (`MinUphillSpeed`) | in `WheelScriptPC.FixedUpdate`, after `TorqueControle()`: `SlopeAssist.After(this)` ([driving.md](driving.md)) | 1 |
+| High acceleration (`HighAcceleration`), push by hand | prefix `SlopeAssist.PushPower(this)` in `DragRigidbody.Start` ([driving.md](driving.md)) | 1 |
 | Odometer fix (`OdometerFix`) | in `CarControleScript.CalculateOdometer`, the `add` of `totalDistance + step` becomes `Odometer.Add` (sum kept in a double) | 1 |
 | Map distance on odometer (`OdometerMapKm`) | the constant 32 (units per odometer km) in `CarLogic.UpdateOdometer`, `CarLogic.SetOdometer`, `CarControleScript.CalculateOdometer`, and the `OdometerGo` coroutine goes through `Odometer.Divisor` | 4 |
 | Four tyres per kind (`FourTyresPerKind`) | prefix `Shops.Tyres(this, kind)` in `Store.SpawnOnRoadTyres`, `SpawnWetTyres`, `SpawnOffRoadTyres`, and their first `Random.Range` (the tyre count) becomes `Shops.TyreCount` ([shops.md](shops.md)) | 3 + 3 |

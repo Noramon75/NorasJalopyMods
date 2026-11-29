@@ -71,6 +71,7 @@ namespace NorasJalopyMods.Core
             ["PreCompile"] = 1,
             ["ExtraButtons.KeyChild"] = 1,
             ["SlopeAssist"] = 1,
+            ["HighAcceleration.Push"] = 1,
             ["OdometerFix"] = 1,
             ["OdometerMapKm"] = 4,
             ["TyreKitAlwaysRepairs.Limit"] = 1,
@@ -716,6 +717,11 @@ namespace NorasJalopyMods.Core
                 }
             }
             counts["SlopeAssist"] = slope;
+
+            // High acceleration also when pushing the car by hand: prefix SlopeAssist.PushPower(this)
+            // in DragRigidbody.Start raises the force of a push (pushPower; the scene data sets it to
+            // 2,000,000, over the constructor's 500).
+            counts["HighAcceleration.Push"] = Prefix(module, "DragRigidbody", "Start", refs.Get("SlopeAssist", "PushPower"));
 
             // CarControleScript.CalculateOdometer: "totalDistance + step" -> Odometer.Add (same stack).
             var calc = FindMethod(module, "CarControleScript", "CalculateOdometer");
