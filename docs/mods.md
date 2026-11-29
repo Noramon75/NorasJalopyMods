@@ -17,6 +17,7 @@ The mods of Noras Jalopy Mods 2.0 for Jalopy 1.0, by tab of the app. Each name l
 | [Close boot and bonnet when driving off](home-and-car.md) | releasing the handbrake closes an open boot and bonnet |
 | [Close doors when driving off](home-and-car.md) | releasing the handbrake closes the driver's and passenger's door |
 | [Close map after route selection](border-and-money.md) | the travel book closes a moment after you choose a route in it |
+| [Laika driver](laika-driver.md) | a Laika driver sits in the driver's seat while you sit in the car (or only in the third-person view), hands in his lap and on the steering wheel while driving |
 | [Insert the key when getting in](home-and-car.md) | sitting down in the driver's seat puts the key into the ignition, without starting the engine |
 | [Keep items when getting in](home-and-car.md) ⚠ | getting into the car does not drop the items in your hands |
 | [Paint the whole car](home-and-car.md) | spraying a body part paints the whole outside, an interior part the whole interior |

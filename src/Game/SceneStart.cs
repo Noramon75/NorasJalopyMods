@@ -16,6 +16,7 @@ namespace NorasJalopyMods
             Start("mini laika", () => MiniLaika.Attach(rg));
             Start("close map", () => MapAutoClose.Attach(rg));
             Start("no tilt in mid-air", () => NoAirTilt.Attach());
+            Start("laika driver", () => LaikaDriver.Attach());
             Start("view distance", () => ViewDistance.Attach());
         }
 
