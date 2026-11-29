@@ -56,7 +56,10 @@ namespace NorasJalopyMods
             // Unchanged since this mod wrote it: the game did not set a new torque in this step.
             bool stale = known && current == last.Torque;
             float baseTorque = stale ? last.Base : current;
-            float share = stale || !grounded ? 0f : Share(wheel, collider, baseTorque, slope) + High(wheel, baseTorque);
+            // High acceleration applies to every fresh torque of the game, also while a wheel is
+            // briefly off the ground (rolling off down a slope dropped it before); the uphill share
+            // needs the ground's slope.
+            float share = stale ? 0f : (grounded ? Share(wheel, collider, baseTorque, slope) : 0f) + High(wheel, baseTorque);
             float torque = baseTorque * (1f + share);
             if (torque != current) { collider.motorTorque = torque; }
             wheels[id] = new Wheel { Torque = torque, Base = baseTorque, Slope = slope };
@@ -68,6 +71,9 @@ namespace NorasJalopyMods
         // (the cause of the overspeed in an earlier version was the uphill assist without a limit).
         // Negative torque while still rolling forwards is the reverse key braking; that stays as
         // in the game.
+        // The message once per game start: the factor is always on, a line every few seconds said nothing new.
+        static bool forwardShown, reverseShown;
+
         static float High(WheelScriptPC wheel, float baseTorque)
         {
             if (!high.Value || !wheel.isBeingDriven || baseTorque == 0f) { return 0f; }
@@ -77,10 +83,10 @@ namespace NorasJalopyMods
                 Rigidbody body = collider == null ? null : collider.attachedRigidbody;
                 CarControleScript car = body == null ? null : body.transform.root.GetComponent(typeof(CarControleScript)) as CarControleScript;
                 if (car == null || car.currentSpeed > 0.5f) { return 0f; }
-                Messages.Show(ModKeys.HighAcceleration + ".Reverse", "High acceleration: reverse torque x" + (1f + SlopeBoost.HighAccelerationExtra));
+                if (!reverseShown) { reverseShown = true; Messages.Show(ModKeys.HighAcceleration + ".Reverse", "High acceleration: reverse torque x" + (1f + SlopeBoost.HighAccelerationExtra)); }
                 return SlopeBoost.HighAccelerationExtra;
             }
-            Messages.Show(ModKeys.HighAcceleration, "High acceleration: torque x" + (1f + SlopeBoost.HighAccelerationExtra));
+            if (!forwardShown) { forwardShown = true; Messages.Show(ModKeys.HighAcceleration, "High acceleration: torque x" + (1f + SlopeBoost.HighAccelerationExtra)); }
             return SlopeBoost.HighAccelerationExtra;
         }
 
