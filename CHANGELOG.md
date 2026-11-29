@@ -1,5 +1,32 @@
 # Changelog
 
+## [2.2.0] - 2026-11-29
+
+### Added
+
+- Quality of Life: Keep items when getting in, Crate and wreck markers (yellow crates, light blue locked crates, orange wrecks; full up to about 100 m, faint up to 300 m), Laika shop in Berlin (always, or after the story's end in Turkey), Basket collects (a clicked item goes straight into a carried basket), Automatic ignition (in the driver's seat with the key inserted, holding accelerate or reverse starts the engine and drives off), Close map after route selection, Drive on after border control, and Fix error in wreck generation.
+- Cheats: Weightless items, Stolen goods stay (no junk swap for stolen goods overnight; prevents the achievement Garbage Cannot), No tilt in mid-air, and the group One time actions with Reset story (play the uncle's story again, starting at home) and Port to city (move the save to a town of your choice; both act on Apply and can be combined).
+- Graphics & Sound: Fixed time of day (a chosen hour), and a sound mod in the new category Sounds.
+- A Mini Laika hangs from the rear-view mirror while mods are installed, with "Cheater Edition" on its sticker while a cheat is on; its lamps are lit from 18:00 to 8:00.
+- Start game reminds of Pre-compile game code when it is off, since the game may crash, for example when getting into the car.
+
+### Changed
+
+- Info text is now World info and adds the route: length and road, fuel station and scrapyard stop, crates and wrecks of the leg.
+- The Game tab lists the game, its files, and what the app keeps, shows the active mods per tab and whether the installed mod file is up to date; the About tab and the footer are shorter; every file version carries the build number.
+- High acceleration also applies in reverse, to pushing the car by hand, and while a wheel leaves the ground.
+- The notepad prices read "Buy" and "Sell" in every game language.
+- With debug messages on, only refused keys are shown on screen; everything else goes to the log.
+- Automatic route selection warns to drive up to a gate slowly and about a motel close to the town gate.
+- Graphics & Sound groups its mods into Visuals and Sounds.
+
+### Fixed
+
+- Automatic route selection at Istanbul's gate found no route and left the travel book's route texts floating in the car; an open book is now closed after an automatic choice, never opened.
+- Extra keys no longer act in the pause menu or while the travel book or the Laika manual is open.
+- The two rear light sources have the same colour for the indicators.
+- The catalogue shows its first slots again in every category.
+
 ## [2.1.0] - 2026-11-29
 
 ### Added
