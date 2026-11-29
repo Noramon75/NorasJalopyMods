@@ -368,6 +368,11 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
+                Key = ModKeys.BorderDriveOn, Name = "Drive on after border control", Tab = ModTab.QualityOfLife, Category = "Border & routes",
+                Description = "When the border lets you pass, the handbrake is released as with a click on the steering wheel.",
+            },
+            new ModInfo
+            {
                 Key = ModKeys.InfiniteMoney, Name = "Infinite money", Tab = ModTab.Cheats, Category = "Money",
                 Description = "Sets the wallet to 10,000 and keeps it there when buying or selling.",
             },

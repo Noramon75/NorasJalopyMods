@@ -127,23 +127,18 @@ namespace NorasJalopyMods
             }
         }
 
-        // The steering wheel's click (WheelLogic.Trigger): with the engine on and the handbrake
-        // lever at 0 (applied) it calls CarLogic.DrivingGo; at 1 it would call DrivingStop, and at
-        // the border or with preventHandBrake it plays the error sound, so those cases are skipped.
+        // The steering wheel's click (SteeringWheel); skipped where it would not enter driving
+        // mode (handbrake lever not at 0, preventHandBrake, the border).
         static void EnterDrivingMode(IgnitionLogic ignition, CarLogic car)
         {
             if (player != null && player.driving) { return; }
-            GameObject wheelObj = ignition.steeringWheel;
-            WheelLogic wheel = wheelObj == null ? null : wheelObj.GetComponent(typeof(WheelLogic)) as WheelLogic;
+            WheelLogic wheel = SteeringWheel.Of(ignition);
             if (wheel == null) { return; }
-            HandbrakeLogic handbrake = wheel.handBrake == null ? null : wheel.handBrake.GetComponent(typeof(HandbrakeLogic)) as HandbrakeLogic;
-            if (handbrake == null || handbrake.currentPos != 0) { Show("NoDrive", "driving mode not entered (handbrake lever busy)"); return; }
-            if (car.preventHandBrake) { Show("NoDrive", "driving mode not entered (handbrake blocked)"); return; }
-            if (wheel.director == null) { wheel.director = GameObject.FindWithTag("Director"); }
-            Director director = wheel.director == null ? null : wheel.director.GetComponent(typeof(Director)) as Director;
-            if (director != null && director.isSatAtBorder) { Show("NoDrive", "driving mode not entered (border)"); return; }
+            string blocked = SteeringWheel.Blocked(wheel, car);
+            if (blocked == "already driving") { return; }
+            if (blocked != null) { Show("NoDrive", "driving mode not entered (" + blocked + ")"); return; }
             Show("Drive", "driving mode on");
-            wheelObj.SendMessage("Trigger", SendMessageOptions.DontRequireReceiver);
+            SteeringWheel.Click(wheel);
         }
 
         static CarLogic Car(IgnitionLogic ignition)
