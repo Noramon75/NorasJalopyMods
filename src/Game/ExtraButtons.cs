@@ -18,6 +18,7 @@ namespace NorasJalopyMods
 
         static bool? on;
         static RigidbodyController player;
+        static mainMenu menu;
 
         static bool On
         {
@@ -40,12 +41,23 @@ namespace NorasJalopyMods
             return seat != null && seat.isSat;
         }
 
-        // The action's mode is active now. Driving mode is RigidbodyController.driving (set by
+        // The pause menu or one of its pages is open, or the game is fading in or out of it.
+        // mainMenu.Pause sets isPaused to 1 and fades Time.timeScale from 1 to 0 over 0.8 s; the
+        // pages use 3 to 7, UnPause 2 and 0.8 s later 0. Only 0 is normal play.
+        internal static bool GamePaused()
+        {
+            if (Time.timeScale < 1f) { return true; }
+            if (menu == null) { menu = Object.FindObjectOfType(typeof(mainMenu)) as mainMenu; }
+            return menu != null && menu.isPaused != 0;
+        }
+
+        // The action's mode is active now (never while paused: on foot would otherwise count, as
+        // the player is not in the driver's seat then either). Driving mode is RigidbodyController.driving (set by
         // CarLogic.DrivingGo, cleared by DrivingStop); on foot is every moment outside the driver's seat.
         static bool ModeActive(string action)
         {
             KeyAction a = KeyBindingsFormat.Find(action);
-            if (a == null) { return false; }
+            if (a == null || GamePaused()) { return false; }
             if (a.Mode == KeyMode.OnFoot) { return !InDriverSeat(); }
             if (!InDriverSeat()) { return false; }
             if (a.Mode == KeyMode.DrivingOn) { return player.driving; }

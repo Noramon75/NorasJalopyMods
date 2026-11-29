@@ -68,7 +68,7 @@ namespace NorasJalopyMods
 
         void Update()
         {
-            if (!Input.GetKeyDown(ThirdPerson.Key) || SeatedCar() == null) { return; }
+            if (!Input.GetKeyDown(ThirdPerson.Key) || ExtraButtons.GamePaused() || SeatedCar() == null) { return; }
             ThirdPerson.Active = !ThirdPerson.Active;
             Messages.Show(ModKeys.ThirdPerson, "Third-person view: " + (ThirdPerson.Active ? "on" : "off"));
         }
