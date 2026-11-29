@@ -176,6 +176,11 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
+                Key = ModKeys.LootMarkers, Name = "Crate and wreck markers", Tab = ModTab.QualityOfLife, Category = "Information",
+                Description = "Shows an arrow above unopened crates and above wrecks that still have parts.",
+            },
+            new ModInfo
+            {
                 Key = ModKeys.InfoText, Name = "Info text", Tab = ModTab.QualityOfLife, Category = "Information",
                 Description = "Shows the region and the economy level at the top left, above the debug messages.",
                 Help = "Shows two lines at the top left of the screen: the country you are in (Region) and its economy level (Economy). The mod's debug messages, if switched on, are drawn below them.\n\nThe economy level is one number from 1 to 5 for the whole trip. The game rolls it whenever the game starts at home: a new game, or loading a save made at home. On the road it keeps the saved number, also after loading, and driving from country to country does not change it; the next trip from home gets a new one. The same number gives each country its own prices: it decides, per country, which trade goods the shops and petrol stations stock scarce and dear, which plentiful and cheap, and which they only buy (see docs/trade-prices.md in the project). The game code gives no ranking of the levels, so a higher number is not better or worse, only a different set of prices.",

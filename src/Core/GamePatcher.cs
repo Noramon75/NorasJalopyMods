@@ -26,6 +26,9 @@ namespace NorasJalopyMods.Core
             ["NoWear"] = 84,
             ["PriceInfo"] = 2,
             ["DoorIcons"] = 1,
+            ["LootMarkers.Crate"] = 1,
+            ["LootMarkers.LockedCrate"] = 1,
+            ["LootMarkers.Wreck"] = 1,
             ["OpenDoors"] = 1,
             ["NoBorderSearch"] = 6,
             ["ExtraButtons.Prefix"] = 7,
@@ -134,6 +137,10 @@ namespace NorasJalopyMods.Core
                 counts["NoWear"] = PatchNoWear(module, refs);
                 counts["PriceInfo"] = PatchPriceInfo(module, refs.Get("PriceInfo", "Notepad"));
                 counts["DoorIcons"] = Prefix(module, "EnvironmentDoors", "Update", refs.Get("DoorIcons", "Tick"));
+                counts["LootMarkers.Crate"] = Prefix(module, "BoxLogic", "Update", refs.Get("LootMarkers", "Crate"));
+                counts["LootMarkers.LockedCrate"] = Prefix(module, "padLock", "Update", refs.Get("LootMarkers", "LockedCrate"));
+                // abandonCar.Start returns the coroutine; the prefix runs when the wreck starts.
+                counts["LootMarkers.Wreck"] = Prefix(module, "abandonCar", "Start", refs.Get("LootMarkers", "Wreck"));
                 counts["OpenDoors"] = Prefix(module, "EnvironmentDoors", "Trigger", refs.Get("OpenDoors", "Trigger"));
                 counts["NoBorderSearch"] = PatchBorderSearch(module, refs.Get("BorderSearch", "Guard"));
                 PatchExtraButtons(module, refs, counts);
