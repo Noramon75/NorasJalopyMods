@@ -459,6 +459,11 @@ namespace NorasJalopyMods.Core
                     new ModConflict(ModKeys.MinUphillSpeed, "High acceleration already gives the car more power uphill too."),
                 },
             },
+            new ModInfo
+            {
+                Key = ModKeys.WeightlessItems, Name = "Weightless items", Tab = ModTab.Cheats, Category = "Driving",
+                Description = "Goods, parts, crates, and other items in the car add no weight. Installed car parts keep their weight.",
+            },
             // Weather: one switch per weather, on = it can occur (the game's default).
             Weather(ModKeys.WeatherNoSun, "Sun"),
             Weather(ModKeys.WeatherNoLightRain, "Light rain"),

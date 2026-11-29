@@ -73,6 +73,7 @@ namespace NorasJalopyMods
         public const string CloseDoors = "CloseDoors";
         public const string InsertKey = "InsertKey";
         public const string KeepItemsInCar = "KeepItemsInCar";
+        public const string WeightlessItems = "WeightlessItems";
         public const string PaintWholeCar = "PaintWholeCar";
 
         // Not a mod: on-screen messages whenever a mod acts (for testing).

@@ -100,6 +100,10 @@ namespace NorasJalopyMods.Core
             ["CloseOnDrivingOff"] = 1,
             ["InsertKey"] = 1,
             ["KeepItemsInCar"] = 1,
+            ["WeightlessItems.Load"] = 68,
+            ["WeightlessItems.Inventory"] = 40,
+            ["WeightlessItems.Pickup"] = 8,
+            ["WeightlessItems.Manual"] = 3,
             ["PaintWholeCar"] = 1,
             ["KeyMenu.Opened"] = 2,
             ["KeyMenu.Save"] = 2,
@@ -966,6 +970,14 @@ namespace NorasJalopyMods.Core
             // The same method starts the coroutine "DropAllItems" by name (ldstr, callvirt
             // StartCoroutine(string)); the call becomes KeepItems.Start(this, name), same stack.
             counts["KeepItemsInCar"] = ReplaceDropAllItems(FindMethod(module, "SeatLogic", "Trigger"), refs.Get("KeepItems", "Start"));
+            // Every read of ObjectPickup.rigidMass that goes into a weight sum becomes
+            // Weightless.Weight(pickup) (same stack: an ObjectPickup in, a float out); the reads that
+            // set Rigidbody.mass (DragRigidbody, Shop) keep the item's physics mass.
+            var weight = refs.Get("Weightless", "Weight");
+            counts["WeightlessItems.Load"] = SwapItemWeight(module, "mainMenu", weight);
+            counts["WeightlessItems.Inventory"] = SwapItemWeight(module, "InventoryLogic", weight);
+            counts["WeightlessItems.Pickup"] = SwapItemWeight(module, "ObjectPickup", weight);
+            counts["WeightlessItems.Manual"] = SwapItemWeight(module, "ManualStorage", weight);
             var update = FindMethod(module, "PaintCan", "Update");
             var il = update.Body.GetILProcessor();
             int n = 0;
@@ -1011,6 +1023,47 @@ namespace NorasJalopyMods.Core
             il.InsertBefore(first, il.Create(OpCodes.Brfalse, first));
             il.InsertBefore(first, il.Create(OpCodes.Ret));
             return 1;
+        }
+
+        static int SwapItemWeight(ModuleDefinition module, string type, MethodReference hook)
+        {
+            var root = module.GetType(type) ?? throw new PatchException($"Type {type} not found.");
+            int n = 0;
+            var pending = new Stack<TypeDefinition>();
+            pending.Push(root);
+            while (pending.Count > 0)
+            {
+                var t = pending.Pop();
+                foreach (var nested in t.NestedTypes) { pending.Push(nested); }
+                foreach (var m in t.Methods.Where(m => m.HasBody))
+                {
+                    VariableDefinition temp = null;
+                    foreach (var ins in m.Body.Instructions.ToList())
+                    {
+                        if (IsField(ins, OpCodes.Ldflda, "ObjectPickup", "rigidMass"))
+                        {
+                            // The storage manual calls rigidMass.ToString() on the field's address (test
+                            // 8, 2026-11-29: single items still showed their weight); the value goes
+                            // through a new local so the call still has an address to work on.
+                            if (temp == null) { temp = new VariableDefinition(module.TypeSystem.Single); m.Body.Variables.Add(temp); }
+                            var il = m.Body.GetILProcessor();
+                            ins.OpCode = OpCodes.Call; ins.Operand = hook;
+                            var store = il.Create(OpCodes.Stloc, temp);
+                            il.InsertAfter(ins, store);
+                            il.InsertAfter(store, il.Create(OpCodes.Ldloca, temp));
+                            n++;
+                            continue;
+                        }
+                        if (!IsField(ins, OpCodes.Ldfld, "ObjectPickup", "rigidMass")) { continue; }
+                        if (ins.Next != null && (ins.Next.OpCode == OpCodes.Callvirt || ins.Next.OpCode == OpCodes.Call)
+                            && ins.Next.Operand is MethodReference next && next.Name == "set_mass") { continue; }
+                        ins.OpCode = OpCodes.Call;
+                        ins.Operand = hook;
+                        n++;
+                    }
+                }
+            }
+            return n;
         }
 
         static int SwapSellValue(ModuleDefinition module, string type, MethodReference hook)

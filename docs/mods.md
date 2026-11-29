@@ -58,6 +58,7 @@ The mods of Noras Jalopy Mods 2.0 for Jalopy 1.0, by tab of the app. Each name l
 | [No illegal goods](border-and-money.md) | no trade good is banned at the border |
 | [Ignore stolen goods](border-and-money.md) | the border search ignores stolen goods |
 | [High acceleration](driving.md) ⚠ | three times the drive torque; top speed unchanged |
+| [Weightless items](weightless-items.md) | items in the car add no weight |
 | [Weather](weather.md): sun, light rain, heavy rain, fog | which weathers can occur (all on: the game's weather) |
 
 ## Graphics & Sound
