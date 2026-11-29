@@ -178,6 +178,11 @@ try {
   $weather[0].Checked = $true
   Check (-not $weather[3].Blocked) 'with two weathers on both can be switched off again'
   for ($i = 1; $i -lt 3; $i++) { $weather[$i].Checked = $true }
+  $fixedCombo = @($choices | Where-Object { $_.Tag.Key -eq 'FixedTime' })[0]
+  $fixedSwitch = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Text -eq 'Fixed time of day' })[0]
+  Check ($fixedCombo -ne $null -and $fixedSwitch -ne $null -and $fixedCombo.Items.Count -eq 24 -and -not $fixedCombo.Enabled) "Fixed time of day: switch plus a list of 24 hours, the list off while the switch is off ($($fixedCombo.Text))"
+  $fixedSwitch.Checked = $true
+  Check ($fixedCombo.Enabled -and $fixedCombo.Text -eq '12:00') "switching Fixed time of day on enables the hour list ($($fixedCombo.Text))"
   $noWear[1].Checked = $true   # one selected for the picture
   Check ($main.Text -match '^Noras Jalopy Mods v\d+\.\d+') "title: $($main.Text)"
   if ($PictureDir) {

@@ -242,6 +242,11 @@ namespace NorasJalopyMods.App
 
         void AddChoice(FlowLayoutPanel inner, ModInfo mod)
         {
+            if (mod.SwitchWithList)
+            {
+                AddSwitchWithList(inner, mod);
+                return;
+            }
             if (mod.ThreeWay)
             {
                 bool described = !string.IsNullOrEmpty(mod.Description);
@@ -276,6 +281,47 @@ namespace NorasJalopyMods.App
             choiceBoxes[mod.Key] = new Choice { Mod = mod, Control = combo, Get = () => combo.SelectedIndex, Set = i => combo.SelectedIndex = i, Block = b => combo.Enabled = !b };
             inner.Controls.Add(row);
             inner.Controls.Add(description);
+        }
+
+        // A switch plus a drop-down list (user, 2026-11-29: Fixed time of day): off = the game (option
+        // 0), on = the option chosen in the list. The list holds options 1..n, is usable only while
+        // the switch is on, and keeps its choice while the switch is off.
+        void AddSwitchWithList(FlowLayoutPanel inner, ModInfo mod)
+        {
+            bool described = !string.IsNullOrEmpty(mod.Description);
+            var row = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, Margin = new Padding(3, 3, 3, described ? 0 : 6) };
+            // The switch carries no ModInfo tag: it is not an on/off mod of its own.
+            var sw = new ToggleSwitch { Text = mod.Name, AutoSize = true, Margin = new Padding(0, 3, 6, 0) };
+            var combo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 80, Tag = mod, Margin = new Padding(0, 0, 3, 0), Enabled = false };
+            foreach (var o in mod.Options.Skip(1)) { combo.Items.Add(o.Label); }
+            // Noon until the player picks another hour.
+            combo.SelectedIndex = Math.Min(12, combo.Items.Count - 1);
+            bool blocked = false;
+            sw.CheckedChanged += (s, e) => { combo.Enabled = sw.Checked && !blocked; SelectionChanged(); };
+            combo.SelectedIndexChanged += (s, e) => { if (sw.Checked) { SelectionChanged(); } };
+            row.Controls.Add(WithHelp(sw, mod));
+            row.Controls.Add(combo);
+            choiceBoxes[mod.Key] = new Choice
+            {
+                Mod = mod, Control = combo,
+                Get = () => sw.Checked ? combo.SelectedIndex + 1 : 0,
+                Set = i =>
+                {
+                    if (i > 0) { combo.SelectedIndex = i - 1; }
+                    sw.Checked = i > 0;
+                },
+                Block = b => { blocked = b; sw.Enabled = !b; combo.Enabled = sw.Checked && !b; },
+            };
+            inner.Controls.Add(row);
+            if (described)
+            {
+                inner.Controls.Add(new Label
+                {
+                    Text = mod.Description,
+                    AutoSize = true, ForeColor = SystemColors.GrayText,
+                    Margin = new Padding(3 + ToggleSwitch.TextIndent(Font), 0, 3, 6),
+                });
+            }
         }
 
         // Small icon buttons on the tab Game keep its rows the height of one text line (user,

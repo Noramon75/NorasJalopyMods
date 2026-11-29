@@ -18,6 +18,8 @@ namespace NorasJalopyMods
             // Info text starts here too: this prefix already exists, so it needs no patch site of
             // its own (user, 2026-11-28).
             InfoText.Attach();
+            // Fixed time of day as well (user, 2026-11-29).
+            TimeOfDay.Attach(rg);
             if (!Settings.On(ModKeys.ViewDistance)) { return; }
             Camera cam = Camera.main;
             if (cam == null || cam.GetComponent(typeof(ViewDistanceCamera)) != null) { return; }

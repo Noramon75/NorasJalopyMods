@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.Linq;
 using System.Reflection;
@@ -108,6 +109,28 @@ namespace NorasJalopyMods.Core.Tests
             {
                 Assert.EndsWith("." + c, ModKeys.NoWear[(int)c]);
             }
+        }
+
+        [Fact]
+        public void Fixed_time_offers_the_game_and_every_full_hour()
+        {
+            var mod = ModCatalog.Current.Mods.Single(m => m.Key == ModKeys.FixedTime);
+            Assert.True(mod.SwitchWithList);
+            Assert.False(mod.ThreeWay);
+            Assert.Equal("game", mod.Options[0].Value);
+            Assert.Equal(Enumerable.Range(0, 24).Select(h => h.ToString()), mod.Options.Skip(1).Select(o => o.Value));
+            Assert.Equal("00:00", mod.Options[1].Label);
+            Assert.Equal("23:00", mod.Options[24].Label);
+        }
+
+        [Fact]
+        public void Fixed_time_hour_round_trips_through_mods_ini()
+        {
+            var catalog = ModCatalog.Current;
+            var mod = catalog.Mods.Single(m => m.Key == ModKeys.FixedTime);
+            var values = SettingsFormat.Parse(new ModSettings(new string[0], false, new Dictionary<string, string> { [ModKeys.FixedTime] = "7" }, false).Format(catalog).Split(new[] { "\r\n" }, StringSplitOptions.None));
+            Assert.Equal("7", values[ModKeys.FixedTime]);
+            Assert.Equal("game", new ModSettings(new string[0], false).Choice(mod));
         }
     }
 }

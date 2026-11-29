@@ -69,6 +69,7 @@ The mods of Noras Jalopy Mods 2.0 for Jalopy 1.0, by tab of the app. Each name l
 | [No dust clouds](graphics.md) | no dust clouds on dirt roads, no smoke on grass |
 | [Hide back seat bundle](home-and-car.md) | hides the covered bundle on the back seat |
 | [Silent alarm clock](home-and-car.md) | the alarm clock at home does not ring |
+| [Fixed time of day](time-of-day.md) ⚠ | the clock stops at an hour chosen in the app |
 
 ## Testing and limitations
 

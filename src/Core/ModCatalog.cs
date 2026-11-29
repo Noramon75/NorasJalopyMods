@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace NorasJalopyMods.Core
@@ -52,6 +53,9 @@ namespace NorasJalopyMods.Core
         public bool HasOptions => Options.Count > 0;
         // The options are the three positions of a switch (user, 2026-11-28) instead of a list.
         public bool ThreeWay => Options.Count == 3 && Options.All(o => o.Position >= 0);
+        // A switch plus a drop-down list (user, 2026-11-29): off = the first option (the game),
+        // on = the option chosen in the list, which holds the other options.
+        public bool SwitchWithList { get; set; }
         // Steam achievements the mod prevents or endangers (null: none); the app shows a red trophy
         // with this text as its tooltip (user, 2026-11-28).
         public string Achievements { get; set; }
@@ -143,6 +147,14 @@ namespace NorasJalopyMods.Core
         {
             ["Weather"] = "Choose which weather can occur when the game rolls the weather.",
         };
+
+        // "game" (switch off), then the 24 full hours.
+        static List<ModOption> FixedTimeOptions()
+        {
+            var options = new List<ModOption> { new ModOption("game", "game") };
+            for (int h = 0; h < 24; h++) { options.Add(new ModOption(h.ToString(CultureInfo.InvariantCulture), h.ToString("00", CultureInfo.InvariantCulture) + ":00")); }
+            return options;
+        }
 
         static ModInfo Weather(string key, string name) => new ModInfo
         {
@@ -478,6 +490,14 @@ namespace NorasJalopyMods.Core
             {
                 Key = ModKeys.SilentAlarmClock, Name = "Silent alarm clock", Tab = ModTab.Graphics, Category = "Visuals & sound",
                 Description = "Silences the alarm clock at home when the game starts.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.FixedTime, Name = "Fixed time of day", Tab = ModTab.Graphics, Category = "Time of day", Warning = true,
+                WarningText = "Untested combinations of time and weather may light the scene oddly.",
+                Description = "Stops the clock at the chosen hour: sun, light, sky, and the clocks stay there. Sleeping still counts the days.",
+                SwitchWithList = true,
+                Options = FixedTimeOptions(),
             },
         });
     }
