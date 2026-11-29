@@ -206,12 +206,18 @@ namespace NorasJalopyMods
             // book ("head back", MapRelay route 8). Driving up to the town's gate therefore turns the
             // direction home first, as that button does (user, test 12, 2026-11-28: route chosen,
             // fence stayed shut; with the book the gate always opened).
+            bool turned = false;
             if (townGate <= GateRange && townGate <= home && !generator.drivingTowardsHome)
             {
                 if (generator.routeLevel == 0) { GateLog(now, "town gate at home level"); return; }
-                TurnHome(generator);
+                turned = TurnHome(generator);
             }
-            ChooseRoute(generator, "Gate");
+            bool chosen = ChooseRoute(generator, "Gate");
+            // A turn without a chosen route would leave the direction on "head back" for the
+            // player's own choice in the map book, which then spawns a route home although the map
+            // was read as the way on (user, test 12, 2026-11-29: route 2 chosen, route 2 home
+            // spawned). So the direction goes back to "on" when no route could be chosen.
+            if (turned && !chosen) { TurnOnward(generator); }
             // SpawnRouteN opens the town's gate for a route home; in test 12 (2026-11-28) the route
             // home was chosen and the fence stayed shut, so the gate is opened here as well (the
             // same tween to the same place, harmless when the game already started it).
@@ -225,19 +231,38 @@ namespace NorasJalopyMods
             }
         }
 
-        // What the map book's direction button does when it turns to "head back".
+        // What the map book's direction button does when it turns to "head back". True when it
+        // turned.
         [MethodImpl(MethodImplOptions.NoInlining)]
-        static void TurnHome(RouteGenerator generator)
+        static bool TurnHome(RouteGenerator generator)
         {
             var director = generator.GetComponent(typeof(Director)) as Director;
-            if (director != null && director.isSatAtBorder) { return; }
+            if (director != null && director.isSatAtBorder) { return false; }
             generator.drivingTowardsHome = true;
             var map = generator.mapObject == null ? null : generator.mapObject.GetComponent(typeof(MapLogic)) as MapLogic;
-            if (map == null) { return; }
-            var text = map.changeDirectionText == null ? null : map.changeDirectionText.GetComponent(typeof(TextMesh)) as TextMesh;
-            if (text != null) { text.text = Language.Get("ui_headback_02", "Inspector_UI"); }
-            map.ChangeMap1();
+            if (map != null)
+            {
+                var text = map.changeDirectionText == null ? null : map.changeDirectionText.GetComponent(typeof(TextMesh)) as TextMesh;
+                if (text != null) { text.text = Language.Get("ui_headback_02", "Inspector_UI"); }
+                map.ChangeMap1();
+            }
             Messages.Show(ModKeys.AutoRoute + ".Home", "Gate: direction set to head back");
+            return true;
+        }
+
+        // The button's other way: back to "on" (the button then reads "Head back" again).
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void TurnOnward(RouteGenerator generator)
+        {
+            generator.drivingTowardsHome = false;
+            var map = generator.mapObject == null ? null : generator.mapObject.GetComponent(typeof(MapLogic)) as MapLogic;
+            if (map != null)
+            {
+                var text = map.changeDirectionText == null ? null : map.changeDirectionText.GetComponent(typeof(TextMesh)) as TextMesh;
+                if (text != null) { text.text = Language.Get("ui_headback_01", "Inspector_UI"); }
+                map.ChangeMap2();
+            }
+            Settings.Log("Gate route: no route could be chosen after turning home; direction set back to on");
         }
 
         // km/h on the speedometer.
@@ -269,11 +294,12 @@ namespace NorasJalopyMods
 
         // label: where the choice was made, for the debug message ("Border", "Gate").
         [MethodImpl(MethodImplOptions.NoInlining)]
-        static void ChooseRoute(RouteGenerator generator, string label)
+        // True when a route was chosen here.
+        static bool ChooseRoute(RouteGenerator generator, string label)
         {
-            if (generator == null || generator.routeGenerated) { return; }
+            if (generator == null || generator.routeGenerated) { return false; }
             // On the way home from the last country the map shows no routes.
-            if (generator.routeLevel == 6 && generator.drivingTowardsHome) { return; }
+            if (generator.routeLevel == 6 && generator.drivingTowardsHome) { return false; }
 
             // The first route of the map (route 1, else the next one available); user, 2026-11-28.
             MapRelay chosen = null;
@@ -284,7 +310,7 @@ namespace NorasJalopyMods
                 chosen = relay;
                 break;
             }
-            if (chosen == null) { return; }
+            if (chosen == null) { return false; }
 
             // MapRelay.Update starts SpawnRoute only while the map page is open; do its work here
             // (same calls and order as the game's coroutine, without the loading text) and mark
@@ -306,6 +332,7 @@ namespace NorasJalopyMods
             }
             Messages.Show(ModKeys.AutoRoute, label + ": route " + chosen.routeNumber + " chosen (" + chosen.distance + ")");
             ShowRouteInfo(generator, chosen);
+            return true;
         }
 
         // Route info (user, 2026-11-28): a white text for 6 seconds naming the route that was just
