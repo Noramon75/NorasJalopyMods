@@ -548,6 +548,11 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
+                Key = ModKeys.MotelNeighbours, Name = "???", Tab = ModTab.Graphics, Category = "Sounds",
+                Description = "Did you hear that?",
+            },
+            new ModInfo
+            {
                 Key = ModKeys.FixedTime, Name = "Fixed time of day", Tab = ModTab.Graphics, Category = "Time of day", Warning = true,
                 WarningText = "Untested combinations of time and weather may light the scene oddly.",
                 Description = "Stops the clock at the chosen hour: sun, light, sky, and the clocks stay there. Sleeping still counts the days.",

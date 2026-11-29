@@ -81,6 +81,7 @@ namespace NorasJalopyMods.Core
             ["SuperRepairKit.RackStep"] = 1,
             ["MotelRoom1A"] = 2,
             ["MotelGuestMoney"] = 1,
+            ["MotelNeighbours"] = 1,
             ["ScrapyardParts"] = 1,
             ["ScrapyardGate"] = 1,
             ["WreckParts.Roll"] = 7,
@@ -880,6 +881,9 @@ namespace NorasJalopyMods.Core
                 if (IsCall(ins, IntRange) && IsI4(ins.Previous, 100) && IsI4(ins.Previous.Previous, 0)) { ins.Operand = refs.Get("Motel", "GuestRoll"); guests++; }
             }
             counts["MotelGuestMoney"] = guests;
+
+            // "???" (MotelNeighbours): prefix MotelNeighbours.BeforeKnock(this) in doorKnocking.Trigger.
+            counts["MotelNeighbours"] = Prefix(module, "doorKnocking", "Trigger", refs.Get("MotelNeighbours", "BeforeKnock"));
 
             // ScrapYard.SpawnJunk: the part count Random.Range(2, 4) -> Loot.ScrapCount(2, 4, this).
             var junk = FindMethod(module, "ScrapYard", "SpawnJunk");

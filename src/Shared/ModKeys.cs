@@ -50,6 +50,7 @@ namespace NorasJalopyMods
         public const string WreckBootFix = "WreckBootFix";
         public const string SuperRepairKit = "SuperRepairKit";
         public const string MotelRoom1A = "MotelRoom1A";
+        public const string MotelNeighbours = "MotelNeighbours";
         // Three-way: "game" (default), "always", "never".
         public const string MotelGuestMoney = "MotelGuestMoney";
         // Three-way: "game" (default), "half", "all".
