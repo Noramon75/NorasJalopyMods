@@ -353,7 +353,7 @@ namespace NorasJalopyMods.Core
             new ModInfo
             {
                 Key = ModKeys.AutoRoute, Name = "Automatic route selection", Tab = ModTab.QualityOfLife, Category = "Border & routes", Warning = true,
-                WarningText = "Can get in the way of driving on when the motel is close to the town gate: the route is chosen as soon as the moving car comes within about 12 m of the gate, before you pick one yourself or turn around.",
+                WarningText = "Drive up to a gate slowly: it only starts to open about 12 m before it, and a car that hits it can block it. Near the town gate the route is also chosen before you pick one yourself or turn around, which can get in the way when the motel is close to it.",
                 Description = "Selects the first route at the border, the home gate, and the town gates when none is chosen.",
             },
             new ModInfo
