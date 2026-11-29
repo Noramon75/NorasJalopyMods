@@ -24,6 +24,8 @@ namespace NorasJalopyMods
             LaikaBerlin.Attach(rg);
             // And the Mini Laika on the rear-view mirror, which has no switch.
             MiniLaika.Attach(rg);
+            // And Close map after route selection.
+            MapAutoClose.Attach(rg);
             if (!Settings.On(ModKeys.ViewDistance)) { return; }
             Camera cam = Camera.main;
             if (cam == null || cam.GetComponent(typeof(ViewDistanceCamera)) != null) { return; }

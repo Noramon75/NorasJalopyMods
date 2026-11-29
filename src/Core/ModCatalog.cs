@@ -252,6 +252,11 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
+                Key = ModKeys.CloseMapAfterRoute, Name = "Close map after route selection", Tab = ModTab.QualityOfLife, Category = "Car",
+                Description = "Closes the travel book a moment after you choose a route in it.",
+            },
+            new ModInfo
+            {
                 Key = ModKeys.InsertKey, Name = "Insert the key when getting in", Tab = ModTab.QualityOfLife, Category = "Car",
                 Description = "Sitting down in the driver's seat puts the car key into the ignition. The engine is not started.",
             },

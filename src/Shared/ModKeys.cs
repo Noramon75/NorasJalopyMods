@@ -81,6 +81,7 @@ namespace NorasJalopyMods
         public const string PaintWholeCar = "PaintWholeCar";
         public const string BasketCollects = "BasketCollects";
         public const string AutoIgnition = "AutoIgnition";
+        public const string CloseMapAfterRoute = "CloseMapAfterRoute";
 
         // Not a mod: on-screen messages whenever a mod acts (for testing).
         public const string DebugMessages = "DebugMessages";
