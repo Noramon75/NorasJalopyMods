@@ -41,7 +41,7 @@ namespace NorasJalopyMods.Core.Tests
                 .Where(m => m.DeclaringType.Scope.Name == PatchInfo.ModAssemblyName).ToList();
             var expected = new[]
             {
-                "BasketCollect.BeforePickUp", "BasketCollect.Tick", "Border.BannedNumber", "Border.Penalty", "Border.Purchased", "Border.Search", "Border.Signage", "BorderAuto.Approach", "BorderAuto.EnsureRoute", "BorderAuto.Tick", "BorderSearch.Guard", "CarAutomation.DrivingGo",
+                "AutoIgnition.Tick", "BasketCollect.BeforePickUp", "BasketCollect.Tick", "Border.BannedNumber", "Border.Penalty", "Border.Purchased", "Border.Search", "Border.Signage", "BorderAuto.Approach", "BorderAuto.EnsureRoute", "BorderAuto.Tick", "BorderSearch.Guard", "CarAutomation.DrivingGo",
                 "Cleaning.Alpha", "Cleaning.SpongeCost", "Comfort.Alarm", "Comfort.Mirror", "Comfort.Repaired", "Comfort.Tick",
                 "Dirt.Level", "Dirt.Rate", "Dirt.Skip", "DoorIcons.Tick", "Dust.Play",
                 "ExtraButtons.Down", "ExtraButtons.DriverDoor", "ExtraButtons.DriverWindow", "ExtraButtons.DropButton", "ExtraButtons.GetOut", "ExtraButtons.HornReleased", "ExtraButtons.IgnitionHeld", "ExtraButtons.IgnitionHovered", "ExtraButtons.IgnitionReleased", "ExtraButtons.InsertKeyPressed", "ExtraButtons.KeyChild", "ExtraButtons.WalkSpeed", "ExtraButtons.WiperSpray", "Indicators.Tick", "InsertKey.Seated", "KeepItems.Start",

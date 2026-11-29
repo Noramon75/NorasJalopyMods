@@ -116,6 +116,7 @@ namespace NorasJalopyMods.Core
             ["ExtraButtons.PickUps"] = 1,
             ["BasketCollects.PickUp"] = 1,
             ["BasketCollects.Tick"] = 1,
+            ["AutoIgnition"] = 1,
         };
 
         // Dashboard control class -> action name passed to ExtraButtons.Down.
@@ -989,6 +990,10 @@ namespace NorasJalopyMods.Core
             counts["CloseOnDrivingOff"] = Prefix(module, "CarLogic", "DrivingGo", refs.Get("CarAutomation", "DrivingGo"));
             // SeatLogic.Trigger (click on the driver's seat): postfix InsertKey.Seated(this).
             counts["InsertKey"] = Postfix(module, "SeatLogic", "Trigger", refs.Get("InsertKey", "Seated"));
+            // IgnitionLogic.Update: prefix AutoIgnition.Tick(this) (Automatic ignition); it goes in
+            // front of the Extra key bindings prefixes. Holding and releasing go through the
+            // ignition hooks of Extra key bindings (ExtraButtons.IgnitionHeld/Released/Hovered).
+            counts["AutoIgnition"] = Prefix(module, "IgnitionLogic", "Update", refs.Get("AutoIgnition", "Tick"));
             // The same method starts the coroutine "DropAllItems" by name (ldstr, callvirt
             // StartCoroutine(string)); the call becomes KeepItems.Start(this, name), same stack.
             counts["KeepItemsInCar"] = ReplaceDropAllItems(FindMethod(module, "SeatLogic", "Trigger"), refs.Get("KeepItems", "Start"));

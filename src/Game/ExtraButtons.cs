@@ -180,14 +180,16 @@ namespace NorasJalopyMods
             return false;
         }
 
-        public static bool IgnitionHeld(string original) { return Input.GetKey(original) || Held("Ignition"); }
-        public static bool IgnitionReleased(string original) { return Input.GetKeyUp(original) || Released("Ignition"); }
+        // Automatic ignition uses the same three ignition hooks for the accelerate and reverse keys
+        // (AutoIgnition.Held/Released), with or without this mod switched on.
+        public static bool IgnitionHeld(string original) { return Input.GetKey(original) || Held("Ignition") || AutoIgnition.Held(); }
+        public static bool IgnitionReleased(string original) { return Input.GetKeyUp(original) || Released("Ignition") || AutoIgnition.Released(); }
         public static bool HornReleased(string original) { return Input.GetKeyUp(original) || Released("Horn"); }
 
         // IgnitionLogic.Update cranks only while the cursor is on the ignition key (isGlowing, set
         // by RaycastEnter/Exit); the patch passes that flag through here, so the held ignition key
         // cranks as well.
-        public static bool IgnitionHovered(bool glowing) { return glowing || Held("Ignition"); }
+        public static bool IgnitionHovered(bool glowing) { return glowing || Held("Ignition") || AutoIgnition.Held(); }
 
         // The game drops the held item on assignedInputStrings[18]/[19] (the key page) and also on the
         // input manager's "Drop" button, which is fixed to Q. With the mod on that button is ignored,

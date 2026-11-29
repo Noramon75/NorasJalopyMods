@@ -22,6 +22,7 @@ The mods of Noras Jalopy Mods 2.0 for Jalopy 1.0, by tab of the app. Each name l
 | [Repaired parts gain value](repair-kits.md) | a repaired part's sell value follows its new condition |
 | [Less slope braking](driving.md) ⚠ | uphill up to half again as much power; flat top speed unchanged |
 | [Minimum uphill speed](driving.md) ⚠ | below 30 km/h up to twice the power uphill |
+| [Automatic ignition](driving.md#automatic-ignition) | in the driver's seat with the key inserted, holding accelerate or reverse starts the engine and drives off |
 | [Map distance on odometer](driving.md) | a route adds about its map distance to the odometer |
 | [Odometer fix](driving.md) | fixes the odometer at high total distances |
 | [All extras in every Laika shop](laika-shop.md) | all 7 extras in the Laika catalogue instead of 3 |
