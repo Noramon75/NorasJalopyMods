@@ -76,14 +76,17 @@ namespace NorasJalopyMods
         }
     }
 
-    // Draws the info text and below it the recent messages in the top left corner, and white notes
-    // (Route info) in the upper centre.
-    // Created on the first message or note, or by Info text at the start of the game scene, and
+    // Draws the World info lines and below them the recent messages in the top left corner, and white
+    // notes (Route info) in the upper centre.
+    // Created on the first message or note, or by World info at the start of the game scene, and
     // kept across scene loads.
     public class MessageOverlay : MonoBehaviour
     {
         const float Duration = 6f;
-        const int MaxLines = 8;
+        // At most this many debug messages in the top left corner, below the World info lines (the
+        // newest win).
+        const int MaxLines = 10;
+        const int MaxNotes = 8;
         const float LineHeight = 22f;
         static MessageOverlay instance;
         static readonly List<KeyValuePair<string, float>> lines = new List<KeyValuePair<string, float>>();
@@ -121,7 +124,7 @@ namespace NorasJalopyMods
         {
             Ensure();
             notes.Add(new KeyValuePair<string, float>(text, now));
-            if (notes.Count > MaxLines) { notes.RemoveAt(0); }
+            if (notes.Count > MaxNotes) { notes.RemoveAt(0); }
         }
 
         void OnGUI()
@@ -141,19 +144,20 @@ namespace NorasJalopyMods
                 white.normal.textColor = Color.white;
                 whiteShadow = new GUIStyle(shadow);
             }
-            // Info text: top left, one line each.
+            // World info: top left, one line each.
             int top = 0;
             if (info != null)
             {
                 white.alignment = TextAnchor.UpperLeft;
                 whiteShadow.alignment = TextAnchor.UpperLeft;
-                for (int i = 0; i < info.Length; i++) { Draw(new Rect(12f, 10f + LineHeight * i, Screen.width - 24f, LineHeight), info[i], white, whiteShadow); }
                 top = info.Length;
+                for (int i = 0; i < top; i++) { Draw(new Rect(12f, 10f + LineHeight * i, Screen.width - 24f, LineHeight), info[i], white, whiteShadow); }
             }
-            // Debug messages: top left, below the info text when Info text is on.
-            for (int i = 0; i < lines.Count; i++)
+            // Debug messages: top left, below the World info lines when that mod is on.
+            int first = Math.Max(0, lines.Count - MaxLines);
+            for (int i = first; i < lines.Count; i++)
             {
-                Draw(new Rect(12f, 10f + LineHeight * (i + top) + (top > 0 ? 6f : 0f), Screen.width - 24f, LineHeight), lines[i].Key, style, shadow);
+                Draw(new Rect(12f, 10f + LineHeight * (i - first + top) + (top > 0 ? 6f : 0f), Screen.width - 24f, LineHeight), lines[i].Key, style, shadow);
             }
             // Notes: upper centre, below the corner texts, so they do not run into debug lines.
             white.alignment = TextAnchor.UpperCenter;

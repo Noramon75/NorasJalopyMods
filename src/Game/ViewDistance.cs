@@ -15,7 +15,7 @@ namespace NorasJalopyMods
         // Start of RouteGenerator.Start (the game scene).
         public static void Attach(RouteGenerator rg)
         {
-            // Info text starts here too: this prefix already exists, so it needs no patch site of
+            // World info starts here too: this prefix already exists, so it needs no patch site of
             // its own.
             InfoText.Attach();
             // Fixed time of day as well.

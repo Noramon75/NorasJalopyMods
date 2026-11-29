@@ -10,7 +10,7 @@ The mods of Noras Jalopy Mods 2.0 for Jalopy 1.0, by tab of the app. Each name l
 | [Buy and sell value](price-info.md) | the notepad of a trade good shows buy and sell value, also in a shop |
 | [Door icons](door-icons.md) | an exit sign marks every door that can be opened |
 | [Crate and wreck markers](loot-markers.md) | an arrow marks unopened crates and wrecks that still have parts |
-| [Info text](information.md) | region and economy level at the top left, above the debug messages |
+| [World info](information.md) | region, economy level, and the current route (length, road, petrol stations, scrapyards, crates, wrecks) at the top left, above the debug messages |
 | [Extra key bindings](extra-buttons.md) | fixed keys for the controls in the driver's seat and a run key; the ignition needs the key |
 | [Wing mirror position](home-and-car.md) | after loading, the wing mirror is in its second position |
 | [No battery drain while the engine runs](home-and-car.md) | no drain while the engine runs |

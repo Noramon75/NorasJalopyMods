@@ -1,6 +1,6 @@
 namespace NorasJalopyMods
 {
-    // Texts of Route info and Info text (docs/border-and-money.md, docs/information.md): engine-free,
+    // Texts of Route info and World info (docs/border-and-money.md, docs/information.md): engine-free,
     // so the app-side tests can check them; the game side passes the values read from RouteGenerator.
     internal static class InfoStrings
     {
@@ -48,6 +48,24 @@ namespace NorasJalopyMods
         {
             return "Route " + routeNumber + ": " + segments * KmPerSegment + " km, "
                 + StopOff(segments, stopOff) + ", " + Weather(weather) + ", " + Road(road);
+        }
+
+        // Shown by World info for a value that is not known (no route chosen).
+        public const string Unknown = "–";
+
+        // The route lines of World info below Region and Economy. Without a chosen route every value
+        // is Unknown; the counts are null until the leg's objects were counted.
+        public static string[] RouteLines(bool chosen, int segments, int stopOff, int road, int? crates, int? locked, int? wrecks)
+        {
+            bool stop = chosen && segments > 3;
+            return new[]
+            {
+                "Route: " + (chosen ? segments * KmPerSegment + " km, " + Road(road) : Unknown),
+                "Fuel stations: " + (chosen ? (stop && stopOff != 1 ? "1" : "0") : Unknown),
+                "Scrapyards: " + (chosen ? (stop && stopOff == 1 ? "1" : "0") : Unknown),
+                "Crates: " + (chosen && crates != null && locked != null ? crates + " + " + locked : Unknown),
+                "Wrecks: " + (chosen && wrecks != null ? wrecks.ToString() : Unknown),
+            };
         }
     }
 }

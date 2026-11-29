@@ -136,7 +136,7 @@ namespace NorasJalopyMods
                 var generator = border.director == null ? null : border.director.GetComponent(typeof(RouteGenerator)) as RouteGenerator;
                 if (Route) { ChooseRoute(generator, "Border"); }
                 // The gate opens only with a route chosen (OpenGate asks for one otherwise): the
-                // player crosses this border now (Info text's Region).
+                // player crosses this border now (World info's Region).
                 if (InfoText.Enabled) { InfoText.Crossed(generator); }
             }
             catch (Exception e) { Settings.Log("Border route: " + e.Message); }
