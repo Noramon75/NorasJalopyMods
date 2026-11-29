@@ -536,6 +536,11 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
+                Key = ModKeys.NoAirTilt, Name = "No tilt in mid-air", Tab = ModTab.Cheats, Category = "Driving",
+                Description = "While no wheel touches the ground, the car cannot pitch or roll any further: it keeps the tilt of the take-off and does not tumble.",
+            },
+            new ModInfo
+            {
                 Key = ModKeys.WeightlessItems, Name = "Weightless items", Tab = ModTab.Cheats, Category = "Driving",
                 Description = "Goods, parts, crates, and other items in the car add no weight. Installed car parts keep their weight.",
             },

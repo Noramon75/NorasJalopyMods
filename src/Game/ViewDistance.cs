@@ -26,6 +26,8 @@ namespace NorasJalopyMods
             MiniLaika.Attach(rg);
             // And Close map after route selection.
             MapAutoClose.Attach(rg);
+            // And No tilt in mid-air.
+            NoAirTilt.Attach();
             if (!Settings.On(ModKeys.ViewDistance)) { return; }
             Camera cam = Camera.main;
             if (cam == null || cam.GetComponent(typeof(ViewDistanceCamera)) != null) { return; }
