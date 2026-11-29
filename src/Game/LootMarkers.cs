@@ -22,6 +22,7 @@ namespace NorasJalopyMods
         const float Gap = 0.4f;          // between the top of the object and the arrow
         const int FontSize = 64;
         static readonly Color CrateColor = new Color(1f, 0.82f, 0.2f);
+        static readonly Color LockedCrateColor = new Color(0.35f, 0.75f, 1f);
         internal static readonly Color WreckColor = new Color(1f, 0.5f, 0.15f);
 
         static bool? on;
@@ -43,7 +44,7 @@ namespace NorasJalopyMods
             if (!On) { return; }
             Transform crate = box.transform.parent;
             if (crate == null) { return; }
-            CrateTick(crate, !box.debugOpen, "Markers: crate");
+            CrateTick(crate, !box.debugOpen, CrateColor, "Markers: crate");
         }
 
         // Start of padLock.Update. Breaking the lock sends "Open" to the crate (BoxContents.Open),
@@ -52,11 +53,11 @@ namespace NorasJalopyMods
         {
             if (!On || padlock.crateParent == null) { return; }
             Transform crate = padlock.crateParent.transform;
-            CrateTick(crate, crate.rigidbody != null, "Markers: locked crate");
+            CrateTick(crate, crate.rigidbody != null, LockedCrateColor, "Markers: locked crate");
         }
 
         // A crate lies free in the world while it is its own root (not in the boot or the hands).
-        static void CrateTick(Transform crate, bool closed, string message)
+        static void CrateTick(Transform crate, bool closed, Color color, string message)
         {
             bool show = closed && crate.root == crate;
             // Measured only near the camera: the crate may move (pushed, carried, thrown).
@@ -64,7 +65,7 @@ namespace NorasJalopyMods
             show = show && cam != null && Vector3.Distance(cam.transform.position, crate.position) < MaxDistance + 5f;
             Bounds bounds = default(Bounds);
             show = show && TopOf(crate, out bounds);
-            Tick(crate, show, bounds, CrateColor, message);
+            Tick(crate, show, bounds, color, message);
         }
 
         // Start of abandonCar.Start (the wreck's spawn coroutine).

@@ -10,7 +10,7 @@ Shows a bobbing arrow above the crates and wrecks along the road, like [Door ico
 
 ## Behavior
 
-- An arrow (the character ▼ of the built-in Arial font as a `TextMesh`) appears above every crate that is not opened and lies free in the world, and above every wreck with at least one engine part or tyre still on it, fully visible within 250 game units (about 100 m) of the camera and faint (alpha 0.25) up to 750 (about 300 m); 100 and then 200 units were too short. Crates get a yellow arrow, wrecks an orange one.
+- An arrow (the character ▼ of the built-in Arial font as a `TextMesh`) appears above every crate that is not opened and lies free in the world, and above every wreck with at least one engine part or tyre still on it, fully visible within 250 game units (about 100 m) of the camera and faint (alpha 0.25) up to 750 (about 300 m); 100 and then 200 units were too short. Crates get a yellow arrow, locked crates a light blue one, wrecks an orange one.
 - The arrow sits 0.4 units above the top of the object's renderers, faces the camera, bobs slowly, and grows with the distance so it keeps about the same size on the screen (at least 0.6 units high).
 - Locked crates get the same arrow. It disappears when the crate is opened or picked up, and when the last part or tyre is taken from the wreck; a wreck's boot is not counted.
 
