@@ -82,6 +82,7 @@ The mods of Noras Jalopy Mods 2.0 for Jalopy 1.0, by tab of the app. Each name l
 | [Hide back seat bundle](home-and-car.md) | hides the covered bundle on the back seat |
 | [Silent alarm clock](home-and-car.md) | the alarm clock at home does not ring |
 | ??? | Did you hear that? |
+| [Revving in the main menu](menu-revving.md) | the Laika in the main menu starts its engine and revs it now and then, without driving off |
 | [Fixed time of day](time-of-day.md) ⚠ | the clock stops at an hour chosen in the app |
 
 ## Without a switch
