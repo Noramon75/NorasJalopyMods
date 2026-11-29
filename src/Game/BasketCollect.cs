@@ -87,7 +87,7 @@ namespace NorasJalopyMods
 
         static void Decide(ObjectPickup clicked)
         {
-            DragRigidbody hands = Hands();
+            DragRigidbody hands = PlayerHands.Get();
             if (hands == null) { return; }
             Debug("click " + clicked.name + "; hands " + Describe(hands));
             watched = null;
@@ -96,7 +96,7 @@ namespace NorasJalopyMods
                 Debug("normal pick-up: still busy with " + Name(item));
                 return;
             }
-            GameObject[] held = Held(hands);
+            GameObject[] held = PlayerHands.Held(hands);
             bool any = false;
             for (int i = 0; i < 3; i++) { any |= Carried(held[i]) != null; }
             if (!any)
@@ -176,7 +176,7 @@ namespace NorasJalopyMods
             {
                 case Phase.PickingUp:
                     if (hands.pickingUp || item.isTweenTransition) { return; }
-                    int hand = HandOf(hands, item.gameObject);
+                    int hand = PlayerHands.HandOf(hands, item.gameObject);
                     if (hand < 0) { Done("normal: the game did not take " + item.name + " into a hand; hands " + Describe(hands)); return; }
                     Debug("picked up into hand " + (hand + 1) + "; hands " + Describe(hands));
                     phase = Phase.Settling;
@@ -189,7 +189,7 @@ namespace NorasJalopyMods
                     Collect(hands);
                     return;
                 case Phase.Placing:
-                    if (HandOf(hands, item.gameObject) >= 0) { return; }
+                    if (PlayerHands.HandOf(hands, item.gameObject) >= 0) { return; }
                     Finish(hands);
                     return;
             }
@@ -216,7 +216,7 @@ namespace NorasJalopyMods
                 MatchLayer(hands, watched.gameObject, watchedBasket);
                 return;
             }
-            int hand = HandOf(hands, watched.gameObject);
+            int hand = PlayerHands.HandOf(hands, watched.gameObject);
             Screen("taken out again: " + watched.name + " left " + watchedBasket.name + (hand >= 0 ? " into hand " + (hand + 1) : "") + "; parent " + Name(watched.transform.parent) + "; hands " + Describe(hands));
             watched = null;
         }
@@ -227,7 +227,7 @@ namespace NorasJalopyMods
         // to Default again). While the basket is held, its items get its layer.
         static void MatchLayer(DragRigidbody hands, GameObject go, GameObject container)
         {
-            if (HandOf(hands, container) < 0 || go.layer == container.layer) { return; }
+            if (PlayerHands.HandOf(hands, container) < 0 || go.layer == container.layer) { return; }
             int layer = container.layer;
             foreach (Transform t in go.GetComponentsInChildren<Transform>(true)) { t.gameObject.layer = layer; }
             Debug(go.name + " set to the layer of " + container.name + " (" + LayerMask.LayerToName(layer) + ")");
@@ -236,8 +236,8 @@ namespace NorasJalopyMods
         static void Collect(DragRigidbody hands)
         {
             GameObject go = item.gameObject;
-            int itemHand = HandOf(hands, go);
-            int basketHand = HandOf(hands, basket);
+            int itemHand = PlayerHands.HandOf(hands, go);
+            int basketHand = PlayerHands.HandOf(hands, basket);
             if (itemHand < 0 || basketHand < 0)
             {
                 Done("normal: " + (itemHand < 0 ? item.name : basket.name) + " left the hands; hands " + Describe(hands));
@@ -249,7 +249,7 @@ namespace NorasJalopyMods
             string reason = Unfit(item, inventory);
             if (reason != null) { Done("normal: " + reason + "; " + item.name + " stays in hand " + (itemHand + 1)); return; }
 
-            GameObject[] before = Held(hands);
+            GameObject[] before = PlayerHands.Held(hands);
             GameObject[] arranged = BasketRules.Arrange(before, itemHand);
             Debug("placing from hand " + (itemHand + 1) + " into " + basket.name + " (free slots " + inventory.slotsAvailable + "); hand fields " + Describe(arranged) + ", expected after " + Describe(BasketRules.AfterPlacement(arranged)));
             Prepare(inventory, item);
@@ -270,13 +270,13 @@ namespace NorasJalopyMods
 
             if (go.transform.IsChildOf(basket.transform))
             {
-                if (HandOf(hands, go) < 0) { Finish(hands); return; }
+                if (PlayerHands.HandOf(hands, go) < 0) { Finish(hands); return; }
                 phase = Phase.Placing;
                 Debug("placing (one frame); hands " + Describe(hands));
                 return;
             }
             // Not placed (should not happen after the tests above): hands and the item as they were.
-            if (HandOf(hands, go) == 0)
+            if (PlayerHands.HandOf(hands, go) == 0)
             {
                 hands.isHolding1 = before[0];
                 hands.isHolding2 = before[1];
@@ -421,27 +421,7 @@ namespace NorasJalopyMods
             return go == null ? null : go.GetComponent(typeof(InventoryRelay)) as InventoryRelay;
         }
 
-        static DragRigidbody Hands()
-        {
-            Camera cam = Camera.main;
-            return cam == null ? null : cam.GetComponent(typeof(DragRigidbody)) as DragRigidbody;
-        }
-
-        static GameObject[] Held(DragRigidbody hands)
-        {
-            return new[] { hands.isHolding1, hands.isHolding2, hands.isHolding3 };
-        }
-
-        static int HandOf(DragRigidbody hands, GameObject go)
-        {
-            if (go == null) { return -1; }
-            if (hands.isHolding1 == go) { return 0; }
-            if (hands.isHolding2 == go) { return 1; }
-            if (hands.isHolding3 == go) { return 2; }
-            return -1;
-        }
-
-        static string Describe(DragRigidbody hands) { return Describe(Held(hands)); }
+        static string Describe(DragRigidbody hands) { return Describe(PlayerHands.Held(hands)); }
 
         static string Describe(GameObject[] held)
         {

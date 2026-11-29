@@ -36,21 +36,16 @@ namespace NorasJalopyMods
             if (key.transform.parent == ignition.transform || ignition.isOccupied) { return Result.AlreadyIn; }
             // The key in the hand (DropAllItems, just started by SeatLogic.Trigger, keeps a car key
             // in hand slot 1 and throws everything else out) or under the sun visor.
-            var hands = Camera.main == null ? null : Camera.main.GetComponent(typeof(DragRigidbody)) as DragRigidbody;
+            var hands = PlayerHands.Get();
             if (hands == null) { return Result.NoKey; }
             GameObject held = key.gameObject;
-            if (hands.isHolding1 == held) { if (hands.isHolding2 != null) { hands.Holding2ToHands(); } else { hands.isHolding1 = null; } }
-            else if (hands.isHolding2 == held) { hands.isHolding2 = null; }
-            else if (hands.isHolding3 == held) { hands.isHolding3 = null; }
-            else if (FromVisor(key)) { }
-            else
+            if (!PlayerHands.Release(hands, held) && !FromVisor(key))
             {
                 if (Messages.Enabled) { Settings.Log("insert key: the key is not in the hand (under " + (key.transform.parent == null ? "nothing" : key.transform.parent.name) + ")"); }
                 return Result.NoKey;
             }
 
-            iTween.Stop(key.gameObject);
-            foreach (Transform t in key.GetComponentsInChildren(typeof(Transform))) { t.gameObject.layer = LayerMask.NameToLayer("Default"); }
+            PlayerHands.ResetLayer(key.gameObject);
             key.targetDropOff = ignition.gameObject;
             key.transform.parent = ignition.transform;
             key.transform.localPosition = ignition.posAdjust;

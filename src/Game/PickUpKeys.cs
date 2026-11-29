@@ -27,7 +27,7 @@ namespace NorasJalopyMods
                 Component item = Find(action);
                 if (item == null) { Missing(action); return; }
                 GameObject go = item.gameObject;
-                bool inHand = go == hands.isHolding1 || go == hands.isHolding2 || go == hands.isHolding3;
+                bool inHand = PlayerHands.Holds(hands, go);
                 // Second press: an item still in the hand, or a book that
                 // is open, goes back where the player would put it. A held item is not in the car's
                 // hierarchy (it hangs under the camera), so the car test is on its place instead.
@@ -113,11 +113,8 @@ namespace NorasJalopyMods
                 Messages.Show("ExtraButtons." + action + ".Busy", "Extra buttons: " + action + " cannot be put back now (" + reason + ")");
                 return;
             }
-            if (hands.isHolding1 == held) { if (hands.isHolding2 != null) { hands.Holding2ToHands(); } else { hands.isHolding1 = null; } }
-            else if (hands.isHolding2 == held) { hands.isHolding2 = null; }
-            else if (hands.isHolding3 == held) { hands.isHolding3 = null; }
-            iTween.Stop(held);
-            foreach (Transform t in held.GetComponentsInChildren(typeof(Transform))) { t.gameObject.layer = LayerMask.NameToLayer("Default"); }
+            PlayerHands.Release(hands, held);
+            PlayerHands.ResetLayer(held);
             Place to = found.Value;
             held.transform.parent = to.Parent;
             held.transform.localPosition = to.Position;

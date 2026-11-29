@@ -74,7 +74,7 @@ namespace NorasJalopyMods
             if (ignition.preventIgnition) { Show("Blocked", "the ignition is blocked (border)"); return; }
             if (!KeyInserted(ignition)) { Show("NoKey", "no key inserted"); return; }
             // IgnitionLogic.Trigger does nothing while hand slot 1 holds anything.
-            var hands = Camera.main == null ? null : Camera.main.GetComponent(typeof(DragRigidbody)) as DragRigidbody;
+            var hands = PlayerHands.Get();
             if (hands != null && hands.isHolding1 != null) { Show("Hand", "hand not empty"); return; }
 
             cranking = ignition;
