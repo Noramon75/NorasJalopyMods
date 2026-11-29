@@ -51,6 +51,24 @@ namespace NorasJalopyMods
             return menu != null && menu.isPaused != 0;
         }
 
+        static MapLogic map;
+        static MagazineLogic manual;
+        static float nextBookSearch;
+
+        // The travel book or the Laika manual is open (MapLogic / MagazineLogic.isBookOpen). Both are
+        // inactive in the uncle's hand until he hands them over, so FindObjectOfType misses them
+        // then; a missing one is looked for again at most once per second.
+        internal static bool BookOpen()
+        {
+            if ((map == null || manual == null) && Time.realtimeSinceStartup >= nextBookSearch)
+            {
+                nextBookSearch = Time.realtimeSinceStartup + 1f;
+                if (map == null) { map = Object.FindObjectOfType(typeof(MapLogic)) as MapLogic; }
+                if (manual == null) { manual = Object.FindObjectOfType(typeof(MagazineLogic)) as MagazineLogic; }
+            }
+            return (map != null && map.isBookOpen) || (manual != null && manual.isBookOpen);
+        }
+
         // The action's mode is active now (never while paused: on foot would otherwise count, as
         // the player is not in the driver's seat then either). Driving mode is RigidbodyController.driving (set by
         // CarLogic.DrivingGo, cleared by DrivingStop); on foot is every moment outside the driver's seat.
@@ -58,6 +76,8 @@ namespace NorasJalopyMods
         {
             KeyAction a = KeyBindingsFormat.Find(action);
             if (a == null || GamePaused()) { return false; }
+            // While the travel book or the manual is open, only their own keys act (to close them).
+            if (action != "TravelBook" && action != "Manual" && BookOpen()) { return false; }
             if (a.Mode == KeyMode.OnFoot) { return !InDriverSeat(); }
             if (!InDriverSeat()) { return false; }
             if (a.Mode == KeyMode.DrivingOn) { return player.driving; }
