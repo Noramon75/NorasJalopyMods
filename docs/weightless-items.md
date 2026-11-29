@@ -1,6 +1,6 @@
 # Weightless items
 
-Game behavior behind the mod Weightless items, derived from the code of game 1.0 (2026-11-29). In game (user, test 8, 2026-11-29): the storage manual's total shows 0 kg; single items showed their weight until the address read was replaced as well. The effect on driving is not checked yet.
+Game behavior behind the mod Weightless items, derived from the code of game 1.0 (2026-11-29). In game (user, test 8, 2026-11-29): the storage manual's total shows 0 kg; single items showed their weight until the address read was replaced as well. The user accepted the mod without a separate driving check (2026-11-29).
 
 ## How the game weighs items
 
