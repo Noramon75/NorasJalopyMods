@@ -10,9 +10,11 @@ namespace NorasJalopyMods
     public static class LootMarkers
     {
         public const string MarkerName = "NorasJalopyModsLootMarker";
-        // Shown within this distance of the camera (game units, about 2.5 per metre); 100 was
-        // too short.
-        public const float MaxDistance = 200f;
+        // Fully visible within NearDistance of the camera (game units, about 2.5 per metre: about
+        // 100 m), faint (FarAlpha) up to MaxDistance (about 300 m).
+        public const float NearDistance = 250f;
+        public const float MaxDistance = 750f;
+        const float FarAlpha = 0.25f;
         // The arrow keeps about the same size on the screen: height = distance * ScreenShare,
         // never below MinHeight (game units).
         const float ScreenShare = 0.035f;
@@ -99,7 +101,12 @@ namespace NorasJalopyMods
                     marker.localScale = new Vector3(1f / NonZero(parentScale.x), 1f / NonZero(parentScale.y), 1f / NonZero(parentScale.z));
                     TextMesh text = marker.GetComponent(typeof(TextMesh)) as TextMesh;
                     // About FontSize * characterSize / 10 game units per line.
-                    if (text != null) { text.characterSize = height * 10f / FontSize; }
+                    if (text != null)
+                    {
+                        text.characterSize = height * 10f / FontSize;
+                        float alpha = distance < NearDistance ? 1f : FarAlpha;
+                        if (text.color.a != alpha) { text.color = new Color(color.r, color.g, color.b, alpha); }
+                    }
                     return;
                 }
             }
