@@ -77,6 +77,7 @@ namespace NorasJalopyMods
         public const string KeepItemsInCar = "KeepItemsInCar";
         public const string WeightlessItems = "WeightlessItems";
         public const string PaintWholeCar = "PaintWholeCar";
+        public const string BasketCollects = "BasketCollects";
 
         // Not a mod: on-screen messages whenever a mod acts (for testing).
         public const string DebugMessages = "DebugMessages";

@@ -29,6 +29,7 @@ The mods of Noras Jalopy Mods 2.0 for Jalopy 1.0, by tab of the app. Each name l
 | [Can't buy extras twice](laika-shop.md) | installed extras and the fitted replacement door are not offered again |
 | [Four tyres per kind](shops.md) | every market and petrol station offers 4 road, 4 wet, and 4 off-road tyres of one hardness |
 | [Always room 1A](motel-and-loot.md) | the motel always gives room 1A |
+| [Basket collects](basket-collect.md) ⚠ | with a basket in a hand and one hand free, a clicked item goes straight into the first basket it fits in |
 | [Automatic passport handover](border-and-money.md) | the passport goes to the border guard without holding it and clicking |
 | [Automatic fine payment](border-and-money.md) | the fine is paid when the wallet holds enough, otherwise as in the game |
 | [Automatic route selection](border-and-money.md) | without a selected route the border, the home gate, and the town gates pick the first one |

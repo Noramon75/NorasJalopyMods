@@ -112,6 +112,8 @@ namespace NorasJalopyMods.Core
             ["KeyMenu.Discard"] = 2,
             ["KeyMenu.Reset"] = 2,
             ["ExtraButtons.PickUps"] = 1,
+            ["BasketCollects.PickUp"] = 1,
+            ["BasketCollects.Tick"] = 1,
         };
 
         // Dashboard control class -> action name passed to ExtraButtons.Down.
@@ -1002,6 +1004,11 @@ namespace NorasJalopyMods.Core
                 }
             }
             counts["PaintWholeCar"] = n;
+            // Basket collects: prefix BasketCollect.BeforePickUp(this) in ObjectPickup.PickUp (the
+            // coroutine method the click sends "PickUp" to; the prefix runs when it is called) and
+            // BasketCollect.Tick(this) in DragRigidbody.Update, which places the item after the pick-up.
+            counts["BasketCollects.PickUp"] = Prefix(module, "ObjectPickup", "PickUp", refs.Get("BasketCollect", "BeforePickUp"));
+            counts["BasketCollects.Tick"] = Prefix(module, "DragRigidbody", "Update", refs.Get("BasketCollect", "Tick"));
         }
 
         // Extra key bindings pages on the game's key binding page, title menu (MainMenuBook) and pause
