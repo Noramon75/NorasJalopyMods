@@ -23,8 +23,8 @@
     <EmbeddedResource Include="$(AppIcon)" LogicalName="NorasJalopyMods.app.ico" />
   </ItemGroup>
   <ItemGroup Condition="'$(BuildNumber)' != ''">
-    <!-- Set by scripts/package.sh; shown in the title. The mod assembly carries it in its file
-         version (src/Game), so every package has its own mod file. -->
+    <!-- Set by scripts/package.sh; shown in the title. Every assembly also carries it in its file
+         version (Directory.Build.props), so every package has its own mod file. -->
     <AssemblyMetadata Include="BuildNumber" Value="$(BuildNumber)" />
   </ItemGroup>
   <ItemGroup>
