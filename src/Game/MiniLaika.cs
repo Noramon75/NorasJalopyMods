@@ -14,7 +14,7 @@ namespace NorasJalopyMods
         const string GameScene = "Scn2_CheckpointBravo";
         public const string ObjectName = "NorasJalopyMods.MiniLaika";
 
-        // Called from ViewDistance.Attach (start of RouteGenerator.Start), so no patch site of its own.
+        // Called from SceneStart.Attach (start of RouteGenerator.Start), so no patch site of its own.
         public static void Attach(RouteGenerator rg)
         {
             try

@@ -12,22 +12,9 @@ namespace NorasJalopyMods
         public const float Factor = 2f;
         static bool lodDone;
 
-        // Start of RouteGenerator.Start (the game scene).
-        public static void Attach(RouteGenerator rg)
+        // Called from SceneStart.Attach (start of RouteGenerator.Start, the game scene).
+        internal static void Attach()
         {
-            // World info starts here too: this prefix already exists, so it needs no patch site of
-            // its own.
-            InfoText.Attach();
-            // Fixed time of day as well.
-            TimeOfDay.Attach(rg);
-            // And the Laika shop in Berlin.
-            LaikaBerlin.Attach(rg);
-            // And the Mini Laika on the rear-view mirror, which has no switch.
-            MiniLaika.Attach(rg);
-            // And Close map after route selection.
-            MapAutoClose.Attach(rg);
-            // And No tilt in mid-air.
-            NoAirTilt.Attach();
             if (!Settings.On(ModKeys.ViewDistance)) { return; }
             Camera cam = Camera.main;
             if (cam == null || cam.GetComponent(typeof(ViewDistanceCamera)) != null) { return; }

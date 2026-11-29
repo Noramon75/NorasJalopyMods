@@ -309,7 +309,7 @@ namespace NorasJalopyMods.Core
                 }
             }
             counts["Weather"] = weather;
-            counts["ViewDistance"] = Prefix(module, "RouteGenerator", "Start", refs.Get("ViewDistance", "Attach"));
+            counts["SceneStart"] = Prefix(module, "RouteGenerator", "Start", refs.Get("SceneStart", "Attach"));
             counts["ThirdPerson"] = Prefix(module, "RouteGenerator", "Start", refs.Get("ThirdPerson", "Attach"));
             // Inserted last, so it runs first: the code is compiled before the other mods start.
             counts["PreCompile"] = Prefix(module, "MainMenuBook", "Start", refs.Get("Stability", "Menu"));

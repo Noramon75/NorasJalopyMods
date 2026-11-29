@@ -17,7 +17,7 @@ namespace NorasJalopyMods
             return int.TryParse(value, out hour) && hour >= 0 && hour <= 23 ? hour : -1;
         }
 
-        // Called from ViewDistance.Attach (start of RouteGenerator.Start, the game scene), so the
+        // Called from SceneStart.Attach (start of RouteGenerator.Start, the game scene), so the
         // mod needs no patch site of its own.
         public static void Attach(RouteGenerator rg)
         {

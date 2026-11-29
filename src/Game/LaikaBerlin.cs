@@ -15,7 +15,7 @@ namespace NorasJalopyMods
     // proves Turkey (saved games).
     public static class LaikaBerlin
     {
-        // Called from ViewDistance.Attach (start of RouteGenerator.Start), so no patch site of its own.
+        // Called from SceneStart.Attach (start of RouteGenerator.Start), so no patch site of its own.
         public static void Attach(RouteGenerator rg)
         {
             string mode = Settings.Value(ModKeys.LaikaBerlin);

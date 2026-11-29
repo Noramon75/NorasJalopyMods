@@ -66,7 +66,7 @@ namespace NorasJalopyMods.Core
             ["RepairKits.Inspect"] = 1,
             ["IgnoreStolenGoods"] = 6,
             ["NoKarma"] = 1,
-            ["ViewDistance"] = 1,
+            ["SceneStart"] = 1,
             ["NoDustClouds"] = 2,
             ["ThirdPerson"] = 1,
             ["PreCompile"] = 1,
