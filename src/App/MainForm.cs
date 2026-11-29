@@ -11,7 +11,7 @@ namespace NorasJalopyMods.App
 {
     // Main window (fixed 800x800): the game folder and its state in the tab Game (with Restore
     // original and the save folder), the mods in the tabs Quality of Life, Economy (hidden while empty), and Cheats,
-    // and the buttons Apply, Reset, and Start game.
+    // the debug switches and the buttons Apply, Reset, and Start game below, and a status line at the bottom.
     internal sealed class MainForm : Form
     {
         const string WarningMark = " ⚠";
@@ -48,7 +48,8 @@ namespace NorasJalopyMods.App
         readonly Label backupValue = NewValue();
         readonly Label settingsValue = NewValue();
         readonly Label savesValue = NewValue();
-        readonly Label pendingLabel = new Label { AutoSize = false, ForeColor = Color.DarkGoldenrod };
+        // The status line (StatusStrip at the bottom): what Apply would change, or the result of the last action.
+        readonly ToolStripStatusLabel pendingLabel = new ToolStripStatusLabel { Spring = true, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.DarkGoldenrod };
         readonly ToggleSwitch debugBox = new ToggleSwitch { Text = "Debug messages & logs (for testing)" };
         readonly Button deleteLogsButton = IconButton(GlyphDelete, "Delete the log files");
         readonly ToggleSwitch hideWearBox = new ToggleSwitch { Text = "Hide wear and drain messages" };
@@ -156,9 +157,11 @@ namespace NorasJalopyMods.App
 
             tabs.TabPages.Add(BuildAboutTab());
 
-            var footer = new TableLayoutPanel { Dock = DockStyle.Bottom, Height = 118, ColumnCount = 4, Padding = new Padding(10, 6, 10, 10) };
+            // Footer (user, 2026-11-29): the debug switches on the left, Apply and Reset beside them
+            // with Start game below Reset; the status line is a StatusStrip below.
+            var footer = new TableLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 3, Padding = new Padding(10, 6, 10, 8) };
             footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            for (int i = 0; i < 3; i++) { footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize)); }
+            for (int i = 0; i < 2; i++) { footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize)); }
             debugBox.CheckedChanged += (s, e) => { hideWearBox.Enabled = debugBox.Checked; SelectionChanged(); };
             hideWearBox.CheckedChanged += (s, e) => SelectionChanged();
             tips.SetToolTip(hideWearBox, "Leaves out the No Wear and No Drain lines, which come every few seconds while driving, on the screen and in the log.");
@@ -170,18 +173,16 @@ namespace NorasJalopyMods.App
             debugBox.Margin = new Padding(3, 4, 0, 0);
             debugRow.Controls.Add(debugBox);
             debugRow.Controls.Add(deleteLogsButton);
-            pendingLabel.Dock = DockStyle.Fill;
             footer.Controls.Add(debugRow, 0, 0);
-            footer.SetColumnSpan(debugRow, 4);
+            footer.Controls.Add(applyButton, 1, 0);
+            footer.Controls.Add(resetButton, 2, 0);
             // Directly below the debug switch (user, 2026-11-28).
             hideWearBox.AutoSize = true;
-            hideWearBox.Margin = new Padding(3, 0, 0, 2);
+            hideWearBox.Margin = new Padding(3, 6, 0, 2);
             footer.Controls.Add(hideWearBox, 0, 1);
-            footer.SetColumnSpan(hideWearBox, 4);
-            footer.Controls.Add(pendingLabel, 0, 2);
-            footer.Controls.Add(applyButton, 1, 2);
-            footer.Controls.Add(resetButton, 2, 2);
-            footer.Controls.Add(startButton, 3, 2);
+            footer.Controls.Add(startButton, 2, 1);
+            var status = new StatusStrip { SizingGrip = false, Font = Font };
+            status.Items.Add(pendingLabel);
             tips.SetToolTip(applyButton, "Installs the selected mods. They take effect at the next game start.");
             tips.SetToolTip(resetButton, "Switches all mods off now. The game stays prepared for the mods, so switching them on again needs only Apply.");
             tips.SetToolTip(restoreButton, "Restore original: puts the original game file back and removes the mods from the game. The selection is kept.");
@@ -191,8 +192,10 @@ namespace NorasJalopyMods.App
             restoreButton.Click += (s, e) => RestoreOriginal();
             startButton.Click += (s, e) => StartGame();
 
+            // Docked from the last added: the status strip at the very bottom, the footer above it.
             Controls.Add(tabs);
             Controls.Add(footer);
+            Controls.Add(status);
             AcceptButton = applyButton;
         }
 
@@ -283,14 +286,25 @@ namespace NorasJalopyMods.App
         const string GlyphOpen = "\uE8B7";      // Folder
         const string GlyphDelete = "\uE74D";    // Delete
 
-        static Button IconButton(string glyph, string name) => new Button
+        // Flat and transparent like the "?" buttons, black glyph (user, 2026-11-29); high enough that
+        // the glyph is not cut off at the bottom.
+        static Button IconButton(string glyph, string name)
         {
-            Text = glyph, AccessibleName = name, Font = new Font("Segoe MDL2 Assets", 10f), Size = new Size(30, 24),
-            FlatStyle = FlatStyle.Flat, Margin = new Padding(6, 2, 0, 2), Padding = Padding.Empty, UseVisualStyleBackColor = true,
-            Cursor = Cursors.Hand, FlatAppearance = { BorderColor = SystemColors.ControlDark },
-        };
+            var button = new Button
+            {
+                Text = glyph, AccessibleName = name, Font = new Font("Segoe MDL2 Assets", 10f), Size = new Size(30, 28),
+                FlatStyle = FlatStyle.Flat, Margin = new Padding(6, 0, 0, 0), Padding = Padding.Empty,
+                BackColor = Color.Transparent, ForeColor = Color.Black, UseVisualStyleBackColor = false, Cursor = Cursors.Hand,
+                TextAlign = ContentAlignment.MiddleCenter,
+            };
+            button.FlatAppearance.BorderSize = 0;
+            button.FlatAppearance.MouseOverBackColor = Color.FromArgb(40, 0, 0, 0);
+            button.FlatAppearance.MouseDownBackColor = Color.FromArgb(80, 0, 0, 0);
+            return button;
+        }
 
-        static Label NewValue() => new Label { AutoSize = true, Margin = new Padding(3, 6, 3, 6), MaximumSize = new Size(610, 0) };
+        // A value below its bold title (user, 2026-11-29: more room for long paths).
+        static Label NewValue() => new Label { AutoSize = true, Margin = new Padding(15, 0, 3, 8), MaximumSize = new Size(690, 0) };
 
         // The tab About (user, 2026-11-28): what the app is, how it works, and its license.
         TabPage BuildAboutTab()
@@ -300,25 +314,28 @@ namespace NorasJalopyMods.App
             const int width = 720;
             Label Para(string text, Font font = null, int top = 0) => new Label
             {
-                Text = text, AutoSize = true, MaximumSize = new Size(width, 0), Margin = new Padding(3, top, 3, 6), Font = font ?? Font,
+                Text = text, AutoSize = true, MaximumSize = new Size(width, 0), Margin = new Padding(3, top, 3, 6), Font = font ?? Font, UseMnemonic = false,
             };
             Label Head(string text) => Para(text, new Font(Font, FontStyle.Bold), 10);
-            flow.Controls.Add(Para(Program.Title, new Font(Font.FontFamily, Font.Size * 1.6f, FontStyle.Bold)));
+            // A list item: the wrapped lines start below the text, not below the bullet.
+            Control Bullet(string text)
+            {
+                var row = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(3, 0, 3, 4) };
+                var mark = new Label { Text = "•", AutoSize = true, Margin = new Padding(0, 0, 2, 0) };
+                row.Controls.Add(mark);
+                row.Controls.Add(new Label { Text = text, AutoSize = true, MaximumSize = new Size(width - 20, 0), Margin = Padding.Empty, UseMnemonic = false });
+                return row;
+            }
+            // Shortened (user, 2026-11-29): no title line, no "How it works", no "Have fun".
             flow.Controls.Add(Para("A mod collection for Jalopy, game version 1.0 (Steam: Properties > Betas > original_jalopy): " +
                 "quality-of-life tweaks, cheats, and a few graphics options, switched on and off in this app."));
-            flow.Controls.Add(Head("How it works"));
-            flow.Controls.Add(Para("Apply patches the game file Assembly-UnityScript.dll once and puts NorasJalopyMods.Game.dll next to it. " +
-                "At every game start the mods read your selection from mods.ini, so changing mods means Apply and restarting Jalopy, nothing more. " +
-                "A mod that is off leaves the game exactly as it is; Restore original puts the original game file back byte for byte."));
             flow.Controls.Add(Head("Use at your own risk"));
             flow.Controls.Add(Para("The mods change the game's code. Back up your saves (folder button on the tab Game) before you use them."));
             flow.Controls.Add(Head("Good to know"));
-            flow.Controls.Add(Para("• Save before trying a mod with a warning sign (" + WarningSign + "); hover the sign to see why.\n" +
-                "• \"Debug messages & logs\" prints a yellow line whenever a mod acts, handy to see that it works, and keeps a log file of every game start in the folder logs of the settings folder.\n" +
-                "• Saves stay loadable without the mods. What a cheat did in the game (money, repaired parts) stays in the save.\n" +
-                "• Only game version 1.0 is supported; the app checks the game file before it changes anything and keeps a backup of the original."));
-            flow.Controls.Add(Head("Have fun"));
-            flow.Controls.Add(Para("Mind the potholes, keep an eye on the fuel gauge (or don't, with No Drain), and say hello to your uncle."));
+            flow.Controls.Add(Bullet("Save before trying a mod with a warning sign (" + WarningSign + "); hover the sign to see why."));
+            flow.Controls.Add(Bullet("\"Debug messages & logs\" prints a yellow line whenever a mod acts, handy to see that it works, and keeps a log file of every game start in the folder logs of the settings folder."));
+            flow.Controls.Add(Bullet("Saves stay loadable without the mods. What a cheat did in the game (money, repaired parts) stays in the save."));
+            flow.Controls.Add(Bullet("Only game version 1.0 is supported; the app checks the game file before it changes anything and keeps a backup of the original."));
             flow.Controls.Add(Head("License"));
             flow.Controls.Add(Para("MIT License, see LICENSE.txt. An unofficial fan project, not connected to the makers of Jalopy. " +
                 "The game file is patched with Mono.Cecil (MIT License, Jb Evain), see THIRD-PARTY-NOTICES.txt."));
@@ -329,42 +346,56 @@ namespace NorasJalopyMods.App
         TabPage BuildGameTab()
         {
             var page = new TabPage("Game") { Padding = new Padding(12), UseVisualStyleBackColor = true };
-            var table = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 3 };
-            table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            var table = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 2 };
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             var select = IconButton(GlyphSelect, "Select another game folder");
             select.Click += (s, e) => ChangeFolder();
             tips.SetToolTip(select, "Choose another Jalopy folder.");
-            var rows = new[]
-            {
-                ("Game folder", folderValue, "The Jalopy folder the app works on (the one with Jalopy.exe)."),
-                ("Game version", versionValue, "Identified by the SHA-256 of Assembly-UnityScript.dll; only game version 1.0 is supported."),
-                ("Steam", steamValue, "Build and branch from Steam's app manifest, for information."),
-                ("Game file", gameFileValue, "State of Jalopy_Data\\Managed\\Assembly-UnityScript.dll: original or patched for the mods."),
-                ("Mod file", modFileValue, "NorasJalopyMods.Game.dll next to the game file, compared with the one that came with this app."),
-                ("Backup", backupValue, "The app's copy of the original game file, used by Restore original."),
-                ("Settings", settingsValue, "Folder with mods.ini (the mod selection the game reads at its start), app.ini, and the backups."),
-                ("Save games", savesValue, "The game's own save folder."),
-            };
-            for (int i = 0; i < rows.Length; i++)
-            {
-                var title = new Label { Text = rows[i].Item1 + ":", AutoSize = true, Margin = new Padding(3, 6, 12, 6), Font = new Font(Font, FontStyle.Bold) };
-                tips.SetToolTip(title, rows[i].Item3);
-                table.Controls.Add(title, 0, i);
-                table.Controls.Add(rows[i].Item2, 1, i);
-            }
-            table.Controls.Add(select, 2, 0);
-            // Restore original sits at the backup it uses (user, 2026-11-27).
-            table.Controls.Add(restoreButton, 2, Array.FindIndex(rows, r => r.Item2 == backupValue));
-            var openSaves = IconButton(GlyphOpen, "Open the save game folder");
+            var openSaves = IconButton(GlyphOpen, "Open the save folder");
             tips.SetToolTip(openSaves, "Opens the folder with your save games in Explorer.");
+            openSaves.Click += (s, e) => OpenFolder(AppPaths.SaveGameDir);
             var openSettings = IconButton(GlyphOpen, "Open the settings folder");
             tips.SetToolTip(openSettings, "Opens the folder with mods.ini and the backups in Explorer.");
             openSettings.Click += (s, e) => OpenFolder(paths.Root);
-            table.Controls.Add(openSettings, 2, Array.FindIndex(rows, r => r.Item2 == settingsValue));
-            openSaves.Click += (s, e) => OpenFolder(AppPaths.SaveGameDir);
-            table.Controls.Add(openSaves, 2, rows.Length - 1);
+            // Order (user, 2026-11-29): the game and its files first, then what the app keeps;
+            // null marks the separator. Restore original sits at the backup it uses (user, 2026-11-27).
+            var rows = new (string Title, Label Value, string Tip, Button Action)?[]
+            {
+                ("Game version", versionValue, "Identified by the SHA-256 of Assembly-UnityScript.dll; only game version 1.0 is supported.", null),
+                ("Steam", steamValue, "Build and branch from Steam's app manifest, for information.", null),
+                ("Game folder", folderValue, "The Jalopy folder the app works on (the one with Jalopy.exe).", select),
+                ("Save folder", savesValue, "The game's own save folder.", openSaves),
+                ("Game file", gameFileValue, "State of Jalopy_Data\\Managed\\Assembly-UnityScript.dll: original or patched for the mods.", null),
+                null,
+                ("Mod file", modFileValue, "NorasJalopyMods.Game.dll next to the game file, compared with the one that came with this app.", null),
+                ("Backup", backupValue, "The app's copy of the original game file, used by Restore original.", restoreButton),
+                ("Settings", settingsValue, "Folder with mods.ini (the mod selection the game reads at its start), app.ini, and the backups.", openSettings),
+            };
+            int r = 0;
+            foreach (var entry in rows)
+            {
+                if (entry == null)
+                {
+                    var line = new Label { AutoSize = false, Height = 1, Dock = DockStyle.Fill, BackColor = SystemColors.ControlDark, Margin = new Padding(3, 4, 3, 10) };
+                    table.Controls.Add(line, 0, r);
+                    table.SetColumnSpan(line, 2);
+                    r++;
+                    continue;
+                }
+                var row = entry.Value;
+                var title = new Label { Text = row.Title, AutoSize = true, Margin = new Padding(3, 2, 3, 2), Font = new Font(Font, FontStyle.Bold) };
+                tips.SetToolTip(title, row.Tip);
+                table.Controls.Add(title, 0, r);
+                table.Controls.Add(row.Value, 0, r + 1);
+                if (row.Action != null)
+                {
+                    row.Action.Anchor = AnchorStyles.Right;
+                    table.Controls.Add(row.Action, 1, r);
+                    table.SetRowSpan(row.Action, 2);
+                }
+                r += 2;
+            }
             page.Controls.Add(table);
             return page;
         }
@@ -539,7 +570,7 @@ namespace NorasJalopyMods.App
         void ShowGame(GameFolder updated)
         {
             game = updated;
-            folderValue.Text = game.Dir;
+            folderValue.Text = AppPaths.Short(game.Dir);
             // Every state but Unsupported identifies game 1.0 (hash of the original, of this patch,
             // or an original found for a changed file).
             versionValue.Text = "Jalopy 1.0 (identified by its Assembly-UnityScript.dll), supported";
@@ -548,8 +579,8 @@ namespace NorasJalopyMods.App
             modFileValue.Text = !game.ModAssemblyPresent ? "not installed"
                 : ModAssemblyCurrent() ? "installed, same as this app's" : "installed, differs from this app's (Apply updates it)";
             backupValue.Text = BackupText();
-            settingsValue.Text = paths.Root;
-            savesValue.Text = Directory.Exists(AppPaths.SaveGameDir) ? AppPaths.SaveGameDir : AppPaths.SaveGameDir + " (not found)";
+            settingsValue.Text = AppPaths.Short(paths.Root);
+            savesValue.Text = AppPaths.Short(AppPaths.SaveGameDir) + (Directory.Exists(AppPaths.SaveGameDir) ? "" : " (not found)");
             UpdateControls();
         }
 
@@ -568,9 +599,9 @@ namespace NorasJalopyMods.App
         {
             string own = Path.Combine(paths.BackupDir(game.Dir), PatchInfo.GameDllName);
             if (game.OriginalSource == null) { return "no original found; Restore original is not possible"; }
-            if (string.Equals(game.OriginalSource, own, StringComparison.OrdinalIgnoreCase)) { return "original saved in " + Path.GetDirectoryName(own); }
+            if (string.Equals(game.OriginalSource, own, StringComparison.OrdinalIgnoreCase)) { return "original saved in " + AppPaths.Short(Path.GetDirectoryName(own)); }
             if (string.Equals(game.OriginalSource, game.DllPath, StringComparison.OrdinalIgnoreCase)) { return "none yet; the first Apply saves the original"; }
-            return "original found at " + game.OriginalSource + "; the first Apply saves a copy";
+            return "original found at " + AppPaths.Short(game.OriginalSource) + "; the first Apply saves a copy";
         }
 
         bool Reinspect()
