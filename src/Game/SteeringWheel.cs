@@ -33,8 +33,7 @@ namespace NorasJalopyMods
             if (wheel.director == null) { wheel.director = GameObject.FindWithTag("Director"); }
             var director = wheel.director == null ? null : wheel.director.GetComponent(typeof(Director)) as Director;
             if (director != null && director.isSatAtBorder) { return "border"; }
-            var seat = wheel.seatObj == null ? null : wheel.seatObj.GetComponent(typeof(SeatLogic)) as SeatLogic;
-            if (seat == null || !seat.isSat) { return "not in the driver's seat"; }
+            if (!Player.IsSat(wheel.seatObj)) { return "not in the driver's seat"; }
             if (car.preventHandBrake) { return "handbrake blocked"; }
             if (!car.engineOn) { return "engine off"; }
             var handbrake = wheel.handBrake == null ? null : wheel.handBrake.GetComponent(typeof(HandbrakeLogic)) as HandbrakeLogic;

@@ -33,12 +33,10 @@ namespace NorasJalopyMods
         // (RigidbodyController.driving, after a click on the steering wheel), and the game runs.
         internal static bool InDriverSeat()
         {
-            if (player == null) { player = Object.FindObjectOfType(typeof(RigidbodyController)) as RigidbodyController; }
+            Player.Controller(ref player);
             if (player == null || Time.timeScale <= 0f) { return false; }
             if (player.driving) { return true; }
-            if (player.seatObj == null) { return false; }
-            SeatLogic seat = player.seatObj.GetComponent(typeof(SeatLogic)) as SeatLogic;
-            return seat != null && seat.isSat;
+            return Player.IsSat(player.seatObj);
         }
 
         // The pause menu or one of its pages is open, or the game is fading in or out of it.
@@ -118,7 +116,7 @@ namespace NorasJalopyMods
 
         static SeatLogic Seat()
         {
-            return player == null || player.seatObj == null ? null : player.seatObj.GetComponent(typeof(SeatLogic)) as SeatLogic;
+            return player == null ? null : Player.Seat(player.seatObj);
         }
 
         static bool IsDriverDoor(GameObject door)
@@ -155,8 +153,7 @@ namespace NorasJalopyMods
         public static void GetOut(DoorExitLogic exit)
         {
             if (!Pressed("GetOut") || !OwnCar(exit)) { return; }
-            SeatLogic seat = exit.seatObj == null ? null : exit.seatObj.GetComponent(typeof(SeatLogic)) as SeatLogic;
-            if (seat == null || !seat.isSat) { return; }
+            if (!Player.IsSat(exit.seatObj)) { return; }
             Messages.Log("ExtraButtons.GetOut", "Extra buttons: get out");
             exit.gameObject.SendMessage("Trigger");
         }

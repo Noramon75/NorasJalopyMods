@@ -56,9 +56,8 @@ namespace NorasJalopyMods
         Transform SeatedCar()
         {
             if (Time.timeScale <= 0f) { return null; }
-            if (player == null) { player = Object.FindObjectOfType(typeof(RigidbodyController)) as RigidbodyController; }
-            if (player == null || player.seatObj == null) { return null; }
-            SeatLogic seat = player.seatObj.GetComponent(typeof(SeatLogic)) as SeatLogic;
+            Player.Controller(ref player);
+            SeatLogic seat = player == null ? null : Player.Seat(player.seatObj);
             if (seat == null || !seat.isSat || seat.transform.parent == null) { return null; }
             // The travel book is tweened in front of the camera; it stays readable only in first person.
             if (map == null) { map = Object.FindObjectOfType(typeof(MapLogic)) as MapLogic; }

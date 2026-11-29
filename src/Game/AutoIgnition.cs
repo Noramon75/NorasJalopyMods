@@ -58,11 +58,10 @@ namespace NorasJalopyMods
         static void Start(IgnitionLogic ignition)
         {
             if (ExtraButtons.GamePaused()) { return; }
-            if (player == null) { player = UnityEngine.Object.FindObjectOfType(typeof(RigidbodyController)) as RigidbodyController; }
+            Player.Controller(ref player);
             bool driving = player != null && player.driving;
             // The driver's seat is the one the game's Trigger checks (IgnitionLogic.seatObj).
-            SeatLogic seat = ignition.seatObj == null ? null : ignition.seatObj.GetComponent(typeof(SeatLogic)) as SeatLogic;
-            if (!driving && (seat == null || !seat.isSat)) { Show("NoSeat", "not in the driver's seat"); return; }
+            if (!driving && !Player.IsSat(ignition.seatObj)) { Show("NoSeat", "not in the driver's seat"); return; }
             CarLogic car = Car(ignition);
             if (car == null) { return; }
             if (car.engineOn)
