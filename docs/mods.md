@@ -53,6 +53,7 @@ The mods of Noras Jalopy Mods 2.0 for Jalopy 1.0, by tab of the app. Each name l
 | [Fully stocked wrecks](motel-and-loot.md) | wrecks have every engine part and four tyres |
 | [Open all doors](open-doors.md) ⚠ | every lockable door opens without key |
 | [Scrapyard gate always works](motel-and-loot.md) | no part of the scrapyard gate is broken or missing |
+| [Laika shop in Berlin](laika-shop.md#laika-shop-in-berlin) | the closed Laika shop next to your home opens, after Turkey or at once |
 | [No border search](no-border-search.md) | the border guard never searches the car |
 | [No border fines](border-and-money.md) | no driving fines and no fines for found goods |
 | [No illegal goods](border-and-money.md) | no trade good is banned at the border |

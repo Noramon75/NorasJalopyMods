@@ -20,6 +20,8 @@ namespace NorasJalopyMods
             InfoText.Attach();
             // Fixed time of day as well (user, 2026-11-29).
             TimeOfDay.Attach(rg);
+            // And the Laika shop in Berlin (user, 2026-11-29).
+            LaikaBerlin.Attach(rg);
             if (!Settings.On(ModKeys.ViewDistance)) { return; }
             Camera cam = Camera.main;
             if (cam == null || cam.GetComponent(typeof(ViewDistanceCamera)) != null) { return; }

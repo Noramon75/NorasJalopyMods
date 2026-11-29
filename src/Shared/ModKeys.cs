@@ -19,6 +19,7 @@ namespace NorasJalopyMods
         public const string NoDrainWater = "NoDrain.Water";
         public const string NoWearParts = "NoWear.Parts";
         public const string NoDrainBattery = "NoDrain.Battery";
+        public const string LaikaBerlin = "LaikaBerlin";
         public const string OpenDoors = "OpenDoors";
         public const string NoBorderSearch = "NoBorderSearch";
         public const string SpongeUnlimited = "SpongeUnlimited";
