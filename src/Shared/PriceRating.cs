@@ -77,7 +77,7 @@ namespace NorasJalopyMods
         // lines, buy first, without the brackets, each rated when rating is on too. Neither: null
         // (keep the game's text). The notepad's price label is only about 23 characters wide (a
         // longer line wraps and shrinks the font), so the labels are shortened and the rating is
-        // one symbol: "Verk.: 999.99 ⋘ Ø99.9".
+        // one symbol: "Sell: 999.99 ⋘ Ø99.9".
         public static string Notepad(string buyLabel, string sellLabel, float buy, float sell, int good, bool purchased, bool rating, bool both)
         {
             if (!rating && !both) { return null; }

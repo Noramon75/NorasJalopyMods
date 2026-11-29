@@ -13,20 +13,20 @@ The labels come from the game's localization (`Language.Get("ui_pickup_15"/"ui_p
 
 ## Price ratings
 
-Rates the price that matters in the situation: the buy value in a shop, the sell value once purchased. One symbol rates it: `>`, `≫`, `⋙` a good price for the player, `<`, `≪`, `⋘` a bad one, none an average one; after it comes the average of the regular range, for example `Eink.: 7.3 ⋙ Ø13.8`. The game's buy line stays in brackets.
+Rates the price that matters in the situation: the buy value in a shop, the sell value once purchased. One symbol rates it: `>`, `≫`, `⋙` a good price for the player, `<`, `≪`, `⋘` a bad one, none an average one; after it comes the average of the regular range, for example `Buy: 7.3 ⋙ Ø13.8`. The labels are always "Buy" and "Sell", in English like the mods' other texts, whatever the game's language. The game's buy line stays in brackets.
 
 ## Buy and sell value
 
 Shows both values, also in a shop, buy value first and without brackets:
 
 ```
-Eink.: 7.3
-Verk.: 3.6
+Buy: 7.3
+Sell: 3.6
 ```
 
 Both mods also set the price line to the game's normal price colour (`DragRigidbody.blue`). The game colours that line only for engine parts (red at sell value 0, orange when worn, otherwise blue) and leaves it unchanged for other pickups, so a trade good showed the colour of the part inspected before, for example a red price.
 
-Together with Price info both lines get the rating, for example `Eink.: 7.3 ⋙ Ø13.8`. The notepad's price label holds about 23 characters per line (134 pixels at font size 16, NGUI shrinks the font when the text does not fit); a longer line wraps and the font shrinks. The label is only 26 pixels high, one line at font size 16. NGUI wraps at most `height / line height` lines and drops the rest without shrinking, also for the game's own two-line text (`Verkaufswert` and `(Einkaufswert)`, of which only the first line shows). Setting a larger height had no effect (still 134x26 afterwards; the label is neither anchored nor bound to an aspect ratio, so the reason stayed open). With the mods' two lines the label therefore switches to the overflow ResizeHeight, which sizes the height to the text, and for every other object the game's overflow and size come back. Both lines show in game. That was also the case of the wine: a found good has the buy value 0, and its sell line was invisible. Both mods shorten the game's labels (the first word, or the first four letters and a dot: `Einkaufswert` becomes `Eink.`, `Buy Value` becomes `Buy`) and use one symbol per rating; `Verk.: 999.99 ⋘ Ø99.9` has 21 characters.
+Together with Price info both lines get the rating, for example `Buy: 7.3 ⋙ Ø13.8`. The notepad's price label holds about 23 characters per line (134 pixels at font size 16, NGUI shrinks the font when the text does not fit); a longer line wraps and the font shrinks. The label is only 26 pixels high, one line at font size 16. NGUI wraps at most `height / line height` lines and drops the rest without shrinking, also for the game's own two-line text (`Verkaufswert` and `(Einkaufswert)`, of which only the first line shows). Setting a larger height had no effect (still 134x26 afterwards; the label is neither anchored nor bound to an aspect ratio, so the reason stayed open). With the mods' two lines the label therefore switches to the overflow ResizeHeight, which sizes the height to the text, and for every other object the game's overflow and size come back. Both lines show in game. That was also the case of the wine: a found good has the buy value 0, and its sell line was invisible. Both mods shorten the game's labels (the first word, or the first four letters and a dot: `Einkaufswert` becomes `Eink.`, `Buy Value` becomes `Buy`) and use one symbol per rating; `Verk.: 999.99 ⋘ Ø99.9` has 21 characters.
 
 ## Rating
 

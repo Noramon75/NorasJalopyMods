@@ -69,14 +69,12 @@ namespace NorasJalopyMods
             if (both == null) { both = Settings.On(ModKeys.PriceBothValues); }
             // Reference comparison: UnityEngine.Object's == is an engine call.
             if ((!rating.Value && !both.Value) || (object)pickup == null || !pickup.isTradeGood) { return text; }
-            string result = PriceRating.Notepad(Label("ui_pickup_15"), Label("ui_pickup_14"), pickup.buyValue, pickup.sellValue,
+            // English labels like the mods' other texts, whatever the game's language (the game's own
+            // labels were "Einkaufswert" / "Verkaufswert" in German, shortened to "Eink." / "Verk.").
+            string result = PriceRating.Notepad("Buy", "Sell", pickup.buyValue, pickup.sellValue,
                 pickup.supplyNumber, pickup.isPurchased, rating.Value, both.Value);
             return result ?? text;
         }
-
-        // The game's localized labels ("Einkaufswert", "Verkaufswert"), as DragRigidbody gets them.
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        static string Label(string key) { return Language.Get(key, "Inspector_UI"); }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
         static void SetText(UILabel label, string text) { label.text = text; }
