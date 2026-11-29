@@ -977,9 +977,9 @@ namespace NorasJalopyMods.Core
             // Director's sold-goods log goes through Shops.SellValue(pickup): "ldfld sellValue" becomes
             // "call Shops.SellValue", the stack (an ObjectPickup in, a float out) stays the same.
             var sell = refs.Get("Shops", "SellValue");
-            counts["ShopsBuyEverything.Shop"] = SwapSellValue(module, "Shop", sell);
-            counts["ShopsBuyEverything.Notepad"] = SwapSellValue(module, "DragRigidbody", sell);
-            counts["ShopsBuyEverything.Director"] = SwapSellValue(module, "Director", sell);
+            counts["ShopsBuyEverything.Shop"] = SwapFloatField(module, "Shop", "ObjectPickup", "sellValue", sell, null);
+            counts["ShopsBuyEverything.Notepad"] = SwapFloatField(module, "DragRigidbody", "ObjectPickup", "sellValue", sell, null);
+            counts["ShopsBuyEverything.Director"] = SwapFloatField(module, "Director", "ObjectPickup", "sellValue", sell, null);
             // Store.SpawnSupplies hangs the "(X)" card (saleSigns[0], BannedCard) on the good without
             // stock; postfix Shops.AfterSupplies(this) hides it.
             counts["ShopsBuyEverything.BannedCard"] = Postfix(module, "Store", "SpawnSupplies", refs.Get("Shops", "AfterSupplies"));
@@ -1004,10 +1004,10 @@ namespace NorasJalopyMods.Core
             // Weightless.Weight(pickup) (same stack: an ObjectPickup in, a float out); the reads that
             // set Rigidbody.mass (DragRigidbody, Shop) keep the item's physics mass.
             var weight = refs.Get("Weightless", "Weight");
-            counts["WeightlessItems.Load"] = SwapItemWeight(module, "mainMenu", weight);
-            counts["WeightlessItems.Inventory"] = SwapItemWeight(module, "InventoryLogic", weight);
-            counts["WeightlessItems.Pickup"] = SwapItemWeight(module, "ObjectPickup", weight);
-            counts["WeightlessItems.Manual"] = SwapItemWeight(module, "ManualStorage", weight);
+            counts["WeightlessItems.Load"] = SwapFloatField(module, "mainMenu", "ObjectPickup", "rigidMass", weight, SetsMass);
+            counts["WeightlessItems.Inventory"] = SwapFloatField(module, "InventoryLogic", "ObjectPickup", "rigidMass", weight, SetsMass);
+            counts["WeightlessItems.Pickup"] = SwapFloatField(module, "ObjectPickup", "ObjectPickup", "rigidMass", weight, SetsMass);
+            counts["WeightlessItems.Manual"] = SwapFloatField(module, "ManualStorage", "ObjectPickup", "rigidMass", weight, SetsMass);
             var update = FindMethod(module, "PaintCan", "Update");
             var il = update.Body.GetILProcessor();
             int n = 0;
@@ -1082,7 +1082,12 @@ namespace NorasJalopyMods.Core
             return n;
         }
 
-        static int SwapItemWeight(ModuleDefinition module, string type, MethodReference hook)
+        // Every read of the float field owner.field in the type and its nested types (UnityScript
+        // coroutines) goes through the static hook taking the owner: "ldfld" becomes "call hook",
+        // same stack. An "ldfld" for which skip returns true stays. "ldflda" (the storage manual and
+        // the notepad call ToString() on the field's address) becomes "call hook; stloc tmp;
+        // ldloca tmp", so the call still has an address to work on; one new local per method.
+        static int SwapFloatField(ModuleDefinition module, string type, string owner, string field, MethodReference hook, Func<Instruction, bool> skip)
         {
             var root = module.GetType(type) ?? throw new PatchException($"Type {type} not found.");
             int n = 0;
@@ -1097,11 +1102,8 @@ namespace NorasJalopyMods.Core
                     VariableDefinition temp = null;
                     foreach (var ins in m.Body.Instructions.ToList())
                     {
-                        if (IsField(ins, OpCodes.Ldflda, "ObjectPickup", "rigidMass"))
+                        if (IsField(ins, OpCodes.Ldflda, owner, field))
                         {
-                            // The storage manual calls rigidMass.ToString() on the field's address
-                            // (single items still showed their weight); the value goes
-                            // through a new local so the call still has an address to work on.
                             if (temp == null) { temp = new VariableDefinition(module.TypeSystem.Single); m.Body.Variables.Add(temp); }
                             var il = m.Body.GetILProcessor();
                             ins.OpCode = OpCodes.Call; ins.Operand = hook;
@@ -1111,9 +1113,8 @@ namespace NorasJalopyMods.Core
                             n++;
                             continue;
                         }
-                        if (!IsField(ins, OpCodes.Ldfld, "ObjectPickup", "rigidMass")) { continue; }
-                        if (ins.Next != null && (ins.Next.OpCode == OpCodes.Callvirt || ins.Next.OpCode == OpCodes.Call)
-                            && ins.Next.Operand is MethodReference next && next.Name == "set_mass") { continue; }
+                        if (!IsField(ins, OpCodes.Ldfld, owner, field)) { continue; }
+                        if (skip != null && skip(ins)) { continue; }
                         ins.OpCode = OpCodes.Call;
                         ins.Operand = hook;
                         n++;
@@ -1123,39 +1124,10 @@ namespace NorasJalopyMods.Core
             return n;
         }
 
-        static int SwapSellValue(ModuleDefinition module, string type, MethodReference hook)
-        {
-            var root = module.GetType(type) ?? throw new PatchException($"Type {type} not found.");
-            int n = 0;
-            var pending = new Stack<TypeDefinition>();
-            pending.Push(root);
-            while (pending.Count > 0)
-            {
-                var t = pending.Pop();
-                foreach (var nested in t.NestedTypes) { pending.Push(nested); }
-                foreach (var m in t.Methods.Where(m => m.HasBody))
-                {
-                    VariableDefinition temp = null;
-                    foreach (var ins in m.Body.Instructions.ToList())
-                    {
-                        if (IsField(ins, OpCodes.Ldfld, "ObjectPickup", "sellValue")) { ins.OpCode = OpCodes.Call; ins.Operand = hook; n++; }
-                        else if (IsField(ins, OpCodes.Ldflda, "ObjectPickup", "sellValue"))
-                        {
-                            // The notepad calls sellValue.ToString() on the field's address; the value goes
-                            // through a new local so the call still has an address to work on.
-                            if (temp == null) { temp = new VariableDefinition(module.TypeSystem.Single); m.Body.Variables.Add(temp); }
-                            var il = m.Body.GetILProcessor();
-                            ins.OpCode = OpCodes.Call; ins.Operand = hook;
-                            var store = il.Create(OpCodes.Stloc, temp);
-                            il.InsertAfter(ins, store);
-                            il.InsertAfter(store, il.Create(OpCodes.Ldloca, temp));
-                            n++;
-                        }
-                    }
-                }
-            }
-            return n;
-        }
+        // A read of ObjectPickup.rigidMass that sets Rigidbody.mass (it keeps the physics mass).
+        static bool SetsMass(Instruction ins) =>
+            ins.Next != null && (ins.Next.OpCode == OpCodes.Callvirt || ins.Next.OpCode == OpCodes.Call)
+            && ins.Next.Operand is MethodReference next && next.Name == "set_mass";
 
         // Replaces every "callvirt Type::Method" (an instance method without arguments) in a method
         // by a static hook taking the instance; the stack stays the same.
