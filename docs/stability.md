@@ -24,3 +24,4 @@ A temporary diagnostics probe (removed again for the release) compiled one unuse
 - Cost: the title screen takes about 1.5 seconds longer once per game start, right after the language choice. With debug messages on, the mod reports the number of methods and the time in the log and as a line on the title screen (the other mod messages show only in the game scene). Checked in game: about two hours of play without a crash.
 - Saves, achievements, and the game's behavior are not touched.
 - It lowers the risk; it cannot remove it, because methods compiled late still land near the limit.
+- The mod stays off by default. When Start game launches the game with at least one mod on and this one off, the app shows a short hint: the game may crash, for example when getting into the car, and then this mod helps.

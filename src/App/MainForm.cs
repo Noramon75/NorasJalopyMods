@@ -927,6 +927,13 @@ namespace NorasJalopyMods.App
                 if (answer == DialogResult.Cancel) { return; }
                 if (answer == DialogResult.Yes && !Apply()) { return; }
             }
+            // The game's 64-bit runtime can crash on a late compiled call (docs/stability.md); the
+            // mod against it stays opt-in, so a game started with mods and without it gets a hint.
+            if (saved.NeedsPreCompileHint(Catalog))
+            {
+                MessageBox.Show(this, "The game may crash, for example when you get into the car.\nIf it does, switch on " + Catalog.PreCompile.Name + " (Quality of Life > Stability).",
+                    Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
             try { Process.Start(new ProcessStartInfo(game.ExePath) { WorkingDirectory = game.Dir, UseShellExecute = true }); }
             catch (Exception e) when (e is System.ComponentModel.Win32Exception || e is FileNotFoundException)
             {
