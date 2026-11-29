@@ -183,6 +183,13 @@ try {
   Check ($fixedCombo -ne $null -and $fixedSwitch -ne $null -and $fixedCombo.Items.Count -eq 24 -and -not $fixedCombo.Enabled) "Fixed time of day: switch plus a list of 24 hours, the list off while the switch is off ($($fixedCombo.Text))"
   $fixedSwitch.Checked = $true
   Check ($fixedCombo.Enabled -and $fixedCombo.Text -eq '12:00') "switching Fixed time of day on enables the hour list ($($fixedCombo.Text))"
+  $wrecks = @($modChecks | Where-Object { $_.Tag.Key -eq 'WreckParts' })[0]
+  $wreckFix = @($modChecks | Where-Object { $_.Tag.Key -eq 'WreckBootFix' })[0]
+  $wrecks.Checked = $true
+  Check ($wreckFix.Checked -and $wreckFix.Blocked) 'Fully stocked wrecks switches the wreck fix on and keeps it on'
+  $wrecks.Checked = $false
+  Check ($wreckFix.Checked -and -not $wreckFix.Blocked) 'without Fully stocked wrecks the wreck fix can be switched off again'
+  $wreckFix.Checked = $false
   $reset = @(All $main | Where-Object { $_ -is [Windows.Forms.Button] -and $_.AccessibleName -eq 'Reset story' })
   Check ($reset.Count -eq 1 -and $reset[0].Parent.Parent.Parent.Text -eq 'Story') 'Cheats has a Reset story button in the group Story'
   $noWear[1].Checked = $true   # one selected for the picture

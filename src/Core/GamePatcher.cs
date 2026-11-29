@@ -84,6 +84,7 @@ namespace NorasJalopyMods.Core
             ["ScrapyardGate"] = 1,
             ["WreckParts.Roll"] = 7,
             ["WreckParts.Tyres"] = 1,
+            ["WreckBootFix"] = 9,
             ["Laika.SelectExtras"] = 1,
             ["Laika.SelectPaintDecals"] = 1,
             ["Laika.ExtrasGo"] = 1,
@@ -931,6 +932,7 @@ namespace NorasJalopyMods.Core
                 }
             }
             counts["WreckParts.Tyres"] = tyreRolls;
+            counts["WreckBootFix"] = PatchBootLength(FindMethod(module, "abandonCar", "SpawnBoot"), refs.Get("Loot", "BootLength"));
         }
 
         static void PatchShops(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
@@ -1031,6 +1033,28 @@ namespace NorasJalopyMods.Core
             il.InsertBefore(first, il.Create(OpCodes.Brfalse, first));
             il.InsertBefore(first, il.Create(OpCodes.Ret));
             return 1;
+        }
+
+        // abandonCar.SpawnBoot: "bootSpawns.Length" (ldfld bootSpawns; ldlen; conv.i4, or a
+        // get_Length call) directly before a "ble" goes through Loot.BootLength (int in, int out);
+        // the one compare the game already writes as "blt" is left alone.
+        static int PatchBootLength(MethodDefinition method, MethodReference hook)
+        {
+            int n = 0;
+            var il = method.Body.GetILProcessor();
+            foreach (var ins in method.Body.Instructions.ToList())
+            {
+                if (!IsField(ins, OpCodes.Ldfld, "abandonCar", "bootSpawns")) { continue; }
+                Instruction last = ins.Next;
+                if (last == null) { continue; }
+                if (last.OpCode == OpCodes.Ldlen && last.Next != null && last.Next.OpCode == OpCodes.Conv_I4) { last = last.Next; }
+                else if (!((last.OpCode == OpCodes.Call || last.OpCode == OpCodes.Callvirt) && last.Operand is MethodReference m && m.Name.Equals("get_Length", StringComparison.OrdinalIgnoreCase))) { continue; }
+                var branch = last.Next;
+                if (branch == null || (branch.OpCode != OpCodes.Ble && branch.OpCode != OpCodes.Ble_S)) { continue; }
+                il.InsertAfter(last, il.Create(OpCodes.Call, hook));
+                n++;
+            }
+            return n;
         }
 
         static int SwapItemWeight(ModuleDefinition module, string type, MethodReference hook)

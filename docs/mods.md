@@ -33,6 +33,7 @@ The mods of Noras Jalopy Mods 2.0 for Jalopy 1.0, by tab of the app. Each name l
 | [Automatic fine payment](border-and-money.md) | the fine is paid when the wallet holds enough, otherwise as in the game |
 | [Automatic route selection](border-and-money.md) | without a selected route the border, the home gate, and the town gates pick the first one |
 | [Route info](border-and-money.md) | a white text for 6 seconds names the automatically chosen route: length, stop, weather, road |
+| [Fix error in wreck generation](motel-and-loot.md#wrecks) | about one wreck in 16 no longer loses its tyres and licence plate to a game error |
 | [Pre-compile game code](stability.md) | compiles the game's code at the title screen, against crashes of the game's runtime |
 
 ## Cheats

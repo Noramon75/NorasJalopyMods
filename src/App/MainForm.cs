@@ -680,10 +680,28 @@ namespace NorasJalopyMods.App
         void UpdateControls()
         {
             var current = Current();
+            // A mod another active mod requires (ModInfo.Requires) is switched on and kept on.
+            bool forced = false;
+            updating = true;
+            foreach (var e in boxes)
+            {
+                if (KeySet(e.Value) || Catalog.RequiredBy(e.Key, current) == null) { continue; }
+                e.Value.Checked = !((ModInfo)e.Value.Tag).Inverted;
+                forced = true;
+            }
+            updating = false;
+            if (forced) { current = Current(); }
             UpdateModCounts(current);
             foreach (var e in boxes)
             {
                 var mod = (ModInfo)e.Value.Tag;
+                string required = Catalog.RequiredBy(e.Key, current);
+                if (required != null)
+                {
+                    e.Value.Blocked = true;
+                    tips.SetToolTip(e.Value, "Cannot be switched off: " + required);
+                    continue;
+                }
                 string reason = KeySet(e.Value) ? null : Catalog.BlockReason(e.Key, current.Selected);
                 e.Value.Blocked = reason != null;
                 tips.SetToolTip(e.Value, Tip(mod, reason));

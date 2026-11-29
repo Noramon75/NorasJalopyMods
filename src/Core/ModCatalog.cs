@@ -48,6 +48,9 @@ namespace NorasJalopyMods.Core
         public bool Warning { get; set; }
         public string WarningText { get; set; }
         public IList<ModConflict> Conflicts { get; set; } = new List<ModConflict>();
+        // Mods that must be on while this one is set differently from the game (user, 2026-11-29:
+        // Fully stocked wrecks needs the wreck fix); the app switches them on and keeps them on.
+        public IList<string> Requires { get; set; } = new List<string>();
         // Choices instead of on/off; the first one is the game's own behavior (mod off).
         public IList<ModOption> Options { get; set; } = new List<ModOption>();
         public bool HasOptions => Options.Count > 0;
@@ -87,6 +90,10 @@ namespace NorasJalopyMods.Core
                 {
                     if (!keys.Contains(c.OtherKey)) { throw new ArgumentException($"{m.Key}: unknown conflict {c.OtherKey}"); }
                 }
+                foreach (var r in m.Requires)
+                {
+                    if (!keys.Contains(r)) { throw new ArgumentException($"{m.Key}: unknown requirement {r}"); }
+                }
                 if (m.Options.Count == 1) { throw new ArgumentException($"{m.Key}: a mod with options needs at least two"); }
                 if (m.Options.Any(o => o.Position >= 0) && !(m.Options.Count == 3 && m.Options.Select(o => o.Position).OrderBy(p => p).SequenceEqual(new[] { 0, 1, 2 })))
                 {
@@ -122,6 +129,17 @@ namespace NorasJalopyMods.Core
 
         IEnumerable<ModInfo> KeepOneGroup(ModInfo mod) => Mods.Where(m => m.KeepOne != null && m.Category == mod.Category);
 
+        // Why the mod has to stay on with the current settings ("required by <name>."), or null.
+        public string RequiredBy(string key, ModSettings settings)
+        {
+            foreach (var m in Mods)
+            {
+                if (!settings.IsActive(m)) { continue; }
+                if (m.Requires.Any(r => string.Equals(r, key, StringComparison.OrdinalIgnoreCase))) { return "required by " + m.Name + "."; }
+            }
+            return null;
+        }
+
         // Every pair of selected mods that conflict, as "<name> + <name>: <reason>", and every
         // keep-one group that is selected completely, as "<category>: <reason>".
         public IList<string> Violations(ICollection<string> selected)
@@ -137,6 +155,10 @@ namespace NorasJalopyMods.Core
                 foreach (var c in m.Conflicts)
                 {
                     if (selected.Contains(c.OtherKey)) { result.Add($"{m.Name} + {Find(c.OtherKey).Name}: {c.Reason}"); }
+                }
+                foreach (var r in m.Requires)
+                {
+                    if (!selected.Contains(r)) { result.Add($"{m.Name} needs {Find(r).Name}."); }
                 }
             }
             return result;
@@ -164,6 +186,12 @@ namespace NorasJalopyMods.Core
 
         public static ModCatalog Current { get; } = new ModCatalog(new[]
         {
+            new ModInfo
+            {
+                Key = ModKeys.WreckBootFix, Name = "Fix error in wreck generation", Tab = ModTab.QualityOfLife, Category = "Stability",
+                Description = "Fixes a game error that leaves about one wreck in 16 without tyres and licence plate.",
+                Help = "When the game fills the boot of an abandoned wreck, nine of its ten checks are off by one. About one wreck in 16 then hits an entry that does not exist: the game stops filling that wreck, so it gets no more boot items, no tyres, and no licence plate, and the log shows an IndexOutOfRangeException in abandonCar.SpawnBoot.\n\nWith the fix that roll gives a paint can or a decal instead, as the game's own tenth check already does.\n\nFully stocked wrecks needs it and switches it on.",
+            },
             new ModInfo
             {
                 Key = ModKeys.PreCompile, Name = "Pre-compile game code", Tab = ModTab.QualityOfLife, Category = "Stability",
@@ -415,6 +443,8 @@ namespace NorasJalopyMods.Core
             {
                 Key = ModKeys.WreckParts, Name = "Fully stocked wrecks", Tab = ModTab.Cheats, Category = "Parts",
                 Description = "Abandoned wrecks always hold every engine part and four tyres.",
+                // The game's boot bug would cost such a wreck its tyres.
+                Requires = { ModKeys.WreckBootFix },
             },
             new ModInfo
             {
