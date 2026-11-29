@@ -124,8 +124,7 @@ namespace NorasJalopyMods
         public static bool TryBuild(bool last)
         {
             if (GameObject.Find(MiniLaika.ObjectName) != null) { return true; }
-            GameObject carObject = GameObject.FindWithTag("CarLogic");
-            CarLogic car = carObject != null ? carObject.GetComponent(typeof(CarLogic)) as CarLogic : null;
+            CarLogic car = Scene.LogicOf(Scene.CarObject());
             if (car == null) { if (last) { Settings.Log("mini laika: no car found"); } return false; }
             Transform mirror = FindMirror(car.transform);
             if (mirror == null) { if (last) { Settings.Log("mini laika: no rear-view mirror found"); } return false; }
@@ -386,7 +385,8 @@ namespace NorasJalopyMods
                 MiniLaikaLamps lamps = rootObject.AddComponent(typeof(MiniLaikaLamps)) as MiniLaikaLamps;
                 lamps.Init(car, lampRenderers, lampKinds);
             }
-            swing.Body = FindRigidbody(frame);
+            // The car's rigidbody (on an ancestor of Frame); only read, never changed.
+            swing.Body = Scene.Body(frame);
             swing.Place();
         }
 
@@ -404,17 +404,6 @@ namespace NorasJalopyMods
             if (r == null) { return Vector3.zero; }
             Bounds b = r.bounds;
             return mirror.InverseTransformPoint(new Vector3(b.center.x, b.min.y, b.center.z));
-        }
-
-        // The car's rigidbody (on an ancestor of Frame); only read, never changed.
-        static Rigidbody FindRigidbody(Transform frame)
-        {
-            for (Transform t = frame; t != null; t = t.parent)
-            {
-                Rigidbody rb = t.GetComponent(typeof(Rigidbody)) as Rigidbody;
-                if (rb != null) { return rb; }
-            }
-            return null;
         }
 
         static GameObject Child(Transform parent, string name, int layer)

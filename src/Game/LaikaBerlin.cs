@@ -56,8 +56,7 @@ namespace NorasJalopyMods
 
         static bool StoryFinished()
         {
-            GameObject uncle = GameObject.FindWithTag("Uncle");
-            UncleLogic logic = uncle != null ? uncle.GetComponent(typeof(UncleLogic)) as UncleLogic : null;
+            UncleLogic logic = Scene.Uncle();
             return logic != null && logic.uncleGoneForever;
         }
     }

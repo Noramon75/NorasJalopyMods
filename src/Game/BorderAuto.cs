@@ -113,8 +113,8 @@ namespace NorasJalopyMods
             }
             if ((object)releasedBorder != (object)border) { return; }
 
-            GameObject carObject = border.carLogic != null ? border.carLogic : GameObject.FindWithTag("CarLogic");
-            var car = carObject == null ? null : carObject.GetComponent(typeof(CarLogic)) as CarLogic;
+            GameObject carObject = border.carLogic != null ? border.carLogic : Scene.CarObject();
+            var car = Scene.LogicOf(carObject);
             WheelLogic wheel = SteeringWheel.Of(car);
             string blocked = SteeringWheel.Blocked(wheel, car);
             if (blocked == null)
@@ -184,8 +184,8 @@ namespace NorasJalopyMods
             var director = border.director == null ? null : border.director.GetComponent(typeof(Director)) as Director;
             GameObject walletObject = director == null ? null : director.wallet;
             var wallet = walletObject == null ? null : walletObject.GetComponent(typeof(Wallet)) as Wallet;
-            GameObject car = border.carLogic != null ? border.carLogic : GameObject.FindWithTag("CarLogic");
-            var logic = car == null ? null : car.GetComponent(typeof(CarLogic)) as CarLogic;
+            GameObject car = border.carLogic != null ? border.carLogic : Scene.CarObject();
+            var logic = Scene.LogicOf(car);
             if (wallet == null || logic == null || walletObject.name != "Wallet" || border.windowRelay == null) { return; }
             if (Vector3.Distance(car.transform.position, border.windowRelay.transform.position) > WindowRange) { return; }
 
@@ -236,8 +236,7 @@ namespace NorasJalopyMods
         static void CheckGates(CarLogic car)
         {
             float now = Time.time;
-            GameObject director = GameObject.FindWithTag("Director");
-            var generator = director == null ? null : director.GetComponent(typeof(RouteGenerator)) as RouteGenerator;
+            var generator = Scene.Route();
             if (generator == null || generator.routeGenerated) { return; }
             if (generator.routeLevel == 6 && generator.drivingTowardsHome) { return; }
             // The player drives the car (also stops while the game is paused) and does not read the map.
@@ -259,8 +258,7 @@ namespace NorasJalopyMods
             // the night was spent in (Hub_CitySpawn.gateObj, opened by SpawnRouteN on the way back;
             // the game takes spawnedHub, else startingEnvironment).
             Vector3 carPosition = car.transform.position;
-            GameObject uncle = GameObject.FindWithTag("Uncle");
-            var logic = uncle == null ? null : uncle.GetComponent(typeof(UncleLogic)) as UncleLogic;
+            var logic = Scene.Uncle();
             GameObject town = generator.spawnedHub != null ? generator.spawnedHub : generator.startingEnvironment;
             var hub = town == null ? null : town.GetComponent(typeof(Hub_CitySpawn)) as Hub_CitySpawn;
             // The uncle's gate is the home gate (BedLogic sets it to HomeLogic.gateObj only when
@@ -425,8 +423,7 @@ namespace NorasJalopyMods
             generator.routeChosenLength = chosen.distance;
             var cycle = generator.uDayCycle == null ? null : generator.uDayCycle.GetComponent(typeof(DNC_DayNight)) as DNC_DayNight;
             if (cycle != null) { cycle.isMorning = false; }
-            GameObject uncle = GameObject.FindWithTag("Uncle");
-            var uncleLogic = uncle == null ? null : uncle.GetComponent(typeof(UncleLogic)) as UncleLogic;
+            var uncleLogic = Scene.Uncle();
             if (uncleLogic != null) { uncleLogic.StartCoroutine("OpenHomeGate"); }
 
             switch (chosen.routeNumber)

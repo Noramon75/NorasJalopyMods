@@ -89,7 +89,7 @@ namespace NorasJalopyMods
         {
             Place known;
             if (places.TryGetValue(item.gameObject.GetInstanceID(), out known) && known.Parent != null) { return known; }
-            GameObject car = GameObject.FindWithTag("CarLogic");
+            GameObject car = Scene.CarObject();
             if (car == null) { return null; }
             string name = item is PassportLogic ? "PassportLoc" : "WalletLoc";
             foreach (Transform t in car.transform.root.GetComponentsInChildren(typeof(Transform), true))

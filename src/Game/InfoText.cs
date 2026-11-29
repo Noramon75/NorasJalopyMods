@@ -79,8 +79,7 @@ namespace NorasJalopyMods
             {
                 // A new game scene has a new Director: forget the previous scene's leg.
                 ResetLeg();
-                GameObject director = GameObject.FindWithTag("Director");
-                generator = director == null ? null : director.GetComponent(typeof(RouteGenerator)) as RouteGenerator;
+                generator = Scene.Route();
                 if (generator == null) { return null; }
             }
             UpdateLeg(now);

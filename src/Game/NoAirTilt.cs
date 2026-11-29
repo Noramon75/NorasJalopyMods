@@ -25,10 +25,9 @@ namespace NorasJalopyMods
         public static void Attach()
         {
             if (!Settings.On(ModKeys.NoAirTilt)) { return; }
-            GameObject carObject = GameObject.FindWithTag("CarLogic");
+            GameObject carObject = Scene.CarObject();
             if (carObject == null) { Settings.Log("no tilt in mid-air: no car found"); return; }
-            Rigidbody rb = null;
-            for (Transform t = carObject.transform; t != null && rb == null; t = t.parent) { rb = t.GetComponent(typeof(Rigidbody)) as Rigidbody; }
+            Rigidbody rb = Scene.Body(carObject.transform);
             if (rb == null) { Settings.Log("no tilt in mid-air: no rigidbody on the car"); return; }
             if (rb.GetComponent(typeof(NoAirTilt)) != null) { return; }
             NoAirTilt c = rb.gameObject.AddComponent(typeof(NoAirTilt)) as NoAirTilt;

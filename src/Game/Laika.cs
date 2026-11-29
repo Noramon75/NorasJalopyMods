@@ -121,7 +121,7 @@ namespace NorasJalopyMods
             var spareSprites = new List<Sprite>();
             if (once)
             {
-                GameObject car = GameObject.FindWithTag("CarLogic");
+                GameObject car = Scene.CarObject();
                 ExtraUpgrades upgrades = car == null ? null : car.GetComponent(typeof(ExtraUpgrades)) as ExtraUpgrades;
                 CarPerformance performance = car == null ? null : car.GetComponent(typeof(CarPerformance)) as CarPerformance;
                 int removed = 0;
@@ -194,7 +194,7 @@ namespace NorasJalopyMods
         static void ToolRackLevel(EngineComponentsCataloguePage page, List<GameObject> sel)
         {
             var levels = page.prefabExtrasUpgradeLvls;
-            GameObject car = GameObject.FindWithTag("CarLogic");
+            GameObject car = Scene.CarObject();
             ExtraUpgrades upgrades = car == null ? null : car.GetComponent(typeof(ExtraUpgrades)) as ExtraUpgrades;
             if (upgrades == null || levels == null || levels.Count < 2) { return; }
             for (int i = 0; i < sel.Count; i++)

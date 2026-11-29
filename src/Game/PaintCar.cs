@@ -18,9 +18,9 @@ namespace NorasJalopyMods
         {
             if (on == null) { on = Settings.On(ModKeys.PaintWholeCar); }
             if (!on.Value || can == null || can.target == null) { return; }
-            if (carObject == null) { carObject = GameObject.FindWithTag("CarLogic"); }
+            if (carObject == null) { carObject = Scene.CarObject(); }
             if (carObject == null) { return; }
-            var car = carObject.GetComponent(typeof(CarLogic)) as CarLogic;
+            var car = Scene.LogicOf(carObject);
             if (car == null) { return; }
 
             var target = can.target;
