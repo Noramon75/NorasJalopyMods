@@ -66,6 +66,8 @@ namespace NorasJalopyMods
 
         // The key went down in the action's mode (no message: the per-instance hooks below check
         // the instance first, so a door that is not the driver's stays silent). Also used by Indicators.
+        internal static bool Enabled { get { return On; } }
+
         internal static bool Pressed(string action) { return On && AnyKey(action, true) && ModeActive(action); }
 
         public static bool Down(string action)

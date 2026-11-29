@@ -20,12 +20,15 @@ namespace NorasJalopyMods
         static int side;           // -1 left, 1 right, 0 off
         static float started;
         static bool lit;
+        // The car whose rear light sources were matched (see MatchRearLights).
+        static CarLogic matched;
 
         public static void Tick(HazardsLogic hazards)
         {
             try
             {
                 if (car == null) { side = 0; }   // a new scene (loaded game) destroys the car
+                if (ExtraButtons.Enabled) { MatchRearLights(hazards); }
                 bool left = ExtraButtons.Pressed("IndicatorLeft");
                 bool right = !left && ExtraButtons.Pressed("IndicatorRight");
                 if ((left || right) && ExtraButtons.OwnCar(hazards)) { Press(hazards, left ? -1 : 1); }
@@ -50,6 +53,7 @@ namespace NorasJalopyMods
             if (side != 0) { Stop(); }
             car = c;
             side = pressed;
+
             started = Time.time;
             lit = false;
             Messages.Show("ExtraButtons.IndicatorOn", "Extra buttons: " + name + " indicator on");
@@ -95,7 +99,36 @@ namespace NorasJalopyMods
             // The rear light sources are crossed in the game: lightRearLHeadlight lights the right
             // side and lightRearRHeadlight the left one (left lamp
             // on, right light source on). The hazard lights switch both, so the game never shows it.
-            SetLight(left ? car.lightRearRHeadlight : car.lightRearLHeadlight, lights);
+            GameObject rear = left ? car.lightRearRHeadlight : car.lightRearLHeadlight;
+            SetLight(rear, lights);
+        }
+
+        // The two rear light sources differ in colour (game 1.0: LRLight RGBA 0.988/0.796/0.831/1,
+        // RRLight 0.750/0.607/0.634/0, both pale pink); the hazard lights and the headlights switch
+        // both, which hides it, but an indicator lights one side alone. Once per car the paler
+        // source gets the colour of the redder one, its own alpha kept (the game sets RRLight's
+        // alpha to 0 whenever the headlights come on), so both sides and all lights look the same.
+        static void MatchRearLights(HazardsLogic hazards)
+        {
+            CarLogic c = hazards.carLogic == null ? null : hazards.carLogic.GetComponent(typeof(CarLogic)) as CarLogic;
+            if (c == null || c == matched) { return; }
+            matched = c;
+            Light l = c.lightRearLHeadlight == null ? null : c.lightRearLHeadlight.GetComponent(typeof(Light)) as Light;
+            Light r = c.lightRearRHeadlight == null ? null : c.lightRearRHeadlight.GetComponent(typeof(Light)) as Light;
+            if (l == null || r == null) { return; }
+            if (Messages.Enabled) { Settings.Log("indicators: rear light sources " + Describe("L", l, c) + "; " + Describe("R", r, c)); }
+            Light red = Redness(l.color) >= Redness(r.color) ? l : r;
+            Light pale = red == l ? r : l;
+            pale.color = new Color(red.color.r, red.color.g, red.color.b, pale.color.a);
+            if (Messages.Enabled) { Settings.Log("indicators: " + pale.name + " set to the colour of " + red.name); }
+        }
+
+        static float Redness(Color c) { return c.r - (c.g + c.b) / 2f; }
+
+        static string Describe(string name, Light light, CarLogic c)
+        {
+            Vector3 local = c.transform.InverseTransformPoint(light.transform.position);
+            return name + " " + light.name + " colour " + light.color + " at x " + local.x.ToString("0.00");
         }
 
         static void SetLamp(GameObject lamp, Material material)
