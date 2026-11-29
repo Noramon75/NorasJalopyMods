@@ -27,8 +27,8 @@ namespace NorasJalopyMods
             "UnityEngine", "Boo.Lang", "UnityScript.Lang",
         };
 
-        // Start of MainMenuBook.Start (the title screen), once per game session.
-        public static void Menu(MainMenuBook menu)
+        // From MenuStart.Attach (start of MainMenuBook.Start, the title screen), once per game session.
+        internal static void Menu(MainMenuBook menu)
         {
             if (done || !Settings.On(ModKeys.PreCompile)) { return; }
             done = true;

@@ -69,7 +69,7 @@ namespace NorasJalopyMods.Core
             ["SceneStart"] = 1,
             ["NoDustClouds"] = 2,
             ["ThirdPerson"] = 1,
-            ["PreCompile"] = 1,
+            ["MenuStart"] = 1,
             ["ExtraButtons.KeyChild"] = 1,
             ["SlopeAssist"] = 1,
             ["HighAcceleration.Push"] = 1,

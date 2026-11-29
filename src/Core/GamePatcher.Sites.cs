@@ -312,7 +312,7 @@ namespace NorasJalopyMods.Core
             counts["SceneStart"] = Prefix(module, "RouteGenerator", "Start", refs.Get("SceneStart", "Attach"));
             counts["ThirdPerson"] = Prefix(module, "RouteGenerator", "Start", refs.Get("ThirdPerson", "Attach"));
             // Inserted last, so it runs first: the code is compiled before the other mods start.
-            counts["PreCompile"] = Prefix(module, "MainMenuBook", "Start", refs.Get("Stability", "Menu"));
+            counts["MenuStart"] = Prefix(module, "MainMenuBook", "Start", refs.Get("MenuStart", "Attach"));
 
             // SkiddingScript.Update: "skidMudSmoke/skidGrassSmoke.GetComponent<ParticleSystem>().Play()"
             // (dust on dirt roads, smoke on grass) -> Dust.Play(particleSystem).
