@@ -48,6 +48,8 @@ namespace NorasJalopyMods.App
         readonly Label backupValue = NewValue();
         readonly Label settingsValue = NewValue();
         readonly Label savesValue = NewValue();
+        // Active mods per tab under Settings (user, 2026-11-29); the last line is the total.
+        readonly FlowLayoutPanel modsValue = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false, Margin = new Padding(15, 0, 3, 8) };
         // The status line (StatusStrip at the bottom): what Apply would change, or the result of the last action.
         readonly ToolStripStatusLabel pendingLabel = new ToolStripStatusLabel { Spring = true, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.DarkGoldenrod };
         readonly ToggleSwitch debugBox = new ToggleSwitch { Text = "Debug messages & logs (for testing)" };
@@ -82,6 +84,8 @@ namespace NorasJalopyMods.App
             Load += (s, e) => CreateHandles(this);
         }
 
+        static readonly ModTab[] TabOrder = { ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats, ModTab.Graphics };
+
         void BuildLayout()
         {
             // Tab order (user, 2026-11-27): Game, Quality of Life, Economy, Cheats; Graphics added last;
@@ -90,7 +94,7 @@ namespace NorasJalopyMods.App
             // 2026-11-28).
             var tabs = new TabControl { Dock = DockStyle.Fill };
             tabs.TabPages.Add(BuildGameTab());
-            foreach (ModTab tab in new[] { ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats, ModTab.Graphics })
+            foreach (ModTab tab in TabOrder)
             {
                 var mods = Catalog.Mods.Where(m => m.Tab == tab).ToList();
                 if (mods.Count == 0) { continue; }
@@ -406,7 +410,7 @@ namespace NorasJalopyMods.App
             openSettings.Click += (s, e) => OpenFolder(paths.Root);
             // Order (user, 2026-11-29): the game and its files first, then what the app keeps;
             // null marks the separator. Restore original sits at the backup it uses (user, 2026-11-27).
-            var rows = new (string Title, Label Value, string Tip, Button Action)?[]
+            var rows = new (string Title, Control Value, string Tip, Button Action)?[]
             {
                 ("Game version", versionValue, "Identified by the SHA-256 of Assembly-UnityScript.dll; only game version 1.0 is supported.", null),
                 ("Steam", steamValue, "Build and branch from Steam's app manifest, for information.", null),
@@ -417,6 +421,7 @@ namespace NorasJalopyMods.App
                 ("Mod file", modFileValue, "NorasJalopyMods.Game.dll next to the game file, compared with the one that came with this app.", null),
                 ("Backup", backupValue, "The app's copy of the original game file, used by Restore original.", restoreButton),
                 ("Settings", settingsValue, "Folder with mods.ini (the mod selection the game reads at its start), app.ini, and the backups.", openSettings),
+                ("Mods active", modsValue, "Mods set differently from the game, per tab, as selected in the app now (Apply installs them). A mod with several settings counts once.", null),
             };
             int r = 0;
             foreach (var entry in rows)
@@ -505,6 +510,36 @@ namespace NorasJalopyMods.App
             choiceBoxes.Where(c => c.Value.SelectedIndex > 0).ToDictionary(c => c.Key, c => c.Value.Mod.Options[c.Value.SelectedIndex].Value),
             hideWearBox.Checked);
 
+        // One line per tab with mods ("Quality of Life: 3 / 25"), then the total in italics. The
+        // "Select all" switches are not mods and do not count.
+        void UpdateModCounts(ModSettings current)
+        {
+            var lines = new List<(string Text, bool Total)>();
+            int active = 0, total = 0;
+            foreach (var tab in TabOrder)
+            {
+                var mods = Catalog.Mods.Where(m => m.Tab == tab).ToList();
+                if (mods.Count == 0) { continue; }
+                int on = mods.Count(current.IsActive);
+                lines.Add((TabTitle(tab) + ": " + on + " / " + mods.Count, false));
+                active += on;
+                total += mods.Count;
+            }
+            lines.Add(("Total: " + active + " / " + total, true));
+            modsValue.SuspendLayout();
+            while (modsValue.Controls.Count < lines.Count)
+            {
+                modsValue.Controls.Add(new Label { AutoSize = true, Margin = new Padding(0, 0, 3, 2), UseMnemonic = false });
+            }
+            for (int i = 0; i < lines.Count; i++)
+            {
+                var label = (Label)modsValue.Controls[i];
+                label.Text = lines[i].Text;
+                if (lines[i].Total && !label.Font.Italic) { label.Font = new Font(Font, FontStyle.Italic); }
+            }
+            modsValue.ResumeLayout();
+        }
+
         void SelectionChanged()
         {
             if (updating) { return; }
@@ -559,6 +594,7 @@ namespace NorasJalopyMods.App
         void UpdateControls()
         {
             var current = Current();
+            UpdateModCounts(current);
             foreach (var e in boxes)
             {
                 var mod = (ModInfo)e.Value.Tag;
@@ -607,6 +643,29 @@ namespace NorasJalopyMods.App
             return null;
         }
 
+        // "up to date" when byte for byte the same as this app's; otherwise "different version" with
+        // the installed one in brackets (user, 2026-11-29): its file version is the app version plus
+        // the build number of the package (none for a development build).
+        string ModFileText()
+        {
+            if (!game.ModAssemblyPresent) { return "not installed"; }
+            if (ModAssemblyCurrent()) { return "up to date"; }
+            Version installed = FileVersionOf(game.ModAssemblyPath);
+            if (installed == null) { return "different version"; }
+            string version = installed.Major + "." + installed.Minor + "." + Math.Max(0, installed.Build);
+            return "different version (" + version + (installed.Revision > 0 ? ", build " + installed.Revision : "") + ")";
+        }
+
+        static Version FileVersionOf(string path)
+        {
+            try
+            {
+                Version v;
+                return Version.TryParse(FileVersionInfo.GetVersionInfo(path).FileVersion ?? "", out v) ? v : null;
+            }
+            catch (IOException) { return null; }
+        }
+
         bool ModAssemblyCurrent()
         {
             try { return game.ModAssemblyPresent && Hashes.Sha256File(game.ModAssemblyPath) == Hashes.Sha256File(modAssemblySource); }
@@ -622,8 +681,10 @@ namespace NorasJalopyMods.App
             versionValue.Text = "Jalopy 1.0 (identified by its Assembly-UnityScript.dll), supported";
             steamValue.Text = game.BuildInfo ?? "not in a Steam library";
             gameFileValue.Text = GameFileText();
-            modFileValue.Text = !game.ModAssemblyPresent ? "not installed"
-                : ModAssemblyCurrent() ? "installed, same as this app's" : "installed, differs from this app's (Apply updates it)";
+            modFileValue.Text = ModFileText();
+            // Not installed black, up to date green, a different version orange (user, 2026-11-29).
+            modFileValue.ForeColor = !game.ModAssemblyPresent ? SystemColors.ControlText
+                : ModAssemblyCurrent() ? Color.Green : Color.DarkOrange;
             backupValue.Text = BackupText();
             settingsValue.Text = AppPaths.Short(paths.Root);
             savesValue.Text = AppPaths.Short(AppPaths.SaveGameDir) + (Directory.Exists(AppPaths.SaveGameDir) ? "" : " (not found)");
@@ -636,7 +697,7 @@ namespace NorasJalopyMods.App
             {
                 case DllState.Original: return "original, no mods installed";
                 case DllState.Patched: return "mods installed (patched by this app version)";
-                case DllState.Modified: return "changed by an older mod version or another tool; Apply replaces it, Restore original brings back the original";
+                case DllState.Modified: return "changed by another version of this app or another tool; Apply replaces it, Restore original brings back the original";
                 default: return "not supported";
             }
         }
@@ -645,7 +706,7 @@ namespace NorasJalopyMods.App
         {
             string own = Path.Combine(paths.BackupDir(game.Dir), PatchInfo.GameDllName);
             if (game.OriginalSource == null) { return "no original found; Restore original is not possible"; }
-            if (string.Equals(game.OriginalSource, own, StringComparison.OrdinalIgnoreCase)) { return "original saved in " + AppPaths.Short(Path.GetDirectoryName(own)); }
+            if (string.Equals(game.OriginalSource, own, StringComparison.OrdinalIgnoreCase)) { return AppPaths.Short(Path.GetDirectoryName(own)); }
             if (string.Equals(game.OriginalSource, game.DllPath, StringComparison.OrdinalIgnoreCase)) { return "none yet; the first Apply saves the original"; }
             return "original found at " + AppPaths.Short(game.OriginalSource) + "; the first Apply saves a copy";
         }

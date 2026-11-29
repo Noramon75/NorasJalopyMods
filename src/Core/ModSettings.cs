@@ -44,6 +44,13 @@ namespace NorasJalopyMods.Core
             return new ModSettings(selected, SettingsFormat.IsOn(values, ModKeys.DebugMessages), choices, SettingsFormat.IsOn(values, ModKeys.HideWearMessages));
         }
 
+        // A mod differs from the game's behavior: an on/off mod whose key is set (for an inverted
+        // switch that is the switch off), a mod with options at any option but the first. A switch
+        // with a list (Fixed time of day) is one mod whatever hour is chosen (user, 2026-11-29).
+        public bool IsActive(ModInfo mod) => mod.HasOptions
+            ? !string.Equals(Choice(mod), mod.Options[0].Value, StringComparison.OrdinalIgnoreCase)
+            : Selected.Contains(mod.Key);
+
         // The chosen option value of a mod with options (its default when none is chosen).
         public string Choice(ModInfo mod)
         {

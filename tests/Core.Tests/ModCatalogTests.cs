@@ -132,5 +132,26 @@ namespace NorasJalopyMods.Core.Tests
             Assert.Equal("7", values[ModKeys.FixedTime]);
             Assert.Equal("game", new ModSettings(new string[0], false).Choice(mod));
         }
+
+        [Fact]
+        public void A_mod_is_active_when_it_differs_from_the_game()
+        {
+            var catalog = ModCatalog.Current;
+            var plain = catalog.Mods.First(m => !m.HasOptions && !m.Inverted);
+            var inverted = catalog.Mods.First(m => m.Inverted);
+            var threeWay = catalog.Mods.First(m => m.ThreeWay);
+            var fixedTime = catalog.Mods.Single(m => m.Key == ModKeys.FixedTime);
+            var none = new ModSettings(new string[0], false);
+            Assert.DoesNotContain(catalog.Mods, none.IsActive);
+
+            var some = new ModSettings(new[] { plain.Key, inverted.Key }, false,
+                new Dictionary<string, string> { [threeWay.Key] = threeWay.Options[2].Value, [fixedTime.Key] = "18" });
+            Assert.True(some.IsActive(plain));
+            // An inverted switch is active when it is off: its key leaves the game's behavior.
+            Assert.True(some.IsActive(inverted));
+            Assert.True(some.IsActive(threeWay));
+            Assert.True(some.IsActive(fixedTime));
+            Assert.Equal(4, catalog.Mods.Count(some.IsActive));
+        }
     }
 }

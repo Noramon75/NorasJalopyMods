@@ -11,6 +11,9 @@
     <Nullable>disable</Nullable>
     <!-- The patched game DLL references this exact version; changing it changes the patch (Core/PatchInfo.cs). -->
     <AssemblyVersion>2.0.0.0</AssemblyVersion>
+    <!-- The build number of scripts/package.sh as the fourth part of the file version, so the app
+         can tell an older from a newer installed mod file (user, 2026-11-29). -->
+    <FileVersion Condition="'$(BuildNumber)' != ''">$(VersionPrefix).$(BuildNumber)</FileVersion>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
