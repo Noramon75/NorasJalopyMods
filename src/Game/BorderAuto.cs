@@ -177,7 +177,8 @@ namespace NorasJalopyMods
             if (control.currentSpeed < MinApproachSpeed) { GateLog(now, "car not moving"); return; }
             var map = generator.mapObject == null ? null : generator.mapObject.GetComponent(typeof(MapLogic)) as MapLogic;
             var book = map == null || map.animatedBook == null ? null : map.animatedBook.GetComponent(typeof(Animator)) as Animator;
-            if (book != null && book.GetBool("isBookOpen")) { GateLog(now, "map open"); return; }
+            // An open book is closed after an automatic choice (below), never opened.
+            bool bookOpen = book != null && book.GetBool("isBookOpen");
 
             // Home gate (the uncle's gateObj, the one OpenHomeGate moves) and the gate of the town
             // the night was spent in (Hub_CitySpawn.gateObj, opened by SpawnRouteN on the way back;
@@ -208,14 +209,22 @@ namespace NorasJalopyMods
             if (townGate <= GateRange && townGate <= home && !generator.drivingTowardsHome)
             {
                 if (generator.routeLevel == 0) { GateLog(now, "town gate at home level"); return; }
-                turned = TurnHome(generator);
+                // After a turn that found no route, not again for a while: each turn and turn-back
+                // runs the map's page code (ChangeMap1/2) 4 times per second otherwise.
+                if (now < noTurnUntil) { GateLog(now, "no route after the last turn home, waiting"); return; }
+                turned = TurnHome(generator, bookOpen);
             }
             bool chosen = ChooseRoute(generator, "Gate");
+            if (chosen && bookOpen && map != null)
+            {
+                mainMenu menu = UnityEngine.Object.FindObjectOfType(typeof(mainMenu)) as mainMenu;
+                if (menu != null) { PickUpKeys.CloseMap(map, menu); Messages.Show(ModKeys.AutoRoute + ".Book", "Gate: travel book closed"); }
+            }
             // A turn without a chosen route would leave the direction on "head back" for the
             // player's own choice in the map book, which then spawns a route home although the map
             // was read as the way on (route 2 chosen, route 2 home
             // spawned). So the direction goes back to "on" when no route could be chosen.
-            if (turned && !chosen) { TurnOnward(generator); }
+            if (turned && !chosen) { TurnOnward(generator, bookOpen); noTurnUntil = now + 10f; }
             // SpawnRouteN opens the town's gate for a route home; in game the route
             // home was chosen and the fence stayed shut, so the gate is opened here as well (the
             // same tween to the same place, harmless when the game already started it).
@@ -232,7 +241,7 @@ namespace NorasJalopyMods
         // What the map book's direction button does when it turns to "head back". True when it
         // turned.
         [MethodImpl(MethodImplOptions.NoInlining)]
-        static bool TurnHome(RouteGenerator generator)
+        static bool TurnHome(RouteGenerator generator, bool bookOpen)
         {
             var director = generator.GetComponent(typeof(Director)) as Director;
             if (director != null && director.isSatAtBorder) { return false; }
@@ -243,6 +252,7 @@ namespace NorasJalopyMods
                 var text = map.changeDirectionText == null ? null : map.changeDirectionText.GetComponent(typeof(TextMesh)) as TextMesh;
                 if (text != null) { text.text = Language.Get("ui_headback_02", "Inspector_UI"); }
                 map.ChangeMap1();
+                if (!bookOpen) { HidePages(map); }
             }
             Messages.Show(ModKeys.AutoRoute + ".Home", "Gate: direction set to head back");
             return true;
@@ -250,7 +260,7 @@ namespace NorasJalopyMods
 
         // The button's other way: back to "on" (the button then reads "Head back" again).
         [MethodImpl(MethodImplOptions.NoInlining)]
-        static void TurnOnward(RouteGenerator generator)
+        static void TurnOnward(RouteGenerator generator, bool bookOpen)
         {
             generator.drivingTowardsHome = false;
             var map = generator.mapObject == null ? null : generator.mapObject.GetComponent(typeof(MapLogic)) as MapLogic;
@@ -259,9 +269,30 @@ namespace NorasJalopyMods
                 var text = map.changeDirectionText == null ? null : map.changeDirectionText.GetComponent(typeof(TextMesh)) as TextMesh;
                 if (text != null) { text.text = Language.Get("ui_headback_01", "Inspector_UI"); }
                 map.ChangeMap2();
+                if (!bookOpen) { HidePages(map); }
             }
             Settings.Log("Gate route: no route could be chosen after turning home; direction set back to on");
         }
+
+        // ChangeMap1/2 are the direction button's page code: they switch the route texts and a
+        // destination marker on (ChangeMap1 on the last level shows the three route texts), which
+        // the game only does with the book open. With the book closed those texts floated where the
+        // pages would be; the closing branch of MapLogic.Update switches them off, so do the same.
+        static void HidePages(MapLogic map)
+        {
+            for (int i = 0; i < map.routeText1.Length; i++)
+            {
+                var relay = map.routeText1[i] == null ? null : map.routeText1[i].GetComponent(typeof(MapRelay)) as MapRelay;
+                if (relay != null && relay.spawnedRoute != null) { relay.spawnedRoute.SetActive(false); }
+                if (map.routeText1[i] != null) { map.routeText1[i].SetActive(false); }
+            }
+            for (int i = 0; i < map.destinations.Length; i++)
+            {
+                if (map.destinations[i] != null) { map.destinations[i].SetActive(false); }
+            }
+        }
+
+        static float noTurnUntil;
 
         // km/h on the speedometer.
         const float MinApproachSpeed = 2f;
@@ -296,8 +327,9 @@ namespace NorasJalopyMods
         static bool ChooseRoute(RouteGenerator generator, string label)
         {
             if (generator == null || generator.routeGenerated) { return false; }
-            // On the way home from the last country the map shows no routes.
-            if (generator.routeLevel == 6 && generator.drivingTowardsHome) { return false; }
+            // On the last level (Istanbul) the way on has no routes; the way home has (MapLogic.ChangeMap1
+            // switches the three route texts on there).
+            if (generator.routeLevel == 6 && !generator.drivingTowardsHome) { return false; }
 
             // The first route of the map (route 1, else the next one available).
             MapRelay chosen = null;

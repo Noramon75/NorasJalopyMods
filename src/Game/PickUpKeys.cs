@@ -185,8 +185,9 @@ namespace NorasJalopyMods
             menu.restrictPause = false;
         }
 
-        // The body of MapLogic.Update's closing branch (game 1.0), in the same order.
-        static void CloseMap(MapLogic map, mainMenu menu)
+        // The body of MapLogic.Update's closing branch (game 1.0), in the same order. Also used by
+        // the gate route choice (BorderAuto) to close an open book after choosing.
+        internal static void CloseMap(MapLogic map, mainMenu menu)
         {
             map.isBookOpen = false;
             map.pageNumber = 0;
