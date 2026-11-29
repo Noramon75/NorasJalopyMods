@@ -533,17 +533,17 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
-                Key = ModKeys.NoDustClouds, Name = "No dust clouds", Tab = ModTab.Graphics, Category = "Visuals & sound",
+                Key = ModKeys.NoDustClouds, Name = "No dust clouds", Tab = ModTab.Graphics, Category = "Visuals",
                 Description = "Removes dust clouds on dirt roads and smoke on grass while driving.",
             },
             new ModInfo
             {
-                Key = ModKeys.RemoveBackSeatBundle, Name = "Hide back seat bundle", Tab = ModTab.Graphics, Category = "Visuals & sound",
+                Key = ModKeys.RemoveBackSeatBundle, Name = "Hide back seat bundle", Tab = ModTab.Graphics, Category = "Visuals",
                 Description = "Hides the covered bundle on the back seat.",
             },
             new ModInfo
             {
-                Key = ModKeys.SilentAlarmClock, Name = "Silent alarm clock", Tab = ModTab.Graphics, Category = "Visuals & sound",
+                Key = ModKeys.SilentAlarmClock, Name = "Silent alarm clock", Tab = ModTab.Graphics, Category = "Sounds",
                 Description = "Silences the alarm clock at home when the game starts.",
             },
             new ModInfo
