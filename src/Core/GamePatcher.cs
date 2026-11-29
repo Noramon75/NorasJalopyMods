@@ -88,6 +88,7 @@ namespace NorasJalopyMods.Core
             ["Laika.SelectPaintDecals"] = 1,
             ["Laika.ExtrasGo"] = 1,
             ["Laika.PaintDecalsGo"] = 1,
+            ["Laika.ComponentGo"] = 1,
             ["BorderAuto.Tick"] = 1,
             ["BorderAuto.EnsureRoute"] = 1,
             ["BorderAuto.Approach"] = 1,
@@ -752,6 +753,13 @@ namespace NorasJalopyMods.Core
             counts["Laika.SelectPaintDecals"] = Postfix(module, "EngineComponentsCataloguePage", "SelectPaintDecals", refs.Get("Laika", "AfterSelectPaintDecals"));
             counts["Laika.ExtrasGo"] = Postfix(module, "EngineComponentsCataloguePage", "ExtrasGo", refs.Get("Laika", "AfterExtrasGo"));
             counts["Laika.PaintDecalsGo"] = Postfix(module, "EngineComponentsCataloguePage", "PaintDecalsGo", refs.Get("Laika", "AfterPaintDecalsGo"));
+            // ComponentGo(int) takes the category; the prefix passes only the page (ldarg.0).
+            var componentGo = FindMethodByName(module, "EngineComponentsCataloguePage", "ComponentGo");
+            var cil = componentGo.Body.GetILProcessor();
+            var cfirst = componentGo.Body.Instructions[0];
+            cil.InsertBefore(cfirst, cil.Create(OpCodes.Ldarg_0));
+            cil.InsertBefore(cfirst, cil.Create(OpCodes.Call, refs.Get("Laika", "BeforeComponentGo")));
+            counts["Laika.ComponentGo"] = 1;
             counts["BorderAuto.Tick"] = Prefix(module, "BorderLogic", "Update", refs.Get("BorderAuto", "Tick"));
             counts["BorderAuto.EnsureRoute"] = Prefix(module, "BorderLogic", "OpenGate", refs.Get("BorderAuto", "EnsureRoute"));
             counts["BorderAuto.Approach"] = Prefix(module, "CarLogic", "Update", refs.Get("BorderAuto", "Approach"));

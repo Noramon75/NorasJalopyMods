@@ -81,6 +81,18 @@ namespace NorasJalopyMods
             catch (Exception e) { Settings.Log("Laika extras page: " + e.Message); }
         }
 
+        // Start of ComponentGo (every category of the catalogue, also the engine parts): shows the
+        // first slots again that AfterExtrasGo hid on an extras page with fewer than three offers;
+        // the extras page hides them again at its end. Before, only the paints page showed them
+        // again, so after an empty extras page the next other category lacked its first three
+        // entries (user, test 9, 2026-11-29).
+        public static void BeforeComponentGo(EngineComponentsCataloguePage page)
+        {
+            if (!AllExtras && !NoTwice) { return; }
+            try { ShowHiddenSlots(page); }
+            catch (Exception e) { Settings.Log("Laika category: " + e.Message); }
+        }
+
         // End of PaintDecalsGo: shows the first slots again that AfterExtrasGo hid, and fills the
         // slots 5..n the game hides.
         public static void AfterPaintDecalsGo(EngineComponentsCataloguePage page)
