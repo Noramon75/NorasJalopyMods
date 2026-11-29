@@ -14,30 +14,14 @@ namespace NorasJalopyMods.App
     // the debug switches and the buttons Apply, Reset, and Start game below, and a status line at the bottom.
     internal sealed class MainForm : Form
     {
-        const string WarningMark = " ⚠";
-        const string WarningSign = "⚠";
-        const string TrophySign = "\U0001F3C6";
         static readonly ModCatalog Catalog = ModCatalog.Current;
 
         readonly AppPaths paths;
         readonly string modAssemblySource = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, PatchInfo.ModAssemblyFile);
-        readonly Dictionary<string, ToggleSwitch> boxes = new Dictionary<string, ToggleSwitch>(StringComparer.OrdinalIgnoreCase);
-        // "Select all" switches of categories with several mods, with the keys they switch.
-        readonly Dictionary<ToggleSwitch, List<string>> allBoxes = new Dictionary<ToggleSwitch, List<string>>();
-        // Mods with options: a drop-down list, first entry = the game's default (mod off).
-        readonly Dictionary<string, Choice> choiceBoxes = new Dictionary<string, Choice>(StringComparer.OrdinalIgnoreCase);
-
-        // A mod with options: a drop-down list or a three-way switch (ThreeWaySwitch).
-        sealed class Choice
-        {
-            public ModInfo Mod;
-            public Control Control;
-            public Func<int> Get;
-            public Action<int> Set;
-            public Action<bool> Block;
-            public int SelectedIndex { get { return Get(); } set { Set(value); } }
-        }
-        const int ChoiceWidth = 150;
+        readonly ModTabs modTabs;
+        Dictionary<string, ToggleSwitch> boxes => modTabs.Boxes;
+        Dictionary<ToggleSwitch, List<string>> allBoxes => modTabs.AllBoxes;
+        Dictionary<string, ModTabs.Choice> choiceBoxes => modTabs.Choices;
         readonly ToolTip tips = new ToolTip { AutoPopDelay = 20000, InitialDelay = 300, ReshowDelay = 100 };
         // Values on the Game tab.
         readonly Label folderValue = NewValue();
@@ -77,14 +61,13 @@ namespace NorasJalopyMods.App
             MaximizeBox = false;
             DoubleBuffered = true;
 
+            modTabs = new ModTabs(this, Catalog, tips, SelectionChanged, ToggleAll);
             BuildLayout();
             LoadSelection();
             ShowGame(game);
             // Create every tab's controls now, so switching tabs does not flicker.
             Load += (s, e) => CreateHandles(this);
         }
-
-        static readonly ModTab[] TabOrder = { ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats, ModTab.Graphics };
 
         void BuildLayout()
         {
@@ -93,71 +76,7 @@ namespace NorasJalopyMods.App
             // joined it. A tab without mods (Economy in 2.0) is not shown.
             var tabs = new TabControl { Dock = DockStyle.Fill };
             tabs.TabPages.Add(BuildGameTab());
-            foreach (ModTab tab in TabOrder)
-            {
-                var mods = Catalog.Mods.Where(m => m.Tab == tab).ToList();
-                if (mods.Count == 0) { continue; }
-                var page = new TabPage(TabTitle(tab)) { Padding = new Padding(6), UseVisualStyleBackColor = true };
-                var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true };
-                foreach (var category in mods.Select(m => m.Category).Distinct())
-                {
-                    // A GroupBox treats "&" as a mnemonic prefix ("Border & routes"), so it is doubled.
-                    var group = new GroupBox { Text = category.Replace("&", "&&"), AutoSize = true, AutoSizeMode = AutoSizeMode.GrowOnly, Padding = new Padding(8, 4, 8, 4) };
-                    var inner = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Dock = DockStyle.Fill };
-                    var inCategory = mods.Where(m => m.Category == category).ToList();
-                    string note;
-                    if (ModCatalog.CategoryNotes.TryGetValue(category, out note))
-                    {
-                        inner.Controls.Add(new Label { Text = note, AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(3, 3, 3, 6) });
-                    }
-                    // On/off mods and three-way mods with an "on" option (Scrapyard parts: all slots), so a
-                    // category like Parts with one of each gets a "Select all" too.
-                    var keys = inCategory.Where(m => !m.HasOptions || OnIndex(m) > 0).Select(m => m.Key).ToList();
-                    // No "Select all" where switches are inverted or one must stay on (Weather).
-                    if (keys.Count > 1 && !inCategory.Any(m => m.Inverted || m.KeepOne != null))
-                    {
-                        // Bold, so it stands out from the mods.
-                        var all = new ToggleSwitch { Text = "Select all", AutoCheck = false, ThreeState = true, Margin = new Padding(3, 3, 3, 6), Font = new Font(Font, FontStyle.Bold) };
-                        all.Click += (s, e) => ToggleAll(keys);
-                        allBoxes[all] = keys;
-                        inner.Controls.Add(all);
-                    }
-                    foreach (var mod in inCategory)
-                    {
-                        if (mod.HasOptions)
-                        {
-                            AddChoice(inner, mod);
-                            continue;
-                        }
-                        bool described = !string.IsNullOrEmpty(mod.Description);
-                        var box = new ToggleSwitch
-                        {
-                            Text = mod.Name,
-                            // Without a description line the switch keeps the gap below itself.
-                            Tag = mod, Margin = new Padding(3, 3, 3, described ? 0 : 6),
-                        };
-                        box.CheckedChanged += (s, e) => SelectionChanged();
-                        boxes[mod.Key] = box;
-                        inner.Controls.Add(WithHelp(box, mod));
-                        if (described)
-                        {
-                            // The warning text is in the tooltip only.
-                            inner.Controls.Add(new Label
-                            {
-                                Text = mod.Description,
-                                AutoSize = true, ForeColor = SystemColors.GrayText,
-                                Margin = new Padding(3 + ToggleSwitch.TextIndent(Font), 0, 3, 6),
-                            });
-                        }
-                    }
-                    group.Controls.Add(inner);
-                    flow.Controls.Add(group);
-                }
-                if (tab == ModTab.Cheats) { flow.Controls.Add(BuildOneTimeGroup()); }
-                flow.SizeChanged += (s, e) => FillWidth(flow);
-                page.Controls.Add(flow);
-                tabs.TabPages.Add(page);
-            }
+            foreach (var page in modTabs.Build(tab => tab == ModTab.Cheats ? BuildOneTimeGroup() : null)) { tabs.TabPages.Add(page); }
 
             tabs.TabPages.Add(BuildAboutTab());
 
@@ -203,133 +122,6 @@ namespace NorasJalopyMods.App
             AcceptButton = applyButton;
         }
 
-        // The switch, followed by the warning sign (its text in the sign's own
-        // tooltip) and a "?" that shows the mod's help text (for example the default keys).
-        Control WithHelp(Control box, ModInfo mod)
-        {
-            if (!mod.Warning && string.IsNullOrEmpty(mod.Help) && string.IsNullOrEmpty(mod.Achievements)) { return box; }
-            var line = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, Margin = box.Margin };
-            box.Margin = Padding.Empty;
-            line.Controls.Add(box);
-            if (mod.Warning)
-            {
-                var warning = new Label { Text = WarningSign, AutoSize = true, Margin = new Padding(0, 4, 3, 0), ForeColor = Color.DarkGoldenrod, Cursor = Cursors.Help };
-                tips.SetToolTip(warning, mod.WarningText);
-                line.Controls.Add(warning);
-            }
-            if (!string.IsNullOrEmpty(mod.Achievements))
-            {
-                // Red trophy: the mod prevents or endangers achievements; the tooltip names them.
-                var trophy = new Label { Text = TrophySign, AutoSize = true, Margin = new Padding(0, 3, 3, 0), ForeColor = Color.Firebrick, Cursor = Cursors.Help, Font = new Font("Segoe UI Symbol", Font.Size) };
-                tips.SetToolTip(trophy, mod.Achievements);
-                line.Controls.Add(trophy);
-            }
-            if (!string.IsNullOrEmpty(mod.Help)) { line.Controls.Add(MakeHelpButton(mod.Name, mod.Help)); }
-            return line;
-        }
-
-        // A flat, transparent button with blue text instead of a link: the bare "?" was hard to hit;
-        // the button's whole area reacts.
-        Button MakeHelpButton(string name, string text)
-        {
-            var help = new Button
-            {
-                Text = "?", AccessibleName = "Help for " + name, Size = new Size(26, 24), Margin = new Padding(0, 0, 3, 0),
-                Padding = Padding.Empty, FlatStyle = FlatStyle.Flat, BackColor = Color.Transparent, UseVisualStyleBackColor = false,
-                ForeColor = Color.FromArgb(0, 102, 204), Font = new Font(Font, FontStyle.Bold), Cursor = Cursors.Hand, TabStop = true,
-            };
-            help.FlatAppearance.BorderSize = 0;
-            help.FlatAppearance.MouseOverBackColor = Color.FromArgb(40, 0, 102, 204);
-            help.FlatAppearance.MouseDownBackColor = Color.FromArgb(80, 0, 102, 204);
-            tips.SetToolTip(help, "Help");
-            help.Click += (s, e) => MessageBox.Show(this, text, name, MessageBoxButtons.OK, MessageBoxIcon.Information);
-            return help;
-        }
-
-        void AddChoice(FlowLayoutPanel inner, ModInfo mod)
-        {
-            if (mod.SwitchWithList)
-            {
-                AddSwitchWithList(inner, mod);
-                return;
-            }
-            if (mod.ThreeWay)
-            {
-                bool described = !string.IsNullOrEmpty(mod.Description);
-                var sw = new ThreeWaySwitch(mod.Name, mod.Options) { Tag = mod, Margin = new Padding(3, 3, 3, described ? 0 : 6) };
-                sw.SelectedIndexChanged += (s, e) => SelectionChanged();
-                choiceBoxes[mod.Key] = new Choice { Mod = mod, Control = sw, Get = () => sw.SelectedIndex, Set = i => sw.SelectedIndex = i, Block = b => sw.Blocked = b };
-                inner.Controls.Add(WithHelp(sw, mod));
-                if (described)
-                {
-                    inner.Controls.Add(new Label
-                    {
-                        Text = mod.Description,
-                        AutoSize = true, ForeColor = SystemColors.GrayText,
-                        Margin = new Padding(3 + ToggleSwitch.TextIndent(Font), 0, 3, 6),
-                    });
-                }
-                return;
-            }
-            var row = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, Margin = new Padding(0, 3, 3, 0) };
-            var combo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = ChoiceWidth, Tag = mod, Margin = new Padding(3, 0, 6, 0) };
-            foreach (var o in mod.Options) { combo.Items.Add(o.Label); }
-            combo.SelectedIndex = 0;
-            combo.SelectedIndexChanged += (s, e) => SelectionChanged();
-            var name = new Label { Text = mod.Name + (mod.Warning ? WarningMark : ""), AutoSize = true, Margin = new Padding(0, 4, 3, 0) };
-            row.Controls.Add(combo);
-            row.Controls.Add(name);
-            var description = new Label
-            {
-                Text = mod.Description,
-                AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(3 + ChoiceWidth + 6, 0, 3, 6),
-            };
-            choiceBoxes[mod.Key] = new Choice { Mod = mod, Control = combo, Get = () => combo.SelectedIndex, Set = i => combo.SelectedIndex = i, Block = b => combo.Enabled = !b };
-            inner.Controls.Add(row);
-            inner.Controls.Add(description);
-        }
-
-        // A switch plus a drop-down list (Fixed time of day): off = the game (option
-        // 0), on = the option chosen in the list. The list holds options 1..n, is usable only while
-        // the switch is on, and keeps its choice while the switch is off.
-        void AddSwitchWithList(FlowLayoutPanel inner, ModInfo mod)
-        {
-            bool described = !string.IsNullOrEmpty(mod.Description);
-            var row = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, Margin = new Padding(3, 3, 3, described ? 0 : 6) };
-            // The switch carries no ModInfo tag: it is not an on/off mod of its own.
-            var sw = new ToggleSwitch { Text = mod.Name, AutoSize = true, Margin = new Padding(0, 3, 6, 0) };
-            var combo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 80, Tag = mod, Margin = new Padding(0, 0, 3, 0), Enabled = false };
-            foreach (var o in mod.Options.Skip(1)) { combo.Items.Add(o.Label); }
-            // Noon until the player picks another hour.
-            combo.SelectedIndex = Math.Min(12, combo.Items.Count - 1);
-            bool blocked = false;
-            sw.CheckedChanged += (s, e) => { combo.Enabled = sw.Checked && !blocked; SelectionChanged(); };
-            combo.SelectedIndexChanged += (s, e) => { if (sw.Checked) { SelectionChanged(); } };
-            row.Controls.Add(WithHelp(sw, mod));
-            row.Controls.Add(combo);
-            choiceBoxes[mod.Key] = new Choice
-            {
-                Mod = mod, Control = combo,
-                Get = () => sw.Checked ? combo.SelectedIndex + 1 : 0,
-                Set = i =>
-                {
-                    if (i > 0) { combo.SelectedIndex = i - 1; }
-                    sw.Checked = i > 0;
-                },
-                Block = b => { blocked = b; sw.Enabled = !b; combo.Enabled = sw.Checked && !b; },
-            };
-            inner.Controls.Add(row);
-            if (described)
-            {
-                inner.Controls.Add(new Label
-                {
-                    Text = mod.Description,
-                    AutoSize = true, ForeColor = SystemColors.GrayText,
-                    Margin = new Padding(3 + ToggleSwitch.TextIndent(Font), 0, 3, 6),
-                });
-            }
-        }
-
         // The one-time actions on the save (Reset story, Port to city): buttons instead of switches,
         // each with a warning sign, a "?", and a question before it marks the action. Not mods: no
         // mods.ini key, not counted under Mods active. A click only marks the action; Apply does it
@@ -363,13 +155,13 @@ namespace NorasJalopyMods.App
             var row = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, Margin = new Padding(0, 3, 3, 0) };
             button.Margin = new Padding(0, 0, 6, 0);
             tips.SetToolTip(button, button.AccessibleName);
-            var warning = new Label { Text = WarningSign, AutoSize = true, Margin = new Padding(0, 7, 3, 0), ForeColor = Color.DarkGoldenrod, Cursor = Cursors.Help };
+            var warning = new Label { Text = ModTabs.WarningSign, AutoSize = true, Margin = new Padding(0, 7, 3, 0), ForeColor = Color.DarkGoldenrod, Cursor = Cursors.Help };
             tips.SetToolTip(warning, "Changes your save game. The changed entries are backed up in the settings folder (save-backups).");
             row.Controls.Add(button);
             row.Controls.Add(name);
             if (list != null) { row.Controls.Add(list); }
             row.Controls.Add(warning);
-            var helpButton = MakeHelpButton(button.AccessibleName, help);
+            var helpButton = modTabs.HelpButton(button.AccessibleName, help);
             helpButton.Margin = new Padding(0, 3, 3, 0);
             row.Controls.Add(helpButton);
             inner.Controls.Add(row);
@@ -526,7 +318,7 @@ namespace NorasJalopyMods.App
             flow.Controls.Add(Head("Use at your own risk"));
             flow.Controls.Add(Para("The mods change the game's code. Back up your saves (folder button on the tab Game) before you use them."));
             flow.Controls.Add(Head("Good to know"));
-            flow.Controls.Add(Bullet("Save before trying a mod with a warning sign (" + WarningSign + "); hover the sign to see why."));
+            flow.Controls.Add(Bullet("Save before trying a mod with a warning sign (" + ModTabs.WarningSign + "); hover the sign to see why."));
             flow.Controls.Add(Bullet("\"Debug messages & logs\" prints a yellow line whenever a mod acts, handy to see that it works, and keeps a log file of every game start in the folder logs of the settings folder."));
             flow.Controls.Add(Bullet("Saves stay loadable without the mods. What a cheat did in the game (money, repaired parts) stays in the save."));
             flow.Controls.Add(Bullet("Only game version 1.0 is supported; the app checks the game file before it changes anything and keeps a backup of the original."));
@@ -595,31 +387,6 @@ namespace NorasJalopyMods.App
             return page;
         }
 
-        // Category boxes span the tab's width (room for a scroll bar is kept, so the width does not
-        // jump when one appears); descriptions wrap inside them.
-        void FillWidth(FlowLayoutPanel flow)
-        {
-            int width = flow.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 6;
-            if (width < 200) { return; }
-            flow.SuspendLayout();
-            foreach (Control c in flow.Controls)
-            {
-                if (!(c is GroupBox group)) { continue; }
-                group.MinimumSize = new Size(width, 0);
-                group.MaximumSize = new Size(width, 0);
-                foreach (Control inner in group.Controls)
-                {
-                    foreach (Control item in inner.Controls)
-                    {
-                        if (item is Label label) { label.MaximumSize = new Size(width - label.Margin.Left - group.Padding.Horizontal - 12, 0); }
-                    }
-                }
-            }
-            flow.ResumeLayout();
-        }
-
-        static string TabTitle(ModTab tab) => tab == ModTab.QualityOfLife ? "Quality of Life" : tab == ModTab.Graphics ? "Graphics & Sound" : tab.ToString();
-
         static void CreateHandles(Control c)
         {
             var unused = c.Handle;
@@ -660,12 +427,12 @@ namespace NorasJalopyMods.App
         {
             var lines = new List<(string Text, bool Total)>();
             int active = 0, total = 0;
-            foreach (var tab in TabOrder)
+            foreach (var tab in ModTabs.Order)
             {
                 var mods = Catalog.Mods.Where(m => m.Tab == tab).ToList();
                 if (mods.Count == 0) { continue; }
                 int on = mods.Count(current.IsActive);
-                lines.Add((TabTitle(tab) + ": " + on + " / " + mods.Count, false));
+                lines.Add((ModTabs.Title(tab) + ": " + on + " / " + mods.Count, false));
                 active += on;
                 total += mods.Count;
             }
@@ -699,7 +466,7 @@ namespace NorasJalopyMods.App
             updating = true;
             foreach (string k in keys)
             {
-                Choice choice;
+                ModTabs.Choice choice;
                 bool isChoice = choiceBoxes.TryGetValue(k, out choice);
                 if (allOn)
                 {
@@ -709,27 +476,24 @@ namespace NorasJalopyMods.App
                 if (IsFullyOn(k)) { continue; }
                 bool free = (isChoice && choice.SelectedIndex > 0) || Catalog.BlockReason(k, Current().Selected) == null;
                 if (!free) { continue; }
-                if (isChoice) { choice.SelectedIndex = OnIndex(choice.Mod); } else { boxes[k].Checked = true; }
+                if (isChoice) { choice.SelectedIndex = ModTabs.OnIndex(choice.Mod); } else { boxes[k].Checked = true; }
             }
             updating = false;
             UpdateControls();
         }
 
-        // The index of a three-way mod's "on" option (its right position), -1 when it has none.
-        static int OnIndex(ModInfo mod) => mod.Options.ToList().FindIndex(o => o.Tone == SwitchTone.On);
-
         // A switch that is on, or a three-way mod at its "on" option.
         bool IsFullyOn(string key)
         {
-            Choice choice;
-            if (choiceBoxes.TryGetValue(key, out choice)) { return choice.SelectedIndex == OnIndex(choice.Mod); }
+            ModTabs.Choice choice;
+            if (choiceBoxes.TryGetValue(key, out choice)) { return choice.SelectedIndex == ModTabs.OnIndex(choice.Mod); }
             return boxes[key].Checked;
         }
 
         // A switch that is on, or a three-way mod at any option other than the game's.
         bool IsAnyOn(string key)
         {
-            Choice choice;
+            ModTabs.Choice choice;
             if (choiceBoxes.TryGetValue(key, out choice)) { return choice.SelectedIndex > 0; }
             return boxes[key].Checked;
         }
