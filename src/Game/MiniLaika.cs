@@ -355,7 +355,9 @@ namespace NorasJalopyMods
             GameObject str = Child(rootObject.transform, "String", layer);
             // The anchor is the lowest point of the tilted mirror's bounds; the string reaches up from
             // there to the bounds' centre, into the mirror, so no gap shows above it.
-            float lift = MirrorLift(mirror);
+            // Only a third of that: the part above the pivot swings with the string and poked out
+            // through the mirror's glass at the full height.
+            float lift = MirrorLift(mirror) * 0.35f;
             str.transform.localPosition = new Vector3(0f, (lift - StringLength) / 2f, 0f);
             AddMesh(str, Box(new Vector3(StringThickness, StringLength + lift, StringThickness)), mats.Opaque(StringColor, Color.black, 0.05f), owned);
 
