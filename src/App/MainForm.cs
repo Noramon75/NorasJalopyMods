@@ -154,6 +154,7 @@ namespace NorasJalopyMods.App
                     group.Controls.Add(inner);
                     flow.Controls.Add(group);
                 }
+                if (tab == ModTab.Cheats) { flow.Controls.Add(BuildStoryGroup()); }
                 flow.SizeChanged += (s, e) => FillWidth(flow);
                 page.Controls.Add(flow);
                 tabs.TabPages.Add(page);
@@ -224,24 +225,26 @@ namespace NorasJalopyMods.App
                 tips.SetToolTip(trophy, mod.Achievements);
                 line.Controls.Add(trophy);
             }
-            if (!string.IsNullOrEmpty(mod.Help))
-            {
-                // A flat, transparent button with blue text instead of a link: the bare "?" was hard to
-                // hit (user, 2026-11-29); the button's whole area reacts.
-                var help = new Button
-                {
-                    Text = "?", AccessibleName = "Help for " + mod.Name, Size = new Size(26, 24), Margin = new Padding(0, 0, 3, 0),
-                    Padding = Padding.Empty, FlatStyle = FlatStyle.Flat, BackColor = Color.Transparent, UseVisualStyleBackColor = false,
-                    ForeColor = Color.FromArgb(0, 102, 204), Font = new Font(Font, FontStyle.Bold), Cursor = Cursors.Hand, TabStop = true,
-                };
-                help.FlatAppearance.BorderSize = 0;
-                help.FlatAppearance.MouseOverBackColor = Color.FromArgb(40, 0, 102, 204);
-                help.FlatAppearance.MouseDownBackColor = Color.FromArgb(80, 0, 102, 204);
-                tips.SetToolTip(help, "Help");
-                help.Click += (s, e) => MessageBox.Show(this, mod.Help, mod.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
-                line.Controls.Add(help);
-            }
+            if (!string.IsNullOrEmpty(mod.Help)) { line.Controls.Add(MakeHelpButton(mod.Name, mod.Help)); }
             return line;
+        }
+
+        // A flat, transparent button with blue text instead of a link: the bare "?" was hard to hit
+        // (user, 2026-11-29); the button's whole area reacts.
+        Button MakeHelpButton(string name, string text)
+        {
+            var help = new Button
+            {
+                Text = "?", AccessibleName = "Help for " + name, Size = new Size(26, 24), Margin = new Padding(0, 0, 3, 0),
+                Padding = Padding.Empty, FlatStyle = FlatStyle.Flat, BackColor = Color.Transparent, UseVisualStyleBackColor = false,
+                ForeColor = Color.FromArgb(0, 102, 204), Font = new Font(Font, FontStyle.Bold), Cursor = Cursors.Hand, TabStop = true,
+            };
+            help.FlatAppearance.BorderSize = 0;
+            help.FlatAppearance.MouseOverBackColor = Color.FromArgb(40, 0, 102, 204);
+            help.FlatAppearance.MouseDownBackColor = Color.FromArgb(80, 0, 102, 204);
+            tips.SetToolTip(help, "Help");
+            help.Click += (s, e) => MessageBox.Show(this, text, name, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return help;
         }
 
         void AddChoice(FlowLayoutPanel inner, ModInfo mod)
@@ -328,6 +331,88 @@ namespace NorasJalopyMods.App
             }
         }
 
+        // Reset story (user, 2026-11-29): a one-time action, so a button instead of a switch, with
+        // the rewind glyph, a warning sign, and a question before it acts. Not a mod: no mods.ini
+        // key, not counted under Mods active.
+        GroupBox BuildStoryGroup()
+        {
+            var group = new GroupBox { Text = "Story", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowOnly, Padding = new Padding(8, 4, 8, 4) };
+            var inner = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Dock = DockStyle.Fill };
+            var row = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, Margin = new Padding(0, 3, 3, 0) };
+            var button = IconButton(GlyphRewind, "Reset story");
+            button.Margin = new Padding(0, 0, 6, 0);
+            tips.SetToolTip(button, "Reset story");
+            button.Click += (s, e) => ResetStory();
+            var name = storyName;
+            var warning = new Label { Text = WarningSign, AutoSize = true, Margin = new Padding(0, 7, 3, 0), ForeColor = Color.DarkGoldenrod, Cursor = Cursors.Help };
+            tips.SetToolTip(warning, "Changes your save game. The changed entry is backed up in the settings folder (save-backups).");
+            row.Controls.Add(button);
+            row.Controls.Add(name);
+            row.Controls.Add(warning);
+            var help = MakeHelpButton("Reset story", "The button marks the reset; Apply does it. Then the uncle is back when the game is loaded next, and his story can be played again from home: the save is also put at home in Berlin, as the pause menu's \"save and return home\" does. The diary keeps its stamps.\n\nThe changed save entries are backed up in the settings folder (save-backups).");
+            help.Margin = new Padding(0, 3, 3, 0);
+            row.Controls.Add(help);
+            inner.Controls.Add(row);
+            inner.Controls.Add(new Label
+            {
+                Text = "Lets you play the uncle's story again from home: he is back and the game starts in Berlin. The diary keeps its stamps.",
+                AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(3 + button.Width + 6, 0, 3, 6),
+            });
+            group.Controls.Add(inner);
+            return group;
+        }
+
+        // The button only marks the reset; Apply does it (user, 2026-11-29: the move to Berlin
+        // happens on Apply, with the warning that it cannot be undone after that). A second click
+        // drops the mark.
+        readonly Label storyName = new Label { Text = "Reset story", AutoSize = true, Margin = new Padding(0, 7, 3, 0) };
+        bool storyResetPending;
+
+        void ResetStory()
+        {
+            if (storyResetPending)
+            {
+                SetStoryResetPending(false);
+                return;
+            }
+            // Short on purpose; the details are in the "?" (user, 2026-11-29).
+            if (MessageBox.Show(this, "Reset the uncle's story on Apply? Are you sure?\nThe save is moved home to Berlin; this cannot be undone after Apply.",
+                "Reset story", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) { return; }
+            SetStoryResetPending(true);
+        }
+
+        void SetStoryResetPending(bool pending)
+        {
+            storyResetPending = pending;
+            storyName.Text = pending ? "Reset story (on Apply)" : "Reset story";
+            storyName.Font = new Font(Font, pending ? FontStyle.Bold : FontStyle.Regular);
+            UpdateControls();
+        }
+
+        // Part of Apply: false when the save could not be changed (Apply then stops).
+        bool RunStoryReset()
+        {
+            try
+            {
+                var result = StoryReset.Run(AppPaths.SaveGameDir, paths.SaveBackupDir, DateTime.Now);
+                if (result == StoryReset.Result.NotFinished)
+                {
+                    MessageBox.Show(this, "The story is not finished in this save; nothing was changed.", "Reset story", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                else if (result == StoryReset.Result.ResetNotHome)
+                {
+                    MessageBox.Show(this, "The story is reset, but the save could not be moved home.", "Reset story", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+                SetStoryResetPending(false);
+                return true;
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                MessageBox.Show(this, "The save could not be changed:\n" + e.Message, "Reset story", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+        }
+
         // Small icon buttons on the tab Game keep its rows the height of one text line (user,
         // 2026-11-28); the glyphs are from Segoe MDL2 Assets (Windows 10 and 11), the tooltip names
         // the action.
@@ -335,6 +420,7 @@ namespace NorasJalopyMods.App
         const string GlyphRestore = "\uE7A7";   // Undo
         const string GlyphOpen = "\uE8B7";      // Folder
         const string GlyphDelete = "\uE74D";    // Delete
+        const string GlyphRewind = "\uEB9E";    // Rewind
 
         // Flat and transparent like the "?" buttons, black glyph (user, 2026-11-29); high enough that
         // the glyph is not cut off at the bottom.
@@ -634,6 +720,12 @@ namespace NorasJalopyMods.App
         // What Apply would change, or null when the game already matches the selection.
         string PendingText(ModSettings current)
         {
+            if (storyResetPending) { return "Reset story waits for Apply."; }
+            return ModsPendingText(current);
+        }
+
+        string ModsPendingText(ModSettings current)
+        {
             if (!current.SameAs(saved)) { return "Changes not applied yet."; }
             if (current.AnyMod && game.State != DllState.Patched) { return "The selected mods are not installed in the game."; }
             if (current.AnyMod && !ModAssemblyCurrent()) { return "The mod file in the game differs from this app's; Apply updates it."; }
@@ -743,6 +835,17 @@ namespace NorasJalopyMods.App
             {
                 MessageBox.Show(this, PatchInfo.ModAssemblyFile + " is missing next to the app. Unpack the whole package again.", Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
+            }
+            if (storyResetPending)
+            {
+                if (!RunStoryReset()) { return false; }
+                // Only the story was pending: the game files stay as they are.
+                if (ModsPendingText(current) == null)
+                {
+                    pendingLabel.Text = "Applied. The story starts again at home when the game is loaded next.";
+                    pendingLabel.ForeColor = Color.DarkGreen;
+                    return true;
+                }
             }
             return Run(() => Installer.Apply(game, current, Catalog, paths, modAssemblySource), () => saved = current,
                 current.AnyMod ? "Applied. The changes take effect at the next game start." : "No mod selected: the original game files are back.");

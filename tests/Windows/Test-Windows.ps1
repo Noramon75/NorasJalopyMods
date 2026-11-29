@@ -183,6 +183,8 @@ try {
   Check ($fixedCombo -ne $null -and $fixedSwitch -ne $null -and $fixedCombo.Items.Count -eq 24 -and -not $fixedCombo.Enabled) "Fixed time of day: switch plus a list of 24 hours, the list off while the switch is off ($($fixedCombo.Text))"
   $fixedSwitch.Checked = $true
   Check ($fixedCombo.Enabled -and $fixedCombo.Text -eq '12:00') "switching Fixed time of day on enables the hour list ($($fixedCombo.Text))"
+  $reset = @(All $main | Where-Object { $_ -is [Windows.Forms.Button] -and $_.AccessibleName -eq 'Reset story' })
+  Check ($reset.Count -eq 1 -and $reset[0].Parent.Parent.Parent.Text -eq 'Story') 'Cheats has a Reset story button in the group Story'
   $noWear[1].Checked = $true   # one selected for the picture
   Check ($main.Text -match '^Noras Jalopy Mods v\d+\.\d+') "title: $($main.Text)"
   if ($PictureDir) {
