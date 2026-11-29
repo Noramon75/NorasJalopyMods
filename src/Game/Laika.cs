@@ -81,6 +81,18 @@ namespace NorasJalopyMods
             catch (Exception e) { Settings.Log("Laika extras page: " + e.Message); }
         }
 
+        // Start of ComponentGo (every category of the catalogue, also the engine parts): shows the
+        // first slots again that AfterExtrasGo hid on an extras page with fewer than three offers;
+        // the extras page hides them again at its end. Before, only the paints page showed them
+        // again, so after an empty extras page the next other category lacked its first three
+        // entries.
+        public static void BeforeComponentGo(EngineComponentsCataloguePage page)
+        {
+            if (!AllExtras && !NoTwice) { return; }
+            try { ShowHiddenSlots(page); }
+            catch (Exception e) { Settings.Log("Laika category: " + e.Message); }
+        }
+
         // End of PaintDecalsGo: shows the first slots again that AfterExtrasGo hid, and fills the
         // slots 5..n the game hides.
         public static void AfterPaintDecalsGo(EngineComponentsCataloguePage page)
@@ -123,7 +135,7 @@ namespace NorasJalopyMods
                     if (!Owned(lib[i], upgrades, performance)) { continue; }
                     spareItems.Add(lib[i]); spareSprites.Add(libSpr[i]); lib.RemoveAt(i); libSpr.RemoveAt(i); removed++;
                 }
-                if (removed > 0) { Messages.Show(ModKeys.NoDoubleExtras, "Laika: " + removed + " installed extra(s) not offered"); }
+                if (removed > 0) { Messages.Log(ModKeys.NoDoubleExtras, "Laika: " + removed + " installed extra(s) not offered"); }
             }
 
             int target = all ? Slots : GameExtras;
@@ -140,7 +152,7 @@ namespace NorasJalopyMods
             for (int i = 0; sel.Count < GameExtras && i < spareItems.Count; i++) { sel.Add(spareItems[i]); spr.Add(spareSprites[i]); }
 
             ToolRackLevel(page, sel);
-            if (all) { Messages.Show(ModKeys.LaikaAllExtras, "Laika: " + offered + " extras offered"); }
+            if (all) { Messages.Log(ModKeys.LaikaAllExtras, "Laika: " + offered + " extras offered"); }
         }
 
         // Adds the extras this page lacks (by prefab name) from the other catalogue pages in memory,
@@ -220,7 +232,7 @@ namespace NorasJalopyMods
         }
 
         // Always 2 plain paints (slots 1-2), 2 pearl paints (metallic cans, slots 3-4), and 3 decals
-        // (slots 5-7) (user, test 8, 2026-11-28): the game's 4 picks go back into the pool, and the
+        // (slots 5-7): the game's 4 picks go back into the pool, and the
         // 7 offers are drawn from all 33 again; when one kind runs short the others fill up.
         const int PlainSlots = 2, PearlSlots = 2;
 
@@ -251,7 +263,7 @@ namespace NorasJalopyMods
             foreach (int i in picked) { sel.Add(lib[i]); spr.Add(libSpr[i]); }
             picked.Sort();
             for (int k = picked.Count - 1; k >= 0; k--) { lib.RemoveAt(picked[k]); libSpr.RemoveAt(picked[k]); }
-            Messages.Show(ModKeys.LaikaMorePaints, "Laika: " + sel.Count + " paints and decals offered");
+            Messages.Log(ModKeys.LaikaMorePaints, "Laika: " + sel.Count + " paints and decals offered");
         }
 
         // Moves count random indices from pool to picked.
@@ -294,7 +306,7 @@ namespace NorasJalopyMods
         // The paints and decals page shares the slots with the extras page, and PaintDecalsGo only
         // sets the sprites of the first three, expecting them visible. With every extra installed
         // they stayed hidden from the extras page, so the paint page showed only some offers
-        // (user, test 6, 2026-11-28: all extras installed, three offers at 40 could not be bought).
+        // (all extras installed, three offers at 40 could not be bought).
         [MethodImpl(MethodImplOptions.NoInlining)]
         static void ShowHiddenSlots(EngineComponentsCataloguePage page)
         {

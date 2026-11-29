@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 
 namespace NorasJalopyMods.Core.Tests
@@ -43,6 +44,25 @@ namespace NorasJalopyMods.Core.Tests
                 // Windows refuses to delete an open file; other systems allow it.
                 Assert.True(deleted == 0 ? File.Exists(open) : !File.Exists(open));
             }
+        }
+
+        static readonly KeyValuePair<string, string>[] Folders =
+        {
+            new("APPDATA", @"C:\Users\Test\AppData\Roaming"),
+            new("LOCALAPPDATA", @"C:\Users\Test\AppData\Local"),
+            new("USERPROFILE", @"C:\Users\Test\"),
+        };
+
+        [Theory]
+        [InlineData(@"C:\Users\Test\AppData\Roaming\NorasJalopyMods", @"%APPDATA%\NorasJalopyMods")]
+        [InlineData(@"c:\users\test\appdata\roaming\NorasJalopyMods", @"%APPDATA%\NorasJalopyMods")]
+        [InlineData(@"C:\Users\Test\AppData\LocalLow\MinskWorks\Jalopy", @"%USERPROFILE%\AppData\LocalLow\MinskWorks\Jalopy")]
+        [InlineData(@"C:\Users\Test\AppData\Local", "%LOCALAPPDATA%")]
+        [InlineData(@"C:\Users\Tester\Games", @"C:\Users\Tester\Games")]
+        [InlineData(@"D:\SteamLibrary\steamapps\common\Jalopy", @"D:\SteamLibrary\steamapps\common\Jalopy")]
+        public void Shown_paths_use_the_shortest_user_folder_variable(string path, string shown)
+        {
+            Assert.Equal(shown, AppPaths.Short(path, Folders));
         }
     }
 }

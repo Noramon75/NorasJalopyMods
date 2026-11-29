@@ -33,7 +33,7 @@ namespace NorasJalopyMods
         // array reduced to the prefab of the shop's hardness, that pick can only give this prefab, even
         // where the shop's own array lacks it (the CSFR petrol station has one road tyre model).
         // Replacing the array is simpler and sturdier than answering the index roll, which cannot name
-        // a prefab that is not in the list. Nothing else reads these arrays (user request, 2026-11-28).
+        // a prefab that is not in the list. Nothing else reads these arrays.
         public static void Tyres(Store store, int kind)
         {
             if (!FourTyres || (object)store == null) { return; }
@@ -52,7 +52,7 @@ namespace NorasJalopyMods
                 return;
             }
             SetArray(store, kind, new[] { prefab });
-            Messages.Show(ModKeys.FourTyresPerKind, "Shop " + store.name + ": " + KindNames[kind] + " tyres of hardness " + h);
+            Messages.Log(ModKeys.FourTyresPerKind, "Shop " + store.name + ": " + KindNames[kind] + " tyres of hardness " + h);
         }
 
         // Replaces the roll Random.Range(min, places + 1) of the tyre count in the three methods.
@@ -110,11 +110,11 @@ namespace NorasJalopyMods
         // colour) and in the Director's sold-goods log, so all of them see the same value. The game sets
         // sellValue to 0 for goods it does not buy (engine parts at condition 0, empty water bottles and
         // fuel cans); the shop refuses those at "sellValue == 0". With the mod such a good has the lowest
-        // value of the rule in ShopRules.SellValue instead (user, 2026-11-28). The field itself is not
+        // value of the rule in ShopRules.SellValue instead. The field itself is not
         // changed, so the game's own tiers and the other mods that read it stay as they are.
         // End of Store.SpawnSupplies: the shelf card "(X)" (saleSigns[0], named BannedCard in the scene
         // data) marks the good the shop has no stock of. With Shops buy every good or No illegal goods
-        // it is hidden (user, 2026-11-28: "das (X) soll nicht mehr angezeigt werden").
+        // it is hidden.
         public static void AfterSupplies(Store store)
         {
             if ((object)store == null || (!BuyAll && !Settings.On(ModKeys.NoIllegalGoods))) { return; }
@@ -123,7 +123,7 @@ namespace NorasJalopyMods
                 GameObject[] signs = store.saleSigns;
                 if (signs == null || signs.Length == 0 || signs[0] == null || !signs[0].activeSelf) { return; }
                 signs[0].SetActive(false);
-                Messages.Show(ModKeys.ShopsBuyEverything + ".Card", "Shops: banned card on the shelf hidden");
+                Messages.Log(ModKeys.ShopsBuyEverything + ".Card", "Shops: banned card on the shelf hidden");
             }
             catch (System.Exception e) { Settings.Log("banned card: " + e.Message); }
         }
@@ -134,7 +134,7 @@ namespace NorasJalopyMods
             float sell = pickup.sellValue;
             if (!BuyAll || sell > 0f) { return sell; }
             float value = ShopRules.SellValue(sell, pickup.originalSellValue, pickup.buyValue);
-            Messages.Show(ModKeys.ShopsBuyEverything, "Shops buy every good: " + pickup.name + " is worth " + value);
+            Messages.Log(ModKeys.ShopsBuyEverything, "Shops buy every good: " + pickup.name + " is worth " + value);
             return value;
         }
     }

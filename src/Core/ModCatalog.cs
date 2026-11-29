@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace NorasJalopyMods.Core
@@ -43,19 +44,23 @@ namespace NorasJalopyMods.Core
         public string Description { get; set; }
         public ModTab Tab { get; set; }
         public string Category { get; set; }
-        // Bigger change to the game, built and tested on its own (plan: "deluxe").
-        public bool Deluxe { get; set; }
         // Possible bugs or game breaks; the app shows a warning symbol.
         public bool Warning { get; set; }
         public string WarningText { get; set; }
         public IList<ModConflict> Conflicts { get; set; } = new List<ModConflict>();
+        // Mods that must be on while this one is set differently from the game
+        // (Fully stocked wrecks needs the wreck fix); the app switches them on and keeps them on.
+        public IList<string> Requires { get; set; } = new List<string>();
         // Choices instead of on/off; the first one is the game's own behavior (mod off).
         public IList<ModOption> Options { get; set; } = new List<ModOption>();
         public bool HasOptions => Options.Count > 0;
-        // The options are the three positions of a switch (user, 2026-11-28) instead of a list.
+        // The options are the three positions of a switch instead of a list.
         public bool ThreeWay => Options.Count == 3 && Options.All(o => o.Position >= 0);
+        // A switch plus a drop-down list: off = the first option (the game),
+        // on = the option chosen in the list, which holds the other options.
+        public bool SwitchWithList { get; set; }
         // Steam achievements the mod prevents or endangers (null: none); the app shows a red trophy
-        // with this text as its tooltip (user, 2026-11-28).
+        // with this text as its tooltip.
         public string Achievements { get; set; }
         // More text behind a "?" next to the name (for example the default keys).
         public string Help { get; set; }
@@ -85,6 +90,10 @@ namespace NorasJalopyMods.Core
                 {
                     if (!keys.Contains(c.OtherKey)) { throw new ArgumentException($"{m.Key}: unknown conflict {c.OtherKey}"); }
                 }
+                foreach (var r in m.Requires)
+                {
+                    if (!keys.Contains(r)) { throw new ArgumentException($"{m.Key}: unknown requirement {r}"); }
+                }
                 if (m.Options.Count == 1) { throw new ArgumentException($"{m.Key}: a mod with options needs at least two"); }
                 if (m.Options.Any(o => o.Position >= 0) && !(m.Options.Count == 3 && m.Options.Select(o => o.Position).OrderBy(p => p).SequenceEqual(new[] { 0, 1, 2 })))
                 {
@@ -96,6 +105,9 @@ namespace NorasJalopyMods.Core
         public IReadOnlyList<ModInfo> Mods { get; }
 
         public ModInfo Find(string key) => Mods.FirstOrDefault(m => string.Equals(m.Key, key, StringComparison.OrdinalIgnoreCase));
+
+        // Pre-compile game code, named in the app's hint at Start game.
+        public ModInfo PreCompile => Find(ModKeys.PreCompile);
 
         // Why the mod cannot be selected together with the current selection, or null.
         public string BlockReason(string key, ICollection<string> selected)
@@ -120,6 +132,17 @@ namespace NorasJalopyMods.Core
 
         IEnumerable<ModInfo> KeepOneGroup(ModInfo mod) => Mods.Where(m => m.KeepOne != null && m.Category == mod.Category);
 
+        // Why the mod has to stay on with the current settings ("required by <name>."), or null.
+        public string RequiredBy(string key, ModSettings settings)
+        {
+            foreach (var m in Mods)
+            {
+                if (!settings.IsActive(m)) { continue; }
+                if (m.Requires.Any(r => string.Equals(r, key, StringComparison.OrdinalIgnoreCase))) { return "required by " + m.Name + "."; }
+            }
+            return null;
+        }
+
         // Every pair of selected mods that conflict, as "<name> + <name>: <reason>", and every
         // keep-one group that is selected completely, as "<category>: <reason>".
         public IList<string> Violations(ICollection<string> selected)
@@ -136,6 +159,10 @@ namespace NorasJalopyMods.Core
                 {
                     if (selected.Contains(c.OtherKey)) { result.Add($"{m.Name} + {Find(c.OtherKey).Name}: {c.Reason}"); }
                 }
+                foreach (var r in m.Requires)
+                {
+                    if (!selected.Contains(r)) { result.Add($"{m.Name} needs {Find(r).Name}."); }
+                }
             }
             return result;
         }
@@ -146,6 +173,14 @@ namespace NorasJalopyMods.Core
             ["Weather"] = "Choose which weather can occur when the game rolls the weather.",
         };
 
+        // "game" (switch off), then the 24 full hours.
+        static List<ModOption> FixedTimeOptions()
+        {
+            var options = new List<ModOption> { new ModOption("game", "game") };
+            for (int h = 0; h < 24; h++) { options.Add(new ModOption(h.ToString(CultureInfo.InvariantCulture), h.ToString("00", CultureInfo.InvariantCulture) + ":00")); }
+            return options;
+        }
+
         static ModInfo Weather(string key, string name) => new ModInfo
         {
             Key = key, Name = name, Tab = ModTab.Cheats, Category = "Weather", Inverted = true, Description = "",
@@ -154,6 +189,12 @@ namespace NorasJalopyMods.Core
 
         public static ModCatalog Current { get; } = new ModCatalog(new[]
         {
+            new ModInfo
+            {
+                Key = ModKeys.WreckBootFix, Name = "Fix error in wreck generation", Tab = ModTab.QualityOfLife, Category = "Stability",
+                Description = "Fixes a game error that leaves about one wreck in 16 without tyres and licence plate.",
+                Help = "When the game fills the boot of an abandoned wreck, nine of its ten checks are off by one. About one wreck in 16 then hits an entry that does not exist: the game stops filling that wreck, so it gets no more boot items, no tyres, and no licence plate, and the log shows an IndexOutOfRangeException in abandonCar.SpawnBoot.\n\nWith the fix that roll gives a paint can or a decal instead, as the game's own tenth check already does.\n\nFully stocked wrecks needs it and switches it on.",
+            },
             new ModInfo
             {
                 Key = ModKeys.PreCompile, Name = "Pre-compile game code", Tab = ModTab.QualityOfLife, Category = "Stability",
@@ -178,15 +219,20 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
-                Key = ModKeys.InfoText, Name = "Info text", Tab = ModTab.QualityOfLife, Category = "Information",
-                Description = "Shows the region and the economy level at the top left, above the debug messages.",
-                Help = "Shows two lines at the top left of the screen: the country you are in (Region) and its economy level (Economy). The mod's debug messages, if switched on, are drawn below them.\n\nThe economy level is one number from 1 to 5 for the whole trip. The game rolls it whenever the game starts at home: a new game, or loading a save made at home. On the road it keeps the saved number, also after loading, and driving from country to country does not change it; the next trip from home gets a new one. The same number gives each country its own prices: it decides, per country, which trade goods the shops and petrol stations stock scarce and dear, which plentiful and cheap, and which they only buy (see docs/trade-prices.md in the project). The game code gives no ranking of the levels, so a higher number is not better or worse, only a different set of prices.",
+                Key = ModKeys.LootMarkers, Name = "Crate and wreck markers", Tab = ModTab.QualityOfLife, Category = "Information",
+                Description = "Shows an arrow above unopened crates and above wrecks that still have parts.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.InfoText, Name = "World info", Tab = ModTab.QualityOfLife, Category = "Information",
+                Description = "Shows the region, the economy level, and what lies on the current route at the top left.",
+                Help = "Shows lines at the top left of the screen: the country you are in (Region), its economy level (Economy), and the route you are driving: its length and road condition, the petrol stations and scrapyards on it, the crates (normal + locked) and the wrecks the game placed along it. The route lines show a dash until a route is chosen in the map book (at home, in town, and after sleeping). The mod's debug messages, if switched on, are drawn below them.\n\nThe crates and wrecks are counted once when the route appears and stay as they are when you open or take them.\n\nThe economy level is one number from 1 to 5 for the whole trip. The game rolls it whenever the game starts at home: a new game, or loading a save made at home. On the road it keeps the saved number, also after loading, and driving from country to country does not change it; the next trip from home gets a new one. The same number gives each country its own prices: it decides, per country, which trade goods the shops and petrol stations stock scarce and dear, which plentiful and cheap, and which they only buy (see docs/trade-prices.md in the project). The game code gives no ranking of the levels, so a higher number is not better or worse, only a different set of prices.",
             },
             new ModInfo
             {
                 Key = ModKeys.ExtraButtons, Name = "Extra key bindings", Tab = ModTab.QualityOfLife, Category = "Controls",
                 Description = "Adds keyboard controls for the car and a key for running on foot.",
-                // Short on purpose (user, 2026-11-29): the keys themselves are listed on the game's page.
+                // Short on purpose: the keys themselves are listed on the game's page.
                 Help = "Adds a number of new key functions: in the car (lights, indicators, horn, doors, windows, the key, the travel book and more) and on foot (running).\n\nYou can see and change all of them in the game's options menu: Options > Gameplay > key input, then the KEYS button at the bottom left.",
             },
             new ModInfo
@@ -206,8 +252,19 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
+                Key = ModKeys.CloseMapAfterRoute, Name = "Close map after route selection", Tab = ModTab.QualityOfLife, Category = "Car",
+                Description = "Closes the travel book a moment after you choose a route in it.",
+            },
+            new ModInfo
+            {
                 Key = ModKeys.InsertKey, Name = "Insert the key when getting in", Tab = ModTab.QualityOfLife, Category = "Car",
                 Description = "Sitting down in the driver's seat puts the car key into the ignition. The engine is not started.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.KeepItemsInCar, Name = "Keep items when getting in", Tab = ModTab.QualityOfLife, Category = "Car", Warning = true,
+                WarningText = "Held items stay in your hands while you drive; heavy items and loose ones may behave oddly.",
+                Description = "Getting into the car keeps the items in your hands.",
             },
             new ModInfo
             {
@@ -237,6 +294,12 @@ namespace NorasJalopyMods.Core
                 Key = ModKeys.MinUphillSpeed, Name = "Minimum uphill speed", Tab = ModTab.QualityOfLife, Category = "Driving", Warning = true,
                 WarningText = "Wheels may spin on wet or steep roads.",
                 Description = "Below 30 km/h the car gets up to twice the power uphill.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.AutoIgnition, Name = "Automatic ignition", Tab = ModTab.QualityOfLife, Category = "Driving",
+                Description = "In the driver's seat with the key inserted, holding accelerate or reverse starts the engine and drives off.",
+                Help = "Holding accelerate or reverse cranks the engine like holding the ignition key; battery, fuel, and parts decide as in the game whether it starts. After a failed start, press again. Once the engine runs with the key still held, the handbrake is released as with a click on the steering wheel. Gamepads are not covered.",
             },
             new ModInfo
             {
@@ -277,6 +340,13 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
+                Key = ModKeys.BasketCollects, Name = "Basket collects", Tab = ModTab.QualityOfLife, Category = "Shops", Warning = true,
+                WarningText = "Moves items between your hands in a new way; an item may end up in an unexpected hand.",
+                Description = "Clicking an item while you carry a basket puts it straight into the basket; one hand must be free.",
+                Help = "Works with the shop basket and other carried containers with their own storage, in any hand. One hand must be free: the item passes through it on its way into the basket.\n\nWith several baskets the item goes into the first one in hand order that has room, where the game puts it when you place it yourself. If it fits in none, you pick it up as usual. Items lying in a basket you carry are taken out as usual. The car key, passport, wallet, wheels, and the car jack never go into a basket.",
+            },
+            new ModInfo
+            {
                 Key = ModKeys.AutoPassport, Name = "Automatic passport handover", Tab = ModTab.QualityOfLife, Category = "Border & routes",
                 Description = "Automatically hands over the passport at the border window.",
             },
@@ -287,13 +357,19 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
-                Key = ModKeys.AutoRoute, Name = "Automatic route selection", Tab = ModTab.QualityOfLife, Category = "Border & routes",
+                Key = ModKeys.AutoRoute, Name = "Automatic route selection", Tab = ModTab.QualityOfLife, Category = "Border & routes", Warning = true,
+                WarningText = "Drive up to a gate slowly: it only starts to open about 12 m before it, and a car that hits it can block it. Near the town gate the route is also chosen before you pick one yourself or turn around, which can get in the way when the motel is close to it.",
                 Description = "Selects the first route at the border, the home gate, and the town gates when none is chosen.",
             },
             new ModInfo
             {
                 Key = ModKeys.RouteInfo, Name = "Route info", Tab = ModTab.QualityOfLife, Category = "Border & routes",
                 Description = "Shows length, stop, weather, and road of the route that Automatic route selection chose.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.BorderDriveOn, Name = "Drive on after border control", Tab = ModTab.QualityOfLife, Category = "Border & routes",
+                Description = "When the border lets you pass, the handbrake is released as with a click on the steering wheel.",
             },
             new ModInfo
             {
@@ -394,6 +470,8 @@ namespace NorasJalopyMods.Core
             {
                 Key = ModKeys.WreckParts, Name = "Fully stocked wrecks", Tab = ModTab.Cheats, Category = "Parts",
                 Description = "Abandoned wrecks always hold every engine part and four tyres.",
+                // The game's boot bug would cost such a wreck its tyres.
+                Requires = { ModKeys.WreckBootFix },
             },
             new ModInfo
             {
@@ -405,6 +483,18 @@ namespace NorasJalopyMods.Core
             {
                 Key = ModKeys.ScrapyardGate, Name = "Scrapyard gate always works", Tab = ModTab.Cheats, Category = "World access",
                 Description = "Keeps all scrapyard gate parts intact, with just enough fuel and charge to open it once.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.LaikaBerlin, Name = "Laika shop in Berlin", Tab = ModTab.Cheats, Category = "World access",
+                Description = "Opens the closed Laika shop next to your home, with shopkeeper and full catalogue.",
+                Help = "closed: as in the game.\nafter Turkey: the shop opens once the uncle's story is over (he leaves you in Istanbul).\nopen: the shop is open from the start.\n\nWhat you buy appears in front of the shop, as in the town shops.",
+                Options =
+                {
+                    new ModOption("game", "closed", 0, SwitchTone.Off),
+                    new ModOption("turkey", "after Turkey", 1, SwitchTone.Partial),
+                    new ModOption("always", "open", 2, SwitchTone.On),
+                }
             },
             new ModInfo
             {
@@ -428,15 +518,31 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
+                Key = ModKeys.NoKarma, Name = "Stolen goods stay", Tab = ModTab.Cheats, Category = "Border",
+                Description = "Unpaid goods in the boot and on the roof are never swapped for junk overnight.",
+                Achievements = "Prevents: Garbage Cannot (experienced karma).",
+            },
+            new ModInfo
+            {
                 Key = ModKeys.HighAcceleration, Name = "High acceleration", Tab = ModTab.Cheats, Category = "Driving", Warning = true,
                 WarningText = "Wheels may spin, and the car is hard to control on wet roads.",
-                Description = "The car accelerates three times as fast; the top speed stays the same.",
-                // Both raise the same torque; together uphill they gave up to 4.5 times (user, test 8).
+                Description = "The car accelerates three times as fast, forwards and in reverse, and a push by hand moves it three times as hard; the top speeds stay the same.",
+                // Both raise the same torque; together uphill they gave up to 4.5 times.
                 Conflicts =
                 {
                     new ModConflict(ModKeys.SlopeAssist, "High acceleration already gives the car more power uphill too."),
                     new ModConflict(ModKeys.MinUphillSpeed, "High acceleration already gives the car more power uphill too."),
                 },
+            },
+            new ModInfo
+            {
+                Key = ModKeys.NoAirTilt, Name = "No tilt in mid-air", Tab = ModTab.Cheats, Category = "Driving",
+                Description = "While no wheel touches the ground, the car cannot pitch or roll any further: it keeps the tilt of the take-off and does not tumble.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.WeightlessItems, Name = "Weightless items", Tab = ModTab.Cheats, Category = "Driving",
+                Description = "Goods, parts, crates, and other items in the car add no weight. Installed car parts keep their weight.",
             },
             // Weather: one switch per weather, on = it can occur (the game's default).
             Weather(ModKeys.WeatherNoSun, "Sun"),
@@ -457,18 +563,31 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
-                Key = ModKeys.NoDustClouds, Name = "No dust clouds", Tab = ModTab.Graphics, Category = "Visuals & sound",
+                Key = ModKeys.NoDustClouds, Name = "No dust clouds", Tab = ModTab.Graphics, Category = "Visuals",
                 Description = "Removes dust clouds on dirt roads and smoke on grass while driving.",
             },
             new ModInfo
             {
-                Key = ModKeys.RemoveBackSeatBundle, Name = "Hide back seat bundle", Tab = ModTab.Graphics, Category = "Visuals & sound",
+                Key = ModKeys.RemoveBackSeatBundle, Name = "Hide back seat bundle", Tab = ModTab.Graphics, Category = "Visuals",
                 Description = "Hides the covered bundle on the back seat.",
             },
             new ModInfo
             {
-                Key = ModKeys.SilentAlarmClock, Name = "Silent alarm clock", Tab = ModTab.Graphics, Category = "Visuals & sound",
+                Key = ModKeys.SilentAlarmClock, Name = "Silent alarm clock", Tab = ModTab.Graphics, Category = "Sounds",
                 Description = "Silences the alarm clock at home when the game starts.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.MotelNeighbours, Name = "???", Tab = ModTab.Graphics, Category = "Sounds",
+                Description = "Did you hear that?",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.FixedTime, Name = "Fixed time of day", Tab = ModTab.Graphics, Category = "Time of day", Warning = true,
+                WarningText = "Untested combinations of time and weather may light the scene oddly.",
+                Description = "Stops the clock at the chosen hour: sun, light, sky, and the clocks stay there. Sleeping still counts the days.",
+                SwitchWithList = true,
+                Options = FixedTimeOptions(),
             },
         });
     }

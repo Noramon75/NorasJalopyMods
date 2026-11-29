@@ -24,7 +24,7 @@ namespace NorasJalopyMods
         // The price label is 26 px high, one line at font size 16, overflow ShrinkContent. NGUI wraps
         // at most height / line height lines and drops the rest without shrinking, so the second line
         // vanished (it does so for the game's own two-line text too). Setting a larger height had no
-        // effect (test 6, 2026-11-28: still 134x26 after the change; the label is neither anchored nor
+        // effect (still 134x26 after the change; the label is neither anchored nor
         // bound to an aspect ratio, so the reason stayed open). For the mods' two lines the label switches to ResizeHeight, which makes
         // NGUI size the height to the text itself; for everything else the game's overflow and size
         // come back.
@@ -53,8 +53,8 @@ namespace NorasJalopyMods
 
         // DragRigidbody colours the price line only for engine parts (red at sell value 0, orange
         // when worn, else blue) and leaves the colour as it is for other pickups, so a trade good
-        // showed the colour of the part inspected before, for example red (user screenshot,
-        // 2026-11-28). With the mods' text the line gets the game's normal price colour.
+        // showed the colour of the part inspected before, for example red. With the mods'
+        // text the line gets the game's normal price colour.
         [MethodImpl(MethodImplOptions.NoInlining)]
         static void ResetColour(UILabel label)
         {
@@ -69,14 +69,12 @@ namespace NorasJalopyMods
             if (both == null) { both = Settings.On(ModKeys.PriceBothValues); }
             // Reference comparison: UnityEngine.Object's == is an engine call.
             if ((!rating.Value && !both.Value) || (object)pickup == null || !pickup.isTradeGood) { return text; }
-            string result = PriceRating.Notepad(Label("ui_pickup_15"), Label("ui_pickup_14"), pickup.buyValue, pickup.sellValue,
+            // English labels like the mods' other texts, whatever the game's language (the game's own
+            // labels were "Einkaufswert" / "Verkaufswert" in German, shortened to "Eink." / "Verk.").
+            string result = PriceRating.Notepad("Buy", "Sell", pickup.buyValue, pickup.sellValue,
                 pickup.supplyNumber, pickup.isPurchased, rating.Value, both.Value);
             return result ?? text;
         }
-
-        // The game's localized labels ("Einkaufswert", "Verkaufswert"), as DragRigidbody gets them.
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        static string Label(string key) { return Language.Get(key, "Inspector_UI"); }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
         static void SetText(UILabel label, string text) { label.text = text; }

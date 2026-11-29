@@ -11,7 +11,7 @@ namespace NorasJalopyMods.Core
         Original,
         // Patched by this app version.
         Patched,
-        // Changed by an older mod version or another tool; the original can be recovered.
+        // Changed by another version of this app or another tool; the original can be recovered.
         Modified,
         // Unknown and no original available: not game 1.0, or a modified game without backup.
         Unsupported,

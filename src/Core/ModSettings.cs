@@ -44,12 +44,31 @@ namespace NorasJalopyMods.Core
             return new ModSettings(selected, SettingsFormat.IsOn(values, ModKeys.DebugMessages), choices, SettingsFormat.IsOn(values, ModKeys.HideWearMessages));
         }
 
+        // A mod differs from the game's behavior: an on/off mod whose key is set (for an inverted
+        // switch that is the switch off), a mod with options at any option but the first. A switch
+        // with a list (Fixed time of day) is one mod whatever hour is chosen.
+        public bool IsActive(ModInfo mod) => mod.HasOptions
+            ? !string.Equals(Choice(mod), mod.Options[0].Value, StringComparison.OrdinalIgnoreCase)
+            : Selected.Contains(mod.Key);
+
         // The chosen option value of a mod with options (its default when none is chosen).
         public string Choice(ModInfo mod)
         {
             string v;
             return Choices.TryGetValue(mod.Key, out v) ? v : mod.Options[0].Value;
         }
+
+        // At least one mod of the tab Cheats differs from the game (written as CheatsActive, which
+        // the game reads; Load ignores it because it follows from the mods).
+        public bool AnyCheat(ModCatalog catalog) => catalog.Mods.Any(m => m.Tab == ModTab.Cheats && IsActive(m));
+
+        // At least one mod differs from the game (written as AnyModActive): Reset writes all mods
+        // off but leaves the patched DLL in place, and the Mini Laika must not show then.
+        public bool AnyModActive(ModCatalog catalog) => catalog.Mods.Any(IsActive);
+
+        // Start game shows a hint about the runtime crash (docs/stability.md) when mods are on but
+        // Pre-compile game code is off.
+        public bool NeedsPreCompileHint(ModCatalog catalog) => AnyModActive(catalog) && !Selected.Contains(ModKeys.PreCompile);
 
         public string Format(ModCatalog catalog)
         {
@@ -64,6 +83,8 @@ namespace NorasJalopyMods.Core
             }
             sb.Append(ModKeys.DebugMessages).Append('=').Append(DebugMessages ? '1' : '0').Append("\r\n");
             sb.Append(ModKeys.HideWearMessages).Append('=').Append(HideWearMessages ? '1' : '0').Append("\r\n");
+            sb.Append(ModKeys.CheatsActive).Append('=').Append(AnyCheat(catalog) ? '1' : '0').Append("\r\n");
+            sb.Append(ModKeys.AnyModActive).Append('=').Append(AnyModActive(catalog) ? '1' : '0').Append("\r\n");
             return sb.ToString();
         }
 

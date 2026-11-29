@@ -26,6 +26,9 @@ namespace NorasJalopyMods.Core
             ["NoWear"] = 84,
             ["PriceInfo"] = 2,
             ["DoorIcons"] = 1,
+            ["LootMarkers.Crate"] = 1,
+            ["LootMarkers.LockedCrate"] = 1,
+            ["LootMarkers.Wreck"] = 1,
             ["OpenDoors"] = 1,
             ["NoBorderSearch"] = 6,
             ["ExtraButtons.Prefix"] = 7,
@@ -62,12 +65,14 @@ namespace NorasJalopyMods.Core
             ["ExtraButtons.IgnitionHovered"] = 1,
             ["RepairKits.Inspect"] = 1,
             ["IgnoreStolenGoods"] = 6,
+            ["NoKarma"] = 1,
             ["ViewDistance"] = 1,
             ["NoDustClouds"] = 2,
             ["ThirdPerson"] = 1,
             ["PreCompile"] = 1,
             ["ExtraButtons.KeyChild"] = 1,
             ["SlopeAssist"] = 1,
+            ["HighAcceleration.Push"] = 1,
             ["OdometerFix"] = 1,
             ["OdometerMapKm"] = 4,
             ["TyreKitAlwaysRepairs.Limit"] = 1,
@@ -77,14 +82,17 @@ namespace NorasJalopyMods.Core
             ["SuperRepairKit.RackStep"] = 1,
             ["MotelRoom1A"] = 2,
             ["MotelGuestMoney"] = 1,
+            ["MotelNeighbours"] = 1,
             ["ScrapyardParts"] = 1,
             ["ScrapyardGate"] = 1,
             ["WreckParts.Roll"] = 7,
             ["WreckParts.Tyres"] = 1,
+            ["WreckBootFix"] = 9,
             ["Laika.SelectExtras"] = 1,
             ["Laika.SelectPaintDecals"] = 1,
             ["Laika.ExtrasGo"] = 1,
             ["Laika.PaintDecalsGo"] = 1,
+            ["Laika.ComponentGo"] = 1,
             ["BorderAuto.Tick"] = 1,
             ["BorderAuto.EnsureRoute"] = 1,
             ["BorderAuto.Approach"] = 1,
@@ -96,12 +104,20 @@ namespace NorasJalopyMods.Core
             ["ShopsBuyEverything.BannedCard"] = 1,
             ["CloseOnDrivingOff"] = 1,
             ["InsertKey"] = 1,
+            ["KeepItemsInCar"] = 1,
+            ["WeightlessItems.Load"] = 68,
+            ["WeightlessItems.Inventory"] = 40,
+            ["WeightlessItems.Pickup"] = 8,
+            ["WeightlessItems.Manual"] = 3,
             ["PaintWholeCar"] = 1,
             ["KeyMenu.Opened"] = 2,
             ["KeyMenu.Save"] = 2,
             ["KeyMenu.Discard"] = 2,
             ["KeyMenu.Reset"] = 2,
             ["ExtraButtons.PickUps"] = 1,
+            ["BasketCollects.PickUp"] = 1,
+            ["BasketCollects.Tick"] = 1,
+            ["AutoIgnition"] = 1,
         };
 
         // Dashboard control class -> action name passed to ExtraButtons.Down.
@@ -133,6 +149,10 @@ namespace NorasJalopyMods.Core
                 counts["NoWear"] = PatchNoWear(module, refs);
                 counts["PriceInfo"] = PatchPriceInfo(module, refs.Get("PriceInfo", "Notepad"));
                 counts["DoorIcons"] = Prefix(module, "EnvironmentDoors", "Update", refs.Get("DoorIcons", "Tick"));
+                counts["LootMarkers.Crate"] = Prefix(module, "BoxLogic", "Update", refs.Get("LootMarkers", "Crate"));
+                counts["LootMarkers.LockedCrate"] = Prefix(module, "padLock", "Update", refs.Get("LootMarkers", "LockedCrate"));
+                // abandonCar.Start returns the coroutine; the prefix runs when the wreck starts.
+                counts["LootMarkers.Wreck"] = Prefix(module, "abandonCar", "Start", refs.Get("LootMarkers", "Wreck"));
                 counts["OpenDoors"] = Prefix(module, "EnvironmentDoors", "Trigger", refs.Get("OpenDoors", "Trigger"));
                 counts["NoBorderSearch"] = PatchBorderSearch(module, refs.Get("BorderSearch", "Guard"));
                 PatchExtraButtons(module, refs, counts);
@@ -306,7 +326,7 @@ namespace NorasJalopyMods.Core
             counts["ExtraButtons.GetOut"] = Prefix(module, "DoorExitLogic", "Update", refs.Get("ExtraButtons", "GetOut"));
             counts["ExtraButtons.InsertKey"] = Prefix(module, "IgnitionLogic", "Update", refs.Get("ExtraButtons", "InsertKeyPressed"));
 
-            // Indicators (user, 2026-11-28): Indicators.Tick(this) in HazardsLogic.Update blinks one
+            // Indicators: Indicators.Tick(this) in HazardsLogic.Update blinks one
             // side's lamps. Inserted after the loop above, so it goes in front of the hazard key's
             // prefix, whose branch skips to the original first instruction; the tick runs every frame.
             counts["ExtraButtons.Indicators"] = Prefix(module, "HazardsLogic", "Update", refs.Get("Indicators", "Tick"));
@@ -372,7 +392,7 @@ namespace NorasJalopyMods.Core
             }
             counts["ExtraButtons.WalkSpeed"] = speed;
 
-            // Drop item (user's test, 2026-11-28): besides assignedInputStrings[18]/[19] the game tests
+            // Drop item: besides assignedInputStrings[18]/[19] the game tests
             // Input.GetButtonDown("Drop"), an input manager button that stays on Q whatever is bound on
             // the key page. Every such call goes through ExtraButtons.DropButton, which ignores it
             // while Extra key bindings is on. "Pause" and other buttons stay as they are.
@@ -398,7 +418,7 @@ namespace NorasJalopyMods.Core
             }
             counts["ExtraButtons.DropButton"] = drops;
 
-            // Travel book, Laika manual, passport, wallet (user, 2026-11-28): PickUpKeys.Press(this) in
+            // Travel book, Laika manual, passport, wallet: PickUpKeys.Press(this) in
             // DragRigidbody.Update sends the item in the car "PickUp" as a click on it does.
             counts["ExtraButtons.PickUps"] = Prefix(module, "DragRigidbody", "Update", refs.Get("PickUpKeys", "Press"));
         }
@@ -621,6 +641,8 @@ namespace NorasJalopyMods.Core
                 }
             }
             counts["IgnoreStolenGoods"] = stolen;
+            // mainMenu.SaveInventory: "this.SavingStolenGoods()" (the karma roll) -> Border.SavingStolenGoods(this).
+            counts["NoKarma"] = ReplaceCall(FindMethod(module, "mainMenu", "SaveInventory"), "mainMenu", "SavingStolenGoods", refs.Get("Border", "SavingStolenGoods"));
             counts["NoIllegalGoods.Sign"] = ReplaceCall(CoroutineMoveNext(module, "BorderLogic", "Start"), "BorderLogic", "SpawnSignage", refs.Get("Border", "Signage"));
 
             // Wallet.ChangeMoneyPart2: "totalWealth + incomingFunds" -> Money.Add.
@@ -701,6 +723,11 @@ namespace NorasJalopyMods.Core
             }
             counts["SlopeAssist"] = slope;
 
+            // High acceleration also when pushing the car by hand: prefix SlopeAssist.PushPower(this)
+            // in DragRigidbody.Start raises the force of a push (pushPower; the scene data sets it to
+            // 2,000,000, over the constructor's 500).
+            counts["HighAcceleration.Push"] = Prefix(module, "DragRigidbody", "Start", refs.Get("SlopeAssist", "PushPower"));
+
             // CarControleScript.CalculateOdometer: "totalDistance + step" -> Odometer.Add (same stack).
             var calc = FindMethod(module, "CarControleScript", "CalculateOdometer");
             int add = 0;
@@ -740,6 +767,13 @@ namespace NorasJalopyMods.Core
             counts["Laika.SelectPaintDecals"] = Postfix(module, "EngineComponentsCataloguePage", "SelectPaintDecals", refs.Get("Laika", "AfterSelectPaintDecals"));
             counts["Laika.ExtrasGo"] = Postfix(module, "EngineComponentsCataloguePage", "ExtrasGo", refs.Get("Laika", "AfterExtrasGo"));
             counts["Laika.PaintDecalsGo"] = Postfix(module, "EngineComponentsCataloguePage", "PaintDecalsGo", refs.Get("Laika", "AfterPaintDecalsGo"));
+            // ComponentGo(int) takes the category; the prefix passes only the page (ldarg.0).
+            var componentGo = FindMethodByName(module, "EngineComponentsCataloguePage", "ComponentGo");
+            var cil = componentGo.Body.GetILProcessor();
+            var cfirst = componentGo.Body.Instructions[0];
+            cil.InsertBefore(cfirst, cil.Create(OpCodes.Ldarg_0));
+            cil.InsertBefore(cfirst, cil.Create(OpCodes.Call, refs.Get("Laika", "BeforeComponentGo")));
+            counts["Laika.ComponentGo"] = 1;
             counts["BorderAuto.Tick"] = Prefix(module, "BorderLogic", "Update", refs.Get("BorderAuto", "Tick"));
             counts["BorderAuto.EnsureRoute"] = Prefix(module, "BorderLogic", "OpenGate", refs.Get("BorderAuto", "EnsureRoute"));
             counts["BorderAuto.Approach"] = Prefix(module, "CarLogic", "Update", refs.Get("BorderAuto", "Approach"));
@@ -852,6 +886,9 @@ namespace NorasJalopyMods.Core
             }
             counts["MotelGuestMoney"] = guests;
 
+            // "???" (MotelNeighbours): prefix MotelNeighbours.BeforeKnock(this) in doorKnocking.Trigger.
+            counts["MotelNeighbours"] = Prefix(module, "doorKnocking", "Trigger", refs.Get("MotelNeighbours", "BeforeKnock"));
+
             // ScrapYard.SpawnJunk: the part count Random.Range(2, 4) -> Loot.ScrapCount(2, 4, this).
             var junk = FindMethod(module, "ScrapYard", "SpawnJunk");
             var jil = junk.Body.GetILProcessor();
@@ -911,6 +948,7 @@ namespace NorasJalopyMods.Core
                 }
             }
             counts["WreckParts.Tyres"] = tyreRolls;
+            counts["WreckBootFix"] = PatchBootLength(FindMethod(module, "abandonCar", "SpawnBoot"), refs.Get("Loot", "BootLength"));
         }
 
         static void PatchShops(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
@@ -955,6 +993,21 @@ namespace NorasJalopyMods.Core
             counts["CloseOnDrivingOff"] = Prefix(module, "CarLogic", "DrivingGo", refs.Get("CarAutomation", "DrivingGo"));
             // SeatLogic.Trigger (click on the driver's seat): postfix InsertKey.Seated(this).
             counts["InsertKey"] = Postfix(module, "SeatLogic", "Trigger", refs.Get("InsertKey", "Seated"));
+            // IgnitionLogic.Update: prefix AutoIgnition.Tick(this) (Automatic ignition); it goes in
+            // front of the Extra key bindings prefixes. Holding and releasing go through the
+            // ignition hooks of Extra key bindings (ExtraButtons.IgnitionHeld/Released/Hovered).
+            counts["AutoIgnition"] = Prefix(module, "IgnitionLogic", "Update", refs.Get("AutoIgnition", "Tick"));
+            // The same method starts the coroutine "DropAllItems" by name (ldstr, callvirt
+            // StartCoroutine(string)); the call becomes KeepItems.Start(this, name), same stack.
+            counts["KeepItemsInCar"] = ReplaceDropAllItems(FindMethod(module, "SeatLogic", "Trigger"), refs.Get("KeepItems", "Start"));
+            // Every read of ObjectPickup.rigidMass that goes into a weight sum becomes
+            // Weightless.Weight(pickup) (same stack: an ObjectPickup in, a float out); the reads that
+            // set Rigidbody.mass (DragRigidbody, Shop) keep the item's physics mass.
+            var weight = refs.Get("Weightless", "Weight");
+            counts["WeightlessItems.Load"] = SwapItemWeight(module, "mainMenu", weight);
+            counts["WeightlessItems.Inventory"] = SwapItemWeight(module, "InventoryLogic", weight);
+            counts["WeightlessItems.Pickup"] = SwapItemWeight(module, "ObjectPickup", weight);
+            counts["WeightlessItems.Manual"] = SwapItemWeight(module, "ManualStorage", weight);
             var update = FindMethod(module, "PaintCan", "Update");
             var il = update.Body.GetILProcessor();
             int n = 0;
@@ -969,6 +1022,11 @@ namespace NorasJalopyMods.Core
                 }
             }
             counts["PaintWholeCar"] = n;
+            // Basket collects: prefix BasketCollect.BeforePickUp(this) in ObjectPickup.PickUp (the
+            // coroutine method the click sends "PickUp" to; the prefix runs when it is called) and
+            // BasketCollect.Tick(this) in DragRigidbody.Update, which places the item after the pick-up.
+            counts["BasketCollects.PickUp"] = Prefix(module, "ObjectPickup", "PickUp", refs.Get("BasketCollect", "BeforePickUp"));
+            counts["BasketCollects.Tick"] = Prefix(module, "DragRigidbody", "Update", refs.Get("BasketCollect", "Tick"));
         }
 
         // Extra key bindings pages on the game's key binding page, title menu (MainMenuBook) and pause
@@ -1000,6 +1058,69 @@ namespace NorasJalopyMods.Core
             il.InsertBefore(first, il.Create(OpCodes.Brfalse, first));
             il.InsertBefore(first, il.Create(OpCodes.Ret));
             return 1;
+        }
+
+        // abandonCar.SpawnBoot: "bootSpawns.Length" (ldfld bootSpawns; ldlen; conv.i4, or a
+        // get_Length call) directly before a "ble" goes through Loot.BootLength (int in, int out);
+        // the one compare the game already writes as "blt" is left alone.
+        static int PatchBootLength(MethodDefinition method, MethodReference hook)
+        {
+            int n = 0;
+            var il = method.Body.GetILProcessor();
+            foreach (var ins in method.Body.Instructions.ToList())
+            {
+                if (!IsField(ins, OpCodes.Ldfld, "abandonCar", "bootSpawns")) { continue; }
+                Instruction last = ins.Next;
+                if (last == null) { continue; }
+                if (last.OpCode == OpCodes.Ldlen && last.Next != null && last.Next.OpCode == OpCodes.Conv_I4) { last = last.Next; }
+                else if (!((last.OpCode == OpCodes.Call || last.OpCode == OpCodes.Callvirt) && last.Operand is MethodReference m && m.Name.Equals("get_Length", StringComparison.OrdinalIgnoreCase))) { continue; }
+                var branch = last.Next;
+                if (branch == null || (branch.OpCode != OpCodes.Ble && branch.OpCode != OpCodes.Ble_S)) { continue; }
+                il.InsertAfter(last, il.Create(OpCodes.Call, hook));
+                n++;
+            }
+            return n;
+        }
+
+        static int SwapItemWeight(ModuleDefinition module, string type, MethodReference hook)
+        {
+            var root = module.GetType(type) ?? throw new PatchException($"Type {type} not found.");
+            int n = 0;
+            var pending = new Stack<TypeDefinition>();
+            pending.Push(root);
+            while (pending.Count > 0)
+            {
+                var t = pending.Pop();
+                foreach (var nested in t.NestedTypes) { pending.Push(nested); }
+                foreach (var m in t.Methods.Where(m => m.HasBody))
+                {
+                    VariableDefinition temp = null;
+                    foreach (var ins in m.Body.Instructions.ToList())
+                    {
+                        if (IsField(ins, OpCodes.Ldflda, "ObjectPickup", "rigidMass"))
+                        {
+                            // The storage manual calls rigidMass.ToString() on the field's address
+                            // (single items still showed their weight); the value goes
+                            // through a new local so the call still has an address to work on.
+                            if (temp == null) { temp = new VariableDefinition(module.TypeSystem.Single); m.Body.Variables.Add(temp); }
+                            var il = m.Body.GetILProcessor();
+                            ins.OpCode = OpCodes.Call; ins.Operand = hook;
+                            var store = il.Create(OpCodes.Stloc, temp);
+                            il.InsertAfter(ins, store);
+                            il.InsertAfter(store, il.Create(OpCodes.Ldloca, temp));
+                            n++;
+                            continue;
+                        }
+                        if (!IsField(ins, OpCodes.Ldfld, "ObjectPickup", "rigidMass")) { continue; }
+                        if (ins.Next != null && (ins.Next.OpCode == OpCodes.Callvirt || ins.Next.OpCode == OpCodes.Call)
+                            && ins.Next.Operand is MethodReference next && next.Name == "set_mass") { continue; }
+                        ins.OpCode = OpCodes.Call;
+                        ins.Operand = hook;
+                        n++;
+                    }
+                }
+            }
+            return n;
         }
 
         static int SwapSellValue(ModuleDefinition module, string type, MethodReference hook)
@@ -1044,6 +1165,25 @@ namespace NorasJalopyMods.Core
             foreach (var ins in method.Body.Instructions)
             {
                 if (ins.OpCode == OpCodes.Callvirt && ins.Operand is MethodReference m && m.DeclaringType.Name == type && m.Name == name && !m.HasParameters)
+                {
+                    ins.OpCode = OpCodes.Call;
+                    ins.Operand = hook;
+                    n++;
+                }
+            }
+            return n;
+        }
+
+        static int ReplaceDropAllItems(MethodDefinition method, MethodReference hook)
+        {
+            int n = 0;
+            var code = method.Body.Instructions;
+            for (int i = 1; i < code.Count; i++)
+            {
+                var ins = code[i];
+                if (ins.OpCode == OpCodes.Callvirt && ins.Operand is MethodReference m && m.Name == "StartCoroutine" && m.Parameters.Count == 1
+                    && m.Parameters[0].ParameterType.FullName == "System.String"
+                    && code.Skip(Math.Max(0, i - 3)).Take(3).Any(x => x.OpCode == OpCodes.Ldstr && (string)x.Operand == "DropAllItems"))
                 {
                     ins.OpCode = OpCodes.Call;
                     ins.Operand = hook;

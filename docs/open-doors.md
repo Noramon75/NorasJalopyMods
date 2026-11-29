@@ -10,7 +10,7 @@ Cheat: a click on any door with a lock opens it as if it were unlocked, without 
 - The cheat puts `this.isLocked = false` in front of `EnvironmentDoors.Trigger()`. The coroutine runs after that, so every door opens normally. The patcher detects the cheat by this prefix.
 - Doors of buildings without an interior can lead into unbuilt parts of the world; the patcher menu shows this note.
 
-## Verification status (2026-11-26)
+## Verification status
 
 - `src/test/Test-JalopyMod.ps1`: the prefix is in place, and the status is detected in every combination.
-- In game (user report, 2026-11-26, version 1.2.0): works for almost all doors. The black doors at the Laika dealer and in the petrol station still do not open (not `EnvironmentDoors`, or locked another way). Doors the player is not meant to pass have an invisible wall behind them, which keeps the player from falling out of the world.
+- Checked in game (version 1.2.0): works for almost all doors. The black doors at the Laika dealer and in the petrol station still do not open (not `EnvironmentDoors`, or locked another way). Doors the player is not meant to pass have an invisible wall behind them, which keeps the player from falling out of the world.

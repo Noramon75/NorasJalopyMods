@@ -1,6 +1,6 @@
 # Dirt and cleaning
 
-Game behavior behind the mods Car never dirty, Unlimited sponge, and Super cleaner, derived from the code of game 1.0 (2026-11-27). In game (user, test 3, 2026-11-28, game 1.0): all three mods work.
+Game behavior behind the mods Car never dirty, Unlimited sponge, and Super cleaner, derived from the code of game 1.0. Checked in game (game 1.0): all three mods work.
 
 ## Dirt
 

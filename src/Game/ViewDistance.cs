@@ -15,9 +15,19 @@ namespace NorasJalopyMods
         // Start of RouteGenerator.Start (the game scene).
         public static void Attach(RouteGenerator rg)
         {
-            // Info text starts here too: this prefix already exists, so it needs no patch site of
-            // its own (user, 2026-11-28).
+            // World info starts here too: this prefix already exists, so it needs no patch site of
+            // its own.
             InfoText.Attach();
+            // Fixed time of day as well.
+            TimeOfDay.Attach(rg);
+            // And the Laika shop in Berlin.
+            LaikaBerlin.Attach(rg);
+            // And the Mini Laika on the rear-view mirror, which has no switch.
+            MiniLaika.Attach(rg);
+            // And Close map after route selection.
+            MapAutoClose.Attach(rg);
+            // And No tilt in mid-air.
+            NoAirTilt.Attach();
             if (!Settings.On(ModKeys.ViewDistance)) { return; }
             Camera cam = Camera.main;
             if (cam == null || cam.GetComponent(typeof(ViewDistanceCamera)) != null) { return; }
@@ -29,7 +39,7 @@ namespace NorasJalopyMods
             }
             cam.farClipPlane *= Factor;
             cam.gameObject.AddComponent(typeof(ViewDistanceCamera));
-            Messages.Show(ModKeys.ViewDistance, "Longer view distance: x" + Factor);
+            Messages.Log(ModKeys.ViewDistance, "Longer view distance: x" + Factor);
         }
     }
 
@@ -61,7 +71,7 @@ namespace NorasJalopyMods
         {
             if (on == null) { on = Settings.On(ModKeys.NoDustClouds); }
             if (!on.Value) { ps.Play(); return; }
-            Messages.Show(ModKeys.NoDustClouds, "No dust clouds: dust or grass smoke left out");
+            Messages.Log(ModKeys.NoDustClouds, "No dust clouds: dust or grass smoke left out");
         }
     }
 }

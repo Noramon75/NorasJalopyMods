@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // Travel book, Laika manual, passport, and wallet keys of Extra key bindings (user, 2026-11-28):
+    // Travel book, Laika manual, passport, and wallet keys of Extra key bindings:
     // in the driver's seat with driving mode off, the key does what a click on the item in the car
     // does. All four are tagged "Pickup"; on a click DragRigidbody.Update sets its pickingUp flag and
     // sends the item "PickUp" (MapLogic.PickUp opens the travel book, MagazineLogic.PickUp the
@@ -11,7 +11,7 @@ namespace NorasJalopyMods
     // DragRigidbody.Update (the player camera's click handler, every frame) and sends the same.
     // The item must lie in the player's car (the car's hierarchy: door pocket, dashboard); left at
     // home or in the uncle's hand, the key does nothing to take it. A second press puts an item that
-    // is still in the hand or open back (user's test, 2026-11-29; removed for a moment and restored,
+    // is still in the hand or open back (removed for a moment and restored,
     // the wallet trouble was a double binding with the game's drop key).
     public static class PickUpKeys
     {
@@ -28,7 +28,7 @@ namespace NorasJalopyMods
                 if (item == null) { Missing(action); return; }
                 GameObject go = item.gameObject;
                 bool inHand = go == hands.isHolding1 || go == hands.isHolding2 || go == hands.isHolding3;
-                // Second press (user's test, 2026-11-29): an item still in the hand, or a book that
+                // Second press: an item still in the hand, or a book that
                 // is open, goes back where the player would put it. A held item is not in the car's
                 // hierarchy (it hangs under the camera), so the car test is on its place instead.
                 if (inHand) { PutBackHeld(action, item, hands); return; }
@@ -42,7 +42,7 @@ namespace NorasJalopyMods
                     Messages.Show("ExtraButtons." + action + ".Busy", "Extra buttons: " + action + " cannot be taken now");
                     return;
                 }
-                Messages.Show("ExtraButtons." + action, "Extra buttons: " + action);
+                Messages.Log("ExtraButtons." + action, "Extra buttons: " + action);
                 if (item is PassportLogic || item is Wallet) { Remember(go); }
                 hands.pickingUp = true;
                 go.SendMessage("PickUp", SendMessageOptions.DontRequireReceiver);
@@ -68,10 +68,10 @@ namespace NorasJalopyMods
         // Passport and wallet: what DragRigidbody.DropOffCheck and ObjectPickup.DropOff do when
         // the player drops the item onto its place (PassportLoc, WalletLoc: the first of the
         // item's dropOffPoints). The 0.2 s iTween of DropOff is skipped; the end state of
-        // DropOffSecure is set directly, as InsertKey does (its test 12: the tween failed).
+        // DropOffSecure is set directly, as InsertKey does (the tween failed there).
         // Where passport and wallet lay before the key took them: their parent and local pose. They
-        // have no drop-off point the put-back could use (user's test 4 of 2.1, 2026-11-29: "no
-        // place"), so the key puts them back exactly where they were.
+        // have no drop-off point the put-back could use, so the key puts them back exactly where
+        // they were.
         struct Place { public Transform Parent; public Vector3 Position; public Quaternion Rotation; public bool[] Triggers; }
         static readonly Dictionary<int, Place> places = new Dictionary<int, Place>();
 
@@ -138,12 +138,12 @@ namespace NorasJalopyMods
                 holder.SendMessage("DropOff", SendMessageOptions.DontRequireReceiver);
             }
             held.SendMessage("AllowFunctionality", SendMessageOptions.DontRequireReceiver);
-            Messages.Show("ExtraButtons." + action + ".PutBack", "Extra buttons: " + action + " put back");
+            Messages.Log("ExtraButtons." + action + ".PutBack", "Extra buttons: " + action + " put back");
         }
 
         // The place counts as taken only by another item: HoldingLogic.isOccupied stays set after the
         // item is taken by key (the game clears it only when the item's placedAt is picked up), so a
-        // set flag with nothing in the place is free (user's test 4 of 2.1, 2026-11-29: P and C
+        // set flag with nothing in the place is free (P and C
         // always said "cannot be put back now").
         static bool TakenByOther(HoldingLogic place, GameObject held)
         {
@@ -170,7 +170,7 @@ namespace NorasJalopyMods
                 Messages.Show("ExtraButtons." + action + ".Busy", "Extra buttons: " + action + " cannot be put back now");
                 return;
             }
-            Messages.Show("ExtraButtons." + action + ".PutBack", "Extra buttons: " + action + " put back");
+            Messages.Log("ExtraButtons." + action + ".PutBack", "Extra buttons: " + action + " put back");
             var map = item as MapLogic;
             if (map != null) { CloseMap(map, menu); return; }
             var manual = (MagazineLogic)item;
@@ -185,8 +185,9 @@ namespace NorasJalopyMods
             menu.restrictPause = false;
         }
 
-        // The body of MapLogic.Update's closing branch (game 1.0), in the same order.
-        static void CloseMap(MapLogic map, mainMenu menu)
+        // The body of MapLogic.Update's closing branch (game 1.0), in the same order. Also used by
+        // the gate route choice (BorderAuto) to close an open book after choosing.
+        internal static void CloseMap(MapLogic map, mainMenu menu)
         {
             map.isBookOpen = false;
             map.pageNumber = 0;

@@ -40,9 +40,68 @@ namespace NorasJalopyMods.Core.Tests
             Assert.Contains("NoWear.Tyres=0", lines);
             Assert.Contains("DebugMessages=1", lines);
             Assert.Contains("HideWearMessages=1", lines);
-            Assert.Equal(ModCatalog.Current.Mods.Count, lines.Count(l => !l.StartsWith("#") && l != "Version=1" && !l.StartsWith("DebugMessages") && !l.StartsWith("HideWearMessages")));
+            Assert.Equal(ModCatalog.Current.Mods.Count, lines.Count(l => !l.StartsWith("#") && l != "Version=1" && !l.StartsWith("DebugMessages") && !l.StartsWith("HideWearMessages") && !l.StartsWith("CheatsActive") && !l.StartsWith("AnyModActive")));
             Assert.True(ModSettings.Load(file, ModCatalog.Current).SameAs(settings));
             Assert.False(ModSettings.Load(file, ModCatalog.Current).SameAs(new ModSettings(settings.Selected, true)));
+        }
+
+        [Fact]
+        public void Cheats_active_is_written_when_a_cheat_is_on()
+        {
+            var settings = new ModSettings(new[] { ModKeys.PriceInfo, ModKeys.InfiniteMoney }, false);
+            Assert.True(settings.AnyCheat(ModCatalog.Current));
+            Assert.Contains("CheatsActive=1", settings.Format(ModCatalog.Current).Split(new[] { "\r\n" }, System.StringSplitOptions.None));
+        }
+
+        [Fact]
+        public void Pre_compile_hint_only_with_mods_and_without_pre_compile()
+        {
+            Assert.True(new ModSettings(new[] { ModKeys.ExtraButtons }, false).NeedsPreCompileHint(ModCatalog.Current));
+            Assert.False(new ModSettings(new[] { ModKeys.ExtraButtons, ModKeys.PreCompile }, false).NeedsPreCompileHint(ModCatalog.Current));
+            Assert.False(new ModSettings(System.Linq.Enumerable.Empty<string>(), true).NeedsPreCompileHint(ModCatalog.Current));
+        }
+
+        [Fact]
+        public void Any_mod_active_follows_the_mods()
+        {
+            var on = new ModSettings(new[] { ModKeys.PriceInfo }, false);
+            Assert.True(on.AnyModActive(ModCatalog.Current));
+            Assert.Contains("AnyModActive=1", on.Format(ModCatalog.Current).Split(new[] { "\r\n" }, System.StringSplitOptions.None));
+            // Debug messages alone are a setting, not a mod (the state Reset leaves behind).
+            var off = new ModSettings(System.Linq.Enumerable.Empty<string>(), true);
+            Assert.False(off.AnyModActive(ModCatalog.Current));
+            Assert.Contains("AnyModActive=0", off.Format(ModCatalog.Current).Split(new[] { "\r\n" }, System.StringSplitOptions.None));
+        }
+
+        [Fact]
+        public void Cheats_active_is_off_without_a_cheat()
+        {
+            var settings = new ModSettings(new[] { ModKeys.PriceInfo }, true);
+            Assert.False(settings.AnyCheat(ModCatalog.Current));
+            Assert.Contains("CheatsActive=0", settings.Format(ModCatalog.Current).Split(new[] { "\r\n" }, System.StringSplitOptions.None));
+        }
+
+        [Fact]
+        public void A_cheat_with_options_at_the_game_default_counts_as_off()
+        {
+            var atDefault = new ModSettings(new[] { ModKeys.PriceInfo }, false,
+                new Dictionary<string, string> { [ModKeys.MotelGuestMoney] = "game", [ModKeys.ScrapyardParts] = "game" });
+            Assert.False(atDefault.AnyCheat(ModCatalog.Current));
+            var changed = new ModSettings(new string[0], false, new Dictionary<string, string> { [ModKeys.ScrapyardParts] = "all" });
+            Assert.True(changed.AnyCheat(ModCatalog.Current));
+        }
+
+        [Fact]
+        public void Cheats_active_follows_the_tab_of_the_catalog()
+        {
+            var catalog = new ModCatalog(new[]
+            {
+                new ModInfo { Key = "Qol", Name = "Qol", Tab = ModTab.QualityOfLife },
+                new ModInfo { Key = "Cheat", Name = "Cheat", Tab = ModTab.Cheats, Options = { new ModOption("game", "Game"), new ModOption("x", "X") } },
+            });
+            Assert.False(new ModSettings(new[] { "Qol" }, false).AnyCheat(catalog));
+            Assert.False(new ModSettings(new string[0], false, new Dictionary<string, string> { ["Cheat"] = "game" }).AnyCheat(catalog));
+            Assert.True(new ModSettings(new string[0], false, new Dictionary<string, string> { ["Cheat"] = "x" }).AnyCheat(catalog));
         }
 
         static ModCatalog WithOptions() => new ModCatalog(new[]

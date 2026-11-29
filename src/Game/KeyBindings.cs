@@ -8,7 +8,7 @@ namespace NorasJalopyMods
 {
     // The keys of the Extra buttons actions, read once per game session at the first use from
     // %APPDATA%\NorasJalopyMods\keys.ini (KeyBindingsFormat; next to mods.ini). A missing or
-    // unreadable file means the defaults of the action table (user, 2026-11-28).
+    // unreadable file means the defaults of the action table.
     public static class KeyBindings
     {
         static Dictionary<string, string[]> keys;

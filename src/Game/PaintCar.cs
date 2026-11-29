@@ -8,7 +8,7 @@ namespace NorasJalopyMods
     // to the sprayed part are copied to every other part of its group, so the saved colours
     // (mainMenu save code, one per part) come out uniform with no change to the save. Two groups
     // that never mix: the outside (frame, bonnet, boot lid, doors, roof, headlights) and the
-    // interior (floor, door and boot interiors); user request, 2026-11-28.
+    // interior (floor, door and boot interiors).
     public static class PaintCar
     {
         static bool? on;

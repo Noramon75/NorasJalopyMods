@@ -26,6 +26,9 @@ button next to the switch deletes these files.
 
 Mods marked with a warning sign can cause bugs or break a game; save before using them.
 
+While mods are installed, a Mini Laika hangs from the rear-view mirror;
+it says "Cheater Edition" while a cheat is on.
+
 Files
 -----
 

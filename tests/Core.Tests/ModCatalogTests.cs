@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.Linq;
 using System.Reflection;
@@ -64,7 +65,7 @@ namespace NorasJalopyMods.Core.Tests
         {
             var keys = typeof(ModKeys).GetFields(BindingFlags.Public | BindingFlags.Static)
                 .Where(f => f.IsLiteral).Select(f => (string)f.GetValue(null))
-                .Except(new[] { ModKeys.Version, ModKeys.DebugMessages, ModKeys.HideWearMessages }).OrderBy(k => k);
+                .Except(new[] { ModKeys.Version, ModKeys.DebugMessages, ModKeys.HideWearMessages, ModKeys.CheatsActive, ModKeys.AnyModActive }).OrderBy(k => k);
             Assert.Equal(keys, ModCatalog.Current.Mods.Select(m => m.Key).OrderBy(k => k));
             Assert.All(ModCatalog.Current.Mods, m =>
             {
@@ -108,6 +109,69 @@ namespace NorasJalopyMods.Core.Tests
             {
                 Assert.EndsWith("." + c, ModKeys.NoWear[(int)c]);
             }
+        }
+
+        [Fact]
+        public void Fixed_time_offers_the_game_and_every_full_hour()
+        {
+            var mod = ModCatalog.Current.Mods.Single(m => m.Key == ModKeys.FixedTime);
+            Assert.True(mod.SwitchWithList);
+            Assert.False(mod.ThreeWay);
+            Assert.Equal("game", mod.Options[0].Value);
+            Assert.Equal(Enumerable.Range(0, 24).Select(h => h.ToString()), mod.Options.Skip(1).Select(o => o.Value));
+            Assert.Equal("00:00", mod.Options[1].Label);
+            Assert.Equal("23:00", mod.Options[24].Label);
+        }
+
+        [Fact]
+        public void Fixed_time_hour_round_trips_through_mods_ini()
+        {
+            var catalog = ModCatalog.Current;
+            var mod = catalog.Mods.Single(m => m.Key == ModKeys.FixedTime);
+            var values = SettingsFormat.Parse(new ModSettings(new string[0], false, new Dictionary<string, string> { [ModKeys.FixedTime] = "7" }, false).Format(catalog).Split(new[] { "\r\n" }, StringSplitOptions.None));
+            Assert.Equal("7", values[ModKeys.FixedTime]);
+            Assert.Equal("game", new ModSettings(new string[0], false).Choice(mod));
+        }
+
+        [Fact]
+        public void A_mod_is_active_when_it_differs_from_the_game()
+        {
+            var catalog = ModCatalog.Current;
+            var plain = catalog.Mods.First(m => !m.HasOptions && !m.Inverted);
+            var inverted = catalog.Mods.First(m => m.Inverted);
+            var threeWay = catalog.Mods.First(m => m.ThreeWay);
+            var fixedTime = catalog.Mods.Single(m => m.Key == ModKeys.FixedTime);
+            var none = new ModSettings(new string[0], false);
+            Assert.DoesNotContain(catalog.Mods, none.IsActive);
+
+            var some = new ModSettings(new[] { plain.Key, inverted.Key }, false,
+                new Dictionary<string, string> { [threeWay.Key] = threeWay.Options[2].Value, [fixedTime.Key] = "18" });
+            Assert.True(some.IsActive(plain));
+            // An inverted switch is active when it is off: its key leaves the game's behavior.
+            Assert.True(some.IsActive(inverted));
+            Assert.True(some.IsActive(threeWay));
+            Assert.True(some.IsActive(fixedTime));
+            Assert.Equal(4, catalog.Mods.Count(some.IsActive));
+        }
+
+        [Fact]
+        public void Fully_stocked_wrecks_requires_the_wreck_fix()
+        {
+            var catalog = ModCatalog.Current;
+            var fix = catalog.Find(ModKeys.WreckBootFix);
+            Assert.NotNull(fix);
+            Assert.Contains(ModKeys.WreckBootFix, catalog.Find(ModKeys.WreckParts).Requires);
+            Assert.Null(catalog.RequiredBy(ModKeys.WreckBootFix, new ModSettings(new string[0], false)));
+            Assert.Equal("required by Fully stocked wrecks.", catalog.RequiredBy(ModKeys.WreckBootFix, new ModSettings(new[] { ModKeys.WreckParts }, false)));
+            Assert.Contains(catalog.Violations(new[] { ModKeys.WreckParts }), v => v.Contains("needs Fix error in wreck generation"));
+            Assert.Empty(catalog.Violations(new[] { ModKeys.WreckParts, ModKeys.WreckBootFix }));
+            Assert.Empty(catalog.Violations(new[] { ModKeys.WreckBootFix }));
+        }
+
+        [Fact]
+        public void Unknown_requirements_are_rejected()
+        {
+            Assert.Throws<ArgumentException>(() => new ModCatalog(new[] { new ModInfo { Key = "A", Name = "A", Requires = { "B" } } }));
         }
     }
 }

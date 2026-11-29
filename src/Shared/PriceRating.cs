@@ -38,7 +38,7 @@ namespace NorasJalopyMods
             return buy ? -expensive : expensive;
         }
 
-        // One symbol per rating (user, 2026-11-28), so the line stays short: ">" "≫" "⋙" good,
+        // One symbol per rating, so the line stays short: ">" "≫" "⋙" good,
         // "<" "≪" "⋘" bad, "" for the middle band, unknown goods, or no price.
         static readonly string[] Good = { ">", "\u226B", "\u22D9" };
         static readonly string[] Bad = { "<", "\u226A", "\u22D8" };
@@ -77,7 +77,7 @@ namespace NorasJalopyMods
         // lines, buy first, without the brackets, each rated when rating is on too. Neither: null
         // (keep the game's text). The notepad's price label is only about 23 characters wide (a
         // longer line wraps and shrinks the font), so the labels are shortened and the rating is
-        // one symbol: "Verk.: 999.99 ⋘ Ø99.9" (user, 2026-11-28).
+        // one symbol: "Sell: 999.99 ⋘ Ø99.9".
         public static string Notepad(string buyLabel, string sellLabel, float buy, float sell, int good, bool purchased, bool rating, bool both)
         {
             if (!rating && !both) { return null; }

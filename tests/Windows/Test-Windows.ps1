@@ -138,7 +138,8 @@ try {
   $catalogMods = @([NorasJalopyMods.Core.ModCatalog]::Current.Mods)
   $switchMods = @($catalogMods | Where-Object { -not $_.HasOptions })
   Check ($modChecks.Count -eq $switchMods.Count) "main window has one switch per on/off mod ($($modChecks.Count))"
-  $choices = @(All $main | Where-Object { $_ -is [Windows.Forms.ComboBox] })
+  # The town list of Port to city is not a mod: it carries no mod tag.
+  $choices = @(All $main | Where-Object { $_ -is [Windows.Forms.ComboBox] -and $_.Tag -ne $null })
   $threeWays = @(All $main | Where-Object { $_.GetType().Name -eq 'ThreeWaySwitch' })
   $threeWayMods = @($catalogMods | Where-Object { $_.ThreeWay })
   Check ($threeWays.Count -eq $threeWayMods.Count -and $threeWays.Count -gt 0) "one three-way switch per three-way mod ($($threeWays.Count))"
@@ -178,6 +179,26 @@ try {
   $weather[0].Checked = $true
   Check (-not $weather[3].Blocked) 'with two weathers on both can be switched off again'
   for ($i = 1; $i -lt 3; $i++) { $weather[$i].Checked = $true }
+  $fixedCombo = @($choices | Where-Object { $_.Tag.Key -eq 'FixedTime' })[0]
+  $fixedSwitch = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Text -eq 'Fixed time of day' })[0]
+  Check ($fixedCombo -ne $null -and $fixedSwitch -ne $null -and $fixedCombo.Items.Count -eq 24 -and -not $fixedCombo.Enabled) "Fixed time of day: switch plus a list of 24 hours, the list off while the switch is off ($($fixedCombo.Text))"
+  $fixedSwitch.Checked = $true
+  Check ($fixedCombo.Enabled -and $fixedCombo.Text -eq '12:00') "switching Fixed time of day on enables the hour list ($($fixedCombo.Text))"
+  $wrecks = @($modChecks | Where-Object { $_.Tag.Key -eq 'WreckParts' })[0]
+  $wreckFix = @($modChecks | Where-Object { $_.Tag.Key -eq 'WreckBootFix' })[0]
+  $wrecks.Checked = $true
+  Check ($wreckFix.Checked -and $wreckFix.Blocked) 'Fully stocked wrecks switches the wreck fix on and keeps it on'
+  $wrecks.Checked = $false
+  Check ($wreckFix.Checked -and -not $wreckFix.Blocked) 'without Fully stocked wrecks the wreck fix can be switched off again'
+  $wreckFix.Checked = $false
+  $reset = @(All $main | Where-Object { $_ -is [Windows.Forms.Button] -and $_.AccessibleName -eq 'Reset story' })
+  Check ($reset.Count -eq 1 -and $reset[0].Parent.Parent.Parent.Text -eq 'One time actions') 'Cheats has a Reset story button in the group One time actions'
+  $port = @(All $main | Where-Object { $_ -is [Windows.Forms.Button] -and $_.AccessibleName -eq 'Port to city' })
+  $towns = @(All $main | Where-Object { $_ -is [Windows.Forms.ComboBox] -and $_.AccessibleName -eq 'Town' })
+  Check ($port.Count -eq 1 -and $port[0].Parent.Parent.Parent.Text -eq 'One time actions') 'Cheats has a Port to city button in the group One time actions'
+  Check ($towns.Count -eq 1 -and $towns[0].Items.Count -eq 7 -and $towns[0].Text -eq 'Berlin (home)' -and $towns[0].Parent -eq $port[0].Parent) "Port to city has a list of home and the six towns next to it ($($towns[0].Text))"
+  $helps = @(All $main | Where-Object { $_ -is [Windows.Forms.Button] -and ($_.AccessibleName -eq 'Help for Reset story' -or $_.AccessibleName -eq 'Help for Port to city') })
+  Check ($helps.Count -eq 2) 'Reset story and Port to city each have a "?"'
   $noWear[1].Checked = $true   # one selected for the picture
   Check ($main.Text -match '^Noras Jalopy Mods v\d+\.\d+') "title: $($main.Text)"
   if ($PictureDir) {

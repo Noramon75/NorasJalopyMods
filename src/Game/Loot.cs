@@ -14,7 +14,7 @@ namespace NorasJalopyMods
         {
             if (room1A == null) { room1A = Settings.On(ModKeys.MotelRoom1A); }
             if (!room1A.Value) { return Random.Range(min, max); }
-            Messages.Show(ModKeys.MotelRoom1A, "Motel: room 1A");
+            Messages.Log(ModKeys.MotelRoom1A, "Motel: room 1A");
             return 0;
         }
 
@@ -26,13 +26,13 @@ namespace NorasJalopyMods
             string mode = Settings.Value(ModKeys.MotelGuestMoney);
             if (mode == "always")
             {
-                Messages.Show(ModKeys.MotelGuestMoney, "Motel guests: every guest gives money");
+                Messages.Log(ModKeys.MotelGuestMoney, "Motel guests: every guest gives money");
                 return 0;
             }
             int roll = Random.Range(min, max);
             if (mode == "never" && roll <= 20)
             {
-                Messages.Show(ModKeys.MotelGuestMoney, "Motel guests: no guest gives money");
+                Messages.Log(ModKeys.MotelGuestMoney, "Motel guests: no guest gives money");
                 return 99;
             }
             return roll;
@@ -48,7 +48,7 @@ namespace NorasJalopyMods
         // each part on a free shelf slot and removes the slot, so at most one part per slot.
         // With the mod the slots that are not on a shelf board are removed first: 52 of the 60
         // SpawnNodes lie on two board heights (26 each); the other 8 sit lower or off the shelves,
-        // and their parts ended on the floor or in mid-air (user screenshots, 2026-11-28).
+        // and their parts ended on the floor or in mid-air.
         public static int ScrapCount(int min, int max, ScrapYard yard)
         {
             string mode = Settings.Value(ModKeys.ScrapyardParts);
@@ -58,7 +58,7 @@ namespace NorasJalopyMods
             int count = mode == "all" ? slots : slots / 2;
             if (yard.spawnCatalogue != null && count > yard.spawnCatalogue.Count) { count = yard.spawnCatalogue.Count; }
             if (count <= 0) { return Random.Range(min, max); }
-            Messages.Show(ModKeys.ScrapyardParts, "Scrapyard: " + count + " parts on " + slots + " shelf slots (" + removed + " other slots skipped)");
+            Messages.Log(ModKeys.ScrapyardParts, "Scrapyard: " + count + " parts on " + slots + " shelf slots (" + removed + " other slots skipped)");
             return count;
         }
 
@@ -86,7 +86,7 @@ namespace NorasJalopyMods
         // Replaces Random.Range(0, 8) in ScrapYard.DefineLockSystem, the roll that breaks one part
         // of the gate at the scrapyard entrance (fuel tank, battery, engine, carburettor). With
         // Scrapyard gate always works the roll matches no case, and the four parts get just what
-        // one opening needs (user, 2026-11-28): condition 1, 1 litre fuel, 10 % charge (GateOpen
+        // one opening needs: condition 1, 1 litre fuel, 10 % charge (GateOpen
         // uses 1 fuel and 10 charge). The gate has no water tank.
         public static int GateLock(int min, int max, ScrapYard yard)
         {
@@ -100,7 +100,7 @@ namespace NorasJalopyMods
             if (tank != null) { tank.currentFuelAmount = 1f; }
             EngineComponent battery = yard.gateBattery == null ? null : yard.gateBattery.GetComponent(typeof(EngineComponent)) as EngineComponent;
             if (battery != null) { battery.charge = 10f; }
-            Messages.Show(ModKeys.ScrapyardGate, "Scrapyard gate: all parts work (condition 1, 1 l fuel, 10 % charge)");
+            Messages.Log(ModKeys.ScrapyardGate, "Scrapyard gate: all parts work (condition 1, 1 l fuel, 10 % charge)");
             return 99;
         }
 
@@ -118,7 +118,7 @@ namespace NorasJalopyMods
         public static int WreckRoll(int min, int max)
         {
             if (!WreckParts) { return Random.Range(min, max); }
-            Messages.Show(ModKeys.WreckParts, "Wrecks: all engine parts");
+            Messages.Log(ModKeys.WreckParts, "Wrecks: all engine parts");
             return max;
         }
 
@@ -127,6 +127,21 @@ namespace NorasJalopyMods
         public static int WreckTyres(int roll)
         {
             return WreckParts ? 93 : roll;
+        }
+
+        static bool? bootFix;
+
+        // abandonCar.SpawnBoot rolls n = Random.Range(0, bootSpawns.Length) + paintDecalSpawnModifier
+        // (27 boot spawns, modifier 5) and takes a paint or decal only for n > bootSpawns.Length, so
+        // n == 27 reads bootSpawns[27] and throws: the wreck then gets no further boot items, no
+        // tyres, and no licence plate (about one wreck in 16). Nine of the ten compares have that
+        // off-by-one; the length they compare against goes through here and is one less with the
+        // fix, so "n > length - 1" is the game's own "n >= length" of the tenth compare. Fully
+        // stocked wrecks needs the fix, so it is on with either switch.
+        public static int BootLength(int length)
+        {
+            if (bootFix == null) { bootFix = Settings.On(ModKeys.WreckBootFix) || Settings.On(ModKeys.WreckParts); }
+            return bootFix.Value ? length - 1 : length;
         }
     }
 }

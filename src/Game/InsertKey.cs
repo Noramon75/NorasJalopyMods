@@ -6,9 +6,9 @@ namespace NorasJalopyMods
     // Insert the key when getting in (docs/home-and-car.md). Postfix of SeatLogic.Trigger, which
     // the click on the driver's seat ends in. The key the player holds (seated, a held item shows
     // at the top of the view, "under the sun visor") moves into the ignition; the ignition is not
-    // turned (user request, 2026-11-28).
+    // turned.
     //
-    // Test 12 (2026-11-28): sending the key the DropOff message made its 0.2 s iTween fail on every
+    // Measured in game: sending the key the DropOff message made its 0.2 s iTween fail on every
     // physics step (NullReferenceException in iTween.ApplyMoveToTargets), so it stayed in the
     // hand. The end state of ObjectPickup.DropOffSecure is set directly instead: parent, posAdjust
     // and rotAdjust of the ignition holder, the holder's targetObject and DropOff message.
@@ -25,7 +25,7 @@ namespace NorasJalopyMods
             catch (Exception e) { Settings.Log("insert key: " + e.Message); }
         }
 
-        // The key of the Extra key bindings action InsertKey (user, 2026-11-28) goes the same way.
+        // The key of the Extra key bindings action InsertKey goes the same way.
         public enum Result { Inserted, AlreadyIn, NoKey }
 
         public static Result Insert()
@@ -58,13 +58,13 @@ namespace NorasJalopyMods
             ignition.targetObject = key.gameObject;
             ignition.SendMessage("DropOff", SendMessageOptions.DontRequireReceiver);
             key.SendMessage("AllowFunctionality", SendMessageOptions.DontRequireReceiver);
-            Messages.Show(ModKeys.InsertKey, "Inserted the key into the ignition");
+            Messages.Log(ModKeys.InsertKey, "Inserted the key into the ignition");
             return Result.Inserted;
         }
 
         // The sun visor (L_Sunguard, MirrorLogic) holds the key in a child "CarKey Holder" and keeps
         // it in MirrorLogic.keyHolder; picking the key up clears that reference (ObjectPickup), which
-        // is all the game does to free it (test 14, 2026-11-28: the key hung under the visor).
+        // is all the game does to free it (the key hung under the visor).
         static bool FromVisor(ObjectPickup key)
         {
             Transform holder = key.transform.parent;

@@ -13,7 +13,7 @@ namespace NorasJalopyMods
         {
             if (sponge == null) { sponge = Settings.On(ModKeys.SpongeUnlimited); }
             if (!sponge.Value) { return 1; }
-            Messages.Show(ModKeys.SpongeUnlimited, "Sponge never runs out: the sponge stays clean");
+            Messages.Log(ModKeys.SpongeUnlimited, "Sponge never runs out: the sponge stays clean");
             return 0;
         }
 
@@ -22,7 +22,7 @@ namespace NorasJalopyMods
         {
             if (super == null) { super = Settings.On(ModKeys.SuperCleaner); }
             if (!super.Value) { return alpha; }
-            Messages.Show(ModKeys.SuperCleaner, "Super cleaner cleaned the part in one wipe");
+            Messages.Log(ModKeys.SuperCleaner, "Super cleaner cleaned the part in one wipe");
             return 0f;
         }
     }

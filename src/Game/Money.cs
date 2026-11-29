@@ -11,7 +11,7 @@ namespace NorasJalopyMods
         {
             if (on == null) { on = Settings.On(ModKeys.InfiniteMoney); }
             if (!on.Value) { return wealth + incoming; }
-            if (incoming != 0) { Messages.Show(ModKeys.InfiniteMoney, "Infinite money: the wallet stays at " + Amount); }
+            if (incoming != 0) { Messages.Log(ModKeys.InfiniteMoney, "Infinite money: the wallet stays at " + Amount); }
             return Amount;
         }
     }

@@ -13,7 +13,7 @@ namespace NorasJalopyMods
             if (on == null) { on = Settings.On(ModKeys.OpenDoors); }
             if (!on.Value || (object)door == null || !door.isLocked) { return; }
             door.isLocked = false;
-            Messages.Show(ModKeys.OpenDoors, "Open all doors unlocked a door");
+            Messages.Log(ModKeys.OpenDoors, "Open all doors unlocked a door");
         }
     }
 }

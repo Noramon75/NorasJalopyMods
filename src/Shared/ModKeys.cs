@@ -10,6 +10,7 @@ namespace NorasJalopyMods
         public const string PriceInfo = "PriceInfo";
         public const string PriceBothValues = "PriceBothValues";
         public const string DoorIcons = "DoorIcons";
+        public const string LootMarkers = "LootMarkers";
         public const string ExtraButtons = "ExtraButtons";
 
         public const string NoWearTyres = "NoWear.Tyres";
@@ -18,6 +19,7 @@ namespace NorasJalopyMods
         public const string NoDrainWater = "NoDrain.Water";
         public const string NoWearParts = "NoWear.Parts";
         public const string NoDrainBattery = "NoDrain.Battery";
+        public const string LaikaBerlin = "LaikaBerlin";
         public const string OpenDoors = "OpenDoors";
         public const string NoBorderSearch = "NoBorderSearch";
         public const string SpongeUnlimited = "SpongeUnlimited";
@@ -40,12 +42,16 @@ namespace NorasJalopyMods
         public const string BatteryWhileEngineRuns = "BatteryWhileEngineRuns";
         public const string MirrorPosition = "MirrorPosition";
         public const string IgnoreStolenGoods = "IgnoreStolenGoods";
+        public const string NoKarma = "NoKarma";
+        public const string FixedTime = "FixedTime";
         public const string ViewDistance = "ViewDistance";
         public const string NoDustClouds = "NoDustClouds";
         public const string ThirdPerson = "ThirdPerson";
         public const string PreCompile = "PreCompile";
+        public const string WreckBootFix = "WreckBootFix";
         public const string SuperRepairKit = "SuperRepairKit";
         public const string MotelRoom1A = "MotelRoom1A";
+        public const string MotelNeighbours = "MotelNeighbours";
         // Three-way: "game" (default), "always", "never".
         public const string MotelGuestMoney = "MotelGuestMoney";
         // Three-way: "game" (default), "half", "all".
@@ -55,6 +61,7 @@ namespace NorasJalopyMods
         public const string SlopeAssist = "SlopeAssist";
         public const string MinUphillSpeed = "MinUphillSpeed";
         public const string HighAcceleration = "HighAcceleration";
+        public const string NoAirTilt = "NoAirTilt";
         public const string OdometerFix = "OdometerFix";
         public const string OdometerMapKm = "OdometerMapKm";
         public const string LaikaAllExtras = "LaikaAllExtras";
@@ -64,19 +71,31 @@ namespace NorasJalopyMods
         public const string AutoPayFines = "AutoPayFines";
         public const string AutoRoute = "AutoRoute";
         public const string RouteInfo = "RouteInfo";
+        // World info; the key keeps the mod's former name "Info text", so existing settings stay valid.
         public const string InfoText = "InfoText";
         public const string FourTyresPerKind = "FourTyresPerKind";
         public const string ShopsBuyEverything = "ShopsBuyEverything";
         public const string CloseBootAndBonnet = "CloseBootAndBonnet";
         public const string CloseDoors = "CloseDoors";
         public const string InsertKey = "InsertKey";
+        public const string KeepItemsInCar = "KeepItemsInCar";
+        public const string WeightlessItems = "WeightlessItems";
         public const string PaintWholeCar = "PaintWholeCar";
+        public const string BasketCollects = "BasketCollects";
+        public const string AutoIgnition = "AutoIgnition";
+        public const string CloseMapAfterRoute = "CloseMapAfterRoute";
+        public const string BorderDriveOn = "BorderDriveOn";
 
         // Not a mod: on-screen messages whenever a mod acts (for testing).
         public const string DebugMessages = "DebugMessages";
         // With DebugMessages: leave out the No Wear and No Drain messages, which come every few
         // seconds while driving.
         public const string HideWearMessages = "HideWearMessages";
+        // Not a mod: derived by the app on Apply, "1" while at least one mod of the tab Cheats is
+        // set differently from the game. The Mini Laika prints its "Cheater Edition" line then.
+        public const string CheatsActive = "CheatsActive";
+        // Derived as well: at least one mod is on (Reset leaves the patched DLL installed with all mods off).
+        public const string AnyModActive = "AnyModActive";
 
         // Keys of the No Wear / No Drain site categories, in the order of NoWearCategory (the
         // patcher passes the index).

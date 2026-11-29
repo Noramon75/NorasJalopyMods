@@ -1,6 +1,6 @@
 namespace NorasJalopyMods
 {
-    // Texts of Route info and Info text (docs/border-and-money.md, docs/information.md): engine-free,
+    // Texts of Route info and World info (docs/border-and-money.md, docs/information.md): engine-free,
     // so the app-side tests can check them; the game side passes the values read from RouteGenerator.
     internal static class InfoStrings
     {
@@ -14,7 +14,7 @@ namespace NorasJalopyMods
         // The country the player is in. The game counts routeLevel up when the player sleeps in a
         // town on the way out (BedLogic), so it names the destination of the next leg, and on the
         // way out that leg starts with the border at the town's exit: until that border is crossed
-        // the player is still in country routeLevel - 1 (user, test 9, 2026-11-28: Tarnovo showed
+        // the player is still in country routeLevel - 1 (Tarnovo showed
         // Turkey). On the way home the shops use routeLevel - 1 (Store.SetValues); that stays.
         // Clamped, because the game counts one level further at the end of the way out.
         public static string Country(int routeLevel, bool drivingTowardsHome, bool borderCrossed)
@@ -48,6 +48,24 @@ namespace NorasJalopyMods
         {
             return "Route " + routeNumber + ": " + segments * KmPerSegment + " km, "
                 + StopOff(segments, stopOff) + ", " + Weather(weather) + ", " + Road(road);
+        }
+
+        // Shown by World info for a value that is not known (no route chosen).
+        public const string Unknown = "–";
+
+        // The route lines of World info below Region and Economy. Without a chosen route every value
+        // is Unknown; the counts are null until the leg's objects were counted.
+        public static string[] RouteLines(bool chosen, int segments, int stopOff, int road, int? crates, int? locked, int? wrecks)
+        {
+            bool stop = chosen && segments > 3;
+            return new[]
+            {
+                "Route: " + (chosen ? segments * KmPerSegment + " km, " + Road(road) : Unknown),
+                "Fuel stations: " + (chosen ? (stop && stopOff != 1 ? "1" : "0") : Unknown),
+                "Scrapyards: " + (chosen ? (stop && stopOff == 1 ? "1" : "0") : Unknown),
+                "Crates: " + (chosen && crates != null && locked != null ? crates + " + " + locked : Unknown),
+                "Wrecks: " + (chosen && wrecks != null ? wrecks.ToString() : Unknown),
+            };
         }
     }
 }

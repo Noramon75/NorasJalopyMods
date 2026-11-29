@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 
 namespace NorasJalopyMods.Core
@@ -40,10 +42,38 @@ namespace NorasJalopyMods.Core
         // Backups are kept per game folder, so a backup of one installation is never used for another.
         public string BackupDir(string gameDir) => Path.Combine(Root, "backups", FolderId(gameDir));
 
+        // Save entries the app changed (Reset story), one folder per change.
+        public string SaveBackupDir => Path.Combine(Root, "save-backups");
+
         // The game's own save folder (Unity's persistentDataPath of MinskWorks/Jalopy): the
         // user's AppData\LocalLow\MinskWorks\Jalopy.
         public static string SaveGameDir => Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "AppData", "LocalLow", "MinskWorks", "Jalopy");
+
+        // A path as the app shows it: the user's folders as %APPDATA%, %LOCALAPPDATA%, or
+        // %USERPROFILE% (saves width). Matches whole folder names only, ignoring
+        // case; other paths stay as they are.
+        public static string Short(string path) => Short(path, new[]
+        {
+            new KeyValuePair<string, string>("APPDATA", Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)),
+            new KeyValuePair<string, string>("LOCALAPPDATA", Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)),
+            new KeyValuePair<string, string>("USERPROFILE", Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)),
+        });
+
+        public static string Short(string path, IEnumerable<KeyValuePair<string, string>> folders)
+        {
+            if (string.IsNullOrEmpty(path)) { return path; }
+            // The longest folder first, so %APPDATA% wins over %USERPROFILE%.
+            foreach (var folder in folders.Where(f => !string.IsNullOrEmpty(f.Value)).OrderByDescending(f => f.Value.TrimEnd('\\', '/').Length))
+            {
+                string root = folder.Value.TrimEnd('\\', '/');
+                if (!path.StartsWith(root, StringComparison.OrdinalIgnoreCase)) { continue; }
+                if (path.Length == root.Length) { return "%" + folder.Key + "%"; }
+                char next = path[root.Length];
+                if (next == '\\' || next == '/') { return "%" + folder.Key + "%" + path.Substring(root.Length); }
+            }
+            return path;
+        }
 
         public static string FolderId(string gameDir)
         {
