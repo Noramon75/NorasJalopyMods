@@ -19,6 +19,7 @@ How version 2.0 changes the game and how the parts fit together. The game behavi
 - The mod assembly reads `%APPDATA%\NorasJalopyMods\mods.ini` once per game session, at the first hook call, and logs `[NorasJalopyMods] settings loaded from …` to `Jalopy_Data/output_log.txt`. A mod that is off leaves the game's behavior unchanged. Changes in the app therefore take effect at the next game start.
 - The patched DLL is the same for every mod selection: one known SHA-256 per patch version (`PatchInfo.PatchedHash` in `src/Core`). It changes only when hooks change, not when the mod logic in the mod assembly changes; the hooks reference the mod assembly by name and its fixed assembly version 2.0.0.0. The patcher refuses any input but the original DLL and every result whose hash differs.
 - References from the patched DLL into the mod assembly carry game types in their signatures (`ObjectPickup`, `EnvironmentDoors`); the patcher maps them to the game DLL's own type definitions, otherwise the DLL would reference itself.
+- The patcher is one partial class `GamePatcher` in `src/Core`: `GamePatcher.cs` holds the entry point `Patch` with the fixed order of the site groups, the expected counts, and the mapping of mod methods; `GamePatcher.IL.cs` the IL helpers (prefix, postfix, call and field swaps, method lookup); `GamePatcher.Sites.cs` the site groups of the mods. The order of the edits can change the written DLL, so new site groups are appended at the end of `Patch`, in files of their own for a new area.
 
 ## Hooks
 
