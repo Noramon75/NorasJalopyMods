@@ -10,11 +10,9 @@ namespace NorasJalopyMods
     // is built like the town shops but closed by data only: its front double door is locked with no
     // key, the shopkeeper and the catalogue holder are inactive, the holder has no catalogue, and the
     // building lacks the LaikaBuilding component. The mod opens it like a town shop: "turkey" once the
-    // uncle's story is over, "always" at once. The game keeps no saved proof of having been in Turkey:
-    // the story flag (uncleGoneForever, saved as uncleStoryCompleted) is set in the last night before
-    // Turkey, and the farewell letter in Istanbul (diary stamp 6) is optional. The flag is used; that
-    // "save and return home" from Malko Tarnovo opens the shop without Turkey is accepted (user,
-    // 2026-11-29).
+    // uncle's story is over, "always" at once. The story flag (uncleGoneForever, saved as
+    // uncleStoryCompleted) is set in the night in Istanbul and saved on the wake-up there, so it
+    // proves Turkey (the user's saves, 2026-11-29).
     public static class LaikaBerlin
     {
         // Called from ViewDistance.Attach (start of RouteGenerator.Start), so no patch site of its own.
