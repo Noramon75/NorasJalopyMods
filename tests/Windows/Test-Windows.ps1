@@ -138,7 +138,8 @@ try {
   $catalogMods = @([NorasJalopyMods.Core.ModCatalog]::Current.Mods)
   $switchMods = @($catalogMods | Where-Object { -not $_.HasOptions })
   Check ($modChecks.Count -eq $switchMods.Count) "main window has one switch per on/off mod ($($modChecks.Count))"
-  $choices = @(All $main | Where-Object { $_ -is [Windows.Forms.ComboBox] })
+  # The town list of Port to city is not a mod: it carries no mod tag.
+  $choices = @(All $main | Where-Object { $_ -is [Windows.Forms.ComboBox] -and $_.Tag -ne $null })
   $threeWays = @(All $main | Where-Object { $_.GetType().Name -eq 'ThreeWaySwitch' })
   $threeWayMods = @($catalogMods | Where-Object { $_.ThreeWay })
   Check ($threeWays.Count -eq $threeWayMods.Count -and $threeWays.Count -gt 0) "one three-way switch per three-way mod ($($threeWays.Count))"
@@ -191,7 +192,13 @@ try {
   Check ($wreckFix.Checked -and -not $wreckFix.Blocked) 'without Fully stocked wrecks the wreck fix can be switched off again'
   $wreckFix.Checked = $false
   $reset = @(All $main | Where-Object { $_ -is [Windows.Forms.Button] -and $_.AccessibleName -eq 'Reset story' })
-  Check ($reset.Count -eq 1 -and $reset[0].Parent.Parent.Parent.Text -eq 'Story') 'Cheats has a Reset story button in the group Story'
+  Check ($reset.Count -eq 1 -and $reset[0].Parent.Parent.Parent.Text -eq 'One time actions') 'Cheats has a Reset story button in the group One time actions'
+  $port = @(All $main | Where-Object { $_ -is [Windows.Forms.Button] -and $_.AccessibleName -eq 'Port to city' })
+  $towns = @(All $main | Where-Object { $_ -is [Windows.Forms.ComboBox] -and $_.AccessibleName -eq 'Town' })
+  Check ($port.Count -eq 1 -and $port[0].Parent.Parent.Parent.Text -eq 'One time actions') 'Cheats has a Port to city button in the group One time actions'
+  Check ($towns.Count -eq 1 -and $towns[0].Items.Count -eq 7 -and $towns[0].Text -eq 'Berlin (home)' -and $towns[0].Parent -eq $port[0].Parent) "Port to city has a list of home and the six towns next to it ($($towns[0].Text))"
+  $helps = @(All $main | Where-Object { $_ -is [Windows.Forms.Button] -and ($_.AccessibleName -eq 'Help for Reset story' -or $_.AccessibleName -eq 'Help for Port to city') })
+  Check ($helps.Count -eq 2) 'Reset story and Port to city each have a "?"'
   $noWear[1].Checked = $true   # one selected for the picture
   Check ($main.Text -match '^Noras Jalopy Mods v\d+\.\d+') "title: $($main.Text)"
   if ($PictureDir) {

@@ -153,7 +153,7 @@ namespace NorasJalopyMods.App
                     group.Controls.Add(inner);
                     flow.Controls.Add(group);
                 }
-                if (tab == ModTab.Cheats) { flow.Controls.Add(BuildStoryGroup()); }
+                if (tab == ModTab.Cheats) { flow.Controls.Add(BuildOneTimeGroup()); }
                 flow.SizeChanged += (s, e) => FillWidth(flow);
                 page.Controls.Add(flow);
                 tabs.TabPages.Add(page);
@@ -330,42 +330,63 @@ namespace NorasJalopyMods.App
             }
         }
 
-        // Reset story: a one-time action, so a button instead of a switch, with
-        // the rewind glyph, a warning sign, and a question before it acts. Not a mod: no mods.ini
-        // key, not counted under Mods active.
-        GroupBox BuildStoryGroup()
+        // The one-time actions on the save (Reset story, Port to city): buttons instead of switches,
+        // each with a warning sign, a "?", and a question before it marks the action. Not mods: no
+        // mods.ini key, not counted under Mods active. A click only marks the action; Apply does it
+        // (the change cannot be undone after that), and a second click drops the mark.
+        GroupBox BuildOneTimeGroup()
         {
-            var group = new GroupBox { Text = "Story", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowOnly, Padding = new Padding(8, 4, 8, 4) };
+            var group = new GroupBox { Text = "One time actions", AutoSize = true, AutoSizeMode = AutoSizeMode.GrowOnly, Padding = new Padding(8, 4, 8, 4) };
             var inner = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Dock = DockStyle.Fill };
-            var row = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, Margin = new Padding(0, 3, 3, 0) };
-            var button = IconButton(GlyphRewind, "Reset story");
-            button.Margin = new Padding(0, 0, 6, 0);
-            tips.SetToolTip(button, "Reset story");
-            button.Click += (s, e) => ResetStory();
-            var name = storyName;
-            var warning = new Label { Text = WarningSign, AutoSize = true, Margin = new Padding(0, 7, 3, 0), ForeColor = Color.DarkGoldenrod, Cursor = Cursors.Help };
-            tips.SetToolTip(warning, "Changes your save game. The changed entry is backed up in the settings folder (save-backups).");
-            row.Controls.Add(button);
-            row.Controls.Add(name);
-            row.Controls.Add(warning);
-            var help = MakeHelpButton("Reset story", "The button marks the reset; Apply does it. Then the uncle is back when the game is loaded next, and his story can be played again from home: the save is also put at home in Berlin, as the pause menu's \"save and return home\" does. The diary keeps its stamps.\n\nThe changed save entries are backed up in the settings folder (save-backups).");
-            help.Margin = new Padding(0, 3, 3, 0);
-            row.Controls.Add(help);
-            inner.Controls.Add(row);
-            inner.Controls.Add(new Label
-            {
-                Text = "Lets you play the uncle's story again from home: he is back and the game starts in Berlin. The diary keeps its stamps.",
-                AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(3 + button.Width + 6, 0, 3, 6),
-            });
+
+            var reset = IconButton(GlyphRewind, "Reset story");
+            reset.Click += (s, e) => ResetStory();
+            AddOneTimeAction(inner, reset, storyName, null,
+                "The button marks the reset; Apply does it. Then the uncle is back when the game is loaded next, and his story can be played again from home: the save is also put at home in Berlin, as the pause menu's \"save and return home\" does. The diary keeps its stamps. With Port to city the reset comes first, and the story starts again in the chosen town.\n\nThe changed save entries are backed up in the settings folder (save-backups).",
+                "Lets you play the uncle's story again from home: he is back and the game starts in Berlin. The diary keeps its stamps.");
+
+            foreach (var town in CityPort.Towns) { portTown.Items.Add(town); }
+            portTown.SelectedIndex = 0;
+            var port = IconButton(GlyphLocation, "Port to city");
+            port.Click += (s, e) => PortToCity();
+            AddOneTimeAction(inner, port, portName, portTown,
+                "The button marks the port to the town in the list; Apply does it. When the game is loaded next, you wake up in that town's motel with the car in front, as after a night there, and the trip goes on away from home. Car, money, inventory, and diary stay; the uncle is there unless his story is over. Needs a save past the uncle's tutorial at home.\n\nThe letters of the towns skipped are not shown on this trip. The uncle's farewell comes in the night in Istanbul after a drive from Malko Tarnovo.\n\nAchievements: the story letters, the shop achievements of a country, and Purist can be earned without the whole trip.\n\nThe changed save entries are backed up in the settings folder (save-backups).",
+                "Moves the save once to the town chosen: the game starts in its motel, with the car in front.");
+
             group.Controls.Add(inner);
             return group;
         }
 
-        // The button only marks the reset; Apply does it (the move to Berlin
-        // happens on Apply, with the warning that it cannot be undone after that). A second click
-        // drops the mark.
+        // A row of button, name, optional list, warning sign, and "?", with the description below.
+        void AddOneTimeAction(FlowLayoutPanel inner, Button button, Label name, Control list, string help, string description)
+        {
+            var row = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, Margin = new Padding(0, 3, 3, 0) };
+            button.Margin = new Padding(0, 0, 6, 0);
+            tips.SetToolTip(button, button.AccessibleName);
+            var warning = new Label { Text = WarningSign, AutoSize = true, Margin = new Padding(0, 7, 3, 0), ForeColor = Color.DarkGoldenrod, Cursor = Cursors.Help };
+            tips.SetToolTip(warning, "Changes your save game. The changed entries are backed up in the settings folder (save-backups).");
+            row.Controls.Add(button);
+            row.Controls.Add(name);
+            if (list != null) { row.Controls.Add(list); }
+            row.Controls.Add(warning);
+            var helpButton = MakeHelpButton(button.AccessibleName, help);
+            helpButton.Margin = new Padding(0, 3, 3, 0);
+            row.Controls.Add(helpButton);
+            inner.Controls.Add(row);
+            inner.Controls.Add(new Label
+            {
+                Text = description,
+                AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(3 + button.Width + 6, 0, 3, 6),
+            });
+        }
+
         readonly Label storyName = new Label { Text = "Reset story", AutoSize = true, Margin = new Padding(0, 7, 3, 0) };
+        readonly Label portName = new Label { Text = "Port to city", AutoSize = true, Margin = new Padding(0, 7, 3, 0) };
+        // The town (index = routeLevel); locked while the port is marked, so Apply ports to the
+        // town the question named.
+        readonly ComboBox portTown = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 120, Margin = new Padding(0, 3, 6, 0), AccessibleName = "Town" };
         bool storyResetPending;
+        bool portPending;
 
         void ResetStory()
         {
@@ -388,27 +409,65 @@ namespace NorasJalopyMods.App
             UpdateControls();
         }
 
-        // Part of Apply: false when the save could not be changed (Apply then stops).
-        bool RunStoryReset()
+        void PortToCity()
         {
+            if (portPending)
+            {
+                SetPortPending(false);
+                return;
+            }
+            if (MessageBox.Show(this, "Port the save to " + portTown.Text + " on Apply? Are you sure?\nThis cannot be undone after Apply.",
+                "Port to city", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) { return; }
+            SetPortPending(true);
+        }
+
+        void SetPortPending(bool pending)
+        {
+            portPending = pending;
+            portTown.Enabled = !pending;
+            portName.Text = pending ? "Port to city (on Apply)" : "Port to city";
+            portName.Font = new Font(Font, pending ? FontStyle.Bold : FontStyle.Regular);
+            UpdateControls();
+        }
+
+        // Part of Apply: Reset story first, then Port to city (OneTimeActions). Returns the status
+        // text, or null when the save could not be changed (Apply then stops).
+        string RunOneTimeActions()
+        {
+            string town = portTown.Text;
             try
             {
-                var result = StoryReset.Run(AppPaths.SaveGameDir, paths.SaveBackupDir, DateTime.Now);
-                if (result == StoryReset.Result.NotFinished)
+                var outcome = OneTimeActions.Run(AppPaths.SaveGameDir, paths.SaveBackupDir, DateTime.Now, storyResetPending, portPending ? portTown.SelectedIndex : (int?)null);
+                if (outcome.Reset == StoryReset.Result.NotFinished)
                 {
-                    MessageBox.Show(this, "The story is not finished in this save; nothing was changed.", "Reset story", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(this, "The story is not finished in this save; it was not reset.", "Reset story", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
-                else if (result == StoryReset.Result.ResetNotHome)
+                else if (outcome.Reset == StoryReset.Result.ResetNotHome)
                 {
                     MessageBox.Show(this, "The story is reset, but the save could not be moved home.", "Reset story", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
-                SetStoryResetPending(false);
-                return true;
+                if (outcome.Port == CityPort.Result.TutorialNotDone)
+                {
+                    MessageBox.Show(this, "The save is not past the uncle's tutorial at home; it was not ported.", "Port to city", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                else if (outcome.Port == CityPort.Result.UnknownRouteLevel)
+                {
+                    MessageBox.Show(this, "The save's route entry is missing or has an unknown form; it was not ported.", "Port to city", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+                if (storyResetPending) { SetStoryResetPending(false); }
+                if (portPending) { SetPortPending(false); }
+                bool ported = outcome.Port == CityPort.Result.Ported;
+                if (outcome.Reset == StoryReset.Result.Reset || outcome.Reset == StoryReset.Result.ResetNotHome)
+                {
+                    return ported ? "Applied. The story starts again in " + town + " when the game is loaded next."
+                        : "Applied. The story starts again at home when the game is loaded next.";
+                }
+                return ported ? "Applied. The game starts in " + town + " when it is loaded next." : "Nothing was changed.";
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
-                MessageBox.Show(this, "The save could not be changed:\n" + e.Message, "Reset story", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return false;
+                MessageBox.Show(this, "The save could not be changed:\n" + e.Message, "One time actions", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return null;
             }
         }
 
@@ -419,6 +478,7 @@ namespace NorasJalopyMods.App
         const string GlyphOpen = "\uE8B7";      // Folder
         const string GlyphDelete = "\uE74D";    // Delete
         const string GlyphRewind = "\uEB9E";    // Rewind
+        const string GlyphLocation = "\uE81D";  // Location
 
         // Flat and transparent like the "?" buttons, black glyph; high enough that
         // the glyph is not cut off at the bottom.
@@ -736,7 +796,9 @@ namespace NorasJalopyMods.App
         // What Apply would change, or null when the game already matches the selection.
         string PendingText(ModSettings current)
         {
+            if (storyResetPending && portPending) { return "Reset story and Port to city wait for Apply."; }
             if (storyResetPending) { return "Reset story waits for Apply."; }
+            if (portPending) { return "Port to city waits for Apply."; }
             return ModsPendingText(current);
         }
 
@@ -852,13 +914,14 @@ namespace NorasJalopyMods.App
                 MessageBox.Show(this, PatchInfo.ModAssemblyFile + " is missing next to the app. Unpack the whole package again.", Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
-            if (storyResetPending)
+            if (storyResetPending || portPending)
             {
-                if (!RunStoryReset()) { return false; }
-                // Only the story was pending: the game files stay as they are.
+                string done = RunOneTimeActions();
+                if (done == null) { return false; }
+                // Only one-time actions were pending: the game files stay as they are.
                 if (ModsPendingText(current) == null)
                 {
-                    pendingLabel.Text = "Applied. The story starts again at home when the game is loaded next.";
+                    pendingLabel.Text = done;
                     pendingLabel.ForeColor = Color.DarkGreen;
                     return true;
                 }

@@ -59,7 +59,8 @@ The mods of Noras Jalopy Mods 2.0 for Jalopy 1.0, by tab of the app. Each name l
 | [Open all doors](open-doors.md) ⚠ | every lockable door opens without key |
 | [Scrapyard gate always works](motel-and-loot.md) | no part of the scrapyard gate is broken or missing |
 | [Laika shop in Berlin](laika-shop.md#laika-shop-in-berlin) | the closed Laika shop next to your home opens, after Turkey or at once |
-| [Reset story](story-reset.md) ⚠ (button) | the uncle's story can be played again; the diary keeps its stamps |
+| [Reset story](one-time-actions.md#reset-story) ⚠ (button) | the uncle's story can be played again; the diary keeps its stamps |
+| [Port to city](one-time-actions.md#port-to-city) ⚠ (button and list) | the save moves once to home or a town of the route; with Reset story the story starts again there |
 | [No border search](no-border-search.md) | the border guard never searches the car |
 | [No border fines](border-and-money.md) | no driving fines and no fines for found goods |
 | [No illegal goods](border-and-money.md) | no trade good is banned at the border |
