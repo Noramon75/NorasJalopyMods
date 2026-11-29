@@ -85,6 +85,11 @@ namespace NorasJalopyMods
         // With DebugMessages: leave out the No Wear and No Drain messages, which come every few
         // seconds while driving.
         public const string HideWearMessages = "HideWearMessages";
+        // Not a mod: derived by the app on Apply, "1" while at least one mod of the tab Cheats is
+        // set differently from the game. The Mini Laika prints its "Cheater Edition" line then.
+        public const string CheatsActive = "CheatsActive";
+        // Derived as well: at least one mod is on (Reset leaves the patched DLL installed with all mods off).
+        public const string AnyModActive = "AnyModActive";
 
         // Keys of the No Wear / No Drain site categories, in the order of NoWearCategory (the
         // patcher passes the index).

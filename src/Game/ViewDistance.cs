@@ -22,6 +22,8 @@ namespace NorasJalopyMods
             TimeOfDay.Attach(rg);
             // And the Laika shop in Berlin.
             LaikaBerlin.Attach(rg);
+            // And the Mini Laika on the rear-view mirror, which has no switch.
+            MiniLaika.Attach(rg);
             if (!Settings.On(ModKeys.ViewDistance)) { return; }
             Camera cam = Camera.main;
             if (cam == null || cam.GetComponent(typeof(ViewDistanceCamera)) != null) { return; }

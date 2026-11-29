@@ -77,6 +77,12 @@ The mods of Noras Jalopy Mods 2.0 for Jalopy 1.0, by tab of the app. Each name l
 | ??? | Did you hear that? |
 | [Fixed time of day](time-of-day.md) ⚠ | the clock stops at an hour chosen in the app |
 
+## Without a switch
+
+| Addition | What it does |
+|---|---|
+| [Mini Laika](mini-laika.md) | while any mod is installed, a miniature Laika with a "Nora's Mods" sticker hangs from the rear-view mirror; "Cheater Edition" is added while a cheat is on |
+
 ## Testing and limitations
 
 "Debug messages & logs" shows a line on the screen and in `output_log.txt` whenever a mod acts, and writes everything the game logs to a new file per game start in `%APPDATA%\NorasJalopyMods\logs` (the icon button next to the switch deletes these files).

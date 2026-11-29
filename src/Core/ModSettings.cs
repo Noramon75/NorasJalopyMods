@@ -58,6 +58,14 @@ namespace NorasJalopyMods.Core
             return Choices.TryGetValue(mod.Key, out v) ? v : mod.Options[0].Value;
         }
 
+        // At least one mod of the tab Cheats differs from the game (written as CheatsActive, which
+        // the game reads; Load ignores it because it follows from the mods).
+        public bool AnyCheat(ModCatalog catalog) => catalog.Mods.Any(m => m.Tab == ModTab.Cheats && IsActive(m));
+
+        // At least one mod differs from the game (written as AnyModActive): Reset writes all mods
+        // off but leaves the patched DLL in place, and the Mini Laika must not show then.
+        public bool AnyModActive(ModCatalog catalog) => catalog.Mods.Any(IsActive);
+
         public string Format(ModCatalog catalog)
         {
             var sb = new StringBuilder();
@@ -71,6 +79,8 @@ namespace NorasJalopyMods.Core
             }
             sb.Append(ModKeys.DebugMessages).Append('=').Append(DebugMessages ? '1' : '0').Append("\r\n");
             sb.Append(ModKeys.HideWearMessages).Append('=').Append(HideWearMessages ? '1' : '0').Append("\r\n");
+            sb.Append(ModKeys.CheatsActive).Append('=').Append(AnyCheat(catalog) ? '1' : '0').Append("\r\n");
+            sb.Append(ModKeys.AnyModActive).Append('=').Append(AnyModActive(catalog) ? '1' : '0').Append("\r\n");
             return sb.ToString();
         }
 
