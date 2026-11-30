@@ -1,4 +1,5 @@
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -103,7 +104,7 @@ namespace NorasJalopyMods
         public static bool Down(string action)
         {
             if (!Pressed(action)) { return false; }
-            Messages.Log("ExtraButtons." + action, "Extra buttons: " + action);
+            Log(Level.Info, "Extra buttons: " + action);
             return true;
         }
 
@@ -130,21 +131,21 @@ namespace NorasJalopyMods
         public static void WiperSpray(WindowWiperSprayLogic spray)
         {
             if (!Pressed("WiperSpray") || !OwnCar(spray)) { return; }
-            Messages.Log("ExtraButtons.WiperSpray", "Extra buttons: wiper spray");
+            Log(Level.Info, "Extra buttons: wiper spray");
             spray.gameObject.SendMessage("Trigger");
         }
 
         public static void DriverDoor(DoorLogic door)
         {
             if (!Pressed("DriverDoor") || !OwnCar(door) || !IsDriverDoor(door.gameObject)) { return; }
-            Messages.Log("ExtraButtons.DriverDoor", "Extra buttons: driver's door");
+            Log(Level.Info, "Extra buttons: driver's door");
             door.gameObject.SendMessage("Trigger");
         }
 
         public static void DriverWindow(WindowLogic window)
         {
             if (!Pressed("DriverWindow") || !OwnCar(window) || window.isUncleWindow || !IsDriverDoor(window.doorScriptTrgt)) { return; }
-            Messages.Log("ExtraButtons.DriverWindow", "Extra buttons: driver's window");
+            Log(Level.Info, "Extra buttons: driver's window");
             window.gameObject.SendMessage("Trigger");
         }
 
@@ -154,7 +155,7 @@ namespace NorasJalopyMods
         {
             if (!Pressed("GetOut") || !OwnCar(exit)) { return; }
             if (!Player.IsSat(exit.seatObj)) { return; }
-            Messages.Log("ExtraButtons.GetOut", "Extra buttons: get out");
+            Log(Level.Info, "Extra buttons: get out");
             exit.gameObject.SendMessage("Trigger");
         }
 
@@ -169,14 +170,14 @@ namespace NorasJalopyMods
                 if (car != null && car.engineOn) { ErrorSound(ignition, "the engine is on"); return; }
                 InsertKey.Result result = InsertKey.Insert();
                 if (result == InsertKey.Result.NoKey) { ErrorSound(ignition, "no key within reach"); }
-                else if (result == InsertKey.Result.AlreadyIn) { Messages.Show("ExtraButtons.InsertKey", "Extra buttons: the key is already in"); }
+                else if (result == InsertKey.Result.AlreadyIn) { Log(Level.Debug, "Extra buttons: the key is already in"); }
             }
-            catch (System.Exception e) { Settings.Log("insert key: " + e.Message); }
+            catch (System.Exception e) { Log(Level.Error, "insert key: " + e.Message); }
         }
 
         static void ErrorSound(IgnitionLogic ignition, string why)
         {
-            Messages.Show("ExtraButtons.InsertKey", "Extra buttons: key not inserted, " + why);
+            Log(Level.Debug, "Extra buttons: key not inserted, " + why);
             var source = ignition.engineObject == null ? null : ignition.engineObject.GetComponent(typeof(AudioSource)) as AudioSource;
             if (source != null) { source.PlayOneShot(ignition.errorAudio, 0.7f); }
         }
@@ -228,7 +229,7 @@ namespace NorasJalopyMods
             Transform child = parent.GetChild(index);
             if (!On || index != 1 || child == null) { return child; }
             if (child.GetComponentInChildren(typeof(ObjectPickup)) != null) { return child; }
-            Messages.Show("ExtraButtons.NoKey", "Extra buttons: ignition refused, no key inserted");
+            Log(Level.Debug, "Extra buttons: ignition refused, no key inserted");
             return null;
         }
     }

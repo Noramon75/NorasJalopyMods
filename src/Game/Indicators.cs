@@ -1,4 +1,5 @@
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -34,7 +35,7 @@ namespace NorasJalopyMods
                 if ((left || right) && ExtraButtons.OwnCar(hazards)) { Press(hazards, left ? -1 : 1); }
                 if (side != 0) { Blink(); }
             }
-            catch (System.Exception e) { Settings.Log("indicators: " + e.Message); side = 0; }
+            catch (System.Exception e) { Log(Level.Error, "indicators: " + e.Message); side = 0; }
         }
 
         static void Press(HazardsLogic hazards, int pressed)
@@ -42,21 +43,21 @@ namespace NorasJalopyMods
             CarLogic c = hazards.carLogic == null ? null : hazards.carLogic.GetComponent(typeof(CarLogic)) as CarLogic;
             if (c == null) { return; }
             string name = pressed < 0 ? "left" : "right";
-            if (c.hazardLightsOn) { Messages.Show("ExtraButtons.IndicatorRefused", "Extra buttons: " + name + " indicator not switched, the hazard lights are on"); return; }
+            if (c.hazardLightsOn) { Log(Level.Debug, "Extra buttons: " + name + " indicator not switched, the hazard lights are on"); return; }
             if (side == pressed)
             {
                 Stop();
-                Messages.Log("ExtraButtons.IndicatorOff", "Extra buttons: " + name + " indicator off");
+                Log(Level.Info, "Extra buttons: " + name + " indicator off");
                 return;
             }
-            if (!Powered(c)) { Messages.Show("ExtraButtons.IndicatorRefused", "Extra buttons: " + name + " indicator not switched, no battery power"); return; }
+            if (!Powered(c)) { Log(Level.Debug, "Extra buttons: " + name + " indicator not switched, no battery power"); return; }
             if (side != 0) { Stop(); }
             car = c;
             side = pressed;
 
             started = Time.time;
             lit = false;
-            Messages.Log("ExtraButtons.IndicatorOn", "Extra buttons: " + name + " indicator on");
+            Log(Level.Info, "Extra buttons: " + name + " indicator on");
         }
 
         // The hazard button's conditions (HazardsLogic.Trigger and Update): a battery is installed,
@@ -116,11 +117,11 @@ namespace NorasJalopyMods
             Light l = c.lightRearLHeadlight == null ? null : c.lightRearLHeadlight.GetComponent(typeof(Light)) as Light;
             Light r = c.lightRearRHeadlight == null ? null : c.lightRearRHeadlight.GetComponent(typeof(Light)) as Light;
             if (l == null || r == null) { return; }
-            if (Messages.Enabled) { Settings.Log("indicators: rear light sources " + Describe("L", l, c) + "; " + Describe("R", r, c)); }
+            Log(Level.Debug, "indicators: rear light sources " + Describe("L", l, c) + "; " + Describe("R", r, c));
             Light red = Redness(l.color) >= Redness(r.color) ? l : r;
             Light pale = red == l ? r : l;
             pale.color = new Color(red.color.r, red.color.g, red.color.b, pale.color.a);
-            if (Messages.Enabled) { Settings.Log("indicators: " + pale.name + " set to the colour of " + red.name); }
+            Log(Level.Debug, "indicators: " + pale.name + " set to the colour of " + red.name);
         }
 
         static float Redness(Color c) { return c.r - (c.g + c.b) / 2f; }

@@ -1,4 +1,5 @@
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -21,12 +22,12 @@ namespace NorasJalopyMods
             if (!lodDone)
             {
                 lodDone = true;
-                Settings.Log("view distance: lod bias " + QualitySettings.lodBias + ", far clip " + cam.farClipPlane + ", fog " + RenderSettings.fog + " density " + RenderSettings.fogDensity + " mode " + RenderSettings.fogMode);
+                Log(Level.Info, "view distance: lod bias " + QualitySettings.lodBias + ", far clip " + cam.farClipPlane + ", fog " + RenderSettings.fog + " density " + RenderSettings.fogDensity + " mode " + RenderSettings.fogMode);
                 QualitySettings.lodBias *= Factor;
             }
             cam.farClipPlane *= Factor;
             cam.gameObject.AddComponent(typeof(ViewDistanceCamera));
-            Messages.Log(ModKeys.ViewDistance, "Longer view distance: x" + Factor);
+            Log(Level.Info, "Longer view distance: x" + Factor);
         }
     }
 
@@ -65,7 +66,7 @@ namespace NorasJalopyMods
         {
             if (on == null) { on = Settings.On(ModKeys.NoDustClouds); }
             if (!on.Value) { ps.Play(); return; }
-            Messages.Log(ModKeys.NoDustClouds, "No particles from the car: dust or grass smoke left out");
+            Log(Level.Trace, "No particles from the car: dust or grass smoke left out");
         }
 
         // From SceneStart.Attach (start of RouteGenerator.Start).
@@ -73,7 +74,7 @@ namespace NorasJalopyMods
         {
             if (!Settings.On(ModKeys.NoDustClouds)) { return; }
             CarLogic car = Scene.LogicOf(Scene.CarObject());
-            if (car == null) { Settings.Log("no particles from the car: no car found"); return; }
+            if (car == null) { Log(Level.Warn, "no particles from the car: no car found"); return; }
             Transform holder = car.transform.parent != null && car.transform.parent.parent != null ? car.transform.parent.parent : car.transform;
             int off = 0;
             foreach (Component c in holder.GetComponentsInChildren(typeof(SkiddingScript), true))
@@ -82,7 +83,7 @@ namespace NorasJalopyMods
                 off += Hide(skid.skidSmoke) + Hide(skid.skidWetSmoke);
             }
             off += Hide(car.exhaust);
-            Messages.Log(ModKeys.NoDustClouds, "No particles from the car: " + off + " tyre smoke and exhaust renderers off");
+            Log(Level.Info, "No particles from the car: " + off + " tyre smoke and exhaust renderers off");
         }
 
         static int Hide(GameObject go)

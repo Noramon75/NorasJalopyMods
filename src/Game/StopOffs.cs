@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -26,7 +27,7 @@ namespace NorasJalopyMods
                 : Has(prefab, typeof(RefuelLogic)) || Has(prefab, typeof(PetrolStationDistanceCheck)) || Has(prefab, typeof(Store)) ? InfoStrings.PetrolStation
                 : InfoStrings.UnknownStop;
             kinds[prefab.GetInstanceID()] = kind;
-            Settings.Log("stop-off " + prefab.name + " (index " + stopOff + "): " + InfoStrings.StopOff(4, kind));
+            Log(Level.Info, "stop-off " + prefab.name + " (index " + stopOff + "): " + InfoStrings.StopOff(4, kind));
             return kind;
         }
 

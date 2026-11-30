@@ -1,3 +1,4 @@
+using static NorasJalopyMods.ModLog;
 namespace NorasJalopyMods
 {
     // Weightless items: goods, parts, crates, and other items (ObjectPickup) add nothing to the
@@ -18,7 +19,7 @@ namespace NorasJalopyMods
         {
             if (on == null) { on = Settings.On(ModKeys.WeightlessItems); }
             if (!on.Value) { return pickup.rigidMass; }
-            Messages.Log(ModKeys.WeightlessItems, "Weightless items: " + pickup.name + " adds no weight");
+            Log(Level.Trace, "Weightless items: " + pickup.name + " adds no weight");
             return 0f;
         }
     }

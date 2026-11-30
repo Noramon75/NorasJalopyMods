@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -48,11 +49,11 @@ namespace NorasJalopyMods
             GameObject prefab;
             if (!known[kind].TryGetValue(h, out prefab) || (object)prefab == null)
             {
-                Settings.Log("four tyres: no " + KindNames[kind] + " tyre of hardness " + h + " known; " + store.name + " keeps its own");
+                Log(Level.Warn, "four tyres: no " + KindNames[kind] + " tyre of hardness " + h + " known; " + store.name + " keeps its own");
                 return;
             }
             SetArray(store, kind, new[] { prefab });
-            Messages.Log(ModKeys.FourTyresPerKind, "Shop " + store.name + ": " + KindNames[kind] + " tyres of hardness " + h);
+            Log(Level.Info, "Shop " + store.name + ": " + KindNames[kind] + " tyres of hardness " + h);
         }
 
         // Replaces the roll Random.Range(min, places + 1) of the tyre count in the three methods.
@@ -72,7 +73,7 @@ namespace NorasJalopyMods
                 if ((object)s == null) { continue; }
                 for (int kind = 0; kind < 3; kind++) { Learn(kind, Prefabs(s, kind)); }
             }
-            Settings.Log("four tyres: " + stores.Length + " shops scanned, known hardness road " + known[OnRoad].Count + ", wet " + known[Wet].Count + ", off-road " + known[OffRoad].Count);
+            Log(Level.Info, "four tyres: " + stores.Length + " shops scanned, known hardness road " + known[OnRoad].Count + ", wet " + known[Wet].Count + ", off-road " + known[OffRoad].Count);
         }
 
         static void Learn(int kind, GameObject[] prefabs)
@@ -123,9 +124,9 @@ namespace NorasJalopyMods
                 GameObject[] signs = store.saleSigns;
                 if (signs == null || signs.Length == 0 || signs[0] == null || !signs[0].activeSelf) { return; }
                 signs[0].SetActive(false);
-                Messages.Log(ModKeys.ShopsBuyEverything + ".Card", "Shops: banned card on the shelf hidden");
+                Log(Level.Info, "Shops: banned card on the shelf hidden");
             }
-            catch (System.Exception e) { Settings.Log("banned card: " + e.Message); }
+            catch (System.Exception e) { Log(Level.Error, "banned card: " + e.Message); }
         }
 
         public static float SellValue(ObjectPickup pickup)
@@ -134,7 +135,7 @@ namespace NorasJalopyMods
             float sell = pickup.sellValue;
             if (!BuyAll || sell > 0f) { return sell; }
             float value = ShopRules.SellValue(sell, pickup.originalSellValue, pickup.buyValue);
-            Messages.Log(ModKeys.ShopsBuyEverything, "Shops buy every good: " + pickup.name + " is worth " + value);
+            Log(Level.Trace, "Shops buy every good: " + pickup.name + " is worth " + value);
             return value;
         }
     }

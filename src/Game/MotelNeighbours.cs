@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -33,7 +34,7 @@ namespace NorasJalopyMods
             if (on == null) { on = Settings.On(ModKeys.MotelNeighbours); }
             if (!on.Value || (object)door == null) { return; }
             try { Decide(door); }
-            catch (System.Exception e) { Settings.Log("motel neighbours: " + e.Message); }
+            catch (System.Exception e) { Log(Level.Error, "motel neighbours: " + e.Message); }
         }
 
         static void Decide(doorKnocking door)
@@ -41,11 +42,11 @@ namespace NorasJalopyMods
             if (!WillKnock(door) || OwnRoom(door)) { return; }
             if (!Busy(door)) { return; }
             AudioClip squeak = Squeak();
-            if (squeak == null) { Settings.Log("motel neighbours: no squeak sound found"); return; }
+            if (squeak == null) { Log(Level.Warn, "motel neighbours: no squeak sound found"); return; }
             Squeaking runner = door.gameObject.AddComponent(typeof(Squeaking)) as Squeaking;
             if (runner == null) { return; }
             runner.Begin(door, squeak);
-            Messages.Log(ModKeys.MotelNeighbours, "???: did you hear that?");
+            Log(Level.Info, "???: did you hear that?");
         }
 
         static bool Busy(doorKnocking door)
@@ -56,7 +57,7 @@ namespace NorasJalopyMods
             {
                 result = Random.Range(0, Chance) == 0;
                 busy[id] = result;
-                if (Messages.Enabled) { Settings.Log("motel neighbours: " + door.name + " rolled " + (result ? "busy" : "not busy")); }
+                Log(Level.Debug, "motel neighbours: " + door.name + " rolled " + (result ? "busy" : "not busy"));
             }
             return result;
         }

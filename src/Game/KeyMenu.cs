@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
 using Object = UnityEngine.Object;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -96,12 +97,12 @@ namespace NorasJalopyMods
         static void Guard(string what, Action action)
         {
             try { action(); }
-            catch (Exception e) { Settings.Log("key page " + what + " failed: " + e); }
+            catch (Exception e) { Log(Level.Error, "key page " + what + " failed: " + e); }
         }
 
         internal static void Debug(string message)
         {
-            if (Settings.On(ModKeys.DebugMessages)) { Settings.Log(message); }
+            Log(Level.Debug, message);
         }
 
         static void Opened(GameObject options, Sprite[] sprites, string[] library, MainMenuBook title, mainMenu pause)
@@ -133,7 +134,7 @@ namespace NorasJalopyMods
             KeyBindings.Save(next);
             var parts = new List<string>();
             foreach (string id in changed) { parts.Add(id + "=" + next[id][0] + "," + next[id][1]); }
-            Settings.Log("keys saved to " + KeyBindings.FilePath + ": " + string.Join("; ", parts.ToArray()));
+            Log(Level.Info, "keys saved to " + KeyBindings.FilePath + ": " + string.Join("; ", parts.ToArray()));
         }
 
         static bool Reset(GameObject options)
@@ -243,7 +244,7 @@ namespace NorasJalopyMods
             Transform reset = Child(t, "Default");
             foreach (Transform x in new[] { rowTemplates[0], rowTemplates[1], rowTemplates[2], headerTemplates[0], headerTemplates[1], headerTemplates[2], accept, reset })
             {
-                if (x == null) { Settings.Log("key page: a template of the game's key page is missing; no extra pages"); return null; }
+                if (x == null) { Log(Level.Warn, "key page: a template of the game's key page is missing; no extra pages"); return null; }
             }
 
             var rootGo = new GameObject(KeyMenu.RootName);
@@ -254,7 +255,7 @@ namespace NorasJalopyMods
             root.localRotation = Quaternion.identity;
             root.localScale = Vector3.one;
             KeyPage page = rootGo.AddComponent(typeof(KeyPage)) as KeyPage;
-            if ((object)page == null) { Object.Destroy(rootGo); Settings.Log("key page: component could not be added"); return null; }
+            if ((object)page == null) { Object.Destroy(rootGo); Log(Level.Warn, "key page: component could not be added"); return null; }
             page.options = options;
             page.sprites = sprites;
             page.library = library;
@@ -308,7 +309,7 @@ namespace NorasJalopyMods
             }
             KeyBox toggleBox = toggle.AddComponent(typeof(KeyBox)) as KeyBox;
             if (toggleBox != null) { toggleBox.Init(page, null, -1); }
-            Settings.Log("key page built (" + (title != null ? "title" : "pause") + "): " + page.boxes.Count + " key boxes");
+            Log(Level.Info, "key page built (" + (title != null ? "title" : "pause") + "): " + page.boxes.Count + " key boxes");
             return page;
         }
 

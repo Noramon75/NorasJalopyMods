@@ -1,4 +1,5 @@
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -50,15 +51,15 @@ namespace NorasJalopyMods
             Transform frame = car == null ? null : car.transform;
             // Frame < TweenHolder < FrameHolder.
             Transform holder = frame != null && frame.parent != null ? frame.parent.parent : null;
-            if (holder == null) { Settings.Log("laika driver: no car found"); return; }
+            if (holder == null) { Log(Level.Warn, "laika driver: no car found"); return; }
             if (holder.GetComponent(typeof(LaikaDriverSeat)) != null) { return; }
             LaikaDriverSeat seat = holder.gameObject.AddComponent(typeof(LaikaDriverSeat)) as LaikaDriverSeat;
             seat.Init(holder, frame, mode == "thirdperson");
         }
 
-        internal static void Report(string topic, string text)
+        internal static void Report(Level level, string text)
         {
-            Messages.Log("LaikaDriver." + topic, "Laika driver: " + text);
+            Log(level, "Laika driver: " + text);
         }
     }
 
@@ -134,7 +135,7 @@ namespace NorasJalopyMods
         void Update()
         {
             try { Tick(); }
-            catch (System.Exception e) { Settings.Log("laika driver: " + e.Message); enabled = false; }
+            catch (System.Exception e) { Log(Level.Error, "laika driver: " + e.Message); enabled = false; }
         }
 
         void Tick()
@@ -171,17 +172,17 @@ namespace NorasJalopyMods
         {
             shown = show;
             foreach (Renderer r in renderers) { if (r != null) { r.enabled = show; } }
-            LaikaDriver.Report("Shown", show ? "shown" : "hidden");
+            LaikaDriver.Report(Level.Info, show ? "shown" : "hidden");
         }
 
         bool Setup(bool last)
         {
             if (driver == null) { driver = holder.Find(DriverName); }
-            if (driver == null) { LaikaDriver.Report("Missing", "no figure " + DriverName + " in the car"); enabled = false; return false; }
+            if (driver == null) { LaikaDriver.Report(Level.Warn, "no figure " + DriverName + " in the car"); enabled = false; return false; }
             if (lapController == null) { lapController = UncleController(); }
             if (lapController == null)
             {
-                if (last) { LaikaDriver.Report("NoLap", "the uncle's animations were not found"); }
+                if (last) { LaikaDriver.Report(Level.Warn, "the uncle's animations were not found"); }
                 return false;
             }
 
@@ -193,7 +194,7 @@ namespace NorasJalopyMods
             animator = driver.GetComponent(typeof(Animator)) as Animator;
             if (uncleSeat == null || left == null || right == null || pelvis == null || animator == null)
             {
-                LaikaDriver.Report("Parts", "car or figure parts missing (uncle seat " + (uncleSeat != null) + ", seats " + (left != null) + "/" + (right != null) + ", skeleton " + (pelvis != null) + ", animator " + (animator != null) + ")");
+                LaikaDriver.Report(Level.Warn, "car or figure parts missing (uncle seat " + (uncleSeat != null) + ", seats " + (left != null) + "/" + (right != null) + ", skeleton " + (pelvis != null) + ", animator " + (animator != null) + ")");
                 enabled = false;
                 return false;
             }
@@ -225,7 +226,7 @@ namespace NorasJalopyMods
             renderers = new Renderer[found.Length];
             for (int i = 0; i < found.Length; i++) { renderers[i] = (Renderer)found[i]; renderers[i].enabled = false; }
             driver.gameObject.SetActive(true);
-            Settings.Log("laika driver: figure found (scripts off: " + scripts + "), animations " + lapController.name + ", right arm mirrored " + (mirrorLeft != null) + ", seat at " + lapPosition + ", shift " + shift);
+            Log(Level.Info, "laika driver: figure found (scripts off: " + scripts + "), animations " + lapController.name + ", right arm mirrored " + (mirrorLeft != null) + ", seat at " + lapPosition + ", shift " + shift);
             rootBone.name = LapRoot;
             animator.runtimeAnimatorController = lapController;
             animator.Rebind();
@@ -291,7 +292,7 @@ namespace NorasJalopyMods
             Transform seat = frame.Find("L_Seat");
             string arms = leftArm == null || rightArm == null ? "-" : (leftArm[1].position - leftArm[0].position).magnitude.ToString("0.000") + "+" + (leftArm[2].position - leftArm[1].position).magnitude.ToString("0.000")
                 + " / " + (rightArm[1].position - rightArm[0].position).magnitude.ToString("0.000") + "+" + (rightArm[2].position - rightArm[1].position).magnitude.ToString("0.000");
-            LaikaDriver.Report(topic, topic.ToLowerInvariant() + " pose: pelvis " + At(pelvis) + ", head " + At(head) + ", hands " + At(leftHand) + " " + At(rightHand)
+            LaikaDriver.Report(Level.Debug, topic.ToLowerInvariant() + " pose: pelvis " + At(pelvis) + ", head " + At(head) + ", hands " + At(leftHand) + " " + At(rightHand)
                 + "; seat " + At(seat) + ", steering wheel " + At(car == null ? null : car.steeringWheel) + ", rim " + rim.ToString("0.000") + ", arms " + arms
                 + (wheel == null ? "" : ", grips " + AtPoint(GripPoint(-1f, 0f)) + " " + AtPoint(GripPoint(1f, 0f)))
                 + ", knees " + At(leftLeg == null ? null : leftLeg[1]) + " " + At(rightLeg == null ? null : rightLeg[1])
@@ -435,7 +436,7 @@ namespace NorasJalopyMods
             {
                 left[i] = pelvis.Find(MirrorPairs[i, 0]);
                 right[i] = pelvis.Find(MirrorPairs[i, 1]);
-                if (left[i] == null || right[i] == null) { LaikaDriver.Report("NoMirror", "arm bone missing: " + MirrorPairs[i, 0]); return; }
+                if (left[i] == null || right[i] == null) { LaikaDriver.Report(Level.Warn, "arm bone missing: " + MirrorPairs[i, 0]); return; }
             }
             foreach (Component c in driver.GetComponentsInChildren(typeof(SkinnedMeshRenderer), true))
             {
@@ -468,7 +469,7 @@ namespace NorasJalopyMods
                 mirrorFix = fix;
                 return;
             }
-            LaikaDriver.Report("NoMirror", "no bind pose for the arm bones");
+            LaikaDriver.Report(Level.Warn, "no bind pose for the arm bones");
         }
 
         static Quaternion Rotation(Matrix4x4 m)

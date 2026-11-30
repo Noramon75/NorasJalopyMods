@@ -1,4 +1,5 @@
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -15,7 +16,7 @@ namespace NorasJalopyMods
         public static Coroutine Start(MonoBehaviour behaviour, string method)
         {
             if (enabled == null) { enabled = Settings.On(ModKeys.KeepItemsInCar); }
-            if (enabled.Value) { return null; }
+            if (enabled.Value) { Log(Level.Info, "Keep items when getting in: the held items stay in the hands"); return null; }
             return behaviour.StartCoroutine(method);
         }
     }

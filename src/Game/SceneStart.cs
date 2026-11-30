@@ -1,4 +1,5 @@
 using System;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -23,8 +24,9 @@ namespace NorasJalopyMods
 
         static void Start(string name, Action attach)
         {
+            Log(Level.Trace, "scene start: " + name);
             try { attach(); }
-            catch (Exception e) { Settings.Log(name + ": attach failed: " + e.Message); }
+            catch (Exception e) { Log(Level.Error, name + ": attach failed: " + e.Message); }
         }
     }
 }

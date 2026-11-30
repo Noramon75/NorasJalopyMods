@@ -1,3 +1,4 @@
+using static NorasJalopyMods.ModLog;
 namespace NorasJalopyMods
 {
     // Infinite money: every change of the wallet ends in Wallet.ChangeMoneyPart2, which adds
@@ -11,7 +12,7 @@ namespace NorasJalopyMods
         {
             if (on == null) { on = Settings.On(ModKeys.InfiniteMoney); }
             if (!on.Value) { return wealth + incoming; }
-            if (incoming != 0) { Messages.Log(ModKeys.InfiniteMoney, "Infinite money: the wallet stays at " + Amount); }
+            if (incoming != 0) { Log(Level.Info, "Infinite money: the wallet stays at " + Amount); }
             return Amount;
         }
     }

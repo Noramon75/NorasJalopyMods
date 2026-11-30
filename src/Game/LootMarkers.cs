@@ -1,4 +1,5 @@
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -90,7 +91,7 @@ namespace NorasJalopyMods
                     {
                         marker = Create(target, color);
                         if (marker == null) { return; }
-                        Messages.Log(ModKeys.LootMarkers, message);
+                        Log(Level.Debug, message);
                     }
                     if (!marker.gameObject.activeSelf) { marker.gameObject.SetActive(true); }
                     float height = Mathf.Max(MinHeight, distance * ScreenShare);

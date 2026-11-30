@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -64,7 +65,7 @@ namespace NorasJalopyMods
                     string name = pair.Value[i];
                     if (string.IsNullOrEmpty(name)) { continue; }
                     try { Input.GetKey(name); }
-                    catch (Exception) { Settings.Log("key bindings: unknown key '" + name + "' for " + pair.Key + " ignored"); pair.Value[i] = ""; }
+                    catch (Exception) { Log(Level.Warn, "key bindings: unknown key '" + name + "' for " + pair.Key + " ignored"); pair.Value[i] = ""; }
                 }
             }
         }
@@ -80,11 +81,11 @@ namespace NorasJalopyMods
                 {
                     keys = KeyBindingsFormat.Parse(File.ReadAllLines(file));
                     DropUnknownKeys(keys);
-                    Settings.Log("key bindings loaded from " + file);
+                    Log(Level.Info, "key bindings loaded from " + file);
                 }
-                else { Settings.Log("key bindings file missing: " + file + "; default keys"); }
+                else { Log(Level.Warn, "key bindings file missing: " + file + "; default keys"); }
             }
-            catch (Exception e) { Settings.Log("key bindings could not be read: " + e.Message + "; default keys"); }
+            catch (Exception e) { Log(Level.Error, "key bindings could not be read: " + e.Message + "; default keys"); }
         }
     }
 }

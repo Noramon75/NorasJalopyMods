@@ -1,3 +1,4 @@
+using static NorasJalopyMods.ModLog;
 namespace NorasJalopyMods
 {
     // Open all doors (cheat): called at the start of EnvironmentDoors.Trigger() (the click on a
@@ -13,7 +14,7 @@ namespace NorasJalopyMods
             if (on == null) { on = Settings.On(ModKeys.OpenDoors); }
             if (!on.Value || (object)door == null || !door.isLocked) { return; }
             door.isLocked = false;
-            Messages.Log(ModKeys.OpenDoors, "Open all doors unlocked a door");
+            Log(Level.Info, "Open all doors unlocked a door");
         }
     }
 }

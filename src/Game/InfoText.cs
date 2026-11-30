@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -39,7 +40,7 @@ namespace NorasJalopyMods
         {
             if (!Enabled) { return; }
             try { MessageOverlay.Ensure(); }
-            catch (Exception e) { Settings.Log("world info unavailable: " + e.Message); }
+            catch (Exception e) { Log(Level.Error, "world info unavailable: " + e.Message); }
         }
 
         // The border of the current leg: BorderAuto.EnsureRoute (prefix on BorderLogic.OpenGate) calls
@@ -69,7 +70,7 @@ namespace NorasJalopyMods
             if (now - lastRefresh < RefreshInterval) { return cached; }
             lastRefresh = now;
             try { cached = Build(now); }
-            catch (Exception e) { cached = null; Settings.Log("world info failed: " + e.Message); }
+            catch (Exception e) { cached = null; Log(Level.Error, "world info failed: " + e.Message); }
             return cached;
         }
 

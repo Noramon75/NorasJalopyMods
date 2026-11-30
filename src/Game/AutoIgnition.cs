@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -51,7 +52,7 @@ namespace NorasJalopyMods
             catch (Exception e)
             {
                 cranking = null;
-                Settings.Log("automatic ignition: " + e.Message);
+                Log(Level.Error, "automatic ignition: " + e.Message);
             }
         }
 
@@ -185,8 +186,8 @@ namespace NorasJalopyMods
         // the rest goes to the log.
         static void Show(string key, string text)
         {
-            if (key == "NoKey" || key == "Hand" || key == "Blocked") { Messages.Show(ModKeys.AutoIgnition + "." + key, "Automatic ignition: " + text); }
-            else { Messages.Log(ModKeys.AutoIgnition + "." + key, "Automatic ignition: " + text); }
+            if (key == "NoKey" || key == "Hand" || key == "Blocked") { Log(Level.Debug, "Automatic ignition: " + text); }
+            else { Log(Level.Info, "Automatic ignition: " + text); }
         }
     }
 }

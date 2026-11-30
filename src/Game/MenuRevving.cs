@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -26,9 +27,9 @@ namespace NorasJalopyMods
             menu.gameObject.AddComponent(typeof(MenuRevvingEngine));
         }
 
-        internal static void Report(string topic, string text)
+        internal static void Report(Level level, string text)
         {
-            Messages.Log("MenuRevving." + topic, "Menu revving: " + text);
+            Log(level, "Menu revving: " + text);
         }
     }
 
@@ -141,7 +142,7 @@ namespace NorasJalopyMods
             if (idle == null) { idle = ClipNamed(IdleClips); }
             if (idle == null)
             {
-                MenuRevving.Report("NoClip", "no engine sound found (car " + (car != null) + ")");
+                MenuRevving.Report(Level.Warn, "no engine sound found (car " + (car != null) + ")");
                 return false;
             }
             GameObject holder = engine != null ? engine.gameObject : car != null ? car.gameObject : Camera.main != null ? Camera.main.gameObject : gameObject;
@@ -155,7 +156,7 @@ namespace NorasJalopyMods
                 source.panLevel = engine.panLevel;
                 source.dopplerLevel = engine.dopplerLevel;
             }
-            MenuRevving.Report("Start", "engine started (car " + (car != null) + ", start " + (start == null ? "-" : start.name) + ", idle " + idle.name + ", pitch " + idlePitch.ToString("0.00") + ")");
+            MenuRevving.Report(Level.Info, "engine started (car " + (car != null) + ", start " + (start == null ? "-" : start.name) + ", idle " + idle.name + ", pitch " + idlePitch.ToString("0.00") + ")");
             return true;
         }
 

@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -42,7 +43,7 @@ namespace NorasJalopyMods
             Camera cam = Camera.main;
             if (cam == null || cam.GetComponent(typeof(ThirdPersonCamera)) != null) { return; }
             cam.gameObject.AddComponent(typeof(ThirdPersonCamera));
-            Settings.Log("third person: attached to " + cam.name);
+            Log(Level.Info, "third person: attached to " + cam.name);
         }
     }
 
@@ -80,7 +81,7 @@ namespace NorasJalopyMods
             if (Input.GetKeyDown(ThirdPerson.Key) && !ExtraButtons.GamePaused() && SeatedCar() != null)
             {
                 ThirdPerson.Active = !ThirdPerson.Active;
-                Messages.Log(ModKeys.ThirdPerson, "Third-person view: " + (ThirdPerson.Active ? "on" : "off"));
+                Log(Level.Info, "Third-person view: " + (ThirdPerson.Active ? "on" : "off"));
             }
             bool hide = ThirdPerson.Active && SeatedCar() != null;
             if (hide != cursorsHidden) { HideCursors(hide); }
@@ -102,7 +103,7 @@ namespace NorasJalopyMods
                     }
                 }
             }
-            Messages.Log(ModKeys.ThirdPerson + ".Cursors", "Third-person view: crosshair and cursors " + (hide ? "hidden" : "shown"));
+            Log(Level.Debug, "Third-person view: crosshair and cursors " + (hide ? "hidden" : "shown"));
         }
 
         void LateUpdate()

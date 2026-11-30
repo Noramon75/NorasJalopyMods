@@ -93,7 +93,7 @@ The mods of Noras Jalopy Mods 2.0 for Jalopy 1.0, by tab of the app. Each name l
 
 ## Testing and limitations
 
-"Debug messages & logs" shows a line on the screen and in `output_log.txt` whenever a mod acts, and writes everything the game logs to a new file per game start in `%APPDATA%\NorasJalopyMods\logs` (the icon button next to the switch deletes these files).
+Every game start writes a log file to `%APPDATA%\NorasJalopyMods\logs` with what the mods did and what went wrong; the app writes its own log there too. "Debug messages & logs" adds the mods' debug lines, shows the lines on the screen as well, and adds everything the game logs itself; "More details" adds what repeats while playing, such as the wear and drain ticks (the icon button next to the switch deletes the log files).
 
 Known limitations:
 

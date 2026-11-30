@@ -1,3 +1,4 @@
+using static NorasJalopyMods.ModLog;
 namespace NorasJalopyMods
 {
     // No Wear (part condition) and No Drain (fluids, battery charge): the patch replaces each wear
@@ -22,7 +23,7 @@ namespace NorasJalopyMods
         // Many sites run every frame, often with amount 0; only real wear is reported.
         static void Report(int category, bool wear)
         {
-            if (wear) { Messages.Log(ModKeys.NoWear[category], Names[category]); }
+            if (wear) { Log(Level.Trace, Names[category]); }
         }
 
         // Battery keeps its charge while the engine runs (a QoL mod): of the battery sites only the
@@ -37,7 +38,7 @@ namespace NorasJalopyMods
             if (whileRunning == null) { whileRunning = Settings.On(ModKeys.BatteryWhileEngineRuns); }
             if (!whileRunning.Value) { return false; }
             if (!EngineRunning()) { return false; }
-            Messages.Log(ModKeys.BatteryWhileEngineRuns, "Battery keeps its charge while the engine runs");
+            Log(Level.Trace, "Battery keeps its charge while the engine runs");
             return true;
         }
 

@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -30,7 +31,7 @@ namespace NorasJalopyMods
         {
             if (kitUnlimited == null) { kitUnlimited = Settings.On(ModKeys.RepairKitUnlimited); }
             if (!kitUnlimited.Value) { return spent + (Super ? Mathf.Min(used, 1f) : used); }
-            Messages.Log(ModKeys.RepairKitUnlimited, "Repair kit unlimited: the kit is not used up");
+            Log(Level.Info, "Repair kit unlimited: the kit is not used up");
             return spent;
         }
 
@@ -39,7 +40,7 @@ namespace NorasJalopyMods
         public static float RepairCap(float cap)
         {
             if (!Super) { return cap; }
-            Messages.Log(ModKeys.SuperRepairKit, "Super repair kit: full repair");
+            Log(Level.Info, "Super repair kit: full repair");
             return float.PositiveInfinity;
         }
 
@@ -49,7 +50,7 @@ namespace NorasJalopyMods
         {
             if (tyreKitUnlimited == null) { tyreKitUnlimited = Settings.On(ModKeys.TyreKitUnlimited); }
             if (!tyreKitUnlimited.Value || (object)kit == null) { kit.Destroy(); return; }
-            Messages.Log(ModKeys.TyreKitUnlimited, "Tyre repair kit unlimited: the kit stays");
+            Log(Level.Info, "Tyre repair kit unlimited: the kit stays");
             kit.restrictAction = false;
             // RepairKit._camera is private; the player's camera holds the only DragRigidbody.
             DragRigidbody drag = Object.FindObjectOfType(typeof(DragRigidbody)) as DragRigidbody;
@@ -69,7 +70,7 @@ namespace NorasJalopyMods
         // "Pickup" with an EngineComponent whose condition is below its durability.
         public static void Inspect(RepairKit kit, GameObject target)
         {
-            if (!Messages.Enabled) { return; }
+            if (!ModLog.On(Level.Debug)) { return; }
             Describe(kit, target);
         }
 
@@ -85,7 +86,7 @@ namespace NorasJalopyMods
             ObjectPickup own = kit.GetComponent(typeof(ObjectPickup)) as ObjectPickup;
             if (own != null && !own.isPurchased) { text += ", kit not paid"; }
             if (kit.restrictAction) { text += ", kit busy"; }
-            Messages.Log("RepairKits.Inspect", text);
+            Log(Level.Debug, text);
         }
 
         static bool AlwaysRepairs
@@ -103,7 +104,7 @@ namespace NorasJalopyMods
         public static float RackLevel(float level)
         {
             if (!Super) { return level; }
-            Messages.Log(ModKeys.SuperRepairKit + ".Rack", "Super repair kit: the tool rack repairs fully");
+            Log(Level.Info, "Super repair kit: the tool rack repairs fully");
             return 1f;
         }
 
@@ -123,7 +124,7 @@ namespace NorasJalopyMods
             if (tyre == null || (!AlwaysRepairs && !Super)) { return repaired; }
             float condition = Super ? tyre.durability : Mathf.Min(tyre.condition + 1f, tyre.durability);
             string mod = Super ? "Super repair kit" : "Tyre repair kit always repairs";
-            Messages.Log(ModKeys.TyreKitAlwaysRepairs + ".Repaired", mod + ": tyre condition " + tyre.condition.ToString("0.00") + " -> " + condition.ToString("0.00") + " of " + tyre.durability);
+            Log(Level.Info, mod + ": tyre condition " + tyre.condition.ToString("0.00") + " -> " + condition.ToString("0.00") + " of " + tyre.durability);
             return condition;
         }
 
@@ -132,7 +133,7 @@ namespace NorasJalopyMods
         public static int InEngine(int inEngine)
         {
             if (!AlwaysRepairs || inEngine == 1) { return inEngine; }
-            Messages.Log(ModKeys.TyreKitAlwaysRepairs + ".Loose", "Tyre repair kit always repairs: works on a loose tyre");
+            Log(Level.Info, "Tyre repair kit always repairs: works on a loose tyre");
             return 1;
         }
 
@@ -141,7 +142,7 @@ namespace NorasJalopyMods
         public static float PopCondition(float min, float max)
         {
             if (!AlwaysRepairs) { return Random.Range(min, max); }
-            Messages.Log(ModKeys.TyreKitAlwaysRepairs, "Tyre repair kit always repairs: no early blow-out for this tyre");
+            Log(Level.Info, "Tyre repair kit always repairs: no early blow-out for this tyre");
             return 0f;
         }
     }

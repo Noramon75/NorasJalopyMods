@@ -1,3 +1,4 @@
+using static NorasJalopyMods.ModLog;
 namespace NorasJalopyMods
 {
     // Sponge never runs out and Super cleaner. A wipe with the sponge (Sponge.Dirty) sends "Clean"
@@ -13,7 +14,7 @@ namespace NorasJalopyMods
         {
             if (sponge == null) { sponge = Settings.On(ModKeys.SpongeUnlimited); }
             if (!sponge.Value) { return 1; }
-            Messages.Log(ModKeys.SpongeUnlimited, "Sponge never runs out: the sponge stays clean");
+            Log(Level.Info, "Sponge never runs out: the sponge stays clean");
             return 0;
         }
 
@@ -22,7 +23,7 @@ namespace NorasJalopyMods
         {
             if (super == null) { super = Settings.On(ModKeys.SuperCleaner); }
             if (!super.Value) { return alpha; }
-            Messages.Log(ModKeys.SuperCleaner, "Super cleaner cleaned the part in one wipe");
+            Log(Level.Info, "Super cleaner cleaned the part in one wipe");
             return 0f;
         }
     }

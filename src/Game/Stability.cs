@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Reflection;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -33,7 +34,7 @@ namespace NorasJalopyMods
             if (done || !Settings.On(ModKeys.PreCompile)) { return; }
             done = true;
             try { CompileAll(); }
-            catch (Exception e) { Settings.Log("pre-compile failed: " + e.Message); }
+            catch (Exception e) { Log(Level.Error, "pre-compile failed: " + e.Message); }
         }
 
         static void CompileAll()
@@ -55,8 +56,7 @@ namespace NorasJalopyMods
                 }
             }
             string text = "Pre-compile game code: " + compiled + " methods in " + watch.Elapsed.TotalSeconds.ToString("0.0") + " s (" + skipped + " skipped)";
-            Settings.Log(text);
-            Messages.ShowAnywhere(ModKeys.PreCompile, text);
+            Log(Level.Info, text);
         }
 
         // Mono compiles a method when its function pointer is requested.

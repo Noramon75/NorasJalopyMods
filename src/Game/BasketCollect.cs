@@ -1,6 +1,7 @@
 using System;
 using System.Reflection;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -69,7 +70,7 @@ namespace NorasJalopyMods
         {
             if (!On || clicked == null) { return; }
             try { Decide(clicked); }
-            catch (Exception e) { Settings.Log("basket collects: " + e.Message); Reset(); }
+            catch (Exception e) { Log(Level.Error, "basket collects: " + e.Message); Reset(); }
         }
 
         // Prefix of DragRigidbody.Update (every frame): runs the state machine.
@@ -78,11 +79,11 @@ namespace NorasJalopyMods
             if (watched != null)
             {
                 try { Watch(hands); }
-                catch (Exception e) { Settings.Log("basket collects: " + e.Message); watched = null; }
+                catch (Exception e) { Log(Level.Error, "basket collects: " + e.Message); watched = null; }
             }
             if (phase == Phase.Idle) { return; }
             try { Step(hands); }
-            catch (Exception e) { Settings.Log("basket collects: " + e.Message); Reset(); }
+            catch (Exception e) { Log(Level.Error, "basket collects: " + e.Message); Reset(); }
         }
 
         static void Decide(ObjectPickup clicked)
@@ -304,7 +305,7 @@ namespace NorasJalopyMods
             string slot = item.inventoryPlacedAt == null ? "?" : item.inventoryPlacedAt.name;
             InventoryLogic inventory = Carried(basket);
             Debug("done: " + item.name + " is in " + basket.name + " (slot " + slot + ", free slots " + (inventory == null ? "?" : inventory.slotsAvailable.ToString()) + "); hands " + Describe(hands));
-            Messages.Log(ModKeys.BasketCollects, Prefix + item.name + " into " + basket.name);
+            Log(Level.Info, Prefix + item.name + " into " + basket.name);
             MatchLayer(hands, item.gameObject, basket);
             watched = item;
             watchedBasket = basket;
@@ -448,14 +449,13 @@ namespace NorasJalopyMods
         // Step lines go to the log only (unthrottled, greppable by the prefix).
         static void Debug(string text)
         {
-            if (Messages.Enabled) { Settings.Log(Prefix + text); }
+            Log(Level.Trace, Prefix + text);
         }
 
-        // Decisions and results in the log as "mod acted" (Messages.Log); the key per text
-        // keeps a repeat of the same line from flooding the screen.
+        // Decisions and results (Info); ModLog leaves out a repeat of the same line.
         static void Screen(string text)
         {
-            Messages.Log(ModKeys.BasketCollects + "." + text, Prefix + text);
+            Log(Level.Info, Prefix + text);
         }
     }
 }

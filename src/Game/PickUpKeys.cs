@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -39,20 +40,20 @@ namespace NorasJalopyMods
                 var player = hands.transform.parent == null ? null : hands.transform.parent.GetComponent(typeof(RigidbodyController)) as RigidbodyController;
                 if (item.collider == null || !item.collider.enabled || hands.pickingUp || player == null || !player.enabled)
                 {
-                    Messages.Show("ExtraButtons." + action + ".Busy", "Extra buttons: " + action + " cannot be taken now");
+                    Log(Level.Debug, "Extra buttons: " + action + " cannot be taken now");
                     return;
                 }
-                Messages.Log("ExtraButtons." + action, "Extra buttons: " + action);
+                Log(Level.Info, "Extra buttons: " + action);
                 if (item is PassportLogic || item is Wallet) { Remember(go); }
                 hands.pickingUp = true;
                 go.SendMessage("PickUp", SendMessageOptions.DontRequireReceiver);
             }
-            catch (System.Exception e) { Settings.Log("pick-up key: " + e.Message); }
+            catch (System.Exception e) { Log(Level.Error, "pick-up key: " + e.Message); }
         }
 
         static void Missing(string action)
         {
-            Messages.Show("ExtraButtons." + action + ".Missing", "Extra buttons: " + action + " not in the car");
+            Log(Level.Debug, "Extra buttons: " + action + " not in the car");
         }
 
         // An open book has its collider off (PickUp) and isBookOpen on (set when the opening tween
@@ -110,7 +111,7 @@ namespace NorasJalopyMods
                 : hands.droppingOff ? "dropping off" : hands.pickingUp ? "picking up" : null;
             if (reason != null)
             {
-                Messages.Show("ExtraButtons." + action + ".Busy", "Extra buttons: " + action + " cannot be put back now (" + reason + ")");
+                Log(Level.Debug, "Extra buttons: " + action + " cannot be put back now (" + reason + ")");
                 return;
             }
             PlayerHands.Release(hands, held);
@@ -135,7 +136,7 @@ namespace NorasJalopyMods
                 holder.SendMessage("DropOff", SendMessageOptions.DontRequireReceiver);
             }
             held.SendMessage("AllowFunctionality", SendMessageOptions.DontRequireReceiver);
-            Messages.Log("ExtraButtons." + action + ".PutBack", "Extra buttons: " + action + " put back");
+            Log(Level.Info, "Extra buttons: " + action + " put back");
         }
 
         // The place counts as taken only by another item: HoldingLogic.isOccupied stays set after the
@@ -164,10 +165,10 @@ namespace NorasJalopyMods
             var menu = camera == null ? null : camera.GetComponent(typeof(mainMenu)) as mainMenu;
             if (hands == null || menu == null || hands.inputRestrictDropPress)
             {
-                Messages.Show("ExtraButtons." + action + ".Busy", "Extra buttons: " + action + " cannot be put back now");
+                Log(Level.Debug, "Extra buttons: " + action + " cannot be put back now");
                 return;
             }
-            Messages.Log("ExtraButtons." + action + ".PutBack", "Extra buttons: " + action + " put back");
+            Log(Level.Info, "Extra buttons: " + action + " put back");
             var map = item as MapLogic;
             if (map != null) { CloseMap(map, menu); return; }
             var manual = (MagazineLogic)item;

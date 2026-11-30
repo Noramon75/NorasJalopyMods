@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -25,7 +26,7 @@ namespace NorasJalopyMods
             ObjectPickup pickup = part.GetComponent(typeof(ObjectPickup)) as ObjectPickup;
             if (pickup == null) { return; }
             pickup.SetPriceTag();
-            Messages.Log(ModKeys.RepairedPartsValue, "Repaired parts gain value: new sell value " + pickup.sellValue);
+            Log(Level.Info, "Repaired parts gain value: new sell value " + pickup.sellValue);
         }
 
         // Replaces clock.AlarmGo() in AlarmClock.Start (the clock at home rings when the game starts).
@@ -34,7 +35,7 @@ namespace NorasJalopyMods
         {
             if (silentAlarm == null) { silentAlarm = Settings.On(ModKeys.SilentAlarmClock); }
             if (!silentAlarm.Value) { clock.AlarmGo(); return; }
-            Messages.Log(ModKeys.SilentAlarmClock, "Silent alarm clock: the alarm did not ring");
+            Log(Level.Info, "Silent alarm clock: the alarm did not ring");
         }
 
         // Start of MirrorLogic.Start. MirrorLogic moves every clickable flap of the car: the wing
@@ -50,7 +51,7 @@ namespace NorasJalopyMods
             if (t == null || t.name.IndexOf(WingMirror, System.StringComparison.Ordinal) < 0) { return; }
             t.localRotation = Quaternion.Euler(m.positionRotation[1]);
             m.currentPos = 1;
-            Messages.Log(ModKeys.MirrorPosition + "." + t.name, "Mirror " + t.name + " set to its second position");
+            Log(Level.Info, "Mirror " + t.name + " set to its second position");
         }
 
         // Start of CarLogic.Update: hides the bundle on the back seat (GameObject "backseatJunk",
@@ -62,7 +63,7 @@ namespace NorasJalopyMods
             GameObject junk = GameObject.Find("backseatJunk");
             if (junk == null) { return; }
             junk.SetActive(false);
-            Messages.Log(ModKeys.RemoveBackSeatBundle, "Back seat bundle removed");
+            Log(Level.Info, "Back seat bundle removed");
         }
     }
 }

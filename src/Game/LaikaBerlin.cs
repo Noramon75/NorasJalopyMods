@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -24,7 +25,7 @@ namespace NorasJalopyMods
             LaikaBerlinDriver driver = rg.gameObject.AddComponent(typeof(LaikaBerlinDriver)) as LaikaBerlinDriver;
             driver.Generator = rg;
             driver.Always = mode == "always";
-            Settings.Log("laika berlin: attached (" + mode + ")");
+            Log(Level.Info, "laika berlin: attached (" + mode + ")");
         }
     }
 
@@ -51,7 +52,7 @@ namespace NorasJalopyMods
             if (!Always && !StoryFinished()) { return; }
             handled = start.GetInstanceID();
             try { LaikaShopOpener.Open(building); }
-            catch (Exception e) { Settings.Log("laika berlin: opening failed: " + e); }
+            catch (Exception e) { Log(Level.Error, "laika berlin: opening failed: " + e); }
         }
 
         static bool StoryFinished()
@@ -66,19 +67,19 @@ namespace NorasJalopyMods
         public static void Open(Transform b)
         {
             LaikaBuilding town = TownShop();
-            Settings.Log("laika berlin: opening " + b.name + ", town shop " + (town != null ? "found" : "not found"));
+            Log(Level.Info, "laika berlin: opening " + b.name + ", town shop " + (town != null ? "found" : "not found"));
             Step("doors", () => UnlockDoors(b));
             Step("boards", () => RemoveBoards(b));
             Step("shopkeeper", () => AddShopkeeper(b, town));
             Step("catalogue", () => AddCatalogue(b, town));
             Step("delivery", () => MoveDelivery(b, town));
-            Messages.Log(ModKeys.LaikaBerlin, "Laika shop in Berlin: open");
+            Log(Level.Info, "Laika shop in Berlin: open");
         }
 
         static void Step(string name, Action action)
         {
             try { action(); }
-            catch (Exception e) { Settings.Log("laika berlin: " + name + " failed: " + e); }
+            catch (Exception e) { Log(Level.Error, "laika berlin: " + name + " failed: " + e); }
         }
 
         // The town shop prefab (LaikaBuilding, no parent, not a "(Clone)" in a town), in memory because
@@ -109,7 +110,7 @@ namespace NorasJalopyMods
                 door.isLocked = false;
                 n++;
             }
-            Settings.Log("laika berlin: unlocked " + n + " door leaves");
+            Log(Level.Info, "laika berlin: unlocked " + n + " door leaves");
         }
 
         // The shop is boarded up from inside with plasterboard panels (RoomDetails/Wall_plastaboard_*,
@@ -130,7 +131,7 @@ namespace NorasJalopyMods
                 panel.gameObject.SetActive(false);
                 n++;
             }
-            Settings.Log("laika berlin: removed " + n + " plasterboard panels");
+            Log(Level.Info, "laika berlin: removed " + n + " plasterboard panels");
         }
 
         // The shopkeeper Laika_Driver_02 is present but inactive; LaikaBuilding greets, thanks after an
@@ -138,7 +139,7 @@ namespace NorasJalopyMods
         static void AddShopkeeper(Transform b, LaikaBuilding town)
         {
             Transform teller = b.Find("Laika_Driver_02");
-            if (teller == null) { Settings.Log("laika berlin: no shopkeeper"); return; }
+            if (teller == null) { Log(Level.Warn, "laika berlin: no shopkeeper"); return; }
             if (b.GetComponent(typeof(LaikaBuilding)) == null)
             {
                 LaikaBuilding shop = b.gameObject.AddComponent(typeof(LaikaBuilding)) as LaikaBuilding;
@@ -171,7 +172,7 @@ namespace NorasJalopyMods
         {
             Transform holder = b.Find("MagazineHolder");
             Transform source = town != null ? town.transform.Find("MagazineHolder/LaikaCatalogue") : null;
-            if (holder == null || source == null) { Settings.Log("laika berlin: no catalogue holder or source"); return; }
+            if (holder == null || source == null) { Log(Level.Warn, "laika berlin: no catalogue holder or source"); return; }
             bool wasActive = source.gameObject.activeSelf;
             source.gameObject.SetActive(false);
             GameObject clone;
@@ -183,7 +184,7 @@ namespace NorasJalopyMods
             clone.transform.localRotation = source.localRotation;
             clone.transform.localScale = source.localScale;
             int remapped = Remap(clone, town.transform, b);
-            Settings.Log("laika berlin: catalogue cloned, " + remapped + " references moved to Berlin");
+            Log(Level.Info, "laika berlin: catalogue cloned, " + remapped + " references moved to Berlin");
             // The home prefab's own start-area catalogue (3 extras) gives way to the full one.
             foreach (Transform child in holder)
             {
@@ -259,7 +260,7 @@ namespace NorasJalopyMods
             Transform target = path.Length == 0 ? b : b.Find(path);
             if (target == null)
             {
-                Settings.Log("laika berlin: no Berlin match for " + owner.GetType().Name + "." + field + " -> " + path);
+                Log(Level.Warn, "laika berlin: no Berlin match for " + owner.GetType().Name + "." + field + " -> " + path);
                 return false;
             }
             if (type == typeof(GameObject)) { mapped = target.gameObject; }
@@ -267,7 +268,7 @@ namespace NorasJalopyMods
             else { mapped = target.GetComponent(type); }
             if (mapped == null)
             {
-                Settings.Log("laika berlin: no " + type.Name + " on Berlin's " + path + " for " + owner.GetType().Name + "." + field);
+                Log(Level.Warn, "laika berlin: no " + type.Name + " on Berlin's " + path + " for " + owner.GetType().Name + "." + field);
                 return false;
             }
             return true;

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -75,11 +76,11 @@ namespace NorasJalopyMods
             if (DriveOn)
             {
                 try { WatchRelease(border); }
-                catch (Exception e) { releasedBorder = null; Settings.Log("Drive on after border control: " + e.Message); }
+                catch (Exception e) { releasedBorder = null; Log(Level.Error, "Drive on after border control: " + e.Message); }
             }
             if (!Passport && !Fines) { return; }
             try { Step(border); }
-            catch (Exception e) { Settings.Log("Border automation: " + e.Message); }
+            catch (Exception e) { Log(Level.Error, "Border automation: " + e.Message); }
         }
 
         // Drive on after border control. The border hands the car back only in OpenGate's main
@@ -134,12 +135,12 @@ namespace NorasJalopyMods
                 DriveOnShow("NoDrive", "driving mode not entered (" + blocked + ")");
                 return;
             }
-            if (Messages.Enabled && blocked != lastBlocked) { lastBlocked = blocked; Settings.Log("Drive on after border control: waiting (" + blocked + ")"); }
+            if (blocked != lastBlocked) { lastBlocked = blocked; Log(Level.Debug, "Drive on after border control: waiting (" + blocked + ")"); }
         }
 
         static void DriveOnShow(string key, string text)
         {
-            Messages.Log(ModKeys.BorderDriveOn + "." + key, "Drive on after border control: " + text);
+            Log(Level.Info, "Drive on after border control: " + text);
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -162,7 +163,7 @@ namespace NorasJalopyMods
                 {
                     handed[id] = true;
                     drag.isHolding1 = pass;
-                    Messages.Log(ModKeys.AutoPassport, "Border: passport handed over");
+                    Log(Level.Info, "Border: passport handed over");
                     border.ActionRelay();
                 }
                 return;
@@ -195,7 +196,7 @@ namespace NorasJalopyMods
 
             bool wasHeld = drag.isHolding1 == walletObject;
             drag.isHolding1 = walletObject;
-            Messages.Log(ModKeys.AutoPayFines, "Border: fine of " + fine + " paid");
+            Log(Level.Info, "Border: fine of " + fine + " paid");
             border.ActionRelay();
             // ActionRelay leaves the wallet in the hand (the player's own click does too).
             if (!wasHeld && drag.isHolding1 == walletObject) { drag.isHolding1 = null; }
@@ -214,7 +215,7 @@ namespace NorasJalopyMods
                 // player crosses this border now (World info's Region).
                 if (InfoText.Enabled) { InfoText.Crossed(generator); }
             }
-            catch (Exception e) { Settings.Log("Border route: " + e.Message); }
+            catch (Exception e) { Log(Level.Error, "Border route: " + e.Message); }
         }
 
         // Start of CarLogic.Update (every frame, one car): the way on also needs a route where the
@@ -229,7 +230,7 @@ namespace NorasJalopyMods
             if (now < nextGateCheck) { return; }
             nextGateCheck = now + GateInterval;
             try { CheckGates(car); }
-            catch (Exception e) { Settings.Log("Gate route: " + e.Message); }
+            catch (Exception e) { Log(Level.Error, "Gate route: " + e.Message); }
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -291,7 +292,7 @@ namespace NorasJalopyMods
             if (chosen && bookOpen && map != null)
             {
                 mainMenu menu = UnityEngine.Object.FindObjectOfType(typeof(mainMenu)) as mainMenu;
-                if (menu != null) { PickUpKeys.CloseMap(map, menu); Messages.Log(ModKeys.AutoRoute + ".Book", "Gate: travel book closed"); }
+                if (menu != null) { PickUpKeys.CloseMap(map, menu); Log(Level.Info, "Gate: travel book closed"); }
             }
             // A turn without a chosen route would leave the direction on "head back" for the
             // player's own choice in the map book, which then spawns a route home although the map
@@ -307,7 +308,7 @@ namespace NorasJalopyMods
                 // The same target as GateOpen (x 37.5 on the last level, else 15), but faster, so the
                 // gate is open before the car arrives; the newer tween replaces the game's.
                 iTween.MoveTo(hub.gateObj, iTween.Hash("x", generator.routeLevel == 6 ? 37.5f : 15f, "time", GateOpenSeconds, "islocal", true, "easetype", "easeoutsine"));
-                Messages.Log(ModKeys.AutoRoute + ".TownGate", "Gate: town gate opened");
+                Log(Level.Info, "Gate: town gate opened");
             }
         }
 
@@ -327,7 +328,7 @@ namespace NorasJalopyMods
                 map.ChangeMap1();
                 if (!bookOpen) { HidePages(map); }
             }
-            Messages.Log(ModKeys.AutoRoute + ".Home", "Gate: direction set to head back");
+            Log(Level.Info, "Gate: direction set to head back");
             return true;
         }
 
@@ -344,7 +345,7 @@ namespace NorasJalopyMods
                 map.ChangeMap2();
                 if (!bookOpen) { HidePages(map); }
             }
-            Settings.Log("Gate route: no route could be chosen after turning home; direction set back to on");
+            Log(Level.Info, "Gate route: no route could be chosen after turning home; direction set back to on");
         }
 
         // ChangeMap1/2 are the direction button's page code: they switch the route texts and a
@@ -372,13 +373,13 @@ namespace NorasJalopyMods
 
         static float nextGateLog;
 
-        // Diagnostics (the fence in Tarnovo): why no route was chosen, into
-        // the log only, with debug messages on, at most every 2 seconds.
+        // Diagnostics (the fence in Tarnovo): why no route was chosen, at level Trace, at most every
+        // 2 seconds.
         static void GateLog(float now, string reason)
         {
-            if (!Messages.Enabled || now < nextGateLog) { return; }
+            if (!ModLog.On(Level.Trace) || now < nextGateLog) { return; }
             nextGateLog = now + 2f;
-            Settings.Log("Gate route: " + reason);
+            Log(Level.Trace, "Gate route: " + reason);
         }
         static float Distance(Vector3 position, GameObject gate)
         {
@@ -432,7 +433,7 @@ namespace NorasJalopyMods
                 case 2: generator.SpawnRoute2(); break;
                 case 3: generator.SpawnRoute3(); break;
             }
-            Messages.Log(ModKeys.AutoRoute, label + ": route " + chosen.routeNumber + " chosen (" + chosen.distance + ")");
+            Log(Level.Info, label + ": route " + chosen.routeNumber + " chosen (" + chosen.distance + ")");
             ShowRouteInfo(generator, chosen);
             return true;
         }

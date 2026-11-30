@@ -1,3 +1,4 @@
+using static NorasJalopyMods.ModLog;
 namespace NorasJalopyMods
 {
     // No border search (cheat): where the papers check (BorderLogic.ReadThroughPapers) starts the
@@ -17,10 +18,10 @@ namespace NorasJalopyMods
             {
                 if (!on.Value)
                 {
-                    Messages.Log("BorderSearch.Start", "Border guard starts the search (No border search is off)");
+                    Log(Level.Info, "Border guard starts the search (No border search is off)");
                     return coroutine;
                 }
-                Messages.Log(ModKeys.NoBorderSearch, "Border search skipped (No border search)");
+                Log(Level.Info, "Border search skipped (No border search)");
                 return NoSearch;
             }
             return coroutine;

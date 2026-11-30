@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -22,16 +23,16 @@ namespace NorasJalopyMods
                 if (rg == null || Application.loadedLevelName != GameScene) { return; }
                 if (rg.GetComponent(typeof(MiniLaikaBuilder)) != null) { return; }
                 // Reset leaves the patched DLL installed with every mod off; nothing shows then.
-                if (!Settings.On(ModKeys.AnyModActive)) { Report("Off", "not shown, no mod is on"); return; }
+                if (!Settings.On(ModKeys.AnyModActive)) { Report(Level.Info, "not shown, no mod is on"); return; }
                 rg.gameObject.AddComponent(typeof(MiniLaikaBuilder));
             }
-            catch (Exception e) { Settings.Log("mini laika: attach failed: " + e.Message); }
+            catch (Exception e) { Log(Level.Error, "mini laika: attach failed: " + e.Message); }
         }
 
-        // A debug line (only with debug messages on); one key per topic, so the build lines all show.
-        internal static void Report(string topic, string text)
+        // A line of the Mini Laika at the given level (ModLog).
+        internal static void Report(Level level, string text)
         {
-            Messages.Log("MiniLaika." + topic, "Mini Laika: " + text);
+            Log(level, "Mini Laika: " + text);
         }
     }
 
@@ -55,7 +56,7 @@ namespace NorasJalopyMods
             tries++;
             bool done;
             try { done = MiniLaikaModel.TryBuild(tries >= MaxTries); }
-            catch (Exception e) { Settings.Log("mini laika: build failed: " + e); done = true; }
+            catch (Exception e) { Log(Level.Error, "mini laika: build failed: " + e); done = true; }
             if (done || tries >= MaxTries) { Destroy(this); }
         }
     }
@@ -125,9 +126,9 @@ namespace NorasJalopyMods
         {
             if (GameObject.Find(MiniLaika.ObjectName) != null) { return true; }
             CarLogic car = Scene.LogicOf(Scene.CarObject());
-            if (car == null) { if (last) { Settings.Log("mini laika: no car found"); } return false; }
+            if (car == null) { if (last) { Log(Level.Warn, "mini laika: no car found"); } return false; }
             Transform mirror = FindMirror(car.transform);
-            if (mirror == null) { if (last) { Settings.Log("mini laika: no rear-view mirror found"); } return false; }
+            if (mirror == null) { if (last) { Log(Level.Warn, "mini laika: no rear-view mirror found"); } return false; }
 
             Transform frame = car.transform;
             // Frame < TweenHolder < FrameHolder; the wheels are siblings of TweenHolder.
@@ -137,7 +138,7 @@ namespace NorasJalopyMods
             Collect(root, toCar, car, parts, false, false);
             CollectRightDoor(car, root, toCar, parts);
             AddRoadTyres(root, toCar, parts);
-            if (parts.Count == 0) { if (last) { Settings.Log("mini laika: no car parts found"); } return false; }
+            if (parts.Count == 0) { if (last) { Log(Level.Warn, "mini laika: no car parts found"); } return false; }
 
             Build(car, frame, mirror, parts);
             return true;
@@ -177,7 +178,7 @@ namespace NorasJalopyMods
         static void AddRoadTyres(Transform root, Matrix4x4 toCar, List<Part> parts)
         {
             Transform template = FindRoadTyre();
-            if (template == null) { Settings.Log("mini laika: no road tyre found"); return; }
+            if (template == null) { Log(Level.Warn, "mini laika: no road tyre found"); return; }
             // The tyre's renderers relative to its root.
             List<Part> pieces = new List<Part>();
             foreach (Component c in template.GetComponentsInChildren(typeof(MeshFilter), true))
@@ -216,7 +217,7 @@ namespace NorasJalopyMods
                     parts.Add(new Part { Mesh = piece.Mesh, Materials = piece.Materials, Pose = at * piece.Pose, Keep = true });
                 }
             }
-            MiniLaika.Report("wheel", suspensions.Count + " road tyres from " + template.name + " (" + pieces.Count + " pieces each)");
+            MiniLaika.Report(Level.Debug, suspensions.Count + " road tyres from " + template.name + " (" + pieces.Count + " pieces each)");
         }
 
         // A road tyre object (scene instance or prefab); all three hardnesses share the meshes.
@@ -347,8 +348,8 @@ namespace NorasJalopyMods
                 mr.receiveShadows = false;
                 if (part.Lamp != 0) { lampRenderers.Add(mr); lampKinds.Add(part.Lamp); }
             }
-            MiniLaika.Report("parts", parts.Count + " parts cloned, scale " + scale.ToString("0.0000") + ", length " + length.ToString("0.00") + " units");
-            MiniLaika.Report("shader", "body shader " + mats.ShaderName + (mats.Replaced > 0 ? ", " + mats.Replaced + " other materials replaced" : ""));
+            MiniLaika.Report(Level.Debug, parts.Count + " parts cloned, scale " + scale.ToString("0.0000") + ", length " + length.ToString("0.00") + " units");
+            MiniLaika.Report(Level.Debug, "body shader " + mats.ShaderName + (mats.Replaced > 0 ? ", " + mats.Replaced + " other materials replaced" : ""));
 
             // String from the mirror down to the roof.
             GameObject str = Child(rootObject.transform, "String", layer);
@@ -641,7 +642,7 @@ namespace NorasJalopyMods
                 font = FindFont();
                 textMat = TextMaterial(font);
                 cheats = Settings.On(ModKeys.CheatsActive);
-                MiniLaika.Report("cheat", "cheat line " + (cheats ? "on" : "off"));
+                MiniLaika.Report(Level.Debug, "cheat line " + (cheats ? "on" : "off"));
                 Layout(a - rim, b - rim);
             }
 
@@ -649,13 +650,13 @@ namespace NorasJalopyMods
             {
                 foreach (UnityEngine.Object o in Resources.FindObjectsOfTypeAll(typeof(Font)))
                 {
-                    if (o.name == "SNAP IT") { MiniLaika.Report("font", "font SNAP IT (Snap ITC)"); return (Font)o; }
+                    if (o.name == "SNAP IT") { MiniLaika.Report(Level.Debug, "font SNAP IT (Snap ITC)"); return (Font)o; }
                 }
                 // resources.assets lists it as "fonts/snap it".
                 Font f = Resources.Load("fonts/snap it", typeof(Font)) as Font;
-                if (f != null) { MiniLaika.Report("font", "font SNAP IT loaded from resources"); return f; }
-                Settings.Log("mini laika: font SNAP IT not found, using Arial");
-                MiniLaika.Report("font", "font SNAP IT not found, Arial");
+                if (f != null) { MiniLaika.Report(Level.Debug, "font SNAP IT loaded from resources"); return f; }
+                Log(Level.Warn, "mini laika: font SNAP IT not found, using Arial");
+                MiniLaika.Report(Level.Warn, "font SNAP IT not found, Arial");
                 return Resources.GetBuiltinResource(typeof(Font), "Arial.ttf") as Font;
             }
 
@@ -670,15 +671,15 @@ namespace NorasJalopyMods
                 Shader s = Shader.Find("Unlit/Text");
                 if (s == null || font == null)
                 {
-                    Settings.Log("mini laika: shader Unlit/Text not found, the print uses the font's own material");
-                    MiniLaika.Report("textshader", "text shader Unlit/Text not found, font material");
+                    Log(Level.Warn, "mini laika: shader Unlit/Text not found, the print uses the font's own material");
+                    MiniLaika.Report(Level.Warn, "text shader Unlit/Text not found, font material");
                     return font != null ? font.material : null;
                 }
                 Material m = new Material(s);
                 m.mainTexture = font.material.mainTexture;
                 // Drawn after the opaque car parts.
                 m.renderQueue = 3000;
-                MiniLaika.Report("textshader", "text shader Unlit/Text");
+                MiniLaika.Report(Level.Debug, "text shader Unlit/Text");
                 return m;
             }
 
@@ -737,7 +738,7 @@ namespace NorasJalopyMods
                 offsets[0] = new Vector3(0f, mainHalf + gap + top.size.y * small / 2f, 0f) - top.center * small;
                 offsets[1] = -main.center * f;
                 offsets[2] = new Vector3(0f, -(mainHalf + gap + bottom.size.y * small / 2f), 0f) - bottom.center * small;
-                MiniLaika.Report("layout", "sticker text: main " + f.ToString("0.000") + ", lines above/below " + small.ToString("0.000") + " (" + (small / Mathf.Max(f, 1e-6f) * 100f).ToString("0") + " %)");
+                MiniLaika.Report(Level.Debug, "sticker text: main " + f.ToString("0.000") + ", lines above/below " + small.ToString("0.000") + " (" + (small / Mathf.Max(f, 1e-6f) * 100f).ToString("0") + " %)");
             }
 
             static bool Inside(float x, float y, float ea, float eb)
@@ -910,9 +911,9 @@ namespace NorasJalopyMods
                         : on == 1 ? car.frontHeadlightMatOn : kinds[i] == 1 ? car.frontHeadlightMatOff : car.frontHeadlightMatOff2;
                     if (m != null) { renderers[i].sharedMaterial = m; }
                 }
-                MiniLaika.Report("lamps", "lamps " + (on == 1 ? "on" : "off") + " at " + h.ToString("0.0") + " h (" + renderers.Count + " lamps)");
+                MiniLaika.Report(Level.Info, "lamps " + (on == 1 ? "on" : "off") + " at " + h.ToString("0.0") + " h (" + renderers.Count + " lamps)");
             }
-            catch (System.Exception e) { Settings.Log("mini laika: lamps: " + e.Message); nextCheck = Time.time + 30f; }
+            catch (System.Exception e) { Log(Level.Error, "mini laika: lamps: " + e.Message); nextCheck = Time.time + 30f; }
         }
     }
 }

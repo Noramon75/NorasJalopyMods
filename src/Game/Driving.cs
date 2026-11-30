@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -83,10 +84,10 @@ namespace NorasJalopyMods
                 Rigidbody body = collider == null ? null : collider.attachedRigidbody;
                 CarControleScript car = body == null ? null : body.transform.root.GetComponent(typeof(CarControleScript)) as CarControleScript;
                 if (car == null || car.currentSpeed > 0.5f) { return 0f; }
-                if (!reverseShown) { reverseShown = true; Messages.Log(ModKeys.HighAcceleration + ".Reverse", "High acceleration: reverse torque x" + (1f + SlopeBoost.HighAccelerationExtra)); }
+                if (!reverseShown) { reverseShown = true; Log(Level.Info, "High acceleration: reverse torque x" + (1f + SlopeBoost.HighAccelerationExtra)); }
                 return SlopeBoost.HighAccelerationExtra;
             }
-            if (!forwardShown) { forwardShown = true; Messages.Log(ModKeys.HighAcceleration, "High acceleration: torque x" + (1f + SlopeBoost.HighAccelerationExtra)); }
+            if (!forwardShown) { forwardShown = true; Log(Level.Info, "High acceleration: torque x" + (1f + SlopeBoost.HighAccelerationExtra)); }
             return SlopeBoost.HighAccelerationExtra;
         }
 
@@ -98,7 +99,7 @@ namespace NorasJalopyMods
             if (high == null) { high = Settings.On(ModKeys.HighAcceleration); }
             if (!high.Value || (object)hands == null) { return; }
             hands.pushPower *= 1f + SlopeBoost.HighAccelerationExtra;
-            if (Messages.Enabled) { Settings.Log("High acceleration: push force " + hands.pushPower); }
+            Log(Level.Trace, "High acceleration: push force " + hands.pushPower);
         }
 
         // The share added to the game's torque of this step, 0 when no assistance applies.
@@ -111,8 +112,8 @@ namespace NorasJalopyMods
             float share = SlopeBoost.Extra(on.Value, minSpeed.Value, speed, slope);
             if (share <= 0f) { return 0f; }
             string text = "uphill " + Mathf.RoundToInt(slope * 100f) + " %, torque +" + Mathf.RoundToInt(share * 100f) + " % at " + Mathf.RoundToInt(speed) + " km/h";
-            if (minSpeed.Value && speed < SlopeBoost.MinSpeed) { Messages.Log(ModKeys.MinUphillSpeed, "Minimum uphill speed: " + text); }
-            else { Messages.Log(ModKeys.SlopeAssist, "Less slope braking: " + text); }
+            if (minSpeed.Value && speed < SlopeBoost.MinSpeed) { Log(Level.Trace, "Minimum uphill speed: " + text); }
+            else { Log(Level.Trace, "Less slope braking: " + text); }
             return share;
         }
     }
