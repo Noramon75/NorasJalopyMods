@@ -222,6 +222,22 @@ namespace NorasJalopyMods
             return sb.ToString();
         }
 
+        // What the mods' overlay shows: the World info lines (InfoText.Lines, as drawn now) and the
+        // notes in the upper centre (Route info), read from MessageOverlay's private list.
+        internal static string Overlay()
+        {
+            var sb = new StringBuilder();
+            string[] info = InfoText.Lines();
+            sb.Append(info == null ? "world info: off or not in the game scene" : "world info:");
+            if (info != null) { foreach (string line in info) { sb.Append("\n  ").Append(line); } }
+            FieldInfo field = typeof(MessageOverlay).GetField("notes", BindingFlags.NonPublic | BindingFlags.Static);
+            var notes = field == null ? null : field.GetValue(null) as List<KeyValuePair<string, float>>;
+            float now = Time.realtimeSinceStartup;
+            sb.Append("\nnotes: ").Append(notes == null ? "-" : notes.Count.ToString(CultureInfo.InvariantCulture));
+            if (notes != null) { foreach (KeyValuePair<string, float> n in notes) { sb.Append("\n  ").Append(n.Key).Append(" (").Append((now - n.Value).ToString("0.0", CultureInfo.InvariantCulture)).Append(" s ago)"); } }
+            return sb.ToString();
+        }
+
         // The scrapyard's shelf slots: free ones by height, the parts on the others. The game removes
         // a slot from ScrapYard.spawnLocs when it puts a part there, so spawnLocs holds the free slots.
         internal static string Scrapyard()

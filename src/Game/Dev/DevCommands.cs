@@ -26,6 +26,8 @@ namespace NorasJalopyMods
                 case "town": return a.Length > 1 ? Town((int)Number(a[1])) : DevHelp.Usage("town");
                 case "route": return a.Length > 1 && a[1].ToLowerInvariant() == "create" ? DevRoute.Create(a) : a.Length > 1 && a[1].ToLowerInvariant() == "reroll" ? DevWorld.Reroll() : Route(a.Length > 1 ? (int)Number(a[1]) : 0);
                 case "map": return DevWorld.Map();
+                case "inspect": return a.Length < 2 ? DevHelp.Usage("inspect") : Inspect(a[1], a.Length > 2 ? Math.Max(1, (int)Number(a[2])) : 1);
+                case "overlay": return DevWorld.Overlay();
                 case "shop": return DevWorld.Goods();
                 case "laika": return DevWorld.Catalogue();
                 case "scrapyard": return DevWorld.Scrapyard();
@@ -380,6 +382,50 @@ namespace NorasJalopyMods
         }
 
         // Active game objects whose name contains the text (at most 12): path, position, renderer.
+        // The scripts of the nth nearest active object named like the text (exact names before
+        // partial ones; not the mods' own objects) with their public fields of simple types (numbers, bools, strings, vectors,
+        // and the names of referenced objects), for reading a game state no other command shows.
+        static string Inspect(string text, int n)
+        {
+            Vector3 from = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
+            GameObject best = null;
+            var matches = new List<GameObject>();
+            foreach (GameObject go in UnityEngine.Object.FindObjectsOfType(typeof(GameObject)))
+            {
+                if (go.name.IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0 && !go.transform.root.name.StartsWith("NorasJalopyMods", StringComparison.Ordinal)) { matches.Add(go); }
+            }
+            matches.Sort((x, y) =>
+            {
+                bool ex = string.Equals(x.name, text, StringComparison.OrdinalIgnoreCase), ey = string.Equals(y.name, text, StringComparison.OrdinalIgnoreCase);
+                if (ex != ey) { return ex ? -1 : 1; }
+                return (x.transform.position - from).sqrMagnitude.CompareTo((y.transform.position - from).sqrMagnitude);
+            });
+            if (matches.Count >= n) { best = matches[n - 1]; }
+            if (best == null) { return matches.Count + " objects named like " + text + " (asked for number " + n + ")"; }
+            string path = best.name;
+            for (Transform t = best.transform.parent; t != null; t = t.parent) { path = t.name + "/" + path; }
+            var sb = new StringBuilder(path + " at " + At(best.transform.position) + ", local rotation " + At(best.transform.localEulerAngles) + ", active " + best.activeInHierarchy);
+            foreach (MonoBehaviour b in best.GetComponents<MonoBehaviour>())
+            {
+                if (b == null) { continue; }
+                sb.Append('\n').Append(b.GetType().Name).Append(b.enabled ? "" : " (off)").Append(':');
+                foreach (System.Reflection.FieldInfo f in b.GetType().GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public))
+                {
+                    object v = f.GetValue(b);
+                    string s;
+                    if (v == null) { s = "null"; }
+                    else if (v is float) { s = ((float)v).ToString("0.###", CultureInfo.InvariantCulture); }
+                    else if (v is Vector3) { s = At((Vector3)v); }
+                    else if (v is UnityEngine.Object) { s = ((UnityEngine.Object)v) == null ? "null" : ((UnityEngine.Object)v).name; }
+                    else if (v is Array) { s = "[" + ((Array)v).Length + "]"; }
+                    else if (v is ValueType || v is string) { s = Convert.ToString(v, CultureInfo.InvariantCulture); }
+                    else { continue; }
+                    sb.Append(' ').Append(f.Name).Append('=').Append(s);
+                }
+            }
+            return sb.ToString();
+        }
+
         // Nearest to the camera first, the game's objects before the mods' own (roots named
         // NorasJalopyMods...): the Mini Laika's hundreds of cloned car parts would otherwise fill the list.
         static string Find(string text)
