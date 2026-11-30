@@ -24,6 +24,9 @@
   -->
   <PropertyGroup Condition="'$(DevConsole)' == 'true'">
     <DefineConstants>$(DefineConstants);DEV_CONSOLE</DefineConstants>
+    <!-- The file's comment; the app shows such an installed mod file as the debug one
+         (Core/VersionText.DebugDescription). -->
+    <Description>debug console</Description>
   </PropertyGroup>
   <ItemGroup Condition="'$(DevConsole)' != 'true'">
     <Compile Remove="Dev/**" />

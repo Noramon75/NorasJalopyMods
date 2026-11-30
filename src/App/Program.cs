@@ -51,15 +51,10 @@ namespace NorasJalopyMods.App
         {
             get
             {
-                string info = typeof(Program).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "";
-                int plus = info.IndexOf('+');
-                if (plus >= 0) { info = info.Substring(0, plus); }
-                int dash = info.IndexOf('-');
-                string suffix = dash >= 0 ? info.Substring(dash) : "";
-                var v = typeof(Program).Assembly.GetName().Version;
-                string number = v.Major + "." + v.Minor + (v.Build > 0 ? "." + v.Build : "");
+                string info = typeof(Program).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+                string number = VersionText.Short(info) ?? typeof(Program).Assembly.GetName().Version.ToString(2);
                 string build = typeof(Program).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "BuildNumber")?.Value;
-                return "Noras Jalopy Mods v" + number + suffix + (string.IsNullOrEmpty(build) ? "" : " (Build: " + build + ")") + DevMark;
+                return "Noras Jalopy Mods v" + number + (string.IsNullOrEmpty(build) ? "" : " (Build: " + build + ")") + DevMark;
             }
         }
 
