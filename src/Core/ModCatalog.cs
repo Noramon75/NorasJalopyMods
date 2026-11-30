@@ -575,8 +575,8 @@ namespace NorasJalopyMods.Core
             },
             new ModInfo
             {
-                Key = ModKeys.NoDustClouds, Name = "No dust clouds", Tab = ModTab.Graphics, Category = "Visuals",
-                Description = "Removes dust clouds on dirt roads and smoke on grass while driving.",
+                Key = ModKeys.NoDustClouds, Name = "No particles from the car", Tab = ModTab.Graphics, Category = "Visuals",
+                Description = "Removes your car's dust clouds on dirt roads, smoke on grass, tyre smoke when skidding, and exhaust smoke.",
             },
             new ModInfo
             {

@@ -78,7 +78,7 @@ The mods of Noras Jalopy Mods 2.0 for Jalopy 1.0, by tab of the app. Each name l
 |---|---|
 | [Third-person view](third-person.md) ⚠ | in the car, V switches to a view from behind the car |
 | [Longer view distance](graphics.md) ⚠ | twice the view distance, half the fog |
-| [No dust clouds](graphics.md) | no dust clouds on dirt roads, no smoke on grass |
+| [No particles from the car](graphics.md) | no dust clouds on dirt roads, no smoke on grass, no tyre smoke when skidding, no exhaust smoke |
 | [Hide back seat bundle](home-and-car.md) | hides the covered bundle on the back seat |
 | [Silent alarm clock](home-and-car.md) | the alarm clock at home does not ring |
 | ??? | Did you hear that? |
