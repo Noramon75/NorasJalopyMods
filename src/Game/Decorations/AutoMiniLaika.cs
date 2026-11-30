@@ -77,6 +77,13 @@ namespace NorasJalopyMods
         const float OvalCentreAhead = 0.04f;
         const float OvalCentreUp = 0.42f;
         const float RimWidth = 0.09f;
+        // Gaps in game units: sticker group outside the doors, cream oval in front of the rim, print
+        // in front of the group. The depth buffer gets coarser with the square of the distance; gaps
+        // under 0.2 mm let door, rim, and oval fight (z-fighting) when seen from a few units away.
+        // These stay under 3 mm on the 10 cm miniature.
+        const float StickerGap = 0.003f;
+        const float OvalGap = 0.0015f;
+        const float PrintGap = 0.004f;
         // "Nora's Mods" takes at most this share of the oval's width and height, so the lines above
         // and below keep room; they are as large as fits there, at most as large as the main line.
         const float MainWidthShare = 0.66f;
@@ -372,8 +379,8 @@ namespace NorasJalopyMods
             float rightSide = -(doors.max.x - top.x) * scale;
             float leftSide = -(doors.min.x - top.x) * scale;
             Sticker sticker = new Sticker(a, b, mats, owned);
-            sticker.Place(rootObject.transform, new Vector3(cx, cy, rightSide - 0.0004f), Quaternion.identity, layer);
-            sticker.Place(rootObject.transform, new Vector3(cx, cy, leftSide + 0.0004f), Quaternion.Euler(0f, 180f, 0f), layer);
+            sticker.Place(rootObject.transform, new Vector3(cx, cy, rightSide - StickerGap), Quaternion.identity, layer);
+            sticker.Place(rootObject.transform, new Vector3(cx, cy, leftSide + StickerGap), Quaternion.Euler(0f, 180f, 0f), layer);
 
             MiniLaikaSwing swing = rootObject.AddComponent(typeof(MiniLaikaSwing)) as MiniLaikaSwing;
             swing.Owned = owned;
@@ -756,7 +763,7 @@ namespace NorasJalopyMods
                 GameObject rim = Child(group.transform, "Rim", layer);
                 AddShared(rim, rimMesh, rimMat);
                 GameObject cream = Child(group.transform, "Oval", layer);
-                cream.transform.localPosition = new Vector3(0f, 0f, -0.0002f);
+                cream.transform.localPosition = new Vector3(0f, 0f, -OvalGap);
                 AddShared(cream, creamMesh, creamMat);
                 if (font == null) { return; }
                 for (int i = 0; i < 3; i++)
@@ -765,7 +772,7 @@ namespace NorasJalopyMods
                     GameObject go = NewText(Lines[i], Colors[i], sizes[i]);
                     go.layer = layer;
                     go.transform.parent = group.transform;
-                    go.transform.localPosition = offsets[i] + new Vector3(0f, 0f, -0.0005f);
+                    go.transform.localPosition = offsets[i] + new Vector3(0f, 0f, -PrintGap);
                     go.transform.localRotation = Quaternion.identity;
                     go.transform.localScale = Vector3.one;
                 }
