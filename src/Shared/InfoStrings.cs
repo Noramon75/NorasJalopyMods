@@ -35,19 +35,23 @@ namespace NorasJalopyMods
         // RouteGenerator.currentRoadCondition: 0 good, 1 poor, 2 bad.
         public static string Road(int code) => code >= 0 && code < Roads.Length ? Roads[code] : "unknown road";
 
-        // A stop-off exists on routes of more than 3 segments (RouteGenerator.GetRoute*); the
-        // object it spawns is stopOffObjects[routeNStopOff], and the scrapyard sign of the game
-        // (GerSignageHack) is chosen when that value is 1, so 0 is the petrol station.
-        public static string StopOff(int segments, int stopOff)
+        // The kind of a route's stop-off, as the game code identifies it from the spawned prefab
+        // (StopOffs in the mod assembly); the index routeNStopOff alone does not tell it.
+        public const int PetrolStation = 0;
+        public const int Scrapyard = 1;
+        public const int UnknownStop = -1;
+
+        // A stop-off exists on routes of more than 3 segments (RouteGenerator.GetRoute*).
+        public static string StopOff(int segments, int kind)
         {
             if (segments <= 3) { return "no stop"; }
-            return stopOff == 1 ? "scrapyard" : "petrol station";
+            return kind == Scrapyard ? "scrapyard" : kind == PetrolStation ? "petrol station" : "unknown stop";
         }
 
-        public static string Route(int routeNumber, int segments, int stopOff, int weather, int road)
+        public static string Route(int routeNumber, int segments, int stopOffKind, int weather, int road)
         {
             return "Route " + routeNumber + ": " + segments * KmPerSegment + " km, "
-                + StopOff(segments, stopOff) + ", " + Weather(weather) + ", " + Road(road);
+                + StopOff(segments, stopOffKind) + ", " + Weather(weather) + ", " + Road(road);
         }
 
         // Shown by World info for a value that is not known (no route chosen).
@@ -55,14 +59,16 @@ namespace NorasJalopyMods
 
         // The route lines of World info below Region and Economy. Without a chosen route every value
         // is Unknown; the counts are null until the leg's objects were counted.
-        public static string[] RouteLines(bool chosen, int segments, int stopOff, int road, int? crates, int? locked, int? wrecks)
+        // An unknown stop-off kind shows a dash in both stop-off lines.
+        public static string[] RouteLines(bool chosen, int segments, int stopOffKind, int road, int? crates, int? locked, int? wrecks)
         {
             bool stop = chosen && segments > 3;
+            bool stopKnown = !stop || stopOffKind == PetrolStation || stopOffKind == Scrapyard;
             return new[]
             {
                 "Route: " + (chosen ? segments * KmPerSegment + " km, " + Road(road) : Unknown),
-                "Fuel stations: " + (chosen ? (stop && stopOff != 1 ? "1" : "0") : Unknown),
-                "Scrapyards: " + (chosen ? (stop && stopOff == 1 ? "1" : "0") : Unknown),
+                "Fuel stations: " + (chosen && stopKnown ? (stop && stopOffKind == PetrolStation ? "1" : "0") : Unknown),
+                "Scrapyards: " + (chosen && stopKnown ? (stop && stopOffKind == Scrapyard ? "1" : "0") : Unknown),
                 "Crates: " + (chosen && crates != null && locked != null ? crates + " + " + locked : Unknown),
                 "Wrecks: " + (chosen && wrecks != null ? wrecks.ToString() : Unknown),
             };

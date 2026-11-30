@@ -33,7 +33,7 @@ src/
     Shared/       code several mods share
       Config/     Settings (reads mods.ini)
       Logging/    Messages, LogFile
-      Lookups/    Scene, Player, PlayerHands, SteeringWheel
+      Lookups/    Scene, Player, PlayerHands, SteeringWheel, StopOffs
       Hooks/      hook targets that serve several mods, each with its .Patch.cs
     Car/ Driving/ Border/ Route/ World/ Loot/ Motel/ Home/ Shops/ LaikaDealer/
     Decorations/ Items/ Player/ Controls/ Economy/ Menu/
@@ -82,7 +82,7 @@ Where code goes:
 - The patched DLL is the same for every mod selection: one known SHA-256 per patch version (`PatchInfo.PatchedHash` in `src/Core/Patching/PatchInfo.cs`). It changes only when hooks change, not when the mod logic in the mod assembly changes; the hooks reference the mod assembly by name and its fixed assembly version 2.0.0.0. The patcher refuses any input but the original DLL and every result whose hash differs.
 - References from the patched DLL into the mod assembly carry game types in their signatures (`ObjectPickup`, `EnvironmentDoors`); the patcher maps them to the game DLL's own type definitions, otherwise the DLL would reference itself.
 - The patcher is the partial class `GamePatcher` in `src/Core/Patching`: `GamePatcher.cs` holds the entry point `Patch`, the fixed order of the mods' patch steps (`Steps`), and the collected expected counts (`ExpectedCounts`); `GamePatcher.IL.cs` the IL helpers (prefix, postfix, call and field swaps, method lookup). The sites of each mod are in its `.Patch.cs` file (a static class `<Mod>Patch` with `Patch` and `Counts`), the sites of a shared hook in `src/Game/Shared/Hooks/<Hook>.Patch.cs`. The order of the edits can change the written DLL, so new steps are appended at the end of `Steps`.
-- In the mod assembly, lookups that several mods need are shared helpers in `src/Game/Shared/Lookups`: `Scene` (the player's car with its CarLogic and rigidbody, the Director's RouteGenerator, the uncle), `Player` (the RigidbodyController into the caller's own cache, seat checks), `PlayerHands` (the DragRigidbody on the player camera, the held items, taking an item out of the hands), and `SteeringWheel` (the wheel's click and its checks). New mods use them instead of looking these objects up on their own; caching stays with the caller.
+- In the mod assembly, lookups that several mods need are shared helpers in `src/Game/Shared/Lookups`: `Scene` (the player's car with its CarLogic and rigidbody, the Director's RouteGenerator, the uncle), `Player` (the RigidbodyController into the caller's own cache, seat checks), `PlayerHands` (the DragRigidbody on the player camera, the held items, taking an item out of the hands), `SteeringWheel` (the wheel's click and its checks), and `StopOffs` (the kind of a route's stop-off). New mods use them instead of looking these objects up on their own; caching stays with the caller.
 
 ## Hooks
 

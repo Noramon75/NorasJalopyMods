@@ -94,15 +94,15 @@ namespace NorasJalopyMods
             return lines.ToArray();
         }
 
-        // routeNStopOff of the chosen route (0 petrol station, 1 scrapyard), as Route info reads it.
+        // The kind of the chosen route's stop-off (StopOffs), as Route info shows it.
         static int StopOff(RouteGenerator g)
         {
             switch (g.routeChosen)
             {
-                case 1: return g.route1StopOff;
-                case 2: return g.route2StopOff;
-                case 3: return g.route3StopOff;
-                default: return 0;
+                case 1: return StopOffs.Kind(g, g.route1StopOff);
+                case 2: return StopOffs.Kind(g, g.route2StopOff);
+                case 3: return StopOffs.Kind(g, g.route3StopOff);
+                default: return InfoStrings.UnknownStop;
             }
         }
 
