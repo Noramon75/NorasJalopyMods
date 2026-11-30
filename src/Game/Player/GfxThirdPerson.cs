@@ -9,6 +9,14 @@ namespace NorasJalopyMods
     // logic (interaction rays, mouse look, rain, sounds) always sees the seat. The mouse therefore
     // still aims from the seat in third person. The choice is kept while the player gets out and in
     // again (per game session).
+    // While the view is behind the car, the crosshair and the hover cursors (hand, push, paint, ...)
+    // are not shown, since they mark what the mouse aims at from the seat. They are the hardware
+    // mouse cursor: the objects in DragRigidbody.cursors (VfAnimCursor of Assembly-CSharp, under the
+    // scene object Cursors) set their texture with Cursor.SetCursor when the game activates one
+    // per hover state (OnEnable) and when an animated one changes frame (Update); the crosshair is
+    // one of them. So every frame after the game (LateUpdate) the cursor gets a transparent
+    // texture; when the view returns to the seat the active cursor object sets its own again
+    // (its OnEnable), and the game's switching was never touched.
     public static class GfxThirdPerson
     {
         public const string Key = "v";
@@ -46,6 +54,8 @@ namespace NorasJalopyMods
         bool moved;
         Vector3 savedPosition;
         Quaternion savedRotation;
+        bool cursorsHidden;
+        Texture2D blank;
 
         void Start()
         {
@@ -67,9 +77,53 @@ namespace NorasJalopyMods
 
         void Update()
         {
-            if (!Input.GetKeyDown(GfxThirdPerson.Key) || QolExtraButtons.GamePaused() || SeatedCar() == null) { return; }
-            GfxThirdPerson.Active = !GfxThirdPerson.Active;
-            Messages.Log(ModKeys.ThirdPerson, "Third-person view: " + (GfxThirdPerson.Active ? "on" : "off"));
+            if (Input.GetKeyDown(GfxThirdPerson.Key) && !QolExtraButtons.GamePaused() && SeatedCar() != null)
+            {
+                GfxThirdPerson.Active = !GfxThirdPerson.Active;
+                Messages.Log(ModKeys.ThirdPerson, "Third-person view: " + (GfxThirdPerson.Active ? "on" : "off"));
+            }
+            bool hide = GfxThirdPerson.Active && SeatedCar() != null;
+            if (hide != cursorsHidden) { HideCursors(hide); }
+        }
+
+        void HideCursors(bool hide)
+        {
+            cursorsHidden = hide;
+            if (hide) { Blank(); }
+            else
+            {
+                // The active cursor object sets its texture again.
+                DragRigidbody hands = PlayerHands.Get();
+                if (hands != null && hands.cursors != null)
+                {
+                    foreach (GameObject cursor in hands.cursors)
+                    {
+                        if (cursor != null && cursor.activeInHierarchy) { cursor.SendMessage("OnEnable", SendMessageOptions.DontRequireReceiver); }
+                    }
+                }
+            }
+            Messages.Log(ModKeys.ThirdPerson + ".Cursors", "Third-person view: crosshair and cursors " + (hide ? "hidden" : "shown"));
+        }
+
+        void LateUpdate()
+        {
+            if (cursorsHidden) { Blank(); }
+        }
+
+        void Blank()
+        {
+            if (blank == null)
+            {
+                blank = new Texture2D(1, 1, TextureFormat.ARGB32, false);
+                blank.SetPixel(0, 0, new Color(0f, 0f, 0f, 0f));
+                blank.Apply();
+            }
+            Cursor.SetCursor(blank, Vector2.zero, CursorMode.Auto);
+        }
+
+        void OnDisable()
+        {
+            if (cursorsHidden) { HideCursors(false); }
         }
 
         void OnPreCull()
