@@ -20,6 +20,9 @@ namespace NorasJalopyMods
             Start("laika driver", () => LaikaDriver.Attach());
             Start("no particles from the car", () => Dust.Attach());
             Start("view distance", () => ViewDistance.Attach());
+#if DEV_CONSOLE
+            Start("dev console", () => DevConsole.Attach());
+#endif
         }
 
         static void Start(string name, Action attach)

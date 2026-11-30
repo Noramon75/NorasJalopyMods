@@ -18,6 +18,16 @@
   <ItemGroup>
     <Compile Include="../Shared/*.cs" Link="Shared/%(Filename)%(Extension)" />
   </ItemGroup>
+  <!--
+    The debug console (src/Game/Dev) is built only with -p:DevConsole=true, for local test builds;
+    release packages never contain it (a Core test checks the Release build).
+  -->
+  <PropertyGroup Condition="'$(DevConsole)' == 'true'">
+    <DefineConstants>$(DefineConstants);DEV_CONSOLE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(DevConsole)' != 'true'">
+    <Compile Remove="Dev/**" />
+  </ItemGroup>
   <ItemGroup>
     <Reference Include="UnityEngine"><HintPath>$(GameManaged)/UnityEngine.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Assembly-UnityScript"><HintPath>$(GameManaged)/Assembly-UnityScript.dll</HintPath><Private>false</Private></Reference>
