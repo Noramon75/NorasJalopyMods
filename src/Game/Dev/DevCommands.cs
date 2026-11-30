@@ -198,20 +198,26 @@ namespace NorasJalopyMods
             else if (to == "border")
             {
                 // The border post onwards (every town but Istanbul has two: BorderLogicReturn in the
-                // lane home, BorderLogic in the lane onwards). The car stands in the lane of the post's
-                // trigger (the collider whose OnTriggerEnter starts "papers please"), facing away from
-                // the town, with the driver's seat level with the guard's window
-                // (BorderLogic.windowRelay, which the papers are handed to). The trigger lies a few
-                // metres past the window; if the car does not reach into it, the game's own trigger
-                // call is made once the car has settled.
+                // lane home, BorderLogic in the lane onwards). The car stands beside the guard's booth,
+                // facing away from the town, with the driver's seat level with the guard's window
+                // (BorderLogic.windowRelay, which the papers are handed to) and its left side
+                // BoothGap from the booth: the booth's face is where horizontal rays from the lane
+                // first meet it (BoothFace; the booths differ, some have a raised island or a part
+                // that sticks out). The car is first put a safe distance away (its half width is
+                // only known once it stands turned), then moved sideways to the exact gap. The
+                // post's trigger (whose OnTriggerEnter starts "papers please") lies a few metres
+                // past the window; if the car does not reach into it, the game's own trigger call
+                // is made once the car has settled.
                 BorderLogic border = OnwardBorder(out note);
                 if (border == null) { return "no border in this town"; }
                 Vector3 window = border.windowRelay != null ? border.windowRelay.transform.position : border.transform.position;
                 Vector3 onwards = PostAxis(border.transform, window - TownSide(window, 1f));
                 Vector3 right = Vector3.Cross(Vector3.up, onwards);
                 Collider trigger = border.collider != null && border.collider.isTrigger ? border.collider : null;
-                float lane = trigger != null ? Vector3.Dot(trigger.bounds.center - window, right) : BorderSideOffset;
-                if (lane < BorderSideOffset) { lane = BorderSideOffset; }
+                float road = trigger != null ? trigger.bounds.min.y : window.y - 3.2f;
+                string faceName;
+                float booth = BoothFace(window, right, onwards, road, carBody, player == null ? null : player.transform, out faceName);
+                float lane = booth + BoothGap + CarHalfWidthMax;
                 heading = Quaternion.LookRotation(onwards, Vector3.up);
                 target = window + right * lane;
                 if (carBody != null && who == "car")
@@ -222,11 +228,12 @@ namespace NorasJalopyMods
                     Vector3 middle = turn * (CarBounds(carBody).center - carBody.position);
                     Vector3 seat = car.playerSeat != null ? turn * (car.playerSeat.transform.position - carBody.position) : Vector3.zero;
                     target -= right * Vector3.Dot(middle, right) + onwards * Vector3.Dot(seat, onwards);
-                    if (trigger != null) { afterSettle = () => EnterBorder(border, trigger, car); }
+                    afterSettle = () => FitToBooth(border, trigger, car, carBody, window, right, onwards, booth);
                 }
                 // Ground searched from just above the post's floor, below its roofs.
                 if (trigger != null) { target.y = trigger.bounds.min.y + 0.5f; }
-                note += ", lane " + lane.ToString("0.0", CultureInfo.InvariantCulture) + " m right of the window";
+                note += ", booth face " + booth.ToString("0.00", CultureInfo.InvariantCulture) + " right of the window (" + faceName + ")";
+
             }
             else if (to == "segment" && a.Length >= 4)
             {
@@ -729,6 +736,85 @@ namespace NorasJalopyMods
                 if (!all[i].isKinematic) { all[i].velocity = Vector3.zero; all[i].angularVelocity = Vector3.zero; }
             }
             if (then != null) { then(); }
+        }
+
+        // The free space beside the car towards side: rays from the car's side (front, middle, rear;
+        // at wheel and at window height) outwards; the shortest distance to a solid collider that
+        // is not part of the car or the player, in game units (a tyre is about 0.9 wide).
+        static string SideGap(Rigidbody body, Vector3 side, Vector3 along)
+        {
+            Bounds b = CarBounds(body);
+            side.y = 0f; side.Normalize();
+            along.y = 0f; along.Normalize();
+            float half = Mathf.Abs(b.extents.x * side.x) + Mathf.Abs(b.extents.z * side.z);
+            float length = Mathf.Abs(b.extents.x * along.x) + Mathf.Abs(b.extents.z * along.z);
+            Transform player = null;
+            RigidbodyController controller = null;
+            if (Player.Controller(ref controller) != null) { player = controller.transform; }
+            float best = float.MaxValue;
+            string what = "nothing within 10 units";
+            foreach (float f in new[] { -0.8f, 0f, 0.8f })
+            {
+                foreach (float h in new[] { 0.3f, 0.6f })
+                {
+                    Vector3 from = b.center + along * (f * length) + Vector3.up * ((h - 0.5f) * b.size.y);
+                    foreach (RaycastHit hit in Physics.RaycastAll(from, side, half + 10f))
+                    {
+                        if (hit.collider == null || hit.collider.isTrigger || hit.transform.IsChildOf(body.transform) || (player != null && hit.transform.IsChildOf(player))) { continue; }
+                        float gap = hit.distance - half;
+                        if (gap < best) { best = gap; what = hit.collider.name; }
+                    }
+                }
+            }
+            return best == float.MaxValue ? what : "gap " + best.ToString("0.00", CultureInfo.InvariantCulture) + " units to " + what + " on the left";
+        }
+
+        // Free space between the car's left side and the guard's booth at the border post: one and
+        // a half tyre widths (a tyre is about 0.5 units wide).
+        const float BoothGap = 0.75f;
+        // More than the car's half width (2.3 units), for the first placement beside the booth.
+        const float CarHalfWidthMax = 2.8f;
+
+        // How far the booth reaches right of the guard's window (towards the lane): horizontal rays
+        // from 6 units right of the window back towards it, every 0.25 units up to 4 above the road
+        // (a booth without an island is met only by a narrow band) and along a car's length; the
+        // hit furthest out counts. 0 (the window) without a hit.
+        static float BoothFace(Vector3 window, Vector3 right, Vector3 along, float road, Rigidbody car, Transform player, out string name)
+        {
+            float face = float.MinValue;
+            name = "no hit, the window";
+            for (float h = 0.25f; h <= 4f; h += 0.25f)
+            {
+                foreach (float f in new[] { -5f, -2.5f, 0f, 2.5f, 5f })
+                {
+                    Vector3 from = window + right * 6f + along * f;
+                    from.y = road + h;
+                    foreach (RaycastHit hit in Physics.RaycastAll(from, -right, 8f))
+                    {
+                        // Floors and road surfaces (normal pointing up) are no side of the booth.
+                        if (hit.collider == null || hit.collider.isTrigger || hit.normal.y > 0.7f) { continue; }
+                        if ((car != null && hit.transform.IsChildOf(car.transform)) || (player != null && hit.transform.IsChildOf(player))) { continue; }
+                        if (6f - hit.distance > face) { face = 6f - hit.distance; name = hit.collider.name; }
+                    }
+                }
+            }
+            return face == float.MinValue ? 0f : face;
+        }
+
+        // Once the car stands turned beside the booth: moved sideways so that its left side is
+        // BoothGap from the booth's face, then the gap reported and the border check started.
+        static void FitToBooth(BorderLogic border, Collider trigger, CarLogic car, Rigidbody body, Vector3 window, Vector3 right, Vector3 along, float face)
+        {
+            Bounds b = CarBounds(body);
+            float half = Mathf.Abs(b.extents.x * right.x) + Mathf.Abs(b.extents.z * right.z);
+            float shift = face + BoothGap - (Vector3.Dot(b.center - window, right) - half);
+            Action done = () =>
+            {
+                if (DevConsole.Instance != null) { DevConsole.Instance.Report("border post: " + SideGap(body, -right, along)); }
+                if (trigger != null) { EnterBorder(border, trigger, car); }
+            };
+            if (Mathf.Abs(shift) < 0.02f || DevConsole.Instance == null) { done(); return; }
+            DevConsole.Instance.StartCoroutine(SettleCar(body, body.position + right * shift, body.rotation, done));
         }
 
         // The game's border check (BorderLogic.OnTriggerEnter with the car's CarLogic collider), unless
