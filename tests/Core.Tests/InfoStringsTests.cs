@@ -33,9 +33,11 @@ namespace NorasJalopyMods.Core.Tests
         [InlineData(3, 0, "no stop")]
         [InlineData(4, 0, "petrol station")]
         [InlineData(6, 1, "scrapyard")]
-        public void Stop_off_needs_more_than_three_segments(int segments, int stopOff, string expected)
+        [InlineData(5, -1, "unknown stop")]
+        [InlineData(3, -1, "no stop")]
+        public void Stop_off_needs_more_than_three_segments(int segments, int kind, string expected)
         {
-            Assert.Equal(expected, InfoStrings.StopOff(segments, stopOff));
+            Assert.Equal(expected, InfoStrings.StopOff(segments, kind));
         }
 
         [Fact]
@@ -52,10 +54,23 @@ namespace NorasJalopyMods.Core.Tests
         [Fact]
         public void Route_lines_without_a_stop_off()
         {
-            // Three segments: no stop-off, whatever routeNStopOff holds.
+            // Three segments: no stop-off, whatever the kind.
             Assert.Equal(
                 new[] { "Route: 210 km, bad road", "Fuel stations: 0", "Scrapyards: 0", "Crates: 2 + 0", "Wrecks: 1" },
                 InfoStrings.RouteLines(true, 3, 1, 2, 2, 0, 1));
+        }
+
+        [Fact]
+        public void Route_lines_show_a_dash_for_an_unknown_stop_off()
+        {
+            string d = InfoStrings.Unknown;
+            Assert.Equal(
+                new[] { "Route: 350 km, poor road", "Fuel stations: " + d, "Scrapyards: " + d, "Crates: 3 + 1", "Wrecks: 2" },
+                InfoStrings.RouteLines(true, 5, InfoStrings.UnknownStop, 1, 3, 1, 2));
+            // Without a stop-off the kind does not matter.
+            Assert.Equal(
+                new[] { "Route: 210 km, poor road", "Fuel stations: 0", "Scrapyards: 0", "Crates: 3 + 1", "Wrecks: 2" },
+                InfoStrings.RouteLines(true, 3, InfoStrings.UnknownStop, 1, 3, 1, 2));
         }
 
         [Fact]

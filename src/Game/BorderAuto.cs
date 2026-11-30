@@ -450,7 +450,7 @@ namespace NorasJalopyMods
                 case 2: stopOff = generator.route2StopOff; break;
                 case 3: stopOff = generator.route3StopOff; break;
             }
-            MessageOverlay.AddNote(InfoStrings.Route(chosen.routeNumber, chosen.distance, stopOff, generator.currentWeatherCondition, generator.currentRoadCondition), Time.realtimeSinceStartup);
+            MessageOverlay.AddNote(InfoStrings.Route(chosen.routeNumber, chosen.distance, StopOffs.Kind(generator, stopOff), generator.currentWeatherCondition, generator.currentRoadCondition), Time.realtimeSinceStartup);
         }
     }
 }
