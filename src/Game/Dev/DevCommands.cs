@@ -28,6 +28,7 @@ namespace NorasJalopyMods
                 case "map": return DevWorld.Map();
                 case "book": return Book(a);
                 case "guests": return Guests();
+                case "save": return a.Length == 2 && a[1].ToLowerInvariant() == "inventory" ? SaveInventory() : DevHelp.Usage("save");
                 case "ahead": return Ahead(a.Length > 1 ? Number(a[1]) : 300f, a.Length > 2 ? Number(a[2]) : 20f);
                 case "inspect": return a.Length < 2 ? DevHelp.Usage("inspect") : Inspect(a[1], a.Length > 2 ? Math.Max(1, (int)Number(a[2])) : 1);
                 case "set": return a.Length != 4 ? DevHelp.Usage("set") : SetField(a[1], a[2], a[3]);
@@ -373,7 +374,9 @@ namespace NorasJalopyMods
             var matches = new System.Collections.Generic.List<GameObject>();
             foreach (GameObject go in UnityEngine.Object.FindObjectsOfType(typeof(GameObject)))
             {
-                if (go.name.IndexOf(text, StringComparison.OrdinalIgnoreCase) < 0 || go.transform.root.name.StartsWith("NorasJalopyMods", StringComparison.Ordinal)) { continue; }
+                if (go.transform.root.name.StartsWith("NorasJalopyMods", StringComparison.Ordinal)) { continue; }
+                // By name, or by one of its scripts (click BedLogic: the bed's script is not on "Bed").
+                if (go.name.IndexOf(text, StringComparison.OrdinalIgnoreCase) < 0 && !HasScript(go, text)) { continue; }
                 if ((go.transform.position - from).sqrMagnitude < 30f * 30f && Answers(go, method)) { matches.Add(go); }
             }
             matches.Sort((x, y) => (x.transform.position - from).sqrMagnitude.CompareTo((y.transform.position - from).sqrMagnitude));
@@ -384,6 +387,15 @@ namespace NorasJalopyMods
             foreach (MonoBehaviour b in best.GetComponents<MonoBehaviour>()) { if (b != null) { scripts += b.GetType().Name + " "; } }
             best.SendMessage(method, SendMessageOptions.DontRequireReceiver);
             return method + " sent to " + best.name + " at " + At(best.transform.position) + " (" + Mathf.Sqrt(bestDistance).ToString("0.0", CultureInfo.InvariantCulture) + " units; scripts " + (scripts.Length > 0 ? scripts.Trim() : "none") + ")";
+        }
+
+        static bool HasScript(GameObject go, string type)
+        {
+            foreach (MonoBehaviour b in go.GetComponents<MonoBehaviour>())
+            {
+                if (b != null && string.Equals(b.GetType().Name, type, StringComparison.OrdinalIgnoreCase)) { return true; }
+            }
+            return false;
         }
 
         // One of the object's scripts has the method (SendMessage reaches any of them).
@@ -748,6 +760,31 @@ namespace NorasJalopyMods
                 sb.Append(' ').Append(d.ToString("0", CultureInfo.InvariantCulture)).Append(':').Append(best == float.MinValue ? "-" : best.ToString("0.0", CultureInfo.InvariantCulture));
             }
             return sb.ToString();
+        }
+
+        // The inventory part of the night's save (mainMenu.SaveInventory): it writes boot, roof and
+        // home storage to the save and runs the karma roll on the unpaid goods in boot and roof
+        // (SavingStolenGoods, which No karma replaces), without a night and a day change. It writes
+        // the save. SaveInventory appends to the save lists, which still hold the loaded inventory;
+        // mainMenu.SaveData empties them first (boot and roof lists per slot size, the trade goods
+        // and basket lists), and so does this, or every item would be saved twice.
+        static string SaveInventory()
+        {
+            mainMenu menu = Camera.main == null ? null : Camera.main.GetComponent(typeof(mainMenu)) as mainMenu;
+            if (menu == null) { return "no player camera"; }
+            int cleared = 0;
+            foreach (System.Reflection.FieldInfo f in typeof(mainMenu).GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic))
+            {
+                string n = f.Name;
+                bool saveList = n.StartsWith("bootInventory", StringComparison.Ordinal) || n.StartsWith("roofInventory", StringComparison.Ordinal)
+                    || n == "basketInventorySaveList" || n == "currentBasketsInInventory";
+                System.Collections.IList list = saveList ? f.GetValue(menu) as System.Collections.IList : null;
+                if (list == null) { continue; }
+                list.Clear();
+                cleared++;
+            }
+            menu.SaveInventory();
+            return "inventory saved (karma roll included; " + cleared + " save lists emptied first, as SaveData does)";
         }
 
         // The motel guests behind the room doors (doorKnocking.personalityType, rolled by
