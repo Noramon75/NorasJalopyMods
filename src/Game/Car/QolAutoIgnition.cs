@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // Automatic ignition (docs/driving.md#automatic-ignition). Prefix Tick(this) in
+    // Automatic ignition (docs/game/car.md#automatic-ignition). Prefix Tick(this) in
     // IgnitionLogic.Update (the ignition exists once, in the player's car). In the driver's seat
     // with the key inserted and the engine off, pressing the game's accelerate or reverse key
     // (mainMenu.assignedInputStrings[8..11]) sends the ignition the "Trigger" message of a mouse

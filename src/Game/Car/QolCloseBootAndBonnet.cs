@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // Close boot and bonnet when driving off (docs/home-and-car.md), from the hook CarDrivingGo.
+    // Close boot and bonnet when driving off (docs/game/car.md), from the hook CarDrivingGo.
     public static class QolCloseBootAndBonnet
     {
         internal static bool? closeBoot;

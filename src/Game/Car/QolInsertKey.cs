@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // Insert the key when getting in (docs/home-and-car.md). Postfix of SeatLogic.Trigger, which
+    // Insert the key when getting in (docs/game/car.md). Postfix of SeatLogic.Trigger, which
     // the click on the driver's seat ends in. The key the player holds (seated, a held item shows
     // at the top of the view, "under the sun visor") moves into the ignition; the ignition is not
     // turned.
@@ -82,7 +82,7 @@ namespace NorasJalopyMods
         }
 
         // The key's place in the ignition: IgnitionLogic tests transform.parent.GetChild(1) for the
-        // key (docs/extra-buttons.md), the drop-off point the key is parented to.
+        // key (docs/game/controls.md), the drop-off point the key is parented to.
         static HoldingLogic IgnitionHolder()
         {
             var ignition = UnityEngine.Object.FindObjectOfType(typeof(IgnitionLogic)) as IgnitionLogic;

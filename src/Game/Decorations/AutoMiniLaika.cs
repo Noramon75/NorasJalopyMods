@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // Mini Laika (docs/mini-laika.md): a miniature of the standard Laika hangs on a string
+    // Mini Laika (docs/game/decorations.md): a miniature of the standard Laika hangs on a string
     // from the rear-view mirror whenever the mod assembly runs; it has no switch of its own. It is
     // built at runtime from the game's own meshes and the Snap ITC font, so no model or image
     // ships with the mods. The sticker on both doors reads "Powered By" / "Nora's Mods", plus

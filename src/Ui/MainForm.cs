@@ -754,7 +754,7 @@ namespace NorasJalopyMods.App
                 if (answer == DialogResult.Cancel) { return; }
                 if (answer == DialogResult.Yes && !Apply()) { return; }
             }
-            // The game's 64-bit runtime can crash on a late compiled call (docs/stability.md); the
+            // The game's 64-bit runtime can crash on a late compiled call (docs/game/menu.md); the
             // mod against it stays opt-in, so a game started with mods and without it gets a hint.
             if (saved.NeedsPreCompileHint(Catalog))
             {

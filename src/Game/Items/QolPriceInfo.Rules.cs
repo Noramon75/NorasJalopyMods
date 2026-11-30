@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace NorasJalopyMods
 {
-    // Price info and buy and sell value (docs/price-info.md): the text of the inspector notepad for
+    // Price info and buy and sell value (docs/game/items.md): the text of the inspector notepad for
     // trade goods. Engine-free so the app-side tests can check it; the game side passes the
     // pickup's values and the game's own labels.
     internal static class QolPriceInfoRules

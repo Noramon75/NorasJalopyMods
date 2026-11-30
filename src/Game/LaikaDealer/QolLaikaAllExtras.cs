@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // All extras in every Laika shop (HelperLaikaCatalogue, hook CataloguePage). docs/laika-shop.md.
+    // All extras in every Laika shop (HelperLaikaCatalogue, hook CataloguePage). docs/game/laika-dealer.md.
     public static class QolLaikaAllExtras
     {
         static bool? allExtras;

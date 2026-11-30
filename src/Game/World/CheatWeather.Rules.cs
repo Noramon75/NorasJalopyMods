@@ -1,6 +1,6 @@
 namespace NorasJalopyMods
 {
-    // Weather (docs/weather.md): which weathers can occur. The game rolls 0..100 per route against
+    // Weather (docs/game/world.md): which weathers can occur. The game rolls 0..100 per route against
     // four ascending thresholds (sun, fog, light rain, heavy rain): sun if roll <= sun, fog up to
     // fog, light rain up to light, heavy rain up to heavy. Engine-free so the app-side tests can
     // check it.

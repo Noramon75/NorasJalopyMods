@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // More paints and decals (HelperLaikaCatalogue, hook CataloguePage). docs/laika-shop.md.
+    // More paints and decals (HelperLaikaCatalogue, hook CataloguePage). docs/game/laika-dealer.md.
     public static class QolLaikaMorePaints
     {
         const int GamePaints = 4;

@@ -1,8 +1,14 @@
-# Mini Laika
+# Decorations
+
+Additions to the look of the car's interior (`src/Game/Decorations`): the Mini Laika and Hide back seat bundle. Facts are derived from the code and the scene data of game 1.0 unless a check in game is named.
+
+## Mini Laika
+
+Source: `src/Game/Decorations/AutoMiniLaika.cs` (no switch and no patch site of its own).
 
 A miniature of the Laika hangs on a string from the rear-view mirror whenever the mod assembly runs. It has no switch of its own. Game behavior it relies on and its implementation, derived from the code and scene data of game 1.0. Not checked in game yet.
 
-## Game behavior it relies on
+### Game behavior it relies on
 
 - The player's car is the object tagged `CarLogic` (`Frame`, with `CarLogic` and `CarPerformance`) in the game scene `Scn2_CheckpointBravo`. Its parents are `TweenHolder` and `FrameHolder`; the four wheels (`*_Suspension/Wheel`) are children of `FrameHolder`. The main menu runs a car of its own, so the Mini Laika is built only in the game scene.
 - The rear-view mirror is the mesh object `Frame/RV_Mirror_001`; `MirrorLogic` sits on a child of the same name and, on a click, turns its parent between two rotations with iTween. The wing mirror and both sun visors use `MirrorLogic` too.
@@ -12,9 +18,9 @@ A miniature of the Laika hangs on a string from the rear-view mirror whenever th
 - The game's font Snap ITC is the dynamic font `SNAP IT` in `resources.assets` (`Resources` path `fonts/snap it`).
 - A `TextMesh` with the font's own material is drawn with the `GUI/Text` shader, which ignores the depth buffer. The build contains NGUI's `Unlit/Text` shader (in `resources.assets`), which tests depth, writes none, blends by the font texture's alpha, and takes its colour from the vertex colours.
 
-## How it works
+### How it works
 
-- `MiniLaika.Attach` is called from `SceneStart.Attach` (the prefix in `RouteGenerator.Start`), so it needs no patch site of its own. In the game scene it adds `MiniLaikaBuilder` to the `RouteGenerator` object, which tries to build the Mini Laika 3 seconds later and then every 2 seconds, up to 30 times, once per scene. A missing car or mirror is logged and leaves the game as it is.
+- `AutoMiniLaika.Attach` is called from `SceneStart.Attach` (the prefix in `RouteGenerator.Start`), so it needs no patch site of its own. In the game scene it adds `MiniLaikaBuilder` to the `RouteGenerator` object, which tries to build the Mini Laika 3 seconds later and then every 2 seconds, up to 30 times, once per scene. A missing car or mirror is logged and leaves the game as it is.
 - The miniature is cloned from the car's meshes: every active, enabled mesh renderer below `FrameHolder`, except the objects listed above and anything with an `ObjectPickup`, the fitted tyres included (items under the four `*_Suspension` objects). Instead every wheel gets a copy of a road tyre (`Road_Tyre_1..3` differ only in data): the rim mesh `RL_Wheel_041` with its children `Rubber`, `Compound` (the tread), and `TyreIron_Bolt` (the wheel nut), without the `Dirt` overlay, placed like a tyre fitted on the same side; so the miniature always has four road tyres, whatever the player has fitted. Poses are taken in `Frame`'s position and rotation without its scale: `Frame` is scaled by -0.635 on all three axes (a mirroring), and its own local space holds the car point-mirrored. An unfitted right door is cloned at the pose it gets when fitted, so the miniature always has both doors. The clones get their own materials: the default body colour for every paint and decal material (the right door included), the default roof colour for the roof, an opaque dark grey-blue (0.17, 0.22, 0.26) for the windows, and copies of the unpainted materials. The miniature therefore always shows the standard Laika, whatever paint, extras, dirt, or damage the player's car has.
 - Size: the miniature is 0.25 units long (about 10 cm at about 2.5 units per metre) and hangs 0.12 units below the mirror's lower edge on a thin string. Its length runs across the car, front to the driver's right, so the driver sees its right side.
 - Lamps: the miniature's head and rear lamps follow the game's clock (`DNC_DayNight.timeInHours`, checked every 2 s): on from 18:00 (the game's Sunset transition, when it gets dark) until 8:00 (the Day transition; at 7:00, Sunrise, it is still dark), otherwise off. Only the lamp meshes change, with the car's own on and off materials (`CarLogic.frontHeadlightMatOn`, `frontHeadlightMatOff` on the left and `frontHeadlightMatOff2` on the right front lamp, `rearHeadlightMatOn`, `rearHeadlightMatOff`); there are no light sources.
@@ -24,7 +30,13 @@ A miniature of the Laika hangs on a string from the rear-view mirror whenever th
 - Swing: the Mini Laika is a scene root object, not a child of the car, so the car's hierarchy, mass, and colliders stay unchanged; it has no rigidbody and no collider, so the mirror stays clickable. Every frame, after the game's `Update` (where iTween turns the mirror), it takes the position of the string's top from the mirror, so it moves along when the mirror is adjusted. A damped spherical pendulum (about one swing per 0.9 seconds, at most 40°) is driven by the acceleration of that point, read from the car's rigidbody velocity; braking, accelerating, and turning make it swing. Larger jumps, such as a loaded save, let it hang straight again. It turns with the car about the vertical.
 - With debug messages on it reports, prefixed "Mini Laika:", the number of cloned parts and the scale, the body shader, the font, the text shader, and whether the cheat line is on.
 
-## Visibility
+### Visibility
 
 - The Mini Laika has no switch: it appears whenever the patched DLL loads the mod assembly. Apply with at least one mod set differently from the game installs both; Apply with no mod set (also with only Debug messages & logs or Hide wear and drain messages on, which are not mods) and Restore original put the original DLL back, so nothing is shown.
 - Reset switches all mods off but leaves the patched DLL and the mod assembly in place. For that case the app also writes the derived `AnyModActive` (1 while at least one mod is set differently from the game); with 0 the Mini Laika is not built.
+
+## Hide back seat bundle
+
+Source: `src/Game/Decorations/GfxRemoveBackSeatBundle.cs`, `src/Game/Decorations/GfxRemoveBackSeatBundle.Patch.cs`. Checked in game: works.
+
+- Back seat: the covered bundle is the object `backseatJunk` in the game scene, a mesh below the car's frame without collider or script; nothing in the code refers to it. Hide back seat bundle deactivates it once per car (prefix in `CarLogic.Update`).

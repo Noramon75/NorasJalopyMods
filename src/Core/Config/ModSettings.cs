@@ -66,7 +66,7 @@ namespace NorasJalopyMods.Core
         // off but leaves the patched DLL in place, and the Mini Laika must not show then.
         public bool AnyModActive(ModCatalog catalog) => catalog.Mods.Any(IsActive);
 
-        // Start game shows a hint about the runtime crash (docs/stability.md) when mods are on but
+        // Start game shows a hint about the runtime crash (docs/game/menu.md) when mods are on but
         // Pre-compile game code is off.
         public bool NeedsPreCompileHint(ModCatalog catalog) => AnyModActive(catalog) && !Selected.Contains(ModKeys.PreCompile);
 

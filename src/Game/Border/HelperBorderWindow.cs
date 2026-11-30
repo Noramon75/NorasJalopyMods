@@ -6,7 +6,7 @@ namespace NorasJalopyMods
     // The border window for Automatic passport handover and Automatic fine payment (hook
     // BorderUpdate): the passport and the fine are handed over the way the player does it: the item
     // goes into DragRigidbody.isHolding1 and BorderLogic.ActionRelay (the window click) runs, so the
-    // game's own flow (search, speech, gate) continues unchanged. docs/border-and-money.md.
+    // game's own flow (search, speech, gate) continues unchanged. docs/game/border.md.
     public static class HelperBorderWindow
     {
         [MethodImpl(MethodImplOptions.NoInlining)]

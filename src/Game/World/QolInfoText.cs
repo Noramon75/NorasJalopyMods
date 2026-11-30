@@ -8,7 +8,7 @@ namespace NorasJalopyMods
     // World info (mods.ini key InfoText, the mod's former name): "Region", "Economy", and the route
     // lines of the current leg at the top left in the game scene, drawn by MessageOverlay; with the mod
     // on the debug messages move below them. The values come from the RouteGenerator on the Director
-    // and from counting the leg's crates and wrecks once it is spawned (docs/information.md).
+    // and from counting the leg's crates and wrecks once it is spawned (docs/game/world.md).
     public static class QolInfoText
     {
         const string GameScene = "Scn2_CheckpointBravo";

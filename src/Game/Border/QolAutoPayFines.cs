@@ -5,7 +5,7 @@ using UnityEngine;
 namespace NorasJalopyMods
 {
     // Automatic fine payment (HelperBorderWindow, hook BorderUpdate): the wallet is handed over
-    // the way the player does it. docs/border-and-money.md.
+    // the way the player does it. docs/game/border.md.
     public static class QolAutoPayFines
     {
         // Seconds the greeting or fine speech gets before the wallet is handed over anyway.

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // Basket collects (docs/basket-collect.md): with a carried container in a hand (an item with
+    // Basket collects (docs/game/items.md): with a carried container in a hand (an item with
     // its own InventoryLogic that is not a home inventory, such as the shop basket), a
     // clicked item goes into the container instead of staying in a hand.
     //

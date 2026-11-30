@@ -18,7 +18,7 @@ Use:
 2. Choose the Jalopy folder, select mods in the tabs, click Apply, then Start game. Changes take effect at the next game start.
 3. Reset switches all mods off and leaves the game prepared for them. Restore original on the tab Game (or Apply with no mod selected) puts the original game file back byte for byte; the backup is in `%APPDATA%\NorasJalopyMods\backups`.
 
-The mods, by tab: [docs/mods.md](docs/mods.md). Mods with a warning sign (⚠) can cause bugs; save before trying them. Saves stay loadable without the mods. The package's `README.txt` has the details for players.
+The mods, by tab: [docs/mods.md](docs/mods.md); the game behavior behind them, by game entity: [docs/game/README.md](docs/game/README.md). Mods with a warning sign (⚠) can cause bugs; save before trying them. Saves stay loadable without the mods. The package's `README.txt` has the details for players.
 
 Changes per version: [CHANGELOG.md](CHANGELOG.md). Version 1.2.1 was a PowerShell console patcher (commit `5a1e2d9`).
 
@@ -66,6 +66,7 @@ scripts/package.sh
 | `tests/Core.Tests` | xUnit tests (.NET 10) |
 | `tests/Windows` | checks on .NET Framework 4.8 |
 | `scripts` | gate and package |
+| `docs` | architecture ([docs/architecture.md](docs/architecture.md), with the folders, the naming of the mod files, and how to add a mod), the mods by tab and by game entity, the one-time actions, and trade prices |
 
 ## License
 

@@ -12,7 +12,7 @@ namespace NorasJalopyMods
     // hide the target slots 4 to 7. The postfix hooks (on the single ret of SelectExtras,
     // SelectPaintDecals, ExtrasGo and PaintDecalsGo) add the missing picks and fill the extra
     // slots exactly like the game fills the first ones. The page has seven slots (Icon1..Icon7),
-    // so seven is the maximum for both lists. docs/laika-shop.md. Used by All
+    // so seven is the maximum for both lists. docs/game/laika-dealer.md. Used by All
     // extras in every Laika shop, More paints and decals, and Can't buy extras twice (hook CataloguePage).
     public static class HelperLaikaCatalogue
     {

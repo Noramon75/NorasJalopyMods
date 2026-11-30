@@ -125,7 +125,7 @@ namespace NorasJalopyMods
             return seat != null && door != null && door == seat.driverDoor;
         }
 
-        // The hooks below are prefixes in the Update of the game's controls (docs/extra-buttons.md),
+        // The hooks below are prefixes in the Update of the game's controls (docs/game/controls.md),
         // each sending the control the message "Trigger" its mouse click sends.
         public static void WiperSpray(WindowWiperSprayLogic spray)
         {

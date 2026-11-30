@@ -1,6 +1,6 @@
 namespace NorasJalopyMods
 {
-    // Pure rules of the shop mods (docs/shops.md), engine-free so the app-side tests can check them.
+    // Pure rules of the shop mods (docs/game/shops.md), engine-free so the app-side tests can check them.
     internal static class HelperShopRules
     {
         public const int TyresPerKind = 4;

@@ -1,0 +1,161 @@
+# World
+
+Mods of the world around the car (`src/Game/World`): World info, Door icons, Open all doors, Scrapyard gate always works, No illegal goods, Stolen goods stay, Weather, Fixed time of day, and Longer view distance. Facts are derived from the code and the scene data of game 1.0 unless a check in game is named.
+
+## World info
+
+Source: `src/Game/World/QolInfoText.cs`, `src/Game/World/QolInfoText.Patch.cs`; the texts are built in `src/Shared/InfoStrings.cs`.
+
+The mod World info (`InfoText`, the key of its former name "Info text", so existing settings stay valid; Quality of Life, category Information) shows the country, the economy level, and the current route at the top left of the screen (left, not right) in the game scene (`Scn2_CheckpointBravo`, not the main menu). Derived from the code and the prefab data of game 1.0. Checked in game: Region and Economy show at the top left and the region after the fix. The route lines are not yet checked in game.
+
+```
+Region: Hungary
+Economy: 4
+Route: 350 km, poor road
+Fuel stations: 0
+Scrapyards: 1
+Crates: 3 + 1
+Wrecks: 1
+```
+
+### Region and economy
+
+- Region: the game counts `RouteGenerator.routeLevel` up when the player sleeps in a town on the way out (`BedLogic`), so it names the destination of the next leg, and that leg starts with the border at the town's exit. The mod therefore shows country `routeLevel - 1` until the border of the leg is crossed and `routeLevel` afterwards; the crossing is noted when a border gate opens with a route chosen (`BorderLogic.OpenGate`, the prefix of Automatic route selection, `QolInfoText.Crossed`), and a new level or direction resets it (in Tarnovo it showed the destination, Turkey; ok after the change). On the way home it shows `routeLevel - 1`, as `Store.SetValues` prices the shops; not checked in game. After loading a save the crossing is not known, so on a leg loaded after its border the previous country shows until the next border. Codes: 0 Germany, 1 Czechoslovakia, 2 Hungary, 3 Yugoslavia, 4 Bulgaria, 5 Turkey.
+- Economy: `RouteGenerator.economyState`, one value for the whole trip, `Random.Range(1, 6)`, so 1 to 5 (`GenerateMarketEconomies`). `RouteGenerator.Start` (every start of the game scene) loads the saved value when there is one and the route level is above 0, otherwise it rolls: so a new game (`MainMenuClickers` deletes the key) and every start at home (route level 0, including loading a save made at home) give a new value, while on the road it stays, also across loading and borders. It is saved with the game (`mainMenu.SaveData`, for example when sleeping). It selects the table of tiers per trade good in `Store.Set<Country>Values`: which good is not stocked, scarce and dear, or plentiful and cheap in the shops and petrol stations of the country ([trade-prices.md](../trade-prices.md)). The code gives no ranking of the levels, so the app's "?" help makes no claim about better or worse.
+
+### Route lines
+
+A leg is the drive from one town (or home) to the next, chosen on the map page of the travel book (or by Automatic route selection, [route.md](route.md#automatic-route-selection)).
+
+- When a route is known: `RouteGenerator.routeGenerated` is false from the night's sleep (`BedLogic` calls `DeleteRoute`) and at every start of the game scene, also after loading a save (a new `RouteGenerator` starts with it false), until a route is chosen. In that time (at home, in town, before the choice) every route line shows a dash (`–`), so the block keeps its height. The map's `MapRelay.LockMap` sets `routeGenerated` before the route spawns (the spawn waits for the map's circle animation, `MapRelay.SpawnRoute`), so the mod waits for the road segments themselves: the leg counts as spawned at the first refresh that finds a road segment (`SpawnContinue`) that was not there while no route was chosen, and the lines show the route from the refresh after that.
+- The whole leg spawns at once: `SpawnRoute1..3` place the first segment, and each segment's `SpawnContinue.Start` instantiates the next one (`ContinueRoute1..3`, counting `routeAmmo` up to `routeChosenLength`) and finally the destination town. In the same `Start` each segment rolls its crates and its wreck. So the counts below are totals of the whole leg, known a few frames after the route spawns; nothing of the leg spawns later while driving.
+- Route: `routeChosenLength` (from `MapRelay.distance`, 3 to 6 segments) times 70 map km, as the map book shows it, and the road condition `currentRoadCondition` that `SetRoadConditions` copies from the chosen route (0 good road, 1 poor road, 2 bad road; the map's road icon). The segments switch their road surface by it (`SpawnContinue.Start`, `roadConditions`). The weather is not shown; the player sees it.
+- Fuel stations and Scrapyards: a leg has at most one stop-off, only with more than 3 segments (`GetRoute1..3`); `routeNStopOff` of the chosen route picks `stopOffObjectsN[0]`, a petrol station (`PetrolStation`, `PetrolStation_CSFR`, …, each with a `Store`), or `[1]`, the `ScrapYard` (`SpawnContinue.SpawnStopOff`), as in Route info. The destination towns have no petrol station of their own (`Hub_CitySpawn.petrolStation` is never used), so each line is 0 or 1.
+- Crates: `SpawnContinue.SpawnCrates` places 0 to 2 crates per segment (0 to 4 at route level 1 on the way out and route level 2 on the way home) on the segment's crate nodes, each a random entry of `RouteGenerator.cratePrefabs`: three cardboard boxes with `BoxLogic` and three wooden boxes with `padLock`, the locked crates. The line shows normal + locked.
+- Wrecks: `SpawnContinue.Start` spawns a wreck (`abandonCar`) on a segment with wreck nodes when a roll of 0 to 100 is at most `abandonCarSpawnChance` (10, so about 11 %) while `abandonCarSpawnAmmo` is above 0; it starts at 2 and `BedLogic` resets it every night, so a leg has at most 2 wrecks.
+- Counting: while no route is chosen the mod notes the instance IDs of every `BoxLogic`, `padLock`, `abandonCar`, and `SpawnContinue` in the scene (crates in the boot, at home, or left from the last leg). From the spawn of the leg on it counts those not noted, once per second for 10 seconds, and keeps the largest count. The counts are the leg's totals: opening, taking, or emptying a crate or wreck does not change them. Only reading; world generation and the rolls are untouched. Not excluded: a crate that a destination prefab brings itself, which only the home's starting area has (one cardboard box), so the last leg home counts it.
+
+### Display
+
+- Debug messages (yellow): at the top left as always; with the mod on they start below these lines. The corner shows the newest 10 messages. The overlay (`MessageOverlay`) exists without any message: `QolInfoText.Attach()` creates it at the start of the game scene, from the prefix on `RouteGenerator.Start` that Longer view distance already uses. The lines are rebuilt once per second from the Director's `RouteGenerator` (found by tag).
+
+## Door icons
+
+Source: `src/Game/World/QolDoorIcons.cs`, `src/Game/World/QolDoorIcons.Patch.cs`.
+
+> Describes the game behavior behind this mod and its implementation in version 1.2.1 (PowerShell patcher; the paths below refer to commit `5a1e2d9`). Version 2.0 reimplements the mod; its hook is listed in [architecture.md](../architecture.md#hooks).
+
+Shows the game's animated exit sign (the running-man sign above the car door when you can get out) above every door that can be opened.
+
+### Behavior
+
+- Icons appear above closed, unlocked doors (`EnvironmentDoors` with `open` and `isLocked` false) within 30 m of the camera. With [Open all doors](#open-all-doors) in the same build, locked doors get one too.
+- The icon sits 0.3 m above the top of the door's collider (2.2 m above the door's origin without collider), turns to the camera, and plays the sign's frames.
+- Version 2.0: `EnvironmentDoors` sits on the door handle, in the plane of the door, so the frame or the wall could hide the icon. The icon is pulled 0.4 m toward the camera horizontally (at most half the distance).
+- Doors without `EnvironmentDoors` cannot be opened in the game and get no icon.
+
+### How it works
+
+- The logic is the C# class `JalopyMod.DoorIcons` (`src/hooks/DoorIcons.cs`), copied into the game DLL (see `docs/patcher.md` in version 1.2.1). A prefix `JalopyMod.DoorIcons.Tick(this)` at the start of `EnvironmentDoors.Update()` runs it for each door.
+- The sign is the sprite object `DoorExitLogic.spriteTarget` of the car's exit trigger (`DoorExit`), animated by `DoorExitLogic` with `sprites` and `spriteTimerCheck`. `DoorExit` is inactive most of the time, so the template is searched with `Resources.FindObjectsOfTypeAll` (at most every 2 s until found).
+- Each icon is a clone named `JalopyModDoorIcon`, a child of its door, so it disappears with the building. It copies the sign's orientation trick (`LookAt` with down as up, negative y scale) and compensates the door's scale.
+- `ShowLockedDoors()` returns false in the hook source; the patcher sets it to true when Open all doors is in the build.
+
+### Verification status
+
+- `src/test/Test-JalopyMod.ps1`: the prefix and the flag are in place, and all combinations build with known hashes.
+- Checked in game (version 1.2.0): works.
+
+## Open all doors
+
+Source: `src/Game/World/CheatOpenDoors.cs`, `src/Game/World/CheatOpenDoors.Patch.cs`. The app lists it in the category World access.
+
+> Describes the game behavior behind this mod and its implementation in version 1.2.1 (PowerShell patcher; the paths below refer to commit `5a1e2d9`). Version 2.0 reimplements the mod; its hook is listed in [architecture.md](../architecture.md#hooks).
+
+Cheat: a click on any door with a lock opens it as if it were unlocked, without key and without the locked sound.
+
+### How it works
+
+- Lockable doors in the world use `EnvironmentDoors`. A click (`Trigger`) starts a coroutine that checks `isLocked`: a locked door opens only when the player holds the matching key (`keyName`), otherwise it plays `lockedAudio`.
+- The cheat puts `this.isLocked = false` in front of `EnvironmentDoors.Trigger()`. The coroutine runs after that, so every door opens normally. The patcher detects the cheat by this prefix.
+- Doors of buildings without an interior can lead into unbuilt parts of the world; the patcher menu shows this note.
+
+### Verification status
+
+- `src/test/Test-JalopyMod.ps1`: the prefix is in place, and the status is detected in every combination.
+- Checked in game (version 1.2.0): works for almost all doors. The black doors at the Laika dealer and in the petrol station still do not open (not `EnvironmentDoors`, or locked another way). Doors the player is not meant to pass have an invisible wall behind them, which keeps the player from falling out of the world.
+
+## Scrapyard gate always works
+
+Source: `src/Game/World/CheatScrapyardGate.cs`, `src/Game/World/CheatScrapyardGate.Patch.cs`. The app lists it in the category World access; the scrapyard's shelves are in [loot.md](loot.md#scrapyard-parts). Not checked in game.
+
+- At the entrance a gate needs four mounted parts: fuel tank, battery, engine, carburettor (`ScrapYard.gateGasTank`, `gateBattery`, `gateEngine`, `gateCarburettor`, held by `HoldingLogic`). The lever opens it (`CancelTransaction`) when all four are there, the fuel is at least 1, the charge at least 1, and every condition above 0; `GateOpen` uses 1 fuel and 10 charge. The scene values are full (condition 3 of 3, fuel 1.0, charge 100); there is no water tank.
+- `ScrapYard.DefineLockSystem` breaks one thing at random with `Random.Range(0, 8)`: no fuel, no charge, fuel tank, battery, carburettor, or engine missing, engine or carburettor at condition 0 (its case 8 is never rolled).
+- Scrapyard gate always works: the roll goes through `CheatScrapyardGate.GateLock`, which returns a value that matches no case and gives the four parts what one opening needs: condition 1, 1 litre fuel, 10 % charge.
+
+## No illegal goods
+
+Source: `src/Game/World/CheatNoIllegalGoods.cs`, `src/Game/World/CheatNoIllegalGoods.Patch.cs`. Checked in game (game 1.0): works. The border searches it acts on are in [border.md](border.md#fines-and-searches-in-the-game).
+
+- `BorderLogic.bannedNumber` is the banned trade good (`supplyNumber` 0..5) of the border, set from the route level and the economy state; the border shows its sign (`SpawnSignage`), and the searches compare each good with it.
+- No illegal goods makes the comparisons of the boot and crate search match no good and leaves out the sign. It also hides the "(X)" card on the shelf of the good without stock (`BannedCard`, see [shops.md](shops.md)). The smuggler achievement check (`WineAchievementCheck`) is left as it is.
+
+## Stolen goods stay
+
+Source: `src/Game/World/CheatNoKarma.cs`, `src/Game/World/CheatNoKarma.Patch.cs`.
+
+- Karma, separate from the border (code): on every save (sleeping), `mainMenu.SavingStolenGoods` adds up the value of unpaid items in the boot and roof inventories (`AddToStolenGoodsValue`) and rolls: up to 10 a 10 % chance, up to 25 40 %, up to 50 80 %, above 100 %. On a hit it clears boot and roof, puts junk there (object IDs 171 and 172), and saves `savedStolenGoods`; opening the boot afterwards (`DoorLogic`) sends `ThiefAchieve`, the achievement "Garbage Cannot" ("Experienced karma"). Ignore stolen goods only changes the border searches, so it neither prevents the karma nor this achievement. The cheat Stolen goods stay (`NoKarma`, Cheats > Border) replaces the call `this.SavingStolenGoods()` in `mainMenu.SaveInventory` with `CheatNoKarma.SavingStolenGoods(this)`, which calls it only with the cheat off: the goods stay and the achievement cannot be earned while it is on.
+
+## Weather
+
+Source: `src/Game/World/CheatWeather.cs`, `src/Game/World/CheatWeather.Patch.cs`, `src/Game/World/CheatWeather.Rules.cs`.
+
+Game behavior behind the mod Weather, derived from the code of game 1.0. Checked in game: "always heavy rain" of the first version works; the four weather switches that replaced it are not checked in game.
+
+### How the game picks the weather
+
+- `RouteGenerator.GetPrecipitation` sets four thresholds `sunChance`, `fogChance`, `lightRainChance`, `heavyRainChance` from the route level and the direction (outbound or home), then rolls the three routes on the map (`GetRoute1` → `GetRoute2` → `GetRoute3`): a roll 0..100 per route; sun if roll ≤ sun, fog up to fog, light rain up to light, heavy rain up to heavy. The result sets the map icon and a weather code (0 sun, 1 fog, 2 light rain, 3 heavy rain).
+- The weather is rolled at the game start, on loading a save, after sleeping, and whenever the map changes country; it never changes during a drive.
+- `SetWeather` applies it when the drive starts: audio, rain prefab, windows, and which day-night lighting transitions of `DNC_DayNight` are active (sun: 0–3, heavy rain: 4–7, fog and light rain: 8–11). `currentWeatherCondition` then drives grip, tyre wear, puddles, and the uncle's rain remarks.
+- Fog is a weather of its own (code 1), not an addition to sun or rain.
+- Quirks of the game: the first level never rolls heavy rain; on the last level heavy rain is impossible and rolls of 96–100 match no weather; `GetRoute2` writes heavy rain into the code of route 3 (route 2 keeps the previous code for grip and wear).
+
+### The mod
+
+- One switch per weather (sun, light rain, heavy rain, fog), all on by default; all on is the game's weather. At least one stays on. A switched-off weather is stored as `Weather.NoSun`, `Weather.NoLightRain`, `Weather.NoHeavyRain`, `Weather.NoFog` = 1 in `mods.ini`.
+- `CheatWeather.Roll` sets new thresholds before the roll (`CheatWeatherRules`, `src/Game/World/CheatWeather.Rules.cs`): left-out weathers get an empty band, the allowed ones share the 101 rolls in the proportion the game gives them on this level, and the last allowed band ends at 100, so every roll matches. If no allowed weather has a share on this level (for example only heavy rain on the first level), they share the rolls equally.
+- Map icons, codes, and visuals agree because `SetWeather` compares with the same thresholds. Grip and tyre wear follow the weather as in the game.
+
+## Fixed time of day
+
+Source: `src/Game/World/GfxFixedTime.cs`, `src/Game/World/GfxFixedTime.Patch.cs`.
+
+Game behavior behind the mod Fixed time of day and its implementation, derived from the code of game 1.0. Checked in game (game 1.0): the clock stays at the chosen hour and the light fits it, also in other weather.
+
+### How the game runs its clock
+
+- The clock is `DNC_DayNight` in `Assembly-CSharp-firstpass` (not patched by the app). `Update` advances `_timeInSeconds` (a day lasts `dayCycleInMinutes`), derives `timeInHours`, turns the sun by the time, and returns early while `isPaused`.
+- Light, sky, and fog change only in transitions (`timeOfDayTransitions`: start hour, duration, target state). While the clock is inside a transition's window, `ApplyCurrentTransition` blends from the light at its start to its target; outside every window the light stays as it is. There are 12 transitions: Night 19h, Sunrise 7h, Day 8h, and Sunset 18h, each in three sets. `RouteGenerator.SetWeather` enables one set when a drive starts: sun 0–3, heavy rain 4–7, fog and light rain 8–11 ([Weather](#weather)).
+- The game stops the clock itself. After waking it stops at 7:30 (`isMorning`) until the border or the route choice sets `isPaused` false. At 23:00 `LateNight` stops it until the player sleeps. Sleeping sets 5:00 (`BedLogic`). The day counter of the save comes from sleeping; `DNC_DayNight.daysPassed` counts midnights, which the 23:00 stop prevents.
+- Other readers of the clock:
+  - the `Director` event log time stamps;
+  - the camera's bloom (`mainMenu`);
+  - `Director.isDay` (6:00 to 18:00), which drives street lights, the headlight logic, and the uncle's remark about headlights in daylight.
+  - `Director.DayGo`, `NightGo`, and `LateNightGo` only pass on to `UncleLogic`, whose handlers are empty.
+
+### The mod
+
+- App: a switch with a drop-down list of the 24 full hours (the first mod with two elements). Off is the game's clock (`FixedTime=game` in `mods.ini`); on is the hour from the list (`FixedTime=0` to `23`). The list is usable only while the switch is on and starts at 12:00.
+- At the start of the game scene `GfxFixedTime.Attach` (called from `SceneStart.Attach`, the prefix in `RouteGenerator.Start`, so no patch site of its own) adds `FixedTimeDriver` to the `DNC_DayNight` object. The driver:
+  - sets `_timeInSeconds` and `timeInHours` to the hour in `Update` and `LateUpdate`;
+  - turns the sun and keeps it at its anchor as `DNC_DayNight.Update` does, also while the game's clock is paused.
+- Light: once after the start, and whenever the set of enabled transitions changes (weather), the driver picks the last enabled transition that started before the hour and the one before it. It sets them as the game's current transition and source (private fields, by reflection), and lets the game's `ApplyCurrentTransition` blend. With the clock held, the light then stays the same every frame: inside a window the game keeps blending to the same point, outside it the transition ends at its target.
+- All readers above see the held hour. At 23:00 the game's late-night stop applies as usual.
+
+## Longer view distance
+
+Source: `src/Game/World/GfxViewDistance.cs`, `src/Game/World/GfxViewDistance.Patch.cs`. A Graphics & Sound mod: it changes only what is drawn. Not checked in game.
+
+- How far the player sees is set by the player camera's far clip plane, the fog, and the quality level's LOD bias and shadow distance. The far clip plane, the culling distances, and the quality tables are scene and engine data; no game code changes them. The fog density is set only by `DNC_DayNight.ApplyEnvironmentState` (Assembly-CSharp-firstpass) per time of day and weather, which also reads it back. The routes are built completely at the start of a drive (`RouteGenerator.SpawnRoute1..3`), so nothing streams in with distance.
+- The mod (`src/Game/World/GfxViewDistance.cs`): at the start of the game scene it doubles the camera's far clip plane and `QualitySettings.lodBias`, and a component on the camera halves `RenderSettings.fogDensity` while the camera renders (`OnPreRender`, restored in `OnPostRender`), so the game always reads its own value. Shadows are left as they are. With mod messages on it logs the original values to `output_log.txt`.
+- It can lower the frame rate. If the fog is linear rather than exponential, halving the density has no effect (the log line names the fog mode).

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // Drive on after border control (hook BorderUpdate). docs/border-and-money.md.
+    // Drive on after border control (hook BorderUpdate). docs/game/border.md.
     public static class QolBorderDriveOn
     {
         static bool? driveOn;

@@ -1,0 +1,137 @@
+# Items
+
+Mods of the items the player carries and uses (`src/Game/Items`): the repair kits, the sponge, Weightless items, Basket collects, Price ratings, and Buy and sell value. Facts are derived from the code and the scene data of game 1.0 unless a check in game is named.
+
+## Repair kits: Unlimited repair kit, Super repair kit, Unlimited tyre repair kit, Tyre repair kit always repairs, Repaired parts gain value
+
+Source: `src/Game/Items/CheatRepairKitUnlimited.cs`, `src/Game/Items/CheatSuperRepairKit.cs`, `src/Game/Items/CheatTyreKitUnlimited.cs`, `src/Game/Items/CheatTyreKitAlwaysRepairs.cs`, `src/Game/Items/QolRepairedPartsValue.cs` with their `.Patch.cs` files; the sites several of them share are `src/Game/Shared/Hooks/RepairKitSites.cs`.
+
+Game behavior behind the mods Unlimited repair kit, Super repair kit, Unlimited tyre repair kit, Tyre repair kit always repairs, and Repaired parts gain value, derived from the code of game 1.0. Checked in game: the tyre repair kit refused a tyre at condition 1.37 of 3, mounted and loose; that is the game's rule below (only tyres under 1.0), now changed by Tyre repair kit always repairs. Super repair kit together with the tyre repair kit works. Not checked in game: Unlimited repair kit with more damaged parts, Unlimited tyre repair kit, Tyre repair kit always repairs after the change, and Repaired parts gain value.
+
+- `RepairKit` is one script for the repair kit, the tyre repair kit (`isTyreRepairKit`), and the garage tool rack.
+- Repair kit: each use repairs up to 1.0 condition (`RepairKit.SpannerRot`) and adds the repaired amount to `spannerDamageLvl`; at 3.0 the kit is used up (`RepairEnd`). The kit is a budget of 3.0 condition, not three uses. Unlimited repair kit keeps the budget unused. Super repair kit removes the per-use cap of 1.0 (the compared constant in `SpannerRot`), so the part is repaired up to its durability; the budget is charged at most 1.0 per use, so the kit still lasts three repairs.
+- Tool rack (the spanner on the garage wall, `RepairKit.ToolRackSpannerRot`): +1.0 condition per use, up to `durability × spannerDamageLvl`; the rack's level is 0.33 in the scene, so it repairs to a third. Super repair kit raises the level to 1 (`CheatSuperRepairKit.RackLevel`) and lets one use repair fully (the step 1.0 through `CheatSuperRepairKit.RepairCap`).
+- Tyre repair kit: works only on a mounted tyre (`ObjectPickup.isInEngine == 1`) whose condition is below 1.0 (`RepairKit.Action`: `condition >= 1.0` calls the empty `TyreRepairKitError`), sets the condition to 1.0 (`EngineComponent.TyreRepairKitActions`), and is destroyed after one use (`TyreRepairKitRot`). With a durability of 3 the stock kit only rescues a nearly flat tyre to a third. Unlimited tyre repair kit keeps it and puts it back into the hand.
+- After a repair the tyre gets a new blow-out threshold `tyrePopCondition = Random.Range(0, 0.5)`: the tyre bursts when its condition falls to that value. Tyre repair kit always repairs sets it to 0, so the tyre bursts only when fully worn; it lets the kit work on every tyre below its durability (the limit 1.0 goes through `RepairKitSites.TyreLimit`) and adds 1.0 to the condition instead of setting it to 1.0 (`RepairKitSites.TyreRepaired`, at most the durability), and it works on loose tyres too (the repair updates the car's grip only for a fitted tyre, `EngineComponent.UpdateCondition`). Super repair kit also lifts the 1.0 limit and sets a repaired tyre to its durability (the super repair should include the tyre kit); loose tyres still need Tyre repair kit always repairs.
+- Both kits are used through `DragRigidbody.Update`: it calls `RepairKit.Action(part)` only when the clicked object has the tag `Pickup`, an `EngineComponent`, and a condition below its `durability`. A full part, or a tyre at its durability, gets no reaction at all. In `Action` the regular kit ignores tyres (any grip value above 0), the tyre repair kit ignores parts without grip, a tyre at condition 1.0 or above, and (without the mod) a loose tyre; it also needs the kit to be paid for (`isPurchased`) and not busy (`restrictAction`).
+- With mod messages on, `RepairKitSites.Inspect` (prefix of `RepairKit.Action`) reports the part, its condition and durability, mounted or loose, and an unpaid or busy kit, so a refused repair can be traced.
+- Used kits count in the statistic "repair kits used" when they are destroyed; unlimited kits are not counted.
+- Sell value of parts: `ObjectPickup.SetPriceTag` sets the sell value from the condition (in thirds of the original value). The tyre repair calls it, the repairs with repair kit and tool rack do not, so a repaired part kept its old value. Repaired parts gain value calls it after these repairs.
+
+## Unlimited sponge, Super cleaner
+
+Source: `src/Game/Items/CheatSpongeUnlimited.cs`, `src/Game/Items/CheatSuperCleaner.cs` with their `.Patch.cs` files. Checked in game (game 1.0): both work. Car never dirty is in [car.md](car.md#car-never-dirty).
+
+- The sponge has three uses (`Sponge.cleanness`, refilled at the water bucket). A wipe (`Sponge.Dirty`) sends `Clean` to the part (`FrameDirt.Clean` → `Director.<Part>DirtDown`), which fades the dirt alpha by 0.33, so a part needs three wipes; then the sponge loses one use. Each wipe counts for the cleaning achievement.
+- Unlimited sponge keeps the uses; Super cleaner sets the alpha to 0 in one wipe. The two mods are independent; a super wipe still costs a sponge use unless Unlimited sponge is on.
+
+## Weightless items
+
+Source: `src/Game/Items/CheatWeightlessItems.cs`, `src/Game/Items/CheatWeightlessItems.Patch.cs`.
+
+Game behavior behind the mod Weightless items, derived from the code of game 1.0. Checked in game: the storage manual's total shows 0 kg; single items showed their weight until the address read was replaced as well. Not checked separately while driving.
+
+### How the game weighs items
+
+- Every pickable item (`ObjectPickup`: goods, engine parts lying loose or in the boot, tyres, crates, cans, baskets) has a mass `rigidMass`.
+- When an item goes into a car inventory (boot, roof, back seat; not a home or crate inventory), `InventoryLogic` adds `rigidMass` to `CarPerformance.carBootWeight` and `totalCarWeight` and updates the grip. Taking it out subtracts it again (`ObjectPickup`), and loading a save adds the loaded items (`mainMenu`). The sums are ints: the game truncates after each step (`(int)(weight ± rigidMass)`).
+- `totalCarWeight` slows acceleration and changes handling (`CarPerformance`, factors 0.0015, 0.0125, 0.05). The car's own parts count through `EngineComponent.weight` (installed engine parts) and the extras' weights, not through `rigidMass`.
+- The storage manual (`ManualStorage`) shows the items' weights.
+- `rigidMass` also becomes the rigidbody's mass when an item is dropped or thrown (`DragRigidbody`) or put down by a shop (`Shop`). A throw is a fixed force (`throwPower`), so lighter items fly farther.
+
+### The mod
+
+- Every read of `rigidMass` that goes into a weight sum or the manual returns 0 (`CheatWeightlessItems.Weight`; 119 sites in `mainMenu`, `InventoryLogic`, `ObjectPickup`, `ManualStorage`; the manual writes a single item's weight with `rigidMass.ToString()` on the field's address, which goes through a new local). Items in the car therefore add no weight, whether put in, taken out, or loaded.
+- Only items change. The car with its installed parts and extras, the player, and the uncle keep their weight.
+- 0 rather than a small value: with the game's int truncation, a fraction would make the car 1 lighter with every item taken out.
+- The six reads that set a rigidbody's mass are left alone, so the items' physics (throwing, falling, being pushed) stays as in the game. A mass of 0.1 was considered as a fallback in case physics broke; with the physics unchanged it is not needed.
+- A save made with the mod still loads normally without it: the game recomputes the boot weight from the items on load.
+
+## Basket collects
+
+Source: `src/Game/Items/QolBasketCollects.cs`, `src/Game/Items/QolBasketCollects.Patch.cs`, `src/Game/Items/QolBasketCollects.Rules.cs`.
+
+Game behavior behind the mod Basket collects, derived from the code of game 1.0, and how the mod works. Not checked in game yet.
+
+With a carried container in a hand, a clicked item goes straight into the container instead of into a free hand.
+
+### How the game picks up and stores items
+
+- **Hands.** The player has three hand slots, `DragRigidbody.isHolding1..3`; hand 1 is the one in use. A click on an item tagged `Pickup` sets `DragRigidbody.pickingUp` and sends the item `PickUp` (`ObjectPickup.PickUp`, a coroutine). It frees the item from where it lay (engine, inventory slot, shop shelf) and puts it into the first free hand: hand 1 when it is empty, else hand 2, else hand 3; with all three full it plays the error sound. The item then tweens for 0.2 s to its hand; at the end `MoveToSlot1/2/3` clears `pickingUp` and `isTweenTransition`, and one frame later sets the item's layer, rotation, and drop-off point glow.
+- So with a basket in hand 1, a clicked item never reaches hand 1: it lands in hand 2.
+- **Containers.** A carried container (the shop basket and similar) is an item with its own `InventoryLogic` below it (the shop basket, `objectID` 210, is an outer part to grab and hold with the inner storage part as its first child) that is not a home inventory. The shop basket's inventory is marked `isCrateInventory`. Its storage is a set of slots (`inventorySlots`, each an `InventoryRelay` with `isOccupied` and an optional slot above it) plus arrays of slot groups for larger sizes (`slot2x2x1` to `slot4x2x3`).
+- **Storing by hand.** The player brings the item to hand 1 and clicks the container (a collider tagged `Inventory`). `DragRigidbody.Update` stops the drop-off point glow of `isHolding1` and calls `InventoryLogic.Trigger`, which places `isHolding1` by its size (`ObjectPickup.dimensionX/Y/Z`):
+  - 1x1x1 (small items): into `nextInventorySlot`, the first free slot;
+  - 1x2x1 (bottles): into a free slot whose slot above is also free;
+  - 11 larger sizes: into the first slot group of that size whose cells are all free;
+  - any other size: nothing happens.
+  It refuses with the error sound when the inventory is full or has no place for the size, and always for the car key, the passport, and the wallet. Wheels (`WheelIntoInventory`) and the car jack have their own paths. After a 0.25 s tween the item sits in the slot, the inventory updates its free slots, `isHolding1` becomes empty, and `MoveItemsRightInventory` moves hand 2 (and 3) up.
+- **Petrol cans.** The pick-up tween ends with the message `MoveToSlot2`/`MoveToSlot3` to the item. A petrol can (`PortableFuel`) answers it too: `StopPouringHands2/3` waits `timeToComplete` and then parents the can to that hand's holder again. The shop basket takes a petrol can (size 2x2x3, it fills the basket) or a repair kit, but then nothing else; three tyre repair kits fit.
+- `InventoryLogic.InstantTrigger` is the same placement without the tween; it skips the key, passport, and wallet test and does not play the error sound for a full inventory.
+- `isCrateInventory` only decides the weight: placing an item into an inventory that is neither a home nor a crate inventory adds its `rigidMass` to the car's boot and total weight, and taking it out subtracts it again. The shop basket is a crate inventory, so its contents add no weight. This is the game's own behavior and the same when the mod places the item.
+
+### The mod
+
+- **Decision at the click.** A prefix in `ObjectPickup.PickUp` (`QolBasketCollects.BeforePickUp`) looks for carried containers in hand 1, 2, and 3, including inactive children of the held items, and takes the first one in hand order that has room for the item (a full basket is skipped). It collects only when one hand is free (otherwise the game refuses the pick-up anyway), the item does not lie in an item the player holds (items in the carried basket are taken out as usual), the item is not a container itself, not the key, passport, wallet, a wheel, the car jack, or an item connected to another, and it fits: the same tests as `InstantTrigger` and its `InstantCheckSpaceFor*` methods. Otherwise the game's pick-up runs unchanged and nothing else happens.
+- **Pick-up.** The game picks the item up as usual into the first free hand. A prefix in `DragRigidbody.Update` (`QolBasketCollects.Tick`, every frame) waits until `pickingUp` and the item's `isTweenTransition` are off, then two more frames, so that `MoveToSlot` has finished and does not reset the item's layer and rotation after it lies in the basket. For a petrol can it also waits its `timeToComplete` plus 0.1 s, until its own move to the hand has happened; placed earlier, the can was pulled out of the basket again and the basket's slots stayed marked as occupied.
+- **Placement.** The mod checks again that both item and basket are in a hand, the basket's inventory is not busy (its private `tweenTransition` and `inventoryClickBlock`, read by reflection), and the item still fits. It then stops the drop-off point glow as the click does, sets the hand fields to (item, the other hands in their order) without moving anything, and calls the basket's `InventoryLogic.InstantTrigger`, which places `isHolding1`. For small items and bottles this happens at once; for a tall item the mod first sets `nextInventorySlot` to the slot the game's own search (`FindNext1x2x1Slot`) would find, so the game does not start its animated search. Larger sizes are placed by a game coroutine one frame later. The game's `MoveItemsRightInventory` then gives back the other hands in their old order, so the basket stays in its hand.
+- **Layer.** A placed item gets the layer `Default`, while a held item and its children are on the layer `PickUp`, which the hand camera draws with its own view; an item placed into a held basket looked shifted against it until the basket was put down (the drop sets every child to `Default`). While the basket is held, the mod gives the item the basket's layer, at the placement and during the following two seconds (larger sizes set their layer in a coroutine).
+- Supported hands: the basket may be in any hand, and one hand must be free, since the item passes through it. With all three hands full (three baskets, for example) the game refuses the pick-up and the mod does nothing.
+- Without a fit the item stays in its hand as in the game, without the error sound. If the game does not place the item after all, the mod restores the hand fields and switches the item's colliders off again as a held item has them. After 3 s without a result the attempt is given up.
+- The hooks change nothing while the mod is off.
+
+### Debug messages
+
+With "Debug messages & logs" on, each step writes a line starting with `Basket collects:` to the log (`output_log.txt` and the session log file); the hands appear as `1 <name> | 2 <name> | 3 <name>`:
+
+- `click <item>; hands …` at every pick-up click, then for each carried basket in hand order `basket <name> in hand <n>, free slots <n>, inventory <name> active|inactive` until one has room, or for each held item its id, child count, and inventories (active, home, crate, free slots) followed by `normal pick-up: no basket in a hand`;
+- the decision: `collect: waiting for the pick-up (<size>)` or `normal pick-up: <reason>`;
+- `picked up into hand <n>; hands …`, `placing from hand <n> into <basket> (free slots <n>); hand fields …, expected after …`, `placing (one frame)` for larger sizes;
+- `petrol can: waiting <s> s for its own hand move` before a petrol can is placed;
+- the result: `done: <item> is in <basket> (slot <slot>, free slots <n>); hands …`, or a line starting with `normal:` or `given up` with the reason and the hands;
+- `taken out again: <item> left <basket> …` when a collected item leaves the basket within two seconds without a click.
+
+The decision and the result are written to the log as `mod acted: Basket collects: …`, each distinct line at most once every five seconds; a successful collection writes `Basket collects: <item> into <basket>`.
+
+## Price ratings, Buy and sell value
+
+Source: `src/Game/Items/QolPriceInfo.cs`, `src/Game/Items/QolPriceInfo.Patch.cs`, `src/Game/Items/QolPriceInfo.Rules.cs`.
+
+Two mods for the inspector notepad of the six trade goods. Their hook is listed in [architecture.md](../architecture.md#hooks); the text is built in `src/Game/Items/QolPriceInfo.Rules.cs`.
+
+### The game's notepad
+
+`DragRigidbody.Update` writes the price line of a picked-up object (game 1.0):
+
+- in a shop (not purchased): `Einkaufswert : 7.3` (buy value),
+- once purchased: `Verkaufswert : 3.6` and below it `(Einkaufswert : : 7.3)` (sell value, then the buy value in brackets).
+
+The labels come from the game's localization (`Language.Get("ui_pickup_15"/"ui_pickup_14", "Inspector_UI")`); the examples are the German ones.
+
+### Price ratings
+
+Rates the price that matters in the situation: the buy value in a shop, the sell value once purchased. One symbol rates it: `>`, `≫`, `⋙` a good price for the player, `<`, `≪`, `⋘` a bad one, none an average one; after it comes the average of the regular range, for example `Buy: 7.3 ⋙ Ø13.8`. The labels are always "Buy" and "Sell", in English like the mods' other texts, whatever the game's language. The game's buy line stays in brackets.
+
+### Buy and sell value
+
+Shows both values, also in a shop, buy value first and without brackets:
+
+```
+Buy: 7.3
+Sell: 3.6
+```
+
+Both mods also set the price line to the game's normal price colour (`DragRigidbody.blue`). The game colours that line only for engine parts (red at sell value 0, orange when worn, otherwise blue) and leaves it unchanged for other pickups, so a trade good showed the colour of the part inspected before, for example a red price.
+
+Together with Price info both lines get the rating, for example `Buy: 7.3 ⋙ Ø13.8`. The notepad's price label holds about 23 characters per line (134 pixels at font size 16, NGUI shrinks the font when the text does not fit); a longer line wraps and the font shrinks. The label is only 26 pixels high, one line at font size 16. NGUI wraps at most `height / line height` lines and drops the rest without shrinking, also for the game's own two-line text (`Verkaufswert` and `(Einkaufswert)`, of which only the first line shows). Setting a larger height had no effect (still 134x26 afterwards; the label is neither anchored nor bound to an aspect ratio, so the reason stayed open). With the mods' two lines the label therefore switches to the overflow ResizeHeight, which sizes the height to the text, and for every other object the game's overflow and size come back. Both lines show in game. That was also the case of the wine: a found good has the buy value 0, and its sell line was invisible. Both mods shorten the game's labels (the first word, or the first four letters and a dot: `Einkaufswert` becomes `Eink.`, `Buy Value` becomes `Buy`) and use one symbol per rating; `Verk.: 999.99 ⋘ Ø99.9` has 21 characters.
+
+### Rating
+
+- The reference is the good's regular price range over all countries and economy states, without the anomalies listed in [trade-prices.md](../trade-prices.md): buy 0.5 × base minimum to 1.5 × base maximum, sell 0.25 × base minimum to 2.0 × base maximum; coffee sell uses the buy range because the game sets the coffee sell price to its buy price. The average is the middle of that range.
+- The range is split into seven equal bands, from `⋙` over the middle band (no symbol) to `⋘`; buying, cheap is good, selling, dear is good. Prices outside the range fall into the outer bands.
+- Other objects, unknown goods, and a price of 0 get no rating; other objects keep the game's text.
+- The notepad label does not render NGUI's color markup; the rating is therefore plain text.
+
+### Verification status
+
+- Core tests: rating bands, averages, and the notepad texts of both mods. In game: version 1.2.0 showed the rating of version 1.2 (`Einkaufswert : 1.7 (--)`); the texts of version 2.0 work in game (both price lines). A good found in the car with buy value 0 (wine) showed only the buy line; it could not be reproduced again and is not explained by the code, so the `price info:` log line (debug messages on) records the game's and the mod's text.

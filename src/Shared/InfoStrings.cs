@@ -1,10 +1,10 @@
 namespace NorasJalopyMods
 {
-    // Texts of Route info and World info (docs/border-and-money.md, docs/information.md): engine-free,
+    // Texts of Route info and World info (docs/game/route.md, docs/game/world.md): engine-free,
     // so the app-side tests can check them; the game side passes the values read from RouteGenerator.
     internal static class InfoStrings
     {
-        // Map kilometres per route segment (about 1000 units, shown as 70 km; docs/driving.md).
+        // Map kilometres per route segment (about 1000 units, shown as 70 km; docs/game/car.md).
         public const int KmPerSegment = 70;
 
         static readonly string[] Countries = { "Germany", "Czechoslovakia", "Hungary", "Yugoslavia", "Bulgaria", "Turkey" };

@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // Pre-compile game code (opt-in, docs/stability.md). The 64-bit Mono runtime of Unity 4.5
+    // Pre-compile game code (opt-in, docs/game/menu.md). The 64-bit Mono runtime of Unity 4.5
     // compiles a method when it first runs and calls other methods with a 32-bit displacement.
     // Late in a session, new code can be placed more than 2 GiB away from code compiled early;
     // the call then lands exactly 4 GiB off and the game crashes (crash dumps).

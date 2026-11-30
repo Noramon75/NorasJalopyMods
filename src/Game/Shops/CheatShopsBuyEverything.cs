@@ -1,6 +1,6 @@
 namespace NorasJalopyMods
 {
-    // Shops buy every good (docs/shops.md).
+    // Shops buy every good (docs/game/shops.md).
     public static class CheatShopsBuyEverything
     {
         static bool? buyAll;

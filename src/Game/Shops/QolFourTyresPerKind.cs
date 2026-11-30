@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // Four tyres per kind (docs/shops.md).
+    // Four tyres per kind (docs/game/shops.md).
     public static class QolFourTyresPerKind
     {
         const int OnRoad = 0, Wet = 1, OffRoad = 2;

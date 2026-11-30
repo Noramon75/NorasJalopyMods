@@ -1,6 +1,6 @@
 namespace NorasJalopyMods
 {
-    // Less slope braking and Minimum uphill speed (docs/driving.md): how much the game's own motor
+    // Less slope braking and Minimum uphill speed (docs/game/driving.md): how much the game's own motor
     // torque is raised uphill. Engine-free so the app-side tests can check it.
     //
     // The first versions added the physical slope force (mass x g x slope) back. The slope read at

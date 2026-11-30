@@ -5,7 +5,7 @@ using UnityEngine;
 namespace NorasJalopyMods
 {
     // Automatic route selection: the first route is chosen at the border (hook BorderOpenGate), the
-    // home gate, and the town gates. docs/border-and-money.md.
+    // home gate, and the town gates. docs/game/route.md.
     public static class QolAutoRoute
     {
         // Distance from the car to the home gate or the town gate within which the route is chosen

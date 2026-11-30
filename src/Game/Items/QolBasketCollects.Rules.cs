@@ -1,6 +1,6 @@
 namespace NorasJalopyMods
 {
-    // Pure rules of Basket collects (docs/basket-collect.md), engine-free so the app-side tests can
+    // Pure rules of Basket collects (docs/game/items.md), engine-free so the app-side tests can
     // check them. Hands are the three fields DragRigidbody.isHolding1..3, index 0..2.
     internal static class QolBasketCollectsRules
     {

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // Paint the whole car (docs/home-and-car.md). Called right after PaintCan.Update stored the
+    // Paint the whole car (docs/game/car.md). Called right after PaintCan.Update stored the
     // new ammo, which happens only on frames that actually paint. The colours the game just wrote
     // to the sprayed part are copied to every other part of its group, so the saved colours
     // (mainMenu save code, one per part) come out uniform with no change to the save. Two groups
