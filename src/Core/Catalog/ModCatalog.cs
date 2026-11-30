@@ -129,6 +129,7 @@ namespace NorasJalopyMods.Core
             QolSlopeAssistPatch.Info,
             QolMinUphillSpeedPatch.Info,
             QolAutoIgnitionPatch.Info,
+            QolUncleRidesAlongPatch.Info,
             QolOdometerMapKmPatch.Info,
             FixOdometerPatch.Info,
             QolLaikaAllExtrasPatch.Info,

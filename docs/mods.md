@@ -25,6 +25,7 @@ The mods of Noras Jalopy Mods 2.0 for Jalopy 1.0, by tab of the app. Each name l
 | [Less slope braking](game/driving.md#less-slope-braking) ⚠ | uphill up to half again as much power; flat top speed unchanged |
 | [Minimum uphill speed](game/driving.md#minimum-uphill-speed) ⚠ | below 30 km/h up to twice the power uphill |
 | [Automatic ignition](game/car.md#automatic-ignition) | in the driver's seat with the key inserted, holding accelerate or reverse starts the engine and drives off |
+| [Uncle rides along](game/uncle.md#uncle-rides-along) 🏆 | after the story the uncle sits in the passenger seat again; his suitcase there is hidden (orange trophy: the letter achievements while diary stamps are missing) |
 | [Map distance on odometer](game/car.md#map-distance-on-odometer) | a route adds about its map distance to the odometer |
 | [Odometer fix](game/car.md#odometer-fix) | fixes the odometer at high total distances |
 | [All extras in every Laika shop](game/laika-dealer.md#all-extras-in-every-laika-shop) | all 7 extras in the Laika catalogue instead of 3 |

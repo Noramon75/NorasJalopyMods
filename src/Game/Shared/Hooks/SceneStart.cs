@@ -18,6 +18,7 @@ namespace NorasJalopyMods
             Start("close map", () => QolCloseMapAfterRoute.Attach(rg));
             Start("no tilt in mid-air", () => CheatNoAirTilt.Attach());
             Start("laika driver", () => QolLaikaDriver.Attach());
+            Start("uncle rides along", () => QolUncleRidesAlong.Attach());
             Start("no particles from the car", () => GfxNoCarParticles.Attach());
             Start("view distance", () => GfxViewDistance.Attach());
         }

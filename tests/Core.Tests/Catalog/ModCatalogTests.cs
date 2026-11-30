@@ -73,7 +73,7 @@ namespace NorasJalopyMods.Core.Tests
                 Assert.True(m.Inverted || !string.IsNullOrEmpty(m.Description), m.Key + " has no description");
                 Assert.False(string.IsNullOrEmpty(m.Category));
                 Assert.True(!m.Warning || !string.IsNullOrEmpty(m.WarningText), m.Key + " warns without text");
-                Assert.True(m.Achievements == null || m.Achievements.StartsWith("Prevents: ") || m.Achievements.StartsWith("Endangers: "), m.Key + " has an achievement text of another kind");
+                Assert.True(m.Achievements == null || m.Achievements.StartsWith("Prevents: ") || m.Achievements.StartsWith("Endangers: ") || m.Achievements.StartsWith("May prevent: "), m.Key + " has an achievement text of another kind");
             });
         }
 
