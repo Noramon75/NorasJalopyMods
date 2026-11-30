@@ -27,6 +27,7 @@ namespace NorasJalopyMods
                 case "route": return a.Length > 1 && a[1].ToLowerInvariant() == "create" ? DevRoute.Create(a) : a.Length > 1 && a[1].ToLowerInvariant() == "reroll" ? DevWorld.Reroll() : Route(a.Length > 1 ? (int)Number(a[1]) : 0);
                 case "map": return DevWorld.Map();
                 case "inspect": return a.Length < 2 ? DevHelp.Usage("inspect") : Inspect(a[1], a.Length > 2 ? Math.Max(1, (int)Number(a[2])) : 1);
+                case "set": return a.Length != 4 ? DevHelp.Usage("set") : SetField(a[1], a[2], a[3]);
                 case "overlay": return DevWorld.Overlay();
                 case "shop": return DevWorld.Goods();
                 case "laika": return DevWorld.Catalogue();
@@ -387,21 +388,8 @@ namespace NorasJalopyMods
         // and the names of referenced objects), for reading a game state no other command shows.
         static string Inspect(string text, int n)
         {
-            Vector3 from = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
-            GameObject best = null;
-            var matches = new List<GameObject>();
-            foreach (GameObject go in UnityEngine.Object.FindObjectsOfType(typeof(GameObject)))
-            {
-                if (go.name.IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0 && !go.transform.root.name.StartsWith("NorasJalopyMods", StringComparison.Ordinal)) { matches.Add(go); }
-            }
-            matches.Sort((x, y) =>
-            {
-                bool ex = string.Equals(x.name, text, StringComparison.OrdinalIgnoreCase), ey = string.Equals(y.name, text, StringComparison.OrdinalIgnoreCase);
-                if (ex != ey) { return ex ? -1 : 1; }
-                return (x.transform.position - from).sqrMagnitude.CompareTo((y.transform.position - from).sqrMagnitude);
-            });
-            if (matches.Count >= n) { best = matches[n - 1]; }
-            if (best == null) { return matches.Count + " objects named like " + text + " (asked for number " + n + ")"; }
+            GameObject best = Named(text, n);
+            if (best == null) { return "no object named like " + text + " (number " + n + ")"; }
             string path = best.name;
             for (Transform t = best.transform.parent; t != null; t = t.parent) { path = t.name + "/" + path; }
             var sb = new StringBuilder(path + " at " + At(best.transform.position) + ", local rotation " + At(best.transform.localEulerAngles) + ", active " + best.activeInHierarchy);
@@ -424,6 +412,53 @@ namespace NorasJalopyMods
                 }
             }
             return sb.ToString();
+        }
+
+        // A public field of a number, bool, or string type on the nearest object named like the
+        // text (as inspect finds it), for putting the game into a state a test needs (a fine due,
+        // a counter near its limit). The first script with the field gets the value.
+        static string SetField(string text, string field, string value)
+        {
+            GameObject go = Named(text, 1);
+            if (go == null) { return "no object named like " + text; }
+            foreach (MonoBehaviour b in go.GetComponents<MonoBehaviour>())
+            {
+                System.Reflection.FieldInfo f = b == null ? null : b.GetType().GetField(field, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public);
+                if (f == null) { continue; }
+                object v;
+                try
+                {
+                    if (f.FieldType == typeof(float)) { v = Number(value); }
+                    else if (f.FieldType == typeof(int)) { v = (int)Number(value); }
+                    else if (f.FieldType == typeof(bool)) { v = bool.Parse(value); }
+                    else if (f.FieldType == typeof(string)) { v = value; }
+                    else { return f.Name + " is a " + f.FieldType.Name + "; set takes numbers, bools, and strings"; }
+                }
+                catch (FormatException) { return "not a " + f.FieldType.Name + ": " + value; }
+                object old = f.GetValue(b);
+                f.SetValue(b, v);
+                return go.name + " " + b.GetType().Name + "." + f.Name + ": " + Convert.ToString(old, CultureInfo.InvariantCulture) + " -> " + Convert.ToString(v, CultureInfo.InvariantCulture);
+            }
+            return "no script on " + go.name + " has a public field " + field;
+        }
+
+        // The nth nearest active object named like the text: exact names before partial ones, not
+        // the mods' own objects.
+        static GameObject Named(string text, int n)
+        {
+            Vector3 from = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
+            var matches = new List<GameObject>();
+            foreach (GameObject go in UnityEngine.Object.FindObjectsOfType(typeof(GameObject)))
+            {
+                if (go.name.IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0 && !go.transform.root.name.StartsWith("NorasJalopyMods", StringComparison.Ordinal)) { matches.Add(go); }
+            }
+            matches.Sort((x, y) =>
+            {
+                bool ex = string.Equals(x.name, text, StringComparison.OrdinalIgnoreCase), ey = string.Equals(y.name, text, StringComparison.OrdinalIgnoreCase);
+                if (ex != ey) { return ex ? -1 : 1; }
+                return (x.transform.position - from).sqrMagnitude.CompareTo((y.transform.position - from).sqrMagnitude);
+            });
+            return matches.Count >= n ? matches[n - 1] : null;
         }
 
         // Nearest to the camera first, the game's objects before the mods' own (roots named
