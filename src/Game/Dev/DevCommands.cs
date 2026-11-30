@@ -147,6 +147,47 @@ namespace NorasJalopyMods
                 if (gate == null) { return "no town gate"; }
                 target = TownSide(gate.transform.position, 8f);
             }
+            else if (to == "bridge")
+            {
+                // A long straight for driving tests: the bridge on the way onwards (the Danube bridge
+                // behind the border post at Sturovo, "CSFR_Bridge"). The car stands in the onward
+                // lane of the border post (as for "border"), moved along the road to 15 units past
+                // the bridge's near end, at the road's height (the bridge's own bounds include its
+                // piers and the road below it).
+                BorderLogic post = OnwardBorder(out note);
+                if (post == null) { return "no border post onwards here (the bridge behind the border is at Sturovo)"; }
+                Vector3 window = post.windowRelay != null ? post.windowRelay.transform.position : post.transform.position;
+                Vector3 onwards = PostAxis(post.transform, window - TownSide(window, 1f));
+                Vector3 right = Vector3.Cross(Vector3.up, onwards);
+                Collider trigger = post.collider != null && post.collider.isTrigger ? post.collider : null;
+                float lane = trigger != null ? Math.Max(Vector3.Dot(trigger.bounds.center - window, right), BorderSideOffset) : BorderSideOffset;
+                float near = float.MaxValue, far = float.MinValue;
+                Transform deck = null;
+                foreach (GameObject go in UnityEngine.Object.FindObjectsOfType(typeof(GameObject)))
+                {
+                    if (go.name.IndexOf("bridge", StringComparison.OrdinalIgnoreCase) < 0 || go.transform.root.name.StartsWith("NorasJalopyMods", StringComparison.Ordinal)) { continue; }
+                    if (deck == null) { deck = go.transform; }
+                    foreach (Renderer r in go.GetComponentsInChildren<Renderer>())
+                    {
+                        Bounds b = r.bounds;
+                        foreach (Vector3 corner in new[] { b.min, b.max, new Vector3(b.min.x, b.min.y, b.max.z), new Vector3(b.max.x, b.min.y, b.min.z) })
+                        {
+                            float along = Vector3.Dot(corner - window, onwards);
+                            if (along > 0f) { near = Math.Min(near, along); far = Math.Max(far, along); }
+                        }
+                    }
+                }
+                if (near == float.MaxValue) { return "no bridge ahead of the border post"; }
+                // Along the bridge's own axis (the post's can be off by a little, and the car then
+                // ran into the kerb), and a little left of the lane's middle: the car pulls to the
+                // right when it starts.
+                Vector3 axis = deck != null ? PostAxis(deck, onwards) : onwards;
+                target = window + right * (lane - BridgeLeft) + onwards * (near + 15f);
+                onwards = axis;
+                target.y = trigger != null ? trigger.bounds.min.y + 0.5f : window.y - 3f;
+                heading = Quaternion.LookRotation(onwards, Vector3.up);
+                note += ", bridge from " + near.ToString("0", CultureInfo.InvariantCulture) + " to " + far.ToString("0", CultureInfo.InvariantCulture) + " units past the window";
+            }
             else if (to == "border")
             {
                 // The border post onwards (every town but Istanbul has two: BorderLogicReturn in the
@@ -527,6 +568,9 @@ namespace NorasJalopyMods
             }
             return best;
         }
+
+        // How far the car stands left of the lane's middle on the bridge.
+        const float BridgeLeft = 1f;
 
         // Least distance from the guard's window to the car's middle, sideways. The posts' triggers lie
         // 1.6 to 3.5 m beside the window; below about 2 m the car's side met the booth and the car

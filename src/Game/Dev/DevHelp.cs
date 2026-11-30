@@ -56,6 +56,7 @@ namespace NorasJalopyMods
                 "  car           next to the car, clear of it, on the player's side",
                 "  player        in front of the player (tp car player)",
                 "  gate          before the town's gate (the exit home)",
+                "  bridge        the bridge behind the border post onwards (Sturovo): car on it, in the lane",
                 "  border        the border post onwards: car in its lane, driver at the guard's window,",
                 "                the guard asks for the papers (no border in Istanbul)",
                 "  segment <n>   start of road segment n (see segments)",
