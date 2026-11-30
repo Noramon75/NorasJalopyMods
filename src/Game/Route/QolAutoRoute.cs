@@ -1,6 +1,7 @@
 using System;
 using System.Runtime.CompilerServices;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -42,7 +43,7 @@ namespace NorasJalopyMods
             if (now < nextGateCheck) { return; }
             nextGateCheck = now + GateInterval;
             try { CheckGates(car); }
-            catch (Exception e) { Settings.Log("Gate route: " + e.Message); }
+            catch (Exception e) { Log(Level.Error, "Gate route: " + e.Message); }
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -104,7 +105,7 @@ namespace NorasJalopyMods
             if (chosen && bookOpen && map != null)
             {
                 mainMenu menu = UnityEngine.Object.FindObjectOfType(typeof(mainMenu)) as mainMenu;
-                if (menu != null) { HelperPickUpKeys.CloseMap(map, menu); Messages.Log(ModKeys.AutoRoute + ".Book", "Gate: travel book closed"); }
+                if (menu != null) { HelperPickUpKeys.CloseMap(map, menu); Log(Level.Info, "Gate: travel book closed"); }
             }
             // A turn without a chosen route would leave the direction on "head back" for the
             // player's own choice in the map book, which then spawns a route home although the map
@@ -120,7 +121,7 @@ namespace NorasJalopyMods
                 // The same target as GateOpen (x 37.5 on the last level, else 15), but faster, so the
                 // gate is open before the car arrives; the newer tween replaces the game's.
                 iTween.MoveTo(hub.gateObj, iTween.Hash("x", generator.routeLevel == 6 ? 37.5f : 15f, "time", GateOpenSeconds, "islocal", true, "easetype", "easeoutsine"));
-                Messages.Log(ModKeys.AutoRoute + ".TownGate", "Gate: town gate opened");
+                Log(Level.Info, "Gate: town gate opened");
             }
         }
 
@@ -140,7 +141,7 @@ namespace NorasJalopyMods
                 map.ChangeMap1();
                 if (!bookOpen) { HidePages(map); }
             }
-            Messages.Log(ModKeys.AutoRoute + ".Home", "Gate: direction set to head back");
+            Log(Level.Info, "Gate: direction set to head back");
             return true;
         }
 
@@ -157,7 +158,7 @@ namespace NorasJalopyMods
                 map.ChangeMap2();
                 if (!bookOpen) { HidePages(map); }
             }
-            Settings.Log("Gate route: no route could be chosen after turning home; direction set back to on");
+            Log(Level.Info, "Gate route: no route could be chosen after turning home; direction set back to on");
         }
 
         // ChangeMap1/2 are the direction button's page code: they switch the route texts and a
@@ -185,13 +186,13 @@ namespace NorasJalopyMods
 
         static float nextGateLog;
 
-        // Diagnostics (the fence in Tarnovo): why no route was chosen, into
-        // the log only, with debug messages on, at most every 2 seconds.
+        // Diagnostics (the fence in Tarnovo): why no route was chosen, at level Trace, at most every
+        // 2 seconds.
         static void GateLog(float now, string reason)
         {
-            if (!Messages.Enabled || now < nextGateLog) { return; }
+            if (!ModLog.On(Level.Trace) || now < nextGateLog) { return; }
             nextGateLog = now + 2f;
-            Settings.Log("Gate route: " + reason);
+            Log(Level.Trace, "Gate route: " + reason);
         }
         static float Distance(Vector3 position, GameObject gate)
         {
@@ -245,7 +246,7 @@ namespace NorasJalopyMods
                 case 2: generator.SpawnRoute2(); break;
                 case 3: generator.SpawnRoute3(); break;
             }
-            Messages.Log(ModKeys.AutoRoute, label + ": route " + chosen.routeNumber + " chosen (" + chosen.distance + ")");
+            Log(Level.Info, label + ": route " + chosen.routeNumber + " chosen (" + chosen.distance + ")");
             QolRouteInfo.ShowRouteInfo(generator, chosen);
             return true;
         }

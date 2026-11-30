@@ -1,3 +1,4 @@
+using static NorasJalopyMods.ModLog;
 namespace NorasJalopyMods
 {
     // Super cleaner: a wipe with the sponge fades the dirt alpha of a part by 0.33
@@ -11,7 +12,7 @@ namespace NorasJalopyMods
         {
             if (super == null) { super = Settings.On(ModKeys.SuperCleaner); }
             if (!super.Value) { return alpha; }
-            Messages.Log(ModKeys.SuperCleaner, "Super cleaner cleaned the part in one wipe");
+            Log(Level.Info, "Super cleaner cleaned the part in one wipe");
             return 0f;
         }
     }

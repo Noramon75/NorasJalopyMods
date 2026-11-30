@@ -1,3 +1,4 @@
+using static NorasJalopyMods.ModLog;
 namespace NorasJalopyMods
 {
     // No battery drain while the engine runs: of the battery sites of No Drain (hook WearSites)
@@ -14,7 +15,7 @@ namespace NorasJalopyMods
             if (whileRunning == null) { whileRunning = Settings.On(ModKeys.BatteryWhileEngineRuns); }
             if (!whileRunning.Value) { return false; }
             if (!EngineRunning()) { return false; }
-            Messages.Log(ModKeys.BatteryWhileEngineRuns, "Battery keeps its charge while the engine runs");
+            Log(Level.Trace, "Battery keeps its charge while the engine runs");
             return true;
         }
 

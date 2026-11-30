@@ -1,4 +1,5 @@
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -21,7 +22,7 @@ namespace NorasJalopyMods
             if (t == null || t.name.IndexOf(WingMirror, System.StringComparison.Ordinal) < 0) { return; }
             t.localRotation = Quaternion.Euler(m.positionRotation[1]);
             m.currentPos = 1;
-            Messages.Log(ModKeys.MirrorPosition + "." + t.name, "Mirror " + t.name + " set to its second position");
+            Log(Level.Info, "Mirror " + t.name + " set to its second position");
         }
     }
 }

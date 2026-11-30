@@ -1,4 +1,5 @@
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -18,7 +19,7 @@ namespace NorasJalopyMods
             ObjectPickup pickup = part.GetComponent(typeof(ObjectPickup)) as ObjectPickup;
             if (pickup == null) { return; }
             pickup.SetPriceTag();
-            Messages.Log(ModKeys.RepairedPartsValue, "Repaired parts gain value: new sell value " + pickup.sellValue);
+            Log(Level.Info, "Repaired parts gain value: new sell value " + pickup.sellValue);
         }
     }
 }

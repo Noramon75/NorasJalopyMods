@@ -1,4 +1,5 @@
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -13,7 +14,7 @@ namespace NorasJalopyMods
         {
             if (room1A == null) { room1A = Settings.On(ModKeys.MotelRoom1A); }
             if (!room1A.Value) { return Random.Range(min, max); }
-            Messages.Log(ModKeys.MotelRoom1A, "Motel: room 1A");
+            Log(Level.Info, "Motel: room 1A");
             return 0;
         }
     }

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -20,7 +21,7 @@ namespace NorasJalopyMods
             int count = mode == "all" ? slots : slots / 2;
             if (yard.spawnCatalogue != null && count > yard.spawnCatalogue.Count) { count = yard.spawnCatalogue.Count; }
             if (count <= 0) { return Random.Range(min, max); }
-            Messages.Log(ModKeys.ScrapyardParts, "Scrapyard: " + count + " parts on " + slots + " shelf slots (" + removed + " other slots skipped)");
+            Log(Level.Info, "Scrapyard: " + count + " parts on " + slots + " shelf slots (" + removed + " other slots skipped)");
             return count;
         }
 

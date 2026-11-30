@@ -82,7 +82,7 @@ With a carried container in a hand, a clicked item goes straight into the contai
 
 ### Debug messages
 
-With "Debug messages & logs" on, each step writes a line starting with `Basket collects:` to the log (`output_log.txt` and the session log file); the hands appear as `1 <name> | 2 <name> | 3 <name>`:
+With "Debug messages & logs" and "More details" on, each step writes a trace line starting with `Basket collects:` to the log (`output_log.txt` and the log file of the game start); the hands appear as `1 <name> | 2 <name> | 3 <name>`:
 
 - `click <item>; hands …` at every pick-up click, then for each carried basket in hand order `basket <name> in hand <n>, free slots <n>, inventory <name> active|inactive` until one has room, or for each held item its id, child count, and inventories (active, home, crate, free slots) followed by `normal pick-up: no basket in a hand`;
 - the decision: `collect: waiting for the pick-up (<size>)` or `normal pick-up: <reason>`;
@@ -91,7 +91,7 @@ With "Debug messages & logs" on, each step writes a line starting with `Basket c
 - the result: `done: <item> is in <basket> (slot <slot>, free slots <n>); hands …`, or a line starting with `normal:` or `given up` with the reason and the hands;
 - `taken out again: <item> left <basket> …` when a collected item leaves the basket within two seconds without a click.
 
-The decision and the result are written to the log as `mod acted: Basket collects: …`, each distinct line at most once every five seconds; a successful collection writes `Basket collects: <item> into <basket>`.
+The decision and the result are written to the log at level Info, each distinct line at most once every five seconds; a successful collection writes `Basket collects: <item> into <basket>`.
 
 ## Price ratings, Buy and sell value
 

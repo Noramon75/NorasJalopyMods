@@ -1,4 +1,5 @@
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -22,7 +23,7 @@ namespace NorasJalopyMods
             if (tank != null) { tank.currentFuelAmount = 1f; }
             EngineComponent battery = yard.gateBattery == null ? null : yard.gateBattery.GetComponent(typeof(EngineComponent)) as EngineComponent;
             if (battery != null) { battery.charge = 10f; }
-            Messages.Log(ModKeys.ScrapyardGate, "Scrapyard gate: all parts work (condition 1, 1 l fuel, 10 % charge)");
+            Log(Level.Info, "Scrapyard gate: all parts work (condition 1, 1 l fuel, 10 % charge)");
             return 99;
         }
     }

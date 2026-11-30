@@ -1,3 +1,4 @@
+using static NorasJalopyMods.ModLog;
 namespace NorasJalopyMods
 {
     // Ignore stolen goods: unpaid items found by the boot and crate search.
@@ -12,7 +13,7 @@ namespace NorasJalopyMods
             if (paid) { return true; }
             if (ignoreStolen == null) { ignoreStolen = Settings.On(ModKeys.IgnoreStolenGoods); }
             if (!ignoreStolen.Value) { return false; }
-            Messages.Log(ModKeys.IgnoreStolenGoods, "Ignore stolen goods: the search ignored an unpaid item");
+            Log(Level.Info, "Ignore stolen goods: the search ignored an unpaid item");
             return true;
         }
     }

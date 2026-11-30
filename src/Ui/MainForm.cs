@@ -38,7 +38,7 @@ namespace NorasJalopyMods.App
         readonly ToolStripStatusLabel pendingLabel = new ToolStripStatusLabel { Spring = true, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.DarkGoldenrod };
         readonly ToggleSwitch debugBox = new ToggleSwitch { Text = "Debug messages & logs (for testing)" };
         readonly Button deleteLogsButton = IconButton(GlyphDelete, "Delete the log files");
-        readonly ToggleSwitch hideWearBox = new ToggleSwitch { Text = "Hide wear and drain messages" };
+        readonly ToggleSwitch moreDetailsBox = new ToggleSwitch { Text = "More details" };
         readonly Button applyButton = new Button { Text = "Apply", Size = new Size(110, 30) };
         readonly Button resetButton = new Button { Text = "Reset", Size = new Size(110, 30) };
         readonly Button restoreButton = IconButton(GlyphRestore, "Restore original");
@@ -85,11 +85,11 @@ namespace NorasJalopyMods.App
             var footer = new TableLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 3, Padding = new Padding(10, 6, 10, 8) };
             footer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             for (int i = 0; i < 2; i++) { footer.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize)); }
-            debugBox.CheckedChanged += (s, e) => { hideWearBox.Enabled = debugBox.Checked; SelectionChanged(); };
-            hideWearBox.CheckedChanged += (s, e) => SelectionChanged();
-            tips.SetToolTip(hideWearBox, "Leaves out the No Wear and No Drain lines, which come every few seconds while driving, on the screen and in the log.");
-            tips.SetToolTip(debugBox, "Shows a short line on the screen whenever a mod acts, and writes everything the game logs " +
-                "to a new file per game start in the folder logs of the settings folder.");
+            debugBox.CheckedChanged += (s, e) => { moreDetailsBox.Enabled = debugBox.Checked; SelectionChanged(); };
+            moreDetailsBox.CheckedChanged += (s, e) => SelectionChanged();
+            tips.SetToolTip(moreDetailsBox, "Also logs what repeats while playing, such as the wear and drain of No Wear and No Drain, to the log file and the screen.");
+            tips.SetToolTip(debugBox, "Logs more: the mods' debug lines go to the log file and on the screen, and the log file also gets " +
+                "everything the game logs itself. Without it the log file of each game start (folder logs of the settings folder) has only what the mods did and what went wrong.");
             tips.SetToolTip(deleteLogsButton, "Delete the log files");
             deleteLogsButton.Click += (s, e) => DeleteLogs();
             var debugRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
@@ -100,9 +100,9 @@ namespace NorasJalopyMods.App
             footer.Controls.Add(applyButton, 1, 0);
             footer.Controls.Add(resetButton, 2, 0);
             // Directly below the debug switch.
-            hideWearBox.AutoSize = true;
-            hideWearBox.Margin = new Padding(3, 6, 0, 2);
-            footer.Controls.Add(hideWearBox, 0, 1);
+            moreDetailsBox.AutoSize = true;
+            moreDetailsBox.Margin = new Padding(3, 6, 0, 2);
+            footer.Controls.Add(moreDetailsBox, 0, 1);
             footer.Controls.Add(startButton, 2, 1);
             var status = new StatusStrip { SizingGrip = false, Font = Font };
             status.Items.Add(pendingLabel);
@@ -230,6 +230,7 @@ namespace NorasJalopyMods.App
             try
             {
                 var outcome = OneTimeActions.Run(AppPaths.SaveGameDir, paths.SaveBackupDir, DateTime.Now, storyResetPending, portPending ? portTown.SelectedIndex : (int?)null);
+                AppLog.Log(Level.Info, "one-time actions: reset story " + (outcome.Reset?.ToString() ?? "-") + ", port to city " + (outcome.Port?.ToString() ?? "-") + (portPending ? " (" + town + ")" : ""));
                 if (outcome.Reset == StoryReset.Result.NotFinished)
                 {
                     MessageBox.Show(this, "The story is not finished in this save; it was not reset.", "Reset story", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -258,6 +259,7 @@ namespace NorasJalopyMods.App
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
+                AppLog.Log(Level.Error, "one-time actions: the save could not be changed: " + e.Message);
                 MessageBox.Show(this, "The save could not be changed:\n" + e.Message, "One time actions", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return null;
             }
@@ -319,7 +321,7 @@ namespace NorasJalopyMods.App
             flow.Controls.Add(Para("The mods change the game's code. Back up your saves (folder button on the tab Game) before you use them."));
             flow.Controls.Add(Head("Good to know"));
             flow.Controls.Add(Bullet("Save before trying a mod with a warning sign (" + ModTabs.WarningSign + "); hover the sign to see why."));
-            flow.Controls.Add(Bullet("\"Debug messages & logs\" prints a yellow line whenever a mod acts, handy to see that it works, and keeps a log file of every game start in the folder logs of the settings folder."));
+            flow.Controls.Add(Bullet("Every game start writes a log file to the folder logs of the settings folder. \"Debug messages & logs\" logs more and also shows the lines on the screen, handy to see that a mod works; \"More details\" adds what repeats while playing."));
             flow.Controls.Add(Bullet("Saves stay loadable without the mods. What a cheat did in the game (money, repaired parts) stays in the save."));
             flow.Controls.Add(Bullet("Only game version 1.0 is supported; the app checks the game file before it changes anything and keeps a backup of the original."));
             flow.Controls.Add(Head("License"));
@@ -395,9 +397,15 @@ namespace NorasJalopyMods.App
 
         void LoadSelection()
         {
-            try { saved = ModSettings.Load(paths.ModSettingsFile, Catalog); }
+            try
+            {
+                saved = ModSettings.Load(paths.ModSettingsFile, Catalog);
+                AppLog.Debug = saved.DebugMessages;
+                AppLog.Log(Level.Info, "mod settings loaded: " + Selection(saved));
+            }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
+                AppLog.Log(Level.Warn, "mod settings could not be read: " + e.Message);
                 saved = new ModSettings(Enumerable.Empty<string>(), false);
                 MessageBox.Show(this, "The mod settings could not be read:\n" + e.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
@@ -409,9 +417,17 @@ namespace NorasJalopyMods.App
                 e.Value.SelectedIndex = Math.Max(0, mod.Options.ToList().FindIndex(o => o.Value == saved.Choice(mod)));
             }
             debugBox.Checked = saved.DebugMessages;
-            hideWearBox.Checked = saved.HideWearMessages;
-            hideWearBox.Enabled = saved.DebugMessages;
+            moreDetailsBox.Checked = saved.MoreDetails;
+            moreDetailsBox.Enabled = saved.DebugMessages;
             updating = false;
+        }
+
+        // For the app log: the mods set differently from the game, and the debug switches.
+        string Selection(ModSettings s)
+        {
+            var active = Catalog.Mods.Where(s.IsActive).Select(m => m.HasOptions ? m.Key + "=" + s.Choice(m) : m.Key).ToList();
+            return active.Count + " mods" + (active.Count > 0 ? " (" + string.Join(", ", active) + ")" : "")
+                + (s.DebugMessages ? ", debug messages" : "") + (s.MoreDetails ? ", more details" : "");
         }
 
         // Whether the mods.ini key of a switch is set (an inverted switch is off then).
@@ -419,7 +435,7 @@ namespace NorasJalopyMods.App
 
         ModSettings Current() => new ModSettings(boxes.Where(b => KeySet(b.Value)).Select(b => b.Key), debugBox.Checked,
             choiceBoxes.Where(c => c.Value.SelectedIndex > 0).ToDictionary(c => c.Key, c => c.Value.Mod.Options[c.Value.SelectedIndex].Value),
-            hideWearBox.Checked);
+            moreDetailsBox.Checked);
 
         // One line per tab with mods ("Quality of Life: 3 / 25"), then the total in italics. The
         // "Select all" switches are not mods and do not count.
@@ -609,6 +625,8 @@ namespace NorasJalopyMods.App
         void ShowGame(GameFolder updated)
         {
             game = updated;
+            AppLog.Log(Level.Info, "game " + game.Dir + ": " + game.State + ", mod file " + (game.ModAssemblyPresent ? (ModAssemblyCurrent() ? "up to date" : "different") : "not installed")
+                + ", original " + (game.OriginalSource ?? "not found"));
             folderValue.Text = AppPaths.Short(game.Dir);
             // Every state but Unsupported identifies game 1.0 (hash of the original, of this patch,
             // or an original found for a changed file).
@@ -650,6 +668,7 @@ namespace NorasJalopyMods.App
             try { ShowGame(GameFolder.Inspect(game.Dir, paths)); return true; }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
+                AppLog.Log(Level.Error, "game folder could not be read: " + e.Message);
                 MessageBox.Show(this, "The game folder could not be read:\n" + e.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
@@ -658,6 +677,7 @@ namespace NorasJalopyMods.App
         bool GameNotRunning()
         {
             if (!Installer.GameRunning()) { return true; }
+            AppLog.Log(Level.Info, "refused: Jalopy is running");
             MessageBox.Show(this, "Jalopy is running. Quit the game first.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
             return false;
         }
@@ -670,11 +690,13 @@ namespace NorasJalopyMods.App
             var violations = Catalog.Violations(current.Selected);
             if (violations.Count > 0)
             {
+                AppLog.Log(Level.Warn, "Apply refused, mods cannot be combined: " + string.Join("; ", violations));
                 MessageBox.Show(this, "These mods cannot be combined:\n\n" + string.Join("\n", violations), Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
             if (!File.Exists(modAssemblySource))
             {
+                AppLog.Log(Level.Error, "Apply refused: " + modAssemblySource + " is missing");
                 MessageBox.Show(this, PatchInfo.ModAssemblyFile + " is missing next to the app. Unpack the whole package again.", Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
@@ -690,6 +712,7 @@ namespace NorasJalopyMods.App
                     return true;
                 }
             }
+            AppLog.Log(Level.Info, "Apply: " + Selection(current));
             return Run(() => Installer.Apply(game, current, Catalog, paths, modAssemblySource), () => saved = current,
                 current.AnyMod ? "Applied. The changes take effect at the next game start." : "No mod selected: the original game files are back.");
         }
@@ -705,6 +728,7 @@ namespace NorasJalopyMods.App
             foreach (var e in choiceBoxes) { e.Value.SelectedIndex = 0; }
             updating = false;
             var current = Current();
+            AppLog.Log(Level.Info, "Reset: all mods off");
             Run(() => current.Save(paths.ModSettingsFile, Catalog), () => saved = current, "All mods are off.");
         }
 
@@ -713,6 +737,7 @@ namespace NorasJalopyMods.App
             if (!GameNotRunning() || !Reinspect()) { return; }
             if (MessageBox.Show(this, "Put the original game file back and remove the mods from the game?\nYour mod selection is kept for the next Apply.",
                 Text, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) { return; }
+            AppLog.Log(Level.Info, "Restore original");
             Run(() => Installer.Restore(game, paths), null, "The original game files are back.");
         }
 
@@ -724,10 +749,13 @@ namespace NorasJalopyMods.App
             {
                 action();
                 onSuccess?.Invoke();
+                AppLog.Log(Level.Info, "done: " + done);
+                AppLog.Debug = saved.DebugMessages;
                 return true;
             }
             catch (Exception e) when (!(e is OutOfMemoryException))
             {
+                AppLog.Log(Level.Error, "failed: " + e);
                 MessageBox.Show(this, e.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 done = null;
                 return false;
@@ -761,9 +789,14 @@ namespace NorasJalopyMods.App
                 MessageBox.Show(this, "The game may crash, for example when you get into the car.\nIf it does, switch on " + Catalog.PreCompile.Name + " (Quality of Life > Stability).",
                     Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
-            try { Process.Start(new ProcessStartInfo(game.ExePath) { WorkingDirectory = game.Dir, UseShellExecute = true }); }
+            try
+            {
+                Process.Start(new ProcessStartInfo(game.ExePath) { WorkingDirectory = game.Dir, UseShellExecute = true });
+                AppLog.Log(Level.Info, "game started: " + game.ExePath + (saved.NeedsPreCompileHint(Catalog) ? " (pre-compile hint shown)" : ""));
+            }
             catch (Exception e) when (e is System.ComponentModel.Win32Exception || e is FileNotFoundException)
             {
+                AppLog.Log(Level.Error, "game could not be started: " + e.Message);
                 MessageBox.Show(this, "Jalopy could not be started:\n" + e.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -778,6 +811,7 @@ namespace NorasJalopyMods.App
             }
             if (MessageBox.Show(this, "Delete " + count + " log file(s) in\n" + paths.LogDir + "?", Text, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) { return; }
             int deleted = paths.DeleteLogFiles();
+            AppLog.Log(Level.Info, "deleted " + deleted + " of " + count + " log files");
             if (deleted < count)
             {
                 MessageBox.Show(this, (count - deleted) + " log file(s) could not be deleted; a running game keeps its file open.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);

@@ -16,6 +16,8 @@ namespace NorasJalopyMods.App
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             var paths = AppPaths.Default;
+            AppLog.Init(paths.LogDir);
+            AppLog.Log(Level.Info, Title + " started, " + Environment.OSVersion + ", .NET " + Environment.Version);
             GameFolder game = LoadSavedGame(paths) ?? AskForGame(paths, null, initial: true);
             if (game == null) { return; }
             Application.Run(new MainForm(paths, game));
@@ -60,9 +62,10 @@ namespace NorasJalopyMods.App
                 string dir = saved == null ? null : GameFolder.Normalize(saved);
                 if (dir == null) { return null; }
                 var game = GameFolder.Inspect(dir, paths);
-                return game.State == DllState.Unsupported ? null : game;
+                if (game.State == DllState.Unsupported) { AppLog.Log(Level.Warn, "saved game folder " + dir + " is not supported (" + game.DllHash + ")"); return null; }
+                return game;
             }
-            catch (Exception e) when (!(e is OutOfMemoryException)) { return null; }
+            catch (Exception e) when (!(e is OutOfMemoryException)) { AppLog.Log(Level.Warn, "saved game folder could not be read: " + e.Message); return null; }
         }
 
         // Asks until a supported game folder is chosen. Null when the user cancels: at the start
@@ -86,6 +89,7 @@ namespace NorasJalopyMods.App
                 string dir = GameFolder.Normalize(chosen);
                 if (dir == null)
                 {
+                    AppLog.Log(Level.Warn, "no Jalopy installation in " + chosen);
                     MessageBox.Show(owner, "No Jalopy installation was found in\n" + chosen + "\n\nChoose the folder that contains Jalopy.exe.", Title, MessageBoxButtons.OK, MessageBoxIcon.Error);
                     continue;
                 }
@@ -93,15 +97,18 @@ namespace NorasJalopyMods.App
                 try { game = GameFolder.Inspect(dir, paths); }
                 catch (Exception e) when (!(e is OutOfMemoryException))
                 {
+                    AppLog.Log(Level.Error, "game folder " + dir + " could not be read: " + e.Message);
                     MessageBox.Show(owner, "The game folder could not be read:\n" + e.Message, Title, MessageBoxButtons.OK, MessageBoxIcon.Error);
                     continue;
                 }
                 if (game.State == DllState.Unsupported)
                 {
+                    AppLog.Log(Level.Warn, "game folder " + dir + " is not supported (" + game.DllHash + ")");
                     MessageBox.Show(owner, UnsupportedText(game), Title, MessageBoxButtons.OK, MessageBoxIcon.Error);
                     continue;
                 }
                 AppSettings.SaveGamePath(paths, dir);
+                AppLog.Log(Level.Info, "game folder chosen: " + dir);
                 return game;
             }
         }

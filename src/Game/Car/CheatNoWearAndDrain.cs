@@ -1,3 +1,4 @@
+using static NorasJalopyMods.ModLog;
 namespace NorasJalopyMods
 {
     // No Wear (part condition) and No Drain (fluids, battery charge): the patch replaces each wear
@@ -23,7 +24,7 @@ namespace NorasJalopyMods
         // Many sites run every frame, often with amount 0; only real wear is reported.
         internal static void Report(int category, bool wear)
         {
-            if (wear) { Messages.Log(ModKeys.NoWear[category], Names[category]); }
+            if (wear) { Log(Level.Trace, Names[category]); }
         }
 
         public static int SubI(int value, int amount, int category)

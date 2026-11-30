@@ -1,3 +1,4 @@
+using static NorasJalopyMods.ModLog;
 namespace NorasJalopyMods
 {
     // Shops buy every good (docs/game/shops.md).
@@ -27,7 +28,7 @@ namespace NorasJalopyMods
             float sell = pickup.sellValue;
             if (!BuyAll || sell > 0f) { return sell; }
             float value = HelperShopRules.SellValue(sell, pickup.originalSellValue, pickup.buyValue);
-            Messages.Log(ModKeys.ShopsBuyEverything, "Shops buy every good: " + pickup.name + " is worth " + value);
+            Log(Level.Trace, "Shops buy every good: " + pickup.name + " is worth " + value);
             return value;
         }
     }

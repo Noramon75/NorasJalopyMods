@@ -56,7 +56,7 @@ namespace NorasJalopyMods.Core.Tests
         {
             using var dir = new TempDir();
             string file = dir.Sub("NorasJalopyMods", "mods.ini");
-            var settings = new ModSettings(new[] { ModKeys.PriceInfo, ModKeys.NoDrainWater }, debugMessages: true, hideWearMessages: true);
+            var settings = new ModSettings(new[] { ModKeys.PriceInfo, ModKeys.NoDrainWater }, debugMessages: true, moreDetails: true);
             settings.Save(file, ModCatalog.Current);
 
             var lines = File.ReadAllLines(file);
@@ -64,8 +64,8 @@ namespace NorasJalopyMods.Core.Tests
             Assert.Contains("PriceInfo=1", lines);
             Assert.Contains("NoWear.Tyres=0", lines);
             Assert.Contains("DebugMessages=1", lines);
-            Assert.Contains("HideWearMessages=1", lines);
-            Assert.Equal(ModCatalog.Current.Mods.Count, lines.Count(l => !l.StartsWith("#") && l != "Version=1" && !l.StartsWith("DebugMessages") && !l.StartsWith("HideWearMessages") && !l.StartsWith("CheatsActive") && !l.StartsWith("AnyModActive")));
+            Assert.Contains("MoreDetails=1", lines);
+            Assert.Equal(ModCatalog.Current.Mods.Count, lines.Count(l => !l.StartsWith("#") && l != "Version=1" && !l.StartsWith("DebugMessages") && !l.StartsWith("MoreDetails") && !l.StartsWith("CheatsActive") && !l.StartsWith("AnyModActive")));
             Assert.True(ModSettings.Load(file, ModCatalog.Current).SameAs(settings));
             Assert.False(ModSettings.Load(file, ModCatalog.Current).SameAs(new ModSettings(settings.Selected, true)));
         }

@@ -1,4 +1,5 @@
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -20,7 +21,7 @@ namespace NorasJalopyMods
         {
             if (on == null) { on = Settings.On(ModKeys.NoCarParticles); }
             if (!on.Value) { ps.Play(); return; }
-            Messages.Log(ModKeys.NoCarParticles, "No particles from the car: dust or grass smoke left out");
+            Log(Level.Trace, "No particles from the car: dust or grass smoke left out");
         }
 
         // From SceneStart.Attach (start of RouteGenerator.Start).
@@ -28,7 +29,7 @@ namespace NorasJalopyMods
         {
             if (!Settings.On(ModKeys.NoCarParticles)) { return; }
             CarLogic car = Scene.LogicOf(Scene.CarObject());
-            if (car == null) { Settings.Log("no particles from the car: no car found"); return; }
+            if (car == null) { Log(Level.Warn, "no particles from the car: no car found"); return; }
             Transform holder = car.transform.parent != null && car.transform.parent.parent != null ? car.transform.parent.parent : car.transform;
             int off = 0;
             foreach (Component c in holder.GetComponentsInChildren(typeof(SkiddingScript), true))
@@ -37,7 +38,7 @@ namespace NorasJalopyMods
                 off += Hide(skid.skidSmoke) + Hide(skid.skidWetSmoke);
             }
             off += Hide(car.exhaust);
-            Messages.Log(ModKeys.NoCarParticles, "No particles from the car: " + off + " tyre smoke and exhaust renderers off");
+            Log(Level.Info, "No particles from the car: " + off + " tyre smoke and exhaust renderers off");
         }
 
         static int Hide(GameObject go)

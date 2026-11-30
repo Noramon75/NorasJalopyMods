@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -17,6 +18,8 @@ namespace NorasJalopyMods
             string result = Text(text, pickup);
             SetText(label, result);
             bool ours = (object)result != (object)text;
+            // Every frame while the notepad shows the item; ModLog leaves out the repeats.
+            if (ours) { Log(Level.Trace, "Price info: " + pickup.name + ": " + result.Replace("\n", " / ")); }
             FitHeight(label, ours && result.IndexOf('\n') >= 0);
             if (ours) { ResetColour(label); }
         }

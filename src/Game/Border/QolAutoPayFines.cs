@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -49,7 +50,7 @@ namespace NorasJalopyMods
 
             bool wasHeld = drag.isHolding1 == walletObject;
             drag.isHolding1 = walletObject;
-            Messages.Log(ModKeys.AutoPayFines, "Border: fine of " + fine + " paid");
+            Log(Level.Info, "Border: fine of " + fine + " paid");
             border.ActionRelay();
             // ActionRelay leaves the wallet in the hand (the player's own click does too).
             if (!wasHeld && drag.isHolding1 == walletObject) { drag.isHolding1 = null; }

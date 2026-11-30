@@ -1,4 +1,5 @@
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -12,7 +13,7 @@ namespace NorasJalopyMods
             var door = part.GetComponent(typeof(DoorLogic)) as DoorLogic;
             if (door == null || !door.open || door.isLocked) { return; }
             part.SendMessage("Trigger", SendMessageOptions.DontRequireReceiver);
-            Messages.Log(name == "boot" ? ModKeys.CloseBootAndBonnet : ModKeys.CloseDoors, "Closed the " + name + " when driving off");
+            Log(Level.Info, "Closed the " + name + " when driving off");
         }
     }
 }

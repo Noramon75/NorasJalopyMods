@@ -1,3 +1,4 @@
+using static NorasJalopyMods.ModLog;
 namespace NorasJalopyMods
 {
     // No border fines.
@@ -22,7 +23,7 @@ namespace NorasJalopyMods
         public static int Penalty(int fare)
         {
             if (!NoFines) { return fare; }
-            Messages.Log(ModKeys.NoBorderFines + ".Driving", "No border fines: driving fine dropped");
+            Log(Level.Info, "No border fines: driving fine dropped");
             return 0;
         }
 
@@ -31,7 +32,7 @@ namespace NorasJalopyMods
         public static void Search(BorderLogic border)
         {
             if (!NoFines || (object)border == null || border.bannedGoodsFound + border.stolenGoodsFound == 0) { return; }
-            Messages.Log(ModKeys.NoBorderFines, "No border fines: fine for " + (border.bannedGoodsFound + border.stolenGoodsFound) + " item(s) dropped");
+            Log(Level.Info, "No border fines: fine for " + (border.bannedGoodsFound + border.stolenGoodsFound) + " item(s) dropped");
             border.bannedGoodsFound = 0;
             border.stolenGoodsFound = 0;
         }

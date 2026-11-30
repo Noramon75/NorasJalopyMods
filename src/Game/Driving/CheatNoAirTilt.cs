@@ -1,4 +1,5 @@
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -26,9 +27,9 @@ namespace NorasJalopyMods
         {
             if (!Settings.On(ModKeys.NoAirTilt)) { return; }
             GameObject carObject = Scene.CarObject();
-            if (carObject == null) { Settings.Log("no tilt in mid-air: no car found"); return; }
+            if (carObject == null) { Log(Level.Warn, "no tilt in mid-air: no car found"); return; }
             Rigidbody rb = Scene.Body(carObject.transform);
-            if (rb == null) { Settings.Log("no tilt in mid-air: no rigidbody on the car"); return; }
+            if (rb == null) { Log(Level.Warn, "no tilt in mid-air: no rigidbody on the car"); return; }
             if (rb.GetComponent(typeof(CheatNoAirTilt)) != null) { return; }
             CheatNoAirTilt c = rb.gameObject.AddComponent(typeof(CheatNoAirTilt)) as CheatNoAirTilt;
             c.body = rb;
@@ -51,7 +52,7 @@ namespace NorasJalopyMods
             if (!reported)
             {
                 reported = true;
-                Messages.Log(ModKeys.NoAirTilt, "No tilt in mid-air: the car keeps its tilt in the air");
+                Log(Level.Info, "No tilt in mid-air: the car keeps its tilt in the air");
             }
         }
     }

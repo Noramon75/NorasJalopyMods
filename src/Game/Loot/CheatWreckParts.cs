@@ -1,4 +1,5 @@
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -21,7 +22,7 @@ namespace NorasJalopyMods
         public static int WreckRoll(int min, int max)
         {
             if (!WreckParts) { return Random.Range(min, max); }
-            Messages.Log(ModKeys.WreckParts, "Wrecks: all engine parts");
+            Log(Level.Info, "Wrecks: all engine parts");
             return max;
         }
 

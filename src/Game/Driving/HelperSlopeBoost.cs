@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -57,8 +58,8 @@ namespace NorasJalopyMods
             float share = HelperSlopeBoostRules.Extra(QolSlopeAssist.on.Value, QolMinUphillSpeed.minSpeed.Value, speed, slope);
             if (share <= 0f) { return 0f; }
             string text = "uphill " + Mathf.RoundToInt(slope * 100f) + " %, torque +" + Mathf.RoundToInt(share * 100f) + " % at " + Mathf.RoundToInt(speed) + " km/h";
-            if (QolMinUphillSpeed.minSpeed.Value && speed < HelperSlopeBoostRules.MinSpeed) { Messages.Log(ModKeys.MinUphillSpeed, "Minimum uphill speed: " + text); }
-            else { Messages.Log(ModKeys.SlopeAssist, "Less slope braking: " + text); }
+            if (QolMinUphillSpeed.minSpeed.Value && speed < HelperSlopeBoostRules.MinSpeed) { Log(Level.Trace, "Minimum uphill speed: " + text); }
+            else { Log(Level.Trace, "Less slope braking: " + text); }
             return share;
         }
     }

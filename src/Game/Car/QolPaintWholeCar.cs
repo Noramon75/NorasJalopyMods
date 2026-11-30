@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -32,6 +33,7 @@ namespace NorasJalopyMods
             if (source == null) { return; }
             Color color = source.material.color;
             Color spec = source.material.GetColor("_SpecColor");
+            int painted = 0;
             foreach (var part in group)
             {
                 if (part == null || part == target) { continue; }
@@ -40,7 +42,10 @@ namespace NorasJalopyMods
                 // A metallic can only changes the specular colour, as in the game.
                 if (!can.isMetalic) { renderer.material.color = color; }
                 renderer.material.SetColor("_SpecColor", spec);
+                painted++;
             }
+            // Every frame of spraying; ModLog leaves out the repeats.
+            Log(Level.Info, "Paint whole car: " + painted + " more parts painted like " + target.name + (can.isMetalic ? " (metallic)" : ""));
         }
 
         // The sprayed object is the part itself or a child of it (a part's collider object).

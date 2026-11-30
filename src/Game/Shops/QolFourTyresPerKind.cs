@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -47,11 +48,11 @@ namespace NorasJalopyMods
             GameObject prefab;
             if (!known[kind].TryGetValue(h, out prefab) || (object)prefab == null)
             {
-                Settings.Log("four tyres: no " + KindNames[kind] + " tyre of hardness " + h + " known; " + store.name + " keeps its own");
+                Log(Level.Warn, "four tyres: no " + KindNames[kind] + " tyre of hardness " + h + " known; " + store.name + " keeps its own");
                 return;
             }
             SetArray(store, kind, new[] { prefab });
-            Messages.Log(ModKeys.FourTyresPerKind, "Shop " + store.name + ": " + KindNames[kind] + " tyres of hardness " + h);
+            Log(Level.Info, "Shop " + store.name + ": " + KindNames[kind] + " tyres of hardness " + h);
         }
 
         // Replaces the roll Random.Range(min, places + 1) of the tyre count in the three methods.
@@ -71,7 +72,7 @@ namespace NorasJalopyMods
                 if ((object)s == null) { continue; }
                 for (int kind = 0; kind < 3; kind++) { Learn(kind, Prefabs(s, kind)); }
             }
-            Settings.Log("four tyres: " + stores.Length + " shops scanned, known hardness road " + known[OnRoad].Count + ", wet " + known[Wet].Count + ", off-road " + known[OffRoad].Count);
+            Log(Level.Info, "four tyres: " + stores.Length + " shops scanned, known hardness road " + known[OnRoad].Count + ", wet " + known[Wet].Count + ", off-road " + known[OffRoad].Count);
         }
 
         static void Learn(int kind, GameObject[] prefabs)

@@ -1,4 +1,5 @@
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -42,11 +43,12 @@ namespace NorasJalopyMods
             }
             if (icon == null)
             {
-                if (!FindTemplate()) { return; }
+                if (!FindTemplate()) { Log(Level.Warn, "Door icons: the game's exit sign was not found"); return; }
                 GameObject clone = (GameObject)Object.Instantiate(template);
                 clone.name = IconName;
                 icon = clone.transform;
                 icon.parent = door.transform;
+                Log(Level.Debug, "Door icons: icon added to " + door.name + (door.isLocked ? " (locked)" : ""));
             }
             if (!icon.gameObject.activeSelf) { icon.gameObject.SetActive(true); }
 

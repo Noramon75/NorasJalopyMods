@@ -1,4 +1,5 @@
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -34,7 +35,7 @@ namespace NorasJalopyMods
         void Update()
         {
             try { Tick(); }
-            catch (System.Exception e) { Settings.Log("close map: " + e.Message); enabled = false; }
+            catch (System.Exception e) { Log(Level.Error, "close map: " + e.Message); enabled = false; }
         }
 
         void Tick()
@@ -59,7 +60,7 @@ namespace NorasJalopyMods
             mainMenu menu = FindObjectOfType(typeof(mainMenu)) as mainMenu;
             if (menu == null) { return; }
             HelperPickUpKeys.CloseMap(map, menu);
-            Messages.Log(ModKeys.CloseMapAfterRoute, "Close map after route selection: travel book closed");
+            Log(Level.Info, "Close map after route selection: travel book closed");
         }
 
         // The chosen relay has started its route (or an automatic choice has set the flag).

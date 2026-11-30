@@ -1,4 +1,5 @@
 using System;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -12,11 +13,11 @@ namespace NorasJalopyMods
             if (QolBorderDriveOn.DriveOn)
             {
                 try { QolBorderDriveOn.WatchRelease(border); }
-                catch (Exception e) { QolBorderDriveOn.releasedBorder = null; Settings.Log("Drive on after border control: " + e.Message); }
+                catch (Exception e) { QolBorderDriveOn.releasedBorder = null; Log(Level.Error, "Drive on after border control: " + e.Message); }
             }
             if (!QolAutoPassport.Passport && !QolAutoPayFines.Fines) { return; }
             try { HelperBorderWindow.Step(border); }
-            catch (Exception e) { Settings.Log("Border automation: " + e.Message); }
+            catch (Exception e) { Log(Level.Error, "Border automation: " + e.Message); }
         }
     }
 }

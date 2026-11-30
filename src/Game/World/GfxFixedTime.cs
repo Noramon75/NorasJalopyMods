@@ -1,5 +1,6 @@
 using System.Reflection;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -27,8 +28,8 @@ namespace NorasJalopyMods
             if (cycle == null || cycle.GetComponent(typeof(FixedTimeDriver)) != null) { return; }
             FixedTimeDriver driver = cycle.gameObject.AddComponent(typeof(FixedTimeDriver)) as FixedTimeDriver;
             driver.Hour = hour;
-            Settings.Log("fixed time: attached at " + hour + ":00");
-            Messages.Log(ModKeys.FixedTime, "Fixed time of day: " + hour + ":00");
+            Log(Level.Info, "fixed time: attached at " + hour + ":00");
+            Log(Level.Info, "Fixed time of day: " + hour + ":00");
         }
     }
 
@@ -55,7 +56,7 @@ namespace NorasJalopyMods
             }
             if (currentTransition == null || sourceState == null || applyCurrent == null)
             {
-                Settings.Log("fixed time: DNC_DayNight members not found; only the clock is held");
+                Log(Level.Warn, "fixed time: DNC_DayNight members not found; only the clock is held");
             }
         }
 
@@ -121,7 +122,7 @@ namespace NorasJalopyMods
             currentTransition.SetValue(cycle, last);
             sourceState.SetValue(cycle, StateOf(before));
             applyCurrent.Invoke(cycle, null);
-            Settings.Log("fixed time: light of " + Hour + ":00 from " + last.name + " (started " + last.startHour + "h, " + last.durationInHours + "h long), before " + before.name);
+            Log(Level.Info, "fixed time: light of " + Hour + ":00 from " + last.name + " (started " + last.startHour + "h, " + last.durationInHours + "h long), before " + before.name);
         }
 
         static EnvironmentState StateOf(TimeOfDayTransition t)

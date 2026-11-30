@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -18,7 +19,7 @@ namespace NorasJalopyMods
             GameObject junk = GameObject.Find("backseatJunk");
             if (junk == null) { return; }
             junk.SetActive(false);
-            Messages.Log(ModKeys.RemoveBackSeatBundle, "Back seat bundle removed");
+            Log(Level.Info, "Back seat bundle removed");
         }
     }
 }

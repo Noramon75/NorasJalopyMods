@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -26,7 +27,7 @@ namespace NorasJalopyMods
         {
             if (!MorePaints) { return; }
             try { SelectPaints(page); }
-            catch (Exception e) { Settings.Log("Laika paints: " + e.Message); }
+            catch (Exception e) { Log(Level.Error, "Laika paints: " + e.Message); }
         }
 
         // Always 2 plain paints (slots 1-2), 2 pearl paints (metallic cans, slots 3-4), and 3 decals
@@ -61,7 +62,7 @@ namespace NorasJalopyMods
             foreach (int i in picked) { sel.Add(lib[i]); spr.Add(libSpr[i]); }
             picked.Sort();
             for (int k = picked.Count - 1; k >= 0; k--) { lib.RemoveAt(picked[k]); libSpr.RemoveAt(picked[k]); }
-            Messages.Log(ModKeys.LaikaMorePaints, "Laika: " + sel.Count + " paints and decals offered");
+            Log(Level.Info, "Laika: " + sel.Count + " paints and decals offered");
         }
 
         // Moves count random indices from pool to picked.

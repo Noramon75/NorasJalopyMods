@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -22,7 +23,7 @@ namespace NorasJalopyMods
             if (enabled == null) { enabled = Settings.On(ModKeys.InsertKey); }
             if (!enabled.Value) { return; }
             try { Insert(); }
-            catch (Exception e) { Settings.Log("insert key: " + e.Message); }
+            catch (Exception e) { Log(Level.Error, "insert key: " + e.Message); }
         }
 
         // The key of the Extra key bindings action InsertKey goes the same way.
@@ -41,7 +42,7 @@ namespace NorasJalopyMods
             GameObject held = key.gameObject;
             if (!PlayerHands.Release(hands, held) && !FromVisor(key))
             {
-                if (Messages.Enabled) { Settings.Log("insert key: the key is not in the hand (under " + (key.transform.parent == null ? "nothing" : key.transform.parent.name) + ")"); }
+                Log(Level.Debug, "insert key: the key is not in the hand (under " + (key.transform.parent == null ? "nothing" : key.transform.parent.name) + ")");
                 return Result.NoKey;
             }
 
@@ -53,7 +54,7 @@ namespace NorasJalopyMods
             ignition.targetObject = key.gameObject;
             ignition.SendMessage("DropOff", SendMessageOptions.DontRequireReceiver);
             key.SendMessage("AllowFunctionality", SendMessageOptions.DontRequireReceiver);
-            Messages.Log(ModKeys.InsertKey, "Inserted the key into the ignition");
+            Log(Level.Info, "Inserted the key into the ignition");
             return Result.Inserted;
         }
 

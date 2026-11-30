@@ -1,4 +1,5 @@
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -23,7 +24,7 @@ namespace NorasJalopyMods
         public static float RepairCap(float cap)
         {
             if (!Super) { return cap; }
-            Messages.Log(ModKeys.SuperRepairKit, "Super repair kit: full repair");
+            Log(Level.Info, "Super repair kit: full repair");
             return float.PositiveInfinity;
         }
 
@@ -33,7 +34,7 @@ namespace NorasJalopyMods
         public static float RackLevel(float level)
         {
             if (!Super) { return level; }
-            Messages.Log(ModKeys.SuperRepairKit + ".Rack", "Super repair kit: the tool rack repairs fully");
+            Log(Level.Info, "Super repair kit: the tool rack repairs fully");
             return 1f;
         }
     }

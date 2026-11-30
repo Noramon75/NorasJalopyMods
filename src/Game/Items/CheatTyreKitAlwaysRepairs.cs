@@ -1,4 +1,5 @@
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -22,7 +23,7 @@ namespace NorasJalopyMods
         public static int InEngine(int inEngine)
         {
             if (!AlwaysRepairs || inEngine == 1) { return inEngine; }
-            Messages.Log(ModKeys.TyreKitAlwaysRepairs + ".Loose", "Tyre repair kit always repairs: works on a loose tyre");
+            Log(Level.Info, "Tyre repair kit always repairs: works on a loose tyre");
             return 1;
         }
 
@@ -31,7 +32,7 @@ namespace NorasJalopyMods
         public static float PopCondition(float min, float max)
         {
             if (!AlwaysRepairs) { return Random.Range(min, max); }
-            Messages.Log(ModKeys.TyreKitAlwaysRepairs, "Tyre repair kit always repairs: no early blow-out for this tyre");
+            Log(Level.Info, "Tyre repair kit always repairs: no early blow-out for this tyre");
             return 0f;
         }
     }

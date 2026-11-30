@@ -1,4 +1,5 @@
 using System;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -18,7 +19,7 @@ namespace NorasJalopyMods
                 // player crosses this border now (World info's Region).
                 if (QolInfoText.Enabled) { QolInfoText.Crossed(generator); }
             }
-            catch (Exception e) { Settings.Log("Border route: " + e.Message); }
+            catch (Exception e) { Log(Level.Error, "Border route: " + e.Message); }
         }
     }
 }

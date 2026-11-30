@@ -1,4 +1,5 @@
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -16,9 +17,9 @@ namespace NorasJalopyMods
                 GameObject[] signs = store.saleSigns;
                 if (signs == null || signs.Length == 0 || signs[0] == null || !signs[0].activeSelf) { return; }
                 signs[0].SetActive(false);
-                Messages.Log(ModKeys.ShopsBuyEverything + ".Card", "Shops: banned card on the shelf hidden");
+                Log(Level.Info, "Shops: banned card on the shelf hidden");
             }
-            catch (System.Exception e) { Settings.Log("banned card: " + e.Message); }
+            catch (System.Exception e) { Log(Level.Error, "banned card: " + e.Message); }
         }
     }
 }

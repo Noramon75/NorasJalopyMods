@@ -13,9 +13,9 @@ namespace NorasJalopyMods.Core
     {
         // selected: keys of on/off mods that are on; choices: option mods with a non-default value
         // (their keys count as selected too).
-        public ModSettings(IEnumerable<string> selected, bool debugMessages, IDictionary<string, string> choices = null, bool hideWearMessages = false)
+        public ModSettings(IEnumerable<string> selected, bool debugMessages, IDictionary<string, string> choices = null, bool moreDetails = false)
         {
-            HideWearMessages = hideWearMessages;
+            MoreDetails = moreDetails;
             Choices = new Dictionary<string, string>(choices ?? new Dictionary<string, string>(), StringComparer.OrdinalIgnoreCase);
             Selected = new HashSet<string>(selected.Concat(Choices.Keys), StringComparer.OrdinalIgnoreCase);
             DebugMessages = debugMessages;
@@ -24,7 +24,7 @@ namespace NorasJalopyMods.Core
         public HashSet<string> Selected { get; }
         public Dictionary<string, string> Choices { get; }
         public bool DebugMessages { get; }
-        public bool HideWearMessages { get; }
+        public bool MoreDetails { get; }
         public bool AnyMod => Selected.Count > 0;
 
         public static ModSettings Load(string path, ModCatalog catalog)
@@ -41,7 +41,7 @@ namespace NorasJalopyMods.Core
                 var option = m.Options.Skip(1).FirstOrDefault(o => string.Equals(o.Value, v, StringComparison.OrdinalIgnoreCase));
                 if (option != null) { choices[m.Key] = option.Value; }
             }
-            return new ModSettings(selected, SettingsFormat.IsOn(values, ModKeys.DebugMessages), choices, SettingsFormat.IsOn(values, ModKeys.HideWearMessages));
+            return new ModSettings(selected, SettingsFormat.IsOn(values, ModKeys.DebugMessages), choices, SettingsFormat.IsOn(values, ModKeys.MoreDetails));
         }
 
         // A mod differs from the game's behavior: an on/off mod whose key is set (for an inverted
@@ -82,7 +82,7 @@ namespace NorasJalopyMods.Core
                 sb.Append(m.Key).Append('=').Append(value).Append("\r\n");
             }
             sb.Append(ModKeys.DebugMessages).Append('=').Append(DebugMessages ? '1' : '0').Append("\r\n");
-            sb.Append(ModKeys.HideWearMessages).Append('=').Append(HideWearMessages ? '1' : '0').Append("\r\n");
+            sb.Append(ModKeys.MoreDetails).Append('=').Append(MoreDetails ? '1' : '0').Append("\r\n");
             sb.Append(ModKeys.CheatsActive).Append('=').Append(AnyCheat(catalog) ? '1' : '0').Append("\r\n");
             sb.Append(ModKeys.AnyModActive).Append('=').Append(AnyModActive(catalog) ? '1' : '0').Append("\r\n");
             return sb.ToString();
@@ -94,7 +94,7 @@ namespace NorasJalopyMods.Core
             FileUtil.WriteAtomic(path, Encoding.UTF8.GetBytes(Format(catalog)));
         }
 
-        public bool SameAs(ModSettings other) => other != null && DebugMessages == other.DebugMessages && HideWearMessages == other.HideWearMessages && Selected.SetEquals(other.Selected)
+        public bool SameAs(ModSettings other) => other != null && DebugMessages == other.DebugMessages && MoreDetails == other.MoreDetails && Selected.SetEquals(other.Selected)
             && Choices.Count == other.Choices.Count && Choices.All(c => other.Choices.TryGetValue(c.Key, out var v) && string.Equals(v, c.Value, StringComparison.OrdinalIgnoreCase));
     }
 }

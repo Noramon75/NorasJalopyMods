@@ -1,4 +1,5 @@
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -13,7 +14,7 @@ namespace NorasJalopyMods
         {
             if (tyreKitUnlimited == null) { tyreKitUnlimited = Settings.On(ModKeys.TyreKitUnlimited); }
             if (!tyreKitUnlimited.Value || (object)kit == null) { kit.Destroy(); return; }
-            Messages.Log(ModKeys.TyreKitUnlimited, "Tyre repair kit unlimited: the kit stays");
+            Log(Level.Info, "Tyre repair kit unlimited: the kit stays");
             kit.restrictAction = false;
             // RepairKit._camera is private; the player's camera holds the only DragRigidbody.
             DragRigidbody drag = Object.FindObjectOfType(typeof(DragRigidbody)) as DragRigidbody;

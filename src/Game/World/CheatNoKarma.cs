@@ -1,3 +1,4 @@
+using static NorasJalopyMods.ModLog;
 namespace NorasJalopyMods
 {
     // Stolen goods stay (key NoKarma): the karma roll when saving.
@@ -15,7 +16,7 @@ namespace NorasJalopyMods
         {
             if (noKarma == null) { noKarma = Settings.On(ModKeys.NoKarma); }
             if (!noKarma.Value) { menu.SavingStolenGoods(); return; }
-            Messages.Log(ModKeys.NoKarma, "Stolen goods stay: no junk swap while saving");
+            Log(Level.Info, "Stolen goods stay: no junk swap while saving");
         }
     }
 }

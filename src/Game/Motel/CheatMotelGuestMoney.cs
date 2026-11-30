@@ -1,4 +1,5 @@
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -13,13 +14,13 @@ namespace NorasJalopyMods
             string mode = Settings.Value(ModKeys.MotelGuestMoney);
             if (mode == "always")
             {
-                Messages.Log(ModKeys.MotelGuestMoney, "Motel guests: every guest gives money");
+                Log(Level.Info, "Motel guests: every guest gives money");
                 return 0;
             }
             int roll = Random.Range(min, max);
             if (mode == "never" && roll <= 20)
             {
-                Messages.Log(ModKeys.MotelGuestMoney, "Motel guests: no guest gives money");
+                Log(Level.Info, "Motel guests: no guest gives money");
                 return 99;
             }
             return roll;

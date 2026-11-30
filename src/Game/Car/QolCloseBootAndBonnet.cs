@@ -1,5 +1,6 @@
 using System.Reflection;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -19,7 +20,7 @@ namespace NorasJalopyMods
             if (bonnetOpen == null) { bonnetOpen = typeof(BonnetLogic).GetField("open", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public); }
             if (bonnetOpen == null || !(bool)bonnetOpen.GetValue(bonnet)) { return; }
             part.SendMessage("Trigger", SendMessageOptions.DontRequireReceiver);
-            Messages.Log(ModKeys.CloseBootAndBonnet, "Closed the bonnet when driving off");
+            Log(Level.Info, "Closed the bonnet when driving off");
         }
     }
 }

@@ -1,3 +1,4 @@
+using static NorasJalopyMods.ModLog;
 namespace NorasJalopyMods
 {
     // Sponge never runs out. A wipe with the sponge (Sponge.Dirty) sends "Clean"
@@ -12,7 +13,7 @@ namespace NorasJalopyMods
         {
             if (sponge == null) { sponge = Settings.On(ModKeys.SpongeUnlimited); }
             if (!sponge.Value) { return 1; }
-            Messages.Log(ModKeys.SpongeUnlimited, "Sponge never runs out: the sponge stays clean");
+            Log(Level.Info, "Sponge never runs out: the sponge stays clean");
             return 0;
         }
     }

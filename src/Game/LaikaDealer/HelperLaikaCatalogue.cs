@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using TMPro;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -53,7 +54,7 @@ namespace NorasJalopyMods
                     if (!QolNoDoubleExtras.Owned(lib[i], upgrades, performance)) { continue; }
                     spareItems.Add(lib[i]); spareSprites.Add(libSpr[i]); lib.RemoveAt(i); libSpr.RemoveAt(i); removed++;
                 }
-                if (removed > 0) { Messages.Log(ModKeys.NoDoubleExtras, "Laika: " + removed + " installed extra(s) not offered"); }
+                if (removed > 0) { Log(Level.Info, "Laika: " + removed + " installed extra(s) not offered"); }
             }
 
             int target = all ? Slots : GameExtras;
@@ -70,7 +71,7 @@ namespace NorasJalopyMods
             for (int i = 0; sel.Count < GameExtras && i < spareItems.Count; i++) { sel.Add(spareItems[i]); spr.Add(spareSprites[i]); }
 
             ToolRackLevel(page, sel);
-            if (all) { Messages.Log(ModKeys.LaikaAllExtras, "Laika: " + offered + " extras offered"); }
+            if (all) { Log(Level.Info, "Laika: " + offered + " extras offered"); }
         }
 
         // Same substitution as the game (level 1 -> upgrade to level 2, level 2 -> level 3; at level

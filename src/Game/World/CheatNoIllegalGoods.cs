@@ -1,3 +1,4 @@
+using static NorasJalopyMods.ModLog;
 namespace NorasJalopyMods
 {
     // No illegal goods: BorderLogic.bannedNumber is the banned trade good (supplyNumber 0..5) of
@@ -20,7 +21,7 @@ namespace NorasJalopyMods
         public static int BannedNumber(int number)
         {
             if (!NoIllegal) { return number; }
-            Messages.Log(ModKeys.NoIllegalGoods, "No illegal goods: nothing is banned at this border");
+            Log(Level.Info, "No illegal goods: nothing is banned at this border");
             return -1;
         }
 

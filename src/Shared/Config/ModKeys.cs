@@ -88,11 +88,11 @@ namespace NorasJalopyMods
         public const string CloseMapAfterRoute = "CloseMapAfterRoute";
         public const string BorderDriveOn = "BorderDriveOn";
 
-        // Not a mod: on-screen messages whenever a mod acts (for testing).
+        // Not a mod: log level Debug, in the log file and on screen (for testing).
         public const string DebugMessages = "DebugMessages";
-        // With DebugMessages: leave out the No Wear and No Drain messages, which come every few
-        // seconds while driving.
-        public const string HideWearMessages = "HideWearMessages";
+        // Not a mod, only with DebugMessages: log level Trace (what repeats while playing, such as
+        // the wear and drain ticks), in the log file and on screen.
+        public const string MoreDetails = "MoreDetails";
         // Not a mod: derived by the app on Apply, "1" while at least one mod of the tab Cheats is
         // set differently from the game. The Mini Laika prints its "Cheater Edition" line then.
         public const string CheatsActive = "CheatsActive";

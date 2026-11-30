@@ -1,4 +1,5 @@
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -26,10 +27,10 @@ namespace NorasJalopyMods
                 Rigidbody body = collider == null ? null : collider.attachedRigidbody;
                 CarControleScript car = body == null ? null : body.transform.root.GetComponent(typeof(CarControleScript)) as CarControleScript;
                 if (car == null || car.currentSpeed > 0.5f) { return 0f; }
-                if (!reverseShown) { reverseShown = true; Messages.Log(ModKeys.HighAcceleration + ".Reverse", "High acceleration: reverse torque x" + (1f + HelperSlopeBoostRules.HighAccelerationExtra)); }
+                if (!reverseShown) { reverseShown = true; Log(Level.Info, "High acceleration: reverse torque x" + (1f + HelperSlopeBoostRules.HighAccelerationExtra)); }
                 return HelperSlopeBoostRules.HighAccelerationExtra;
             }
-            if (!forwardShown) { forwardShown = true; Messages.Log(ModKeys.HighAcceleration, "High acceleration: torque x" + (1f + HelperSlopeBoostRules.HighAccelerationExtra)); }
+            if (!forwardShown) { forwardShown = true; Log(Level.Info, "High acceleration: torque x" + (1f + HelperSlopeBoostRules.HighAccelerationExtra)); }
             return HelperSlopeBoostRules.HighAccelerationExtra;
         }
 
@@ -41,7 +42,7 @@ namespace NorasJalopyMods
             if (high == null) { high = Settings.On(ModKeys.HighAcceleration); }
             if (!high.Value || (object)hands == null) { return; }
             hands.pushPower *= 1f + HelperSlopeBoostRules.HighAccelerationExtra;
-            if (Messages.Enabled) { Settings.Log("High acceleration: push force " + hands.pushPower); }
+            Log(Level.Trace, "High acceleration: push force " + hands.pushPower);
         }
     }
 }

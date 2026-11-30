@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -29,7 +30,7 @@ namespace NorasJalopyMods
                 {
                     QolAutoPassport.handed[id] = true;
                     drag.isHolding1 = pass;
-                    Messages.Log(ModKeys.AutoPassport, "Border: passport handed over");
+                    Log(Level.Info, "Border: passport handed over");
                     border.ActionRelay();
                 }
                 return;

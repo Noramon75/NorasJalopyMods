@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -70,12 +71,12 @@ namespace NorasJalopyMods
                 DriveOnShow("NoDrive", "driving mode not entered (" + blocked + ")");
                 return;
             }
-            if (Messages.Enabled && blocked != lastBlocked) { lastBlocked = blocked; Settings.Log("Drive on after border control: waiting (" + blocked + ")"); }
+            if (blocked != lastBlocked) { lastBlocked = blocked; Log(Level.Debug, "Drive on after border control: waiting (" + blocked + ")"); }
         }
 
         static void DriveOnShow(string key, string text)
         {
-            Messages.Log(ModKeys.BorderDriveOn + "." + key, "Drive on after border control: " + text);
+            Log(Level.Info, "Drive on after border control: " + text);
         }
     }
 }

@@ -1,4 +1,5 @@
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -21,12 +22,12 @@ namespace NorasJalopyMods
             if (!lodDone)
             {
                 lodDone = true;
-                Settings.Log("view distance: lod bias " + QualitySettings.lodBias + ", far clip " + cam.farClipPlane + ", fog " + RenderSettings.fog + " density " + RenderSettings.fogDensity + " mode " + RenderSettings.fogMode);
+                Log(Level.Info, "view distance: lod bias " + QualitySettings.lodBias + ", far clip " + cam.farClipPlane + ", fog " + RenderSettings.fog + " density " + RenderSettings.fogDensity + " mode " + RenderSettings.fogMode);
                 QualitySettings.lodBias *= Factor;
             }
             cam.farClipPlane *= Factor;
             cam.gameObject.AddComponent(typeof(ViewDistanceCamera));
-            Messages.Log(ModKeys.ViewDistance, "Longer view distance: x" + Factor);
+            Log(Level.Info, "Longer view distance: x" + Factor);
         }
     }
 

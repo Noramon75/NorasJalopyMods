@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -16,7 +17,7 @@ namespace NorasJalopyMods
         {
             if (CheatRepairKitUnlimited.kitUnlimited == null) { CheatRepairKitUnlimited.kitUnlimited = Settings.On(ModKeys.RepairKitUnlimited); }
             if (!CheatRepairKitUnlimited.kitUnlimited.Value) { return spent + (CheatSuperRepairKit.Super ? Mathf.Min(used, 1f) : used); }
-            Messages.Log(ModKeys.RepairKitUnlimited, "Repair kit unlimited: the kit is not used up");
+            Log(Level.Info, "Repair kit unlimited: the kit is not used up");
             return spent;
         }
 
@@ -25,7 +26,7 @@ namespace NorasJalopyMods
         // "Pickup" with an EngineComponent whose condition is below its durability.
         public static void Inspect(RepairKit kit, GameObject target)
         {
-            if (!Messages.Enabled) { return; }
+            if (!ModLog.On(Level.Debug)) { return; }
             Describe(kit, target);
         }
 
@@ -41,7 +42,7 @@ namespace NorasJalopyMods
             ObjectPickup own = kit.GetComponent(typeof(ObjectPickup)) as ObjectPickup;
             if (own != null && !own.isPurchased) { text += ", kit not paid"; }
             if (kit.restrictAction) { text += ", kit busy"; }
-            Messages.Log("RepairKits.Inspect", text);
+            Log(Level.Debug, text);
         }
 
         // RepairKit.Action refuses a tyre whose condition is 1.0 or more ("condition >= 1.0"); with
@@ -60,7 +61,7 @@ namespace NorasJalopyMods
             if (tyre == null || (!CheatTyreKitAlwaysRepairs.AlwaysRepairs && !CheatSuperRepairKit.Super)) { return repaired; }
             float condition = CheatSuperRepairKit.Super ? tyre.durability : Mathf.Min(tyre.condition + 1f, tyre.durability);
             string mod = CheatSuperRepairKit.Super ? "Super repair kit" : "Tyre repair kit always repairs";
-            Messages.Log(ModKeys.TyreKitAlwaysRepairs + ".Repaired", mod + ": tyre condition " + tyre.condition.ToString("0.00") + " -> " + condition.ToString("0.00") + " of " + tyre.durability);
+            Log(Level.Info, mod + ": tyre condition " + tyre.condition.ToString("0.00") + " -> " + condition.ToString("0.00") + " of " + tyre.durability);
             return condition;
         }
     }

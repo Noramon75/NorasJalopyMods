@@ -1,3 +1,4 @@
+using static NorasJalopyMods.ModLog;
 namespace NorasJalopyMods
 {
     // Silent alarm clock: the clock at home does not ring when the game starts.
@@ -11,7 +12,7 @@ namespace NorasJalopyMods
         {
             if (silentAlarm == null) { silentAlarm = Settings.On(ModKeys.SilentAlarmClock); }
             if (!silentAlarm.Value) { clock.AlarmGo(); return; }
-            Messages.Log(ModKeys.SilentAlarmClock, "Silent alarm clock: the alarm did not ring");
+            Log(Level.Info, "Silent alarm clock: the alarm did not ring");
         }
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -14,7 +15,7 @@ namespace NorasJalopyMods
             bool once = QolNoDoubleExtras.NoTwice;
             if (!all && !once) { return; }
             try { HelperLaikaCatalogue.SelectExtras(page, all, once); }
-            catch (Exception e) { Settings.Log("Laika extras: " + e.Message); }
+            catch (Exception e) { Log(Level.Error, "Laika extras: " + e.Message); }
         }
 
         // End of ExtrasGo: fills the slots 4..n the game hides.
@@ -22,7 +23,7 @@ namespace NorasJalopyMods
         {
             if (!QolLaikaAllExtras.AllExtras && !QolNoDoubleExtras.NoTwice) { return; }
             try { HelperLaikaCatalogue.GoExtras(page); }
-            catch (Exception e) { Settings.Log("Laika extras page: " + e.Message); }
+            catch (Exception e) { Log(Level.Error, "Laika extras page: " + e.Message); }
         }
 
         // Start of ComponentGo (every category of the catalogue, also the engine parts): shows the
@@ -34,7 +35,7 @@ namespace NorasJalopyMods
         {
             if (!QolLaikaAllExtras.AllExtras && !QolNoDoubleExtras.NoTwice) { return; }
             try { HelperLaikaCatalogue.ShowHiddenSlots(page); }
-            catch (Exception e) { Settings.Log("Laika category: " + e.Message); }
+            catch (Exception e) { Log(Level.Error, "Laika category: " + e.Message); }
         }
 
         // End of PaintDecalsGo: shows the first slots again that AfterExtrasGo hid, and fills the
@@ -46,7 +47,7 @@ namespace NorasJalopyMods
                 if (QolLaikaAllExtras.AllExtras || QolNoDoubleExtras.NoTwice) { HelperLaikaCatalogue.ShowHiddenSlots(page); }
                 if (QolLaikaMorePaints.MorePaints) { QolLaikaMorePaints.GoPaints(page); }
             }
-            catch (Exception e) { Settings.Log("Laika paints page: " + e.Message); }
+            catch (Exception e) { Log(Level.Error, "Laika paints page: " + e.Message); }
         }
     }
 }
