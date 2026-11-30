@@ -16,6 +16,31 @@ namespace NorasJalopyMods.Core.Tests
             Assert.Equal(2, values.Count);
         }
 
+        [Fact]
+        public void A_renamed_key_is_read_as_its_current_key()
+        {
+            var values = SettingsFormat.Parse(new[] { "NoDustClouds=1" });
+            Assert.True(SettingsFormat.IsOn(values, ModKeys.NoCarParticles));
+            Assert.False(values.ContainsKey("NoDustClouds"));
+            Assert.Contains(ModKeys.NoCarParticles, ModSettingsOf("NoDustClouds=1").Selected);
+        }
+
+        [Fact]
+        public void The_current_key_wins_over_a_renamed_one()
+        {
+            var values = SettingsFormat.Parse(new[] { "NoCarParticles=0", "NoDustClouds=1" });
+            Assert.False(SettingsFormat.IsOn(values, ModKeys.NoCarParticles));
+        }
+
+        static ModSettings ModSettingsOf(params string[] lines)
+        {
+            using var dir = new TempDir();
+            string file = dir.Sub("NorasJalopyMods", "mods.ini");
+            Directory.CreateDirectory(Path.GetDirectoryName(file));
+            File.WriteAllLines(file, lines);
+            return ModSettings.Load(file, ModCatalog.Current);
+        }
+
         [Theory]
         [InlineData("0", false)]
         [InlineData("1", true)]

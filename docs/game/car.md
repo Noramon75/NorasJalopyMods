@@ -85,11 +85,15 @@ Source: `src/Game/Car/CheatCarNeverDirty.cs`, `src/Game/Car/CheatCarNeverDirty.P
 - Rain washes the car slowly in `CarLogic.Update`.
 - Car never dirty sets the rates to 0, skips the puddle methods, and loads every dirt level as 0, so the car is clean after loading and the next save stores it clean. A tyre fitted from storage keeps the dirt it has.
 
-## No dust clouds
+## No particles from the car
 
-Source: `src/Game/Car/GfxNoDustClouds.cs`, `src/Game/Car/GfxNoDustClouds.Patch.cs`. A Graphics & Sound mod: it changes only what is drawn. Not checked in game.
+Source: `src/Game/Car/GfxNoCarParticles.cs`, `src/Game/Car/GfxNoCarParticles.Patch.cs`. A Graphics & Sound mod: it changes only what is drawn. Not checked in game.
 
-- `SkiddingScript.Update` plays two particle systems per wheel above a speed of 10: `skidMudSmoke` on dirt roads (tag `Dirt`) and `skidGrassSmoke` on grass. The mod leaves out both: the mud smoke (the dust of the dirt roads) and the grass smoke. The skid smoke on tarmac, exhaust and engine smoke, the dirt on the car, grip, tyre wear, and sounds stay as they are.
+Key `NoCarParticles`. Until version 2.2 the mod was called No dust clouds, with the key `NoDustClouds`; a `mods.ini` with the old key is still read (`src/Shared/Config/SettingsMigration.cs`), and the app writes the new one.
+
+- `SkiddingScript.Update` plays two particle systems per wheel above a speed of 10: `skidMudSmoke` on dirt roads (tag `Dirt`) and `skidGrassSmoke` on grass. The mod leaves out both: the mud smoke (the dust of the dirt roads) and the grass smoke.
+- The white tyre smoke when a wheel skids (braking, spinning) comes from the legacy emitters `skidSmoke` and `skidWetSmoke` of each wheel's `SkiddingScript` (`SmokeRL`/`SmokeRR`, `WaterSmokeRL`/`WaterSmokeRR` on `FrameHolder`), which `SkiddingScript.Update` switches on and off. The exhaust is `CarLogic.exhaust`, set active when the engine starts (`EngineTurnedOn`) and inactive when it stops. At the start of the game scene (`SceneStart`) the mod switches the renderers of these objects off, so the game's own switching runs on and draws nothing.
+- The engine's damage smoke, the dirt on the car, skid marks, grip, tyre wear, and sounds stay as they are.
 
 ## Odometer
 

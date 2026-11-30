@@ -45,7 +45,7 @@ namespace NorasJalopyMods
         public const string NoKarma = "NoKarma";
         public const string FixedTime = "FixedTime";
         public const string ViewDistance = "ViewDistance";
-        public const string NoDustClouds = "NoDustClouds";
+        public const string NoCarParticles = "NoCarParticles";
         public const string ThirdPerson = "ThirdPerson";
         public const string LaikaDriver = "LaikaDriver";
         public const string MenuRevving = "MenuRevving";

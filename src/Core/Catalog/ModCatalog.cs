@@ -176,7 +176,7 @@ namespace NorasJalopyMods.Core
             CheatWeatherPatch.Infos[3],
             GfxThirdPersonPatch.Info,
             GfxViewDistancePatch.Info,
-            GfxNoDustCloudsPatch.Info,
+            GfxNoCarParticlesPatch.Info,
             GfxRemoveBackSeatBundlePatch.Info,
             GfxSilentAlarmClockPatch.Info,
             GfxMotelNeighboursPatch.Info,

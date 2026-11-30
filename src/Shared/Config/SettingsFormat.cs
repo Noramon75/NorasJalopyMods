@@ -25,6 +25,7 @@ namespace NorasJalopyMods
                 int eq = line.IndexOf('=');
                 if (eq > 0) { values[line.Substring(0, eq).Trim()] = line.Substring(eq + 1).Trim(); }
             }
+            SettingsMigration.Apply(values);
             return values;
         }
 

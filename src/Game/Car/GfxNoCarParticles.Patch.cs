@@ -7,25 +7,25 @@ using static NorasJalopyMods.Core.GamePatcher;
 
 namespace NorasJalopyMods.Core
 {
-    // App side of GfxNoDustClouds: catalog entry and patch sites (game side: Car/GfxNoDustClouds.cs).
-    internal static class GfxNoDustCloudsPatch
+    // App side of GfxNoCarParticles: catalog entry and patch sites (game side: Car/GfxNoCarParticles.cs).
+    internal static class GfxNoCarParticlesPatch
     {
         internal static readonly ModInfo Info = new ModInfo
         {
-            Key = ModKeys.NoDustClouds, Name = "No dust clouds", Tab = ModTab.Graphics, Category = "Visuals",
-            Description = "Removes dust clouds on dirt roads and smoke on grass while driving.",
+            Key = ModKeys.NoCarParticles, Name = "No particles from the car", Tab = ModTab.Graphics, Category = "Visuals",
+            Description = "Removes your car's dust clouds on dirt roads, smoke on grass, tyre smoke when skidding, and exhaust smoke.",
         };
 
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {
-            ["NoDustClouds"] = 2,
+            ["NoCarParticles"] = 2,
         };
 
         internal static void Patch(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
         {
             // SkiddingScript.Update: "skidMudSmoke/skidGrassSmoke.GetComponent<ParticleSystem>().Play()"
-            // (dust on dirt roads, smoke on grass) -> GfxNoDustClouds.Play(particleSystem).
+            // (dust on dirt roads, smoke on grass) -> GfxNoCarParticles.Play(particleSystem).
             int dust = 0;
             foreach (var ins in FindMethod(module, "SkiddingScript", "Update").Body.Instructions)
             {
@@ -34,11 +34,11 @@ namespace NorasJalopyMods.Core
                     || IsField(ins.Previous.Previous, OpCodes.Ldfld, "SkiddingScript", "skidGrassSmoke")))
                 {
                     ins.OpCode = OpCodes.Call;
-                    ins.Operand = refs.Get("GfxNoDustClouds", "Play");
+                    ins.Operand = refs.Get("GfxNoCarParticles", "Play");
                     dust++;
                 }
             }
-            counts["NoDustClouds"] = dust;
+            counts["NoCarParticles"] = dust;
         }
     }
 }

@@ -48,7 +48,7 @@ namespace NorasJalopyMods.Core.Tests
                 "CheatScrapyardGate.GateLock", "CheatScrapyardParts.ScrapCount", "CheatShopsBuyEverything.SellValue", "CheatSpongeUnlimited.SpongeCost", "CheatSuperCleaner.Alpha",
                 "CheatSuperRepairKit.RackLevel", "CheatSuperRepairKit.RepairCap", "CheatTyreKitAlwaysRepairs.InEngine", "CheatTyreKitAlwaysRepairs.PopCondition", "CheatTyreKitUnlimited.TyreKitDone",
                 "CheatWeather.Roll", "CheatWeightlessItems.Weight", "CheatWreckParts.WreckRoll", "CheatWreckParts.WreckTyres", "FixOdometer.Add", "FixWreckBoot.BootLength",
-                "GfxMotelNeighbours.BeforeKnock", "GfxNoDustClouds.Play", "GfxRemoveBackSeatBundle.Tick", "GfxSilentAlarmClock.Alarm", "GfxThirdPerson.Attach", "HelperIndicators.Tick",
+                "GfxMotelNeighbours.BeforeKnock", "GfxNoCarParticles.Play", "GfxRemoveBackSeatBundle.Tick", "GfxSilentAlarmClock.Alarm", "GfxThirdPerson.Attach", "HelperIndicators.Tick",
                 "HelperKeyMenu.DiscardPause", "HelperKeyMenu.DiscardTitle", "HelperKeyMenu.OpenedPause", "HelperKeyMenu.OpenedTitle", "HelperKeyMenu.ResetPause", "HelperKeyMenu.ResetTitle",
                 "HelperKeyMenu.SavePause", "HelperKeyMenu.SaveTitle", "HelperPickUpKeys.Press", "MenuStart.Attach", "QolAutoIgnition.Tick", "QolAutoRoute.Approach", "QolBasketCollects.BeforePickUp",
                 "QolBasketCollects.Tick", "QolDoorIcons.Tick", "QolExtraButtons.Down", "QolExtraButtons.DriverDoor", "QolExtraButtons.DriverWindow", "QolExtraButtons.DropButton",
