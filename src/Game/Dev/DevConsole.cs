@@ -33,8 +33,8 @@ namespace NorasJalopyMods
         const string GameScene = "Scn2_CheckpointBravo";
         const float WakeWindow = 12f;
         const float LidOpen = 0.75f;
-        // Enough for the help list.
-        const int MaxLines = 24;
+        // Enough for the help list on a large screen; a smaller one shows the newest that fit.
+        const int MaxLines = 48;
         static DevConsole instance;
 
         // For commands that need frames to pass (DevCommands).
@@ -241,6 +241,12 @@ namespace NorasJalopyMods
             Output("> " + line + "\n" + result);
         }
 
+        // For commands that report later (coroutines).
+        internal void Report(string text)
+        {
+            Output(text);
+        }
+
         void Output(string text)
         {
             foreach (string l in text.Split('\n')) { lines.Add(l); }
@@ -298,9 +304,13 @@ namespace NorasJalopyMods
                     return;
                 }
             }
-            float height = (MaxLines + 2) * 18f;
+            // At most two thirds of the screen.
+            float height = Mathf.Min((MaxLines + 2) * 18f, Screen.height * 0.66f);
             GUI.Box(new Rect(0, Screen.height - height, Screen.width, height), "");
-            GUI.Label(new Rect(8, Screen.height - height + 4, Screen.width - 16, height - 30), string.Join("\n", lines.ToArray()));
+            // The newest lines that fit (18 px each).
+            int fit = Mathf.Max(1, (int)((height - 30f) / 18f));
+            int first = Mathf.Max(0, lines.Count - fit);
+            GUI.Label(new Rect(8, Screen.height - height + 4, Screen.width - 16, height - 30), string.Join("\n", lines.GetRange(first, lines.Count - first).ToArray()));
             GUI.SetNextControlName("devInput");
             input = GUI.TextField(new Rect(8, Screen.height - 26, Screen.width - 16, 22), input.Replace("^", "").Replace("`", "").Replace("\\", ""));
             if (focus) { GUI.FocusControl("devInput"); focus = false; }

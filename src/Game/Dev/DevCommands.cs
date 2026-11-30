@@ -23,10 +23,25 @@ namespace NorasJalopyMods
                 case "getup": return GetUp();
                 case "get": return Get(a);
                 case "town": return a.Length > 1 ? Town((int)Number(a[1])) : DevHelp.Usage("town");
-                case "route": return a.Length > 1 && a[1].ToLowerInvariant() == "create" ? DevRoute.Create(a) : Route(a.Length > 1 ? (int)Number(a[1]) : 0);
+                case "route": return a.Length > 1 && a[1].ToLowerInvariant() == "create" ? DevRoute.Create(a) : a.Length > 1 && a[1].ToLowerInvariant() == "reroll" ? DevWorld.Reroll() : Route(a.Length > 1 ? (int)Number(a[1]) : 0);
+                case "map": return DevWorld.Map();
+                case "shop": return DevWorld.Goods();
+                case "laika": return DevWorld.Catalogue();
+                case "scrapyard": return DevWorld.Scrapyard();
+                case "wrecks": return DevWorld.Wrecks();
+                case "crates": return DevWorld.Crates();
+                case "doors": return DevWorld.Doors();
+                case "notepad": return DevWorld.Notepad(a);
+                case "give": return DevItems.Give(a);
+                case "hold": return DevItems.Hold(a);
+                case "items": return DevItems.Items(a);
                 case "segments": return Segments();
                 case "borders": return Borders();
                 case "stats": return Stats();
+                case "car": return DevCar.Run(a);
+                case "click": return a.Length > 1 ? Click(a[1], a.Length > 2 ? a[2] : "Trigger") : DevHelp.Usage("click");
+                case "engine": return DevCar.Engine(a);
+                case "speed": return DevCar.Speed(a);
                 case "cam": return Cam(a);
                 case "find": return a.Length > 1 ? Find(a[1]) : DevHelp.Usage("find");
                 case "time": return a.Length > 1 ? SetTime(Number(a[1])) : DevHelp.Usage("time");
@@ -53,7 +68,8 @@ namespace NorasJalopyMods
             {
                 Rigidbody body = Scene.Body(car.transform);
                 sb.Append("\ncar ").Append(At(body != null ? body.position : car.transform.position));
-                if (body != null) { sb.Append(", ").Append((body.velocity.magnitude * 3.6f).ToString("0", CultureInfo.InvariantCulture)).Append(" km/h"); }
+                CarControleScript control = DevCar.Control(car);
+                if (control != null) { sb.Append(", speed ").Append(control.currentSpeed.ToString("0.#", CultureInfo.InvariantCulture)); }
                 sb.Append(car.engineOn ? ", engine on" : ", engine off");
             }
             RouteGenerator g = Scene.Route();
@@ -96,6 +112,8 @@ namespace NorasJalopyMods
             string note = "";
             // Run once the car has settled at its new place.
             Action afterSettle = null;
+            // Where the player looks after a place with a counter or an object.
+            Vector3? face = null;
             string to = a[2].ToLowerInvariant();
             if (to == "town")
             {
@@ -168,6 +186,18 @@ namespace NorasJalopyMods
                 int n = (int)Number(a[3]);
                 if (n < 1 || n > list.Count) { return "segment 1.." + list.Count; }
                 target = list[n - 1].transform.position + Vector3.up * 1.5f;
+                // Along the road: towards the next segment (from the previous one for the last).
+                Vector3 along = n < list.Count ? list[n].transform.position - list[n - 1].transform.position
+                    : n > 1 ? list[n - 1].transform.position - list[n - 2].transform.position : Vector3.zero;
+                along.y = 0f;
+                if (along.sqrMagnitude > 1f) { heading = Quaternion.LookRotation(along.normalized, Vector3.up); }
+            }
+            else if (Array.IndexOf(DevPlaces.Names, to) >= 0)
+            {
+                // The shops, the motel, the stop-off, wrecks, crates, the town ahead (DevPlaces).
+                string error;
+                Vector3 from = player != null ? player.transform.position : carBody != null ? carBody.position : Vector3.zero;
+                if (!DevPlaces.Find(to, who, a, from, out target, out face, out heading, out note, out error)) { return error; }
             }
             else if (a.Length >= 5)
             {
@@ -182,6 +212,13 @@ namespace NorasJalopyMods
                 string ground;
                 target = OnGround(target, player.transform, 1f, carBody == null ? null : carBody.transform, out ground);
                 Move(player.transform, player.rigidbody, target);
+                if (face.HasValue)
+                {
+                    // Turned about the vertical to the place's counter or object.
+                    Vector3 look = face.Value - target;
+                    look.y = 0f;
+                    if (look.sqrMagnitude > 0.01f) { player.transform.rotation = Quaternion.LookRotation(look, Vector3.up); }
+                }
                 return "player at " + At(target) + note;
             }
             if (who == "car")
@@ -247,6 +284,40 @@ namespace NorasJalopyMods
             cam.transform.position = at;
             cam.transform.rotation = Quaternion.LookRotation(target - at, Vector3.up);
             return "camera at " + At(at) + " looking at " + At(target);
+        }
+
+        // The player's click on the nearest active object whose name contains the text, within
+        // 30 units: the message the game's click sends (DragRigidbody sends "Trigger" to most
+        // switches, doors, lids, seats, and the steering wheel; some use another method, such as
+        // the border window's "ActionRelay").
+        static string Click(string text, string method)
+        {
+            RigidbodyController player = null;
+            Player.Controller(ref player);
+            Vector3 from = player != null ? player.transform.position : (Camera.main != null ? Camera.main.transform.position : Vector3.zero);
+            GameObject best = null;
+            float bestDistance = 30f * 30f;
+            foreach (GameObject go in UnityEngine.Object.FindObjectsOfType(typeof(GameObject)))
+            {
+                if (go.name.IndexOf(text, StringComparison.OrdinalIgnoreCase) < 0 || go.transform.root.name.StartsWith("NorasJalopyMods", StringComparison.Ordinal)) { continue; }
+                float d = (go.transform.position - from).sqrMagnitude;
+                if (d < bestDistance && Answers(go, method)) { bestDistance = d; best = go; }
+            }
+            if (best == null) { return "nothing named like " + text + " with a " + method + " method within 30 units"; }
+            string scripts = "";
+            foreach (MonoBehaviour b in best.GetComponents<MonoBehaviour>()) { if (b != null) { scripts += b.GetType().Name + " "; } }
+            best.SendMessage(method, SendMessageOptions.DontRequireReceiver);
+            return method + " sent to " + best.name + " at " + At(best.transform.position) + " (" + Mathf.Sqrt(bestDistance).ToString("0.0", CultureInfo.InvariantCulture) + " units; scripts " + (scripts.Length > 0 ? scripts.Trim() : "none") + ")";
+        }
+
+        // One of the object's scripts has the method (SendMessage reaches any of them).
+        static bool Answers(GameObject go, string method)
+        {
+            foreach (MonoBehaviour b in go.GetComponents<MonoBehaviour>())
+            {
+                if (b != null && b.GetType().GetMethod(method, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic) != null) { return true; }
+            }
+            return false;
         }
 
         // Active game objects whose name contains the text (at most 12): path, position, renderer.
@@ -531,7 +602,7 @@ namespace NorasJalopyMods
 
         // The border onwards of this town: BorderLogic objects with isReturnBorder are met on the way
         // home. note lists what was found.
-        static BorderLogic OnwardBorder(out string note)
+        internal static BorderLogic OnwardBorder(out string note)
         {
             BorderLogic pick = null;
             int count = 0;
@@ -566,12 +637,12 @@ namespace NorasJalopyMods
             t.position = target;
         }
 
-        static float Number(string s)
+        internal static float Number(string s)
         {
             return float.Parse(s, NumberStyles.Float, CultureInfo.InvariantCulture);
         }
 
-        static string At(Vector3 p)
+        internal static string At(Vector3 p)
         {
             return p.x.ToString("0.0", CultureInfo.InvariantCulture) + " " + p.y.ToString("0.0", CultureInfo.InvariantCulture) + " " + p.z.ToString("0.0", CultureInfo.InvariantCulture);
         }
