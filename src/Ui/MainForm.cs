@@ -594,26 +594,20 @@ namespace NorasJalopyMods.App
         }
 
         // "up to date" when byte for byte the same as this app's; otherwise "different version" with
-        // the installed one in brackets: its file version is the app version plus
-        // the build number of the package (none for a development build).
+        // the installed one in brackets (VersionText.OfFile: product version and, for a package build,
+        // its build number; "2.x" when it cannot be read).
         string ModFileText()
         {
             if (!game.ModAssemblyPresent) { return "not installed"; }
-            if (ModAssemblyCurrent()) { return "up to date"; }
-            Version installed = FileVersionOf(game.ModAssemblyPath);
-            if (installed == null) { return "different version"; }
-            string version = installed.Major + "." + installed.Minor + "." + Math.Max(0, installed.Build);
-            return "different version (" + version + (installed.Revision > 0 ? ", build " + installed.Revision : "") + ")";
-        }
-
-        static Version FileVersionOf(string path)
-        {
+            string installed = VersionText.Unknown;
             try
             {
-                Version v;
-                return Version.TryParse(FileVersionInfo.GetVersionInfo(path).FileVersion ?? "", out v) ? v : null;
+                FileVersionInfo info = FileVersionInfo.GetVersionInfo(game.ModAssemblyPath);
+                installed = VersionText.OfFile(info.ProductVersion, info.FileVersion);
             }
-            catch (IOException) { return null; }
+            catch (IOException) { }
+            if (ModAssemblyCurrent()) { return "up to date"; }
+            return "different version (" + installed + ")";
         }
 
         bool ModAssemblyCurrent()

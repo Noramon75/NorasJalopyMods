@@ -9,7 +9,7 @@ How version 2.0 changes the game and how the parts fit together. The game behavi
 | `src/Ui` | `NorasJalopyMods.exe` (.NET Framework 4.8, WinForms) | Windows | the user interface: game folder, mod selection, Apply, Restore original, Start game |
 | `src/Core` | `NorasJalopyMods.Core.dll` (net48 for the app, net10.0 for the tests) | the app | mod catalog, settings files, game folder and its state, backups, save changes, the patcher (Mono.Cecil) |
 | `src/Game` | `NorasJalopyMods.Game.dll` (net35) | the game (Unity 4.5, Mono, .NET 2.0/3.5 profile) | all mod logic; reads `mods.ini` |
-| `src/Shared` | compiled into Core and Game | both | what app and game agree on: the `mods.ini` keys and format, the `keys.ini` action table and format, log levels, and the World info and Route info texts |
+| `src/Shared` | compiled into Core and Game | both | what app and game agree on: the `mods.ini` keys and format, the `keys.ini` action table and format, log levels, version text, and the World info and Route info texts |
 
 `src/Game` is built against the original game DLLs (`UnityEngine.dll`, `Assembly-UnityScript.dll`). They are not part of the repository; the build reads them from the folder in the MSBuild property `GameManaged` (see the README).
 
@@ -29,7 +29,7 @@ src/
   Shared/         compiled into Core and Game
     Config/       ModKeys, SettingsFormat, KeyBindingsFormat
     Logging/      Level, LogNoise
-    InfoStrings.cs
+    VersionText.cs, InfoStrings.cs
   Game/           NorasJalopyMods.Game.dll
     Shared/       code several mods share
       Config/     Settings (reads mods.ini)

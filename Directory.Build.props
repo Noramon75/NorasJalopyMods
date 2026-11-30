@@ -10,8 +10,10 @@
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <!-- The build number of scripts/package.sh as the fourth part of every file version (app,
          Core, mod assembly); the app shows the installed mod file's. Builds
-         without it (the gate) have 0 there. -->
+         without it (the gate) have 0 there. Set always: the mod assembly's file version would
+         otherwise be its fixed assembly version 2.0.0.0. -->
     <FileVersion Condition="'$(BuildNumber)' != ''">$(VersionPrefix).$(BuildNumber)</FileVersion>
+    <FileVersion Condition="'$(BuildNumber)' == ''">$(VersionPrefix).0</FileVersion>
     <Authors>Noramon75</Authors>
     <Product>Noras Jalopy Mods</Product>
     <Copyright>Copyright (c) 2026 Noramon75</Copyright>
