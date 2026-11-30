@@ -10,22 +10,28 @@ namespace NorasJalopyMods
     // the log, and dev-output.txt. Positions are world coordinates, as "state" prints them.
     internal static class DevCommands
     {
-        const string Help =
-            "help | state | screenshot [name] | log <text>\n" +
-            "tp player <x> <y> <z> | tp player car\n" +
-            "tp car <x> <y> <z> | tp car player";
-
         internal static string Run(string line)
         {
             string[] a = line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
             switch (a[0].ToLowerInvariant())
             {
-                case "help": return Help;
+                case "help": return DevHelp.Text(a);
                 case "state": return State();
                 case "screenshot": return Screenshot(a.Length > 1 ? a[1] : null);
                 case "log": return "logged: " + line.Substring(3).Trim();
                 case "tp": return Teleport(a);
-                default: return "unknown command; type help";
+                case "getup": return GetUp();
+                case "get": return Get(a);
+                case "town": return a.Length > 1 ? Town((int)Number(a[1])) : DevHelp.Usage("town");
+                case "route": return a.Length > 1 && a[1].ToLowerInvariant() == "create" ? DevRoute.Create(a) : Route(a.Length > 1 ? (int)Number(a[1]) : 0);
+                case "segments": return Segments();
+                case "borders": return Borders();
+                case "time": return a.Length > 1 ? SetTime(Number(a[1])) : DevHelp.Usage("time");
+                case "money": return a.Length > 1 ? Money((int)Number(a[1])) : DevHelp.Usage("money");
+                case "sit": return Sit();
+                case "drive": return Drive();
+                case "view": return View(a.Length > 1 ? a[1].ToLowerInvariant() : "");
+                default: return "unknown command " + a[0] + "; type help";
             }
         }
 
@@ -57,6 +63,8 @@ namespace NorasJalopyMods
             }
             DNC_DayNight cycle = UnityEngine.Object.FindObjectOfType(typeof(DNC_DayNight)) as DNC_DayNight;
             if (cycle != null) { sb.Append("\ntime ").Append(cycle.timeInHours.ToString("0.00", CultureInfo.InvariantCulture)).Append(" h"); }
+            Camera cam = Camera.main;
+            if (cam != null) { sb.Append("\ncamera near ").Append(cam.nearClipPlane.ToString("0.###", CultureInfo.InvariantCulture)).Append(", far ").Append(cam.farClipPlane.ToString("0", CultureInfo.InvariantCulture)).Append(", ").Append(Camera.allCamerasCount).Append(" cameras"); }
             return sb.ToString();
         }
 
@@ -72,48 +80,404 @@ namespace NorasJalopyMods
 
         static string Teleport(string[] a)
         {
-            if (a.Length < 3) { return "tp player|car <x> <y> <z> | car | player"; }
+            if (a.Length < 3) { return DevHelp.Usage("tp"); }
             string who = a[1].ToLowerInvariant();
             RigidbodyController player = null;
             Player.Controller(ref player);
             CarLogic car = Scene.LogicOf(Scene.CarObject());
             Rigidbody carBody = car == null ? null : Scene.Body(car.transform);
             Vector3 target;
+            // A heading for the car where the place has one (FrameHolder's forward is the car's).
+            Quaternion? heading = null;
+            // Details of how the place was found, appended to the result.
+            string note = "";
+            // Run once the car has settled at its new place.
+            Action afterSettle = null;
             string to = a[2].ToLowerInvariant();
+            if (to == "town")
+            {
+                if (who != "player" || a.Length < 4) { return "tp player town <1-6>"; }
+                return Town((int)Number(a[3]));
+            }
             if (to == "car")
             {
                 if (carBody == null) { return "no car"; }
-                // Beside the driver's door: to the car's left, about two metres.
-                target = carBody.position - carBody.transform.right * 2f + Vector3.up * 0.5f;
+                // Clear of the car: from its middle towards where the player is now, past the car's
+                // own size (the car model's axes do not tell its sides).
+                Bounds b = CarBounds(carBody);
+                Vector3 away = player != null ? player.transform.position - b.center : Vector3.forward;
+                away.y = 0f;
+                if (away.sqrMagnitude < 0.01f) { away = Vector3.forward; }
+                target = b.center + away.normalized * (CarSize(carBody) + 1.5f);
             }
             else if (to == "player")
             {
                 if (player == null) { return "no player"; }
                 Vector3 ahead = player.transform.forward;
                 ahead.y = 0f;
-                target = player.transform.position + ahead.normalized * 5f + Vector3.up * 0.5f;
+                // In front of the player, past the car's own size, so that it does not land on him.
+                float clear = carBody == null ? 5f : CarSize(carBody) + 1.5f;
+                target = player.transform.position + ahead.normalized * clear + Vector3.up * 0.5f;
+            }
+            else if (to == "gate")
+            {
+                // The town's gate is its exit towards home; the game opens it only for a route home.
+                GameObject gate = TownGate();
+                if (gate == null) { return "no town gate"; }
+                target = TownSide(gate.transform.position, 8f);
+            }
+            else if (to == "border")
+            {
+                // The border post onwards (every town but Istanbul has two: BorderLogicReturn in the
+                // lane home, BorderLogic in the lane onwards). The car stands in the lane of the post's
+                // trigger (the collider whose OnTriggerEnter starts "papers please"), facing away from
+                // the town, with the driver's seat level with the guard's window
+                // (BorderLogic.windowRelay, which the papers are handed to). The trigger lies a few
+                // metres past the window; if the car does not reach into it, the game's own trigger
+                // call is made once the car has settled.
+                BorderLogic border = OnwardBorder(out note);
+                if (border == null) { return "no border in this town"; }
+                Vector3 window = border.windowRelay != null ? border.windowRelay.transform.position : border.transform.position;
+                Vector3 onwards = PostAxis(border.transform, window - TownSide(window, 1f));
+                Vector3 right = Vector3.Cross(Vector3.up, onwards);
+                Collider trigger = border.collider != null && border.collider.isTrigger ? border.collider : null;
+                float lane = trigger != null ? Vector3.Dot(trigger.bounds.center - window, right) : BorderSideOffset;
+                if (lane < BorderSideOffset) { lane = BorderSideOffset; }
+                heading = Quaternion.LookRotation(onwards, Vector3.up);
+                target = window + right * lane;
+                if (carBody != null && who == "car")
+                {
+                    // Offsets of the car's middle and of the driver's seat from the car's origin, turned
+                    // to the new heading.
+                    Quaternion turn = heading.Value * Quaternion.Inverse(carBody.rotation);
+                    Vector3 middle = turn * (CarBounds(carBody).center - carBody.position);
+                    Vector3 seat = car.playerSeat != null ? turn * (car.playerSeat.transform.position - carBody.position) : Vector3.zero;
+                    target -= right * Vector3.Dot(middle, right) + onwards * Vector3.Dot(seat, onwards);
+                    if (trigger != null) { afterSettle = () => EnterBorder(border, trigger, car); }
+                }
+                // Ground searched from just above the post's floor, below its roofs.
+                if (trigger != null) { target.y = trigger.bounds.min.y + 0.5f; }
+                note += ", lane " + lane.ToString("0.0", CultureInfo.InvariantCulture) + " m right of the window";
+            }
+            else if (to == "segment" && a.Length >= 4)
+            {
+                var list = SegmentList();
+                int n = (int)Number(a[3]);
+                if (n < 1 || n > list.Count) { return "segment 1.." + list.Count; }
+                target = list[n - 1].transform.position + Vector3.up * 1.5f;
             }
             else if (a.Length >= 5)
             {
                 target = new Vector3(Number(a[2]), Number(a[3]), Number(a[4]));
             }
-            else { return "tp " + who + " <x> <y> <z> | car | player"; }
+            else { return DevHelp.Usage("tp"); }
 
             if (who == "player")
             {
                 if (player == null) { return "no player"; }
                 if (player.driving || Player.IsSat(player.seatObj)) { return "the player sits in the car; get out first"; }
+                string ground;
+                target = OnGround(target, player.transform, 1f, carBody == null ? null : carBody.transform, out ground);
                 Move(player.transform, player.rigidbody, target);
-                return "player at " + At(target);
+                return "player at " + At(target) + note;
             }
             if (who == "car")
             {
                 if (carBody == null) { return "no car"; }
-                Move(carBody.transform, carBody, target);
-                return "car at " + At(target);
+                // The car's origin sits well above its wheels: lift it by that height plus a little,
+                // so that no wheel starts below the road (it fell through otherwise).
+                float lift = carBody.position.y - CarBounds(carBody).min.y + 0.3f;
+                string ground;
+                target = OnGround(target, carBody.transform, lift, player == null ? null : player.transform, out ground);
+                if (ground == "none") { return "no ground below " + At(target) + note; }
+                note += ", ground " + ground;
+                // Upright: the car keeps only its heading (FrameHolder is turned only about the vertical).
+                Quaternion upright = heading ?? Quaternion.Euler(0f, carBody.rotation.eulerAngles.y, 0f);
+                if (DevConsole.Instance == null) { return "no console object"; }
+                DevConsole.Instance.StartCoroutine(SettleCar(carBody, target, upright, afterSettle));
+                return "car at " + At(target) + note;
             }
-            return "tp player|car ...";
+            return DevHelp.Usage("tp");
         }
+
+        static string Get(string[] a)
+        {
+            if (a.Length < 3 || a[1].ToLowerInvariant() != "pos") { return DevHelp.Usage("get"); }
+            if (a[2].ToLowerInvariant() == "player")
+            {
+                RigidbodyController player = null;
+                Player.Controller(ref player);
+                return player == null ? "no player" : "player " + At(player.transform.position) + ", heading " + player.transform.eulerAngles.y.ToString("0", CultureInfo.InvariantCulture);
+            }
+            if (a[2].ToLowerInvariant() == "car")
+            {
+                CarLogic car = Scene.LogicOf(Scene.CarObject());
+                Rigidbody body = car == null ? null : Scene.Body(car.transform);
+                return body == null ? "no car" : "car " + At(body.position) + ", heading " + body.rotation.eulerAngles.y.ToString("0", CultureInfo.InvariantCulture);
+            }
+            return DevHelp.Usage("get");
+        }
+
+        static readonly string[] Towns = { "Berlin", "Dresden", "Sturovo", "Letenye", "Dubrovnik", "Malko Tarnovo", "Istanbul" };
+
+        // A town change without a load: the current town (every Hub_CitySpawn) is removed, the route
+        // level set, and the game's own start of that level's town run (RouteGenerator.DresdenStart
+        // .. IstanbulStart, as mainMenu.LoadLevelGeneration does after a load): it spawns the town
+        // at the world origin with the motel, wakes the player in its bed and parks the car in front
+        // (MotelParent.WakeUpInTown). The wake-up runs without its animations (DevConsole).
+        static string Town(int level)
+        {
+            RouteGenerator g = Scene.Route();
+            if (g == null) { return "no route generator"; }
+            if (level < 1 || level > 6) { return "town 1..6 (Dresden, Sturovo, Letenye, Dubrovnik, Malko Tarnovo, Istanbul)"; }
+            foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsOfType(typeof(Hub_CitySpawn))) { UnityEngine.Object.Destroy(((Hub_CitySpawn)o).gameObject); }
+            g.spawnedHub = null;
+            g.routeLevel = level;
+            g.drivingTowardsHome = false;
+            switch (level)
+            {
+                case 1: g.DresdenStart(); break;
+                case 2: g.SturovoStart(); break;
+                case 3: g.LetenyeStart(); break;
+                case 4: g.StartCoroutine("DubrovnikStart"); break;
+                case 5: g.MalkoTarnovoStart(); break;
+                case 6: g.IstanbulStart(); break;
+            }
+            if (DevConsole.Instance != null) { DevConsole.Instance.RestartWake(); }
+            return "town " + Towns[level] + " (route level " + level + ")";
+        }
+
+        // The player wakes in bed with the camera off the body (mainMenu.isAsleep); the game's own
+        // getting up (mainMenu.EnabledLookAndWalk) puts it back and enables look and walk.
+        static string GetUp()
+        {
+            mainMenu menu = Camera.main == null ? null : Camera.main.GetComponent(typeof(mainMenu)) as mainMenu;
+            if (menu == null) { return "no player camera"; }
+            if (!menu.isAsleep) { return "the player is awake"; }
+            menu.StartCoroutine("EnabledLookAndWalk");
+            return "getting up";
+        }
+
+        static string Route(int number)
+        {
+            RouteGenerator g = Scene.Route();
+            if (g == null) { return "no route generator"; }
+            if (g.routeGenerated) { return "a route is chosen already (" + g.routeChosen + ")"; }
+            return BorderAuto.ChooseRoute(g, "dev", number) ? "route " + g.routeChosen + " chosen, " + g.routeChosenLength + " segments" : "no route available";
+        }
+
+        // The spawned road segments, in the order they were spawned (Unity gives later objects
+        // lower instance ids).
+        static System.Collections.Generic.List<SpawnContinue> SegmentList()
+        {
+            var list = new System.Collections.Generic.List<SpawnContinue>();
+            foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsOfType(typeof(SpawnContinue))) { list.Add((SpawnContinue)o); }
+            list.Sort((x, y) => y.GetInstanceID().CompareTo(x.GetInstanceID()));
+            return list;
+        }
+
+        static string Segments()
+        {
+            var list = SegmentList();
+            var sb = new StringBuilder(list.Count + " segments");
+            for (int i = 0; i < list.Count; i++) { sb.Append("\n").Append(i + 1).Append(' ').Append(list[i].name).Append(' ').Append(At(list[i].transform.position)); }
+            return sb.ToString();
+        }
+
+        static GameObject TownGate()
+        {
+            RouteGenerator g = Scene.Route();
+            GameObject town = g == null ? null : g.spawnedHub != null ? g.spawnedHub : g.startingEnvironment;
+            Hub_CitySpawn hub = town == null ? null : town.GetComponent(typeof(Hub_CitySpawn)) as Hub_CitySpawn;
+            return hub == null ? null : hub.gateObj;
+        }
+
+        // As Fixed time of day sets the clock; the light follows with the game's own transitions.
+        static string SetTime(float hour)
+        {
+            DNC_DayNight cycle = UnityEngine.Object.FindObjectOfType(typeof(DNC_DayNight)) as DNC_DayNight;
+            if (cycle == null) { return "no day cycle"; }
+            cycle._timeInSeconds = hour * 3600f;
+            cycle.timeInHours = hour;
+            return "time " + hour.ToString("0.00", CultureInfo.InvariantCulture) + " h";
+        }
+
+        static string Money(int amount)
+        {
+            Wallet wallet = UnityEngine.Object.FindObjectOfType(typeof(Wallet)) as Wallet;
+            if (wallet == null) { return "no wallet"; }
+            wallet.totalWealth = amount;
+            return "money " + amount;
+        }
+
+        // A click on the driver's seat (CarLogic.playerSeat), as the player does it.
+        static string Sit()
+        {
+            CarLogic car = Scene.LogicOf(Scene.CarObject());
+            if (car == null || car.playerSeat == null) { return "no driver's seat"; }
+            car.playerSeat.SendMessage("Trigger", SendMessageOptions.DontRequireReceiver);
+            return "sitting down";
+        }
+
+        // A click on the steering wheel (driving mode), refused for the same reasons as the game's.
+        static string Drive()
+        {
+            CarLogic car = Scene.LogicOf(Scene.CarObject());
+            WheelLogic wheel = SteeringWheel.Of(car);
+            string blocked = SteeringWheel.Blocked(wheel, car);
+            if (blocked != null) { return "no driving mode: " + blocked; }
+            SteeringWheel.Click(wheel);
+            return "driving mode";
+        }
+
+        // The car and its wheels carry rigidbodies of their own; moving only the main one let the
+        // others pull it and threw the car around. So every rigidbody of the car is held
+        // kinematic, moved together with the car, and released with no speed after a few physics
+        // steps, once the new place's colliders have been met.
+        const int SettleSteps = 5;
+
+        static System.Collections.IEnumerator SettleCar(Rigidbody body, Vector3 target, Quaternion upright, Action then)
+        {
+            Rigidbody[] all = body.GetComponentsInChildren<Rigidbody>(true);
+            var wasKinematic = new bool[all.Length];
+            for (int i = 0; i < all.Length; i++) { wasKinematic[i] = all[i].isKinematic; all[i].velocity = Vector3.zero; all[i].angularVelocity = Vector3.zero; all[i].isKinematic = true; }
+            body.transform.rotation = upright;
+            body.transform.position = target;
+            for (int step = 0; step < SettleSteps; step++) { yield return new WaitForFixedUpdate(); }
+            for (int i = 0; i < all.Length; i++)
+            {
+                if (all[i] == null) { continue; }
+                all[i].isKinematic = wasKinematic[i];
+                if (!all[i].isKinematic) { all[i].velocity = Vector3.zero; all[i].angularVelocity = Vector3.zero; }
+            }
+            if (then != null) { then(); }
+        }
+
+        // The game's border check (BorderLogic.OnTriggerEnter with the car's CarLogic collider), unless
+        // the car already reaches into the trigger, where the physics step has made that call.
+        static void EnterBorder(BorderLogic border, Collider trigger, CarLogic car)
+        {
+            if (border == null || trigger == null || car == null || car.collider == null) { return; }
+            if (car.collider.bounds.Intersects(trigger.bounds)) { return; }
+            border.OnTriggerEnter(car.collider);
+        }
+
+        // The horizontal axis of a border post (its forward or right, either way) closest to a rough
+        // direction: the posts are built along their own axes, the direction away from the town
+        // is only roughly along the road.
+        static Vector3 PostAxis(Transform post, Vector3 rough)
+        {
+            rough.y = 0f;
+            if (rough.sqrMagnitude < 0.01f) { rough = Vector3.forward; }
+            Vector3 best = rough.normalized;
+            float bestDot = -1f;
+            foreach (Vector3 axis in new[] { post.forward, -post.forward, post.right, -post.right })
+            {
+                Vector3 flat = new Vector3(axis.x, 0f, axis.z);
+                if (flat.sqrMagnitude < 0.01f) { continue; }
+                float d = Vector3.Dot(flat.normalized, rough.normalized);
+                if (d > bestDot) { bestDot = d; best = flat.normalized; }
+            }
+            return best;
+        }
+
+        // Least distance from the guard's window to the car's middle, sideways. The posts' triggers lie
+        // 1.6 to 3.5 m beside the window; below about 2 m the car's side met the booth and the car
+        // was thrown onto its roof when it was released.
+        const float BorderSideOffset = 2.3f;
+
+        // The car's horizontal half diagonal: how far its colliders reach from their middle.
+        static float CarSize(Rigidbody body)
+        {
+            Bounds b = CarBounds(body);
+            return new Vector2(b.extents.x, b.extents.z).magnitude;
+        }
+
+        static Bounds CarBounds(Rigidbody body)
+        {
+            Bounds b = new Bounds(body.position, Vector3.one * 2f);
+            bool first = true;
+            foreach (Collider c in body.GetComponentsInChildren<Collider>(true))
+            {
+                if (c.isTrigger || !c.enabled) { continue; }
+                if (first) { b = c.bounds; first = false; } else { b.Encapsulate(c.bounds); }
+            }
+            return b;
+        }
+
+        // A point distance metres from place towards the town's centre (the hub sits at the world
+        // origin's height; only the horizontal direction counts).
+        static Vector3 TownSide(Vector3 place, float distance)
+        {
+            RouteGenerator g = Scene.Route();
+            GameObject town = g == null ? null : g.spawnedHub != null ? g.spawnedHub : g.startingEnvironment;
+            Vector3 centre = town != null ? town.transform.position : Vector3.zero;
+            Vector3 dir = centre - place;
+            dir.y = 0f;
+            if (dir.sqrMagnitude < 0.01f) { return place; }
+            return place + dir.normalized * distance;
+        }
+
+        // The ground below a point, ignoring the object that is moved and the other one of player and
+        // car, plus a height. The ray starts only 2 m above the point: from higher up it met roofs
+        // first (the border post). ground names what was hit ("none": the point is kept).
+        static Vector3 OnGround(Vector3 point, Transform moved, float height, Transform other, out string ground)
+        {
+            RaycastHit[] hits = Physics.RaycastAll(point + Vector3.up * 2f, Vector3.down, 60f);
+            float best = float.MaxValue;
+            Vector3 hit = point;
+            ground = "none";
+            foreach (RaycastHit h in hits)
+            {
+                if (h.collider == null || h.collider.isTrigger || h.transform.IsChildOf(moved) || (other != null && h.transform.IsChildOf(other))) { continue; }
+                if (h.distance < best) { best = h.distance; hit = h.point; ground = h.collider.name + " at " + h.point.y.ToString("0.0", CultureInfo.InvariantCulture); }
+            }
+            return best < float.MaxValue ? hit + Vector3.up * height : point;
+        }
+
+        // Every border post in the scene, for checking where tp car border puts the car.
+        static string Borders()
+        {
+            var sb = new StringBuilder();
+            foreach (BorderLogic b in UnityEngine.Object.FindObjectsOfType(typeof(BorderLogic)))
+            {
+                Collider c = b.collider;
+                sb.Append(sb.Length > 0 ? "\n" : "").Append(b.name).Append(b.isReturnBorder ? " (return)" : "")
+                    .Append(" at ").Append(At(b.transform.position)).Append(", heading ").Append(b.transform.eulerAngles.y.ToString("0", CultureInfo.InvariantCulture))
+                    .Append(", parent ").Append(b.transform.parent != null ? b.transform.root.name : "-")
+                    .Append(", window ").Append(b.windowRelay != null ? At(b.windowRelay.transform.position) : "-")
+                    .Append(", gate ").Append(b.gate != null ? At(b.gate.transform.position) : "-")
+                    .Append(", collider ").Append(c == null ? "-" : (c.isTrigger ? "trigger " : "solid ") + At(c.bounds.center) + " size " + At(c.bounds.size))
+                    .Append(", crossed ").Append(b.borderCrossed);
+            }
+            return sb.Length > 0 ? sb.ToString() : "no border posts";
+        }
+
+        // The border onwards of this town: BorderLogic objects with isReturnBorder are met on the way
+        // home. note lists what was found.
+        static BorderLogic OnwardBorder(out string note)
+        {
+            BorderLogic pick = null;
+            int count = 0;
+            foreach (BorderLogic b in UnityEngine.Object.FindObjectsOfType(typeof(BorderLogic)))
+            {
+                count++;
+                if (pick == null || (pick.isReturnBorder && !b.isReturnBorder)) { pick = b; }
+            }
+            note = pick == null ? "" : ", border " + pick.name + (pick.isReturnBorder ? " (return)" : "") + " of " + count;
+            return pick;
+        }
+
+        // The view of the Third-person view mod (V), while the player sits in the car.
+        static string View(string which)
+        {
+            if (which != "first" && which != "third") { return DevHelp.Usage("view"); }
+            if (Camera.main == null || Camera.main.GetComponent(typeof(ThirdPersonCamera)) == null) { return "the Third-person view mod is off"; }
+            ThirdPerson.Active = which == "third";
+            return "view " + which + (Player.Controller(ref viewPlayer) != null && (viewPlayer.driving || Player.IsSat(viewPlayer.seatObj)) ? "" : " (shown once the player sits in the car)");
+        }
+
+        static RigidbodyController viewPlayer;
 
         static void Move(Transform t, Rigidbody body, Vector3 target)
         {

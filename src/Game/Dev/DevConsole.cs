@@ -9,19 +9,35 @@ namespace NorasJalopyMods
 {
     // Debug console, only in local test builds (-p:DevConsole=true; release packages never contain
     // it). Commands (DevCommands) come from two places:
-    // - the console: ^ (KeyCode.BackQuote on a German keyboard) opens a line at the bottom of the
-    //   screen; while it is open the game is paused (Time.timeScale 0) and mouse look and the
-    //   player's clicks (MouseLook, DragRigidbody) are off, so typing does not act in the game;
+    // - the console: ^ (or F8, see TogglePressed) opens a line at the bottom of the screen; while
+    //   it is open the game is paused (Time.timeScale 0) and mouse look and the player's clicks
+    //   (MouseLook, DragRigidbody) are off, so typing does not act in the game;
     // - the file %APPDATA%\NorasJalopyMods\commands.txt: lines appended to it while the game runs
     //   are run in order (read four times a second; what the file held at the start is skipped).
     //   This lets a test drive the game from outside without taking over mouse and keyboard.
     // Every command and its result go to the log (Info, "dev: ") and to dev-output.txt next to it.
+    // Start without animations for tests: after a load (and after a town change, DevCommands) the
+    // player lies asleep in bed (mainMenu.isAsleep), the eyelids (mainMenu.topEyeLid and
+    // bottomEyeLid, the black bars at the top and bottom) open slowly and blink, and the camera is
+    // moved along a path before the player gets up after about 10 seconds; in a town's motel the
+    // player is then tweened out of the bed (BedLogic.WakeUpFromLoad). For WakeWindow seconds the
+    // console keeps the eyelids open (their tweens stopped, at the open position of
+    // mainMenu.BlinkOpen), runs the game's own getting up (mainMenu.EnabledLookAndWalk) while the
+    // player is still asleep, stops the tweens of camera and player, and puts the player straight
+    // beside the motel bed. Later sleeping in a bed is left alone.
     // Started from SceneStart and MenuStart; one object for the whole game session.
     public class DevConsole : MonoBehaviour
     {
         const float PollInterval = 0.25f;
-        const int MaxLines = 14;
+        const string GameScene = "Scn2_CheckpointBravo";
+        const float WakeWindow = 12f;
+        const float LidOpen = 0.75f;
+        // Enough for the help list.
+        const int MaxLines = 24;
         static DevConsole instance;
+
+        // For commands that need frames to pass (DevCommands).
+        internal static DevConsole Instance { get { return instance; } }
 
         string inbox;
         string outbox;
@@ -31,6 +47,9 @@ namespace NorasJalopyMods
         bool focus;
         string input = "";
         float savedTimeScale = 1f;
+        float wakeUntil = -1f;
+        bool gotUp;
+        float toggledAt = -1f;
         readonly List<string> lines = new List<string>();
         readonly List<Behaviour> frozen = new List<Behaviour>();
 
@@ -49,18 +68,133 @@ namespace NorasJalopyMods
             inbox = Path.Combine(folder, "commands.txt");
             outbox = Path.Combine(folder, "dev-output.txt");
             read = File.Exists(inbox) ? new FileInfo(inbox).Length : 0;
-            Output("console ready (^ opens it; commands.txt is read), scene " + Application.loadedLevelName + "; type help");
+            Output("console ready (^ or F8 opens it; commands.txt is read), scene " + Application.loadedLevelName + "; type help");
+        }
+
+        void OnLevelWasLoaded(int level)
+        {
+            RestartWake();
+        }
+
+        // Also after a town change.
+        internal void RestartWake()
+        {
+            wakeUntil = Time.realtimeSinceStartup + WakeWindow;
+            gotUp = false;
         }
 
         void Update()
         {
-            if (!open && Input.GetKeyDown(KeyCode.BackQuote)) { SetOpen(true); }
+            if (!open && Settled())
+            {
+                KeyCode key = TogglePressed();
+                if (key != KeyCode.None) { SetOpen(true); toggledAt = Time.realtimeSinceStartup; Output("console opened (" + key + ")"); }
+            }
             if (Time.realtimeSinceStartup >= nextPoll)
             {
                 nextPoll = Time.realtimeSinceStartup + PollInterval;
                 try { PollInbox(); }
                 catch (Exception e) { Output("commands.txt: " + e.Message); }
             }
+        }
+
+        // After the game's own scripts, so that their tweens of this frame are overruled.
+        void LateUpdate()
+        {
+            if (Time.realtimeSinceStartup > wakeUntil || Application.loadedLevelName != GameScene) { return; }
+            mainMenu menu = Camera.main == null ? null : Camera.main.GetComponent(typeof(mainMenu)) as mainMenu;
+            if (menu == null) { return; }
+            Open(menu.topEyeLid, LidOpen);
+            Open(menu.bottomEyeLid, -LidOpen);
+            if (menu.isAsleep && !gotUp)
+            {
+                gotUp = true;
+                iTween.Stop(menu.gameObject);
+                menu.StartCoroutine("EnabledLookAndWalk");
+                Output("woke the player up without the start animations (dev)");
+            }
+            // After a town change the player may be awake already; the tweens below still follow.
+            if (menu.isAsleep) { return; }
+            // The camera's way out of the bed at home (mainMenu.GetUpOutOfBerlinBed) may start later.
+            if (HasTween(menu.gameObject) && menu.player != null && menu.transform.parent == menu.player.transform)
+            {
+                iTween.Stop(menu.gameObject);
+                menu.transform.localPosition = new Vector3(0f, 0.8f, 0f);
+                menu.transform.localEulerAngles = Vector3.zero;
+            }
+            // In a town's motel (BedLogic.WakeUpFromLoad) the player is put at the bed (path[1]) and,
+            // about five seconds after the load, tweened beside it (path[2]); he is put there at once.
+            if (menu.player != null)
+            {
+                Transform beside = MotelBedExit(menu.player.transform.position);
+                if (HasTween(menu.player) || beside != null)
+                {
+                    iTween.Stop(menu.player);
+                    if (beside != null) { PutPlayer(menu.player, beside); }
+                }
+            }
+        }
+
+        static bool HasTween(GameObject go)
+        {
+            return go != null && go.GetComponent(typeof(iTween)) != null;
+        }
+
+        // The place beside the bed of the motel room slept in, while the player is still at the bed.
+        static Transform MotelBedExit(Vector3 player)
+        {
+            foreach (MotelLogic motel in FindObjectsOfType(typeof(MotelLogic)))
+            {
+                if (!motel.hasSlept || motel.roomBeds == null || motel.roomNumber < 0 || motel.roomNumber >= motel.roomBeds.Length || motel.roomBeds[motel.roomNumber] == null) { continue; }
+                BedLogic bed = motel.roomBeds[motel.roomNumber].GetComponent(typeof(BedLogic)) as BedLogic;
+                if (bed == null || bed.path == null || bed.path.Length < 3 || bed.path[1] == null || bed.path[2] == null) { continue; }
+                if ((player - bed.path[1].position).sqrMagnitude < 0.25f) { return bed.path[2]; }
+            }
+            return null;
+        }
+
+        static void PutPlayer(GameObject player, Transform place)
+        {
+            Rigidbody body = player.rigidbody;
+            if (body != null) { body.velocity = Vector3.zero; body.angularVelocity = Vector3.zero; body.position = place.position; }
+            player.transform.position = place.position;
+            player.transform.eulerAngles = new Vector3(0f, place.eulerAngles.y, 0f);
+        }
+
+        // The key left of 1: on a US keyboard ` (KeyCode.BackQuote); on a German one ^, a dead key
+        // that Unity reports by its key code like the US \ key (KeyCode.Backslash). F8 works on every
+        // layout. The game binds none of them by default. Only key codes count, never the typed ^:
+        // the dead key puts its ^ in front of the next typed character (^ then h gives "^h"), which
+        // closed the console while typing and would reopen it while walking.
+        static readonly KeyCode[] ToggleKeys = { KeyCode.BackQuote, KeyCode.Backslash, KeyCode.Caret, KeyCode.F8 };
+
+        static KeyCode TogglePressed()
+        {
+            foreach (KeyCode key in ToggleKeys) { if (Input.GetKeyDown(key)) { return key; } }
+            return KeyCode.None;
+        }
+
+        static bool IsToggleKey(KeyCode key)
+        {
+            return key != KeyCode.None && Array.IndexOf(ToggleKeys, key) >= 0;
+        }
+
+        // The press that opens the console reaches OnGUI too: after opening or closing, the toggle
+        // keys are ignored for a moment (real time; the game is paused).
+        const float ToggleQuiet = 0.4f;
+
+        bool Settled()
+        {
+            return Time.realtimeSinceStartup - toggledAt > ToggleQuiet;
+        }
+
+        static void Open(GameObject lid, float y)
+        {
+            if (lid == null) { return; }
+            iTween.Stop(lid);
+            Vector3 p = lid.transform.localPosition;
+            p.y = y;
+            lid.transform.localPosition = p;
         }
 
         void PollInbox()
@@ -144,10 +278,13 @@ namespace NorasJalopyMods
                     if (line.Length > 0) { Run(line); }
                     e.Use();
                 }
-                else if (e.keyCode == KeyCode.Escape || e.keyCode == KeyCode.BackQuote)
+                else if (e.keyCode == KeyCode.Escape || IsToggleKey(e.keyCode))
                 {
                     e.Use();
+                    if (!Settled()) { return; }
+                    toggledAt = Time.realtimeSinceStartup;
                     SetOpen(false);
+                    Output("console closed (" + e.keyCode + ")");
                     return;
                 }
             }
@@ -155,7 +292,7 @@ namespace NorasJalopyMods
             GUI.Box(new Rect(0, Screen.height - height, Screen.width, height), "");
             GUI.Label(new Rect(8, Screen.height - height + 4, Screen.width - 16, height - 30), string.Join("\n", lines.ToArray()));
             GUI.SetNextControlName("devInput");
-            input = GUI.TextField(new Rect(8, Screen.height - 26, Screen.width - 16, 22), input.Replace("^", "").Replace("`", ""));
+            input = GUI.TextField(new Rect(8, Screen.height - 26, Screen.width - 16, 22), input.Replace("^", "").Replace("`", "").Replace("\\", ""));
             if (focus) { GUI.FocusControl("devInput"); focus = false; }
         }
     }

@@ -55,7 +55,7 @@ scripts/package.sh
 - Both scripts pass their arguments to `dotnet`, for example `scripts/gate.sh -p:GameManaged=<path>`.
 - The version is `VersionPrefix`/`VersionSuffix` in `Directory.Build.props`; the window title shows it (`v2.0`, a preview `v2.0-prev`). A package build adds its build number (`v2.0 (Build: 84)`), counted up by every run of `scripts/package.sh` in the untracked file `.local/data/build-number`.
 - The patched game DLL must have a known hash (`src/Core/PatchInfo.cs`); when the hooks change, the tests print the new hash.
-- Debug console for local test builds only: `scripts/package.sh -p:DevConsole=true` builds the mod assembly with it (`src/Game/Dev`, [docs/dev-console.md](docs/dev-console.md)). Such a package must never be published; the gate checks that the normal Release build has no console.
+- Debug console for local test builds only: `dotnet build src/App/NorasJalopyMods.csproj -c Release -p:DevConsole=true` builds the mod assembly with it and the app as `NorasJalopyMods-dev.exe` with `NorasJalopyMods.Game.dev.dll` (`src/Game/Dev`, [docs/dev-console.md](docs/dev-console.md)). Such a build must never be published; the gate checks that the normal Release build has no console.
 - The app icon is made from the game's Steam artwork and is not in the repository; the build embeds the file in the MSBuild property `AppIcon` (default `.local/data/app.ico`) when it exists, otherwise the app has the default icon.
 
 | Folder | Content |

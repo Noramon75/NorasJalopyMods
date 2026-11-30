@@ -17,7 +17,7 @@ namespace NorasJalopyMods.App
         static readonly ModCatalog Catalog = ModCatalog.Current;
 
         readonly AppPaths paths;
-        readonly string modAssemblySource = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, PatchInfo.ModAssemblyFile);
+        readonly string modAssemblySource = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, Program.ModAssemblySourceFile);
         readonly ModTabs modTabs;
         Dictionary<string, ToggleSwitch> boxes => modTabs.Boxes;
         Dictionary<ToggleSwitch, List<string>> allBoxes => modTabs.AllBoxes;
@@ -697,7 +697,7 @@ namespace NorasJalopyMods.App
             if (!File.Exists(modAssemblySource))
             {
                 AppLog.Log(Level.Error, "Apply refused: " + modAssemblySource + " is missing");
-                MessageBox.Show(this, PatchInfo.ModAssemblyFile + " is missing next to the app. Unpack the whole package again.", Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, Program.ModAssemblySourceFile + " is missing next to the app. Unpack the whole package again.", Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
             if (storyResetPending || portPending)
