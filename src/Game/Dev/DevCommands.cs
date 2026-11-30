@@ -525,7 +525,7 @@ namespace NorasJalopyMods
         // .. IstanbulStart, as mainMenu.LoadLevelGeneration does after a load): it spawns the town
         // at the world origin with the motel, wakes the player in its bed and parks the car in front
         // (MotelParent.WakeUpInTown). The wake-up runs without its animations (DevConsole), and the
-        // player then stands outside (PlayerOutside): the room he wakes in may be locked.
+        // player then stands outside the entrance (PlayerOutside): the room he wakes in may be locked.
         static string Town(int level)
         {
             RouteGenerator g = Scene.Route();
@@ -548,12 +548,44 @@ namespace NorasJalopyMods
             return "town " + Towns[level] + " (route level " + level + ")";
         }
 
-        // Outside the motel after a town change: behind the car, which the wake-up parks nose to the
-        // building, on the side away from the building (the bed inside stands for it), facing it.
-        internal static string PlayerOutside(Vector3 building)
+        // Outside the motel after a town change: in front of its entrance door, facing it. The
+        // entrance is the motel's door without a room key (EnvironmentDoors.keyName) nearest to the
+        // reception (MotelLogic.lobbyNode). The player stands 4 units from the middle of the door
+        // leaf (the EnvironmentDoors object is its handle, at the edge) along the leaf's normal, on
+        // the side away from the reception. Without that door: behind the car, which the wake-up
+        // parks nose to the building, facing the building (the bed inside stands for it).
+        internal static string PlayerOutside(MotelLogic motel, Vector3 building)
         {
             RigidbodyController player = null;
             Player.Controller(ref player);
+            EnvironmentDoors entrance = null;
+            if (player != null && motel != null && motel.lobbyNode != null)
+            {
+                Vector3 lobby = motel.lobbyNode.position;
+                foreach (EnvironmentDoors d in motel.transform.root.GetComponentsInChildren<EnvironmentDoors>())
+                {
+                    if (!string.IsNullOrEmpty(d.keyName)) { continue; }
+                    if (entrance == null || (d.transform.position - lobby).sqrMagnitude < (entrance.transform.position - lobby).sqrMagnitude) { entrance = d; }
+                }
+                if (entrance != null)
+                {
+                    Vector3 outward;
+                    Vector3 door = DoorMiddle(entrance, out outward);
+                    if (Vector3.Dot(outward, door - lobby) < 0f) { outward = -outward; }
+                    outward.y = 0f;
+                    if (outward.sqrMagnitude > 0.01f)
+                    {
+                        string doorGround;
+                        Vector3 spot = OnGround(door + outward.normalized * 4f, player.transform, 1f, null, out doorGround);
+                        if (doorGround != "none")
+                        {
+                            Move(player.transform, player.rigidbody, spot);
+                            player.transform.rotation = Quaternion.LookRotation(-outward.normalized, Vector3.up);
+                            return "player at the motel's entrance door at " + At(spot) + ", ground " + doorGround;
+                        }
+                    }
+                }
+            }
             CarLogic car = Scene.LogicOf(Scene.CarObject());
             Rigidbody carBody = car == null ? null : Scene.Body(car.transform);
             if (player == null || carBody == null) { return "no player or car; the player stays in the room"; }
@@ -569,6 +601,28 @@ namespace NorasJalopyMods
             look.y = 0f;
             if (look.sqrMagnitude > 0.01f) { player.transform.rotation = Quaternion.LookRotation(look, Vector3.up); }
             return "player outside the motel at " + At(target) + ", behind the car, ground " + ground;
+        }
+
+        // The middle of a door leaf and its normal: the nearest renderer above the handle whose name
+        // has "Door" in it (DoorPlain_02 in the motel), its bounds' centre at the handle's height and
+        // the thinnest axis of its mesh; else the handle with its forward axis.
+        static Vector3 DoorMiddle(EnvironmentDoors handle, out Vector3 normal)
+        {
+            for (Transform t = handle.transform.parent; t != null && t != handle.transform.root; t = t.parent)
+            {
+                MeshFilter mesh = t.GetComponent(typeof(MeshFilter)) as MeshFilter;
+                if (t.renderer == null || mesh == null || mesh.sharedMesh == null || t.name.IndexOf("Door", StringComparison.OrdinalIgnoreCase) < 0) { continue; }
+                Vector3 size = mesh.sharedMesh.bounds.size;
+                Vector3 local = size.x <= size.y && size.x <= size.z ? Vector3.right : size.y <= size.z ? Vector3.up : Vector3.forward;
+                normal = t.TransformDirection(local);
+                normal.y = 0f;
+                Vector3 c = t.renderer.bounds.center;
+                c.y = handle.transform.position.y;
+                return c;
+            }
+            normal = handle.transform.forward;
+            normal.y = 0f;
+            return handle.transform.position;
         }
 
         // The player wakes in bed with the camera off the body (mainMenu.isAsleep); the game's own
