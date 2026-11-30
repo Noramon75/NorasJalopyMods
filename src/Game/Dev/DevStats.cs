@@ -41,6 +41,14 @@ namespace NorasJalopyMods
         readonly Queue<float> frames = new Queue<float>();
         float lastFrame = -1f;
 
+        // Set by the autostart word "stats": shown from the first frame on.
+        internal static bool ShowAtStart;
+
+        void Start()
+        {
+            if (ShowAtStart && !shown) { Toggle(); }
+        }
+
         // Also the console command "stats".
         internal bool Toggle()
         {
@@ -61,6 +69,25 @@ namespace NorasJalopyMods
             nextRefresh = now + Refresh;
             try { text = Build(now); }
             catch (Exception e) { text = "stats failed: " + e.Message; }
+        }
+
+        // "player x y z h<heading> c<camera pitch>[ seated] | car x y z h<heading>"
+        static string PlaceLine()
+        {
+            var sb = new StringBuilder();
+            RigidbodyController player = null;
+            Player.Controller(ref player);
+            if (player != null)
+            {
+                Transform p = player.transform;
+                sb.Append("player ").Append(DevCommands.At(p.position)).Append(" h").Append(p.eulerAngles.y.ToString("0", CultureInfo.InvariantCulture));
+                if (Camera.main != null) { sb.Append(" c").Append(Camera.main.transform.eulerAngles.x.ToString("0", CultureInfo.InvariantCulture)); }
+                if (player.driving || Player.IsSat(player.seatObj)) { sb.Append(" seated"); }
+            }
+            CarLogic car = Scene.LogicOf(Scene.CarObject());
+            Rigidbody body = car == null ? null : Scene.Body(car.transform);
+            if (body != null) { sb.Append(sb.Length > 0 ? " | " : "").Append("car ").Append(DevCommands.At(body.position)).Append(" h").Append(body.rotation.eulerAngles.y.ToString("0", CultureInfo.InvariantCulture)); }
+            return sb.ToString();
         }
 
         float Sum()
@@ -99,6 +126,10 @@ namespace NorasJalopyMods
                 nextObjects = now + ObjectRefresh;
                 objects = FindObjectsOfType(typeof(GameObject)).Length;
             }
+            Section(sb, "Places");
+            string[] places = PlaceLine().Split('|');
+            foreach (string place in places) { if (place.Trim().Length > 0) { Line(sb, place.Trim().StartsWith("car") ? "Car" : "Player", place.Trim().Substring(place.Trim().IndexOf(' ') + 1)); } }
+
             Section(sb, "Scene");
             Line(sb, "Name", Application.loadedLevelName);
             Line(sb, "Objects", objects.ToString(CultureInfo.InvariantCulture));
