@@ -41,7 +41,7 @@ namespace NorasJalopyMods
                 "Saved at the end of the frame to %APPDATA%\\NorasJalopyMods\\screens\\<name>.png;",
                 "without a name as shot-<time>.png."),
             new Entry("log", "log <text>", "writes a line to the log",
-                "Writes the text to the log and dev-output.txt, e.g. to mark a step of a test."),
+                "Writes the text to the log and dev-output.txt, e.g. to mark a moment."),
             new Entry("getup", "getup", "gets the player out of bed",
                 "Runs the game's own getting up when the player still lies in bed. After a load or a town",
                 "change the console already does this without the animations."),

@@ -14,9 +14,9 @@ namespace NorasJalopyMods
     //   (MouseLook, DragRigidbody) are off, so typing does not act in the game;
     // - the file %APPDATA%\NorasJalopyMods\commands.txt: lines appended to it while the game runs
     //   are run in order (read four times a second; what the file held at the start is skipped).
-    //   This lets a test drive the game from outside without taking over mouse and keyboard.
+    //   This lets another program drive the game without taking over mouse and keyboard.
     // Every command and its result go to the log (Info, "dev: ") and to dev-output.txt next to it.
-    // Start without animations for tests: after a load (and after a town change, DevCommands) the
+    // Start without animations: after a load (and after a town change, DevCommands) the
     // player lies asleep in bed (mainMenu.isAsleep), the eyelids (mainMenu.topEyeLid and
     // bottomEyeLid, the black bars at the top and bottom) open slowly and blink, and the camera is
     // moved along a path before the player gets up after about 10 seconds; in a town's motel the
