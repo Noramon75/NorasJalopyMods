@@ -279,6 +279,12 @@ namespace NorasJalopyMods
                 ObjectPickup p = (ObjectPickup)o;
                 if (p.transform.parent == null) { loose.Add(p); }
             }
+            var tyresAround = new List<EngineComponent>();
+            foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsOfType(typeof(EngineComponent)))
+            {
+                EngineComponent c = (EngineComponent)o;
+                if (IsTyre(c)) { tyresAround.Add(c); }
+            }
             var sb = new StringBuilder(list.Count + " wrecks");
             for (int i = 0; i < list.Count && i < MaxLines - 1; i++)
             {
@@ -286,7 +292,14 @@ namespace NorasJalopyMods
                 var parts = new StringBuilder();
                 var tyres = new StringBuilder();
                 int tyreCount = 0;
-                foreach (EngineComponent c in w.GetComponentsInChildren<EngineComponent>(true))
+                // Tyres hang at the wreck's tyreTargets, which need not lie below the abandonCar
+                // object (abandonCar.SpawnTyre): they are taken from all tyres within 8 units.
+                var found = new List<EngineComponent>(w.GetComponentsInChildren<EngineComponent>(true));
+                foreach (EngineComponent t in tyresAround)
+                {
+                    if (!found.Contains(t) && (t.transform.position - w.transform.position).magnitude < WreckReach) { found.Add(t); }
+                }
+                foreach (EngineComponent c in found)
                 {
                     string state = Num(c.condition) + "/" + Num(c.durability);
                     if (IsTyre(c))
@@ -462,6 +475,8 @@ namespace NorasJalopyMods
 
         // A tyre is an EngineComponent with grip values (the repair kit mods test the same); the
         // name does not tell it (a shop's tyres are called "Wheel", the tyre repair kit has "Tyre").
+        const float WreckReach = 8f;
+
         internal static bool IsTyre(EngineComponent c)
         {
             return c != null && (c.roadGrip > 0f || c.wetGrip > 0f || c.offRoadGrip > 0f);

@@ -39,7 +39,7 @@ namespace NorasJalopyMods
                 case "borders": return Borders();
                 case "stats": return Stats();
                 case "car": return DevCar.Run(a);
-                case "click": return a.Length > 1 ? Click(a[1], a.Length > 2 ? a[2] : "Trigger") : DevHelp.Usage("click");
+                case "click": return a.Length > 1 ? ClickArgs(a) : DevHelp.Usage("click");
                 case "engine": return DevCar.Engine(a);
                 case "speed": return DevCar.Speed(a);
                 case "cam": return Cam(a);
@@ -333,20 +333,34 @@ namespace NorasJalopyMods
         // 30 units: the message the game's click sends (DragRigidbody sends "Trigger" to most
         // switches, doors, lids, seats, and the steering wheel; some use another method, such as
         // the border window's "ActionRelay").
-        static string Click(string text, string method)
+        // click <name> [n] [method]: n picks the nth nearest match (1 = nearest).
+        static string ClickArgs(string[] a)
+        {
+            int n = 1;
+            string method = "Trigger";
+            for (int i = 2; i < a.Length; i++)
+            {
+                int parsed;
+                if (int.TryParse(a[i], NumberStyles.Integer, CultureInfo.InvariantCulture, out parsed)) { n = Math.Max(1, parsed); } else { method = a[i]; }
+            }
+            return Click(a[1], method, n);
+        }
+
+        static string Click(string text, string method, int n)
         {
             RigidbodyController player = null;
             Player.Controller(ref player);
             Vector3 from = player != null ? player.transform.position : (Camera.main != null ? Camera.main.transform.position : Vector3.zero);
-            GameObject best = null;
-            float bestDistance = 30f * 30f;
+            var matches = new System.Collections.Generic.List<GameObject>();
             foreach (GameObject go in UnityEngine.Object.FindObjectsOfType(typeof(GameObject)))
             {
                 if (go.name.IndexOf(text, StringComparison.OrdinalIgnoreCase) < 0 || go.transform.root.name.StartsWith("NorasJalopyMods", StringComparison.Ordinal)) { continue; }
-                float d = (go.transform.position - from).sqrMagnitude;
-                if (d < bestDistance && Answers(go, method)) { bestDistance = d; best = go; }
+                if ((go.transform.position - from).sqrMagnitude < 30f * 30f && Answers(go, method)) { matches.Add(go); }
             }
-            if (best == null) { return "nothing named like " + text + " with a " + method + " method within 30 units"; }
+            matches.Sort((x, y) => (x.transform.position - from).sqrMagnitude.CompareTo((y.transform.position - from).sqrMagnitude));
+            GameObject best = n <= matches.Count ? matches[n - 1] : null;
+            float bestDistance = best == null ? 0f : (best.transform.position - from).sqrMagnitude;
+            if (best == null) { return matches.Count + " objects named like " + text + " with a " + method + " method within 30 units (asked for number " + n + ")"; }
             string scripts = "";
             foreach (MonoBehaviour b in best.GetComponents<MonoBehaviour>()) { if (b != null) { scripts += b.GetType().Name + " "; } }
             best.SendMessage(method, SendMessageOptions.DontRequireReceiver);
@@ -547,9 +561,34 @@ namespace NorasJalopyMods
         // the car already reaches into the trigger, where the physics step has made that call.
         static void EnterBorder(BorderLogic border, Collider trigger, CarLogic car)
         {
-            if (border == null || trigger == null || car == null || car.collider == null) { return; }
-            if (car.collider.bounds.Intersects(trigger.bounds)) { return; }
-            border.OnTriggerEnter(car.collider);
+            if (border == null || trigger == null || car == null) { return; }
+            // OnTriggerEnter answers a collider on an object tagged CarLogic; the CarLogic object
+            // itself (Frame) has none, its tagged colliders sit below it.
+            Collider tagged = car.collider;
+            if (tagged == null)
+            {
+                foreach (Collider c in car.GetComponentsInChildren<Collider>())
+                {
+                    if (!c.isTrigger && c.gameObject.CompareTag("CarLogic")) { tagged = c; break; }
+                }
+            }
+            if (tagged == null) { DevConsole.Instance.Report("border check not started: no collider tagged CarLogic on the car"); return; }
+            DevConsole.Instance.StartCoroutine(StartBorderCheck(border, tagged));
+        }
+
+        // A teleported car does not always raise the trigger's OnTriggerEnter even inside it; a
+        // second later, if the guard neither talks nor waits for papers, the game's own entry runs.
+        static System.Collections.IEnumerator StartBorderCheck(BorderLogic border, Collider tagged)
+        {
+            yield return new WaitForSeconds(1f);
+            if (border == null || tagged == null) { yield break; }
+            if (border.isTalking || border.readyToTakePapers || border.readyToTakeWallet || border.borderCrossed)
+            {
+                DevConsole.Instance.Report("border check runs (started by the trigger)");
+                yield break;
+            }
+            border.OnTriggerEnter(tagged);
+            DevConsole.Instance.Report("border check started (" + tagged.name + ")");
         }
 
         // The horizontal axis of a border post (its forward or right, either way) closest to a rough
@@ -641,7 +680,9 @@ namespace NorasJalopyMods
                     .Append(", window ").Append(b.windowRelay != null ? At(b.windowRelay.transform.position) : "-")
                     .Append(", gate ").Append(b.gate != null ? At(b.gate.transform.position) : "-")
                     .Append(", collider ").Append(c == null ? "-" : (c.isTrigger ? "trigger " : "solid ") + At(c.bounds.center) + " size " + At(c.bounds.size))
-                    .Append(", crossed ").Append(b.borderCrossed);
+                    .Append(", crossed ").Append(b.borderCrossed)
+                    .Append(b.readyToTakePapers ? ", waits for papers" : "").Append(b.readyToTakeWallet ? ", waits for the fine" : "")
+                    .Append(b.awaitingFinePayment ? ", fine unpaid" : "");
             }
             return sb.Length > 0 ? sb.ToString() : "no border posts";
         }
