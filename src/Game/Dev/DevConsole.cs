@@ -23,8 +23,9 @@ namespace NorasJalopyMods
     // player is then tweened out of the bed (BedLogic.WakeUpFromLoad). For WakeWindow seconds the
     // console keeps the eyelids open (their tweens stopped, at the open position of
     // mainMenu.BlinkOpen), runs the game's own getting up (mainMenu.EnabledLookAndWalk) while the
-    // player is still asleep, stops the tweens of camera and player, and puts the player straight
-    // beside the motel bed. Later sleeping in a bed is left alone.
+    // player is still asleep, stops the camera's tweens while the player does not sit (sitting down
+    // tweens camera and player), and puts the player straight beside the motel bed, stopping his
+    // tween there. Later sleeping in a bed is left alone.
     // Started from SceneStart and MenuStart; one object for the whole game session.
     public class DevConsole : MonoBehaviour
     {
@@ -117,6 +118,8 @@ namespace NorasJalopyMods
             // After a town change the player may be awake already; the tweens below still follow.
             if (menu.isAsleep) { return; }
             // The camera's way out of the bed at home (mainMenu.GetUpOutOfBerlinBed) may start later.
+            // Not while the player sits: sitting down tweens camera and player too.
+            if (menu.player != null && Seated(menu.player)) { return; }
             if (HasTween(menu.gameObject) && menu.player != null && menu.transform.parent == menu.player.transform)
             {
                 iTween.Stop(menu.gameObject);
@@ -128,12 +131,18 @@ namespace NorasJalopyMods
             if (menu.player != null)
             {
                 Transform beside = MotelBedExit(menu.player.transform.position);
-                if (HasTween(menu.player) || beside != null)
+                if (beside != null)
                 {
                     iTween.Stop(menu.player);
-                    if (beside != null) { PutPlayer(menu.player, beside); }
+                    PutPlayer(menu.player, beside);
                 }
             }
+        }
+
+        static bool Seated(GameObject player)
+        {
+            RigidbodyController c = player.GetComponent(typeof(RigidbodyController)) as RigidbodyController;
+            return c != null && (c.driving || Player.IsSat(c.seatObj));
         }
 
         static bool HasTween(GameObject go)

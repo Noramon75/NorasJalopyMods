@@ -27,6 +27,8 @@ namespace NorasJalopyMods
                 case "segments": return Segments();
                 case "borders": return Borders();
                 case "stats": return Stats();
+                case "cam": return Cam(a);
+                case "find": return a.Length > 1 ? Find(a[1]) : DevHelp.Usage("find");
                 case "time": return a.Length > 1 ? SetTime(Number(a[1])) : DevHelp.Usage("time");
                 case "money": return a.Length > 1 ? Money((int)Number(a[1])) : DevHelp.Usage("money");
                 case "sit": return Sit();
@@ -199,6 +201,72 @@ namespace NorasJalopyMods
                 return "car at " + At(target) + note;
             }
             return DevHelp.Usage("tp");
+        }
+
+        // The main camera parked at a point, looking at another, for screenshots; mouse look is off
+        // meanwhile. "cam off" puts it back.
+        static Transform camParent;
+        static Vector3 camLocalPosition;
+        static Quaternion camLocalRotation;
+        static readonly System.Collections.Generic.List<Behaviour> camLooks = new System.Collections.Generic.List<Behaviour>();
+
+        static string Cam(string[] a)
+        {
+            Camera cam = Camera.main;
+            if (cam == null) { return "no camera"; }
+            if (a.Length == 2 && a[1].ToLowerInvariant() == "off")
+            {
+                if (camLooks.Count == 0 && camParent == null) { return "the camera is not parked"; }
+                cam.transform.parent = camParent;
+                cam.transform.localPosition = camLocalPosition;
+                cam.transform.localRotation = camLocalRotation;
+                foreach (Behaviour b in camLooks) { if (b != null) { b.enabled = true; } }
+                camLooks.Clear();
+                camParent = null;
+                return "camera back";
+            }
+            Vector3 at, target;
+            if (a.Length == 7)
+            {
+                at = new Vector3(Number(a[1]), Number(a[2]), Number(a[3]));
+                target = new Vector3(Number(a[4]), Number(a[5]), Number(a[6]));
+            }
+            else { return DevHelp.Usage("cam"); }
+            if (camLooks.Count == 0 && camParent == null)
+            {
+                camParent = cam.transform.parent;
+                camLocalPosition = cam.transform.localPosition;
+                camLocalRotation = cam.transform.localRotation;
+                foreach (Behaviour b in UnityEngine.Object.FindObjectsOfType(typeof(Behaviour)))
+                {
+                    if (b.enabled && b.GetType().Name == "MouseLook") { b.enabled = false; camLooks.Add(b); }
+                }
+                // Free of the player, so his movement does not carry it.
+                cam.transform.parent = null;
+            }
+            cam.transform.position = at;
+            cam.transform.rotation = Quaternion.LookRotation(target - at, Vector3.up);
+            return "camera at " + At(at) + " looking at " + At(target);
+        }
+
+        // Active game objects whose name contains the text (at most 12): path, position, renderer.
+        static string Find(string text)
+        {
+            var sb = new StringBuilder();
+            int found = 0;
+            foreach (GameObject go in UnityEngine.Object.FindObjectsOfType(typeof(GameObject)))
+            {
+                if (go.name.IndexOf(text, StringComparison.OrdinalIgnoreCase) < 0) { continue; }
+                if (++found > 12) { continue; }
+                string path = go.name;
+                for (Transform t = go.transform.parent; t != null; t = t.parent) { path = t.name + "/" + path; }
+                Renderer r = go.renderer;
+                sb.Append(sb.Length > 0 ? "\n" : "").Append(path).Append(" at ").Append(At(go.transform.position))
+                    .Append(", scale ").Append(At(go.transform.lossyScale))
+                    .Append(r == null ? "" : ", renderer " + (r.enabled ? "on" : "off") + (r.isVisible ? " visible" : " not visible") + " bounds " + At(r.bounds.center) + " size " + At(r.bounds.size));
+            }
+            if (found > 12) { sb.Append("\n... ").Append(found - 12).Append(" more"); }
+            return found == 0 ? "nothing named like " + text : sb.ToString();
         }
 
         static string Stats()
