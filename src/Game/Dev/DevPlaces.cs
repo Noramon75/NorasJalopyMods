@@ -22,7 +22,9 @@ namespace NorasJalopyMods
     // StopOffs). Distances are game units (about 2.5 per metre).
     internal static class DevPlaces
     {
-        internal static readonly string[] Names = { "laika", "store", "petrol", "motel", "music", "home", "stop", "wreck", "crate", "destination" };
+        internal static readonly string[] Names = { "laika", "store", "petrol", "motel", "music", "home", "stop", "wreck", "crate", "destination", "dirt", "grass" };
+        // A dirt or grass surface for the dust test must give this much straight room (units).
+        const float SurfaceLength = 40f;
         // The player's distance from a wreck or crate, and the car's from a wreck, beyond its own size.
         const float PlayerGap = 8f;
         const float CarGap = 12f;
@@ -63,9 +65,40 @@ namespace NorasJalopyMods
                     return Spot(place, who, a, from, ref target, ref face, ref note, ref error);
                 case "destination":
                     return Destination(ref target, ref heading, ref note, ref error);
+                case "dirt":
+                case "grass":
+                    return Surface(place == "dirt", from, ref target, ref heading, ref note, ref error);
             }
             error = "no place " + place;
             return false;
+        }
+
+        // The middle of the nearest dirt or grass collider as CarLogic's ground rays see them (dirt:
+        // layer 14 and tag Dirt, ridingThroughDirt; grass: any collider on layer 17,
+        // ridingThroughGrass) that is at least SurfaceLength long, the heading along its longer
+        // horizontal side.
+        static bool Surface(bool dirt, Vector3 from, ref Vector3 target, ref Quaternion? heading, ref string note, ref string error)
+        {
+            string kind = dirt ? "dirt (layer 14, tag Dirt)" : "grass (layer 17)";
+            Collider best = null;
+            float bestDistance = float.MaxValue;
+            int count = 0;
+            foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsOfType(typeof(Collider)))
+            {
+                Collider c = (Collider)o;
+                if (c.isTrigger || (dirt ? c.gameObject.layer != 14 || c.tag != "Dirt" : c.gameObject.layer != 17)) { continue; }
+                count++;
+                Vector3 size = c.bounds.size;
+                if (Mathf.Max(size.x, size.z) < SurfaceLength) { continue; }
+                float d = (c.bounds.center - from).sqrMagnitude;
+                if (d < bestDistance) { bestDistance = d; best = c; }
+            }
+            if (best == null) { error = count + " " + kind + " colliders, none " + SurfaceLength + " units long"; return false; }
+            Bounds b = best.bounds;
+            target = new Vector3(b.center.x, b.max.y, b.center.z);
+            heading = Quaternion.LookRotation(b.size.x > b.size.z ? Vector3.right : Vector3.forward, Vector3.up);
+            note = ", " + best.name + " (" + count + " " + kind + " colliders), size " + DevCommands.At(b.size);
+            return true;
         }
 
         // The customer zone in front of a counter. petrol: null for any, false for the market (a Shop

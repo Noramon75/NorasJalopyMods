@@ -125,7 +125,7 @@ namespace NorasJalopyMods
                 .Append(", dirt ").Append(Num(Dirt(car)))
                 .Append(", weight ").Append(perf.totalCarWeight).Append(" (boot ").Append(perf.carBootWeight).Append(", extras ").Append(perf.carExtrasWeight).Append(')')
                 .Append(body != null ? ", mass " + Num(body.mass) : "");
-            sb.Append("\nexhaust ").Append(Exhaust(car));
+            sb.Append("\nexhaust ").Append(Exhaust(car)).Append(", ground ").Append(car.ridingThroughDirt ? "dirt" : car.ridingThroughGrass ? "grass" : "road").Append(", dust ").Append(Dust(car));
             return sb.ToString();
         }
 
@@ -340,6 +340,23 @@ namespace NorasJalopyMods
             int on = 0, all = 0;
             foreach (Renderer r in car.exhaust.GetComponentsInChildren<Renderer>(true)) { all++; if (r.enabled) { on++; } }
             return (car.exhaust.activeInHierarchy ? "active" : "inactive") + ", " + on + " of " + all + " renderers on";
+        }
+
+        // The wheels' mud and grass smoke (SkiddingScript.skidMudSmoke / skidGrassSmoke, started on dirt
+        // and grass above speed 10): how many play.
+        static string Dust(CarLogic car)
+        {
+            Transform holder = car.transform.parent != null && car.transform.parent.parent != null ? car.transform.parent.parent : car.transform;
+            int mud = 0, grass = 0, wheels = 0;
+            foreach (SkiddingScript s in holder.GetComponentsInChildren<SkiddingScript>(true))
+            {
+                wheels++;
+                ParticleSystem m = s.skidMudSmoke == null ? null : s.skidMudSmoke.GetComponent<ParticleSystem>();
+                ParticleSystem g = s.skidGrassSmoke == null ? null : s.skidGrassSmoke.GetComponent<ParticleSystem>();
+                if (m != null && m.isPlaying) { mud++; }
+                if (g != null && g.isPlaying) { grass++; }
+            }
+            return "mud " + mud + ", grass " + grass + " of " + wheels + " wheels playing";
         }
 
         static GameObject[] DirtObjects(CarLogic car)

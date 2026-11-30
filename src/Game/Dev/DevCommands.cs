@@ -239,10 +239,13 @@ namespace NorasJalopyMods
                 note += ", booth face " + booth.ToString("0.00", CultureInfo.InvariantCulture) + " right of the window (" + faceName + ")";
 
             }
-            else if (to == "segment" && a.Length >= 4)
+            else if ((to == "segment" && a.Length >= 4) || (to == "dirt" && DirtSegment() > 0))
             {
                 var list = SegmentList();
-                int n = (int)Number(a[3]);
+                // "dirt": the first piece of the dirt road with ruts (road width class 0, prefab names
+                // like CSFR_0-0_02), where CarLogic's ground ray meets the Dirt colliders.
+                int n = to == "dirt" ? DirtSegment() : (int)Number(a[3]);
+                if (to == "dirt") { note = ", dirt-road piece " + list[n - 1].name + " (segment " + n + ")"; }
                 if (n < 1 || n > list.Count) { return "segment 1.." + list.Count; }
                 target = list[n - 1].transform.position + Vector3.up * 1.5f;
                 // Along the road: towards the next segment (from the previous one for the last).
@@ -803,6 +806,15 @@ namespace NorasJalopyMods
                 return "route " + n + " clicked in the book (" + relay.distance + ")";
             }
             return DevHelp.Usage("book");
+        }
+
+        // The first segment of the leg that is a piece of the dirt road with ruts (prefab name with
+        // "_0-0_", road width class 0), or 0.
+        static int DirtSegment()
+        {
+            var list = SegmentList();
+            for (int i = 0; i < list.Count; i++) { if (list[i].name.IndexOf("_0-0_", StringComparison.Ordinal) >= 0) { return i + 1; } }
+            return 0;
         }
 
         // Out of the car as the player does it: the car's exit (DoorExitLogic on Frame/DoorExit) is
