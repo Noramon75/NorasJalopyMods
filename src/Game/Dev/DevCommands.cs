@@ -504,6 +504,14 @@ namespace NorasJalopyMods
             return found == 0 ? "nothing named like " + text : sb.ToString();
         }
 
+        // Distance from the player, or 0 without a player.
+        internal static float PlayerDistance(Vector3 point)
+        {
+            RigidbodyController player = null;
+            Player.Controller(ref player);
+            return player == null ? 0f : (point - player.transform.position).magnitude;
+        }
+
         static string Stats()
         {
             DevStats stats = DevConsole.Instance == null ? null : DevConsole.Instance.GetComponent(typeof(DevStats)) as DevStats;

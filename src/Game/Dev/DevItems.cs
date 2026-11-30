@@ -106,6 +106,7 @@ namespace NorasJalopyMods
             if (!go.activeSelf) { go.SetActive(true); }
             ObjectPickup pickup = go.GetComponent(typeof(ObjectPickup)) as ObjectPickup;
             if (pickup == null) { UnityEngine.Object.Destroy(go); return null; }
+            lastGiven = pickup;
             pickup.isPurchased = true;
             pickup.forceCollision = true;
             foreach (Collider c in go.GetComponents<Collider>()) { c.isTrigger = false; c.enabled = true; }
@@ -139,6 +140,10 @@ namespace NorasJalopyMods
 
         // The nearest item whose name contains the text, within HoldRange of the player; the item in the
         // hand is taken out of the hands first.
+        // The item the last give made ("hold last": its name may not be known before, as for the
+        // banned good of give illegal).
+        static ObjectPickup lastGiven;
+
         internal static string Hold(string[] a)
         {
             if (a.Length < 2) { return DevHelp.Usage("hold"); }
@@ -147,7 +152,14 @@ namespace NorasJalopyMods
             if (hands.isHolding1 != null && hands.isHolding2 != null && hands.isHolding3 != null) { return "all three hand slots are full"; }
             string text = string.Join(" ", a, 1, a.Length - 1);
             float distance;
-            ObjectPickup p = NearestPickup(text, HoldRange, out distance, hands);
+            ObjectPickup p;
+            if (text.ToLowerInvariant() == "last")
+            {
+                p = lastGiven;
+                if (p == null) { return "give has made no item yet"; }
+                distance = DevCommands.PlayerDistance(p.transform.position);
+            }
+            else { p = NearestPickup(text, HoldRange, out distance, hands); }
             if (p == null) { return "no item named like " + text + " within " + HoldRange + " units that is not held"; }
             // What the game's click does: the hands are busy until the pickup has run, then the item's
             // own PickUp (shelf, boot, ground; the tween into the hand included).
