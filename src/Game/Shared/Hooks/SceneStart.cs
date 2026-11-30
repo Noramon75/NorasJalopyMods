@@ -1,0 +1,28 @@
+using System;
+
+namespace NorasJalopyMods
+{
+    // Prefix of RouteGenerator.Start (the game scene): the start point of the mods that begin with
+    // the scene and need no patch site of their own. They start in a fixed order, each on its own,
+    // so an exception in one is logged and neither stops the others nor reaches the game's own
+    // RouteGenerator.Start (which builds the world). A new mod of this kind is added here.
+    public static class SceneStart
+    {
+        public static void Attach(RouteGenerator rg)
+        {
+            Start("world info", () => QolInfoText.Attach());
+            Start("fixed time", () => GfxFixedTime.Attach(rg));
+            Start("laika berlin", () => CheatLaikaBerlin.Attach(rg));
+            Start("mini laika", () => AutoMiniLaika.Attach(rg));
+            Start("close map", () => QolCloseMapAfterRoute.Attach(rg));
+            Start("no tilt in mid-air", () => CheatNoAirTilt.Attach());
+            Start("view distance", () => GfxViewDistance.Attach());
+        }
+
+        static void Start(string name, Action attach)
+        {
+            try { attach(); }
+            catch (Exception e) { Settings.Log(name + ": attach failed: " + e.Message); }
+        }
+    }
+}

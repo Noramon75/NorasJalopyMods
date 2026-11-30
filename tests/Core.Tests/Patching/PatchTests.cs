@@ -1,0 +1,88 @@
+using System.IO;
+using System.Linq;
+using Mono.Cecil;
+
+namespace NorasJalopyMods.Core.Tests
+{
+    // Integration with the original game DLL (local copy, skipped without it).
+    public class PatchTests
+    {
+        [Fact]
+        public void Patch_gives_the_known_hash_and_is_deterministic()
+        {
+            byte[] original = TestData.RequireOriginal();
+            byte[] first = GamePatcher.Patch(original, TestData.ModAssembly);
+            byte[] second = GamePatcher.Patch(original, TestData.ModAssembly);
+            Assert.Equal(Hashes.Sha256(first), Hashes.Sha256(second));
+            Assert.Equal(PatchInfo.PatchedHash, Hashes.Sha256(first));
+        }
+
+        [Fact]
+        public void Patched_dll_references_the_mod_assembly_and_not_itself()
+        {
+            byte[] patched = GamePatcher.Patch(TestData.RequireOriginal(), TestData.ModAssembly);
+            using var asm = AssemblyDefinition.ReadAssembly(new MemoryStream(patched));
+            var names = asm.MainModule.AssemblyReferences.Select(r => r.Name).ToList();
+            Assert.Contains(PatchInfo.ModAssemblyName, names);
+            Assert.DoesNotContain(asm.Name.Name, names);
+            var modRef = asm.MainModule.AssemblyReferences.Single(r => r.Name == PatchInfo.ModAssemblyName);
+            Assert.Equal("2.0.0.0", modRef.Version.ToString());
+        }
+
+        [Fact]
+        public void Every_hook_resolves_to_a_method_of_the_mod_assembly()
+        {
+            byte[] patched = GamePatcher.Patch(TestData.RequireOriginal(), TestData.ModAssembly);
+            var resolver = new DefaultAssemblyResolver();
+            resolver.AddSearchDirectory(Path.GetDirectoryName(TestData.ModAssembly));
+            resolver.AddSearchDirectory(TestData.GameManaged);
+            using var asm = AssemblyDefinition.ReadAssembly(new MemoryStream(patched), new ReaderParameters { AssemblyResolver = resolver });
+            var hooks = asm.MainModule.GetMemberReferences().OfType<MethodReference>()
+                .Where(m => m.DeclaringType.Scope.Name == PatchInfo.ModAssemblyName).ToList();
+            var expected = new[]
+            {
+                "BorderOpenGate.EnsureRoute", "BorderUpdate.Tick", "CarDrivingGo.DrivingGo", "CataloguePage.AfterExtrasGo", "CataloguePage.AfterPaintDecalsGo", "CataloguePage.AfterSelectExtras",
+                "CataloguePage.BeforeComponentGo", "CheatCarNeverDirty.Level", "CheatCarNeverDirty.Rate", "CheatCarNeverDirty.Skip", "CheatHighAcceleration.PushPower",
+                "CheatIgnoreStolenGoods.Purchased", "CheatInfiniteMoney.Add", "CheatMotelGuestMoney.GuestRoll", "CheatNoBorderFines.Penalty", "CheatNoBorderFines.Search", "CheatNoBorderSearch.Guard",
+                "CheatNoIllegalGoods.BannedNumber", "CheatNoIllegalGoods.Signage", "CheatNoKarma.SavingStolenGoods", "CheatNoWearAndDrain.AddF", "CheatNoWearAndDrain.SubI", "CheatOpenDoors.Trigger",
+                "CheatScrapyardGate.GateLock", "CheatScrapyardParts.ScrapCount", "CheatShopsBuyEverything.SellValue", "CheatSpongeUnlimited.SpongeCost", "CheatSuperCleaner.Alpha",
+                "CheatSuperRepairKit.RackLevel", "CheatSuperRepairKit.RepairCap", "CheatTyreKitAlwaysRepairs.InEngine", "CheatTyreKitAlwaysRepairs.PopCondition", "CheatTyreKitUnlimited.TyreKitDone",
+                "CheatWeather.Roll", "CheatWeightlessItems.Weight", "CheatWreckParts.WreckRoll", "CheatWreckParts.WreckTyres", "FixOdometer.Add", "FixWreckBoot.BootLength",
+                "GfxMotelNeighbours.BeforeKnock", "GfxNoDustClouds.Play", "GfxRemoveBackSeatBundle.Tick", "GfxSilentAlarmClock.Alarm", "GfxThirdPerson.Attach", "HelperIndicators.Tick",
+                "HelperKeyMenu.DiscardPause", "HelperKeyMenu.DiscardTitle", "HelperKeyMenu.OpenedPause", "HelperKeyMenu.OpenedTitle", "HelperKeyMenu.ResetPause", "HelperKeyMenu.ResetTitle",
+                "HelperKeyMenu.SavePause", "HelperKeyMenu.SaveTitle", "HelperPickUpKeys.Press", "MenuStart.Attach", "QolAutoIgnition.Tick", "QolAutoRoute.Approach", "QolBasketCollects.BeforePickUp",
+                "QolBasketCollects.Tick", "QolDoorIcons.Tick", "QolExtraButtons.Down", "QolExtraButtons.DriverDoor", "QolExtraButtons.DriverWindow", "QolExtraButtons.DropButton",
+                "QolExtraButtons.GetOut", "QolExtraButtons.HornReleased", "QolExtraButtons.IgnitionHeld", "QolExtraButtons.IgnitionHovered", "QolExtraButtons.IgnitionReleased",
+                "QolExtraButtons.InsertKeyPressed", "QolExtraButtons.KeyChild", "QolExtraButtons.WalkSpeed", "QolExtraButtons.WiperSpray", "QolFourTyresPerKind.TyreCount", "QolFourTyresPerKind.Tyres",
+                "QolInsertKey.Seated", "QolKeepItemsInCar.Start", "QolLaikaMorePaints.AfterSelectPaintDecals", "QolLootMarkers.Crate", "QolLootMarkers.LockedCrate", "QolLootMarkers.Wreck",
+                "QolMirrorPosition.Mirror", "QolMotelRoom1A.Room", "QolOdometerMapKm.Divisor", "QolPaintWholeCar.Apply", "QolPriceInfo.Notepad", "QolRepairedPartsValue.Repaired",
+                "RepairKitSites.Inspect", "RepairKitSites.TyreLimit", "RepairKitSites.TyreRepaired", "RepairKitSites.Use", "SceneStart.Attach", "StoreSpawnSupplies.AfterSupplies", "WearSites.SubF",
+                "WheelFixedUpdate.After",
+            };
+            Assert.Equal(expected, hooks.Select(h => h.DeclaringType.Name + "." + h.Name).Distinct().OrderBy(n => n, System.StringComparer.Ordinal));
+            Assert.All(hooks, h => Assert.NotNull(h.Resolve()));
+        }
+
+        [Fact]
+        public void Patch_refuses_anything_but_the_original()
+        {
+            byte[] original = TestData.RequireOriginal();
+            byte[] other = (byte[])original.Clone();
+            other[other.Length - 1] ^= 1;
+            Assert.Throws<PatchException>(() => GamePatcher.Patch(other, TestData.ModAssembly));
+        }
+
+        [Fact]
+        public void Old_no_wear_byte_patch_is_undone()
+        {
+            byte[] original = TestData.RequireOriginal();
+            byte[] bytes = (byte[])original.Clone();
+            foreach (var site in CheatNoWearAndDrainPatch.All) { bytes[site.FileOffset] = 0x26; }
+            Assert.Equal(PatchInfo.NoWearBytePatchHash, Hashes.Sha256(bytes));
+            using var dir = new TempDir();
+            string file = dir.Sub("old.dll");
+            File.WriteAllBytes(file, bytes);
+            Assert.Equal(original, GameFolder.RecoverOriginal(file));
+        }
+    }
+}

@@ -1,7 +1,7 @@
 <Solution>
   <Folder Name="/src/" />
-  <Folder Name="/src/App/">
-    <Project Path="src/App/NorasJalopyMods.csproj" />
+  <Folder Name="/src/Ui/">
+    <Project Path="src/Ui/NorasJalopyMods.csproj" />
   </Folder>
   <Folder Name="/src/Core/">
     <Project Path="src/Core/NorasJalopyMods.Core.csproj" />

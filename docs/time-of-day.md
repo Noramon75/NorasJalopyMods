@@ -16,7 +16,7 @@ Game behavior behind the mod Fixed time of day and its implementation, derived f
 ## The mod
 
 - App: a switch with a drop-down list of the 24 full hours (the first mod with two elements). Off is the game's clock (`FixedTime=game` in `mods.ini`); on is the hour from the list (`FixedTime=0` to `23`). The list is usable only while the switch is on and starts at 12:00.
-- At the start of the game scene `TimeOfDay.Attach` (called from `ViewDistance.Attach`, the prefix in `RouteGenerator.Start`, so no patch site of its own) adds `FixedTimeDriver` to the `DNC_DayNight` object. The driver:
+- At the start of the game scene `TimeOfDay.Attach` (called from `SceneStart.Attach`, the prefix in `RouteGenerator.Start`, so no patch site of its own) adds `FixedTimeDriver` to the `DNC_DayNight` object. The driver:
   - sets `_timeInSeconds` and `timeInHours` to the hour in `Update` and `LateUpdate`;
   - turns the sun and keeps it at its anchor as `DNC_DayNight.Update` does, also while the game's clock is paused.
 - Light: once after the start, and whenever the set of enabled transitions changes (weather), the driver picks the last enabled transition that started before the hour and the one before it. It sets them as the game's current transition and source (private fields, by reflection), and lets the game's `ApplyCurrentTransition` blend. With the clock held, the light then stays the same every frame: inside a window the game keeps blending to the same point, outside it the transition ends at its target.

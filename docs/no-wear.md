@@ -6,7 +6,7 @@ Stops consumption and wear: fuel, water, fuel-oil mix, battery charge, and part 
 
 ## Version 2.0: No Wear and No Drain
 
-Version 2.0 splits the mod by what is kept, using the same sites and their categories (`src/Core/NoWearSites.cs`):
+Version 2.0 splits the mod by what is kept, using the same sites and their categories (`src/Game/Car/CheatNoWearAndDrain.Patch.cs`):
 
 | Mod | Category | What wears or drains (game 1.0 code) | Sites |
 |---|---|---|---|

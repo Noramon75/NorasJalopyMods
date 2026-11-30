@@ -4,7 +4,7 @@
 #      from Jalopy_Data\Managed, and the hooks behave per settings (engine-free parts only);
 #   3. the app's windows build with all controls; pictures of them go to -PictureDir.
 # Nothing outside a temporary folder is touched; %APPDATA% is not used.
-#   -AppDir      build output of src/App (bin\<Configuration>\net48)
+#   -AppDir      build output of src/Ui (bin\<Configuration>\net48)
 #   -GameManaged copy of Jalopy_Data\Managed with the ORIGINAL game 1.0 DLLs
 param(
   [Parameter(Mandatory)] [string]$AppDir,
@@ -60,7 +60,7 @@ try {
     ForEach-Object { $_.DeclaringType.Name + '.' + $_.Name } | Sort-Object -Unique)
   $cecil.Dispose()
   Check ($found.Count -eq $expected.Count -and $expected.Count -gt 0) "patched DLL resolves all $($expected.Count) hook methods: $(($found.Keys | Sort-Object) -join ', ')"
-  $mods = $found['NoWear.SubF'].DeclaringType.Assembly
+  $mods = $found['WearSites.SubF'].DeclaringType.Assembly
   Check ($mods.Location -like "$bind*") 'NorasJalopyMods.Game.dll is loaded from the game folder'
 
   # Settings injected; the real mods.ini is not read.
@@ -69,8 +69,8 @@ try {
   $dict['OpenDoors'] = '1'; $dict['DebugMessages'] = '1'
   foreach ($k in 'SpongeUnlimited', 'SuperCleaner', 'RepairKitUnlimited', 'CarNeverDirty', 'NoBorderFines', 'NoIllegalGoods', 'InfiniteMoney', 'IgnoreStolenGoods') { $dict[$k] = '1' }
   $mods.GetType('NorasJalopyMods.Settings').GetField('values', [Reflection.BindingFlags]'NonPublic,Static').SetValue($null, $dict)
-  $noWear = $mods.GetType('NorasJalopyMods.NoWear')
-  $subF = $noWear.GetMethod('SubF'); $subI = $noWear.GetMethod('SubI'); $addF = $noWear.GetMethod('AddF')
+  $noWear = $mods.GetType('NorasJalopyMods.CheatNoWearAndDrain')
+  $subF = $mods.GetType('NorasJalopyMods.WearSites').GetMethod('SubF'); $subI = $noWear.GetMethod('SubI'); $addF = $noWear.GetMethod('AddF')
   # With DebugMessages on, the engine calls of the message fail outside Unity and must be swallowed.
   Check ($subF.Invoke($null, @([single]10, [single]3, 1)) -eq 10) 'No Wear fuel and oil on: value stays (debug message outside Unity ignored)'
   Check ($subF.Invoke($null, @([single]10, [single]3, 0)) -eq 7) 'No Wear tyres off: value drops'
@@ -78,37 +78,37 @@ try {
   Check ($subI.Invoke($null, @(10, 3, 2)) -eq 7) 'No Wear water off (int)'
   Check ($addF.Invoke($null, @([single]10, [single]3, 3)) -eq 13) 'No Wear engine parts off (add site)'
 
-  $guard = $mods.GetType('NorasJalopyMods.BorderSearch').GetMethod('Guard')
+  $guard = $mods.GetType('NorasJalopyMods.CheatNoBorderSearch').GetMethod('Guard')
   Check ($guard.Invoke($null, @('GuardToBoot')) -eq 'NoSearch') 'No border search on: guard takes the NoSearch path'
   Check ($guard.Invoke($null, @('Other')) -eq 'Other') 'No border search leaves other coroutines alone'
 
   function Call([string]$type, [string]$method, [object[]]$arguments) { $mods.GetType('NorasJalopyMods.' + $type).GetMethod($method).Invoke($null, $arguments) }
-  Check ((Call 'Cleaning' 'SpongeCost' @()) -eq 0) 'Sponge never runs out: a wipe costs nothing'
-  Check ((Call 'Cleaning' 'Alpha' @([single]0.66)) -eq 0) 'Super cleaner: one wipe cleans'
-  Check ((Call 'RepairKits' 'Use' @([single]1, [single]0.5)) -eq 1) 'Repair kit unlimited: the budget stays'
-  Check ((Call 'Dirt' 'Rate' @([single]0.02)) -eq 0 -and (Call 'Dirt' 'Level' @([single]0.4)) -eq 0 -and (Call 'Dirt' 'Skip' @())) 'Car never dirty: no dirt rate, clean load, puddles skipped'
-  Check ((Call 'Border' 'Penalty' @(20)) -eq 0) 'No border fines: driving fine dropped'
-  Check ((Call 'Border' 'BannedNumber' @(3)) -eq -1) 'No illegal goods: nothing banned'
-  Check ((Call 'Money' 'Add' @(250, -40)) -eq 10000) 'Infinite money: the wallet stays at 10000'
-  Check ((Call 'Border' 'Purchased' @($false)) -and (Call 'Border' 'Purchased' @($true))) 'Ignore stolen goods: an unpaid item counts as paid in the search'
-  Check ((Call 'RepairKits' 'InEngine' @(0)) -eq 0) 'Tyre repair kit always repairs off: loose tyres refused'
+  Check ((Call 'CheatSpongeUnlimited' 'SpongeCost' @()) -eq 0) 'Sponge never runs out: a wipe costs nothing'
+  Check ((Call 'CheatSuperCleaner' 'Alpha' @([single]0.66)) -eq 0) 'Super cleaner: one wipe cleans'
+  Check ((Call 'RepairKitSites' 'Use' @([single]1, [single]0.5)) -eq 1) 'Repair kit unlimited: the budget stays'
+  Check ((Call 'CheatCarNeverDirty' 'Rate' @([single]0.02)) -eq 0 -and (Call 'CheatCarNeverDirty' 'Level' @([single]0.4)) -eq 0 -and (Call 'CheatCarNeverDirty' 'Skip' @())) 'Car never dirty: no dirt rate, clean load, puddles skipped'
+  Check ((Call 'CheatNoBorderFines' 'Penalty' @(20)) -eq 0) 'No border fines: driving fine dropped'
+  Check ((Call 'CheatNoIllegalGoods' 'BannedNumber' @(3)) -eq -1) 'No illegal goods: nothing banned'
+  Check ((Call 'CheatInfiniteMoney' 'Add' @(250, -40)) -eq 10000) 'Infinite money: the wallet stays at 10000'
+  Check ((Call 'CheatIgnoreStolenGoods' 'Purchased' @($false)) -and (Call 'CheatIgnoreStolenGoods' 'Purchased' @($true))) 'Ignore stolen goods: an unpaid item counts as paid in the search'
+  Check ((Call 'CheatTyreKitAlwaysRepairs' 'InEngine' @(0)) -eq 0) 'Tyre repair kit always repairs off: loose tyres refused'
   $borderType = $gameAsm.GetType('BorderLogic')
   $border = [Runtime.Serialization.FormatterServices]::GetUninitializedObject($borderType)
   $borderType.GetField('bannedGoodsFound').SetValue($border, 2); $borderType.GetField('stolenGoodsFound').SetValue($border, 1)
-  Call 'Border' 'Search' @($border) | Out-Null
+  Call 'CheatNoBorderFines' 'Search' @($border) | Out-Null
   Check ($borderType.GetField('bannedGoodsFound').GetValue($border) + $borderType.GetField('stolenGoodsFound').GetValue($border) -eq 0) 'No border fines: nothing to charge for found goods'
 
   $doorType = $gameAsm.GetType('EnvironmentDoors')
   $door = [Runtime.Serialization.FormatterServices]::GetUninitializedObject($doorType)
   $doorType.GetField('isLocked').SetValue($door, $true)
-  $mods.GetType('NorasJalopyMods.OpenDoors').GetMethod('Trigger').Invoke($null, @($door)) | Out-Null
+  $mods.GetType('NorasJalopyMods.CheatOpenDoors').GetMethod('Trigger').Invoke($null, @($door)) | Out-Null
   Check (-not $doorType.GetField('isLocked').GetValue($door)) 'Open all doors unlocks a locked door'
 
   $pickupType = $gameAsm.GetType('ObjectPickup')
-  # The notepad text itself is tested in Core.Tests (PriceRating); the game's labels need Unity.
+  # The notepad text itself is tested in Core.Tests (QolPriceInfoRules); the game's labels need Unity.
   $p = [Runtime.Serialization.FormatterServices]::GetUninitializedObject($pickupType)
   $pickupType.GetField('isTradeGood').SetValue($p, $false)
-  Check ((Call 'PriceInfo' 'Text' @('Einkaufswert : 3', $p)) -eq 'Einkaufswert : 3') 'price info leaves the notepad of other objects alone'
+  Check ((Call 'QolPriceInfo' 'Text' @('Einkaufswert : 3', $p)) -eq 'Einkaufswert : 3') 'price info leaves the notepad of other objects alone'
 
 
   # 3. The app's windows, built offscreen.

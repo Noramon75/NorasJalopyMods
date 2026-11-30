@@ -1,0 +1,222 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Mono.Cecil;
+using Mono.Cecil.Cil;
+
+namespace NorasJalopyMods.Core
+{
+    public sealed class PatchException : Exception
+    {
+        public PatchException(string message) : base(message) { }
+    }
+
+    // Patches the ORIGINAL Assembly-UnityScript.dll of game 1.0 once with the hooks of all mods.
+    // Every hook calls into NorasJalopyMods.Game, which decides from mods.ini whether to act, so
+    // the result is the same for every mod selection (one known hash, PatchInfo.PatchedHash).
+    // Architecture and the hook of each mod: docs/architecture.md.
+    public static partial class GamePatcher
+    {
+        const string ModNamespace = "NorasJalopyMods.";
+
+        // The mods' patch methods (src/Game/<Entity>/X.Patch.cs, hooks in src/Game/Shared/Hooks) in
+        // the order of the edits: the order can change the written DLL, so new steps are appended.
+        static readonly Action<ModuleDefinition, ModReferences, Dictionary<string, int>>[] Steps =
+        {
+            CheatNoWearAndDrainPatch.Patch,
+            QolPriceInfoPatch.Patch,
+            QolDoorIconsPatch.Patch,
+            QolLootMarkersPatch.Patch,
+            CheatOpenDoorsPatch.Patch,
+            CheatNoBorderSearchPatch.Patch,
+            QolExtraButtonsPatch.Patch,
+            HelperIndicatorsPatch.Patch,
+            QolExtraButtonsPatch.PatchKeys,
+            HelperPickUpKeysPatch.Patch,
+            CheatSpongeUnlimitedPatch.Patch,
+            CheatSuperCleanerPatch.Patch,
+            RepairKitSitesPatch.PatchUse,
+            CheatTyreKitUnlimitedPatch.Patch,
+            CheatTyreKitAlwaysRepairsPatch.Patch,
+            CheatWeatherPatch.Patch,
+            SceneStartPatch.Patch,
+            GfxThirdPersonPatch.Patch,
+            MenuStartPatch.Patch,
+            GfxNoDustCloudsPatch.Patch,
+            CheatCarNeverDirtyPatch.Patch,
+            CheatNoBorderFinesPatch.Patch,
+            CheatNoIllegalGoodsPatch.Patch,
+            CheatIgnoreStolenGoodsPatch.Patch,
+            CheatNoKarmaPatch.Patch,
+            CheatNoIllegalGoodsPatch.PatchSign,
+            CheatInfiniteMoneyPatch.Patch,
+            QolRepairedPartsValuePatch.Patch,
+            GfxSilentAlarmClockPatch.Patch,
+            GfxRemoveBackSeatBundlePatch.Patch,
+            QolMirrorPositionPatch.Patch,
+            RepairKitSitesPatch.PatchInspect,
+            CheatTyreKitAlwaysRepairsPatch.PatchLoose,
+            RepairKitSitesPatch.PatchLimit,
+            RepairKitSitesPatch.PatchRepaired,
+            CheatSuperRepairKitPatch.Patch,
+            CheatSuperRepairKitPatch.PatchRack,
+            QolMotelRoom1APatch.Patch,
+            CheatMotelGuestMoneyPatch.Patch,
+            GfxMotelNeighboursPatch.Patch,
+            CheatScrapyardPartsPatch.Patch,
+            CheatScrapyardGatePatch.Patch,
+            CheatWreckPartsPatch.Patch,
+            FixWreckBootPatch.Patch,
+            WheelFixedUpdatePatch.Patch,
+            CheatHighAccelerationPatch.Patch,
+            FixOdometerPatch.Patch,
+            QolOdometerMapKmPatch.Patch,
+            CataloguePagePatch.PatchSelect,
+            QolLaikaMorePaintsPatch.Patch,
+            CataloguePagePatch.PatchGo,
+            BorderUpdatePatch.Patch,
+            BorderOpenGatePatch.Patch,
+            QolAutoRoutePatch.Patch,
+            QolFourTyresPerKindPatch.Patch,
+            CheatShopsBuyEverythingPatch.Patch,
+            StoreSpawnSuppliesPatch.Patch,
+            CarDrivingGoPatch.Patch,
+            QolInsertKeyPatch.Patch,
+            QolAutoIgnitionPatch.Patch,
+            QolKeepItemsInCarPatch.Patch,
+            CheatWeightlessItemsPatch.Patch,
+            QolPaintWholeCarPatch.Patch,
+            QolBasketCollectsPatch.Patch,
+            HelperKeyMenuPatch.Patch,
+        };
+
+        // Expected number of sites per count key in game 1.0; any other count aborts the patch.
+        internal static readonly Dictionary<string, int> ExpectedCounts = Collect(
+            CheatNoWearAndDrainPatch.Counts,
+            QolPriceInfoPatch.Counts,
+            QolDoorIconsPatch.Counts,
+            QolLootMarkersPatch.Counts,
+            CheatOpenDoorsPatch.Counts,
+            CheatNoBorderSearchPatch.Counts,
+            QolExtraButtonsPatch.Counts,
+            HelperIndicatorsPatch.Counts,
+            HelperPickUpKeysPatch.Counts,
+            CheatSpongeUnlimitedPatch.Counts,
+            CheatSuperCleanerPatch.Counts,
+            RepairKitSitesPatch.Counts,
+            CheatTyreKitUnlimitedPatch.Counts,
+            CheatTyreKitAlwaysRepairsPatch.Counts,
+            CheatWeatherPatch.Counts,
+            SceneStartPatch.Counts,
+            GfxThirdPersonPatch.Counts,
+            MenuStartPatch.Counts,
+            GfxNoDustCloudsPatch.Counts,
+            CheatCarNeverDirtyPatch.Counts,
+            CheatNoBorderFinesPatch.Counts,
+            CheatNoIllegalGoodsPatch.Counts,
+            CheatIgnoreStolenGoodsPatch.Counts,
+            CheatNoKarmaPatch.Counts,
+            CheatInfiniteMoneyPatch.Counts,
+            QolRepairedPartsValuePatch.Counts,
+            GfxSilentAlarmClockPatch.Counts,
+            GfxRemoveBackSeatBundlePatch.Counts,
+            QolMirrorPositionPatch.Counts,
+            CheatSuperRepairKitPatch.Counts,
+            QolMotelRoom1APatch.Counts,
+            CheatMotelGuestMoneyPatch.Counts,
+            GfxMotelNeighboursPatch.Counts,
+            CheatScrapyardPartsPatch.Counts,
+            CheatScrapyardGatePatch.Counts,
+            CheatWreckPartsPatch.Counts,
+            FixWreckBootPatch.Counts,
+            WheelFixedUpdatePatch.Counts,
+            CheatHighAccelerationPatch.Counts,
+            FixOdometerPatch.Counts,
+            QolOdometerMapKmPatch.Counts,
+            CataloguePagePatch.Counts,
+            QolLaikaMorePaintsPatch.Counts,
+            BorderUpdatePatch.Counts,
+            BorderOpenGatePatch.Counts,
+            QolAutoRoutePatch.Counts,
+            QolFourTyresPerKindPatch.Counts,
+            CheatShopsBuyEverythingPatch.Counts,
+            StoreSpawnSuppliesPatch.Counts,
+            CarDrivingGoPatch.Counts,
+            QolInsertKeyPatch.Counts,
+            QolAutoIgnitionPatch.Counts,
+            QolKeepItemsInCarPatch.Counts,
+            CheatWeightlessItemsPatch.Counts,
+            QolPaintWholeCarPatch.Counts,
+            QolBasketCollectsPatch.Counts,
+            HelperKeyMenuPatch.Counts);
+
+        static Dictionary<string, int> Collect(params Dictionary<string, int>[] parts)
+        {
+            var all = new Dictionary<string, int>();
+            foreach (var part in parts)
+            {
+                foreach (var e in part) { all.Add(e.Key, e.Value); }
+            }
+            return all;
+        }
+
+        // Returns the patched DLL. original: bytes of the original DLL (hash checked);
+        // modAssemblyPath: NorasJalopyMods.Game.dll, whose method signatures the hooks reference.
+        public static byte[] Patch(byte[] original, string modAssemblyPath)
+        {
+            if (Hashes.Sha256(original) != PatchInfo.OriginalHash) { throw new PatchException("The input is not the original Assembly-UnityScript.dll of Jalopy 1.0."); }
+            var counts = new Dictionary<string, int>();
+            using (var game = AssemblyDefinition.ReadAssembly(new MemoryStream(original), new ReaderParameters { InMemory = true }))
+            using (var mods = AssemblyDefinition.ReadAssembly(modAssemblyPath, new ReaderParameters { InMemory = true }))
+            {
+                if (mods.Name.Name != PatchInfo.ModAssemblyName) { throw new PatchException("Unexpected mod assembly " + mods.Name.Name + "."); }
+                var module = game.MainModule;
+                var refs = new ModReferences(module, mods.MainModule, game.Name.Name);
+
+                foreach (var step in Steps) { step(module, refs, counts); }
+
+                foreach (var e in ExpectedCounts)
+                {
+                    int n;
+                    counts.TryGetValue(e.Key, out n);
+                    if (n != e.Value) { throw new PatchException($"{e.Key}: {n} sites instead of {e.Value}."); }
+                }
+                var output = new MemoryStream();
+                game.Write(output);
+                return output.ToArray();
+            }
+        }
+
+        // References to methods of the mod assembly. Game types in their signatures (for example
+        // ObjectPickup) must point to the game module's own definitions; an imported reference
+        // would make the DLL reference itself.
+        internal sealed class ModReferences
+        {
+            readonly ModuleDefinition module;
+            readonly ModuleDefinition mods;
+            readonly string gameAssembly;
+
+            public ModReferences(ModuleDefinition module, ModuleDefinition mods, string gameAssembly)
+            {
+                this.module = module; this.mods = mods; this.gameAssembly = gameAssembly;
+            }
+
+            TypeReference Map(TypeReference t)
+            {
+                if (t.Scope is AssemblyNameReference a && a.Name == gameAssembly) { return module.GetType(t.FullName); }
+                return module.ImportReference(t);
+            }
+
+            public MethodReference Get(string type, string method)
+            {
+                var typeDef = mods.GetType(ModNamespace + type) ?? throw new PatchException($"Mod type {type} missing.");
+                var def = typeDef.Methods.SingleOrDefault(m => m.Name == method && m.IsPublic && m.IsStatic)
+                    ?? throw new PatchException($"Mod method {type}.{method} missing.");
+                var r = new MethodReference(def.Name, Map(def.ReturnType), module.ImportReference(def.DeclaringType)) { HasThis = false };
+                foreach (var p in def.Parameters) { r.Parameters.Add(new ParameterDefinition(p.Name, p.Attributes, Map(p.ParameterType))); }
+                return r;
+            }
+        }
+    }
+}

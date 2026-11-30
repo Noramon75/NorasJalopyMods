@@ -32,7 +32,7 @@ Requirements:
 - The game copy in `.local/data/Managed` (the default of the MSBuild property `GameManaged`), or anywhere else with `-p:GameManaged=<path>`.
 - For the scripts: bash (Linux, WSL, or Git Bash).
 
-Build the app (output in `src/App/bin/Release/net48`):
+Build the app (output in `src/Ui/bin/Release/net48`):
 
 ```bash
 dotnet build NorasJalopyMods.slnx -c Release -p:GameManaged="<path to the copy of Jalopy_Data/Managed>"
@@ -46,7 +46,7 @@ scripts/gate.sh
 
 On WSL with Windows PowerShell the gate also runs `tests/Windows/Test-Windows.ps1` (patch, binding, and windows on .NET Framework 4.8). Tests that need the game copy are skipped without it.
 
-Package (`dist/NorasJalopyMods-<version>.zip` with the app, `NorasJalopyMods.Core.dll`, `NorasJalopyMods.Game.dll`, `Mono.Cecil.dll`, and the texts in `src/App/package`):
+Package (`dist/NorasJalopyMods-<version>.zip` with the app, `NorasJalopyMods.Core.dll`, `NorasJalopyMods.Game.dll`, `Mono.Cecil.dll`, and the texts in `src/Ui/package`):
 
 ```bash
 scripts/package.sh
@@ -54,14 +54,14 @@ scripts/package.sh
 
 - Both scripts pass their arguments to `dotnet`, for example `scripts/gate.sh -p:GameManaged=<path>`.
 - The version is `VersionPrefix`/`VersionSuffix` in `Directory.Build.props`; the window title shows it (`v2.0`, a preview `v2.0-prev`). A package build adds its build number (`v2.0 (Build: 84)`), counted up by every run of `scripts/package.sh` in the untracked file `.local/data/build-number`.
-- The patched game DLL must have a known hash (`src/Core/PatchInfo.cs`); when the hooks change, the tests print the new hash.
+- The patched game DLL must have a known hash (`src/Core/Patching/PatchInfo.cs`); when the hooks change, the tests print the new hash.
 - The app icon is made from the game's Steam artwork and is not in the repository; the build embeds the file in the MSBuild property `AppIcon` (default `.local/data/app.ico`) when it exists, otherwise the app has the default icon.
 
 | Folder | Content |
 |---|---|
-| `src/App` | the Windows app |
+| `src/Ui` | the Windows app |
 | `src/Core` | app logic and patcher |
-| `src/Game` | the mod assembly loaded by the game |
+| `src/Game` | the mod assembly loaded by the game: shared code in `Shared`, one folder per game entity with one file per mod |
 | `src/Shared` | sources compiled into Core and Game |
 | `tests/Core.Tests` | xUnit tests (.NET 10) |
 | `tests/Windows` | checks on .NET Framework 4.8 |

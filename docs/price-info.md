@@ -1,6 +1,6 @@
 # Price ratings and Buy and sell value
 
-Two mods for the inspector notepad of the six trade goods. Their hook is listed in [architecture.md](architecture.md#hooks); the text is built in `src/Shared/PriceRating.cs`.
+Two mods for the inspector notepad of the six trade goods. Their hook is listed in [architecture.md](architecture.md#hooks); the text is built in `src/Game/Items/QolPriceInfo.Rules.cs`.
 
 ## The game's notepad
 

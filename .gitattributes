@@ -12,7 +12,7 @@
 # Windows scripts and texts shipped in the package
 *.bat text eol=crlf
 *.ps1 text eol=crlf
-src/App/package/*.txt text eol=crlf
+src/Ui/package/*.txt text eol=crlf
 
 # Documents
 *.md  text

@@ -17,7 +17,7 @@ if command -v powershell.exe >/dev/null && command -v wslpath >/dev/null && [ -f
   work="$win_tmp/njm-gate-$$"
   mkdir -p "$work"
   trap 'rm -rf "$work"' EXIT
-  cp -r src/App/bin/Release/net48 "$work/app"
+  cp -r src/Ui/bin/Release/net48 "$work/app"
   cp -r "$managed" "$work/managed"
   cp tests/Windows/Test-Windows.ps1 "$work/"
   powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(wslpath -w "$work/Test-Windows.ps1")" \

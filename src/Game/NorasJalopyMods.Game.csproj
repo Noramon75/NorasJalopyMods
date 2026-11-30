@@ -15,8 +15,14 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>
+  <!--
+    The file suffix decides the assembly: X.cs is game code (this project), X.Patch.cs the app side
+    of a mod (catalog entry and patch sites, compiled into Core), X.Rules.cs engine-free rules
+    compiled into both. src/Shared is compiled into both as well.
+  -->
   <ItemGroup>
-    <Compile Include="../Shared/*.cs" Link="Shared/%(Filename)%(Extension)" />
+    <Compile Remove="**/*.Patch.cs" />
+    <Compile Include="../Shared/**/*.cs" Link="Shared/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="UnityEngine"><HintPath>$(GameManaged)/UnityEngine.dll</HintPath><Private>false</Private></Reference>
