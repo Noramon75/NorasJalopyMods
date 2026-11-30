@@ -26,6 +26,8 @@ namespace NorasJalopyMods
                 case "town": return a.Length > 1 ? Town((int)Number(a[1])) : DevHelp.Usage("town");
                 case "route": return a.Length > 1 && a[1].ToLowerInvariant() == "create" ? DevRoute.Create(a) : a.Length > 1 && a[1].ToLowerInvariant() == "reroll" ? DevWorld.Reroll() : Route(a.Length > 1 ? (int)Number(a[1]) : 0);
                 case "map": return DevWorld.Map();
+                case "book": return Book(a);
+                case "guests": return Guests();
                 case "inspect": return a.Length < 2 ? DevHelp.Usage("inspect") : Inspect(a[1], a.Length > 2 ? Math.Max(1, (int)Number(a[2])) : 1);
                 case "set": return a.Length != 4 ? DevHelp.Usage("set") : SetField(a[1], a[2], a[3]);
                 case "overlay": return DevWorld.Overlay();
@@ -52,6 +54,7 @@ namespace NorasJalopyMods
                 case "time": return a.Length > 1 ? SetTime(Number(a[1])) : DevHelp.Usage("time");
                 case "money": return a.Length > 1 ? Money((int)Number(a[1])) : DevHelp.Usage("money");
                 case "sit": return Sit();
+                case "getout": return GetOut();
                 case "drive": return Drive();
                 case "view": return View(a.Length > 1 ? a[1].ToLowerInvariant() : "");
                 default: return "unknown command " + a[0] + "; type help";
@@ -538,6 +541,11 @@ namespace NorasJalopyMods
             RouteGenerator g = Scene.Route();
             if (g == null) { return "no route generator"; }
             if (level < 1 || level > 6) { return "town 1..6 (Dresden, Sturovo, Letenye, Dubrovnik, Malko Tarnovo, Istanbul)"; }
+            // The wake-up moves the player while the seat holds him as its child: he stays broken
+            // (RigidbodyController.FixedUpdate throws every frame) and the game ended soon after.
+            RigidbodyController seated = null;
+            Player.Controller(ref seated);
+            if (seated != null && (seated.driving || Player.IsSat(seated.seatObj))) { return "the player sits in the car; getout first"; }
             foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsOfType(typeof(Hub_CitySpawn))) { UnityEngine.Object.Destroy(((Hub_CitySpawn)o).gameObject); }
             g.spawnedHub = null;
             g.routeLevel = level;
@@ -702,6 +710,104 @@ namespace NorasJalopyMods
             if (car == null || car.playerSeat == null) { return "no driver's seat"; }
             car.playerSeat.SendMessage("Trigger", SendMessageOptions.DontRequireReceiver);
             return "sitting down";
+        }
+
+        // The motel guests behind the room doors (doorKnocking.personalityType, rolled by
+        // MotelLogic.SetGuests; the doorKnocking sits up to two levels above roomDoors[i]): 1 shady
+        // (money under the door at the first knock), 2 angry, 0 silent. The player's room is marked.
+        static string Guests()
+        {
+            var sb = new StringBuilder();
+            int shady = 0, angry = 0, silent = 0;
+            string[] rooms = { "1A", "1B", "2A", "2B", "2C" };
+            foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsOfType(typeof(MotelLogic)))
+            {
+                MotelLogic motel = (MotelLogic)o;
+                if (motel.roomDoors == null) { continue; }
+                for (int i = 0; i < motel.roomDoors.Length; i++)
+                {
+                    doorKnocking d = null;
+                    for (Transform t = motel.roomDoors[i] == null ? null : motel.roomDoors[i].transform; t != null && d == null; t = t.parent) { d = t.GetComponent(typeof(doorKnocking)) as doorKnocking; }
+                    if (d == null) { continue; }
+                    bool own = i == motel.roomNumber;
+                    string type = d.personalityType == 1 ? "shady" : d.personalityType == 2 ? "angry" : "silent";
+                    if (!own) { if (d.personalityType == 1) { shady++; } else if (d.personalityType == 2) { angry++; } else { silent++; } }
+                    sb.Append('\n').Append(i < rooms.Length ? rooms[i] : i.ToString(CultureInfo.InvariantCulture)).Append(' ').Append(type).Append(own ? " (the player's room)" : "");
+                }
+            }
+            return shady + " shady, " + angry + " angry, " + silent + " silent behind the other rooms" + sb;
+        }
+
+        // The travel book as the player uses it: "book open" is the click on the book
+        // (MapLogic.PickUp; it opens with a tween and sets isBookOpen at its end), "book route <n>"
+        // the click on route n of the open page (MapRelay.LockMap, which the click runs when the
+        // route text is highlighted), "book" whether it is open.
+        static string Book(string[] a)
+        {
+            MapLogic map = UnityEngine.Object.FindObjectOfType(typeof(MapLogic)) as MapLogic;
+            if (map == null) { return "no travel book"; }
+            string what = a.Length > 1 ? a[1].ToLowerInvariant() : "";
+            if (what == "") { return "travel book " + (map.isBookOpen ? "open" : "closed"); }
+            if (what == "open")
+            {
+                if (map.isBookOpen) { return "the travel book is open already"; }
+                map.PickUp();
+                return "opening the travel book";
+            }
+            if (what == "route" && a.Length > 2)
+            {
+                if (!map.isBookOpen) { return "the travel book is closed; book open first"; }
+                RouteGenerator g = Scene.Route();
+                int n = (int)Number(a[2]);
+                GameObject text = g == null ? null : n == 1 ? g.mapText1 : n == 2 ? g.mapText2 : n == 3 ? g.mapText3 : null;
+                MapRelay relay = text == null ? null : text.GetComponent(typeof(MapRelay)) as MapRelay;
+                if (relay == null) { return "no route " + n + " in the book"; }
+                if (!text.activeInHierarchy) { return "route " + n + " is not on the open page"; }
+                if (relay.mapIsLocked) { return "route " + n + " is locked"; }
+                relay.LockMap();
+                return "route " + n + " clicked in the book (" + relay.distance + ")";
+            }
+            return DevHelp.Usage("book");
+        }
+
+        // Out of the car as the player does it: the car's exit (DoorExitLogic on Frame/DoorExit) is
+        // active only while the driver's door is open, so the door is opened first (the click on it,
+        // DoorLogic.Trigger) when needed; once the exit is active its Trigger runs (off the seat,
+        // tweened to the door's exit point).
+        static string GetOut()
+        {
+            RigidbodyController player = null;
+            Player.Controller(ref player);
+            if (player == null || !Player.IsSat(player.seatObj)) { return "the player does not sit in the car"; }
+            if (player.driving) { return "the player drives; leave driving mode first"; }
+            CarLogic car = Scene.LogicOf(Scene.CarObject());
+            if (car == null) { return "no car"; }
+            DoorExitLogic exit = null;
+            foreach (DoorExitLogic e in car.transform.root.GetComponentsInChildren<DoorExitLogic>(true))
+            {
+                if (exit == null || e.seatObj == player.seatObj) { exit = e; }
+            }
+            if (exit == null) { return "no door exit in the car"; }
+            if (DevConsole.Instance == null) { return "no console object"; }
+            DevConsole.Instance.StartCoroutine(GetOutThroughDoor(car, exit));
+            return exit.gameObject.activeInHierarchy ? "getting out" : "opening the driver's door, then getting out";
+        }
+
+        static System.Collections.IEnumerator GetOutThroughDoor(CarLogic car, DoorExitLogic exit)
+        {
+            if (!exit.gameObject.activeInHierarchy)
+            {
+                DoorLogic door = car.leftDoor == null ? null : car.leftDoor.GetComponentInChildren<DoorLogic>();
+                if (door == null) { DevConsole.Instance.Report("getout: no driver's door"); yield break; }
+                door.gameObject.SendMessage("Trigger", SendMessageOptions.DontRequireReceiver);
+                float until = Time.realtimeSinceStartup + 3f;
+                while (!exit.gameObject.activeInHierarchy && Time.realtimeSinceStartup < until) { yield return null; }
+                if (!exit.gameObject.activeInHierarchy) { DevConsole.Instance.Report("getout: the exit did not become active with the door open"); yield break; }
+                // Start (which finds the camera) runs before the first Update of the activated exit.
+                yield return null;
+            }
+            exit.Trigger();
+            DevConsole.Instance.Report("getout: out at " + exit.name);
         }
 
         // A click on the steering wheel (driving mode), refused for the same reasons as the game's.

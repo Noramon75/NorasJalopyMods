@@ -19,7 +19,7 @@ namespace NorasJalopyMods
     // shows three times it), the odometer CarLogic.actualOdometer (CarControleScript.totalDistance / 32).
     internal static class DevCar
     {
-        internal const string Usage = "car | car fuel|mix|water|battery|condition|tyres|dirt|odometer <n> | engine on|off | speed <s>";
+        internal const string Usage = "car | car fuel|mix|water|battery|condition|tyres|dirt|odometer <n> | car drop <height> <spin> | engine on|off | speed <s>";
 
         static readonly string[] PartKeys = { "engine", "carburettor", "airfilter", "coil", "tank", "battery", "water" };
         static readonly string[] TyreKeys = { "fl", "fr", "rl", "rr" };
@@ -37,6 +37,7 @@ namespace NorasJalopyMods
             CarPerformance perf = car.GetComponent(typeof(CarPerformance)) as CarPerformance;
             if (perf == null) { return "no CarPerformance"; }
             if (a.Length == 1) { return State(car, perf); }
+            if (a.Length == 4 && a[1].ToLowerInvariant() == "drop") { return Drop(car, a[2], a[3]); }
             if (a.Length != 3) { return DevHelp.Usage("car"); }
             float n;
             if (!float.TryParse(a[2], NumberStyles.Float, CultureInfo.InvariantCulture, out n)) { return "not a number: " + a[2]; }
@@ -124,6 +125,7 @@ namespace NorasJalopyMods
                 .Append(", dirt ").Append(Num(Dirt(car)))
                 .Append(", weight ").Append(perf.totalCarWeight).Append(" (boot ").Append(perf.carBootWeight).Append(", extras ").Append(perf.carExtrasWeight).Append(')')
                 .Append(body != null ? ", mass " + Num(body.mass) : "");
+            sb.Append("\nexhaust ").Append(Exhaust(car));
             return sb.ToString();
         }
 
@@ -202,6 +204,36 @@ namespace NorasJalopyMods
             aim.target = part.gameObject;
             sponge.Action();
             return "sponge on " + part.name + ": " + before + " before (car shows the result a moment later)";
+        }
+
+        // "car drop <height> <spin>": the car lifted by height units and let fall, rolling at spin
+        // radians per second about its forward axis (as after leaving a ramp at an angle); its tilt
+        // (angle between its up axis and the world's) is sampled every 0.1 s for 1.5 s.
+        static string Drop(CarLogic car, string height, string spin)
+        {
+            Rigidbody body = Scene.Body(car.transform);
+            if (body == null) { return "no car body"; }
+            float h, s;
+            if (!float.TryParse(height, NumberStyles.Float, CultureInfo.InvariantCulture, out h) || !float.TryParse(spin, NumberStyles.Float, CultureInfo.InvariantCulture, out s)) { return DevHelp.Usage("car"); }
+            if (DevConsole.Instance == null) { return "no console object"; }
+            body.velocity = Vector3.zero;
+            body.position += Vector3.up * h;
+            body.transform.position = body.position;
+            body.angularVelocity = body.transform.forward * s;
+            DevConsole.Instance.StartCoroutine(SampleTilt(body));
+            return "car lifted " + Num(h) + " units, rolling at " + Num(s) + " rad/s";
+        }
+
+        static System.Collections.IEnumerator SampleTilt(Rigidbody body)
+        {
+            var sb = new StringBuilder("tilt samples (degrees):");
+            float end = Time.realtimeSinceStartup + 1.5f;
+            while (Time.realtimeSinceStartup < end && body != null)
+            {
+                sb.Append(' ').Append(Vector3.Angle(body.transform.up, Vector3.up).ToString("0", CultureInfo.InvariantCulture));
+                yield return new WaitForSeconds(0.1f);
+            }
+            DevConsole.Instance.Report(sb.ToString());
         }
 
         internal static string Engine(string[] a)
@@ -298,6 +330,16 @@ namespace NorasJalopyMods
                 }
             }
             return "?";
+        }
+
+        // CarLogic.exhaust (the exhaust smoke, active while the engine runs) and how many of its
+        // renderers draw (No particles from the car switches them off).
+        static string Exhaust(CarLogic car)
+        {
+            if (car.exhaust == null) { return "-"; }
+            int on = 0, all = 0;
+            foreach (Renderer r in car.exhaust.GetComponentsInChildren<Renderer>(true)) { all++; if (r.enabled) { on++; } }
+            return (car.exhaust.activeInHierarchy ? "active" : "inactive") + ", " + on + " of " + all + " renderers on";
         }
 
         static GameObject[] DirtObjects(CarLogic car)
