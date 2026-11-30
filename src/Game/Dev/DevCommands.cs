@@ -28,6 +28,7 @@ namespace NorasJalopyMods
                 case "map": return DevWorld.Map();
                 case "book": return Book(a);
                 case "guests": return Guests();
+                case "ahead": return Ahead(a.Length > 1 ? Number(a[1]) : 300f, a.Length > 2 ? Number(a[2]) : 20f);
                 case "inspect": return a.Length < 2 ? DevHelp.Usage("inspect") : Inspect(a[1], a.Length > 2 ? Math.Max(1, (int)Number(a[2])) : 1);
                 case "set": return a.Length != 4 ? DevHelp.Usage("set") : SetField(a[1], a[2], a[3]);
                 case "overlay": return DevWorld.Overlay();
@@ -710,6 +711,32 @@ namespace NorasJalopyMods
             if (car == null || car.playerSeat == null) { return "no driver's seat"; }
             car.playerSeat.SendMessage("Trigger", SendMessageOptions.DontRequireReceiver);
             return "sitting down";
+        }
+
+        // The ground ahead of the car along its heading: the height of the highest solid surface
+        // below a point 30 units up, every step units up to distance; for finding hills.
+        static string Ahead(float distance, float step)
+        {
+            CarLogic car = Scene.LogicOf(Scene.CarObject());
+            Rigidbody body = car == null ? null : Scene.Body(car.transform);
+            if (body == null) { return "no car"; }
+            if (step < 1f) { step = 1f; }
+            Vector3 forward = body.transform.forward;
+            forward.y = 0f;
+            forward.Normalize();
+            var sb = new StringBuilder("ground ahead (distance: height):");
+            for (float d = 0f; d <= distance; d += step)
+            {
+                Vector3 p = body.position + forward * d;
+                float best = float.MinValue;
+                foreach (RaycastHit hit in Physics.RaycastAll(p + Vector3.up * 30f, Vector3.down, 80f))
+                {
+                    if (hit.collider == null || hit.collider.isTrigger || hit.transform.IsChildOf(body.transform)) { continue; }
+                    if (hit.point.y > best) { best = hit.point.y; }
+                }
+                sb.Append(' ').Append(d.ToString("0", CultureInfo.InvariantCulture)).Append(':').Append(best == float.MinValue ? "-" : best.ToString("0.0", CultureInfo.InvariantCulture));
+            }
+            return sb.ToString();
         }
 
         // The motel guests behind the room doors (doorKnocking.personalityType, rolled by
