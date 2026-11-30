@@ -6,6 +6,7 @@ Mods of the border control (`src/Game/Border`): No border search, No border fine
 
 - Driving fines: `CarLogic.penaltyFare` rises by 10 for each red light (`TrafficLightPenalty`) and each collision with another car faster than `CarCollisions.fineVelocity`; the border charges it (`DrivingFine`), also when the guard does not search. It also raises the chance of a search. It is not saved.
 - Goods: the boot and crate searches (`PerformBootSearch`, `PerformCrateSearch`) take away banned trade goods and unpaid items and count them (an item that is not a trade good and has `ObjectPickup.isPurchased` false counts as stolen; Ignore stolen goods makes the searches read it as paid, so stolen goods stay, cost nothing, and the guard says nothing about them); `BannedGoodsSearch` then charges 10 per item. Without enough money the fine is owed at the next border (`RepayFine`, not saved).
+- What the boot search sees: `PerformBootSearch` looks only at the items lying directly in the boot's single slots (`InventoryLogic.inventorySlots`) and, in the large slots (`slot3x2x3`), only into baskets (object ID 210). An item that takes a larger slot is never checked, whether stolen or banned. Checked in game (game 1.0): with the search forced, a stolen water bottle and the banned good were taken, while a stolen engine repair kit and a stolen tyre repair kit stayed.
 
 Karma, the overnight swap of stolen goods, is separate from the border: [world.md](world.md#stolen-goods-stay).
 
@@ -31,7 +32,7 @@ The achievement logic is unchanged. `WineAchievementCheck` runs on the no-search
 ### Verification status
 
 - `src/test/Test-JalopyMod.ps1`: all nine starts in the papers check are `NoSearch`, and all combinations build with known hashes.
-- Checked in game (version 1.2.0): not verifiable; the search is random, so a passage without search does not show whether the cheat acted.
+- Checked in game (game 1.0): with the search forced through the game's own roll, the guard did not search and stolen and banned goods stayed; without the cheat he searched the boot. Without a driving fine the roll is 0 to 99 plus 5 per annoyed motel guest (`Director.guestAnnoyance`, capped at 100), and up to 75 means no search, so 16 or more annoyed guests make every roll a search.
 
 ## No border fines
 
