@@ -15,6 +15,7 @@ namespace NorasJalopyMods
             Start("menu revving", () => MenuRevving.Attach(menu));
 #if DEV_CONSOLE
             Start("dev console", () => DevConsole.Attach());
+            Start("dev auto start", () => DevAutoStart.Menu(menu));
 #endif
         }
 

@@ -247,6 +247,13 @@ namespace NorasJalopyMods
             Output(text);
         }
 
+        // For code that runs before or beside the console's own commands.
+        internal static void Say(string text)
+        {
+            if (instance != null) { instance.Output(text); }
+            else { Log(Level.Info, "dev: " + text); }
+        }
+
         void Output(string text)
         {
             foreach (string l in text.Split('\n')) { lines.Add(l); }
