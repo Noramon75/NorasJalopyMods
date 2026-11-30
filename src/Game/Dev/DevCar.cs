@@ -16,7 +16,7 @@ namespace NorasJalopyMods
     // durability, currentFuelAmount of totalFuelAmount and fuelMix on the fuel tank, charge on the
     // battery, currentWaterCharges of totalWaterCharges on the water tank. Dirt is the alpha of the
     // dirt overlays (CarLogic.*DirtObj). The speed is CarControleScript.currentSpeed (the needle
-    // shows three times it), the odometer CarLogic.actualOdometer.
+    // shows three times it), the odometer CarLogic.actualOdometer (CarControleScript.totalDistance / 32).
     internal static class DevCar
     {
         internal const string Usage = "car | car fuel|mix|water|battery|condition|tyres|dirt|odometer <n> | engine on|off | speed <s>";
@@ -66,9 +66,15 @@ namespace NorasJalopyMods
                     int overlays = SetDirt(car, Mathf.Clamp01(n));
                     return overlays + " dirt overlays at " + Num(Mathf.Clamp01(n));
                 case "odometer":
+                    // CarLogic.SetOdometer would read the distance back from the save; this does its
+                    // other steps: the distance (32 per odometer unit), the counter, the dials.
+                    CarControleScript control = Control(car);
+                    if (control == null) { return "no CarControleScript"; }
+                    control.totalDistance = n * 32f;
                     car.actualOdometer = (int)n;
-                    car.SetOdometer();
-                    return "odometer " + car.actualOdometer;
+                    foreach (GameObject dial in car.odometerDials) { if (dial != null) { Vector3 e = dial.transform.localEulerAngles; e.z = 0f; dial.transform.localEulerAngles = e; } }
+                    car.SetOdometerUp(car.actualOdometer);
+                    return "odometer " + car.actualOdometer + " (distance " + Num(control.totalDistance) + ")";
                 default:
                     return DevHelp.Usage("car");
             }

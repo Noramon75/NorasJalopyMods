@@ -80,6 +80,8 @@ namespace NorasJalopyMods
                     .Append(", weather ").Append(InfoStrings.Weather(g.currentWeatherCondition))
                     .Append(", town ").Append(g.spawnedHub != null ? g.spawnedHub.name + " " + At(g.spawnedHub.transform.position) : g.startingEnvironment != null ? g.startingEnvironment.name + " " + At(g.startingEnvironment.transform.position) : "-");
             }
+            Wallet wallet = UnityEngine.Object.FindObjectOfType(typeof(Wallet)) as Wallet;
+            if (wallet != null) { sb.Append("\nmoney ").Append(wallet.totalWealth.ToString("0.##", CultureInfo.InvariantCulture)); }
             DNC_DayNight cycle = UnityEngine.Object.FindObjectOfType(typeof(DNC_DayNight)) as DNC_DayNight;
             if (cycle != null) { sb.Append("\ntime ").Append(cycle.timeInHours.ToString("0.00", CultureInfo.InvariantCulture)).Append(" h"); }
             Camera cam = Camera.main;

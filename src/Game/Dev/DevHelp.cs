@@ -32,7 +32,7 @@ namespace NorasJalopyMods
             new Entry("state", "state", "scene, player, car, route, town, time",
                 "Prints the scene and time scale, the player's position (on foot or seated), the car's",
                 "position, speed and engine, the route level (out or home), the chosen route, the weather,",
-                "the town, the time of day, and the main camera's clip planes."),
+                "the town, the money, the time of day, and the main camera's clip planes."),
             new Entry("get", "get pos player|car", "position and heading",
                 "get pos player: the player's position and heading",
                 "get pos car: the car's position and heading",
