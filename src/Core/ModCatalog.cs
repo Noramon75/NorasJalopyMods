@@ -59,8 +59,9 @@ namespace NorasJalopyMods.Core
         // A switch plus a drop-down list: off = the first option (the game),
         // on = the option chosen in the list, which holds the other options.
         public bool SwitchWithList { get; set; }
-        // Steam achievements the mod prevents or endangers (null: none); the app shows a red trophy
-        // with this text as its tooltip.
+        // Steam achievements the mod prevents or endangers (null: none); the app shows a trophy with
+        // this text as its tooltip: red for "Prevents: " and "Endangers: ", orange for
+        // "May prevent: " (only under a condition the player can check, such as items still missing).
         public string Achievements { get; set; }
         // More text behind a "?" next to the name (for example the default keys).
         public string Help { get; set; }
@@ -312,6 +313,13 @@ namespace NorasJalopyMods.Core
                 Key = ModKeys.AutoIgnition, Name = "Automatic ignition", Tab = ModTab.QualityOfLife, Category = "Driving",
                 Description = "In the driver's seat with the key inserted, holding accelerate or reverse starts the engine and drives off.",
                 Help = "Holding accelerate or reverse cranks the engine like holding the ignition key; battery, fuel, and parts decide as in the game whether it starts. After a failed start, press again. Once the engine runs with the key still held, the handbrake is released as with a click on the steering wheel. Gamepads are not covered.",
+            },
+            new ModInfo
+            {
+                Key = ModKeys.UncleRidesAlong, Name = "Uncle rides along", Tab = ModTab.QualityOfLife, Category = "Driving",
+                Description = "After the story, the uncle sits in the passenger seat again. His suitcase there is hidden.",
+                Help = "Only when the story was already finished when you loaded the game, so not on the morning right after his farewell. He is only shown: he does not talk, and the story stays finished.\n\nThe suitcase holds the uncle's letters; while it is hidden they cannot be read.",
+                Achievements = "May prevent: the letter achievements (\"State Denial, August 1989\" ... \"Goodbye\", read the uncle's letter in each country) while diary stamps are still missing. After the story the letters are read at the suitcase on the passenger seat, which this mod hides.",
             },
             new ModInfo
             {

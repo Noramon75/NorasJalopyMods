@@ -48,6 +48,7 @@ namespace NorasJalopyMods
         public const string NoDustClouds = "NoDustClouds";
         public const string ThirdPerson = "ThirdPerson";
         public const string LaikaDriver = "LaikaDriver";
+        public const string UncleRidesAlong = "UncleRidesAlong";
         public const string MenuRevving = "MenuRevving";
         public const string PreCompile = "PreCompile";
         public const string WreckBootFix = "WreckBootFix";

@@ -17,6 +17,7 @@ namespace NorasJalopyMods.App
         internal const string WarningSign = "⚠";
         const string WarningMark = " ⚠";
         const string TrophySign = "\U0001F3C6";
+        const string MayPrevent = "May prevent: ";
         const int ChoiceWidth = 150;
 
         internal static readonly ModTab[] Order = { ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats, ModTab.Graphics };
@@ -148,8 +149,10 @@ namespace NorasJalopyMods.App
             }
             if (!string.IsNullOrEmpty(mod.Achievements))
             {
-                // Red trophy: the mod prevents or endangers achievements; the tooltip names them.
-                var trophy = new Label { Text = TrophySign, AutoSize = true, Margin = new Padding(0, 3, 3, 0), ForeColor = Color.Firebrick, Cursor = Cursors.Help, Font = new Font("Segoe UI Symbol", Font.Size) };
+                // Trophy: red when the mod prevents or endangers achievements, orange when it may
+                // prevent them under a condition (ModInfo.Achievements); the tooltip names them.
+                Color tone = mod.Achievements.StartsWith(MayPrevent, StringComparison.Ordinal) ? Color.DarkOrange : Color.Firebrick;
+                var trophy = new Label { Text = TrophySign, AutoSize = true, Margin = new Padding(0, 3, 3, 0), ForeColor = tone, Cursor = Cursors.Help, Font = new Font("Segoe UI Symbol", Font.Size) };
                 tips.SetToolTip(trophy, mod.Achievements);
                 line.Controls.Add(trophy);
             }
