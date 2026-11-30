@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -41,6 +42,7 @@ namespace NorasJalopyMods
                 case "car": return DevCar.Run(a);
                 case "click": return a.Length > 1 ? ClickArgs(a) : DevHelp.Usage("click");
                 case "engine": return DevCar.Engine(a);
+                case "use": return DevCar.Use(a);
                 case "speed": return DevCar.Speed(a);
                 case "cam": return Cam(a);
                 case "find": return a.Length > 1 ? Find(a[1]) : DevHelp.Usage("find");
@@ -378,13 +380,26 @@ namespace NorasJalopyMods
         }
 
         // Active game objects whose name contains the text (at most 12): path, position, renderer.
+        // Nearest to the camera first, the game's objects before the mods' own (roots named
+        // NorasJalopyMods...): the Mini Laika's hundreds of cloned car parts would otherwise fill the list.
         static string Find(string text)
         {
             var sb = new StringBuilder();
             int found = 0;
+            var matches = new List<GameObject>();
+            var own = new List<GameObject>();
             foreach (GameObject go in UnityEngine.Object.FindObjectsOfType(typeof(GameObject)))
             {
                 if (go.name.IndexOf(text, StringComparison.OrdinalIgnoreCase) < 0) { continue; }
+                (go.transform.root.name.StartsWith("NorasJalopyMods", StringComparison.Ordinal) ? own : matches).Add(go);
+            }
+            Vector3 from = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
+            Comparison<GameObject> nearest = (x, y) => (x.transform.position - from).sqrMagnitude.CompareTo((y.transform.position - from).sqrMagnitude);
+            matches.Sort(nearest);
+            own.Sort(nearest);
+            matches.AddRange(own);
+            foreach (GameObject go in matches)
+            {
                 if (++found > 12) { continue; }
                 string path = go.name;
                 for (Transform t = go.transform.parent; t != null; t = t.parent) { path = t.name + "/" + path; }

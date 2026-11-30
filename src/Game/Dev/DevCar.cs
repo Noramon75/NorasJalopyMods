@@ -21,6 +21,13 @@ namespace NorasJalopyMods
     {
         internal const string Usage = "car | car fuel|mix|water|battery|condition|tyres|dirt|odometer <n> | engine on|off | speed <s>";
 
+        static readonly string[] PartKeys = { "engine", "carburettor", "airfilter", "coil", "tank", "battery", "water" };
+        static readonly string[] TyreKeys = { "fl", "fr", "rl", "rr" };
+        // The body sections a sponge wipes: the FrameDirt flag of the clicked part and the dirt
+        // overlay it fades (CarLogic field), as Sponge.Action pairs them.
+        static readonly string[] FrameKeys = { "frontFrame", "rearFrame", "leftFrontFrame", "leftDoorFrame", "leftRearFrame", "rightFrontFrame", "rightDoorFrame", "rightRearFrame" };
+        static readonly string[] FrameOverlays = { "frntDirtObj", "rearDirtObj", "frntlsideDirtObj", "doorlsideDirtObj", "rearlsideDirtObj", "frntrsideDirtObj", "doorrsideDirtObj", "rearrsideDirtObj" };
+
         static readonly string[] PartNames = { "engine", "carburettor", "air filter", "ignition coil", "fuel tank", "battery", "water tank" };
 
         internal static string Run(string[] a)
@@ -118,6 +125,83 @@ namespace NorasJalopyMods
                 .Append(", weight ").Append(perf.totalCarWeight).Append(" (boot ").Append(perf.carBootWeight).Append(", extras ").Append(perf.carExtrasWeight).Append(')')
                 .Append(body != null ? ", mass " + Num(body.mass) : "");
             return sb.ToString();
+        }
+
+        // "use <part>": a held repair item acts on a part of the car as the game's click on that part
+        // does with the item in the first hand slot (DragRigidbody.Update). The console takes the held
+        // item that fits (the tyre repair kit for a tyre, else a repair kit or the tool rack spanner)
+        // and first moves it into the first slot as the game's hand keys do (Swap2With1, Swap3With1):
+        // a used-up kit's RepairKit.Destroy empties the first slot, whatever it holds. a repair kit or tyre repair kit gets
+        // RepairKit.Action, the tool rack spanner ToolRackAction, each only below the limit the
+        // click checks (durability, or durability x level for the rack). The repair itself runs as
+        // the kit's animation; "car" shows the result a moment later.
+        internal static string Use(string[] a)
+        {
+            if (a.Length != 2) { return DevHelp.Usage("use"); }
+            CarLogic car = Scene.LogicOf(Scene.CarObject());
+            CarPerformance perf = car == null ? null : car.GetComponent(typeof(CarPerformance)) as CarPerformance;
+            if (perf == null) { return "no car"; }
+            int frame = Array.FindIndex(FrameKeys, k => string.Equals(k, a[1], StringComparison.OrdinalIgnoreCase));
+            if (frame >= 0) { return Wipe(car, frame); }
+            string key = a[1].ToLowerInvariant();
+            int i = Array.IndexOf(PartKeys, key);
+            int t = Array.IndexOf(TyreKeys, key);
+            GameObject part = i >= 0 ? Parts(perf)[i] : t >= 0 ? Tyres(perf)[t] : null;
+            if (i < 0 && t < 0) { return DevHelp.Usage("use"); }
+            EngineComponent c = Component(part);
+            if (c == null) { return "no " + key + " installed"; }
+            DragRigidbody hands = PlayerHands.Get();
+            if (hands == null) { return "no hands"; }
+            GameObject held = null;
+            RepairKit kit = null;
+            GameObject[] slots = PlayerHands.Held(hands);
+            int slot = -1;
+            for (int s = 0; s < slots.Length && kit == null; s++)
+            {
+                RepairKit k = slots[s] == null ? null : slots[s].GetComponent(typeof(RepairKit)) as RepairKit;
+                if (k != null && k.isTyreRepairKit == (t >= 0)) { held = slots[s]; kit = k; slot = s; }
+            }
+            if (kit == null) { return "no " + (t >= 0 ? "tyre repair kit" : "repair kit or tool rack spanner") + " in the hands"; }
+            if (slot == 1) { hands.Swap2With1(); }
+            if (slot == 2) { hands.Swap3With1(); }
+            string before = key + " " + Num(c.condition) + "/" + Num(c.durability) + ", " + held.name + " used " + Num(kit.spannerDamageLvl);
+            if (kit.isToolRack)
+            {
+                if (c.condition >= c.durability * kit.spannerDamageLvl) { kit.ToolRackUnAction(part); return "tool rack: " + before + ", nothing to repair (the click's limit)"; }
+                kit.ToolRackAction(part);
+                return "tool rack on " + before;
+            }
+            if (c.condition >= c.durability) { return before + ": at its durability, the click does nothing"; }
+            kit.Action(part);
+            return held.name + " on " + before;
+        }
+
+        // A sponge wipe as the click does it: the player's aim (the sponge's ObjectInteractions.target)
+        // on the body section's FrameDirt part, then Sponge.Action. It wipes while the sponge has
+        // uses (cleanness) and the section has dirt; each wipe counts for the cleaning achievement
+        // (CarLogic.cleanedTimes, saved; from 50 on every wipe unlocks it), so the console refuses the
+        // wipe that would reach 50. Beyond 50 the game has unlocked it already.
+        static string Wipe(CarLogic car, int frame)
+        {
+            if (car.cleanedTimes == 49) { return "not wiped: the car was cleaned 49 times, the next wipe would unlock the cleaning achievement (50)"; }
+            DragRigidbody hands = PlayerHands.Get();
+            GameObject held = hands == null ? null : hands.isHolding1;
+            Sponge sponge = held == null ? null : held.GetComponent(typeof(Sponge)) as Sponge;
+            if (sponge == null) { return "no sponge in the first hand slot"; }
+            ObjectInteractions aim = held.GetComponent(typeof(ObjectInteractions)) as ObjectInteractions;
+            if (aim == null) { return "the sponge has no ObjectInteractions"; }
+            FrameDirt part = null;
+            foreach (FrameDirt d in car.transform.root.GetComponentsInChildren<FrameDirt>(true))
+            {
+                FieldInfo flag = typeof(FrameDirt).GetField(FrameKeys[frame]);
+                if (flag != null && (bool)flag.GetValue(d)) { part = d; break; }
+            }
+            if (part == null) { return "no FrameDirt part for " + FrameKeys[frame]; }
+            GameObject overlay = typeof(CarLogic).GetField(FrameOverlays[frame]).GetValue(car) as GameObject;
+            string before = FrameKeys[frame] + " dirt " + (overlay != null && overlay.renderer != null ? Num(overlay.renderer.material.color.a) : "-") + ", sponge uses " + sponge.cleanness + ", cleaned " + car.cleanedTimes + " times";
+            aim.target = part.gameObject;
+            sponge.Action();
+            return "sponge on " + part.name + ": " + before + " before (car shows the result a moment later)";
         }
 
         internal static string Engine(string[] a)

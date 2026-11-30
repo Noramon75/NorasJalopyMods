@@ -251,14 +251,35 @@ namespace NorasJalopyMods
                 + parts.Count + " parts on shelves, " + yard.spawnLocs.Count + " free slots, " + yard.spawnCatalogue.Count + " part types not used");
             sb.Append("\nfree slots by height:");
             foreach (KeyValuePair<int, int> pair in heights) { sb.Append(' ').Append((pair.Key / 10f).ToString("0.0", CultureInfo.InvariantCulture)).Append(':').Append(pair.Value); }
-            for (int i = 0; i < parts.Count && i < MaxLines - 2; i++)
+            sb.Append('\n').Append(Gate(yard));
+            for (int i = 0; i < parts.Count && i < MaxLines - 3; i++)
             {
                 EngineComponent c = (EngineComponent)parts[i].GetComponent(typeof(EngineComponent));
                 sb.Append('\n').Append(parts[i].name).Append(' ').Append(Num(c.condition)).Append('/').Append(Num(c.durability))
                     .Append(" at ").Append(DevCommands.At(parts[i].transform.position));
             }
-            if (parts.Count > MaxLines - 2) { sb.Append("\n... ").Append(parts.Count - (MaxLines - 2)).Append(" more"); }
+            if (parts.Count > MaxLines - 3) { sb.Append("\n... ").Append(parts.Count - (MaxLines - 3)).Append(" more"); }
             return sb.ToString();
+        }
+
+        // The entrance gate's four parts and whether its lever would open it: the check of
+        // ScrapYard.CancelTransaction (every part there with condition above 0, fuel and charge at
+        // least 1).
+        static string Gate(ScrapYard yard)
+        {
+            EngineComponent tank = GatePart(yard.gateGasTank), battery = GatePart(yard.gateBattery), engine = GatePart(yard.gateEngine), carb = GatePart(yard.gateCarburettor);
+            bool opens = tank != null && tank.currentFuelAmount >= 1f && tank.condition > 0f && battery != null && battery.charge >= 1f && battery.condition > 0f
+                && engine != null && engine.condition > 0f && carb != null && carb.condition > 0f;
+            return "gate " + (opens ? "opens" : "stays shut")
+                + ": fuel tank " + (tank == null ? "missing" : Num(tank.condition) + ", fuel " + Num(tank.currentFuelAmount))
+                + "; battery " + (battery == null ? "missing" : Num(battery.condition) + ", charge " + Num(battery.charge))
+                + "; engine " + (engine == null ? "missing" : Num(engine.condition))
+                + "; carburettor " + (carb == null ? "missing" : Num(carb.condition));
+        }
+
+        static EngineComponent GatePart(GameObject part)
+        {
+            return part == null ? null : part.GetComponent(typeof(EngineComponent)) as EngineComponent;
         }
 
         // The wrecks in spawn order (later objects have lower instance ids, as for the segments).
