@@ -26,6 +26,7 @@ namespace NorasJalopyMods
                 case "route": return a.Length > 1 && a[1].ToLowerInvariant() == "create" ? DevRoute.Create(a) : Route(a.Length > 1 ? (int)Number(a[1]) : 0);
                 case "segments": return Segments();
                 case "borders": return Borders();
+                case "stats": return Stats();
                 case "time": return a.Length > 1 ? SetTime(Number(a[1])) : DevHelp.Usage("time");
                 case "money": return a.Length > 1 ? Money((int)Number(a[1])) : DevHelp.Usage("money");
                 case "sit": return Sit();
@@ -198,6 +199,13 @@ namespace NorasJalopyMods
                 return "car at " + At(target) + note;
             }
             return DevHelp.Usage("tp");
+        }
+
+        static string Stats()
+        {
+            DevStats stats = DevConsole.Instance == null ? null : DevConsole.Instance.GetComponent(typeof(DevStats)) as DevStats;
+            if (stats == null) { return "no stats overlay"; }
+            return stats.Toggle() ? "stats shown (top right)" : "stats hidden";
         }
 
         static string Get(string[] a)
