@@ -16,16 +16,15 @@ namespace NorasJalopyMods
     //   are run in order (read four times a second; what the file held at the start is skipped).
     //   This lets another program drive the game without taking over mouse and keyboard.
     // Every command and its result go to the log (Info, "dev: ") and to dev-output.txt next to it.
-    // Start without animations: after a load (and after a town change, DevCommands) the
-    // player lies asleep in bed (mainMenu.isAsleep), the eyelids (mainMenu.topEyeLid and
-    // bottomEyeLid, the black bars at the top and bottom) open slowly and blink, and the camera is
-    // moved along a path before the player gets up after about 10 seconds; in a town's motel the
-    // player is then tweened out of the bed (BedLogic.WakeUpFromLoad). For WakeWindow seconds the
-    // console keeps the eyelids open (their tweens stopped, at the open position of
-    // mainMenu.BlinkOpen), runs the game's own getting up (mainMenu.EnabledLookAndWalk) while the
-    // player is still asleep, stops the camera's tweens while the player does not sit (sitting down
-    // tweens camera and player), and puts the player straight beside the motel bed, stopping his
-    // tween there. Later sleeping in a bed is left alone.
+    // Start without animations: after a load (and after a town change, DevCommands) the player
+    // lies asleep in bed (mainMenu.isAsleep), the eyelids (mainMenu.topEyeLid and bottomEyeLid, the
+    // black bars at the top and bottom) open slowly and blink, and the camera is moved along a path
+    // before the player gets up after about 10 seconds; in a town's motel a coroutine then walks
+    // him out of the bed (see FinishMotelWake). For WakeWindow seconds the console keeps the
+    // eyelids open (their tweens stopped, at the open position of mainMenu.BlinkOpen), runs the
+    // game's own getting up (mainMenu.EnabledLookAndWalk) while the player is still asleep, stops
+    // the camera's tweens while the player does not sit (sitting down tweens camera and player),
+    // and finishes the motel's wake-up at once. Later sleeping in a bed is left alone.
     // Started from SceneStart and MenuStart; one object for the whole game session.
     public class DevConsole : MonoBehaviour
     {
@@ -50,6 +49,7 @@ namespace NorasJalopyMods
         float savedTimeScale = 1f;
         float wakeUntil = -1f;
         bool gotUp;
+        bool motelDone;
         float toggledAt = -1f;
         readonly List<string> lines = new List<string>();
         readonly List<Behaviour> frozen = new List<Behaviour>();
@@ -78,11 +78,16 @@ namespace NorasJalopyMods
             RestartWake();
         }
 
+        // Set by the autostart word "gamewake": this game session keeps the game's own wake-up.
+        internal static bool KeepGameWake;
+
         // Also after a town change.
         internal void RestartWake()
         {
+            if (KeepGameWake) { wakeUntil = -1f; Output("game's own wake-up (dev wake off)"); return; }
             wakeUntil = Time.realtimeSinceStartup + WakeWindow;
             gotUp = false;
+            motelDone = false;
         }
 
         void Update()
@@ -112,6 +117,9 @@ namespace NorasJalopyMods
             {
                 gotUp = true;
                 iTween.Stop(menu.gameObject);
+                // The town's start (RouteGenerator.DresdenStart and the others) started this; 3 s
+                // after the load it turns the player to the wake-up heading wherever he is by then.
+                menu.StopCoroutine("DelayedEnabledLookAndWalk");
                 menu.StartCoroutine("EnabledLookAndWalk");
                 Output("woke the player up without the start animations (dev)");
             }
@@ -126,17 +134,48 @@ namespace NorasJalopyMods
                 menu.transform.localPosition = new Vector3(0f, 0.8f, 0f);
                 menu.transform.localEulerAngles = Vector3.zero;
             }
-            // In a town's motel (BedLogic.WakeUpFromLoad) the player is put at the bed (path[1]) and,
-            // about five seconds after the load, tweened beside it (path[2]); he is put there at once.
-            if (menu.player != null)
+            if (!motelDone && menu.player != null) { motelDone = FinishMotelWake(menu); }
+        }
+
+        // The wake-up in a town's motel is a coroutine of MotelLogic (BedLogic.WakeUpFromLoad): at the
+        // load it puts the player at the bed (path[1]) and sets up the town (map, border, the room as
+        // starting environment); 3 s later it fades the day display, then the eyelids, and about 5 s
+        // after the load it tweens the player out of the bed beside it (path[2], turning him to
+        // path[2]'s heading) and enables look and walk, closes the motel gate, and allows pausing.
+        // Left running, it pulled the player back to the bed wherever he was by then. Once the town
+        // is set up (the room is the starting environment), the coroutine is stopped and its last
+        // steps are done at once; the player stands beside the bed facing the room's door (the
+        // wake-up heading mainMenu.pathRot[0], which DelayedEnabledLookAndWalk gives him 3 s after
+        // the load; the coroutine's own end, path[2]'s heading, faces the other bed).
+        bool FinishMotelWake(mainMenu menu)
+        {
+            RouteGenerator g = Scene.Route();
+            foreach (MotelLogic motel in FindObjectsOfType(typeof(MotelLogic)))
             {
-                Transform beside = MotelBedExit(menu.player.transform.position);
-                if (beside != null)
+                if (!motel.hasSlept || motel.roomBeds == null || motel.roomNumber < 0 || motel.roomNumber >= motel.roomBeds.Length || motel.roomBeds[motel.roomNumber] == null) { continue; }
+                BedLogic bed = motel.roomBeds[motel.roomNumber].GetComponent(typeof(BedLogic)) as BedLogic;
+                if (bed == null || bed.path == null || bed.path.Length < 3 || bed.path[1] == null || bed.path[2] == null) { continue; }
+                if (g == null || g.startingEnvironment != bed.transform.root.gameObject) { return false; }
+                motel.StopAllCoroutines();
+                iTween.Stop(menu.player);
+                Director director = g.GetComponent(typeof(Director)) as Director;
+                if (director != null)
                 {
-                    iTween.Stop(menu.player);
-                    PutPlayer(menu.player, beside);
+                    if (director.dayUI1 != null) { NGUITools.SetActive(director.dayUI1, false); }
+                    if (director.dayUI2 != null) { NGUITools.SetActive(director.dayUI2, false); }
                 }
+                menu.StopCoroutine("DelayedEnabledLookAndWalk");
+                float heading = menu.pathRot != null && menu.pathRot.Length > 0 ? menu.pathRot[0].y : bed.path[2].eulerAngles.y;
+                PutPlayer(menu.player, bed.path[2].position, heading);
+                DropToFloor(menu.player);
+                menu.EnableLookAndWalk();
+                motel.hasSlept = true;
+                motel.GateClose();
+                menu.restrictPause = false;
+                Output("motel wake-up finished at once (dev): beside the bed, facing the door");
+                return true;
             }
+            return false;
         }
 
         static bool Seated(GameObject player)
@@ -150,25 +189,24 @@ namespace NorasJalopyMods
             return go != null && go.GetComponent(typeof(iTween)) != null;
         }
 
-        // The place beside the bed of the motel room slept in, while the player is still at the bed.
-        static Transform MotelBedExit(Vector3 player)
-        {
-            foreach (MotelLogic motel in FindObjectsOfType(typeof(MotelLogic)))
-            {
-                if (!motel.hasSlept || motel.roomBeds == null || motel.roomNumber < 0 || motel.roomNumber >= motel.roomBeds.Length || motel.roomBeds[motel.roomNumber] == null) { continue; }
-                BedLogic bed = motel.roomBeds[motel.roomNumber].GetComponent(typeof(BedLogic)) as BedLogic;
-                if (bed == null || bed.path == null || bed.path.Length < 3 || bed.path[1] == null || bed.path[2] == null) { continue; }
-                if ((player - bed.path[1].position).sqrMagnitude < 0.25f) { return bed.path[2]; }
-            }
-            return null;
-        }
-
-        static void PutPlayer(GameObject player, Transform place)
+        static void PutPlayer(GameObject player, Vector3 position, float heading)
         {
             Rigidbody body = player.rigidbody;
-            if (body != null) { body.velocity = Vector3.zero; body.angularVelocity = Vector3.zero; body.position = place.position; }
-            player.transform.position = place.position;
-            player.transform.eulerAngles = new Vector3(0f, place.eulerAngles.y, 0f);
+            if (body != null) { body.velocity = Vector3.zero; body.angularVelocity = Vector3.zero; body.position = position; }
+            player.transform.position = position;
+            player.transform.eulerAngles = new Vector3(0f, heading, 0f);
+        }
+
+        // The bed's path[2] lies about 2 units above the floor; the game's tween ends there and the
+        // player then falls. Moved down by the sweep of his own colliders, he stands at once.
+        static void DropToFloor(GameObject player)
+        {
+            Rigidbody body = player.rigidbody;
+            RaycastHit hit;
+            if (body == null || !body.SweepTest(Vector3.down, out hit, 4f)) { return; }
+            Vector3 p = player.transform.position + Vector3.down * hit.distance;
+            body.position = p;
+            player.transform.position = p;
         }
 
         // The key left of 1: on a US keyboard ` (KeyCode.BackQuote); on a German one ^, a dead key

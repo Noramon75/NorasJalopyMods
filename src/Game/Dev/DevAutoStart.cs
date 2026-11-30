@@ -48,9 +48,11 @@ namespace NorasJalopyMods
             string[] words = text.Split(new[] { ' ', '\t', '\r', '\n', ',', ';' }, StringSplitOptions.RemoveEmptyEntries);
             bool english = Has(words, "english");
             bool load = words.Length == 0 || Has(words, "continue");
+            // "gamewake": this game session wakes the player with the game's own animations (to compare).
+            if (Has(words, "gamewake")) { DevConsole.KeepGameWake = true; DevConsole.Say("autostart: the game's own wake-ups for this game start"); }
             foreach (string word in words)
             {
-                if (word.ToLowerInvariant() != "english" && word.ToLowerInvariant() != "continue") { DevConsole.Say("autostart: unknown word \"" + word + "\" ignored"); }
+                if (word.ToLowerInvariant() != "english" && word.ToLowerInvariant() != "continue" && word.ToLowerInvariant() != "gamewake") { DevConsole.Say("autostart: unknown word \"" + word + "\" ignored"); }
             }
             if (english) { SwitchToEnglish(); }
             if (!load) { return; }
