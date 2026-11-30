@@ -11,6 +11,7 @@ namespace NorasJalopyMods
         public static void Attach(MainMenuBook menu)
         {
             Start("pre-compile", () => FixPreCompile.Menu(menu));
+            Start("menu revving", () => GfxMenuRevving.Attach(menu));
         }
 
         static void Start(string name, Action attach)

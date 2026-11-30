@@ -19,6 +19,6 @@ One document per entity folder of `src/Game`: the game behavior the entity's mod
 | [player.md](player.md) | `src/Game/Player` | Third-person view, Keep items when getting in |
 | [controls.md](controls.md) | `src/Game/Controls` | Extra key bindings |
 | [economy.md](economy.md) | `src/Game/Economy` | Infinite money |
-| [menu.md](menu.md) | `src/Game/Menu` | Pre-compile game code |
+| [menu.md](menu.md) | `src/Game/Menu` | Pre-compile game code, Revving in the main menu |
 
 The app groups some mods differently from their entity: its category Money holds Infinite money, Shops buy every good, and Motel guests give money ([economy.md](economy.md)); World access holds Open all doors, Scrapyard gate always works, and Laika shop in Berlin.

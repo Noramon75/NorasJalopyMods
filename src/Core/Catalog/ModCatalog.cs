@@ -180,6 +180,7 @@ namespace NorasJalopyMods.Core
             GfxRemoveBackSeatBundlePatch.Info,
             GfxSilentAlarmClockPatch.Info,
             GfxMotelNeighboursPatch.Info,
+            GfxMenuRevvingPatch.Info,
             GfxFixedTimePatch.Info,
         });
     }
