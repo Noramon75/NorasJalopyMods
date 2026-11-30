@@ -18,7 +18,7 @@ With the property the app is built as `NorasJalopyMods-dev.exe` (title ending in
 |---|---|
 | `help [command]` | lists every command with its short form; with a command, explains it with its options (`src/Game/Dev/DevHelp.cs`); a wrong call answers with the short form |
 | `get pos player\|car` | the current position and heading of the player or the car |
-| `town <1-6>`, `tp player town <1-6>` | changes the town without a load (1 Dresden, 2 Sturovo, 3 Letenye, 4 Dubrovnik, 5 Malko Tarnovo, 6 Istanbul): removes the current town, sets the route level, and runs the game's start of that town (`RouteGenerator.DresdenStart` … `IstanbulStart`), which wakes the player in its motel and parks the car in front |
+| `town <1-6>`, `tp player town <1-6>` | changes the town without a load (1 Dresden, 2 Sturovo, 3 Letenye, 4 Dubrovnik, 5 Malko Tarnovo, 6 Istanbul): removes the current town, sets the route level, and runs the game's start of that town (`RouteGenerator.DresdenStart` … `IstanbulStart`), which wakes the player in its motel and parks the car in front; the player then stands outside, behind the car on the side away from the building and facing it, as the room he wakes in may be locked |
 | `state` | scene, time scale; player position and on foot, seated, or driving; car position, speed, engine; route level and direction, chosen route, weather, town; time of day |
 | `screenshot [name]` | saves a screenshot at the end of the frame (`shot-<time>.png` without a name) |
 | `log <text>` | writes a marker line |

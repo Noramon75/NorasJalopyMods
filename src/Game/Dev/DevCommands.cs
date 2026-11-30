@@ -428,7 +428,8 @@ namespace NorasJalopyMods
         // level set, and the game's own start of that level's town run (RouteGenerator.DresdenStart
         // .. IstanbulStart, as mainMenu.LoadLevelGeneration does after a load): it spawns the town
         // at the world origin with the motel, wakes the player in its bed and parks the car in front
-        // (MotelParent.WakeUpInTown). The wake-up runs without its animations (DevConsole).
+        // (MotelParent.WakeUpInTown). The wake-up runs without its animations (DevConsole), and the
+        // player then stands outside (PlayerOutside): the room he wakes in may be locked.
         static string Town(int level)
         {
             RouteGenerator g = Scene.Route();
@@ -447,8 +448,31 @@ namespace NorasJalopyMods
                 case 5: g.MalkoTarnovoStart(); break;
                 case 6: g.IstanbulStart(); break;
             }
-            if (DevConsole.Instance != null) { DevConsole.Instance.RestartWake(); }
+            if (DevConsole.Instance != null) { DevConsole.Instance.RestartWake(); DevConsole.Instance.OutsideAfterWake = true; }
             return "town " + Towns[level] + " (route level " + level + ")";
+        }
+
+        // Outside the motel after a town change: behind the car, which the wake-up parks nose to the
+        // building, on the side away from the building (the bed inside stands for it), facing it.
+        internal static string PlayerOutside(Vector3 building)
+        {
+            RigidbodyController player = null;
+            Player.Controller(ref player);
+            CarLogic car = Scene.LogicOf(Scene.CarObject());
+            Rigidbody carBody = car == null ? null : Scene.Body(car.transform);
+            if (player == null || carBody == null) { return "no player or car; the player stays in the room"; }
+            Bounds b = CarBounds(carBody);
+            Vector3 away = b.center - building;
+            away.y = 0f;
+            if (away.sqrMagnitude < 0.01f) { away = Vector3.forward; }
+            string ground;
+            Vector3 target = OnGround(b.center + away.normalized * (CarSize(carBody) + 1.5f), player.transform, 1f, carBody.transform, out ground);
+            if (ground == "none") { return "no ground behind the car; the player stays in the room"; }
+            Move(player.transform, player.rigidbody, target);
+            Vector3 look = building - target;
+            look.y = 0f;
+            if (look.sqrMagnitude > 0.01f) { player.transform.rotation = Quaternion.LookRotation(look, Vector3.up); }
+            return "player outside the motel at " + At(target) + ", behind the car, ground " + ground;
         }
 
         // The player wakes in bed with the camera off the body (mainMenu.isAsleep); the game's own

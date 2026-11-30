@@ -24,7 +24,8 @@ namespace NorasJalopyMods
     // eyelids open (their tweens stopped, at the open position of mainMenu.BlinkOpen), runs the
     // game's own getting up (mainMenu.EnabledLookAndWalk) while the player is still asleep, stops
     // the camera's tweens while the player does not sit (sitting down tweens camera and player),
-    // and finishes the motel's wake-up at once. Later sleeping in a bed is left alone.
+    // and finishes the motel's wake-up at once (after a town change outside the motel). Later
+    // sleeping in a bed is left alone.
     // Started from SceneStart and MenuStart; one object for the whole game session.
     public class DevConsole : MonoBehaviour
     {
@@ -50,6 +51,8 @@ namespace NorasJalopyMods
         float wakeUntil = -1f;
         bool gotUp;
         bool motelDone;
+        // Set by a town change (DevCommands.Town): the motel's wake-up ends outside.
+        internal bool OutsideAfterWake;
         float toggledAt = -1f;
         readonly List<string> lines = new List<string>();
         readonly List<Behaviour> frozen = new List<Behaviour>();
@@ -88,6 +91,7 @@ namespace NorasJalopyMods
             wakeUntil = Time.realtimeSinceStartup + WakeWindow;
             gotUp = false;
             motelDone = false;
+            OutsideAfterWake = false;
         }
 
         void Update()
@@ -173,6 +177,7 @@ namespace NorasJalopyMods
                 motel.GateClose();
                 menu.restrictPause = false;
                 Output("motel wake-up finished at once (dev): beside the bed, facing the door");
+                if (OutsideAfterWake) { OutsideAfterWake = false; Output(DevCommands.PlayerOutside(bed.transform.position)); }
                 return true;
             }
             return false;
