@@ -119,6 +119,7 @@ namespace NorasJalopyMods.Core
             QolMirrorPositionPatch.Info,
             QolCloseBootAndBonnetPatch.Info,
             QolCloseDoorsPatch.Info,
+            QolLaikaDriverPatch.Info,
             QolCloseMapAfterRoutePatch.Info,
             QolInsertKeyPatch.Info,
             QolKeepItemsInCarPatch.Info,

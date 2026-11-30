@@ -1,0 +1,537 @@
+using UnityEngine;
+
+namespace NorasJalopyMods
+{
+    // Laika driver (Quality of Life > Car): the game's own driver figure sits in the driver's seat
+    // of the player's car, hands in his lap, and on the steering wheel while the player drives.
+    // "in the car" shows him while the player sits in the car, "third person" only while the
+    // third-person view is on as well. He appears one second after the player sat down, once the
+    // game's getting-in movement is over, and disappears at once when the player gets up. Hidden
+    // means his renderers are off; the Animator keeps running, so he is in pose when he appears.
+    //
+    // The car (FrameHolder) carries an inactive figure Laika_Driver (Animator with the controller
+    // MaleNPC, which has only standing idles). Its skeleton is the uncle's, bone for bone, except
+    // that the root bone is called JawBone_001 instead of JawBone. The clips are Generic and bind
+    // to bones by path, so the root bone is renamed to JawBone and the figure gets the uncle's
+    // controller in its state Uncle_car_Stationary_idle (the uncle seated in the stopped car,
+    // hands in his lap). The uncle sits in the passenger seat placed at UncleCarTransform (a child
+    // of Frame, with the clip's own offset to the seat); the figure gets the same placement moved
+    // by the distance from R_Seat to L_Seat, then sideways so that its pelvis is above L_Seat (the
+    // uncle's pose leaves it about 0.12 FrameHolder units towards the middle).
+    // The uncle's legs are posed for the passenger side; on the driver's side a leg can pass
+    // through the steering wheel, so after the Animator a thigh that would cross the wheel's disc
+    // is turned down about the car's right axis until thigh and shin pass below the rim (in both
+    // poses, so the legs do not change when the player starts driving).
+    // While the player drives, the arms are bent onto the rim of the steering wheel by a two-bone
+    // solve after the Animator (upper arm, forearm, wrist): left hand at ten, right hand at two
+    // o'clock, elbows down and out; the rest of the body keeps the seated pose. The left arm is
+    // solved onto the rim, and its hand from the seated pose fits it; the right arm, down to the
+    // finger and thumb bones (the thumb hangs from the forearm in this skeleton), is then made its
+    // mirror image across the car's middle plane (the wheel is symmetric to it). A mirrored frame
+    // is turned proper again by flipping one axis; how a right bone's axes relate to the mirrored
+    // left bone's is taken once from the skinned mesh's bind pose, which is symmetric. The
+    // shoulders of the seated pose are not symmetric to the wheel, so the right arm is then
+    // solved again to put its wrist at the mirror image of the left wrist (across the wheel's
+    // middle plane), and the hand, fingers, and thumb get back their mirrored orientation. (The traffic
+    // drivers' wheel pose, LadaDriver, fits the same skeleton at half size, but it raises the knees
+    // and arms towards the first-person camera and is made for the Lada's wheel.)
+    // The figure stays a child of FrameHolder (positive scale); Frame below it is mirrored.
+    public static class QolLaikaDriver
+    {
+        const string GameScene = "Scn2_CheckpointBravo";
+
+        // From SceneStart.Attach (start of RouteGenerator.Start).
+        internal static void Attach()
+        {
+            string mode = Settings.Value(ModKeys.LaikaDriver);
+            if (mode != "thirdperson" && mode != "seated") { return; }
+            if (Application.loadedLevelName != GameScene) { return; }
+            GameObject car = Scene.CarObject();
+            Transform frame = car == null ? null : car.transform;
+            // Frame < TweenHolder < FrameHolder.
+            Transform holder = frame != null && frame.parent != null ? frame.parent.parent : null;
+            if (holder == null) { Settings.Log("laika driver: no car found"); return; }
+            if (holder.GetComponent(typeof(LaikaDriverSeat)) != null) { return; }
+            LaikaDriverSeat seat = holder.gameObject.AddComponent(typeof(LaikaDriverSeat)) as LaikaDriverSeat;
+            seat.Init(holder, frame, mode == "thirdperson");
+        }
+
+        internal static void Report(string topic, string text)
+        {
+            Messages.Log("LaikaDriver." + topic, "Laika driver: " + text);
+        }
+    }
+
+    // On FrameHolder: finds the figure and the uncle's controller (retried until the scene has
+    // them), seats the figure, and switches its arms with the driving mode.
+    public class LaikaDriverSeat : MonoBehaviour
+    {
+        const string DriverName = "Laika_Driver";
+        const string LapState = "Uncle_car_Stationary_idle";
+        const string LapRoot = "JawBone";
+        const float RetryInterval = 1f;
+        const int MaxTries = 30;
+        // Frames after a pose change before the bones are measured.
+        const int SettleFrames = 3;
+        // Seconds after sitting down before the figure appears (the game's getting-in movement).
+        const float ShowDelay = 1f;
+        // Grip points on the rim: angle above the horizontal, and the share of the wheel mesh's
+        // largest extent at the middle of the rim (game 1.0: the mesh is a flat ring around its
+        // origin, outer radius 1.11, most rim vertices at 1.07 mesh units).
+        const float GripAngle = 30f;
+        const float RimShare = 0.96f;
+        // The wrist stays this share of the hand's length short of the rim, towards the shoulder,
+        // so that the hand lies on the rim instead of reaching past it.
+        const float WristShort = 0.6f;
+        // Clearance of a leg below the rim, as a share of the rim's radius, and the most a thigh is
+        // turned down.
+        const float LegClearance = 0.15f;
+        const float MaxLegTurn = 30f;
+
+        Transform holder;
+        Transform frame;
+        bool thirdPersonOnly;
+        Renderer[] renderers;
+        bool shown;
+        float seatedSince = -1f;
+        Transform driver;
+        Transform rootBone;
+        Transform pelvis;
+        Animator animator;
+        RuntimeAnimatorController lapController;
+        RigidbodyController player;
+        Vector3 lapPosition;
+        Quaternion lapRotation;
+        // Arms: upper arm, forearm, hand (the left forearm bone is called L_HandIK).
+        Transform[] leftArm;
+        Transform[] rightArm;
+        // Mirrored right arm: left and right bones in parent-first order, and per pair the turn from
+        // the mirrored left bone's frame to the right bone's own (from the bind pose).
+        Transform[] mirrorLeft;
+        Transform[] mirrorRight;
+        Quaternion[] mirrorFix;
+        // Legs: thigh, knee (shin bone), ankle.
+        Transform[] leftLeg;
+        Transform[] rightLeg;
+        Transform wheel;
+        // Rim radius in world units.
+        float rim;
+        bool lapPelvisKnown;
+        bool ready;
+        bool reportAfterSettle;
+        int pose = -1;
+        int settle;
+        int tries;
+        float nextTry;
+
+        public void Init(Transform holder, Transform frame, bool thirdPersonOnly)
+        {
+            this.holder = holder;
+            this.frame = frame;
+            this.thirdPersonOnly = thirdPersonOnly;
+        }
+
+        void Update()
+        {
+            try { Tick(); }
+            catch (System.Exception e) { Settings.Log("laika driver: " + e.Message); enabled = false; }
+        }
+
+        void Tick()
+        {
+            if (!ready)
+            {
+                if (Time.time < nextTry) { return; }
+                nextTry = Time.time + RetryInterval;
+                tries++;
+                ready = Setup(tries >= MaxTries);
+                if (!ready && tries >= MaxTries) { enabled = false; }
+                return;
+            }
+            if (!lapPelvisKnown) { return; }
+            bool seated = Seated();
+            if (!seated) { seatedSince = -1f; }
+            else if (seatedSince < 0f) { seatedSince = Time.time; }
+            bool show = seated && Time.time - seatedSince >= ShowDelay && (!thirdPersonOnly || GfxThirdPerson.Active);
+            if (show != shown) { Show(show); }
+            int wanted = player != null && player.driving ? 1 : 0;
+            if (wanted != pose) { SetPose(wanted); }
+        }
+
+        // The player sits in a seat of this car, or drives it.
+        bool Seated()
+        {
+            if (Player.Controller(ref player) == null) { return false; }
+            if (player.driving) { return true; }
+            GameObject seat = player.seatObj;
+            return seat != null && seat.transform.IsChildOf(holder) && Player.IsSat(seat);
+        }
+
+        void Show(bool show)
+        {
+            shown = show;
+            foreach (Renderer r in renderers) { if (r != null) { r.enabled = show; } }
+            QolLaikaDriver.Report("Shown", show ? "shown" : "hidden");
+        }
+
+        bool Setup(bool last)
+        {
+            if (driver == null) { driver = holder.Find(DriverName); }
+            if (driver == null) { QolLaikaDriver.Report("Missing", "no figure " + DriverName + " in the car"); enabled = false; return false; }
+            if (lapController == null) { lapController = UncleController(); }
+            if (lapController == null)
+            {
+                if (last) { QolLaikaDriver.Report("NoLap", "the uncle's animations were not found"); }
+                return false;
+            }
+
+            Transform uncleSeat = frame.Find("UncleCarTransform");
+            Transform left = frame.Find("L_Seat");
+            Transform right = frame.Find("R_Seat");
+            rootBone = driver.Find("JawBone_001");
+            pelvis = rootBone == null ? null : rootBone.Find("Bone/LowerBack");
+            animator = driver.GetComponent(typeof(Animator)) as Animator;
+            if (uncleSeat == null || left == null || right == null || pelvis == null || animator == null)
+            {
+                QolLaikaDriver.Report("Parts", "car or figure parts missing (uncle seat " + (uncleSeat != null) + ", seats " + (left != null) + "/" + (right != null) + ", skeleton " + (pelvis != null) + ", animator " + (animator != null) + ")");
+                enabled = false;
+                return false;
+            }
+
+            // The uncle's placement, moved from the passenger's to the driver's seat (FrameHolder space).
+            Vector3 shift = holder.InverseTransformPoint(left.position) - holder.InverseTransformPoint(right.position);
+            lapPosition = holder.InverseTransformPoint(uncleSeat.position) + shift;
+            lapRotation = Quaternion.Inverse(holder.rotation) * uncleSeat.rotation;
+            leftArm = Chain(pelvis, "UpperBack/L_Arm", "UpperBack/L_Arm/L_HandIK", "UpperBack/L_Arm/L_HandIK/L_Hand");
+            rightArm = Chain(pelvis, "UpperBack/R_Arm", "UpperBack/R_Arm/R_ForeArm", "UpperBack/R_Arm/R_ForeArm/R_Hand");
+            PrepareMirror();
+            leftLeg = Chain(pelvis, "L_Thigh", "L_Thigh/L_shin", "L_Thigh/L_shin/L_shin_001");
+            rightLeg = Chain(pelvis, "R_Thigh", "R_Thigh/R_Shin", "R_Thigh/R_Shin/R_Shin_001");
+            CarLogic car = frame.GetComponent(typeof(CarLogic)) as CarLogic;
+            wheel = car == null ? null : car.steeringWheel;
+            rim = wheel == null ? 0f : RimRadius(wheel);
+
+            // The figure's own scripts stay off; only its Animator runs.
+            string scripts = "";
+            foreach (Component c in driver.GetComponents(typeof(MonoBehaviour)))
+            {
+                scripts += c.GetType().Name + " ";
+                ((MonoBehaviour)c).enabled = false;
+            }
+            animator.applyRootMotion = false;
+            // Hidden figures keep animating, so the pose is ready when he appears.
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            Component[] found = driver.GetComponentsInChildren(typeof(Renderer), true);
+            renderers = new Renderer[found.Length];
+            for (int i = 0; i < found.Length; i++) { renderers[i] = (Renderer)found[i]; renderers[i].enabled = false; }
+            driver.gameObject.SetActive(true);
+            Settings.Log("laika driver: figure found (scripts off: " + scripts + "), animations " + lapController.name + ", right arm mirrored " + (mirrorLeft != null) + ", seat at " + lapPosition + ", shift " + shift);
+            rootBone.name = LapRoot;
+            animator.runtimeAnimatorController = lapController;
+            animator.Rebind();
+            animator.Play(LapState, 0, 0f);
+            driver.localRotation = lapRotation;
+            driver.localPosition = lapPosition;
+            SetPose(0);
+            return true;
+        }
+
+        // 0 hands in the lap, 1 hands on the steering wheel; the arms follow in LateUpdate.
+        void SetPose(int wanted)
+        {
+            pose = wanted;
+            settle = SettleFrames;
+            reportAfterSettle = true;
+        }
+
+        // After the Animator: the arms onto the wheel while driving, and the first placement onto
+        // the seat once the seated pose has been applied.
+        void LateUpdate()
+        {
+            if (!ready) { return; }
+            if (shown && wheel != null && rim > 0f)
+            {
+                ClearWheel(leftLeg);
+                ClearWheel(rightLeg);
+            }
+            if (shown && pose == 1 && wheel != null && rim > 0f)
+            {
+                Grip(leftArm, -1f);
+                if (mirrorLeft != null) { MirrorRightArm(); }
+                else { Grip(rightArm, 1f); }
+            }
+            if (settle <= 0 || --settle > 0) { return; }
+            Vector3 hips = holder.InverseTransformPoint(pelvis.position);
+            if (pose == 0 && !lapPelvisKnown)
+            {
+                // Sideways onto the driver's seat (FrameHolder x).
+                Transform seat = frame.Find("L_Seat");
+                float dx = holder.InverseTransformPoint(seat.position).x - hips.x;
+                lapPosition.x += dx;
+                driver.localPosition = lapPosition;
+                lapPelvisKnown = true;
+                settle = SettleFrames;
+                return;
+            }
+            if (reportAfterSettle)
+            {
+                reportAfterSettle = false;
+                Describe(pose == 0 ? "Lap" : "Wheel");
+            }
+        }
+
+        // Where the pose puts the body, in FrameHolder space, for checking it against the seat
+        // and the steering wheel.
+        void Describe(string topic)
+        {
+            CarLogic car = frame.GetComponent(typeof(CarLogic)) as CarLogic;
+            Transform head = pelvis.Find("UpperBack/Neck/Head");
+            Transform leftHand = pelvis.Find("UpperBack/L_Arm/L_HandIK/L_Hand");
+            Transform rightHand = pelvis.Find("UpperBack/R_Arm/R_ForeArm/R_Hand");
+            Transform seat = frame.Find("L_Seat");
+            string arms = leftArm == null || rightArm == null ? "-" : (leftArm[1].position - leftArm[0].position).magnitude.ToString("0.000") + "+" + (leftArm[2].position - leftArm[1].position).magnitude.ToString("0.000")
+                + " / " + (rightArm[1].position - rightArm[0].position).magnitude.ToString("0.000") + "+" + (rightArm[2].position - rightArm[1].position).magnitude.ToString("0.000");
+            QolLaikaDriver.Report(topic, topic.ToLowerInvariant() + " pose: pelvis " + At(pelvis) + ", head " + At(head) + ", hands " + At(leftHand) + " " + At(rightHand)
+                + "; seat " + At(seat) + ", steering wheel " + At(car == null ? null : car.steeringWheel) + ", rim " + rim.ToString("0.000") + ", arms " + arms
+                + (wheel == null ? "" : ", grips " + AtPoint(GripPoint(-1f, 0f)) + " " + AtPoint(GripPoint(1f, 0f)))
+                + ", knees " + At(leftLeg == null ? null : leftLeg[1]) + " " + At(rightLeg == null ? null : rightLeg[1])
+                + ", leg turns " + leftTurn.ToString("0.0") + " " + rightTurn.ToString("0.0")
+                + ", bone scale thigh " + Size(pelvis.Find("L_Thigh")) + " upper arm " + Size(leftArm == null ? null : leftArm[0]));
+        }
+
+        string At(Transform t)
+        {
+            return t == null ? "-" : AtPoint(t.position);
+        }
+
+        string AtPoint(Vector3 world)
+        {
+            Vector3 p = holder.InverseTransformPoint(world);
+            return "(" + p.x.ToString("0.00") + ", " + p.y.ToString("0.00") + ", " + p.z.ToString("0.00") + ")";
+        }
+
+        static string Size(Transform t)
+        {
+            return t == null ? "-" : t.lossyScale.x.ToString("0.000");
+        }
+
+        static Transform[] Chain(Transform from, string upper, string lower, string end)
+        {
+            Transform a = from.Find(upper), b = from.Find(lower), c = from.Find(end);
+            return a == null || b == null || c == null ? null : new[] { a, b, c };
+        }
+
+        // The wheel turns about its forward axis; the rim is the largest extent across it.
+        static float RimRadius(Transform wheel)
+        {
+            MeshFilter mf = wheel.GetComponent(typeof(MeshFilter)) as MeshFilter;
+            if (mf == null || mf.sharedMesh == null) { mf = wheel.GetComponentInChildren(typeof(MeshFilter)) as MeshFilter; }
+            if (mf == null || mf.sharedMesh == null) { return 0f; }
+            Vector3 e = mf.sharedMesh.bounds.extents;
+            Vector3 s = mf.transform.lossyScale;
+            return Mathf.Max(Mathf.Abs(e.x * s.x), Mathf.Abs(e.y * s.y)) * RimShare;
+        }
+
+        // A point on the rim on the side (-1 left, 1 right) at GripAngle above the horizontal,
+        // moved outwards by out (world units). The car's right and up are used, not the wheel's
+        // own axes, so the hands stay put while the wheel turns.
+        Vector3 GripPoint(float side, float outwards)
+        {
+            Vector3 axis = wheel.forward;
+            Vector3 right = (holder.right - Vector3.Project(holder.right, axis)).normalized;
+            Vector3 up = (holder.up - Vector3.Project(holder.up, axis)).normalized;
+            float a = GripAngle * Mathf.Deg2Rad;
+            Vector3 radial = right * (side * Mathf.Cos(a)) + up * Mathf.Sin(a);
+            return wheel.position + radial * (rim + outwards);
+        }
+
+        float leftTurn;
+        float rightTurn;
+
+        // Turns the thigh down until the leg passes below the rim where it crosses the wheel's
+        // plane (a few rounds, since the turn moves the crossing point).
+        void ClearWheel(Transform[] leg)
+        {
+            if (leg == null) { return; }
+            Vector3 n = wheel.forward;
+            Vector3 c = wheel.position;
+            Vector3 up = (holder.up - Vector3.Project(holder.up, n)).normalized;
+            float outer = rim / RimShare;
+            float clear = outer * (1f + LegClearance);
+            float turned = 0f;
+            for (int round = 0; round < 4; round++)
+            {
+                float excess = 0f;
+                Vector3 at = Vector3.zero;
+                for (int i = 0; i < 2; i++)
+                {
+                    Vector3 a = leg[i].position, b = leg[i + 1].position;
+                    float da = Vector3.Dot(a - c, n), db = Vector3.Dot(b - c, n);
+                    if (da * db > 0f || Mathf.Approximately(da, db)) { continue; }
+                    Vector3 q = a + (b - a) * (da / (da - db));
+                    Vector3 radial = (q - c) - n * Vector3.Dot(q - c, n);
+                    if (radial.magnitude > clear) { continue; }
+                    float e = Vector3.Dot(radial, up) + clear;
+                    if (e > excess) { excess = e; at = q; }
+                }
+                if (excess <= 0f) { break; }
+                float reach = (at - leg[0].position).magnitude;
+                if (reach < 1e-4f) { break; }
+                float angle = Mathf.Min(excess / reach * Mathf.Rad2Deg, MaxLegTurn - turned);
+                if (angle <= 0f) { break; }
+                leg[0].rotation = Quaternion.AngleAxis(angle, holder.right) * leg[0].rotation;
+                turned += angle;
+            }
+            if (leg == leftLeg) { leftTurn = turned; } else { rightTurn = turned; }
+        }
+
+        // Bends the arm so that the wrist sits just short of the rim (the hand then lies on it).
+        void Grip(Transform[] arm, float side)
+        {
+            if (arm == null) { return; }
+            Transform knuckle = arm[2].childCount > 0 ? arm[2].GetChild(0) : null;
+            float hand = knuckle == null ? 0f : (knuckle.position - arm[2].position).magnitude;
+            Vector3 onRim = GripPoint(side, 0f);
+            Vector3 target = onRim + (arm[0].position - onRim).normalized * (hand * WristShort);
+            Vector3 pole = -holder.up + holder.right * (side * 0.5f);
+            Reach(arm[0], arm[1], arm[2], target, pole);
+        }
+
+        // The right arm as the mirror image of the left one (see the class comment).
+        void MirrorRightArm()
+        {
+            int n = mirrorLeft.Length;
+            for (int i = 0; i < n; i++) { mirrorRight[i].rotation = Mirror(mirrorLeft[i].rotation, holder.right) * mirrorFix[i]; }
+            // The wrist onto the mirror image of the left wrist; the elbow keeps its mirrored side.
+            Vector3 n0 = holder.right;
+            Vector3 c = wheel.position;
+            Vector3 l = leftArm[2].position;
+            Vector3 target = l - n0 * (2f * Vector3.Dot(l - c, n0));
+            Reach(rightArm[0], rightArm[1], rightArm[2], target, rightArm[1].position - rightArm[0].position);
+            // Hand, fingers, and thumb (pairs from the forearm's children on) as mirrored above.
+            for (int i = 2; i < n; i++) { mirrorRight[i].rotation = Mirror(mirrorLeft[i].rotation, holder.right) * mirrorFix[i]; }
+        }
+
+        // Left and right arm bones by name, parent first.
+        static readonly string[,] MirrorPairs =
+        {
+            { "UpperBack/L_Arm", "UpperBack/R_Arm" },
+            { "UpperBack/L_Arm/L_HandIK", "UpperBack/R_Arm/R_ForeArm" },
+            { "UpperBack/L_Arm/L_HandIK/L_ThumbKnuckle", "UpperBack/R_Arm/R_ForeArm/R_ThumbKnuckle" },
+            { "UpperBack/L_Arm/L_HandIK/L_ThumbKnuckle/L_Thumb", "UpperBack/R_Arm/R_ForeArm/R_ThumbKnuckle/R_Thumb" },
+            { "UpperBack/L_Arm/L_HandIK/L_Hand", "UpperBack/R_Arm/R_ForeArm/R_Hand" },
+            { "UpperBack/L_Arm/L_HandIK/L_Hand/L_Knuckle", "UpperBack/R_Arm/R_ForeArm/R_Hand/R_Knuckle" },
+            { "UpperBack/L_Arm/L_HandIK/L_Hand/L_Knuckle/L_Finger", "UpperBack/R_Arm/R_ForeArm/R_Hand/R_Knuckle/R_Finger" },
+        };
+
+        // Reads the bind pose of the bones from the skinned mesh that uses them; leaves the mirror
+        // off (the right arm is then solved on its own) when anything is missing.
+        void PrepareMirror()
+        {
+            int n = MirrorPairs.GetLength(0);
+            var left = new Transform[n];
+            var right = new Transform[n];
+            for (int i = 0; i < n; i++)
+            {
+                left[i] = pelvis.Find(MirrorPairs[i, 0]);
+                right[i] = pelvis.Find(MirrorPairs[i, 1]);
+                if (left[i] == null || right[i] == null) { QolLaikaDriver.Report("NoMirror", "arm bone missing: " + MirrorPairs[i, 0]); return; }
+            }
+            foreach (Component c in driver.GetComponentsInChildren(typeof(SkinnedMeshRenderer), true))
+            {
+                SkinnedMeshRenderer skin = (SkinnedMeshRenderer)c;
+                Transform[] used = skin.bones;
+                Matrix4x4[] bind = skin.sharedMesh == null ? null : skin.sharedMesh.bindposes;
+                if (used == null || bind == null || bind.Length != used.Length) { continue; }
+                var bindLeft = new Matrix4x4[n];
+                var bindRight = new Matrix4x4[n];
+                bool all = true;
+                for (int i = 0; i < n && all; i++)
+                {
+                    int l = System.Array.IndexOf(used, left[i]), r = System.Array.IndexOf(used, right[i]);
+                    if (l < 0 || r < 0) { all = false; break; }
+                    bindLeft[i] = bind[l].inverse;
+                    bindRight[i] = bind[r].inverse;
+                }
+                if (!all) { continue; }
+                // The model's sideways axis in mesh space: from the right to the left hand.
+                Vector3 side = (Vector3)(bindLeft[4].GetColumn(3) - bindRight[4].GetColumn(3));
+                if (side.sqrMagnitude < 1e-10f) { continue; }
+                side.Normalize();
+                var fix = new Quaternion[n];
+                for (int i = 0; i < n; i++)
+                {
+                    fix[i] = Quaternion.Inverse(Mirror(Rotation(bindLeft[i]), side)) * Rotation(bindRight[i]);
+                }
+                mirrorLeft = left;
+                mirrorRight = right;
+                mirrorFix = fix;
+                return;
+            }
+            QolLaikaDriver.Report("NoMirror", "no bind pose for the arm bones");
+        }
+
+        static Quaternion Rotation(Matrix4x4 m)
+        {
+            return Quaternion.LookRotation(m.GetColumn(2), m.GetColumn(1));
+        }
+
+        // The frame mirrored across the plane with the normal n, made proper again by flipping its
+        // x axis: forward and up are mirrored, right follows from them.
+        static Quaternion Mirror(Quaternion q, Vector3 n)
+        {
+            return Quaternion.LookRotation(Reflect(q * Vector3.forward, n), Reflect(q * Vector3.up, n));
+        }
+
+        static Vector3 Reflect(Vector3 v, Vector3 n)
+        {
+            return v - n * (2f * Vector3.Dot(v, n));
+        }
+
+        static Transform FirstChild(Transform t)
+        {
+            return t == null || t.childCount == 0 ? null : t.GetChild(0);
+        }
+
+        // Two-bone solve: the upper bone turns so that the elbow lies in the plane of shoulder,
+        // target, and pole at the distance the bone lengths give, then the lower bone turns so
+        // that the end reaches the target (or points at it when it is out of reach).
+        static void Reach(Transform upper, Transform lower, Transform end, Vector3 target, Vector3 pole)
+        {
+            Vector3 s = upper.position, e = lower.position, h = end.position;
+            float a = (e - s).magnitude, b = (h - e).magnitude;
+            if (a < 1e-5f || b < 1e-5f) { return; }
+            Vector3 toTarget = target - s;
+            if (toTarget.sqrMagnitude < 1e-10f) { return; }
+            float d = Mathf.Clamp(toTarget.magnitude, Mathf.Abs(a - b) + 1e-4f, a + b - 1e-4f);
+            Vector3 dir = toTarget.normalized;
+            Vector3 bend = pole - Vector3.Project(pole, dir);
+            if (bend.sqrMagnitude < 1e-8f) { bend = (e - s) - Vector3.Project(e - s, dir); }
+            if (bend.sqrMagnitude < 1e-8f) { return; }
+            bend.Normalize();
+            float cos = Mathf.Clamp((a * a + d * d - b * b) / (2f * a * d), -1f, 1f);
+            Vector3 elbow = s + dir * (a * cos) + bend * (a * Mathf.Sqrt(1f - cos * cos));
+            upper.rotation = Quaternion.FromToRotation(e - s, elbow - s) * upper.rotation;
+            e = lower.position;
+            h = end.position;
+            lower.rotation = Quaternion.FromToRotation(h - e, s + dir * d - e) * lower.rotation;
+        }
+
+        static RuntimeAnimatorController UncleController()
+        {
+            UncleLogic uncle = Scene.Uncle();
+            Animator a = uncle == null ? null : uncle.GetComponent(typeof(Animator)) as Animator;
+            if (a != null && a.runtimeAnimatorController != null) { return a.runtimeAnimatorController; }
+            return ControllerNamed("Uncle");
+        }
+
+        static RuntimeAnimatorController ControllerNamed(string name)
+        {
+            foreach (Object o in Resources.FindObjectsOfTypeAll(typeof(RuntimeAnimatorController)))
+            {
+                if (o.name == name) { return (RuntimeAnimatorController)o; }
+            }
+            return null;
+        }
+    }
+}
