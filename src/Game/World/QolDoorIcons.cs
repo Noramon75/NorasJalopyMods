@@ -17,8 +17,8 @@ namespace NorasJalopyMods
         const float TowardCamera = 0.4f;
         const float SearchInterval = 2f;
 
-        static bool? on;
-        static bool showLocked;
+        static readonly ModSwitch on = new ModSwitch(ModKeys.DoorIcons);
+        static readonly ModSwitch showLocked = new ModSwitch(ModKeys.OpenDoors);
         static GameObject template;      // DoorExitLogic.spriteTarget, the exit sign
         static Sprite[] frames;          // DoorExitLogic.sprites
         static float frameTime = 0.1f;   // DoorExitLogic.spriteTimerCheck
@@ -26,15 +26,10 @@ namespace NorasJalopyMods
 
         public static void Tick(EnvironmentDoors door)
         {
-            if (on == null)
-            {
-                on = Settings.On(ModKeys.DoorIcons);
-                showLocked = Settings.On(ModKeys.OpenDoors);
-            }
-            if (!on.Value) { return; }
+            if (!on.On) { return; }
             Camera cam = Camera.main;
             Transform icon = door.transform.Find(IconName);
-            bool show = cam != null && !door.open && (!door.isLocked || showLocked)
+            bool show = cam != null && !door.open && (!door.isLocked || showLocked.On)
                 && Vector3.Distance(cam.transform.position, door.transform.position) < MaxDistance;
             if (!show)
             {

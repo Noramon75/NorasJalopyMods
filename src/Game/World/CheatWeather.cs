@@ -13,15 +13,12 @@ namespace NorasJalopyMods
         // mods.ini keys in the order of WeatherBands (sun, fog, light rain, heavy rain); "1" =
         // the weather is left out.
         static readonly string[] ExcludeKeys = { ModKeys.WeatherNoSun, ModKeys.WeatherNoFog, ModKeys.WeatherNoLightRain, ModKeys.WeatherNoHeavyRain };
-        static bool[] allowed;
+        static readonly ModSwitch[] exclude = { new ModSwitch(ExcludeKeys[0]), new ModSwitch(ExcludeKeys[1]), new ModSwitch(ExcludeKeys[2]), new ModSwitch(ExcludeKeys[3]) };
 
         public static void Roll(RouteGenerator rg)
         {
-            if (allowed == null)
-            {
-                allowed = new bool[4];
-                for (int i = 0; i < 4; i++) { allowed[i] = !Settings.On(ExcludeKeys[i]); }
-            }
+            bool[] allowed = new bool[4];
+            for (int i = 0; i < 4; i++) { allowed[i] = !exclude[i].On; }
             int[] t = CheatWeatherRules.Thresholds(new[] { rg.sunChance, rg.fogChance, rg.lightRainChance, rg.heavyRainChance }, allowed);
             if (t != null)
             {

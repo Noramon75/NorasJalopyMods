@@ -7,6 +7,8 @@ namespace NorasJalopyMods
         {
             Key = ModKeys.SilentAlarmClock, Name = "Silent alarm clock", Tab = ModTab.Graphics, Category = "Sounds",
             Description = "Silences the alarm clock at home when the game starts.",
+            // Applies at the next scene: the alarm is set up when the clock starts (AlarmClock.Start).
+            Applies = ModApplies.NextScene,
         };
     }
 }

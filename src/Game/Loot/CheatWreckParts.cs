@@ -6,14 +6,13 @@ namespace NorasJalopyMods
     // Fully stocked wrecks: wrecks with all engine parts and four tyres.
     public static class CheatWreckParts
     {
-        static bool? wreckParts;
+        static readonly ModSwitch wreckParts = new ModSwitch(ModKeys.WreckParts);
 
         static bool WreckParts
         {
             get
             {
-                if (wreckParts == null) { wreckParts = Settings.On(ModKeys.WreckParts); }
-                return wreckParts.Value;
+                return wreckParts.On;
             }
         }
 

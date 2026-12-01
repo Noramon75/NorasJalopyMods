@@ -8,7 +8,7 @@ namespace NorasJalopyMods
     // bumping feel the same; a fallback of 0.1 for physics is therefore not needed.
     public static class CheatWeightlessItems
     {
-        static bool? on;
+        static readonly ModSwitch on = new ModSwitch(ModKeys.WeightlessItems);
 
         // Replaces every read of ObjectPickup.rigidMass that adds to or subtracts from a weight
         // (boot and car weight when an item goes in or out or is loaded, the storage manual), not
@@ -17,8 +17,7 @@ namespace NorasJalopyMods
         // taken out.
         public static float Weight(ObjectPickup pickup)
         {
-            if (on == null) { on = Settings.On(ModKeys.WeightlessItems); }
-            if (!on.Value) { return pickup.rigidMass; }
+            if (!on.On) { return pickup.rigidMass; }
             Log(Level.Trace, "Weightless items: " + pickup.name + " adds no weight");
             return 0f;
         }

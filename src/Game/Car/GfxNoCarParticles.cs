@@ -15,12 +15,11 @@ namespace NorasJalopyMods
     // Dirt on the car, grip, skid marks, sounds, and the engine's damage smoke stay as they are.
     public static class GfxNoCarParticles
     {
-        static bool? on;
+        static readonly ModSwitch on = new ModSwitch(ModKeys.NoCarParticles);
 
         public static void Play(ParticleSystem ps)
         {
-            if (on == null) { on = Settings.On(ModKeys.NoCarParticles); }
-            if (!on.Value) { ps.Play(); return; }
+            if (!on.On) { ps.Play(); return; }
             Log(Level.Trace, "No particles from the car: dust or grass smoke left out");
         }
 

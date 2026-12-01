@@ -12,7 +12,8 @@ namespace NorasJalopyMods
                 new ModOption("game", "game", 0, SwitchTone.Off),
                 new ModOption("half", "half of the slots", 1, SwitchTone.Partial),
                 new ModOption("all", "all slots", 2, SwitchTone.On),
-            }
+            },
+            Applies = ModApplies.NextGeneration,
         };
     }
 }

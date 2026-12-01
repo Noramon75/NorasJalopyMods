@@ -8,16 +8,14 @@ namespace NorasJalopyMods
     {
         public static void DrivingGo(CarLogic car)
         {
-            if (QolCloseBootAndBonnet.closeBoot == null) { QolCloseBootAndBonnet.closeBoot = Settings.On(ModKeys.CloseBootAndBonnet); }
-            if (QolCloseDoors.closeDoors == null) { QolCloseDoors.closeDoors = Settings.On(ModKeys.CloseDoors); }
-            if ((object)car == null || !(QolCloseBootAndBonnet.closeBoot.Value || QolCloseDoors.closeDoors.Value)) { return; }
+            if ((object)car == null || !(QolCloseBootAndBonnet.closeBoot.On || QolCloseDoors.closeDoors.On)) { return; }
 
-            if (QolCloseBootAndBonnet.closeBoot.Value)
+            if (QolCloseBootAndBonnet.closeBoot.On)
             {
                 HelperCloseDoor.CloseDoor(car.bootLid, "boot");
                 QolCloseBootAndBonnet.CloseBonnet(car.bonnetObj);
             }
-            if (QolCloseDoors.closeDoors.Value)
+            if (QolCloseDoors.closeDoors.On)
             {
                 HelperCloseDoor.CloseDoor(car.leftDoor, "driver's door");
                 HelperCloseDoor.CloseDoor(car.rightDoor, "passenger's door");

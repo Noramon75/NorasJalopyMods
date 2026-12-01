@@ -10,13 +10,12 @@ namespace NorasJalopyMods
     // bed and the magazine (MagazineLogic) start it too and are not touched.
     public static class QolKeepItemsInCar
     {
-        static bool? enabled;
+        static readonly ModSwitch enabled = new ModSwitch(ModKeys.KeepItemsInCar);
 
         // Same stack as MonoBehaviour.StartCoroutine(string): the discarded result is null.
         public static Coroutine Start(MonoBehaviour behaviour, string method)
         {
-            if (enabled == null) { enabled = Settings.On(ModKeys.KeepItemsInCar); }
-            if (enabled.Value) { Log(Level.Info, "Keep items when getting in: the held items stay in the hands"); return null; }
+            if (enabled.On) { Log(Level.Info, "Keep items when getting in: the held items stay in the hands"); return null; }
             return behaviour.StartCoroutine(method);
         }
     }

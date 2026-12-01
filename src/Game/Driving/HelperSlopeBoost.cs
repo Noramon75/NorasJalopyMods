@@ -55,10 +55,10 @@ namespace NorasJalopyMods
             Rigidbody body = collider.attachedRigidbody;
             CarControleScript car = body == null ? null : body.transform.root.GetComponent(typeof(CarControleScript)) as CarControleScript;
             float speed = car == null ? HelperSlopeBoostRules.MinSpeed : car.currentSpeed;
-            float share = HelperSlopeBoostRules.Extra(QolSlopeAssist.on.Value, QolMinUphillSpeed.minSpeed.Value, speed, slope);
+            float share = HelperSlopeBoostRules.Extra(QolSlopeAssist.on.On, QolMinUphillSpeed.minSpeed.On, speed, slope);
             if (share <= 0f) { return 0f; }
             string text = "uphill " + Mathf.RoundToInt(slope * 100f) + " %, torque +" + Mathf.RoundToInt(share * 100f) + " % at " + Mathf.RoundToInt(speed) + " km/h";
-            if (QolMinUphillSpeed.minSpeed.Value && speed < HelperSlopeBoostRules.MinSpeed) { Log(Level.Trace, "Minimum uphill speed: " + text); }
+            if (QolMinUphillSpeed.minSpeed.On && speed < HelperSlopeBoostRules.MinSpeed) { Log(Level.Trace, "Minimum uphill speed: " + text); }
             else { Log(Level.Trace, "Less slope braking: " + text); }
             return share;
         }

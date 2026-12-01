@@ -15,8 +15,7 @@ namespace NorasJalopyMods
         // still lasts three repairs.
         public static float Use(float spent, float used)
         {
-            if (CheatRepairKitUnlimited.kitUnlimited == null) { CheatRepairKitUnlimited.kitUnlimited = Settings.On(ModKeys.RepairKitUnlimited); }
-            if (!CheatRepairKitUnlimited.kitUnlimited.Value) { return spent + (CheatSuperRepairKit.Super ? Mathf.Min(used, 1f) : used); }
+            if (!CheatRepairKitUnlimited.kitUnlimited.On) { return spent + (CheatSuperRepairKit.Super ? Mathf.Min(used, 1f) : used); }
             Log(Level.Info, "Repair kit unlimited: the kit is not used up");
             return spent;
         }

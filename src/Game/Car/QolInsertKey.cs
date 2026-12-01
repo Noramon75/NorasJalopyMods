@@ -16,12 +16,11 @@ namespace NorasJalopyMods
     // The key comes from the hand or from the sun visor (MirrorLogic's "CarKey Holder").
     public static class QolInsertKey
     {
-        static bool? enabled;
+        static readonly ModSwitch enabled = new ModSwitch(ModKeys.InsertKey);
 
         public static void Seated(SeatLogic seat)
         {
-            if (enabled == null) { enabled = Settings.On(ModKeys.InsertKey); }
-            if (!enabled.Value) { return; }
+            if (!enabled.On) { return; }
             try { Insert(); }
             catch (Exception e) { Log(Level.Error, "insert key: " + e.Message); }
         }

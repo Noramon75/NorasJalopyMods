@@ -4,14 +4,13 @@ namespace NorasJalopyMods
     // Shops buy every good (docs/game/shops.md).
     public static class CheatShopsBuyEverything
     {
-        static bool? buyAll;
+        static readonly ModSwitch buyAll = new ModSwitch(ModKeys.ShopsBuyEverything);
 
         internal static bool BuyAll
         {
             get
             {
-                if (buyAll == null) { buyAll = Settings.On(ModKeys.ShopsBuyEverything); }
-                return buyAll.Value;
+                return buyAll.On;
             }
         }
 

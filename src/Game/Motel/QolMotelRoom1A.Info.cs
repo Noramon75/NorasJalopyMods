@@ -7,6 +7,8 @@ namespace NorasJalopyMods
         {
             Key = ModKeys.MotelRoom1A, Name = "Always room 1A", Tab = ModTab.QualityOfLife, Category = "Motel",
             Description = "Always assigns motel room 1A.",
+            // Applies to what is generated afterwards: the room is rolled when the motel is set up.
+            Applies = ModApplies.NextGeneration,
         };
     }
 }

@@ -7,6 +7,8 @@ namespace NorasJalopyMods
         {
             Key = ModKeys.MirrorPosition, Name = "Wing mirror position", Tab = ModTab.QualityOfLife, Category = "Car",
             Description = "Sets the wing mirror to its second position when loading the game.",
+            // Applies at the next scene: the wing mirror is set when the car is loaded (MirrorLogic.Start).
+            Applies = ModApplies.NextScene,
         };
     }
 }

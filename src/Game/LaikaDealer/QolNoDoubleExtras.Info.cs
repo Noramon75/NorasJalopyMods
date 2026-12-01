@@ -7,6 +7,8 @@ namespace NorasJalopyMods
         {
             Key = ModKeys.NoDoubleExtras, Name = "Can't buy extras twice", Tab = ModTab.QualityOfLife, Category = "Laika shop",
             Description = "Hides installed extras from the shop. The tool rack stays available until its highest level.",
+            // Applies to what is generated afterwards: the catalogue pages are filled when they are built.
+            Applies = ModApplies.NextGeneration,
         };
     }
 }

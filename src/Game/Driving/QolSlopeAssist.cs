@@ -9,6 +9,6 @@ namespace NorasJalopyMods
     // The torque mechanism is HelperSlopeBoost, its hook WheelFixedUpdate.
     public static class QolSlopeAssist
     {
-        internal static bool? on;
+        internal static readonly ModSwitch on = new ModSwitch(ModKeys.SlopeAssist);
     }
 }

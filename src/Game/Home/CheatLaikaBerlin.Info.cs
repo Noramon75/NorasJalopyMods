@@ -13,7 +13,8 @@ namespace NorasJalopyMods
                 new ModOption("game", "closed", 0, SwitchTone.Off),
                 new ModOption("turkey", "after Turkey", 1, SwitchTone.Partial),
                 new ModOption("always", "open", 2, SwitchTone.On),
-            }
+            },
+            Applies = ModApplies.NextScene,
         };
     }
 }

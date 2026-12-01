@@ -7,6 +7,8 @@ namespace NorasJalopyMods
         {
             Key = ModKeys.RemoveBackSeatBundle, Name = "Hide back seat bundle", Tab = ModTab.Graphics, Category = "Visuals",
             Description = "Hides the covered bundle on the back seat.",
+            // Applies at the next scene: a hidden bundle comes back only with the next scene.
+            Applies = ModApplies.NextScene,
         };
     }
 }

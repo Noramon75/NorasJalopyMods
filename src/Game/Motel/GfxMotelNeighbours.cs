@@ -23,7 +23,7 @@ namespace NorasJalopyMods
         // A door is busy with a chance of 1 in Chance.
         public const int Chance = 20;
 
-        static bool? on;
+        static readonly ModSwitch on = new ModSwitch(ModKeys.MotelNeighbours);
         // Per door (instance id): busy or not. A loaded game or another town's motel has new door
         // objects, so their doors are rolled anew, as the game rolls the guest types after a load.
         static readonly Dictionary<int, bool> busy = new Dictionary<int, bool>();
@@ -31,8 +31,7 @@ namespace NorasJalopyMods
 
         public static void BeforeKnock(doorKnocking door)
         {
-            if (on == null) { on = Settings.On(ModKeys.MotelNeighbours); }
-            if (!on.Value || (object)door == null) { return; }
+            if (!on.On || (object)door == null) { return; }
             try { Decide(door); }
             catch (System.Exception e) { Log(Level.Error, "motel neighbours: " + e.Message); }
         }

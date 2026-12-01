@@ -7,14 +7,13 @@ namespace NorasJalopyMods
     // (with the hooks RepairKitSites.TyreLimit and TyreRepaired).
     public static class CheatTyreKitAlwaysRepairs
     {
-        static bool? alwaysRepairs;
+        static readonly ModSwitch alwaysRepairs = new ModSwitch(ModKeys.TyreKitAlwaysRepairs);
 
         internal static bool AlwaysRepairs
         {
             get
             {
-                if (alwaysRepairs == null) { alwaysRepairs = Settings.On(ModKeys.TyreKitAlwaysRepairs); }
-                return alwaysRepairs.Value;
+                return alwaysRepairs.On;
             }
         }
 

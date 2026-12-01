@@ -8,14 +8,13 @@ namespace NorasJalopyMods
     // 10 each.
     public static class CheatNoBorderFines
     {
-        static bool? noFines;
+        static readonly ModSwitch noFines = new ModSwitch(ModKeys.NoBorderFines);
 
         static bool NoFines
         {
             get
             {
-                if (noFines == null) { noFines = Settings.On(ModKeys.NoBorderFines); }
-                return noFines.Value;
+                return noFines.On;
             }
         }
 

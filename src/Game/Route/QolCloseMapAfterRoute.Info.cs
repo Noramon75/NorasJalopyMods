@@ -7,6 +7,7 @@ namespace NorasJalopyMods
         {
             Key = ModKeys.CloseMapAfterRoute, Name = "Close map after route selection", Tab = ModTab.QualityOfLife, Category = "Car",
             Description = "Closes the travel book a moment after you choose a route in it.",
+            Applies = ModApplies.NextScene,
         };
     }
 }

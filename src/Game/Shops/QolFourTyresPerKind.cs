@@ -10,7 +10,7 @@ namespace NorasJalopyMods
         const int OnRoad = 0, Wet = 1, OffRoad = 2;
         static readonly string[] KindNames = { "road", "wet", "off-road" };
 
-        static bool? fourTyres;
+        static readonly ModSwitch fourTyres = new ModSwitch(ModKeys.FourTyresPerKind);
         // Per kind: hardness (1..3) -> the prefab, from every Store seen. The tyre prefabs are the
         // same assets in every shop, so a prefab found in one shop can be spawned in another.
         static readonly Dictionary<int, GameObject>[] known =
@@ -23,8 +23,7 @@ namespace NorasJalopyMods
         {
             get
             {
-                if (fourTyres == null) { fourTyres = Settings.On(ModKeys.FourTyresPerKind); }
-                return fourTyres.Value;
+                return fourTyres.On;
             }
         }
 

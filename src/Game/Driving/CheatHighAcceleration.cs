@@ -7,7 +7,7 @@ namespace NorasJalopyMods
     // (HelperSlopeBoost), and raises the force of pushing the car by hand (PushPower).
     public static class CheatHighAcceleration
     {
-        internal static bool? high;
+        internal static readonly ModSwitch high = new ModSwitch(ModKeys.HighAcceleration);
 
         // High acceleration: the game sets positive torque only below its speed limit and negative
         // torque only above its reverse limit (WheelScriptPC.TorqueControle: topSpeed,
@@ -20,7 +20,7 @@ namespace NorasJalopyMods
 
         internal static float High(WheelScriptPC wheel, float baseTorque)
         {
-            if (!high.Value || !wheel.isBeingDriven || baseTorque == 0f) { return 0f; }
+            if (!high.On || !wheel.isBeingDriven || baseTorque == 0f) { return 0f; }
             if (baseTorque < 0f)
             {
                 WheelCollider collider = wheel.GetComponent(typeof(WheelCollider)) as WheelCollider;
@@ -39,8 +39,7 @@ namespace NorasJalopyMods
         // as many times stronger as the torque.
         public static void PushPower(DragRigidbody hands)
         {
-            if (high == null) { high = Settings.On(ModKeys.HighAcceleration); }
-            if (!high.Value || (object)hands == null) { return; }
+            if (!high.On || (object)hands == null) { return; }
             hands.pushPower *= 1f + HelperSlopeBoostRules.HighAccelerationExtra;
             Log(Level.Trace, "High acceleration: push force " + hands.pushPower);
         }

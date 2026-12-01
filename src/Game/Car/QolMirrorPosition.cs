@@ -6,7 +6,7 @@ namespace NorasJalopyMods
     // Wing mirror position: the wing mirror starts in its second position.
     public static class QolMirrorPosition
     {
-        static bool? mirror;
+        static readonly ModSwitch mirror = new ModSwitch(ModKeys.MirrorPosition);
         const string WingMirror = "WingMirror";
 
         // Start of MirrorLogic.Start. MirrorLogic moves every clickable flap of the car: the wing
@@ -16,8 +16,7 @@ namespace NorasJalopyMods
         // mod only the wing mirror starts in position 1.
         public static void Mirror(MirrorLogic m)
         {
-            if (mirror == null) { mirror = Settings.On(ModKeys.MirrorPosition); }
-            if (!mirror.Value || m.currentPos != 0 || m.positionRotation == null || m.positionRotation.Length < 2) { return; }
+            if (!mirror.On || m.currentPos != 0 || m.positionRotation == null || m.positionRotation.Length < 2) { return; }
             Transform t = m.transform.parent;
             if (t == null || t.name.IndexOf(WingMirror, System.StringComparison.Ordinal) < 0) { return; }
             t.localRotation = Quaternion.Euler(m.positionRotation[1]);

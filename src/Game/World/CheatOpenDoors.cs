@@ -7,12 +7,11 @@ namespace NorasJalopyMods
     // into unbuilt parts of the world (warning in the catalog).
     public static class CheatOpenDoors
     {
-        static bool? on;
+        static readonly ModSwitch on = new ModSwitch(ModKeys.OpenDoors);
 
         public static void Trigger(EnvironmentDoors door)
         {
-            if (on == null) { on = Settings.On(ModKeys.OpenDoors); }
-            if (!on.Value || (object)door == null || !door.isLocked) { return; }
+            if (!on.On || (object)door == null || !door.isLocked) { return; }
             door.isLocked = false;
             Log(Level.Info, "Open all doors unlocked a door");
         }

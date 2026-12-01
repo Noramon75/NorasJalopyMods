@@ -13,7 +13,9 @@ namespace NorasJalopyMods
                 new ModOption("game", "off", 0, SwitchTone.Off),
                 new ModOption("thirdperson", "third person", 1, SwitchTone.Partial),
                 new ModOption("seated", "in the car", 2, SwitchTone.On),
-            }
+            },
+            // Applies at the next scene: the figure is seated at the start of the scene.
+            Applies = ModApplies.NextScene,
         };
     }
 }

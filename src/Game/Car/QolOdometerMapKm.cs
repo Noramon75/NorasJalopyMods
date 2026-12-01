@@ -7,14 +7,13 @@ namespace NorasJalopyMods
     {
         // From a measurement: a 210 km route added about 120 km, so 32 / 1.75.
         public const float MapDivisor = 22f;
-        static bool? map;
+        static readonly ModSwitch map = new ModSwitch(ModKeys.OdometerMapKm);
 
         // The constant 32 (units per odometer km) in CarLogic.UpdateOdometer / SetOdometerUp and in
         // the "+ 32" update checks of CarControleScript.
         public static float Divisor(float divisor)
         {
-            if (map == null) { map = Settings.On(ModKeys.OdometerMapKm); }
-            return map.Value ? MapDivisor : divisor;
+            return map.On ? MapDivisor : divisor;
         }
     }
 }

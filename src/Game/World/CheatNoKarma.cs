@@ -4,7 +4,7 @@ namespace NorasJalopyMods
     // Stolen goods stay (key NoKarma): the karma roll when saving.
     public static class CheatNoKarma
     {
-        static bool? noKarma;
+        static readonly ModSwitch noKarma = new ModSwitch(ModKeys.NoKarma);
 
         // Replaces the call mainMenu.SavingStolenGoods() in mainMenu.SaveInventory (every save, so
         // also when sleeping). The game adds up the value of unpaid items in the boot and roof
@@ -14,8 +14,7 @@ namespace NorasJalopyMods
         // the goods stay, savedStolenGoods is not written.
         public static void SavingStolenGoods(mainMenu menu)
         {
-            if (noKarma == null) { noKarma = Settings.On(ModKeys.NoKarma); }
-            if (!noKarma.Value) { menu.SavingStolenGoods(); return; }
+            if (!noKarma.On) { menu.SavingStolenGoods(); return; }
             Log(Level.Info, "Stolen goods stay: no junk swap while saving");
         }
     }

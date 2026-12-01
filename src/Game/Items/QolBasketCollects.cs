@@ -37,7 +37,7 @@ namespace NorasJalopyMods
 
         enum Phase { Idle, PickingUp, Settling, Placing }
 
-        static bool? enabled;
+        static readonly ModSwitch enabled = new ModSwitch(ModKeys.BasketCollects);
         static Phase phase;
         static ObjectPickup item;
         static GameObject basket;
@@ -59,8 +59,7 @@ namespace NorasJalopyMods
         {
             get
             {
-                if (enabled == null) { enabled = Settings.On(ModKeys.BasketCollects); }
-                return enabled.Value;
+                return enabled.On;
             }
         }
 

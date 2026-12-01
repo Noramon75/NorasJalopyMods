@@ -9,8 +9,8 @@ namespace NorasJalopyMods
     // itself comes from PriceRating (shared with the app-side tests).
     public static class QolPriceInfo
     {
-        static bool? rating;
-        static bool? both;
+        static readonly ModSwitch rating = new ModSwitch(ModKeys.PriceInfo);
+        static readonly ModSwitch both = new ModSwitch(ModKeys.PriceBothValues);
         static DragRigidbody drag;
 
         public static void Notepad(UILabel label, string text, ObjectPickup pickup)
@@ -68,14 +68,12 @@ namespace NorasJalopyMods
         // The game's text, or the mods' text for a trade good.
         public static string Text(string text, ObjectPickup pickup)
         {
-            if (rating == null) { rating = Settings.On(ModKeys.PriceInfo); }
-            if (both == null) { both = Settings.On(ModKeys.PriceBothValues); }
             // Reference comparison: UnityEngine.Object's == is an engine call.
-            if ((!rating.Value && !both.Value) || (object)pickup == null || !pickup.isTradeGood) { return text; }
+            if ((!rating.On && !both.On) || (object)pickup == null || !pickup.isTradeGood) { return text; }
             // English labels like the mods' other texts, whatever the game's language (the game's own
             // labels were "Einkaufswert" / "Verkaufswert" in German, shortened to "Eink." / "Verk.").
             string result = QolPriceInfoRules.Notepad("Buy", "Sell", pickup.buyValue, pickup.sellValue,
-                pickup.supplyNumber, pickup.isPurchased, rating.Value, both.Value);
+                pickup.supplyNumber, pickup.isPurchased, rating.On, both.On);
             return result ?? text;
         }
 

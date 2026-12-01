@@ -4,6 +4,6 @@ namespace NorasJalopyMods
     // (HelperSlopeBoost, HelperSlopeBoostRules).
     public static class QolMinUphillSpeed
     {
-        internal static bool? minSpeed;
+        internal static readonly ModSwitch minSpeed = new ModSwitch(ModKeys.MinUphillSpeed);
     }
 }

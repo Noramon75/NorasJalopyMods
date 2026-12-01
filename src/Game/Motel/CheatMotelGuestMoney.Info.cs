@@ -12,7 +12,9 @@ namespace NorasJalopyMods
                 new ModOption("game", "at random", 1, SwitchTone.Partial),
                 new ModOption("always", "always", 2, SwitchTone.On),
                 new ModOption("never", "never", 0, SwitchTone.Red),
-            }
+            },
+            // Applies to what is generated afterwards: the guests are rolled when the motel is set up.
+            Applies = ModApplies.NextGeneration,
         };
     }
 }

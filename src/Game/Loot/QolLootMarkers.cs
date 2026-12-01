@@ -26,15 +26,14 @@ namespace NorasJalopyMods
         static readonly Color LockedCrateColor = new Color(0.35f, 0.75f, 1f);
         internal static readonly Color WreckColor = new Color(1f, 0.5f, 0.15f);
 
-        static bool? on;
+        static readonly ModSwitch on = new ModSwitch(ModKeys.LootMarkers);
         static Font font;
 
         static bool On
         {
             get
             {
-                if (on == null) { on = Settings.On(ModKeys.LootMarkers); }
-                return on.Value;
+                return on.On;
             }
         }
 

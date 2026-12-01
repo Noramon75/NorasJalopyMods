@@ -9,14 +9,13 @@ namespace NorasJalopyMods
     // All extras in every Laika shop (HelperLaikaCatalogue, hook CataloguePage). docs/game/laika-dealer.md.
     public static class QolLaikaAllExtras
     {
-        static bool? allExtras;
+        static readonly ModSwitch allExtras = new ModSwitch(ModKeys.LaikaAllExtras);
 
         internal static bool AllExtras
         {
             get
             {
-                if (allExtras == null) { allExtras = Settings.On(ModKeys.LaikaAllExtras); }
-                return allExtras.Value;
+                return allExtras.On;
             }
         }
 

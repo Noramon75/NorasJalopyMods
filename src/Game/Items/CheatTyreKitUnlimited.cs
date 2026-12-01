@@ -6,14 +6,13 @@ namespace NorasJalopyMods
     // Unlimited tyre repair kit: the kit stays in the hand after a repair.
     public static class CheatTyreKitUnlimited
     {
-        static bool? tyreKitUnlimited;
+        static readonly ModSwitch tyreKitUnlimited = new ModSwitch(ModKeys.TyreKitUnlimited);
 
         // Replaces kit.Destroy() in RepairKit.TyreRepairKitRot (after the tyre is repaired). With the
         // mod on, the kit goes back into the hand like after the repair animation and input is free.
         public static void TyreKitDone(RepairKit kit)
         {
-            if (tyreKitUnlimited == null) { tyreKitUnlimited = Settings.On(ModKeys.TyreKitUnlimited); }
-            if (!tyreKitUnlimited.Value || (object)kit == null) { kit.Destroy(); return; }
+            if (!tyreKitUnlimited.On || (object)kit == null) { kit.Destroy(); return; }
             Log(Level.Info, "Tyre repair kit unlimited: the kit stays");
             kit.restrictAction = false;
             // RepairKit._camera is private; the player's camera holds the only DragRigidbody.

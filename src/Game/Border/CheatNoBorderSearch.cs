@@ -9,14 +9,13 @@ namespace NorasJalopyMods
     {
         const string Search = "GuardToBoot";
         const string NoSearch = "NoSearch";
-        static bool? on;
+        static readonly ModSwitch on = new ModSwitch(ModKeys.NoBorderSearch);
 
         public static string Guard(string coroutine)
         {
-            if (on == null) { on = Settings.On(ModKeys.NoBorderSearch); }
             if (coroutine == Search)
             {
-                if (!on.Value)
+                if (!on.On)
                 {
                     Log(Level.Info, "Border guard starts the search (No border search is off)");
                     return coroutine;

@@ -6,7 +6,9 @@ using System.Text;
 
 namespace NorasJalopyMods
 {
-    // The mod selection as stored in mods.ini (SettingsFormat), read by the game at its start.
+    // The mod selection as stored in mods.ini (SettingsFormat): written by the app at Apply and by
+    // the game when a mod is switched while it runs, read by the game. Shared, so both write the
+    // same file for the same selection.
     // An on/off mod is "Key=1/0"; a mod with options is "Key=<option value>", its first option
     // being the game's default (= mod off).
     public sealed class ModSettings
@@ -30,7 +32,12 @@ namespace NorasJalopyMods
         public static ModSettings Load(string path, ModCatalog catalog)
         {
             if (!File.Exists(path)) { return new ModSettings(Enumerable.Empty<string>(), false); }
-            var values = SettingsFormat.Parse(File.ReadAllLines(path));
+            return FromValues(SettingsFormat.Parse(File.ReadAllLines(path)), catalog);
+        }
+
+        // The selection held by parsed mods.ini values (SettingsFormat.Parse).
+        public static ModSettings FromValues(Dictionary<string, string> values, ModCatalog catalog)
+        {
             var selected = catalog.Mods.Where(m => !m.HasOptions && SettingsFormat.IsOn(values, m.Key)).Select(m => m.Key);
             var choices = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             foreach (var m in catalog.Mods.Where(m => m.HasOptions))
@@ -42,6 +49,58 @@ namespace NorasJalopyMods
                 if (option != null) { choices[m.Key] = option.Value; }
             }
             return new ModSettings(selected, SettingsFormat.IsOn(values, ModKeys.DebugMessages), choices, SettingsFormat.IsOn(values, ModKeys.MoreDetails));
+        }
+
+        // This selection with one mod changed, checked by the catalog's rules as the app checks
+        // them: value is "1", "on", or "true" (key set) or "0", "off", or "false" for an on/off mod
+        // (the mods.ini key, so for an inverted switch "1" is the switch off), and an option value
+        // for a mod with options ("0" and "off" also name its first option, the game's behavior).
+        // Switching a mod on also switches on the mods it requires. Returns null and the new
+        // selection in result, or why the change is refused (result null).
+        public string With(ModCatalog catalog, string key, string value, out ModSettings result)
+        {
+            result = null;
+            var mod = catalog.Find(key);
+            if (mod == null) { return "unknown mod"; }
+            string v = (value ?? "").Trim();
+            var selected = new HashSet<string>(Selected, StringComparer.OrdinalIgnoreCase);
+            var choices = new Dictionary<string, string>(Choices, StringComparer.OrdinalIgnoreCase);
+            selected.Remove(mod.Key);
+            choices.Remove(mod.Key);
+            bool active;
+            if (mod.HasOptions)
+            {
+                var option = mod.Options.FirstOrDefault(o => string.Equals(o.Value, v, StringComparison.OrdinalIgnoreCase));
+                if (option == null && (v == "0" || string.Equals(v, "off", StringComparison.OrdinalIgnoreCase))) { option = mod.Options[0]; }
+                if (option == null) { return "unknown value " + v + " (one of " + string.Join(", ", mod.Options.Select(o => o.Value).ToArray()) + ")"; }
+                active = option != mod.Options[0];
+                if (active) { choices[mod.Key] = option.Value; }
+            }
+            else
+            {
+                if (v == "1" || string.Equals(v, "on", StringComparison.OrdinalIgnoreCase) || string.Equals(v, "true", StringComparison.OrdinalIgnoreCase)) { active = true; }
+                else if (v == "0" || string.Equals(v, "off", StringComparison.OrdinalIgnoreCase) || string.Equals(v, "false", StringComparison.OrdinalIgnoreCase)) { active = false; }
+                else { return "unknown value " + v + " (1 or 0)"; }
+                if (active) { selected.Add(mod.Key); }
+            }
+            var others = new HashSet<string>(selected.Concat(choices.Keys), StringComparer.OrdinalIgnoreCase);
+            others.Remove(mod.Key);
+            if (active)
+            {
+                string blocked = catalog.BlockReason(mod.Key, others);
+                if (blocked != null) { return blocked; }
+                foreach (var r in mod.Requires) { selected.Add(r); }
+            }
+            var changed = new ModSettings(selected, DebugMessages, choices, MoreDetails);
+            if (!active)
+            {
+                string required = catalog.RequiredBy(mod.Key, changed);
+                if (required != null) { return required; }
+            }
+            var violations = catalog.Violations(changed.Selected);
+            if (violations.Count > 0) { return violations[0]; }
+            result = changed;
+            return null;
         }
 
         // A mod differs from the game's behavior: an on/off mod whose key is set (for an inverted

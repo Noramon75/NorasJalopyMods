@@ -16,6 +16,8 @@ namespace NorasJalopyMods
         {
             Key = key, Name = name, Tab = ModTab.Cheats, Category = "Weather", Inverted = true, Description = "",
             KeepOne = "at least one weather has to stay possible.",
+            // Applies to what is generated afterwards: the weather is rolled for each new route.
+            Applies = ModApplies.NextGeneration,
         };
     }
 }

@@ -6,15 +6,14 @@ namespace NorasJalopyMods
     // kept in a double here; the game's float only receives it (for display and the save).
     public static class FixOdometer
     {
-        static bool? fix;
+        static readonly ModSwitch fix = new ModSwitch(ModKeys.OdometerFix);
         static double exact;
         static float lastWritten = float.NaN;
 
         // Replaces "totalDistance + step" in CarControleScript.CalculateOdometer.
         public static float Add(float total, float step)
         {
-            if (fix == null) { fix = Settings.On(ModKeys.OdometerFix); }
-            if (!fix.Value) { return total + step; }
+            if (!fix.On) { return total + step; }
             return Accumulate(total, step);
         }
 

@@ -24,7 +24,7 @@ namespace NorasJalopyMods
     {
         internal const string RootName = "NJM_KeyPages";
 
-        static bool? on;
+        static readonly ModSwitch on = new ModSwitch(ModKeys.ExtraButtons);
         static Dictionary<string, string[]> work;
         static MainMenuBook openTitle;
         static mainMenu openPause;
@@ -34,8 +34,7 @@ namespace NorasJalopyMods
         {
             get
             {
-                if (on == null) { on = Settings.On(ModKeys.ExtraButtons); }
-                return on.Value;
+                return on.On;
             }
         }
 

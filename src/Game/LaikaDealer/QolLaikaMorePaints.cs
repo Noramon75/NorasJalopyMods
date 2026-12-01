@@ -11,14 +11,13 @@ namespace NorasJalopyMods
     {
         const int GamePaints = 4;
 
-        static bool? morePaints;
+        static readonly ModSwitch morePaints = new ModSwitch(ModKeys.LaikaMorePaints);
 
         internal static bool MorePaints
         {
             get
             {
-                if (morePaints == null) { morePaints = Settings.On(ModKeys.LaikaMorePaints); }
-                return morePaints.Value;
+                return morePaints.On;
             }
         }
 

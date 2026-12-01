@@ -6,7 +6,7 @@ namespace NorasJalopyMods
     // Repaired parts gain value.
     public static class QolRepairedPartsValue
     {
-        static bool? partValue;
+        static readonly ModSwitch partValue = new ModSwitch(ModKeys.RepairedPartsValue);
 
         // Replaces part.ReEnableFunctionality() after a repair with the repair kit or the tool rack.
         // The game sets the sell value from the condition (ObjectPickup.SetPriceTag) but not after
@@ -14,8 +14,7 @@ namespace NorasJalopyMods
         public static void Repaired(EngineComponent part)
         {
             part.ReEnableFunctionality();
-            if (partValue == null) { partValue = Settings.On(ModKeys.RepairedPartsValue); }
-            if (!partValue.Value) { return; }
+            if (!partValue.On) { return; }
             ObjectPickup pickup = part.GetComponent(typeof(ObjectPickup)) as ObjectPickup;
             if (pickup == null) { return; }
             pickup.SetPriceTag();

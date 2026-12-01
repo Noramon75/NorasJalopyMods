@@ -12,13 +12,12 @@ namespace NorasJalopyMods
     // interior (floor, door and boot interiors).
     public static class QolPaintWholeCar
     {
-        static bool? on;
+        static readonly ModSwitch on = new ModSwitch(ModKeys.PaintWholeCar);
         static GameObject carObject;
 
         public static void Apply(PaintCan can)
         {
-            if (on == null) { on = Settings.On(ModKeys.PaintWholeCar); }
-            if (!on.Value || can == null || can.target == null) { return; }
+            if (!on.On || can == null || can.target == null) { return; }
             if (carObject == null) { carObject = Scene.CarObject(); }
             if (carObject == null) { return; }
             var car = Scene.LogicOf(carObject);

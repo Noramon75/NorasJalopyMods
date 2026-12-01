@@ -35,6 +35,11 @@ namespace NorasJalopyMods
         public SwitchTone Tone { get; }
     }
 
+    // When a change made while the game runs takes effect: at once, at the next scene (the next
+    // load of the game or the title screen), or for what the game generates afterwards (routes,
+    // shops, wrecks, the motel).
+    public enum ModApplies { Now, NextScene, NextGeneration }
+
     public sealed class ModInfo
     {
         public string Key { get; set; }
@@ -69,5 +74,8 @@ namespace NorasJalopyMods
         // Mods of the same category with this set must not all be selected (with Inverted: at
         // least one switch stays on); the text is the reason shown.
         public string KeepOne { get; set; }
+        // When a change made in the running game takes effect (the in-game menu and the debug console
+        // show it); the app's changes always take effect at the next game start.
+        public ModApplies Applies { get; set; }
     }
 }

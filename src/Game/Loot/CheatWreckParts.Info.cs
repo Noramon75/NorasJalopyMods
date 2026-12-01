@@ -9,6 +9,7 @@ namespace NorasJalopyMods
             Description = "Abandoned wrecks always hold every engine part and four tyres.",
             // The game's boot bug would cost such a wreck its tyres.
             Requires = { ModKeys.WreckBootFix },
+            Applies = ModApplies.NextGeneration,
         };
     }
 }

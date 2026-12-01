@@ -6,14 +6,13 @@ namespace NorasJalopyMods
     // sign.
     public static class CheatNoIllegalGoods
     {
-        static bool? noIllegal;
+        static readonly ModSwitch noIllegal = new ModSwitch(ModKeys.NoIllegalGoods);
 
         static bool NoIllegal
         {
             get
             {
-                if (noIllegal == null) { noIllegal = Settings.On(ModKeys.NoIllegalGoods); }
-                return noIllegal.Value;
+                return noIllegal.On;
             }
         }
 

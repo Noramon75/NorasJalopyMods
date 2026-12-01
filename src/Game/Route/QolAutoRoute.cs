@@ -20,14 +20,13 @@ namespace NorasJalopyMods
 
         static float nextGateCheck;
 
-        static bool? route;
+        static readonly ModSwitch route = new ModSwitch(ModKeys.AutoRoute);
 
         internal static bool Route
         {
             get
             {
-                if (route == null) { route = Settings.On(ModKeys.AutoRoute); }
-                return route.Value;
+                return route.On;
             }
         }
 

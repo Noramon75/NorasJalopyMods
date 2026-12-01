@@ -20,7 +20,7 @@ namespace NorasJalopyMods
         // route from the next refresh on, and the leg's objects are counted during CountWindow
         // seconds (the largest count wins), which covers slow frames during the spawn.
         const float CountWindow = 10f;
-        static bool? enabled;
+        static readonly ModSwitch enabled = new ModSwitch(ModKeys.InfoText);
         static RouteGenerator generator;
         static float lastRefresh = -RefreshInterval;
         static string[] cached;
@@ -29,8 +29,7 @@ namespace NorasJalopyMods
         {
             get
             {
-                if (enabled == null) { enabled = Settings.On(ModKeys.InfoText); }
-                return enabled.Value;
+                return enabled.On;
             }
         }
 

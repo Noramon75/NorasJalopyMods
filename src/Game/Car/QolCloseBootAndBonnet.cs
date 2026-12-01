@@ -7,7 +7,7 @@ namespace NorasJalopyMods
     // Close boot and bonnet when driving off (docs/game/car.md), from the hook CarDrivingGo.
     public static class QolCloseBootAndBonnet
     {
-        internal static bool? closeBoot;
+        internal static readonly ModSwitch closeBoot = new ModSwitch(ModKeys.CloseBootAndBonnet);
         static FieldInfo bonnetOpen;
 
         // BonnetLogic.open is private; it is the flag Trigger itself tests (a closed but popped

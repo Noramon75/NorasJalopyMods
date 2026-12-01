@@ -4,8 +4,10 @@ using System.IO;
 
 namespace NorasJalopyMods
 {
-    // Mod settings, read once per game session at the first hook call from
-    // %APPDATA%\NorasJalopyMods\mods.ini (written by the app). Missing file or key = off.
+    // Mod settings from %APPDATA%\NorasJalopyMods\mods.ini (written by the app), read at the first
+    // hook call of a game session and again by Reload; Apply changes one mod while the game runs
+    // and writes the file as the app would. The file is never polled. Missing file or key = off.
+    // After the values change, every ModSwitch reads its key again.
     public static class Settings
     {
         static Dictionary<string, string> values;
@@ -36,6 +38,32 @@ namespace NorasJalopyMods
         internal static void EnsureLoaded()
         {
             Load();
+        }
+
+        // Reads mods.ini again (for example after the app changed it while the game runs).
+        public static void Reload()
+        {
+            values = null;
+            Load();
+            ModSwitch.ResetAll();
+        }
+
+        // Sets one mod (ModSettings.With: same values, same rules as the app), writes mods.ini, and
+        // takes the new values over. Returns null, or why the change is refused (nothing written).
+        public static string Apply(string key, string value)
+        {
+            Load();
+            ModCatalog catalog = ModCatalog.Current;
+            ModSettings changed;
+            string refused = ModSettings.FromValues(values, catalog).With(catalog, key, value, out changed);
+            if (refused != null) { return refused; }
+            string text = changed.Format(catalog);
+            try { changed.Save(FilePath, catalog); }
+            catch (Exception e) { return "mods.ini could not be written: " + e.Message; }
+            values = SettingsFormat.Parse(text.Split(new[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries));
+            ModSwitch.ResetAll();
+            ModLog.Log(Level.Info, "settings: " + catalog.Find(key).Key + "=" + Value(key) + " written to " + FilePath);
+            return null;
         }
 
         static void Load()

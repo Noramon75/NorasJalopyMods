@@ -8,14 +8,13 @@ namespace NorasJalopyMods
     // Drive on after border control (hook BorderUpdate). docs/game/border.md.
     public static class QolBorderDriveOn
     {
-        static bool? driveOn;
+        static readonly ModSwitch driveOn = new ModSwitch(ModKeys.BorderDriveOn);
 
         internal static bool DriveOn
         {
             get
             {
-                if (driveOn == null) { driveOn = Settings.On(ModKeys.BorderDriveOn); }
-                return driveOn.Value;
+                return driveOn.On;
             }
         }
 

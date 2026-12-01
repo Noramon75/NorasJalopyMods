@@ -8,17 +8,18 @@ namespace NorasJalopyMods
     public static class CheatNoWearAndDrain
     {
         static readonly string[] Names = { "No Wear kept the tyres", "No Drain kept the fuel and oil", "No Drain kept the water", "No Wear kept the engine parts", "No Drain kept the battery charge" };
-        static bool[] on;
+        static readonly ModSwitch[] on = Switches();
+
+        static ModSwitch[] Switches()
+        {
+            var switches = new ModSwitch[ModKeys.NoWear.Length];
+            for (int i = 0; i < switches.Length; i++) { switches[i] = new ModSwitch(ModKeys.NoWear[i]); }
+            return switches;
+        }
 
         internal static bool On(int category)
         {
-            if (on == null)
-            {
-                bool[] flags = new bool[ModKeys.NoWear.Length];
-                for (int i = 0; i < flags.Length; i++) { flags[i] = Settings.On(ModKeys.NoWear[i]); }
-                on = flags;
-            }
-            return category >= 0 && category < on.Length && on[category];
+            return category >= 0 && category < on.Length && on[category].On;
         }
 
         // Many sites run every frame, often with amount 0; only real wear is reported.

@@ -17,7 +17,7 @@ namespace NorasJalopyMods
 
         // The action names passed by the patched controls are the ids of KeyBindingsFormat.Actions.
 
-        static bool? on;
+        static readonly ModSwitch on = new ModSwitch(ModKeys.ExtraButtons);
         static RigidbodyController player;
         static mainMenu menu;
 
@@ -25,8 +25,7 @@ namespace NorasJalopyMods
         {
             get
             {
-                if (on == null) { on = Settings.On(ModKeys.ExtraButtons); }
-                return on.Value;
+                return on.On;
             }
         }
 

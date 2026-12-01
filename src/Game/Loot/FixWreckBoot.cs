@@ -3,7 +3,8 @@ namespace NorasJalopyMods
     // Fix error in wreck generation.
     public static class FixWreckBoot
     {
-        static bool? bootFix;
+        static readonly ModSwitch fix = new ModSwitch(ModKeys.WreckBootFix);
+        static readonly ModSwitch wreckParts = new ModSwitch(ModKeys.WreckParts);
 
         // abandonCar.SpawnBoot rolls n = Random.Range(0, bootSpawns.Length) + paintDecalSpawnModifier
         // (27 boot spawns, modifier 5) and takes a paint or decal only for n > bootSpawns.Length, so
@@ -14,8 +15,7 @@ namespace NorasJalopyMods
         // stocked wrecks needs the fix, so it is on with either switch.
         public static int BootLength(int length)
         {
-            if (bootFix == null) { bootFix = Settings.On(ModKeys.WreckBootFix) || Settings.On(ModKeys.WreckParts); }
-            return bootFix.Value ? length - 1 : length;
+            return fix.On || wreckParts.On ? length - 1 : length;
         }
     }
 }

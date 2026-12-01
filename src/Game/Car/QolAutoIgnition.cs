@@ -20,7 +20,7 @@ namespace NorasJalopyMods
         // Trigger turns the key to position 1 a frame later; if it never does, the game refused.
         const float ReactTime = 1f;
 
-        static bool? on;
+        static readonly ModSwitch on = new ModSwitch(ModKeys.AutoIgnition);
         static mainMenu menu;
         static RigidbodyController player;
 
@@ -36,8 +36,7 @@ namespace NorasJalopyMods
         {
             get
             {
-                if (on == null) { on = Settings.On(ModKeys.AutoIgnition); }
-                return on.Value;
+                return on.On;
             }
         }
 

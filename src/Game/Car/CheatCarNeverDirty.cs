@@ -6,14 +6,13 @@ namespace NorasJalopyMods
     // Splash/Glide fade the alphas up), and is restored from the save on load.
     public static class CheatCarNeverDirty
     {
-        static bool? on;
+        static readonly ModSwitch on = new ModSwitch(ModKeys.CarNeverDirty);
 
         static bool On
         {
             get
             {
-                if (on == null) { on = Settings.On(ModKeys.CarNeverDirty); }
-                return on.Value;
+                return on.On;
             }
         }
 

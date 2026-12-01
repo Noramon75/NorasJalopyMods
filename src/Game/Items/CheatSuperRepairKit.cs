@@ -8,14 +8,13 @@ namespace NorasJalopyMods
     // 1.0 per use); the tyre repair kit is destroyed after one use.
     public static class CheatSuperRepairKit
     {
-        static bool? super;
+        static readonly ModSwitch super = new ModSwitch(ModKeys.SuperRepairKit);
 
         internal static bool Super
         {
             get
             {
-                if (super == null) { super = Settings.On(ModKeys.SuperRepairKit); }
-                return super.Value;
+                return super.On;
             }
         }
 

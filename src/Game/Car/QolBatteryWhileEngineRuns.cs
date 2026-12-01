@@ -6,14 +6,13 @@ namespace NorasJalopyMods
     public static class QolBatteryWhileEngineRuns
     {
         const int Battery = 4;
-        static bool? whileRunning;
+        static readonly ModSwitch whileRunning = new ModSwitch(ModKeys.BatteryWhileEngineRuns);
         static CarLogic car;
 
         internal static bool KeepWhileRunning(int category, float amount)
         {
             if (category != Battery || amount == 0f) { return false; }
-            if (whileRunning == null) { whileRunning = Settings.On(ModKeys.BatteryWhileEngineRuns); }
-            if (!whileRunning.Value) { return false; }
+            if (!whileRunning.On) { return false; }
             if (!EngineRunning()) { return false; }
             Log(Level.Trace, "Battery keeps its charge while the engine runs");
             return true;

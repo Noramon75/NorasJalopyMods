@@ -6,13 +6,12 @@ namespace NorasJalopyMods
     // so a part needs three wipes; then the sponge loses one of its three uses (Sponge.cleanness).
     public static class CheatSpongeUnlimited
     {
-        static bool? sponge;
+        static readonly ModSwitch sponge = new ModSwitch(ModKeys.SpongeUnlimited);
 
         // Replaces the constant 1 in "cleanness = cleanness - 1" in Sponge.Dirty.
         public static int SpongeCost()
         {
-            if (sponge == null) { sponge = Settings.On(ModKeys.SpongeUnlimited); }
-            if (!sponge.Value) { return 1; }
+            if (!sponge.On) { return 1; }
             Log(Level.Info, "Sponge never runs out: the sponge stays clean");
             return 0;
         }

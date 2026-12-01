@@ -13,6 +13,7 @@ namespace NorasJalopyMods
             Description = "Stops the clock at the chosen hour: sun, light, sky, and the clocks stay there. Sleeping still counts the days.",
             SwitchWithList = true,
             Options = FixedTimeOptions(),
+            Applies = ModApplies.NextScene,
         };
 
         // "game" (switch off), then the 24 full hours.

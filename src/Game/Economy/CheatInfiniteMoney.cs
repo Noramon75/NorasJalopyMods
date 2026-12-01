@@ -6,12 +6,11 @@ namespace NorasJalopyMods
     public static class CheatInfiniteMoney
     {
         public const int Amount = 10000;
-        static bool? on;
+        static readonly ModSwitch on = new ModSwitch(ModKeys.InfiniteMoney);
 
         public static int Add(int wealth, int incoming)
         {
-            if (on == null) { on = Settings.On(ModKeys.InfiniteMoney); }
-            if (!on.Value) { return wealth + incoming; }
+            if (!on.On) { return wealth + incoming; }
             if (incoming != 0) { Log(Level.Info, "Infinite money: the wallet stays at " + Amount); }
             return Amount;
         }

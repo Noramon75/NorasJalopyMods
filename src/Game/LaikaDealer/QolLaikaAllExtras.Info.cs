@@ -7,6 +7,8 @@ namespace NorasJalopyMods
         {
             Key = ModKeys.LaikaAllExtras, Name = "All extras in every Laika shop", Tab = ModTab.QualityOfLife, Category = "Laika shop",
             Description = "Every Laika shop stocks all 7 extras.",
+            // Applies to what is generated afterwards: the catalogue pages are filled when they are built.
+            Applies = ModApplies.NextGeneration,
         };
     }
 }

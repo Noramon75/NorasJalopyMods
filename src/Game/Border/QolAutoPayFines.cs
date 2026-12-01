@@ -14,15 +14,14 @@ namespace NorasJalopyMods
         // Distance from the car to the border window within which a fine is paid.
         const float WindowRange = 25f;
 
-        static bool? fines;
+        static readonly ModSwitch fines = new ModSwitch(ModKeys.AutoPayFines);
         internal static readonly Dictionary<int, float> walletSince = new Dictionary<int, float>();
 
         internal static bool Fines
         {
             get
             {
-                if (fines == null) { fines = Settings.On(ModKeys.AutoPayFines); }
-                return fines.Value;
+                return fines.On;
             }
         }
 

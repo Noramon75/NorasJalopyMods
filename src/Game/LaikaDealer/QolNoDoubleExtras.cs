@@ -6,14 +6,13 @@ namespace NorasJalopyMods
     // Can't buy extras twice (HelperLaikaCatalogue, hook CataloguePage). docs/game/laika-dealer.md.
     public static class QolNoDoubleExtras
     {
-        static bool? noTwice;
+        static readonly ModSwitch noTwice = new ModSwitch(ModKeys.NoDoubleExtras);
 
         internal static bool NoTwice
         {
             get
             {
-                if (noTwice == null) { noTwice = Settings.On(ModKeys.NoDoubleExtras); }
-                return noTwice.Value;
+                return noTwice.On;
             }
         }
 
