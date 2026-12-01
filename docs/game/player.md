@@ -1,6 +1,6 @@
 # Player
 
-Mods of the player figure (`src/Game/Player`): Keep items when getting into the car. Third-person view acts on the car and is in [car.md](car.md#third-person-view). Facts are derived from the code and the scene data of game 1.0.
+Mods of the player figure (`src/Game/Player`): Keep items when getting into the car. Camera views acts on the car and is in [car.md](car.md#camera-views). Facts are derived from the code and the scene data of game 1.0.
 
 ## Keep items when getting into the car
 

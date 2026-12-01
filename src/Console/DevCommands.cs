@@ -1342,12 +1342,13 @@ namespace NorasJalopyMods
             return pick;
         }
 
-        // The view of the Third-person view mod (V), while the player sits in the car.
+        // The view of the Camera views mod (V), while the player sits in the car.
         static string View(string which)
         {
-            if (which != "first" && which != "third") { return DevHelp.Usage("view"); }
-            if (Camera.main == null || Camera.main.GetComponent(typeof(ThirdPersonCamera)) == null) { return "the Third-person view mod is off"; }
-            GfxThirdPerson.Active = which == "third";
+            int view = which == "first" ? GfxThirdPerson.Seat : which == "third" ? GfxThirdPerson.Behind : which == "bumper" ? GfxThirdPerson.Bumper : -1;
+            if (view < 0) { return DevHelp.Usage("view"); }
+            if (Camera.main == null || Camera.main.GetComponent(typeof(ThirdPersonCamera)) == null) { return "the Camera views mod is off"; }
+            GfxThirdPerson.View = view;
             return "view " + which + (Player.Controller(ref viewPlayer) != null && (viewPlayer.driving || Player.IsSat(viewPlayer.seatObj)) ? "" : " (shown once the player sits in the car)");
         }
 

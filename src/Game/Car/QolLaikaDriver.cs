@@ -6,9 +6,9 @@ namespace NorasJalopyMods
     // Laika driver (QoL > Car): the game's own driver figure sits in the driver's seat
     // of the player's car, hands in his lap, and on the steering wheel while the player drives.
     // "in the car" shows him while the player sits in the car, "third person" only while the
-    // third-person view is on as well. He appears one second after the player sat down, once the
-    // game's getting-in movement is over, and disappears at once when the player gets up. Hidden
-    // means his renderers are off; the Animator keeps running, so he is in pose when he appears.
+    // view from behind the car (Camera views) is shown as well. He appears one second after the
+    // player sat down, once the game's getting-in movement is over, and disappears at once when
+    // the player gets up. Hidden means his renderers are off; the Animator keeps running, so he is in pose when he appears.
     //
     // The car (FrameHolder) carries an inactive figure Laika_Driver (Animator with the controller
     // MaleNPC, which has only standing idles). Its skeleton is the uncle's, bone for bone, except

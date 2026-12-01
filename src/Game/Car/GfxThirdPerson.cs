@@ -4,14 +4,19 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Third-person view: while the player sits in the car, V switches between the game's view and a
-    // camera behind and above the car. The view is moved only for rendering: OnPreCull sets the
-    // third-person pose and the end of the frame puts the first-person pose back, so the game's
-    // logic (interaction rays, mouse look, rain, sounds) always sees the seat. The mouse therefore
-    // still aims from the seat in third person. The choice is kept while the player gets out and in
-    // again (per game session).
-    // While the view is behind the car, the crosshair and the hover cursors (hand, push, paint, ...)
-    // are not shown, since they mark what the mouse aims at from the seat. They are the hardware
+    // Camera views: while the player sits in the car, V steps through the game's view, a
+    // camera behind and above the car, and a bumper view in front of the front number plate. The
+    // view is moved only for rendering: OnPreCull sets the pose and the end of the frame puts the
+    // first-person pose back, so the game's logic (interaction rays, mouse look, rain, sounds)
+    // always sees the seat. The mouse therefore still aims from the seat behind the car. The choice
+    // is kept while the player gets out and in again (per game session).
+    // The bumper view looks straight ahead along the car and does not follow the mouse: mouse look
+    // is held still meanwhile (both MouseLook sensitivities 0), so the seat's view has not moved
+    // when the player switches back. The bull bar extra stands in front of the number plate; its
+    // renderer is off while this camera renders (its mesh holds the frame and the three lamps as one
+    // piece, so they go together; from the plate the lamps are above and behind the camera anyway).
+    // While the view is behind the car or at the bumper, the crosshair and the hover cursors (hand,
+    // push, paint, ...) are not shown, since they mark what the mouse aims at from the seat. They are the hardware
     // mouse cursor: the objects in DragRigidbody.cursors (VfAnimCursor of Assembly-CSharp, under the
     // scene object Cursors) set their texture with Cursor.SetCursor when the game activates one
     // per hover state (OnEnable) and when an animated one changes frame (Update); the crosshair is
@@ -33,8 +38,21 @@ namespace NorasJalopyMods
         // Never lower than this above the orbit point (looking up from the seat).
         public const float MinHeight = 0.5f;
 
-        // V pressed an odd number of times: third person while seated.
-        public static bool Active;
+        // The bumper camera stands this far (world units) in front of the front number plate.
+        public const float PlateAhead = 0.1f;
+        // The engine's volume in the outside views (the game's: 1 in the seat with a window open,
+        // 0.3 with all shut; an AudioSource goes no higher than 1).
+        public const float BumperVolume = 1f;
+        public const float BehindVolume = 0.7f;
+
+        public const int Seat = 0;
+        public const int Behind = 1;
+        public const int Bumper = 2;
+        // The view chosen with V (shown while seated).
+        public static int View;
+
+        // Behind the car (the Laika driver shows the whole figure there).
+        public static bool Active { get { return View == Behind; } }
 
         // Start of RouteGenerator.Start (the game scene).
         public static void Attach(RouteGenerator rg)
@@ -80,11 +98,54 @@ namespace NorasJalopyMods
         {
             if (Input.GetKeyDown(GfxThirdPerson.Key) && !QolExtraButtons.GamePaused() && SeatedCar() != null)
             {
-                GfxThirdPerson.Active = !GfxThirdPerson.Active;
-                Log(Level.Info, "Third-person view: " + (GfxThirdPerson.Active ? "on" : "off"));
+                GfxThirdPerson.View = (GfxThirdPerson.View + 1) % 3;
+                Log(Level.Info, "Camera views: " + Name(GfxThirdPerson.View));
             }
-            bool hide = GfxThirdPerson.Active && SeatedCar() != null;
+            bool seated = SeatedCar() != null;
+            bool hide = GfxThirdPerson.View != GfxThirdPerson.Seat && seated;
             if (hide != cursorsHidden) { HideCursors(hide); }
+            HoldLook(GfxThirdPerson.View == GfxThirdPerson.Bumper && seated);
+        }
+
+        static string Name(int view)
+        {
+            return view == GfxThirdPerson.Behind ? "behind the car" : view == GfxThirdPerson.Bumper ? "bumper" : "seat";
+        }
+
+        // Mouse look of the camera (pitch) and the player (yaw).
+        MouseLook[] looks;
+        float[] lookX;
+        float[] lookY;
+        bool lookHeld;
+
+        // Holds mouse look still by zeroing its sensitivities, and gives them back. A sensitivity the
+        // game sets meanwhile (the options page) is kept and given back instead.
+        void HoldLook(bool hold)
+        {
+            if (!hold && !lookHeld) { return; }
+            if (looks == null)
+            {
+                looks = new[] { GetComponent(typeof(MouseLook)) as MouseLook, transform.parent == null ? null : transform.parent.GetComponent(typeof(MouseLook)) as MouseLook };
+                lookX = new float[looks.Length];
+                lookY = new float[looks.Length];
+            }
+            for (int i = 0; i < looks.Length; i++)
+            {
+                MouseLook look = looks[i];
+                if (look == null) { continue; }
+                if (hold)
+                {
+                    if (look.sensitivityX != 0f) { lookX[i] = look.sensitivityX; look.sensitivityX = 0f; }
+                    if (look.sensitivityY != 0f) { lookY[i] = look.sensitivityY; look.sensitivityY = 0f; }
+                }
+                else
+                {
+                    if (look.sensitivityX == 0f) { look.sensitivityX = lookX[i]; }
+                    if (look.sensitivityY == 0f) { look.sensitivityY = lookY[i]; }
+                }
+            }
+            if (hold != lookHeld) { Log(Level.Debug, "Camera views: mouse look " + (hold ? "held" : "free")); }
+            lookHeld = hold;
         }
 
         void HideCursors(bool hide)
@@ -103,12 +164,45 @@ namespace NorasJalopyMods
                     }
                 }
             }
-            Log(Level.Debug, "Third-person view: crosshair and cursors " + (hide ? "hidden" : "shown"));
+            Log(Level.Debug, "Camera views: crosshair and cursors " + (hide ? "hidden" : "shown"));
         }
 
         void LateUpdate()
         {
             if (cursorsHidden) { Blank(); }
+            Hear();
+        }
+
+        CarLogic heardCar;
+
+        // Engine sound in the outside views: the volume of the engine's AudioSource
+        // (CarLogic.engineObject) is GfxThirdPerson.BumperVolume or BehindVolume, whatever the
+        // windows; in the seat the game sets it, 1 with a window or door open (HigherEngineAudio)
+        // and 0.3 with all shut (LowerEngineAudio), and on the way back its value for the car's
+        // state (isQuietAudio) is set again. The AudioListener on this camera stays where the seat
+        // is (the camera moves only for rendering, after the frame's audio update), so the other
+        // sounds stay as in the seat.
+        void Hear()
+        {
+            Transform car = GfxThirdPerson.View != GfxThirdPerson.Seat ? SeatedCar() : null;
+            CarLogic logic = car == null ? null : car.GetComponent(typeof(CarLogic)) as CarLogic;
+            AudioSource engine = EngineSound(logic);
+            if (engine == null) { HearSeat(); return; }
+            heardCar = logic;
+            engine.volume = GfxThirdPerson.View == GfxThirdPerson.Bumper ? GfxThirdPerson.BumperVolume : GfxThirdPerson.BehindVolume;
+        }
+
+        void HearSeat()
+        {
+            if (heardCar == null) { return; }
+            AudioSource engine = EngineSound(heardCar);
+            if (engine != null) { engine.volume = heardCar.isQuietAudio ? 0.3f : 1f; }
+            heardCar = null;
+        }
+
+        static AudioSource EngineSound(CarLogic car)
+        {
+            return car == null || car.engineObject == null ? null : car.engineObject.GetComponent(typeof(AudioSource)) as AudioSource;
         }
 
         void Blank()
@@ -125,22 +219,113 @@ namespace NorasJalopyMods
         void OnDisable()
         {
             if (cursorsHidden) { HideCursors(false); }
+            HoldLook(false);
+            HearSeat();
         }
 
         void OnPreCull()
         {
-            if (!GfxThirdPerson.Active || moved) { return; }
+            if (GfxThirdPerson.View == GfxThirdPerson.Seat || moved) { return; }
             Transform car = SeatedCar();
             if (car == null) { return; }
+            Vector3 position;
+            Quaternion rotation;
+            if (!ViewPose(car, out position, out rotation)) { return; }
             savedPosition = transform.position;
             savedRotation = transform.rotation;
             moved = true;
-            Vector3 target = car.position + Vector3.up * GfxThirdPerson.LookAbove;
-            Quaternion look = savedRotation * Quaternion.Euler(GfxThirdPerson.Tilt, 0f, 0f);
-            Vector3 position = target - look * Vector3.forward * GfxThirdPerson.Distance;
-            if (position.y < target.y + GfxThirdPerson.MinHeight) { position.y = target.y + GfxThirdPerson.MinHeight; }
             transform.position = position;
-            transform.rotation = Quaternion.LookRotation(target - position);
+            transform.rotation = rotation;
+            if (GfxThirdPerson.View == GfxThirdPerson.Bumper) { HideBullBar(); }
+        }
+
+        // The pose of the chosen outside view, from the seat camera's pose (this transform outside
+        // the render) and the car.
+        bool ViewPose(Transform car, out Vector3 position, out Quaternion rotation)
+        {
+            if (GfxThirdPerson.View == GfxThirdPerson.Bumper) { return BumperPose(car, out position, out rotation); }
+            Vector3 target = car.position + Vector3.up * GfxThirdPerson.LookAbove;
+            Quaternion look = transform.rotation * Quaternion.Euler(GfxThirdPerson.Tilt, 0f, 0f);
+            position = target - look * Vector3.forward * GfxThirdPerson.Distance;
+            if (position.y < target.y + GfxThirdPerson.MinHeight) { position.y = target.y + GfxThirdPerson.MinHeight; }
+            rotation = Quaternion.LookRotation(target - position);
+            return true;
+        }
+
+        Transform bumperCar;
+        Renderer frontBumper;
+        Renderer frontPlate;
+        Transform bullBar;
+        // The car's forward and up in the car's own space (the model's axes are turned).
+        Vector3 localForward;
+        Vector3 localUp;
+        readonly System.Collections.Generic.List<Renderer> hidden = new System.Collections.Generic.List<Renderer>();
+
+        // In front of the front number plate, looking ahead along the car and turning with it:
+        // the axes are the car's own (FindFront), so a car tilted far to a side or upside down
+        // turns the view with it instead of making it jump to another axis.
+        bool BumperPose(Transform car, out Vector3 position, out Quaternion rotation)
+        {
+            position = Vector3.zero;
+            rotation = Quaternion.identity;
+            if (car != bumperCar) { FindFront(car); }
+            if (frontBumper == null || localForward == Vector3.zero) { return false; }
+            Vector3 forward = car.TransformDirection(localForward);
+            Vector3 plate = frontPlate != null ? frontPlate.bounds.center : frontBumper.bounds.center;
+            position = plate + forward * GfxThirdPerson.PlateAhead;
+            rotation = Quaternion.LookRotation(forward, car.TransformDirection(localUp));
+            return true;
+        }
+
+        // The bull bar is not drawn for this camera (on again in OnPostRender).
+        void HideBullBar()
+        {
+            hidden.Clear();
+            if (bullBar != null && bullBar.gameObject.activeInHierarchy)
+            {
+                foreach (Renderer r in bullBar.GetComponentsInChildren(typeof(Renderer)))
+                {
+                    if (r.enabled) { r.enabled = false; hidden.Add(r); }
+                }
+            }
+        }
+
+        // The front bumper, the front number plate (of the plates, the one nearest the bumper), and
+        // the bull bar's holder (Frame/UpgradeHolders/BullBar), by name below the car.
+        void FindFront(Transform car)
+        {
+            bumperCar = car;
+            frontBumper = null;
+            frontPlate = null;
+            Transform bumper = car.Find("Frontbumper");
+            frontBumper = bumper == null ? null : bumper.renderer;
+            bullBar = car.Find("UpgradeHolders/BullBar");
+            localForward = Vector3.zero;
+            if (frontBumper == null) { Log(Level.Warn, "Camera views: no front bumper on " + car.name); return; }
+            // Up: the car holder's (FrameHolder, the car's root, is upright where the car model is
+            // turned); forward: from the car's origin to the front bumper, square to up.
+            Vector3 up = car.root.up;
+            Vector3 front = frontBumper.bounds.center - car.position;
+            Vector3 forward = front - Vector3.Project(front, up);
+            if (forward.sqrMagnitude > 1e-6f)
+            {
+                localUp = car.InverseTransformDirection(up).normalized;
+                localForward = car.InverseTransformDirection(forward.normalized).normalized;
+            }
+            float best = float.MaxValue;
+            foreach (Renderer r in car.GetComponentsInChildren(typeof(Renderer), true))
+            {
+                if (!r.name.StartsWith("LicensePlate", System.StringComparison.Ordinal)) { continue; }
+                float d = (r.bounds.center - frontBumper.bounds.center).sqrMagnitude;
+                if (d < best) { best = d; frontPlate = r; }
+            }
+            Log(Level.Debug, "Camera views: bumper view at " + (frontPlate != null ? frontPlate.name : "the bumper") + (bullBar != null ? ", bull bar holder found" : ""));
+        }
+
+        void OnPostRender()
+        {
+            foreach (Renderer r in hidden) { if (r != null) { r.enabled = true; } }
+            hidden.Clear();
         }
 
         // After every camera of the frame rendered (image effects read the pose in OnRenderImage,

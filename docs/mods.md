@@ -43,7 +43,7 @@ The mods of Noras Jalopy Mods for Jalopy 1.0, by tab of the app and, inside a ta
 | [Close doors when driving off](game/car.md#close-boot-and-bonnet-when-driving-off-close-doors-when-driving-off) | releasing the handbrake closes the driver's and passenger's door |
 | [Horn never breaks](game/car.md#horn-never-breaks) 🏆 | the horn sounds as long as it is held and never burns out (red trophy: Hear me Roar) |
 | [Insert the key when getting in](game/car.md#insert-the-key-when-getting-in) | sitting down in the driver's seat puts the key into the ignition, without starting the engine |
-| [Laika driver](game/car.md#laika-driver) | a Laika driver sits in the driver's seat while you sit in the car (or only in the third-person view), hands in his lap and on the steering wheel while driving |
+| [Laika driver](game/car.md#laika-driver) | a Laika driver sits in the driver's seat while you sit in the car (or only in the view from behind the car), hands in his lap and on the steering wheel while driving |
 | [Map distance on odometer](game/car.md#map-distance-on-odometer) | a route adds about its map distance to the odometer |
 | [No battery drain while the engine runs](game/car.md#no-battery-drain-while-the-engine-runs) | no drain while the engine runs |
 | [Paint the whole car](game/car.md#paint-the-whole-car) | spraying a body part paints the whole outside, an interior part the whole interior |
@@ -225,7 +225,7 @@ Buttons at the end of the tab, not mods: they change the save once.
 | Mod | What it does |
 |---|---|
 | [No particles from the car](game/car.md#no-particles-from-the-car) | no dust clouds on dirt roads, no smoke on grass, no tyre smoke when skidding, no exhaust smoke |
-| [Third-person view](game/car.md#third-person-view) ⚠ | in the car, V switches to a view from behind the car |
+| [Camera views](game/car.md#camera-views) ⚠ | in the car, V steps through the driver's view, a view from behind the car, and a bumper view at the front number plate (mouse look held still); the engine sounds as with a window open, a little quieter behind the car |
 
 ### Decorations
 
