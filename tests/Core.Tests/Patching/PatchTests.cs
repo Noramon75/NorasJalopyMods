@@ -53,7 +53,7 @@ namespace NorasJalopyMods.Core.Tests
                 "HelperKeyMenu.SavePause", "HelperKeyMenu.SaveTitle", "HelperPickUpKeys.Press", "MenuStart.Attach", "QolAutoIgnition.Tick", "QolAutoRoute.Approach", "QolBasketCollects.BeforePickUp",
                 "QolBasketCollects.Tick", "QolDoorIcons.Tick", "QolExtraButtons.Down", "QolExtraButtons.DriverDoor", "QolExtraButtons.DriverWindow", "QolExtraButtons.DropButton",
                 "QolExtraButtons.GetOut", "QolExtraButtons.HornReleased", "QolExtraButtons.IgnitionHeld", "QolExtraButtons.IgnitionHovered", "QolExtraButtons.IgnitionReleased",
-                "QolExtraButtons.InsertKeyPressed", "QolExtraButtons.KeyChild", "QolExtraButtons.WalkSpeed", "QolExtraButtons.WiperSpray", "QolFourTyresPerKind.TyreCount", "QolFourTyresPerKind.Tyres",
+                "QolExtraButtons.InsertKeyPressed", "QolExtraButtons.KeyChild", "QolExtraButtons.WalkSpeed", "QolExtraButtons.WiperSpray", "QolFourTyresPerKind.TyreCount", "QolFourTyresPerKind.Tyres", "QolHornNeverBreaks.BreakSeconds",
                 "QolInsertKey.Seated", "QolKeepItemsInCar.Start", "QolLaikaMorePaints.AfterSelectPaintDecals", "QolLootMarkers.Crate", "QolLootMarkers.LockedCrate", "QolLootMarkers.Wreck",
                 "QolMirrorPosition.Mirror", "QolMotelRoom1A.Room", "QolOdometerMapKm.Divisor", "QolPaintWholeCar.Apply", "QolPriceInfo.Notepad", "QolRepairedPartsValue.Repaired",
                 "RepairKitSites.Inspect", "RepairKitSites.TyreLimit", "RepairKitSites.TyreRepaired", "RepairKitSites.Use", "SceneStart.Attach", "StoreSpawnSupplies.AfterSupplies", "WearSites.SubF",
@@ -61,6 +61,20 @@ namespace NorasJalopyMods.Core.Tests
             };
             Assert.Equal(expected, hooks.Select(h => h.DeclaringType.Name + "." + h.Name).Distinct().OrderBy(n => n, System.StringComparer.Ordinal));
             Assert.All(hooks, h => Assert.NotNull(h.Resolve()));
+        }
+
+        [Fact]
+        public void Horn_break_limit_goes_through_the_mod()
+        {
+            byte[] patched = GamePatcher.Patch(TestData.RequireOriginal(), TestData.ModAssembly);
+            using var asm = AssemblyDefinition.ReadAssembly(new MemoryStream(patched));
+            var update = asm.MainModule.GetType("CarHorn").Methods.Single(m => m.Name == "Update");
+            var limits = update.Body.Instructions.Where(i => i.OpCode == Mono.Cecil.Cil.OpCodes.Ldc_R4 && (float)i.Operand == 15f).ToList();
+            var limit = Assert.Single(limits);
+            var call = Assert.IsAssignableFrom<MethodReference>(limit.Next.Operand);
+            Assert.Equal("QolHornNeverBreaks.BreakSeconds", call.DeclaringType.Name + "." + call.Name);
+            // The compare that decides BreakHorn follows the hook directly.
+            Assert.StartsWith("blt", limit.Next.Next.OpCode.Name);
         }
 
         [Fact]

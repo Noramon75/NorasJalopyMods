@@ -73,6 +73,13 @@ Source: `src/Game/Car/QolBatteryWhileEngineRuns.cs`, `src/Game/Car/QolBatteryWhi
 
 - Battery: the charge drains with the engine off through radio, wipers, lights, and ceiling light (`CarLogic.Update`, 0.025 per second each) and while cranking (`IgnitionLogic.Update`); the horn drains always (`CarHorn.Update`). Nothing charges the battery. No battery drain while the engine runs therefore stops the horn drain while the engine runs; it is not combinable with Unlimited battery charge, which stops every drain.
 
+## Horn never breaks
+
+Source: `src/Game/Car/QolHornNeverBreaks.cs`, `src/Game/Car/QolHornNeverBreaks.Info.cs`, `src/Game/Car/QolHornNeverBreaks.Patch.cs`. Patched IL checked by the tests; not checked in game.
+
+- Game 1.0: `CarHorn.Update` adds the frame time to `timeOn` while the horn sounds; at 15 seconds it calls `BreakHorn`, which sets `isDead` (from then on `Trigger` plays only `hornDeadAudio`) and sends `HornDead` to the Steam object, which unlocks the achievement "Hear me Roar" ("Use the horn till it burns out"). `isDead` is not saved: a broken horn works again after the next load.
+- The mod: the constant 15 of that check goes through `QolHornNeverBreaks.BreakSeconds`, which returns infinity while the mod is on, so `BreakHorn` is never called and the horn sounds as long as it is held. Off, it returns the 15 unchanged. The horn's battery drain stays (No battery drain while the engine runs and Unlimited battery charge cover it). Red trophy: the mod prevents "Hear me Roar".
+
 ## Car never dirty
 
 Source: `src/Game/Car/CheatCarNeverDirty.cs`, `src/Game/Car/CheatCarNeverDirty.Patch.cs`. Checked in game (game 1.0): works. The sponge mods are in [items.md](items.md#unlimited-sponge-super-cleaner).

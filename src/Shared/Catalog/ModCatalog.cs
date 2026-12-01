@@ -119,6 +119,7 @@ namespace NorasJalopyMods
             QolKeepItemsInCarInfo.Info,
             QolPaintWholeCarInfo.Info,
             QolBatteryWhileEngineRunsInfo.Info,
+            QolHornNeverBreaksInfo.Info,
             QolRepairedPartsValueInfo.Info,
             QolSlopeAssistInfo.Info,
             QolMinUphillSpeedInfo.Info,

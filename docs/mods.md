@@ -14,6 +14,7 @@ The mods of Noras Jalopy Mods 2.0 for Jalopy 1.0, by tab of the app. Each name l
 | [Extra key bindings](game/controls.md#extra-key-bindings) | fixed keys for the controls in the driver's seat and a run key; the ignition needs the key |
 | [Wing mirror position](game/car.md#wing-mirror-position) | after loading, the wing mirror is in its second position |
 | [No battery drain while the engine runs](game/car.md#no-battery-drain-while-the-engine-runs) | no drain while the engine runs |
+| [Horn never breaks](game/car.md#horn-never-breaks) 🏆 | the horn sounds as long as it is held and never burns out (red trophy: Hear me Roar) |
 | [Close boot and bonnet when driving off](game/car.md#close-boot-and-bonnet-when-driving-off-close-doors-when-driving-off) | releasing the handbrake closes an open boot and bonnet |
 | [Close doors when driving off](game/car.md#close-boot-and-bonnet-when-driving-off-close-doors-when-driving-off) | releasing the handbrake closes the driver's and passenger's door |
 | [Close map after route selection](game/route.md#close-map-after-route-selection) | the travel book closes a moment after you choose a route in it |

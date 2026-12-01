@@ -40,6 +40,7 @@ namespace NorasJalopyMods
         public const string SilentAlarmClock = "SilentAlarmClock";
         public const string RemoveBackSeatBundle = "RemoveBackSeatBundle";
         public const string BatteryWhileEngineRuns = "BatteryWhileEngineRuns";
+        public const string HornNeverBreaks = "HornNeverBreaks";
         public const string MirrorPosition = "MirrorPosition";
         public const string IgnoreStolenGoods = "IgnoreStolenGoods";
         public const string NoKarma = "NoKarma";

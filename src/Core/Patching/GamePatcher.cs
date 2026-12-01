@@ -89,6 +89,7 @@ namespace NorasJalopyMods.Core
             QolPaintWholeCarPatch.Patch,
             QolBasketCollectsPatch.Patch,
             HelperKeyMenuPatch.Patch,
+            QolHornNeverBreaksPatch.Patch,
         };
 
         // Expected number of sites per count key in game 1.0; any other count aborts the patch.
@@ -149,7 +150,8 @@ namespace NorasJalopyMods.Core
             CheatWeightlessItemsPatch.Counts,
             QolPaintWholeCarPatch.Counts,
             QolBasketCollectsPatch.Counts,
-            HelperKeyMenuPatch.Counts);
+            HelperKeyMenuPatch.Counts,
+            QolHornNeverBreaksPatch.Counts);
 
         static Dictionary<string, int> Collect(params Dictionary<string, int>[] parts)
         {

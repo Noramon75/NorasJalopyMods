@@ -154,6 +154,7 @@ Counts are those of game 1.0; any other count aborts the patch.
 | Hide back seat bundle (`RemoveBackSeatBundle`) | prefix `GfxRemoveBackSeatBundle.Tick(this)` in `CarLogic.Update` | 1 |
 | Wing mirror (`MirrorPosition`) | prefix `QolMirrorPosition.Mirror(this)` in `MirrorLogic.Start`; acts on the wing mirror only | 1 |
 | No battery drain while the engine runs (`BatteryWhileEngineRuns`) | no hook of its own: the battery charge sites (`WearSites.SubF`, category battery) keep the charge while `CarLogic.engineOn` is set and Unlimited battery charge is off | 0 |
+| Horn never breaks (`HornNeverBreaks`) | in `CarHorn.Update`, the constant 15 of `timeOn < 15` (when `BreakHorn` is called) goes through `QolHornNeverBreaks.BreakSeconds` ([game/car.md](game/car.md#horn-never-breaks)) | 1 |
 
 The game behavior behind each mod: [game/README.md](game/README.md).
 
