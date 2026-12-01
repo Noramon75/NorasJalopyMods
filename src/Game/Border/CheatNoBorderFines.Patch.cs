@@ -7,15 +7,9 @@ using static NorasJalopyMods.Core.GamePatcher;
 
 namespace NorasJalopyMods.Core
 {
-    // App side of CheatNoBorderFines: catalog entry and patch sites (game side: Border/CheatNoBorderFines.cs).
+    // App side of CheatNoBorderFines: patch sites (game side: Border/CheatNoBorderFines.cs).
     internal static class CheatNoBorderFinesPatch
     {
-        internal static readonly ModInfo Info = new ModInfo
-        {
-            Key = ModKeys.NoBorderFines, Name = "No border fines", Tab = ModTab.Cheats, Category = "Border",
-            Description = "Disables border fines for driving offences and illegal goods.",
-        };
-
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {

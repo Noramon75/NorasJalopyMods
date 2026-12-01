@@ -7,9 +7,9 @@ How version 2.0 changes the game and how the parts fit together. The game behavi
 | Project | Output | Runs in | Role |
 |---|---|---|---|
 | `src/Ui` | `NorasJalopyMods.exe` (.NET Framework 4.8, WinForms) | Windows | the user interface: game folder, mod selection, Apply, Restore original, Start game |
-| `src/Core` | `NorasJalopyMods.Core.dll` (net48 for the app, net10.0 for the tests) | the app | mod catalog, settings files, game folder and its state, backups, save changes, the patcher (Mono.Cecil) |
+| `src/Core` | `NorasJalopyMods.Core.dll` (net48 for the app, net10.0 for the tests) | the app | game folder and its state, backups, save changes, the patcher (Mono.Cecil) |
 | `src/Game` | `NorasJalopyMods.Game.dll` (net35) | the game (Unity 4.5, Mono, .NET 2.0/3.5 profile) | all mod logic; reads `mods.ini` |
-| `src/Shared` | compiled into Core and Game | both | what app and game agree on: the `mods.ini` keys and format, the `keys.ini` action table and format, log levels, version text, and the World info and Route info texts |
+| `src/Shared` | compiled into Core and Game | both | what app and game agree on: the mod catalog with its rules and view, the mod selection (`ModSettings`, which writes `mods.ini`), the `mods.ini` keys and format, the `keys.ini` action table and format, log levels, version text, and the World info and Route info texts |
 
 `src/Game` is built against the original game DLLs (`UnityEngine.dll`, `Assembly-UnityScript.dll`). They are not part of the repository; the build reads them from the folder in the MSBuild property `GameManaged` (see the README).
 
@@ -18,18 +18,16 @@ How version 2.0 changes the game and how the parts fit together. The game behavi
 ```text
 src/
   Core/           NorasJalopyMods.Core.dll
-    FileUtil.cs   file helper of all Core folders
     GameFolder/   GameFolder, SteamLocator, Installer, Hashes, AppPaths
     Patching/     GamePatcher (order of the steps, counts), GamePatcher.IL (IL helpers), PatchInfo
-    Catalog/      ModInfo, ModCatalog (collects the mods' entries in display order)
     Save/         SaveEntries, StoryReset, CityPort, OneTimeActions
     Logging/      AppLog
-    Config/       ModSettings
   Ui/             NorasJalopyMods.exe: Program, MainForm, ModTabs, GamePathForm, Controls/
   Shared/         compiled into Core and Game
-    Config/       ModKeys, SettingsFormat, KeyBindingsFormat
+    Catalog/      ModInfo, ModCatalog (the mods' entries in display order, their rules), ModView (tabs and categories)
+    Config/       ModKeys, SettingsFormat, SettingsMigration, ModSettings, KeyBindingsFormat
     Logging/      Level, LogNoise
-    VersionText.cs, InfoStrings.cs
+    VersionText.cs, InfoStrings.cs, FileUtil.cs
   Game/           NorasJalopyMods.Game.dll
     Shared/       code several mods share
       Config/     Settings (reads mods.ini)
@@ -44,7 +42,7 @@ tests/
   Windows/        checks on .NET Framework 4.8
 ```
 
-The file suffix decides the assembly: `X.cs` is compiled into Game, `X.Patch.cs` into Core, `X.Rules.cs` into both. Each assembly has one namespace (`NorasJalopyMods`, `NorasJalopyMods.Core`); the class name is the file name without dots (`Car/QolInsertKey.cs` holds `QolInsertKey`, `Car/QolInsertKey.Patch.cs` holds `QolInsertKeyPatch`, `Items/QolPriceInfo.Rules.cs` holds `QolPriceInfoRules`), so the names stay unique across both assemblies. A mod's MonoBehaviour components are further top-level classes in the mod's file.
+The file suffix decides the assembly: `X.cs` is compiled into Game, `X.Patch.cs` into Core, `X.Info.cs` and `X.Rules.cs` into both. Each assembly has one namespace (`NorasJalopyMods`, `NorasJalopyMods.Core`); the class name is the file name without dots (`Car/QolInsertKey.cs` holds `QolInsertKey`, `Car/QolInsertKey.Patch.cs` holds `QolInsertKeyPatch`, `Car/QolInsertKey.Info.cs` holds `QolInsertKeyInfo`, `Items/QolPriceInfo.Rules.cs` holds `QolPriceInfoRules`), so the names stay unique across both assemblies. A mod's MonoBehaviour components are further top-level classes in the mod's file.
 
 ## Naming
 
@@ -64,15 +62,15 @@ The files in `src/Game/Shared` and `src/Core` carry no kind.
 
 Where code goes:
 
-- A mod's logic is `<Entity>/<Kind><Key>.cs`; its catalog entry (name, tab, category, description, help, warning, conflicts) and its patch sites are `<Entity>/<Kind><Key>.Patch.cs`.
+- A mod's logic is `<Entity>/<Kind><Key>.cs`; its catalog entry (name, tab, category, description, help, warning, conflicts) is `<Entity>/<Kind><Key>.Info.cs`, compiled into the app and the game, so that both use the same catalog; its patch sites are `<Entity>/<Kind><Key>.Patch.cs`.
 - A hook target that only one mod uses is patched in that mod's `.Patch.cs`. One that several mods use is a class in `src/Game/Shared/Hooks` (for example `SceneStart`, `MenuStart`, `CarDrivingGo`, `BorderUpdate`) that only dispatches to the mods in a fixed order, with its sites in the `.Patch.cs` next to it.
 - Pure rules of one mod, which the tests check without Unity, are `<Entity>/<Mod>.Rules.cs`; rules several mods of one entity share are `<Entity>/Helper<Mechanism>.Rules.cs`; rules of several entities go to `src/Shared`.
 
 ## Adding a mod
 
 1. Add its key to `src/Shared/Config/ModKeys.cs`.
-2. Choose the entity folder in `src/Game` and the kind, and create `<Kind><Key>.cs` (the logic, which reads its switch through `Settings`) and `<Kind><Key>.Patch.cs` with the catalog entry (`Info`, a `ModInfo`) and, if it needs patch sites, the static methods `Patch` and `Counts`.
-3. Add its `Info` to the list in `src/Core/Catalog/ModCatalog.cs` at its display position and, for patch sites, append its `Patch` to `Steps` and its `Counts` to `ExpectedCounts` in `src/Core/Patching/GamePatcher.cs`. A mod that only needs the start of the game scene or of the title screen needs no patch site: it is started from `SceneStart` or `MenuStart` in `src/Game/Shared/Hooks`.
+2. Choose the entity folder in `src/Game` and the kind, and create `<Kind><Key>.cs` (the logic, which reads its switch through `Settings`) and `<Kind><Key>.Info.cs` with the catalog entry (`Info`, a `ModInfo`) and, if it needs patch sites, `<Kind><Key>.Patch.cs` with the static methods `Patch` and `Counts`.
+3. Add its `Info` to the list in `src/Shared/Catalog/ModCatalog.cs` at its display position and, for patch sites, append its `Patch` to `Steps` and its `Counts` to `ExpectedCounts` in `src/Core/Patching/GamePatcher.cs`. A mod that only needs the start of the game scene or of the title screen needs no patch site: it is started from `SceneStart` or `MenuStart` in `src/Game/Shared/Hooks`.
 4. When hooks change, `PatchInfo.PatchedHash` changes; the tests print the new hash.
 5. Describe it in its entity document in `docs/game` and in [mods.md](mods.md), and add its row to the hooks table below.
 
@@ -167,11 +165,11 @@ Extra key bindings reads its keys from `%APPDATA%\NorasJalopyMods\keys.ini` (def
 - A mod key that was renamed keeps working: `SettingsMigration` (`src/Shared/Config`, used by the app and the game when they read `mods.ini`) moves the old key's value to the current key, and the app writes only the current key with the next Apply (so far `NoDustClouds` → `NoCarParticles`).
 - The game folder is valid when it contains `Jalopy_Data/Managed/Assembly-UnityScript.dll`; the app accepts the folder itself, `Jalopy_Data`, `Managed`, or a file in them. Steam libraries (registry `SteamPath`, `libraryfolders.vdf`) are offered; the Steam build id and branch from `appmanifest_446020.acf` are shown as information.
 - The game version is identified only by the SHA-256 of `Assembly-UnityScript.dll`. States: original; patched by this version; changed by an older version or another tool, with the original recoverable; unsupported. The original is recovered from the app's backup, the DLL itself, or a backup of an older tool next to it (`Assembly-UnityScript.dll.*`, e.g. `.jalopymod-original` of 1.x or `.before-prototype`); the 1.1 byte No Wear patch is undone with the file offsets of the No Wear sites.
-- Apply with at least one mod: back up the original, patch, install the mod assembly, write `mods.ini`. Besides the mods, `mods.ini` holds `DebugMessages`, `MoreDetails`, and the derived `CheatsActive` (1 while a mod of the tab Cheats is set differently from the game) and `AnyModActive` (1 while any mod is), both read by the Mini Laika. Debug messages and More details alone count as no mod. Apply with no mod, or Restore original: write the original back byte for byte and remove the mod assembly. Both refuse to run while Jalopy runs and check the rules of the catalog (`src/Core/Catalog/ModCatalog.cs`) again before writing.
+- Apply with at least one mod: back up the original, patch, install the mod assembly, write `mods.ini`. Besides the mods, `mods.ini` holds `DebugMessages`, `MoreDetails`, and the derived `CheatsActive` (1 while a mod of the tab Cheats is set differently from the game) and `AnyModActive` (1 while any mod is), both read by the Mini Laika. Debug messages and More details alone count as no mod. Apply with no mod, or Restore original: write the original back byte for byte and remove the mod assembly. Both refuse to run while Jalopy runs and check the rules of the catalog (`src/Shared/Catalog/ModCatalog.cs`) again before writing.
 - Reset switches every mod off and writes `mods.ini` at once; the patched DLL and the mod assembly stay, and with all keys off the hooks leave the game's behavior unchanged.
 - Tabs and categories: Quality of Life changes mechanics for accessibility, Economy has no mods in this version and is therefore not shown (a tab without mods is hidden), Cheats give a real advantage, Graphics & Sound (`ModTab.Graphics`) only change what is shown or heard. When a mod fits several, the first of these wins: closer to real life (QoL), bug fix, addition, real cheat; so the driving and odometer mods and No battery drain while the engine runs are QoL. The three Laika shop mods stay together. Descriptions say what the mod does in one sentence; warnings are short; details go into the "?" help. The app announces no future features.
 - The window has a fixed size of 800 x 800, the tabs Game, Quality of Life, Cheats, Graphics & Sound, and About (Economy between Quality of Life and Cheats once it has mods) (what the app is, risks, good to know, license), in this order. Below the tabs are the switches Debug messages & logs (with Delete the log files) and More details on the left, Apply and Reset on the right with Start game below Reset, and a status bar (what Apply would change, or the result of the last action). The tab Game shows each title in bold with its value below: the identified version, the Steam build, the game folder (select another), the game's save folder `AppData\LocalLow\MinskWorks\Jalopy` (open), and the state of the game file; after a separator the state of the mod file ("up to date" when byte for byte the same as the one next to the app, else "different version" with the installed one from its file version in brackets (the app version plus the build number of its package, e.g. "2.2.0, build 112"); shown in green, orange, or black when not installed; every package has its own mod file, since the build number is in its file version), the backup folder (Restore original), the settings folder (open), and Mods active: per tab with mods the number of mods set differently from the game against all mods of the tab, as currently selected in the app, then the total in italics (a mod counts once whatever its setting; the Select all switches are not mods). Paths below the user's folders are shown as `%APPDATA%`, `%LOCALAPPDATA%`, or `%USERPROFILE%`. The actions are small flat icon buttons (Segoe MDL2 Assets glyphs, black, transparent like the blue "?" help buttons); their tooltips name the action, and each row title has a tooltip explaining the row.
-- The mod tabs are built from the catalog by `src/Ui/ModTabs.cs` (groups, "Select all", the control of each mod with warning sign, trophy, "?", and description); `MainForm` holds the window, the tabs Game and About, the footer, and the selection logic, and reads the controls' state from `ModTabs`. A new kind of mod control goes into `ModTabs`.
+- The mod tabs are built by `src/Ui/ModTabs.cs` from the view of the catalog (`src/Shared/Catalog/ModView.cs`: tabs in their order, categories, notes, and the keys of each "Select all") (groups, "Select all", the control of each mod with warning sign, trophy, "?", and description); `MainForm` holds the window, the tabs Game and About, the footer, and the selection logic, and reads the controls' state from `ModTabs`. A new kind of mod control goes into `ModTabs`.
 - The catalog defines tab, category, warning (shown as ⚠), conflicts, an optional help text, inverted switches, and keep-one groups. A mod that conflicts with a selected one is blocked: greyed out, a click does nothing, and its tooltip gives the reason (it stays an enabled control, because Windows shows no tooltips on disabled ones). Each mod shows its name and description; a warning shows as a ⚠ after the name with the warning text in the sign's own tooltip. Switches have no other tooltips. A help text opens from a "?" after the name.
 - Mods are switched with toggle switches; a category with several mods has a three-position "Select all" switch (middle: partly selected; a click switches all on, or all off when all are on). Inverted switches (Weather) are on by default and set their key when switched off; their category has no "Select all", and of a keep-one group the last switch that is on is blocked.
 - A mod that prevents or endangers a Steam achievement shows a red trophy after its name, one that may prevent it under a condition the player can check an orange trophy; its tooltip names the achievement and why (catalog field `Achievements`, texts starting "Prevents: ", "Endangers: ", or "May prevent: "). The conditions of all achievements were checked in the code (`SteamStatsAndAchievements`); only "prevents" and "endangers" are marked: Unlimited fuel and oil (Rite of passage, run out of fuel) and Car never dirty (Proud Owner, 50 wipes); "may prevent": Uncle rides along (the letter achievements while diary stamps are missing, as it hides the suitcase with the letters).

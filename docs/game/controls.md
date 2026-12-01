@@ -4,7 +4,7 @@ Mods of the controls (`src/Game/Controls`): Extra key bindings with its key page
 
 ## Extra key bindings
 
-Source: `src/Game/Controls/QolExtraButtons.cs`, `src/Game/Controls/QolExtraButtons.Patch.cs`, `src/Game/Controls/HelperKeyBindings.cs`, `src/Game/Controls/HelperKeyMenu.cs`, `src/Game/Controls/HelperIndicators.cs`, `src/Game/Controls/HelperPickUpKeys.cs` with their `.Patch.cs` files.
+Source: `src/Game/Controls/QolExtraButtons.cs`, `src/Game/Controls/QolExtraButtons.Patch.cs`, `src/Game/Controls/HelperKeyBindings.cs`, `src/Game/Controls/HelperKeyMenu.cs`, `src/Game/Controls/HelperIndicators.cs`, `src/Game/Controls/HelperPickUpKeys.cs` with their `.Info.cs` and `.Patch.cs` files.
 
 > Describes the game behavior behind this mod and its implementation. Version 1.2.1 (PowerShell patcher; paths of that version refer to commit `5a1e2d9`) had its own key page; version 2.0 reimplements the mod; its hook is listed in [architecture.md](../architecture.md#hooks). Since 2.1 the keys come from `keys.ini`.
 

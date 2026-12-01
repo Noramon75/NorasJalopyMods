@@ -20,8 +20,6 @@ namespace NorasJalopyMods.App
         const string MayPrevent = "May prevent: ";
         const int ChoiceWidth = 150;
 
-        internal static readonly ModTab[] Order = { ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats, ModTab.Graphics };
-
         // A mod with options: a drop-down list or a three-way switch (ThreeWaySwitch).
         internal sealed class Choice
         {
@@ -57,37 +55,27 @@ namespace NorasJalopyMods.App
 
         Font Font => owner.Font;
 
-        internal static string Title(ModTab tab) => tab == ModTab.QualityOfLife ? "Quality of Life" : tab == ModTab.Graphics ? "Graphics & Sound" : tab.ToString();
-
-        // The index of a three-way mod's "on" option (its right position), -1 when it has none.
-        internal static int OnIndex(ModInfo mod) => mod.Options.ToList().FindIndex(o => o.Tone == SwitchTone.On);
-
-        // The pages in Order; extraGroup gives a group to add at the end of a tab, or null.
+        // The pages of the view (ModView); extraGroup gives a group to add at the end of a tab, or null.
         internal IEnumerable<TabPage> Build(Func<ModTab, Control> extraGroup)
         {
-            foreach (ModTab tab in Order)
+            foreach (var viewTab in new ModView(catalog).Tabs)
             {
-                var mods = catalog.Mods.Where(m => m.Tab == tab).ToList();
-                if (mods.Count == 0) { continue; }
-                var page = new TabPage(Title(tab)) { Padding = new Padding(6), UseVisualStyleBackColor = true };
+                var page = new TabPage(viewTab.Title) { Padding = new Padding(6), UseVisualStyleBackColor = true };
                 var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true };
-                foreach (var category in mods.Select(m => m.Category).Distinct())
+                foreach (var viewCategory in viewTab.Categories)
                 {
+                    string category = viewCategory.Name;
                     // A GroupBox treats "&" as a mnemonic prefix ("Border & routes"), so it is doubled.
                     var group = new GroupBox { Text = category.Replace("&", "&&"), AutoSize = true, AutoSizeMode = AutoSizeMode.GrowOnly, Padding = new Padding(8, 4, 8, 4) };
                     var inner = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Dock = DockStyle.Fill };
-                    var inCategory = mods.Where(m => m.Category == category).ToList();
-                    string note;
-                    if (ModCatalog.CategoryNotes.TryGetValue(category, out note))
+                    var inCategory = viewCategory.Mods;
+                    if (viewCategory.Note != null)
                     {
-                        inner.Controls.Add(new Label { Text = note, AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(3, 3, 3, 6) });
+                        inner.Controls.Add(new Label { Text = viewCategory.Note, AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(3, 3, 3, 6) });
                     }
-                    // On/off mods and three-way mods with an "on" option (Scrapyard parts: all slots), so a
-                    // category like Parts with one of each gets a "Select all" too.
-                    var keys = inCategory.Where(m => !m.HasOptions || OnIndex(m) > 0).Select(m => m.Key).ToList();
-                    // No "Select all" where switches are inverted or one must stay on (Weather).
-                    if (keys.Count > 1 && !inCategory.Any(m => m.Inverted || m.KeepOne != null))
+                    if (viewCategory.SelectAllKeys.Count > 0)
                     {
+                        var keys = viewCategory.SelectAllKeys.ToList();
                         // Bold, so it stands out from the mods.
                         var all = new ToggleSwitch { Text = "Select all", AutoCheck = false, ThreeState = true, Margin = new Padding(3, 3, 3, 6), Font = new Font(Font, FontStyle.Bold) };
                         all.Click += (s, e) => toggleAll(keys);
@@ -125,7 +113,7 @@ namespace NorasJalopyMods.App
                     group.Controls.Add(inner);
                     flow.Controls.Add(group);
                 }
-                Control extra = extraGroup(tab);
+                Control extra = extraGroup(viewTab.Tab);
                 if (extra != null) { flow.Controls.Add(extra); }
                 flow.SizeChanged += (s, e) => FillWidth(flow);
                 page.Controls.Add(flow);

@@ -7,15 +7,9 @@ using static NorasJalopyMods.Core.GamePatcher;
 
 namespace NorasJalopyMods.Core
 {
-    // App side of CheatInfiniteMoney: catalog entry and patch sites (game side: Economy/CheatInfiniteMoney.cs).
+    // App side of CheatInfiniteMoney: patch sites (game side: Economy/CheatInfiniteMoney.cs).
     internal static class CheatInfiniteMoneyPatch
     {
-        internal static readonly ModInfo Info = new ModInfo
-        {
-            Key = ModKeys.InfiniteMoney, Name = "Infinite money", Tab = ModTab.Cheats, Category = "Money",
-            Description = "Sets the wallet to 10,000 and keeps it there when buying or selling.",
-        };
-
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {

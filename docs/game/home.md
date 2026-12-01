@@ -10,7 +10,7 @@ Source: `src/Game/Home/GfxSilentAlarmClock.cs`, `src/Game/Home/GfxSilentAlarmClo
 
 ## Laika shop in Berlin
 
-Source: `src/Game/Home/CheatLaikaBerlin.cs`, `src/Game/Home/CheatLaikaBerlin.Patch.cs`. The app lists it in the category World access, with Open all doors and Scrapyard gate always works ([world.md](world.md)). The catalogue mods that apply in it are in [laika-dealer.md](laika-dealer.md).
+Source: `src/Game/Home/CheatLaikaBerlin.cs`, `src/Game/Home/CheatLaikaBerlin.Info.cs`. The app lists it in the category World access, with Open all doors and Scrapyard gate always works ([world.md](world.md)). The catalogue mods that apply in it are in [laika-dealer.md](laika-dealer.md).
 
 Game behavior and the mod Laika shop in Berlin (`LaikaBerlin`), derived from the code and the scene data of game 1.0. Checked in game (game 1.0): the three settings behave as intended with a finished and a new game; doors, shopkeeper, catalogue, and buying work; the plasterboard panels are gone while the shop is open and present while it is closed; bought parts land correctly on the pallet; with a new game the extras page shows all 7 offers; the shopkeeper greets and thanks.
 

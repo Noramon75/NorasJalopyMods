@@ -7,15 +7,9 @@ using static NorasJalopyMods.Core.GamePatcher;
 
 namespace NorasJalopyMods.Core
 {
-    // App side of QolFourTyresPerKind: catalog entry and patch sites (game side: Shops/QolFourTyresPerKind.cs).
+    // App side of QolFourTyresPerKind: patch sites (game side: Shops/QolFourTyresPerKind.cs).
     internal static class QolFourTyresPerKindPatch
     {
-        internal static readonly ModInfo Info = new ModInfo
-        {
-            Key = ModKeys.FourTyresPerKind, Name = "Four tyres per kind", Tab = ModTab.QualityOfLife, Category = "Shops",
-            Description = "Every market and petrol station offers 4 road, 4 wet, and 4 off-road tyres, all of one hardness per shop.",
-        };
-
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {

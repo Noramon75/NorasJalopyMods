@@ -7,17 +7,9 @@ using static NorasJalopyMods.Core.GamePatcher;
 
 namespace NorasJalopyMods.Core
 {
-    // App side of CheatWreckParts: catalog entry and patch sites (game side: Loot/CheatWreckParts.cs).
+    // App side of CheatWreckParts: patch sites (game side: Loot/CheatWreckParts.cs).
     internal static class CheatWreckPartsPatch
     {
-        internal static readonly ModInfo Info = new ModInfo
-        {
-            Key = ModKeys.WreckParts, Name = "Fully stocked wrecks", Tab = ModTab.Cheats, Category = "Parts",
-            Description = "Abandoned wrecks always hold every engine part and four tyres.",
-            // The game's boot bug would cost such a wreck its tyres.
-            Requires = { ModKeys.WreckBootFix },
-        };
-
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {

@@ -7,15 +7,9 @@ using static NorasJalopyMods.Core.GamePatcher;
 
 namespace NorasJalopyMods.Core
 {
-    // App side of QolPaintWholeCar: catalog entry and patch sites (game side: Car/QolPaintWholeCar.cs).
+    // App side of QolPaintWholeCar: patch sites (game side: Car/QolPaintWholeCar.cs).
     internal static class QolPaintWholeCarPatch
     {
-        internal static readonly ModInfo Info = new ModInfo
-        {
-            Key = ModKeys.PaintWholeCar, Name = "Paint the whole car", Tab = ModTab.QualityOfLife, Category = "Car",
-            Description = "Spraying a body part paints the whole outside, spraying an interior part the whole interior.",
-        };
-
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {

@@ -12,11 +12,12 @@
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>
   <!-- Shared code, and the app side of each mod next to its game code (src/Game/<Entity>/X.Patch.cs)
-       with the rules both sides use (X.Rules.cs); see src/Game/NorasJalopyMods.Game.csproj. -->
+       with the catalog entries and rules both sides use (X.Info.cs, X.Rules.cs); see src/Game/NorasJalopyMods.Game.csproj. -->
   <ItemGroup>
     <Compile Include="../Shared/**/*.cs" Link="Shared/%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="../Game/**/*.Patch.cs" Link="Game/%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="../Game/**/*.Rules.cs" Link="Game/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../Game/**/*.Info.cs" Link="Game/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="NorasJalopyMods.Core.Tests" />

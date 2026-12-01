@@ -9,7 +9,7 @@ Mods of the car's driving physics (`src/Game/Driving`): Less slope braking, Mini
 
 ## Less slope braking
 
-Source: `src/Game/Driving/QolSlopeAssist.cs`, `src/Game/Driving/QolSlopeAssist.Patch.cs`, `src/Game/Driving/HelperSlopeBoost.cs`, `src/Game/Driving/HelperSlopeBoost.Rules.cs`; the shared hook is `src/Game/Shared/Hooks/WheelFixedUpdate.cs`.
+Source: `src/Game/Driving/QolSlopeAssist.cs`, `src/Game/Driving/QolSlopeAssist.Info.cs`, `src/Game/Driving/HelperSlopeBoost.cs`, `src/Game/Driving/HelperSlopeBoost.Rules.cs`; the shared hook is `src/Game/Shared/Hooks/WheelFixedUpdate.cs`.
 
 - Less slope braking raises the torque the game set for each driven wheel, after the game set it: by `5 × slope`, at most +50 % (from a 10 % slope on), only uphill, with the wheel on the ground, when the game already applies positive torque (throttle, below the speed limit), and not while the car is pushed. On the flat nothing changes, and the speed limit stays the game's. On wet or steep roads the wheels may spin.
 
@@ -17,7 +17,7 @@ Source: `src/Game/Driving/QolSlopeAssist.cs`, `src/Game/Driving/QolSlopeAssist.P
 
 ## Minimum uphill speed
 
-Source: `src/Game/Driving/QolMinUphillSpeed.cs`, `src/Game/Driving/QolMinUphillSpeed.Patch.cs` with `HelperSlopeBoost`.
+Source: `src/Game/Driving/QolMinUphillSpeed.cs`, `src/Game/Driving/QolMinUphillSpeed.Info.cs` with `HelperSlopeBoost`.
 
 - Minimum uphill speed (`MinUphillSpeed`, its own switch, works with or without Less slope braking): below 30 km/h on the speedometer (`CarControleScript.currentSpeed`) the torque is raised by `10 × slope`, at most doubled; above it Less slope braking applies if it is on, otherwise nothing. It helps the car up a climb; whether it really holds 30 km/h depends on the slope and the engine.
 
@@ -33,6 +33,6 @@ Source: `src/Game/Driving/CheatHighAcceleration.cs`, `src/Game/Driving/CheatHigh
 
 ## No tilt in mid-air
 
-Source: `src/Game/Driving/CheatNoAirTilt.cs`, `src/Game/Driving/CheatNoAirTilt.Patch.cs`.
+Source: `src/Game/Driving/CheatNoAirTilt.cs`, `src/Game/Driving/CheatNoAirTilt.Info.cs`.
 
 - No tilt in mid-air (cheat, `NoAirTilt`): a component on the car's rigidbody (the ancestor of the `CarLogic` object that carries it, `FrameHolder`), attached from `SceneStart.Attach` (no patch site of its own). When none of the `WheelCollider`s below it has been grounded for 3 physics steps, each step keeps only the rigidbody's turning about the world vertical (`angularVelocity` projected on up). The car keeps the tilt it had when it left the ground (it is not turned level) and does not tumble; on the ground nothing changes.

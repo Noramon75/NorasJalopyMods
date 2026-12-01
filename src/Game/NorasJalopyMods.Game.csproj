@@ -17,8 +17,8 @@
   </ItemGroup>
   <!--
     The file suffix decides the assembly: X.cs is game code (this project), X.Patch.cs the app side
-    of a mod (catalog entry and patch sites, compiled into Core), X.Rules.cs engine-free rules
-    compiled into both. src/Shared is compiled into both as well.
+    of a mod (patch sites, compiled into Core), X.Info.cs the catalog entry and X.Rules.cs
+    engine-free rules, both compiled into both. src/Shared is compiled into both as well.
   -->
   <ItemGroup>
     <Compile Remove="**/*.Patch.cs" />

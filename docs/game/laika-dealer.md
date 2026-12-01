@@ -10,7 +10,7 @@ Mods of the Laika shop catalogue (`src/Game/LaikaDealer`): All extras in every L
 
 ## All extras in every Laika shop
 
-Source: `src/Game/LaikaDealer/QolLaikaAllExtras.cs`, `src/Game/LaikaDealer/QolLaikaAllExtras.Patch.cs`.
+Source: `src/Game/LaikaDealer/QolLaikaAllExtras.cs`, `src/Game/LaikaDealer/QolLaikaAllExtras.Info.cs`.
 
 - All extras in every Laika shop (`LaikaAllExtras`): all 7 extras are offered. The start-area page lacks four of them; they are taken (prefab and sprite, by name) from the other catalogue pages in memory (`Resources.FindObjectsOfTypeAll`), whose own lists stay unchanged.
 
@@ -22,7 +22,7 @@ Source: `src/Game/LaikaDealer/QolLaikaMorePaints.cs`, `src/Game/LaikaDealer/QolL
 
 ## Can't buy extras twice
 
-Source: `src/Game/LaikaDealer/QolNoDoubleExtras.cs`, `src/Game/LaikaDealer/QolNoDoubleExtras.Patch.cs`.
+Source: `src/Game/LaikaDealer/QolNoDoubleExtras.cs`, `src/Game/LaikaDealer/QolNoDoubleExtras.Info.cs`.
 
 - Can't buy extras twice (`NoDoubleExtras`): extras the car already has are not offered; works with and without All extras in every Laika shop (without it the three picks are made from the extras that are left). Detected by the game's own flags: roof rack, bull bar, mud guards, digital dash, and light rack by `ExtraUpgrades.roofRackInstalled`, `bullBarInstalled`, `mudGuardsInstalled`, `dashUIInstalled`, `lightRackInstalled` (the prefab is identified by `ExtraComponent.componentID` 0 to 4, the number the game's fitting code uses); the replacement door (`R_Door`, a `FixDoorScript` prefab with `isReplacementDoor`) by `CarPerformance.carDoorRepaired`, which the game sets when the door is delivered and saves; the tool rack stays on offer until level 3 (the game already offers the next level), and at level 3 it is not offered. An extra that is bought but not yet fitted still counts as not installed. The game's `ExtrasGo` always fills three slots, so when fewer than three extras are left, installed ones pad the list and their slots are hidden again after `ExtrasGo`. The paints and decals page uses the same slots, and `PaintDecalsGo` only sets the sprites of the first three, expecting them visible; the hidden slots are shown again after it (with every extra installed, the three offers at 40 could not be bought before; works). The other categories of the catalogue (the engine parts) use the same three slots through `ComponentGo`, which also starts the extras and paints pages; so a prefix `CataloguePage.BeforeComponentGo(this)` shows the hidden slots at the start of every category, and the extras page hides them again at its end (after an empty extras page the next category lacked its first three entries until one more switch; confirmed with every extra installed).
 

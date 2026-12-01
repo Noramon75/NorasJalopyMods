@@ -12,13 +12,13 @@ Source: `src/Game/Route/QolAutoRoute.cs`, `src/Game/Route/QolAutoRoute.Patch.cs`
 
 ## Close map after route selection
 
-Source: `src/Game/Route/QolCloseMapAfterRoute.cs`, `src/Game/Route/QolCloseMapAfterRoute.Patch.cs`.
+Source: `src/Game/Route/QolCloseMapAfterRoute.cs`, `src/Game/Route/QolCloseMapAfterRoute.Info.cs`.
 
 - Close map after route selection (`CloseMapAfterRoute`, Quality of Life > Car): after the player chooses a route in the open travel book, the book closes as with the close key (`HelperPickUpKeys.CloseMap`, the body of `MapLogic.Update`'s closing branch), never opens. A click on a route runs `MapRelay.LockMap` (`routeGenerated`, `mapIsLocked`, `selectedRoute`); `MapRelay.Update` draws the red circle and, when it is complete, sets `loadRouteGo` and starts `SpawnRoute`, which spawns the route 0.1 s later. Both run only while the route text is active, and closing switches the route texts off, so the book closes 1 second after `loadRouteGo`. A component on the `RouteGenerator` object (`MapAutoClose`, attached from `SceneStart.Attach`, no patch site of its own) watches for it; a route seen first with the book closed (an automatic choice) is never acted on, so a book opened later stays open until the next day.
 
 ## Route info
 
-Source: `src/Game/Route/QolRouteInfo.cs`, `src/Game/Route/QolRouteInfo.Patch.cs`; the texts are built in `src/Shared/InfoStrings.cs`.
+Source: `src/Game/Route/QolRouteInfo.cs`, `src/Game/Route/QolRouteInfo.Info.cs`; the texts are built in `src/Shared/InfoStrings.cs`.
 
 - Route info (`RouteInfo`, its own switch, meaningful only together with Automatic route selection; the catalog has no dependency concept, so the description says so): after the automatic choice, `MessageOverlay.AddNote` shows a white text for 6 seconds in the upper centre, independent of the debug switch and without the mod prefix, for example `Route 2: 350 km, scrapyard, light rain, poor road`. From the code of game 1.0; the text works in game without the segment count, the derivations below are not each checked:
   - Length: `MapRelay.distance` is the number of segments (`RouteGenerator.RouteDistances`: `Random.Range(3, 7)`, so 3 to 6); a segment is shown as 70 map km ([car.md](car.md#odometer)).

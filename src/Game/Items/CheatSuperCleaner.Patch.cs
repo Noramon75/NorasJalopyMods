@@ -7,15 +7,9 @@ using static NorasJalopyMods.Core.GamePatcher;
 
 namespace NorasJalopyMods.Core
 {
-    // App side of CheatSuperCleaner: catalog entry and patch sites (game side: Items/CheatSuperCleaner.cs).
+    // App side of CheatSuperCleaner: patch sites (game side: Items/CheatSuperCleaner.cs).
     internal static class CheatSuperCleanerPatch
     {
-        internal static readonly ModInfo Info = new ModInfo
-        {
-            Key = ModKeys.SuperCleaner, Name = "Super cleaner", Tab = ModTab.Cheats, Category = "Cleaning",
-            Description = "Completely cleans a part with one wipe.",
-        };
-
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {

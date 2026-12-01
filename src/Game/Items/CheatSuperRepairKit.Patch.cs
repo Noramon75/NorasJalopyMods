@@ -7,15 +7,9 @@ using static NorasJalopyMods.Core.GamePatcher;
 
 namespace NorasJalopyMods.Core
 {
-    // App side of CheatSuperRepairKit: catalog entry and patch sites (game side: Items/CheatSuperRepairKit.cs).
+    // App side of CheatSuperRepairKit: patch sites (game side: Items/CheatSuperRepairKit.cs).
     internal static class CheatSuperRepairKitPatch
     {
-        internal static readonly ModInfo Info = new ModInfo
-        {
-            Key = ModKeys.SuperRepairKit, Name = "Super repair kit", Tab = ModTab.Cheats, Category = "Repairs",
-            Description = "Fully restores parts and tyres with the repair kit, the tool rack spanner, or the tyre repair kit; each repair costs one normal use.",
-        };
-
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {

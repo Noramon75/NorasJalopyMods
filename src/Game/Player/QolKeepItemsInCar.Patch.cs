@@ -7,16 +7,9 @@ using static NorasJalopyMods.Core.GamePatcher;
 
 namespace NorasJalopyMods.Core
 {
-    // App side of QolKeepItemsInCar: catalog entry and patch sites (game side: Player/QolKeepItemsInCar.cs).
+    // App side of QolKeepItemsInCar: patch sites (game side: Player/QolKeepItemsInCar.cs).
     internal static class QolKeepItemsInCarPatch
     {
-        internal static readonly ModInfo Info = new ModInfo
-        {
-            Key = ModKeys.KeepItemsInCar, Name = "Keep items when getting in", Tab = ModTab.QualityOfLife, Category = "Car", Warning = true,
-            WarningText = "Held items stay in your hands while you drive; heavy items and loose ones may behave oddly.",
-            Description = "Getting into the car keeps the items in your hands.",
-        };
-
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {

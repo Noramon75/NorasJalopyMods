@@ -4,7 +4,7 @@ Mods of the world around the car (`src/Game/World`): World info, Door icons, Ope
 
 ## World info
 
-Source: `src/Game/World/QolInfoText.cs`, `src/Game/World/QolInfoText.Patch.cs`; the texts are built in `src/Shared/InfoStrings.cs`, the stop-offs are identified by `src/Game/Shared/Lookups/StopOffs.cs`.
+Source: `src/Game/World/QolInfoText.cs`, `src/Game/World/QolInfoText.Info.cs`; the texts are built in `src/Shared/InfoStrings.cs`, the stop-offs are identified by `src/Game/Shared/Lookups/StopOffs.cs`.
 
 The mod World info (`InfoText`, the key of its former name "Info text", so existing settings stay valid; Quality of Life, category Information) shows the country, the economy level, and the current route at the top left of the screen (left, not right) in the game scene (`Scn2_CheckpointBravo`, not the main menu). Derived from the code and the prefab data of game 1.0. Checked in game: Region and Economy show at the top left and the region after the fix. The route lines are not yet checked in game.
 
@@ -128,7 +128,7 @@ Game behavior behind the mod Weather, derived from the code of game 1.0. Checked
 
 ## Fixed time of day
 
-Source: `src/Game/World/GfxFixedTime.cs`, `src/Game/World/GfxFixedTime.Patch.cs`.
+Source: `src/Game/World/GfxFixedTime.cs`, `src/Game/World/GfxFixedTime.Info.cs`.
 
 Game behavior behind the mod Fixed time of day and its implementation, derived from the code of game 1.0. Checked in game (game 1.0): the clock stays at the chosen hour and the light fits it, also in other weather.
 
@@ -154,7 +154,7 @@ Game behavior behind the mod Fixed time of day and its implementation, derived f
 
 ## Longer view distance
 
-Source: `src/Game/World/GfxViewDistance.cs`, `src/Game/World/GfxViewDistance.Patch.cs`. A Graphics & Sound mod: it changes only what is drawn. Not checked in game.
+Source: `src/Game/World/GfxViewDistance.cs`, `src/Game/World/GfxViewDistance.Info.cs`. A Graphics & Sound mod: it changes only what is drawn. Not checked in game.
 
 - How far the player sees is set by the player camera's far clip plane, the fog, and the quality level's LOD bias and shadow distance. The far clip plane, the culling distances, and the quality tables are scene and engine data; no game code changes them. The fog density is set only by `DNC_DayNight.ApplyEnvironmentState` (Assembly-CSharp-firstpass) per time of day and weather, which also reads it back. The routes are built completely at the start of a drive (`RouteGenerator.SpawnRoute1..3`), so nothing streams in with distance.
 - The mod (`src/Game/World/GfxViewDistance.cs`): at the start of the game scene it doubles the camera's far clip plane and `QualitySettings.lodBias`, and a component on the camera halves `RenderSettings.fogDensity` while the camera renders (`OnPreRender`, restored in `OnPostRender`), so the game always reads its own value. Shadows are left as they are. With mod messages on it logs the original values to `output_log.txt`.

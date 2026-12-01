@@ -4,7 +4,7 @@ Mods of the title screen (`src/Game/Menu`): Pre-compile game code and Revving in
 
 ## Pre-compile game code
 
-Source: `src/Game/Menu/FixPreCompile.cs`, `src/Game/Menu/FixPreCompile.Patch.cs`.
+Source: `src/Game/Menu/FixPreCompile.cs`, `src/Game/Menu/FixPreCompile.Info.cs`.
 
 Behavior behind the mod Pre-compile game code, from crash dumps of game 1.0 (Windows, 64-bit player, Unity 4.5.3).
 
@@ -34,7 +34,7 @@ A temporary diagnostics probe (removed again for the release) compiled one unuse
 
 ## Revving in the main menu
 
-Source: `src/Game/Menu/GfxMenuRevving.cs`, `src/Game/Menu/GfxMenuRevving.Patch.cs`.
+Source: `src/Game/Menu/GfxMenuRevving.cs`, `src/Game/Menu/GfxMenuRevving.Info.cs`.
 
 Graphics & Sound > Sounds, switch `MenuRevving`. Five seconds after the title screen opens, the Laika's engine starts; then every 3 to 6 seconds it revs in one of four rhythms: "brum", "brum brum", "brum brum bruuum", and "bruuuuuuuuum" (each "u" about a second). A rhythm starts only after the previous one has ended, and never twice in a row. Game behavior it relies on and its implementation, derived from the code of game 1.0.
 

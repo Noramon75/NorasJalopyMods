@@ -1,7 +1,7 @@
 namespace NorasJalopyMods
 {
     // Keys in mods.ini. Compiled into the app side (Core) and the game side (Game), so both
-    // use the same names; the app's catalog (Core/ModCatalog.cs) lists one entry per key.
+    // use the same names; the catalog (Shared/Catalog/ModCatalog.cs) lists one entry per key.
     internal static class ModKeys
     {
         // Settings file format version, written by the app.

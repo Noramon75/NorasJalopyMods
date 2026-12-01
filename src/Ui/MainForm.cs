@@ -443,12 +443,12 @@ namespace NorasJalopyMods.App
         {
             var lines = new List<(string Text, bool Total)>();
             int active = 0, total = 0;
-            foreach (var tab in ModTabs.Order)
+            foreach (var tab in ModView.Order)
             {
                 var mods = Catalog.Mods.Where(m => m.Tab == tab).ToList();
                 if (mods.Count == 0) { continue; }
                 int on = mods.Count(current.IsActive);
-                lines.Add((ModTabs.Title(tab) + ": " + on + " / " + mods.Count, false));
+                lines.Add((ModView.Title(tab) + ": " + on + " / " + mods.Count, false));
                 active += on;
                 total += mods.Count;
             }
@@ -492,7 +492,7 @@ namespace NorasJalopyMods.App
                 if (IsFullyOn(k)) { continue; }
                 bool free = (isChoice && choice.SelectedIndex > 0) || Catalog.BlockReason(k, Current().Selected) == null;
                 if (!free) { continue; }
-                if (isChoice) { choice.SelectedIndex = ModTabs.OnIndex(choice.Mod); } else { boxes[k].Checked = true; }
+                if (isChoice) { choice.SelectedIndex = ModView.OnIndex(choice.Mod); } else { boxes[k].Checked = true; }
             }
             updating = false;
             UpdateControls();
@@ -502,7 +502,7 @@ namespace NorasJalopyMods.App
         bool IsFullyOn(string key)
         {
             ModTabs.Choice choice;
-            if (choiceBoxes.TryGetValue(key, out choice)) { return choice.SelectedIndex == ModTabs.OnIndex(choice.Mod); }
+            if (choiceBoxes.TryGetValue(key, out choice)) { return choice.SelectedIndex == ModView.OnIndex(choice.Mod); }
             return boxes[key].Checked;
         }
 

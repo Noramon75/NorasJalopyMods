@@ -134,8 +134,8 @@ try {
   $pathArgs[0] = $installs
   $pathForm = New-Internal 'NorasJalopyMods.App.GamePathForm' $pathArgs
   function All($c) { $c; foreach ($child in $c.Controls) { All $child } }
-  $modChecks = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Tag -is [NorasJalopyMods.Core.ModInfo] })
-  $catalogMods = @([NorasJalopyMods.Core.ModCatalog]::Current.Mods)
+  $modChecks = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Tag -is [NorasJalopyMods.ModInfo] })
+  $catalogMods = @([NorasJalopyMods.ModCatalog]::Current.Mods)
   $switchMods = @($catalogMods | Where-Object { -not $_.HasOptions })
   Check ($modChecks.Count -eq $switchMods.Count) "main window has one switch per on/off mod ($($modChecks.Count))"
   # The town list of Port to city is not a mod: it carries no mod tag.

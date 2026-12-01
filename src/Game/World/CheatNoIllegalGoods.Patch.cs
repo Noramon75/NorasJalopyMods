@@ -7,15 +7,9 @@ using static NorasJalopyMods.Core.GamePatcher;
 
 namespace NorasJalopyMods.Core
 {
-    // App side of CheatNoIllegalGoods: catalog entry and patch sites (game side: World/CheatNoIllegalGoods.cs).
+    // App side of CheatNoIllegalGoods: patch sites (game side: World/CheatNoIllegalGoods.cs).
     internal static class CheatNoIllegalGoodsPatch
     {
-        internal static readonly ModInfo Info = new ModInfo
-        {
-            Key = ModKeys.NoIllegalGoods, Name = "No illegal goods", Tab = ModTab.Cheats, Category = "Border",
-            Description = "Prevents trade goods from being banned.",
-        };
-
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {

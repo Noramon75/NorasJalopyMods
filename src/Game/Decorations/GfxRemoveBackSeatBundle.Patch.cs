@@ -7,15 +7,9 @@ using static NorasJalopyMods.Core.GamePatcher;
 
 namespace NorasJalopyMods.Core
 {
-    // App side of GfxRemoveBackSeatBundle: catalog entry and patch sites (game side: Decorations/GfxRemoveBackSeatBundle.cs).
+    // App side of GfxRemoveBackSeatBundle: patch sites (game side: Decorations/GfxRemoveBackSeatBundle.cs).
     internal static class GfxRemoveBackSeatBundlePatch
     {
-        internal static readonly ModInfo Info = new ModInfo
-        {
-            Key = ModKeys.RemoveBackSeatBundle, Name = "Hide back seat bundle", Tab = ModTab.Graphics, Category = "Visuals",
-            Description = "Hides the covered bundle on the back seat.",
-        };
-
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {

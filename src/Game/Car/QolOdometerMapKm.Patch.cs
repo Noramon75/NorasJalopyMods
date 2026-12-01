@@ -7,15 +7,9 @@ using static NorasJalopyMods.Core.GamePatcher;
 
 namespace NorasJalopyMods.Core
 {
-    // App side of QolOdometerMapKm: catalog entry and patch sites (game side: Car/QolOdometerMapKm.cs).
+    // App side of QolOdometerMapKm: patch sites (game side: Car/QolOdometerMapKm.cs).
     internal static class QolOdometerMapKmPatch
     {
-        internal static readonly ModInfo Info = new ModInfo
-        {
-            Key = ModKeys.OdometerMapKm, Name = "Map distance on odometer", Tab = ModTab.QualityOfLife, Category = "Odometer",
-            Description = "Adds about the route's map distance to the odometer.",
-        };
-
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {

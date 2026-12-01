@@ -7,24 +7,9 @@ using static NorasJalopyMods.Core.GamePatcher;
 
 namespace NorasJalopyMods.Core
 {
-    // App side of CheatWeather: catalog entry and patch sites (game side: World/CheatWeather.cs).
+    // App side of CheatWeather: patch sites (game side: World/CheatWeather.cs).
     internal static class CheatWeatherPatch
     {
-        // One switch per weather, on = it can occur (the game's default).
-        internal static readonly ModInfo[] Infos =
-        {
-            Weather(ModKeys.WeatherNoSun, "Sun"),
-            Weather(ModKeys.WeatherNoLightRain, "Light rain"),
-            Weather(ModKeys.WeatherNoHeavyRain, "Heavy rain"),
-            Weather(ModKeys.WeatherNoFog, "Fog"),
-        };
-
-        static ModInfo Weather(string key, string name) => new ModInfo
-        {
-            Key = key, Name = name, Tab = ModTab.Cheats, Category = "Weather", Inverted = true, Description = "",
-            KeepOne = "at least one weather has to stay possible.",
-        };
-
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {

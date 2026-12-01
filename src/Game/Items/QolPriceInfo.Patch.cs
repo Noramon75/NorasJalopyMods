@@ -7,24 +7,9 @@ using static NorasJalopyMods.Core.GamePatcher;
 
 namespace NorasJalopyMods.Core
 {
-    // App side of QolPriceInfo: catalog entry and patch sites (game side: Items/QolPriceInfo.cs).
+    // App side of QolPriceInfo: patch sites (game side: Items/QolPriceInfo.cs).
     internal static class QolPriceInfoPatch
     {
-        internal static readonly ModInfo[] Infos =
-        {
-                new ModInfo
-                {
-                    Key = ModKeys.PriceInfo, Name = "Price ratings", Tab = ModTab.QualityOfLife, Category = "Information",
-                    Description = "Adds a price rating and the average price to trade goods in the inspector notepad.",
-                    Help = "The rating appears after the buy value in a shop or after the sell value once you own the good, followed by the average price. Example: \"Buy: 7.3 \u22D9 \u00D813.8\".\n\n> \u226B \u22D9\tgood to very good price\n< \u226A \u22D8\tbad to very bad price\nno symbol\taverage price\n\nThe reference is the good's usual price range across all countries.",
-                },
-                new ModInfo
-                {
-                    Key = ModKeys.PriceBothValues, Name = "Buy and sell value", Tab = ModTab.QualityOfLife, Category = "Information",
-                    Description = "Always shows both buy and sell values in the inspector notepad.",
-                },
-        };
-
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {

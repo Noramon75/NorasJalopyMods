@@ -1,0 +1,21 @@
+namespace NorasJalopyMods
+{
+    // Catalog entries of CheatWeather, compiled into the app and the game (game side: World/CheatWeather.cs).
+    internal static class CheatWeatherInfo
+    {
+        // One switch per weather, on = it can occur (the game's default).
+        internal static readonly ModInfo[] Infos =
+        {
+            Weather(ModKeys.WeatherNoSun, "Sun"),
+            Weather(ModKeys.WeatherNoLightRain, "Light rain"),
+            Weather(ModKeys.WeatherNoHeavyRain, "Heavy rain"),
+            Weather(ModKeys.WeatherNoFog, "Fog"),
+        };
+
+        static ModInfo Weather(string key, string name) => new ModInfo
+        {
+            Key = key, Name = name, Tab = ModTab.Cheats, Category = "Weather", Inverted = true, Description = "",
+            KeepOne = "at least one weather has to stay possible.",
+        };
+    }
+}

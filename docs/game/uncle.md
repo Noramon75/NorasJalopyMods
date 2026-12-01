@@ -4,7 +4,7 @@ Mods of the uncle (`src/Game/Uncle`): Uncle rides along. Facts are derived from 
 
 ## Uncle rides along
 
-Source: `src/Game/Uncle/QolUncleRidesAlong.cs`, `src/Game/Uncle/QolUncleRidesAlong.Patch.cs`.
+Source: `src/Game/Uncle/QolUncleRidesAlong.cs`, `src/Game/Uncle/QolUncleRidesAlong.Info.cs`.
 
 Quality of Life > Driving, switch `UncleRidesAlong`. After the story the uncle sits in the passenger seat of the player's car again; his suitcase, which lies there after the story, is hidden. Game behavior it relies on and its implementation, derived from the code of game 1.0 and checked in game (a save with the story finished: the uncle sits in the passenger seat, the suitcase is gone).
 

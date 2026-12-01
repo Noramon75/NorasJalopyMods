@@ -69,7 +69,7 @@ All 80 sites store into `EngineComponent` consumption fields only: `condition` (
 
 ## No battery drain while the engine runs
 
-Source: `src/Game/Car/QolBatteryWhileEngineRuns.cs`, `src/Game/Car/QolBatteryWhileEngineRuns.Patch.cs`. Not checked in game.
+Source: `src/Game/Car/QolBatteryWhileEngineRuns.cs`, `src/Game/Car/QolBatteryWhileEngineRuns.Info.cs`. Not checked in game.
 
 - Battery: the charge drains with the engine off through radio, wipers, lights, and ceiling light (`CarLogic.Update`, 0.025 per second each) and while cranking (`IgnitionLogic.Update`); the horn drains always (`CarHorn.Update`). Nothing charges the battery. No battery drain while the engine runs therefore stops the horn drain while the engine runs; it is not combinable with Unlimited battery charge, which stops every drain.
 
@@ -137,7 +137,7 @@ With Automatic ignition on:
 
 ## Close boot and bonnet when driving off, Close doors when driving off
 
-Source: `src/Game/Car/QolCloseBootAndBonnet.cs`, `src/Game/Car/QolCloseDoors.cs`, `src/Game/Car/HelperCloseDoor.cs` with their `.Patch.cs` files; the shared hook is `src/Game/Shared/Hooks/CarDrivingGo.cs`.
+Source: `src/Game/Car/QolCloseBootAndBonnet.cs`, `src/Game/Car/QolCloseDoors.cs`, `src/Game/Car/HelperCloseDoor.cs` with their `.Info.cs` files; the shared hook is `src/Game/Shared/Hooks/CarDrivingGo.cs`.
 
 - Driving off: the handbrake lever (`HandbrakeLogic.Trigger`) and the handbrake key (`WheelLogic.Trigger`) both end in `CarLogic.DrivingGo`. Close boot and bonnet and Close doors when driving off send `Trigger` to the parts there (`SendMessage`, as the game closes the boot at the border). `Trigger` is a coroutine that toggles, so it is sent only to a part that is open: `DoorLogic.open`, and `BonnetLogic.open`, which is private and read by reflection (a closed but popped bonnet is opened by `Trigger`). Locked doors (`isLocked`) only rattle and are skipped; the passenger's door may be missing before the replacement door is fitted. The closing coroutines also fold the tool rack in the boot and the water tank lid under the bonnet. Works in game.
 
@@ -161,7 +161,7 @@ Source: `src/Game/Car/QolPaintWholeCar.cs`, `src/Game/Car/QolPaintWholeCar.Patch
 
 ## Laika driver
 
-Source: `src/Game/Car/QolLaikaDriver.cs`, `src/Game/Car/QolLaikaDriver.Patch.cs`.
+Source: `src/Game/Car/QolLaikaDriver.cs`, `src/Game/Car/QolLaikaDriver.Info.cs`.
 
 Quality of Life > Car, three-way switch `LaikaDriver`: off (`game`), third person (`thirdperson`), in the car (`seated`). The game's own driver figure (helmet, Laika overall) sits in the driver's seat of the player's car: hands in his lap, and on the steering wheel while the player drives. Game behavior it relies on and its implementation, derived from the code and scene data of game 1.0 and checked in game.
 

@@ -7,21 +7,9 @@ using static NorasJalopyMods.Core.GamePatcher;
 
 namespace NorasJalopyMods.Core
 {
-    // App side of CheatScrapyardParts: catalog entry and patch sites (game side: Loot/CheatScrapyardParts.cs).
+    // App side of CheatScrapyardParts: patch sites (game side: Loot/CheatScrapyardParts.cs).
     internal static class CheatScrapyardPartsPatch
     {
-        internal static readonly ModInfo Info = new ModInfo
-        {
-            Key = ModKeys.ScrapyardParts, Name = "Scrapyard parts", Tab = ModTab.Cheats, Category = "Parts",
-            Description = "Controls how many scrapyard shelf slots hold a part.",
-            Options =
-            {
-                new ModOption("game", "game", 0, SwitchTone.Off),
-                new ModOption("half", "half of the slots", 1, SwitchTone.Partial),
-                new ModOption("all", "all slots", 2, SwitchTone.On),
-            }
-        };
-
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {

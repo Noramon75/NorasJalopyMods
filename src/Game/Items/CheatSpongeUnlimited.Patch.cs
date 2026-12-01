@@ -7,15 +7,9 @@ using static NorasJalopyMods.Core.GamePatcher;
 
 namespace NorasJalopyMods.Core
 {
-    // App side of CheatSpongeUnlimited: catalog entry and patch sites (game side: Items/CheatSpongeUnlimited.cs).
+    // App side of CheatSpongeUnlimited: patch sites (game side: Items/CheatSpongeUnlimited.cs).
     internal static class CheatSpongeUnlimitedPatch
     {
-        internal static readonly ModInfo Info = new ModInfo
-        {
-            Key = ModKeys.SpongeUnlimited, Name = "Unlimited sponge", Tab = ModTab.Cheats, Category = "Cleaning",
-            Description = "Keeps the sponge clean without needing the bucket.",
-        };
-
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {

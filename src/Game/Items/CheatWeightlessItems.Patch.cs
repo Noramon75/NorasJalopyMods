@@ -7,15 +7,9 @@ using static NorasJalopyMods.Core.GamePatcher;
 
 namespace NorasJalopyMods.Core
 {
-    // App side of CheatWeightlessItems: catalog entry and patch sites (game side: Items/CheatWeightlessItems.cs).
+    // App side of CheatWeightlessItems: patch sites (game side: Items/CheatWeightlessItems.cs).
     internal static class CheatWeightlessItemsPatch
     {
-        internal static readonly ModInfo Info = new ModInfo
-        {
-            Key = ModKeys.WeightlessItems, Name = "Weightless items", Tab = ModTab.Cheats, Category = "Driving",
-            Description = "Goods, parts, crates, and other items in the car add no weight. Installed car parts keep their weight.",
-        };
-
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {

@@ -1,0 +1,12 @@
+namespace NorasJalopyMods
+{
+    // Catalog entry of QolNoDoubleExtras, compiled into the app and the game (game side: LaikaDealer/QolNoDoubleExtras.cs).
+    internal static class QolNoDoubleExtrasInfo
+    {
+        internal static readonly ModInfo Info = new ModInfo
+        {
+            Key = ModKeys.NoDoubleExtras, Name = "Can't buy extras twice", Tab = ModTab.QualityOfLife, Category = "Laika shop",
+            Description = "Hides installed extras from the shop. The tool rack stays available until its highest level.",
+        };
+    }
+}

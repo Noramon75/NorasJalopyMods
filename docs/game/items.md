@@ -4,7 +4,7 @@ Mods of the items the player carries and uses (`src/Game/Items`): the repair kit
 
 ## Repair kits: Unlimited repair kit, Super repair kit, Unlimited tyre repair kit, Tyre repair kit always repairs, Repaired parts gain value
 
-Source: `src/Game/Items/CheatRepairKitUnlimited.cs`, `src/Game/Items/CheatSuperRepairKit.cs`, `src/Game/Items/CheatTyreKitUnlimited.cs`, `src/Game/Items/CheatTyreKitAlwaysRepairs.cs`, `src/Game/Items/QolRepairedPartsValue.cs` with their `.Patch.cs` files; the sites several of them share are `src/Game/Shared/Hooks/RepairKitSites.cs`.
+Source: `src/Game/Items/CheatRepairKitUnlimited.cs`, `src/Game/Items/CheatSuperRepairKit.cs`, `src/Game/Items/CheatTyreKitUnlimited.cs`, `src/Game/Items/CheatTyreKitAlwaysRepairs.cs`, `src/Game/Items/QolRepairedPartsValue.cs` with their `.Info.cs` and `.Patch.cs` files; the sites several of them share are `src/Game/Shared/Hooks/RepairKitSites.cs`.
 
 Game behavior behind the mods Unlimited repair kit, Super repair kit, Unlimited tyre repair kit, Tyre repair kit always repairs, and Repaired parts gain value, derived from the code of game 1.0. Checked in game: the tyre repair kit refused a tyre at condition 1.37 of 3, mounted and loose; that is the game's rule below (only tyres under 1.0), now changed by Tyre repair kit always repairs. Super repair kit together with the tyre repair kit works. Not checked in game: Unlimited repair kit with more damaged parts, Unlimited tyre repair kit, Tyre repair kit always repairs after the change, and Repaired parts gain value.
 
@@ -20,7 +20,7 @@ Game behavior behind the mods Unlimited repair kit, Super repair kit, Unlimited 
 
 ## Unlimited sponge, Super cleaner
 
-Source: `src/Game/Items/CheatSpongeUnlimited.cs`, `src/Game/Items/CheatSuperCleaner.cs` with their `.Patch.cs` files. Checked in game (game 1.0): both work. Car never dirty is in [car.md](car.md#car-never-dirty).
+Source: `src/Game/Items/CheatSpongeUnlimited.cs`, `src/Game/Items/CheatSuperCleaner.cs` with their `.Info.cs` and `.Patch.cs` files. Checked in game (game 1.0): both work. Car never dirty is in [car.md](car.md#car-never-dirty).
 
 - The sponge has three uses (`Sponge.cleanness`, refilled at the water bucket). A wipe (`Sponge.Dirty`) sends `Clean` to the part (`FrameDirt.Clean` → `Director.<Part>DirtDown`), which fades the dirt alpha by 0.33, so a part needs three wipes; then the sponge loses one use. Each wipe counts for the cleaning achievement.
 - Unlimited sponge keeps the uses; Super cleaner sets the alpha to 0 in one wipe. The two mods are independent; a super wipe still costs a sponge use unless Unlimited sponge is on.

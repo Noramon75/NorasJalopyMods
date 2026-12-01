@@ -7,15 +7,9 @@ using static NorasJalopyMods.Core.GamePatcher;
 
 namespace NorasJalopyMods.Core
 {
-    // App side of CheatIgnoreStolenGoods: catalog entry and patch sites (game side: Border/CheatIgnoreStolenGoods.cs).
+    // App side of CheatIgnoreStolenGoods: patch sites (game side: Border/CheatIgnoreStolenGoods.cs).
     internal static class CheatIgnoreStolenGoodsPatch
     {
-        internal static readonly ModInfo Info = new ModInfo
-        {
-            Key = ModKeys.IgnoreStolenGoods, Name = "Ignore stolen goods", Tab = ModTab.Cheats, Category = "Border",
-            Description = "Excludes stolen goods from border searches.",
-        };
-
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {

@@ -7,15 +7,9 @@ using static NorasJalopyMods.Core.GamePatcher;
 
 namespace NorasJalopyMods.Core
 {
-    // App side of GfxMotelNeighbours: catalog entry and patch sites (game side: Motel/GfxMotelNeighbours.cs).
+    // App side of GfxMotelNeighbours: patch sites (game side: Motel/GfxMotelNeighbours.cs).
     internal static class GfxMotelNeighboursPatch
     {
-        internal static readonly ModInfo Info = new ModInfo
-        {
-            Key = ModKeys.MotelNeighbours, Name = "???", Tab = ModTab.Graphics, Category = "Sounds",
-            Description = "Did you hear that?",
-        };
-
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {

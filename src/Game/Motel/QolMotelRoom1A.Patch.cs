@@ -7,15 +7,9 @@ using static NorasJalopyMods.Core.GamePatcher;
 
 namespace NorasJalopyMods.Core
 {
-    // App side of QolMotelRoom1A: catalog entry and patch sites (game side: Motel/QolMotelRoom1A.cs).
+    // App side of QolMotelRoom1A: patch sites (game side: Motel/QolMotelRoom1A.cs).
     internal static class QolMotelRoom1APatch
     {
-        internal static readonly ModInfo Info = new ModInfo
-        {
-            Key = ModKeys.MotelRoom1A, Name = "Always room 1A", Tab = ModTab.QualityOfLife, Category = "Motel",
-            Description = "Always assigns motel room 1A.",
-        };
-
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {

@@ -7,15 +7,9 @@ using static NorasJalopyMods.Core.GamePatcher;
 
 namespace NorasJalopyMods.Core
 {
-    // App side of QolDoorIcons: catalog entry and patch sites (game side: World/QolDoorIcons.cs).
+    // App side of QolDoorIcons: patch sites (game side: World/QolDoorIcons.cs).
     internal static class QolDoorIconsPatch
     {
-        internal static readonly ModInfo Info = new ModInfo
-        {
-            Key = ModKeys.DoorIcons, Name = "Door icons", Tab = ModTab.QualityOfLife, Category = "Information",
-            Description = "Marks openable doors with an exit sign. Also marks locked doors when Open all doors is on.",
-        };
-
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {

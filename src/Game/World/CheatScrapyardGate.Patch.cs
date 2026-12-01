@@ -7,15 +7,9 @@ using static NorasJalopyMods.Core.GamePatcher;
 
 namespace NorasJalopyMods.Core
 {
-    // App side of CheatScrapyardGate: catalog entry and patch sites (game side: World/CheatScrapyardGate.cs).
+    // App side of CheatScrapyardGate: patch sites (game side: World/CheatScrapyardGate.cs).
     internal static class CheatScrapyardGatePatch
     {
-        internal static readonly ModInfo Info = new ModInfo
-        {
-            Key = ModKeys.ScrapyardGate, Name = "Scrapyard gate always works", Tab = ModTab.Cheats, Category = "World access",
-            Description = "Keeps all scrapyard gate parts intact, with just enough fuel and charge to open it once.",
-        };
-
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {

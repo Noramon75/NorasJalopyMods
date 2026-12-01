@@ -7,16 +7,9 @@ using static NorasJalopyMods.Core.GamePatcher;
 
 namespace NorasJalopyMods.Core
 {
-    // App side of CheatCarNeverDirty: catalog entry and patch sites (game side: Car/CheatCarNeverDirty.cs).
+    // App side of CheatCarNeverDirty: patch sites (game side: Car/CheatCarNeverDirty.cs).
     internal static class CheatCarNeverDirtyPatch
     {
-        internal static readonly ModInfo Info = new ModInfo
-        {
-            Key = ModKeys.CarNeverDirty, Name = "Car never dirty", Tab = ModTab.Cheats, Category = "Cleaning",
-            Description = "Prevents dirt from dirt roads, grass, and puddles, and cleans the car when a save is loaded.",
-            Achievements = "Prevents: Proud Owner (clean dirt off the car 50 times).",
-        };
-
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {

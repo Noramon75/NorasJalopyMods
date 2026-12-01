@@ -1,0 +1,182 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace NorasJalopyMods
+{
+    // All mods of this version, in display order. Keys are the mods.ini keys (ModKeys).
+    public sealed class ModCatalog
+    {
+        public ModCatalog(IEnumerable<ModInfo> mods)
+        {
+            Mods = mods.ToList();
+            var keys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var m in Mods)
+            {
+                if (!keys.Add(m.Key)) { throw new ArgumentException("Duplicate mod key " + m.Key); }
+            }
+            // Conflicts are symmetric: "A conflicts with B" also blocks A while B is selected.
+            foreach (var m in Mods)
+            {
+                foreach (var c in m.Conflicts)
+                {
+                    if (!keys.Contains(c.OtherKey)) { throw new ArgumentException($"{m.Key}: unknown conflict {c.OtherKey}"); }
+                }
+                foreach (var r in m.Requires)
+                {
+                    if (!keys.Contains(r)) { throw new ArgumentException($"{m.Key}: unknown requirement {r}"); }
+                }
+                if (m.Options.Count == 1) { throw new ArgumentException($"{m.Key}: a mod with options needs at least two"); }
+                if (m.Options.Any(o => o.Position >= 0) && !(m.Options.Count == 3 && m.Options.Select(o => o.Position).OrderBy(p => p).SequenceEqual(new[] { 0, 1, 2 })))
+                {
+                    throw new ArgumentException($"{m.Key}: a three-way switch needs exactly the positions 0, 1, and 2");
+                }
+            }
+        }
+
+        public IList<ModInfo> Mods { get; }
+
+        public ModInfo Find(string key) => Mods.FirstOrDefault(m => string.Equals(m.Key, key, StringComparison.OrdinalIgnoreCase));
+
+        // Pre-compile game code, named in the app's hint at Start game.
+        public ModInfo PreCompile => Find(ModKeys.PreCompile);
+
+        // Why the mod cannot be selected together with the current selection, or null.
+        public string BlockReason(string key, ICollection<string> selected)
+        {
+            var mod = Find(key);
+            if (mod == null) { return null; }
+            foreach (var c in mod.Conflicts)
+            {
+                if (selected.Contains(c.OtherKey)) { return c.Reason; }
+            }
+            if (mod.KeepOne != null && KeepOneGroup(mod).All(m => m.Key == mod.Key || selected.Contains(m.Key))) { return mod.KeepOne; }
+            foreach (var other in Mods)
+            {
+                if (other.Key == key || !selected.Contains(other.Key)) { continue; }
+                foreach (var c in other.Conflicts)
+                {
+                    if (string.Equals(c.OtherKey, key, StringComparison.OrdinalIgnoreCase)) { return c.Reason; }
+                }
+            }
+            return null;
+        }
+
+        IEnumerable<ModInfo> KeepOneGroup(ModInfo mod) => Mods.Where(m => m.KeepOne != null && m.Category == mod.Category);
+
+        // Why the mod has to stay on with the current settings ("required by <name>."), or null.
+        public string RequiredBy(string key, ModSettings settings)
+        {
+            foreach (var m in Mods)
+            {
+                if (!settings.IsActive(m)) { continue; }
+                if (m.Requires.Any(r => string.Equals(r, key, StringComparison.OrdinalIgnoreCase))) { return "required by " + m.Name + "."; }
+            }
+            return null;
+        }
+
+        // Every pair of selected mods that conflict, as "<name> + <name>: <reason>", and every
+        // keep-one group that is selected completely, as "<category>: <reason>".
+        public IList<string> Violations(ICollection<string> selected)
+        {
+            var result = new List<string>();
+            foreach (var first in Mods.Where(m => m.KeepOne != null).GroupBy(m => m.Category).Select(g => g.First()))
+            {
+                if (KeepOneGroup(first).All(m => selected.Contains(m.Key))) { result.Add(first.Category + ": " + first.KeepOne); }
+            }
+            foreach (var m in Mods)
+            {
+                if (!selected.Contains(m.Key)) { continue; }
+                foreach (var c in m.Conflicts)
+                {
+                    if (selected.Contains(c.OtherKey)) { result.Add($"{m.Name} + {Find(c.OtherKey).Name}: {c.Reason}"); }
+                }
+                foreach (var r in m.Requires)
+                {
+                    if (!selected.Contains(r)) { result.Add($"{m.Name} needs {Find(r).Name}."); }
+                }
+            }
+            return result;
+        }
+
+        // The entries come from the mods' .Info.cs files (src/Game/<Entity>/X.Info.cs).
+        public static ModCatalog Current { get; } = new ModCatalog(new[]
+        {
+            FixWreckBootInfo.Info,
+            FixPreCompileInfo.Info,
+            QolPriceInfoInfo.Infos[0],
+            QolPriceInfoInfo.Infos[1],
+            QolDoorIconsInfo.Info,
+            QolLootMarkersInfo.Info,
+            QolInfoTextInfo.Info,
+            QolExtraButtonsInfo.Info,
+            QolMirrorPositionInfo.Info,
+            QolCloseBootAndBonnetInfo.Info,
+            QolCloseDoorsInfo.Info,
+            QolLaikaDriverInfo.Info,
+            QolCloseMapAfterRouteInfo.Info,
+            QolInsertKeyInfo.Info,
+            QolKeepItemsInCarInfo.Info,
+            QolPaintWholeCarInfo.Info,
+            QolBatteryWhileEngineRunsInfo.Info,
+            QolRepairedPartsValueInfo.Info,
+            QolSlopeAssistInfo.Info,
+            QolMinUphillSpeedInfo.Info,
+            QolAutoIgnitionInfo.Info,
+            QolUncleRidesAlongInfo.Info,
+            QolOdometerMapKmInfo.Info,
+            FixOdometerInfo.Info,
+            QolLaikaAllExtrasInfo.Info,
+            QolLaikaMorePaintsInfo.Info,
+            QolNoDoubleExtrasInfo.Info,
+            QolMotelRoom1AInfo.Info,
+            QolFourTyresPerKindInfo.Info,
+            QolBasketCollectsInfo.Info,
+            QolAutoPassportInfo.Info,
+            QolAutoPayFinesInfo.Info,
+            QolAutoRouteInfo.Info,
+            QolRouteInfoInfo.Info,
+            QolBorderDriveOnInfo.Info,
+            CheatInfiniteMoneyInfo.Info,
+            CheatShopsBuyEverythingInfo.Info,
+            CheatMotelGuestMoneyInfo.Info,
+            CheatNoWearAndDrainInfo.Infos[0],
+            CheatNoWearAndDrainInfo.Infos[1],
+            CheatNoWearAndDrainInfo.Infos[2],
+            CheatNoWearAndDrainInfo.Infos[3],
+            CheatNoWearAndDrainInfo.Infos[4],
+            CheatRepairKitUnlimitedInfo.Info,
+            CheatTyreKitUnlimitedInfo.Info,
+            CheatSuperRepairKitInfo.Info,
+            CheatTyreKitAlwaysRepairsInfo.Info,
+            CheatSpongeUnlimitedInfo.Info,
+            CheatSuperCleanerInfo.Info,
+            CheatCarNeverDirtyInfo.Info,
+            CheatScrapyardPartsInfo.Info,
+            CheatWreckPartsInfo.Info,
+            CheatOpenDoorsInfo.Info,
+            CheatScrapyardGateInfo.Info,
+            CheatLaikaBerlinInfo.Info,
+            CheatNoBorderSearchInfo.Info,
+            CheatNoBorderFinesInfo.Info,
+            CheatNoIllegalGoodsInfo.Info,
+            CheatIgnoreStolenGoodsInfo.Info,
+            CheatNoKarmaInfo.Info,
+            CheatHighAccelerationInfo.Info,
+            CheatNoAirTiltInfo.Info,
+            CheatWeightlessItemsInfo.Info,
+            CheatWeatherInfo.Infos[0],
+            CheatWeatherInfo.Infos[1],
+            CheatWeatherInfo.Infos[2],
+            CheatWeatherInfo.Infos[3],
+            GfxThirdPersonInfo.Info,
+            GfxViewDistanceInfo.Info,
+            GfxNoCarParticlesInfo.Info,
+            GfxRemoveBackSeatBundleInfo.Info,
+            GfxSilentAlarmClockInfo.Info,
+            GfxMotelNeighboursInfo.Info,
+            GfxMenuRevvingInfo.Info,
+            GfxFixedTimeInfo.Info,
+        });
+    }
+}

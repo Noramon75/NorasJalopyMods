@@ -7,15 +7,9 @@ using static NorasJalopyMods.Core.GamePatcher;
 
 namespace NorasJalopyMods.Core
 {
-    // App side of GfxNoCarParticles: catalog entry and patch sites (game side: Car/GfxNoCarParticles.cs).
+    // App side of GfxNoCarParticles: patch sites (game side: Car/GfxNoCarParticles.cs).
     internal static class GfxNoCarParticlesPatch
     {
-        internal static readonly ModInfo Info = new ModInfo
-        {
-            Key = ModKeys.NoCarParticles, Name = "No particles from the car", Tab = ModTab.Graphics, Category = "Visuals",
-            Description = "Removes your car's dust clouds on dirt roads, smoke on grass, tyre smoke when skidding, and exhaust smoke.",
-        };
-
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {

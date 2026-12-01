@@ -7,15 +7,9 @@ using static NorasJalopyMods.Core.GamePatcher;
 
 namespace NorasJalopyMods.Core
 {
-    // App side of QolLootMarkers: catalog entry and patch sites (game side: Loot/QolLootMarkers.cs).
+    // App side of QolLootMarkers: patch sites (game side: Loot/QolLootMarkers.cs).
     internal static class QolLootMarkersPatch
     {
-        internal static readonly ModInfo Info = new ModInfo
-        {
-            Key = ModKeys.LootMarkers, Name = "Crate and wreck markers", Tab = ModTab.QualityOfLife, Category = "Information",
-            Description = "Shows an arrow above unopened crates and above wrecks that still have parts.",
-        };
-
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {

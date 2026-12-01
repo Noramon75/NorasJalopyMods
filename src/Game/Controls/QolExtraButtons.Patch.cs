@@ -7,17 +7,9 @@ using static NorasJalopyMods.Core.GamePatcher;
 
 namespace NorasJalopyMods.Core
 {
-    // App side of QolExtraButtons: catalog entry and patch sites (game side: Controls/QolExtraButtons.cs).
+    // App side of QolExtraButtons: patch sites (game side: Controls/QolExtraButtons.cs).
     internal static class QolExtraButtonsPatch
     {
-        internal static readonly ModInfo Info = new ModInfo
-        {
-            Key = ModKeys.ExtraButtons, Name = "Extra key bindings", Tab = ModTab.QualityOfLife, Category = "Controls",
-            Description = "Adds keyboard controls for the car and a key for running on foot.",
-            // Short on purpose: the keys themselves are listed on the game's page.
-            Help = "Adds a number of new key functions: in the car (lights, indicators, horn, doors, windows, the key, the travel book and more) and on foot (running).\n\nYou can see and change all of them in the game's options menu: Options > Gameplay > key input, then the KEYS button at the bottom left.",
-        };
-
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {

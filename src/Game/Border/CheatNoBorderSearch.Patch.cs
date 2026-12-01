@@ -7,15 +7,9 @@ using static NorasJalopyMods.Core.GamePatcher;
 
 namespace NorasJalopyMods.Core
 {
-    // App side of CheatNoBorderSearch: catalog entry and patch sites (game side: Border/CheatNoBorderSearch.cs).
+    // App side of CheatNoBorderSearch: patch sites (game side: Border/CheatNoBorderSearch.cs).
     internal static class CheatNoBorderSearchPatch
     {
-        internal static readonly ModInfo Info = new ModInfo
-        {
-            Key = ModKeys.NoBorderSearch, Name = "No border search", Tab = ModTab.Cheats, Category = "Border",
-            Description = "Makes the border guard let you through without searching the car.",
-        };
-
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {
