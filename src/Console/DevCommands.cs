@@ -19,7 +19,8 @@ namespace NorasJalopyMods
                 case "help": return DevHelp.Text(a);
                 case "state": return State();
                 case "screenshot": return Screenshot(a.Length > 1 ? a[1] : null);
-                case "log": return "logged: " + line.Substring(3).Trim();
+                // The command line itself is the marker.
+                case "log": return "";
                 case "tp": return Teleport(a);
                 case "getup": return GetUp();
                 case "get": return Get(a);

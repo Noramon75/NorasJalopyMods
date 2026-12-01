@@ -46,6 +46,12 @@ namespace NorasJalopyMods
         bool open;
         bool focus;
         string input = "";
+        // Typed command lines, oldest first, for the up and down keys; historyAt is the entry
+        // shown, history.Count for the new line.
+        const int MaxHistory = 50;
+        readonly List<string> history = new List<string>();
+        int historyAt;
+        bool cursorToEnd;
         float savedTimeScale = 1f;
         float wakeUntil = -1f;
         bool gotUp;
@@ -286,7 +292,7 @@ namespace NorasJalopyMods
             string result;
             try { result = DevCommands.Run(line); }
             catch (Exception e) { result = "failed: " + e.Message; }
-            Output("> " + line + "\n" + result);
+            Output(string.IsNullOrEmpty(result) ? "> " + line : "> " + line + "\n" + result);
         }
 
         // For commands that report later (coroutines).
@@ -326,6 +332,7 @@ namespace NorasJalopyMods
                     if (b.enabled && (name == "MouseLook" || name == "DragRigidbody")) { b.enabled = false; frozen.Add(b); }
                 }
                 input = "";
+                historyAt = history.Count;
                 focus = true;
             }
             else
@@ -346,7 +353,12 @@ namespace NorasJalopyMods
                 {
                     string line = input.Trim();
                     input = "";
-                    if (line.Length > 0) { Run(line); }
+                    if (line.Length > 0) { Remember(line); Run(line); }
+                    e.Use();
+                }
+                else if (e.keyCode == KeyCode.UpArrow || e.keyCode == KeyCode.DownArrow)
+                {
+                    Browse(e.keyCode == KeyCode.UpArrow ? -1 : 1);
                     e.Use();
                 }
                 else if (e.keyCode == KeyCode.Escape || IsToggleKey(e.keyCode))
@@ -369,6 +381,30 @@ namespace NorasJalopyMods
             GUI.SetNextControlName("devInput");
             input = GUI.TextField(new Rect(8, Screen.height - 26, Screen.width - 16, 22), input.Replace("^", "").Replace("`", "").Replace("\\", ""));
             if (focus) { GUI.FocusControl("devInput"); focus = false; }
+            if (cursorToEnd && e.type == EventType.Repaint)
+            {
+                // A line from the history keeps the cursor where it was; put it after the text.
+                TextEditor editor = GUIUtility.GetStateObject(typeof(TextEditor), GUIUtility.keyboardControl) as TextEditor;
+                if (editor != null) { editor.MoveTextEnd(); }
+                cursorToEnd = false;
+            }
+        }
+
+        // Every line run is a new entry, a line taken from the history too; the oldest drop out.
+        void Remember(string line)
+        {
+            history.Add(line);
+            while (history.Count > MaxHistory) { history.RemoveAt(0); }
+            historyAt = history.Count;
+        }
+
+        // Up (-1) to older lines, down (1) to newer ones and past the newest to an empty line.
+        void Browse(int step)
+        {
+            if (history.Count == 0) { return; }
+            historyAt = Mathf.Clamp(historyAt + step, 0, history.Count);
+            input = historyAt < history.Count ? history[historyAt] : "";
+            cursorToEnd = true;
         }
     }
 }
