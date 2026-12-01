@@ -16,6 +16,7 @@ namespace NorasJalopyMods
             Start("laika berlin", () => CheatLaikaBerlin.Attach(rg));
             Start("mini laika", () => AutoMiniLaika.Attach(rg));
             Start("close map", () => QolCloseMapAfterRoute.Attach(rg));
+            Start("reroll routes", () => QolRerollRoutes.Attach(rg));
             Start("no tilt in mid-air", () => CheatNoAirTilt.Attach());
             Start("laika driver", () => QolLaikaDriver.Attach());
             Start("uncle rides along", () => QolUncleRidesAlong.Attach());

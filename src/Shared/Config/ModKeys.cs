@@ -75,6 +75,7 @@ namespace NorasJalopyMods
         public const string AutoPayFines = "AutoPayFines";
         public const string AutoRoute = "AutoRoute";
         public const string RouteInfo = "RouteInfo";
+        public const string RerollRoutes = "RerollRoutes";
         // World info; the key keeps the mod's former name "Info text", so existing settings stay valid.
         public const string InfoText = "InfoText";
         public const string FourTyresPerKind = "FourTyresPerKind";
