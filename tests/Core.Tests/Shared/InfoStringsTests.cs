@@ -30,6 +30,26 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Theory]
+        [InlineData(0, "Region: Germany, Berlin")]
+        [InlineData(1, "Region: Germany, Dresden")]
+        [InlineData(2, "Region: Czechoslovakia, Sturovo")]
+        [InlineData(5, "Region: Bulgaria, Malko Tarnovo")]
+        [InlineData(6, "Region: Turkey, Istanbul")]
+        public void Region_names_the_town_and_takes_its_country(int town, string expected)
+        {
+            // The route level would say Hungary; in a town its country wins.
+            Assert.Equal(expected, InfoStrings.Region(2, false, true, town));
+        }
+
+        [Theory]
+        [InlineData(-1)]
+        [InlineData(7)]
+        public void Region_without_a_known_town_names_the_country_only(int town)
+        {
+            Assert.Equal("Region: Hungary", InfoStrings.Region(2, false, true, town));
+        }
+
+        [Theory]
         [InlineData(3, 0, "no stop")]
         [InlineData(4, 0, "petrol station")]
         [InlineData(6, 1, "scrapyard")]

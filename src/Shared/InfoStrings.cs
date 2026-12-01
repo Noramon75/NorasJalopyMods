@@ -1,3 +1,5 @@
+using System;
+
 namespace NorasJalopyMods
 {
     // Texts of Route info and World info (docs/game/route.md, docs/game/world.md): engine-free,
@@ -25,7 +27,21 @@ namespace NorasJalopyMods
             return Countries[code];
         }
 
-        public static string Region(int routeLevel, bool drivingTowardsHome, bool borderCrossed) => "Region: " + Country(routeLevel, drivingTowardsHome, borderCrossed);
+        // The towns by their code: 0 is Berlin (home), 1 to 6 are Hub_CitySpawn.countryHUBCode
+        // (Dresden to Istanbul); town k lies in country k - 1, Berlin in Germany.
+        static readonly string[] Towns = { "Berlin", "Dresden", "Sturovo", "Letenye", "Dubrovnik", "Malko Tarnovo", "Istanbul" };
+        public const int NoTown = -1;
+
+        public static string Town(int code) => code >= 0 && code < Towns.Length ? Towns[code] : null;
+
+        // "Region: <country>", and ", <town>" while the player is in a town; the town also gives
+        // the country then, which is certain there (the route level only says where a leg goes).
+        public static string Region(int routeLevel, bool drivingTowardsHome, bool borderCrossed, int town = NoTown)
+        {
+            string name = Town(town);
+            if (name == null) { return "Region: " + Country(routeLevel, drivingTowardsHome, borderCrossed); }
+            return "Region: " + Countries[Math.Max(0, town - 1)] + ", " + name;
+        }
 
         public static string Economy(int economyState) => "Economy: " + economyState;
 

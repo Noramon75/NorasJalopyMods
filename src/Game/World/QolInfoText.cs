@@ -77,8 +77,10 @@ namespace NorasJalopyMods
         {
             if (generator == null)
             {
-                // A new game scene has a new Director: forget the previous scene's leg.
+                // A new game scene has a new Director: forget the previous scene's leg and towns.
                 ResetLeg();
+                towns.Clear();
+                homeSearched = false;
                 generator = Scene.Route();
                 if (generator == null) { return null; }
             }
@@ -88,7 +90,7 @@ namespace NorasJalopyMods
             if (chosen && baselineTaken) { crates = crateCount; locked = lockedCount; wrecks = wreckCount; }
             string[] route = InfoStrings.RouteLines(chosen, generator.routeChosenLength, StopOff(generator), generator.currentRoadCondition, crates, locked, wrecks);
             var lines = new List<string>(2 + route.Length);
-            lines.Add(InfoStrings.Region(generator.routeLevel, generator.drivingTowardsHome, BorderCrossed(generator)));
+            lines.Add(InfoStrings.Region(generator.routeLevel, generator.drivingTowardsHome, BorderCrossed(generator), TownOfPlayer()));
             lines.Add(InfoStrings.Economy(generator.economyState));
             lines.AddRange(route);
             return lines.ToArray();
@@ -194,6 +196,9 @@ namespace NorasJalopyMods
                 crateCount = Math.Max(crateCount, CountNew(typeof(BoxLogic)));
                 lockedCount = Math.Max(lockedCount, CountNew(typeof(padLock)));
                 wreckCount = Math.Max(wreckCount, CountNew(typeof(abandonCar)));
+                // The leg's destination town (or home) is spawned with the leg.
+                NoteAll(typeof(Hub_CitySpawn));
+                NoteAll(typeof(HomeLogic));
             }
         }
 
@@ -210,6 +215,94 @@ namespace NorasJalopyMods
                 if (baseline.BinarySearch(o.GetInstanceID()) < 0) { n++; }
             }
             return n;
+        }
+            // The towns the player can be in, each with its ground area, worked out once per town: the
+        // town of the night (RouteGenerator.startingEnvironment after a sleep, spawnedHub after a
+        // load in a town), home (searched once per scene), and the leg's destination (searched at
+        // the leg's count moments). A town the game destroys drops out. Read only, like the rest.
+        sealed class Town
+        {
+            public GameObject Root;
+            public int Code;
+            public QolInfoTextRules.Area Area;
+        }
+
+        static readonly List<Town> towns = new List<Town>();
+        static bool homeSearched;
+        static RigidbodyController player;
+
+        // The code of the town the player is in (InfoStrings.Town), or InfoStrings.NoTown.
+        static int TownOfPlayer()
+        {
+            Note(generator.startingEnvironment);
+            Note(generator.spawnedHub);
+            if (!homeSearched)
+            {
+                homeSearched = true;
+                NoteAll(typeof(HomeLogic));
+            }
+            towns.RemoveAll(t => t.Root == null);
+            if (Player.Controller(ref player) == null) { return InfoStrings.NoTown; }
+            Vector3 at = player.transform.position;
+            foreach (Town t in towns)
+            {
+                if (t.Area.Contains(at.x, at.z)) { return t.Code; }
+            }
+            return InfoStrings.NoTown;
+        }
+
+        static void NoteAll(Type type)
+        {
+            foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsOfType(type))
+            {
+                var c = o as Component;
+                if (c != null) { Note(c.gameObject); }
+            }
+        }
+
+        // A town's area: around its origin, streets (Hub_CitySpawn.roadTargets), gate, and motel;
+        // home's around the origin of the home's part of Berlin, the bed, the car's and the uncle's
+        // start, the storage, the gate, and the start of the road (HomeLogic.continueTarget). The
+        // way home ends at that origin, about 300 units from the home's courtyard.
+        static void Note(GameObject go)
+        {
+            if (go == null) { return; }
+            GameObject root = go.transform.root.gameObject;
+            foreach (Town known in towns) { if (known.Root == root) { return; } }
+            var points = new List<float[]>();
+            Add(points, root.transform);
+            int code;
+            var hub = root.GetComponentInChildren(typeof(Hub_CitySpawn)) as Hub_CitySpawn;
+            var home = hub == null ? root.GetComponentInChildren(typeof(HomeLogic)) as HomeLogic : null;
+            if (hub != null)
+            {
+                code = hub.countryHUBCode;
+                if (hub.roadTargets != null) { foreach (Transform r in hub.roadTargets) { Add(points, r); } }
+                Add(points, hub.gateObj);
+                Add(points, hub.spawnedMotel);
+            }
+            else if (home != null)
+            {
+                code = 0;
+                Add(points, home.bed);
+                Add(points, home.carStartLoc);
+                Add(points, home.uncleStartLoc);
+                Add(points, home.homeStorageLoc);
+                Add(points, home.gateObj);
+                Add(points, home.continueTarget);
+            }
+            else { return; }
+            QolInfoTextRules.Area area = QolInfoTextRules.Around(points, QolInfoTextRules.TownMargin);
+            if (area == null) { return; }
+            towns.Add(new Town { Root = root, Code = code, Area = area });
+            Log(Level.Debug, "world info: town " + InfoStrings.Town(code) + " at " + area);
+        }
+
+        static void Add(List<float[]> points, GameObject go) { if (go != null) { Add(points, go.transform); } }
+
+        static void Add(List<float[]> points, Transform t)
+        {
+            if (t != null) { points.Add(new[] { t.position.x, t.position.z }); }
         }
     }
 }

@@ -123,7 +123,7 @@ The mods of Noras Jalopy Mods for Jalopy 1.0, by tab of the app and, inside a ta
 | Mod | What it does |
 |---|---|
 | [Door icons](game/world.md#door-icons) | an exit sign marks every door that can be opened |
-| [World info](game/world.md#world-info) | region, economy level, and the current route (length, road, petrol stations, scrapyards, crates, wrecks) at the top left, above the debug messages |
+| [World info](game/world.md#world-info) | region (and the town you are in), economy level, and the current route (length, road, petrol stations, scrapyards, crates, wrecks) at the top left, above the debug messages |
 
 ## Cheat
 
