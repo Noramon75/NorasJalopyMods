@@ -103,6 +103,7 @@ namespace NorasJalopyMods
                 case "speed": return DevCar.Speed(a);
                 case "cam": return Cam(a);
                 case "find": return a.Length > 1 ? Find(a[1]) : DevHelp.Usage("find");
+                case "tree": return a.Length > 1 ? Tree(a[1], a.Length > 2 ? (int)Number(a[2]) : 3) : DevHelp.Usage("tree");
                 case "time": return a.Length > 1 ? SetTime(Number(a[1])) : DevHelp.Usage("time");
                 case "money": return a.Length > 1 ? Money((int)Number(a[1])) : DevHelp.Usage("money");
                 case "sit": return Sit();
@@ -637,6 +638,45 @@ namespace NorasJalopyMods
 
         // Nearest to the camera first, the game's objects before the mods' own (roots named
         // NorasJalopyMods...): the Mini Laika's hundreds of cloned car parts would otherwise fill the list.
+        // The objects below the object named like the text that is nearest to the camera (not one
+        // of the mods' own), depth levels deep: active state, local position, and for a
+        // renderer its mesh, vertex count, submesh count, and materials.
+        static string Tree(string text, int depth)
+        {
+            GameObject root = null;
+            float best = float.MaxValue;
+            Vector3 from = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
+            foreach (GameObject go in UnityEngine.Object.FindObjectsOfType(typeof(GameObject)))
+            {
+                if (go.name.IndexOf(text, StringComparison.OrdinalIgnoreCase) < 0 || go.transform.root.name.StartsWith("NorasJalopyMods", StringComparison.Ordinal)) { continue; }
+                float d = (go.transform.position - from).sqrMagnitude;
+                if (d < best) { best = d; root = go; }
+            }
+            if (root == null) { return "nothing named like " + text; }
+            var sb = new StringBuilder();
+            TreeLines(sb, root.transform, 0, Math.Max(0, depth));
+            return sb.ToString();
+        }
+
+        static void TreeLines(StringBuilder sb, Transform t, int level, int depth)
+        {
+            sb.Append(sb.Length > 0 ? "\n" : "").Append(new string(' ', level * 2)).Append(t.name).Append(t.gameObject.activeSelf ? "" : " (inactive)")
+              .Append(" local ").Append(At(t.localPosition));
+            Renderer r = t.renderer;
+            if (r != null)
+            {
+                MeshFilter mf = t.GetComponent(typeof(MeshFilter)) as MeshFilter;
+                Mesh mesh = mf != null ? mf.sharedMesh : null;
+                sb.Append(", renderer ").Append(r.enabled ? "on" : "off");
+                if (mesh != null) { sb.Append(", mesh ").Append(mesh.name).Append(" ").Append(mesh.vertexCount).Append(" vertices ").Append(mesh.subMeshCount).Append(" submeshes"); }
+                var names = new List<string>();
+                foreach (Material m in r.sharedMaterials) { names.Add(m == null ? "-" : m.name); }
+                sb.Append(", materials ").Append(string.Join(" ", names.ToArray()));
+            }
+            if (level >= depth) { if (t.childCount > 0) { sb.Append(" (+").Append(t.childCount).Append(" children)"); } return; }
+            for (int i = 0; i < t.childCount; i++) { TreeLines(sb, t.GetChild(i), level + 1, depth); }
+        }
+
         static string Find(string text)
         {
             var sb = new StringBuilder();
