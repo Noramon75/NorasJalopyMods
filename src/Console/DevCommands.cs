@@ -568,6 +568,17 @@ namespace NorasJalopyMods
             string path = best.name;
             for (Transform t = best.transform.parent; t != null; t = t.parent) { path = t.name + "/" + path; }
             var sb = new StringBuilder(path + " at " + At(best.transform.position) + ", local rotation " + At(best.transform.localEulerAngles) + ", active " + best.activeInHierarchy);
+            // Sound: every AudioSource with its 3D settings, and whether the object hears (AudioListener).
+            foreach (AudioSource a in best.GetComponents<AudioSource>())
+            {
+                sb.Append("\nAudioSource").Append(a.enabled ? "" : " (off)").Append(": clip=").Append(a.clip == null ? "null" : a.clip.name)
+                  .Append(" playing=").Append(a.isPlaying).Append(" volume=").Append(a.volume.ToString("0.###", CultureInfo.InvariantCulture))
+                  .Append(" pitch=").Append(a.pitch.ToString("0.###", CultureInfo.InvariantCulture)).Append(" panLevel=").Append(a.panLevel.ToString("0.###", CultureInfo.InvariantCulture))
+                  .Append(" rolloff=").Append(a.rolloffMode).Append(" minDistance=").Append(a.minDistance.ToString("0.###", CultureInfo.InvariantCulture))
+                  .Append(" maxDistance=").Append(a.maxDistance.ToString("0.###", CultureInfo.InvariantCulture)).Append(" spread=").Append(a.spread.ToString("0.#", CultureInfo.InvariantCulture))
+                  .Append(" doppler=").Append(a.dopplerLevel.ToString("0.###", CultureInfo.InvariantCulture)).Append(" bypassEffects=").Append(a.bypassEffects);
+            }
+            if (best.GetComponent<AudioListener>() != null) { sb.Append("\nAudioListener (volume ").Append(AudioListener.volume.ToString("0.###", CultureInfo.InvariantCulture)).Append(')'); }
             foreach (MonoBehaviour b in best.GetComponents<MonoBehaviour>())
             {
                 if (b == null) { continue; }
