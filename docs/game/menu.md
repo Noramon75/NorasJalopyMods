@@ -57,6 +57,8 @@ Source: `src/Game/Menu/AutoPauseLayout.cs`. No switch and no `mods.ini` key: act
 
 The pause menu's pages get more room: the title ("Pausiert") moves from y 260 up to 270, Akzeptieren and Zurück of the option page and Accept and Back of the key binding page from -200 down to -275, the key binding page's "reset to default" from -170 to -245 (the toggle `KEYS n/3` of Extra key bindings stays on its height). Everything stays inside the black bars of the pause screen.
 
+Behind the pause menu a light, half-transparent white field lies between the black bars, so the menu's grey text with its dark outline stays readable over a dark or busy scene. It fades in when the game pauses and out when it goes on. It is a copy of the top eyelid (the bars are the eyelids `mainMenu.topEyeLid` and `bottomEyeLid`, flat meshes in front of the main camera that the pause menu squints to local y ±0.65), sized to the gap between the squinted lids and placed a little behind them, so the lids cover it where they meet; it uses NGUI's shader `Unlit/Transparent Colored` with a 1×1 white texture. The menu's text is drawn by the UI camera afterwards and lies on top. (An NGUI texture widget in the menu's panel was not drawn in game 1.0.)
+
 ### Game behavior it relies on
 
 Measured in game 1.0 (German, 2133 x 1200 pixels, 16:9) with the debug console's `uidump`:
