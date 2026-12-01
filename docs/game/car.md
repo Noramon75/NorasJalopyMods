@@ -80,6 +80,14 @@ Source: `src/Game/Car/QolHornNeverBreaks.cs`, `src/Game/Car/QolHornNeverBreaks.I
 - Game 1.0: `CarHorn.Update` adds the frame time to `timeOn` while the horn sounds; at 15 seconds it calls `BreakHorn`, which sets `isDead` (from then on `Trigger` plays only `hornDeadAudio`) and sends `HornDead` to the Steam object, which unlocks the achievement "Hear me Roar" ("Use the horn till it burns out"). `isDead` is not saved: a broken horn works again after the next load.
 - The mod: the constant 15 of that check goes through `QolHornNeverBreaks.BreakSeconds`, which returns infinity while the mod is on, so `BreakHorn` is never called and the horn sounds as long as it is held. Off, it returns the 15 unchanged. The horn's battery drain stays (No battery drain while the engine runs and Unlimited battery charge cover it). Red trophy: the mod prevents "Hear me Roar".
 
+## Fix: Heavier car uses more fuel
+
+Source: `src/Game/Car/FixFuelWeight.cs`, `FixFuelWeight.Info.cs`, `FixFuelWeight.Patch.cs`. Quality of Life > Car, switch `FuelWeightFix`, a fix of a game error.
+
+- Game behavior (game 1.0, from the code): the fuel used per second is `currentSpeed / (R * 100)` litres, with `R = actualFuelConsumptionRate`, the distance per litre. `CarPerformance.UpdateFuelEconomy` sets R from the carburettor's rate (stock 25), its wear and the oil mix, and then adds `totalCarWeight * 0.0125`, so every kilogram of parts, cargo, and extras makes the car more economical (stock parts, 72 kg: +0.9; 100 kg more: +1.25).
+- With the fix the weight is subtracted instead: the constant 0.0125 goes through `FixFuelWeight.WeightFactor`, which gives -0.0125 while the mod is on. With stock parts the car goes about 7 % less far on a litre, with 100 kg of cargo about 12 % less than without the fix.
+- The game works R out at a load and whenever parts, fuel, or cargo change (`UpdateFuelEconomy`), so a change of the switch in a running game takes effect then.
+
 ## Car never dirty
 
 Source: `src/Game/Car/CheatCarNeverDirty.cs`, `src/Game/Car/CheatCarNeverDirty.Patch.cs`. Checked in game (game 1.0): works. The sponge mods are in [items.md](items.md#unlimited-sponge-super-cleaner).
