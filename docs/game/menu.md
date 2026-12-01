@@ -1,6 +1,6 @@
 # Menu
 
-Mods of the game's menus (`src/Game/Menu`): Fix: Pre-compile game code, Revving in the main menu, and the mod menu in the options book (no switch) on the title screen, started from the shared hook `src/Game/Shared/Hooks/MenuStart.cs`; the pause menu layout and the mod menu in the pause menu, both without a switch, started from `src/Game/Shared/Hooks/SceneStart.cs`.
+Mods of the game's menus (`src/Game/Menu`): Fix: Pre-compile game code, Fix: Oil mix when skipping the tutorial, Revving in the main menu, and the mod menu in the options book (no switch) on the title screen, started from the shared hook `src/Game/Shared/Hooks/MenuStart.cs`; the pause menu layout and the mod menu in the pause menu, both without a switch, started from `src/Game/Shared/Hooks/SceneStart.cs`.
 
 ## Fix: Pre-compile game code
 
@@ -31,6 +31,13 @@ Distance of newly compiled code from the code compiled at the title screen (game
 - Saves, achievements, and the game's behavior are not touched.
 - It lowers the risk; it cannot remove it, because methods compiled late still land near the limit.
 - The mod stays off by default. When Start game launches the game with at least one mod on and this one off, the app shows a short hint: the game may crash, for example when getting into the car, and then this mod helps.
+
+## Fix: Oil mix when skipping the tutorial
+
+Source: `src/Game/Menu/FixTutorialOil.cs`, `src/Game/Menu/FixTutorialOil.Patch.cs`.
+
+- Game behavior (game 1.0, from the code): Skip Tutorial on the title screen (`MainMenuClickers.StartNewGameSkipTutorial`) deletes the save and saves the start of a new game as the tutorial would leave it: the parts fitted at condition 3, the doors fitted, 10 litres in the tank, four water charges, a full battery. It saves the tank's oil mix as 3 (`ES2.Save(3, "fuelTankFuelMix")`), rich, one step more oil than the optimal mix 2 ([car.md](car.md#realistic-oil)).
+- Fix: Oil mix when skipping the tutorial (`TutorialOilFix`): the 3 goes through `FixTutorialOil.OilMix`, which gives 2 with the fix, so the new game starts with the optimal mix. The other start values stay.
 
 ## Revving in the main menu
 

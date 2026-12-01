@@ -20,5 +20,5 @@ One document per entity folder of `src/Game`: the game behavior the entity's mod
 | [controls.md](controls.md) | `src/Game/Controls` | Extra key bindings |
 | [uncle.md](uncle.md) | `src/Game/Uncle` | Uncle rides along |
 | [economy.md](economy.md) | `src/Game/Economy` | Infinite money |
-| [menu.md](menu.md) | `src/Game/Menu` | Fix: Pre-compile game code, Revving in the main menu, Pause menu layout and Mod menu in the pause menu (no switch) |
+| [menu.md](menu.md) | `src/Game/Menu` | Fix: Pre-compile game code, Fix: Oil mix when skipping the tutorial, Revving in the main menu, Pause menu layout and Mod menu in the pause menu (no switch) |
 
