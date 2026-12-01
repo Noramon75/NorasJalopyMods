@@ -16,7 +16,7 @@ Each action acts only in its mode: on foot (outside the driver's seat), in the c
 |---|---|---|---|---|
 | Left Shift | Run (`Run`) | on foot | `RigidbodyController` | walking speed 16 instead of 8 while held; crouching stays at 3 |
 | Space | Handbrake / driving mode (`Handbrake`) | in the car | `HandbrakeLogic` | like a click: apply or release |
-| R | Radio (`Radio`) | in the car | `RadioFreqLogic` | like a click on the radio knob |
+| R | Radio (`Radio`) | in the car; on the title screen too | `RadioFreqLogic` | like a click on the radio knob (on the title screen the radio of the Laika there, for example to switch it off and hear Revving in the main menu) |
 | T | Driver's window (`DriverWindow`) | in the car | `WindowLogic` | like a click on the window handle (the game's chance of a stuck handle applies) |
 | L | Lights (`Lights`) | in the car | `HeadlightLogic` | like a click: steps through the game's light positions |
 | Y, X | Left and right indicator (`IndicatorLeft`, `IndicatorRight`) | in the car | `HazardsLogic` | blinks the lamps of one side like the hazard lights; see [Indicators](#indicators) |

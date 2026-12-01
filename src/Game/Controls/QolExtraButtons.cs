@@ -76,11 +76,20 @@ namespace NorasJalopyMods
             if (a == null || GamePaused()) { return false; }
             // While the travel book or the manual is open, only their own keys act (to close them).
             if (action != "TravelBook" && action != "Manual" && BookOpen()) { return false; }
+            // The title screen's Laika has a working radio; its key acts there too (no player then).
+            if (action == "Radio" && OnTitleScreen()) { return true; }
             if (a.Mode == KeyMode.OnFoot) { return !InDriverSeat(); }
             if (!InDriverSeat()) { return false; }
             if (a.Mode == KeyMode.DrivingOn) { return player.driving; }
             if (a.Mode == KeyMode.DrivingOff) { return !player.driving; }
             return true;
+        }
+
+        // The title screen runs: its MainMenuBook exists (only looked up when a key went down).
+        static bool OnTitleScreen()
+        {
+            Player.Controller(ref player);
+            return player == null && Object.FindObjectOfType(typeof(MainMenuBook)) != null;
         }
 
         static bool AnyKey(string action, bool down)
