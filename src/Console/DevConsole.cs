@@ -95,6 +95,7 @@ namespace NorasJalopyMods
 
         void Update()
         {
+            DevJit.Drain();
             if (!open && Settled())
             {
                 KeyCode key = TogglePressed();

@@ -36,6 +36,7 @@ namespace NorasJalopyMods
                 case "uidump": return DevUi.Dump(a);
                 case "assets": return DevUi.Assets(a);
                 case "perf": return DevPerf.Start(a);
+                case "jit": return DevJit.Run(a);
                 case "uilabels": return DevUi.Labels(a);
                 case "uiclick": return DevUi.Click(a);
                 case "shop": return DevWorld.Goods();
@@ -337,6 +338,22 @@ namespace NorasJalopyMods
             {
                 at = new Vector3(Number(a[1]), Number(a[2]), Number(a[3]));
                 target = new Vector3(Number(a[4]), Number(a[5]), Number(a[6]));
+            }
+            else if (a.Length >= 3 && a[1].ToLowerInvariant() == "on")
+            {
+                // cam on <name> [factor]: the object (exact name) from the camera's side, at factor
+                // times the size of its renderers' bounds (default 3).
+                GameObject go = GameObject.Find(a[2]);
+                if (go == null) { return "no active object named " + a[2]; }
+                Renderer[] renderers = go.GetComponentsInChildren<Renderer>();
+                if (renderers.Length == 0) { return a[2] + " has no renderer"; }
+                Bounds b = renderers[0].bounds;
+                foreach (Renderer r in renderers) { b.Encapsulate(r.bounds); }
+                float factor = a.Length > 3 ? Number(a[3]) : 3f;
+                Vector3 from = cam.transform.position - b.center;
+                if (from.sqrMagnitude < 1e-6f) { from = Vector3.back; }
+                target = b.center;
+                at = b.center + from.normalized * Mathf.Max(b.size.magnitude * factor, 0.3f);
             }
             else { return DevHelp.Usage("cam"); }
             if (camLooks.Count == 0 && camParent == null)
