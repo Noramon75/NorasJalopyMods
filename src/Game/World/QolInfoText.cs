@@ -113,6 +113,18 @@ namespace NorasJalopyMods
         // LockMap sets routeGenerated before the spawn, so the flag alone is not enough. Everything
         // outside the baseline then belongs to the leg (SpawnContinue.SpawnCrates, SpawnAbandonCar).
         // Read only: nothing of the world generation is changed.
+        //
+        // Searching the scene for these types costs about 100 ms with all four (game 1.0, a town
+        // scene of about 7000 objects), so it is pushed, not polled: the baseline is taken when a
+        // route is locked (BeforeLock, a prefix on MapRelay.LockMap, which every way of choosing a
+        // route runs: the travel book, Automatic route selection, the debug console), and the leg is
+        // counted at a few moments after its spawn (CountAt), not at every refresh. Region and
+        // economy are only fields of the RouteGenerator and are read at every refresh.
+        static readonly float[] CountAt = { 1f, 3f, CountWindow };
+        // How long after a lock the leg's first road segment is looked for (once per refresh).
+        const float SpawnSearch = 30f;
+        static float lockedAt = -1f;
+        static int countsDone;
         static readonly List<int> baseline = new List<int>();
         static bool baselineTaken;
         static float spawnedAt = -1f;
@@ -124,30 +136,61 @@ namespace NorasJalopyMods
             baselineTaken = false;
             spawnedAt = -1f;
             crateCount = lockedCount = wreckCount = 0;
+            lockedAt = -1f;
+            countsDone = 0;
+        }
+
+        static void TakeBaseline()
+        {
+            baseline.Clear();
+            AddIds(typeof(BoxLogic));
+            AddIds(typeof(padLock));
+            AddIds(typeof(abandonCar));
+            AddIds(typeof(SpawnContinue));
+            baseline.Sort();
+            baselineTaken = true;
+        }
+
+        // Prefix of MapRelay.LockMap: a route is about to be chosen, so the scene as it is now is the
+        // baseline; the leg spawns after it.
+        public static void BeforeLock(MapRelay relay)
+        {
+            if (!Enabled) { return; }
+            try
+            {
+                if (generator == null) { generator = Scene.Route(); }
+                if (generator == null || generator.routeGenerated) { return; }
+                TakeBaseline();
+                lockedAt = Time.realtimeSinceStartup;
+                spawnedAt = -1f;
+                countsDone = 0;
+                crateCount = lockedCount = wreckCount = 0;
+            }
+            catch (Exception e) { Log(Level.Error, "world info: " + e.Message); }
         }
 
         static void UpdateLeg(float now)
         {
             if (!generator.routeGenerated)
             {
+                // A new leg starts with the next lock; nothing is searched until then.
+                baselineTaken = false;
+                lockedAt = -1f;
                 spawnedAt = -1f;
+                countsDone = 0;
                 crateCount = lockedCount = wreckCount = 0;
-                baseline.Clear();
-                AddIds(typeof(BoxLogic));
-                AddIds(typeof(padLock));
-                AddIds(typeof(abandonCar));
-                AddIds(typeof(SpawnContinue));
-                baseline.Sort();
-                baselineTaken = true;
                 return;
             }
+            if (!baselineTaken) { return; }
             if (spawnedAt < 0f)
             {
+                if (lockedAt < 0f || now - lockedAt > SpawnSearch) { return; }
                 if (CountNew(typeof(SpawnContinue)) == 0) { return; }
                 spawnedAt = now;
             }
-            if (now - spawnedAt <= CountWindow)
+            if (countsDone < CountAt.Length && now - spawnedAt >= CountAt[countsDone])
             {
+                countsDone++;
                 crateCount = Math.Max(crateCount, CountNew(typeof(BoxLogic)));
                 lockedCount = Math.Max(lockedCount, CountNew(typeof(padLock)));
                 wreckCount = Math.Max(wreckCount, CountNew(typeof(abandonCar)));
