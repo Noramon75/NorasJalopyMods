@@ -1,7 +1,7 @@
 namespace NorasJalopyMods
 {
-    // Catalog entry of GfxSilentAlarmClock, compiled into the app and the game (game side: Home/GfxSilentAlarmClock.cs).
-    internal static class GfxSilentAlarmClockInfo
+    // Catalog entry of SfxSilentAlarmClock, compiled into the app and the game (game side: Home/SfxSilentAlarmClock.cs).
+    internal static class SfxSilentAlarmClockInfo
     {
         internal static readonly ModInfo Info = new ModInfo
         {

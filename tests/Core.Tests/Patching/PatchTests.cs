@@ -48,7 +48,7 @@ namespace NorasJalopyMods.Core.Tests
                 "CheatScrapyardGate.GateLock", "CheatScrapyardParts.ScrapCount", "CheatShopsBuyEverything.SellValue", "CheatSpongeUnlimited.SpongeCost", "CheatSuperCleaner.Alpha",
                 "CheatSuperRepairKit.RackLevel", "CheatSuperRepairKit.RepairCap", "CheatTyreKitAlwaysRepairs.InEngine", "CheatTyreKitAlwaysRepairs.PopCondition", "CheatTyreKitUnlimited.TyreKitDone",
                 "CheatWeather.Roll", "CheatWeightlessItems.Weight", "CheatWreckParts.WreckRoll", "CheatWreckParts.WreckTyres", "FixFuelWeight.WeightFactor", "FixOdometer.Add", "FixWreckBoot.BootLength",
-                "GfxMotelNeighbours.BeforeKnock", "GfxNoCarParticles.Play", "GfxRemoveBackSeatBundle.Tick", "GfxSilentAlarmClock.Alarm", "GfxThirdPerson.Attach", "HelperIndicators.Tick",
+                "GfxNoCarParticles.Play", "GfxRemoveBackSeatBundle.Tick", "GfxThirdPerson.Attach", "HelperIndicators.Tick",
                 "HelperKeyMenu.DiscardPause", "HelperKeyMenu.DiscardTitle", "HelperKeyMenu.OpenedPause", "HelperKeyMenu.OpenedTitle", "HelperKeyMenu.ResetPause", "HelperKeyMenu.ResetTitle",
                 "HelperKeyMenu.SavePause", "HelperKeyMenu.SaveTitle", "HelperPickUpKeys.Press", "MenuStart.Attach", "QolAutoIgnition.Tick", "QolAutoRoute.Approach", "QolBasketCollects.BeforePickUp",
                 "QolBasketCollects.Tick", "QolDoorIcons.Tick", "QolExtraButtons.Down", "QolExtraButtons.DriverDoor", "QolExtraButtons.DriverWindow", "QolExtraButtons.DropButton",
@@ -56,7 +56,7 @@ namespace NorasJalopyMods.Core.Tests
                 "QolExtraButtons.InsertKeyPressed", "QolExtraButtons.KeyChild", "QolExtraButtons.WalkSpeed", "QolExtraButtons.WiperSpray", "QolFourTyresPerKind.TyreCount", "QolFourTyresPerKind.Tyres", "QolHornNeverBreaks.BreakSeconds", "QolInfoText.BeforeLock",
                 "QolInsertKey.Seated", "QolKeepItemsInCar.Start", "QolLaikaMorePaints.AfterSelectPaintDecals", "QolLootMarkers.Crate", "QolLootMarkers.LockedCrate", "QolLootMarkers.Wreck",
                 "QolMirrorPosition.Mirror", "QolMotelRoom1A.Room", "QolOdometerMapKm.Divisor", "QolPaintWholeCar.Apply", "QolPriceInfo.Notepad", "QolRealisticOil.AfterAcceleration", "QolRealisticOil.AfterFuelEconomy", "QolRealisticOil.AfterTopSpeed", "QolRealisticOil.RichMix", "QolRepairedPartsValue.Repaired",
-                "RepairKitSites.Inspect", "RepairKitSites.TyreLimit", "RepairKitSites.TyreRepaired", "RepairKitSites.Use", "SceneStart.Attach", "StoreSpawnSupplies.AfterSupplies", "WearSites.SubF",
+                "RepairKitSites.Inspect", "RepairKitSites.TyreLimit", "RepairKitSites.TyreRepaired", "RepairKitSites.Use", "SceneStart.Attach", "SfxMotelNeighbours.BeforeKnock", "SfxSilentAlarmClock.Alarm", "StoreSpawnSupplies.AfterSupplies", "WearSites.SubF",
                 "WheelFixedUpdate.After",
             };
             Assert.Equal(expected, hooks.Select(h => h.DeclaringType.Name + "." + h.Name).Distinct().OrderBy(n => n, System.StringComparer.Ordinal));

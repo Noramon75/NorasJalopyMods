@@ -177,9 +177,9 @@ namespace NorasJalopyMods
             GfxViewDistanceInfo.Info,
             GfxNoCarParticlesInfo.Info,
             GfxRemoveBackSeatBundleInfo.Info,
-            GfxSilentAlarmClockInfo.Info,
-            GfxMotelNeighboursInfo.Info,
-            GfxMenuRevvingInfo.Info,
+            SfxSilentAlarmClockInfo.Info,
+            SfxMotelNeighboursInfo.Info,
+            SfxMenuRevvingInfo.Info,
             GfxFixedTimeInfo.Info,
         });
     }

@@ -2,7 +2,7 @@ using static NorasJalopyMods.ModLog;
 namespace NorasJalopyMods
 {
     // Silent alarm clock: the clock at home does not ring when the game starts.
-    public static class GfxSilentAlarmClock
+    public static class SfxSilentAlarmClock
     {
         static readonly ModSwitch silentAlarm = new ModSwitch(ModKeys.SilentAlarmClock);
 

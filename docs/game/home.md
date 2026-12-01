@@ -4,7 +4,7 @@ Mods of the player's home in Berlin (`src/Game/Home`): Silent alarm clock and La
 
 ## Silent alarm clock
 
-Source: `src/Game/Home/GfxSilentAlarmClock.cs`, `src/Game/Home/GfxSilentAlarmClock.Patch.cs`. Checked in game: works.
+Source: `src/Game/Home/SfxSilentAlarmClock.cs`, `src/Game/Home/SfxSilentAlarmClock.Patch.cs`. Checked in game: works.
 
 - Alarm clock: `AlarmClock.Start` starts the alarm (`AlarmGo`) on the clock at home unless the saved `alarmSilent` is set; it rings for 7 seconds or until the button is pressed, which saves `alarmSilent`. Silent alarm clock skips `AlarmGo`; nothing is saved, the button stays in its position.
 

@@ -1,7 +1,7 @@
 namespace NorasJalopyMods
 {
-    // Catalog entry of GfxMenuRevving, compiled into the app and the game (game side: Menu/GfxMenuRevving.cs).
-    internal static class GfxMenuRevvingInfo
+    // Catalog entry of SfxMenuRevving, compiled into the app and the game (game side: Menu/SfxMenuRevving.cs).
+    internal static class SfxMenuRevvingInfo
     {
         internal static readonly ModInfo Info = new ModInfo
         {

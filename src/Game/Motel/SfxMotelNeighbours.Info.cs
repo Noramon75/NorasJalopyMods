@@ -1,7 +1,7 @@
 namespace NorasJalopyMods
 {
-    // Catalog entry of GfxMotelNeighbours, compiled into the app and the game (game side: Motel/GfxMotelNeighbours.cs).
-    internal static class GfxMotelNeighboursInfo
+    // Catalog entry of SfxMotelNeighbours, compiled into the app and the game (game side: Motel/SfxMotelNeighbours.cs).
+    internal static class SfxMotelNeighboursInfo
     {
         internal static readonly ModInfo Info = new ModInfo
         {

@@ -17,7 +17,7 @@ namespace NorasJalopyMods
     // Clips: the menu car's own (CarLogic.engineStartAudio, the installed engine's
     // EngineComponent.engineAudio and engineAudioPitch) where it has them, else the game's clips
     // by name among the loaded ones.
-    public static class GfxMenuRevving
+    public static class SfxMenuRevving
     {
         // From MenuStart.Attach (start of MainMenuBook.Start).
         internal static void Attach(MainMenuBook menu)
@@ -90,7 +90,7 @@ namespace NorasJalopyMods
             AudioClip start, idle;
             if (!Setup(out start, out idle)) { yield break; }
             if (start != null) { source.PlayOneShot(start, 1f); }
-            GfxMenuRevving.Report(Level.Trace, "engine start at " + Time.timeSinceLevelLoad.ToString("0.0") + " s");
+            SfxMenuRevving.Report(Level.Trace, "engine start at " + Time.timeSinceLevelLoad.ToString("0.0") + " s");
             yield return new WaitForSeconds(start != null ? StartToIdle : 0f);
             source.clip = idle;
             source.loop = true;
@@ -103,7 +103,7 @@ namespace NorasJalopyMods
                 int pick = Random.Range(0, Rhythms.Length);
                 if (pick == lastRhythm) { pick = (pick + 1) % Rhythms.Length; }
                 lastRhythm = pick;
-                GfxMenuRevving.Report(Level.Trace, "revving \"" + RhythmName(Rhythms[pick]) + "\" at " + Time.timeSinceLevelLoad.ToString("0.0") + " s");
+                SfxMenuRevving.Report(Level.Trace, "revving \"" + RhythmName(Rhythms[pick]) + "\" at " + Time.timeSinceLevelLoad.ToString("0.0") + " s");
                 int[] revs = Rhythms[pick];
                 for (int i = 0; i < revs.Length; i++)
                 {
@@ -156,7 +156,7 @@ namespace NorasJalopyMods
             if (idle == null) { idle = ClipNamed(IdleClips); }
             if (idle == null)
             {
-                GfxMenuRevving.Report(Level.Warn, "no engine sound found (car " + (car != null) + ")");
+                SfxMenuRevving.Report(Level.Warn, "no engine sound found (car " + (car != null) + ")");
                 return false;
             }
             GameObject holder = engine != null ? engine.gameObject : car != null ? car.gameObject : Camera.main != null ? Camera.main.gameObject : gameObject;
@@ -170,7 +170,7 @@ namespace NorasJalopyMods
                 source.panLevel = engine.panLevel;
                 source.dopplerLevel = engine.dopplerLevel;
             }
-            GfxMenuRevving.Report(Level.Info, "engine started (car " + (car != null) + ", start " + (start == null ? "-" : start.name) + ", idle " + idle.name + ", pitch " + idlePitch.ToString("0.00") + ")");
+            SfxMenuRevving.Report(Level.Info, "engine started (car " + (car != null) + ", start " + (start == null ? "-" : start.name) + ", idle " + idle.name + ", pitch " + idlePitch.ToString("0.00") + ")");
             return true;
         }
 

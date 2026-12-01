@@ -18,7 +18,7 @@ namespace NorasJalopyMods
     // 2 angry; MotelLogic.SetGuests). On a busy door, personalityType is 0 for each knock,
     // so nobody answers, and the squeak follows. The squeak is CarPerformance.shakeSFX
     // ("178847__j1987__squeeks", the car's springy squeak when its load changes).
-    public static class GfxMotelNeighbours
+    public static class SfxMotelNeighbours
     {
         // A door is busy with a chance of 1 in Chance.
         public const int Chance = 20;
