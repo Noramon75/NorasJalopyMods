@@ -26,9 +26,12 @@ namespace NorasJalopyMods
         public static bool Click(bool clicked)
         {
             if (clicked) { since = -1f; return true; }
-            if (!(on.On || TestWait >= 0f) || !ClickIconShown()) { since = -1f; return false; }
+            // A line hidden by No dialogs continues on its own, whatever this mod's switch.
+            bool hidden = QolNoDialogs.Hidden;
+            if (!(on.On || TestWait >= 0f || hidden) || !ClickIconShown()) { since = -1f; return false; }
             if (since < 0f) { since = Time.time; }
-            if (Time.time - since < (TestWait >= 0f ? TestWait : Wait)) { return false; }
+            float wait = hidden ? QolNoDialogs.HiddenWait : TestWait >= 0f ? TestWait : Wait;
+            if (Time.time - since < wait) { return false; }
             since = -1f;
             Log(Level.Debug, "Auto dialogs: line continued");
             return true;

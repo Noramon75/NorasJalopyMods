@@ -61,6 +61,7 @@ The mods of Noras Jalopy Mods for Jalopy 1.0, by tab of the app and, inside a ta
 | Mod | What it does |
 |---|---|
 | [Auto dialogs](game/dialogs.md#auto-dialogs) | a finished dialog line continues by itself after 5 seconds |
+| [No dialogs](game/dialogs.md#no-dialogs): uncle ⚠, motel reception, motel guests, border guard, shopkeepers, Laika dealer | the speaker's lines are not shown or heard; what they are for (paying, the border, the story) still happens |
 
 ### Driving
 

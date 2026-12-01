@@ -44,6 +44,12 @@ namespace NorasJalopyMods
         public const string FuelWeightFix = "FuelWeightFix";
         public const string TutorialOilFix = "TutorialOilFix";
         public const string AutoDialogs = "AutoDialogs";
+        public const string NoDialogsUncle = "NoDialogs.Uncle";
+        public const string NoDialogsReception = "NoDialogs.Reception";
+        public const string NoDialogsGuests = "NoDialogs.Guests";
+        public const string NoDialogsBorder = "NoDialogs.Border";
+        public const string NoDialogsShops = "NoDialogs.Shops";
+        public const string NoDialogsLaikaDealer = "NoDialogs.LaikaDealer";
         public const string RealisticOil = "RealisticOil";
         public const string MirrorPosition = "MirrorPosition";
         public const string IgnoreStolenGoods = "IgnoreStolenGoods";
