@@ -103,6 +103,7 @@ namespace NorasJalopyMods
                 case "speed": return DevCar.Speed(a);
                 case "cam": return Cam(a);
                 case "find": return a.Length > 1 ? Find(a[1]) : DevHelp.Usage("find");
+                case "aim": return a.Length > 1 ? Aim(a[1]) : DevHelp.Usage("aim");
                 case "tree": return a.Length > 1 ? Tree(a[1], a.Length > 2 ? (int)Number(a[2]) : 3) : DevHelp.Usage("tree");
                 case "time": return a.Length > 1 ? SetTime(Number(a[1])) : DevHelp.Usage("time");
                 case "money": return a.Length > 1 ? Money(Number(a[1])) : DevHelp.Usage("money");
@@ -630,6 +631,48 @@ namespace NorasJalopyMods
 
         // The nth nearest active object named like the text: exact names before partial ones, not
         // the mods' own objects.
+        // Turns the standing player towards the nearest object named like the text (inspect's
+        // choice), so that the crosshair is on the middle of its renderer's bounds. A loose object
+        // (with a Rigidbody) farther than AimDistance is first put that far in front of the player
+        // at its own height, since the game's interaction ray (and so an item's notepad) reaches
+        // only a short way. Then the player's
+        // yaw (its MouseLook turns the player) and the camera's pitch, which the camera's MouseLook
+        // rebuilds every frame from its private rotationY, so that field is set too.
+        static string Aim(string text)
+        {
+            GameObject target = Named(text, 1);
+            if (target == null) { return "no object named like " + text; }
+            Camera cam = Camera.main;
+            if (cam == null || cam.transform.parent == null) { return "no player camera"; }
+            Transform player = cam.transform.parent;
+            Renderer r = target.GetComponentInChildren(typeof(Renderer)) as Renderer;
+            Vector3 point = r != null ? r.bounds.center : target.transform.position;
+            Vector3 dir = point - cam.transform.position;
+            Vector3 flat = new Vector3(dir.x, 0f, dir.z);
+            if (flat.sqrMagnitude < 1e-6f) { return "the object is straight above or below the camera"; }
+            if (flat.magnitude > AimDistance && target.rigidbody != null)
+            {
+                Vector3 step = flat.normalized * AimDistance - flat;
+                Move(target.transform, target.rigidbody, target.transform.position + step);
+                point += step;
+                dir = point - cam.transform.position;
+                flat = new Vector3(dir.x, 0f, dir.z);
+            }
+            player.rotation = Quaternion.LookRotation(flat, Vector3.up);
+            float pitch = Mathf.Atan2(dir.y, flat.magnitude) * Mathf.Rad2Deg;
+            MouseLook look = cam.GetComponent(typeof(MouseLook)) as MouseLook;
+            if (look != null)
+            {
+                pitch = Mathf.Clamp(pitch, look.minimumY, look.maximumY);
+                System.Reflection.FieldInfo f = typeof(MouseLook).GetField("rotationY", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                if (f != null) { f.SetValue(look, pitch); }
+            }
+            cam.transform.localEulerAngles = new Vector3(-pitch, 0f, 0f);
+            return "looking at " + target.name + " (" + dir.magnitude.ToString("0.0", CultureInfo.InvariantCulture) + " units, pitch " + pitch.ToString("0", CultureInfo.InvariantCulture) + ")";
+        }
+
+        const float AimDistance = 1.5f;
+
         static GameObject Named(string text, int n)
         {
             Vector3 from = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
