@@ -66,7 +66,8 @@ namespace NorasJalopyMods
         {
             float now = Time.time;
             var generator = Scene.Route();
-            if (generator == null || generator.routeGenerated) { return; }
+            // A chosen route ends the checks until the next night; its reasons are written anew then.
+            if (generator == null || generator.routeGenerated) { lastGateReason = null; return; }
             if (generator.routeLevel == 6 && generator.drivingTowardsHome) { return; }
             if (!RouteFor(generator)) { GateLog(now, "only forwards, and the direction is home"); return; }
             // The player drives the car (also stops while the game is paused) and does not read the map.
@@ -201,15 +202,28 @@ namespace NorasJalopyMods
         // km/h on the speedometer.
         const float MinApproachSpeed = 2f;
 
-        static float nextGateLog;
+        static string lastGateReason;
 
         // Diagnostics (the fence in Tarnovo): why no route was chosen, at level Trace, at most every
         // 2 seconds.
+        // Why the gate check did nothing, written when the reason changes: the check runs 4 times
+        // per second from the night's sleep until a route is chosen, also while the player walks
+        // about, so repeating a reason would fill the log and the screen. Digits are left out of
+        // the comparison (the distances in "no gate within" change while driving).
         static void GateLog(float now, string reason)
         {
-            if (!ModLog.On(Level.Trace) || now < nextGateLog) { return; }
-            nextGateLog = now + 2f;
+            if (!ModLog.On(Level.Trace)) { return; }
+            string key = StripDigits(reason);
+            if (key == lastGateReason) { return; }
+            lastGateReason = key;
             Log(Level.Trace, "Gate route: " + reason);
+        }
+
+        static string StripDigits(string text)
+        {
+            var sb = new System.Text.StringBuilder(text.Length);
+            foreach (char c in text) { if (!char.IsDigit(c)) { sb.Append(c); } }
+            return sb.ToString();
         }
         static float Distance(Vector3 position, GameObject gate)
         {
