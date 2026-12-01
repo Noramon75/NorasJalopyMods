@@ -37,6 +37,9 @@ namespace NorasJalopyMods
                 case "assets": return DevUi.Assets(a);
                 case "perf": return DevPerf.Start(a);
                 case "jit": return DevJit.Run(a);
+                case "minilaika": return a.Length > 1 && a[1].ToLowerInvariant() == "dump"
+                    ? MiniLaikaModel.DumpParts(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Settings.FilePath), "minilaika-parts.txt"))
+                    : DevHelp.Usage("minilaika");
                 case "uilabels": return DevUi.Labels(a);
                 case "uiclick": return DevUi.Click(a);
                 case "shop": return DevWorld.Goods();

@@ -137,19 +137,102 @@ namespace NorasJalopyMods
             Transform mirror = FindMirror(car.transform);
             if (mirror == null) { if (last) { Log(Level.Warn, "mini laika: no rear-view mirror found"); } return false; }
 
+            // The miniature is the standard Laika of the part table, whatever the player's car
+            // looks like; the car only gives the mirror it hangs from and its motion.
+            List<Part> parts = StandardParts();
+            if (parts.Count == 0) { if (last) { Log(Level.Warn, "mini laika: no car parts found"); } return false; }
+
+            Build(car, car.transform, mirror, parts);
+            return true;
+        }
+
+        // The parts of AutoMiniLaikaParts with their meshes and materials, found by name among the
+        // loaded assets (the meshes by name and vertex count, as several share a name). A part whose
+        // mesh is not loaded is left out; a missing material falls back as an unknown one does.
+        static List<Part> StandardParts()
+        {
+            var meshes = new Dictionary<string, List<Mesh>>();
+            foreach (UnityEngine.Object o in Resources.FindObjectsOfTypeAll(typeof(Mesh)))
+            {
+                Mesh mesh = (Mesh)o;
+                string key = mesh.name + "/" + mesh.vertexCount;
+                List<Mesh> list;
+                if (!meshes.TryGetValue(key, out list)) { list = new List<Mesh>(); meshes[key] = list; }
+                list.Add(mesh);
+            }
+            var materials = new Dictionary<string, Material>();
+            foreach (UnityEngine.Object o in Resources.FindObjectsOfTypeAll(typeof(Material)))
+            {
+                Material m = (Material)o;
+                if (!materials.ContainsKey(m.name)) { materials[m.name] = m; }
+            }
+            var parts = new List<Part>();
+            var missing = new List<string>();
+            foreach (AutoMiniLaikaParts.Spec spec in AutoMiniLaikaParts.All)
+            {
+                // Of the meshes with the part's name and vertex count, the one whose bounds have the
+                // part's size (several models share mesh names such as Cube_1169).
+                List<Mesh> candidates;
+                Mesh mesh = null;
+                if (meshes.TryGetValue(spec.Mesh + "/" + spec.Vertices, out candidates))
+                {
+                    float best = float.MaxValue;
+                    foreach (Mesh c in candidates)
+                    {
+                        float d = (c.bounds.size - spec.Size).sqrMagnitude;
+                        if (d < best) { best = d; mesh = c; }
+                    }
+                    if (best > spec.Size.sqrMagnitude * 1e-4f + 1e-8f) { mesh = null; }
+                }
+                if (mesh == null) { missing.Add(spec.Mesh); continue; }
+                var mats = new Material[spec.Materials.Length];
+                for (int i = 0; i < mats.Length; i++) { Material m; materials.TryGetValue(spec.Materials[i], out m); mats[i] = m; }
+                parts.Add(new Part { Mesh = mesh, Materials = mats, Pose = spec.Pose, Roof = spec.Roof, Door = spec.Door, Keep = spec.Keep, Lamp = spec.Lamp });
+            }
+            if (missing.Count > 0) { AutoMiniLaika.Report(Level.Debug, missing.Count + " parts not loaded: " + string.Join(", ", missing.ToArray())); }
+            return parts;
+        }
+
+        // Debug console (minilaika dump): the parts of the player's car as the Mini Laika collects
+        // them, written as C# lines (mesh name, vertex count, material names, flags, car-space pose)
+        // plus the car's up and front axes, to take the standard Laika's parts as a fixed table.
+        internal static string DumpParts(string path)
+        {
+            CarLogic car = Scene.LogicOf(Scene.CarObject());
+            if (car == null) { return "no car"; }
             Transform frame = car.transform;
-            // Frame < TweenHolder < FrameHolder; the wheels are siblings of TweenHolder.
             Transform root = frame.parent != null && frame.parent.parent != null ? frame.parent.parent : frame;
             List<Part> parts = new List<Part>();
             Matrix4x4 toCar = CarSpace(frame);
             Collect(root, toCar, car, parts, false, false);
             CollectRightDoor(car, root, toCar, parts);
             AddRoadTyres(root, toCar, parts);
-            if (parts.Count == 0) { if (last) { Log(Level.Warn, "mini laika: no car parts found"); } return false; }
-
-            Build(car, frame, mirror, parts);
-            return true;
+            Transform mirror = FindMirror(frame);
+            Bounds frameBounds = BoundsOf(parts, Quaternion.identity, false);
+            Vector3 upLocal = MainAxis(frame.InverseTransformDirection(Vector3.up));
+            Vector3 frontPoint = toCar.MultiplyPoint3x4(car.lHLight != null ? car.lHLight.transform.position : (mirror != null ? mirror.position : frame.position));
+            Vector3 toFront = frontPoint - frameBounds.center;
+            toFront -= Vector3.Dot(toFront, upLocal) * upLocal;
+            Vector3 frontLocal = MainAxis(toFront);
+            var ci = System.Globalization.CultureInfo.InvariantCulture;
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine("// up " + V(upLocal, ci) + ", front " + V(frontLocal, ci) + ", " + parts.Count + " parts");
+            foreach (Part p in parts)
+            {
+                var mats = new System.Text.StringBuilder();
+                foreach (Material m in p.Materials) { mats.Append(mats.Length == 0 ? "" : ", ").Append('"').Append(m == null ? "" : m.name.Replace(" (Instance)", "")).Append('"'); }
+                Matrix4x4 m4 = p.Pose;
+                Vector3 size = p.Mesh.bounds.size;
+                sb.Append("P(\"").Append(p.Mesh.name).Append("\", ").Append(p.Mesh.vertexCount).Append(", ").Append(size.x.ToString("R", ci)).Append("f, ").Append(size.y.ToString("R", ci)).Append("f, ").Append(size.z.ToString("R", ci)).Append("f, new[] { ").Append(mats).Append(" }, ")
+                  .Append(p.Roof ? "true" : "false").Append(", ").Append(p.Door ? "true" : "false").Append(", ").Append(p.Keep ? "true" : "false").Append(", ").Append(p.Lamp);
+                for (int r = 0; r < 3; r++) { for (int c = 0; c < 4; c++) { sb.Append(", ").Append(m4[r, c].ToString("R", ci)).Append('f'); } }
+                sb.AppendLine("),");
+            }
+            System.IO.File.WriteAllText(path, sb.ToString());
+            return parts.Count + " parts written to " + path;
         }
+
+        static string V(Vector3 v, System.Globalization.CultureInfo ci) => "(" + v.x.ToString("0.###", ci) + ", " + v.y.ToString("0.###", ci) + ", " + v.z.ToString("0.###", ci) + ")";
 
         // MirrorLogic moves every flap of the car; it sits on a child of the rotating mesh object,
         // which for the rear-view mirror is "RV_Mirror_001".
@@ -178,7 +261,7 @@ namespace NorasJalopyMods
         // replaced by a copy of a road tyre (Road_Tyre_1..3 differ only in data): its rim mesh
         // RL_Wheel_041 with the children Rubber, Compound (the tread) and TyreIron_Bolt (the wheel
         // nut), without its Dirt overlay. Its place on each wheel comes from a tyre fitted on the
-        // same side, else from any fitted tyre, else the suspension's own origin.
+        // same side, else from where a fitted tyre sits (FittedTyre).
         static readonly string[] RoadTyreNames = { "Road_Tyre_1", "Road_Tyre_2", "Road_Tyre_3" };
         static readonly string[] TyreSkip = { "Dirt", "DamageSprite", "Sprite" };
 
@@ -198,7 +281,6 @@ namespace NorasJalopyMods
             }
             List<Transform> suspensions = new List<Transform>();
             Dictionary<char, Matrix4x4> relativeBySide = new Dictionary<char, Matrix4x4>();
-            Matrix4x4? anyRelative = null;
             foreach (Transform susp in root)
             {
                 if (!susp.name.EndsWith("_Suspension", StringComparison.Ordinal)) { continue; }
@@ -210,14 +292,17 @@ namespace NorasJalopyMods
                     // the same root space (both are the same tyre model).
                     Matrix4x4 rel = susp.worldToLocalMatrix * child.localToWorldMatrix;
                     if (!relativeBySide.ContainsKey(Side(susp.name))) { relativeBySide[Side(susp.name)] = rel; }
-                    if (anyRelative == null) { anyRelative = rel; }
                     break;
                 }
             }
             foreach (Transform susp in suspensions)
             {
                 Matrix4x4 rel;
-                if (!relativeBySide.TryGetValue(Side(susp.name), out rel)) { rel = anyRelative ?? Matrix4x4.identity; }
+                if (!relativeBySide.TryGetValue(Side(susp.name), out rel))
+                {
+                    rel = FittedTyre(Side(susp.name));
+                    AutoMiniLaika.Report(Level.Debug, "no tyre fitted on the " + Side(susp.name) + " side, standard place on " + susp.name);
+                }
                 Matrix4x4 at = toCar * susp.localToWorldMatrix * rel;
                 foreach (Part piece in pieces)
                 {
@@ -225,6 +310,19 @@ namespace NorasJalopyMods
                 }
             }
             AutoMiniLaika.Report(Level.Debug, suspensions.Count + " road tyres from " + template.name + " (" + pieces.Count + " pieces each)");
+        }
+
+        // Where a fitted tyre sits on its suspension in game 1.0 (measured on the player's car): at
+        // the suspension's origin (within 3 cm), scaled down to the car's size, the right-hand tyres
+        // turned half round so their face points outwards. Used for a side without a fitted tyre,
+        // as at the start of a new game before the tutorial fits them; without the scale the copies
+        // were six times too large and turned wrong.
+        static readonly Vector3 TyreScale = new Vector3(0.1606f, 0.1606f, 0.1405f);
+
+        static Matrix4x4 FittedTyre(char side)
+        {
+            Quaternion turn = side == 'R' ? Quaternion.Euler(0f, 180f, 0f) : Quaternion.identity;
+            return Matrix4x4.TRS(Vector3.zero, turn, TyreScale);
         }
 
         // A road tyre object (scene instance or prefab); all three hardnesses share the meshes.
@@ -306,17 +404,9 @@ namespace NorasJalopyMods
             List<UnityEngine.Object> owned = new List<UnityEngine.Object>();
             int layer = mirror.gameObject.layer;
 
-            // The car's own axes in car space: up is the axis nearest to world up, the
-            // front is the horizontal axis pointing from the car's centre towards a headlight.
-            Bounds frameBounds = BoundsOf(parts, Quaternion.identity, false);
-            Vector3 upLocal = MainAxis(frame.InverseTransformDirection(Vector3.up));
-            Matrix4x4 toCar = CarSpace(frame);
-            Vector3 frontPoint = toCar.MultiplyPoint3x4(car.lHLight != null ? car.lHLight.transform.position : mirror.position);
-            Vector3 toFront = frontPoint - frameBounds.center;
-            toFront -= Vector3.Dot(toFront, upLocal) * upLocal;
-            Vector3 frontLocal = MainAxis(toFront);
-            if (Mathf.Abs(Vector3.Dot(frontLocal, upLocal)) > 0.5f) { frontLocal = Vector3.forward; }
-            Quaternion basis = Quaternion.LookRotation(frontLocal, upLocal);
+            // The car's own axes in car space, measured with the part table (DumpParts: up is the
+            // axis nearest to world up, the front the horizontal axis towards a headlight).
+            Quaternion basis = Quaternion.LookRotation(AutoMiniLaikaParts.Front, AutoMiniLaikaParts.Up);
             Quaternion toBasis = Quaternion.Inverse(basis);
 
             // Bounds in the car's axes: x = right, y = up, z = front.
