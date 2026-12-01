@@ -1,12 +1,12 @@
 # Menu
 
-Mods of the game's menus (`src/Game/Menu`): Pre-compile game code, Revving in the main menu, and the mod menu in the options book (no switch) on the title screen, started from the shared hook `src/Game/Shared/Hooks/MenuStart.cs`; the pause menu layout and the mod menu in the pause menu, both without a switch, started from `src/Game/Shared/Hooks/SceneStart.cs`.
+Mods of the game's menus (`src/Game/Menu`): Fix: Pre-compile game code, Revving in the main menu, and the mod menu in the options book (no switch) on the title screen, started from the shared hook `src/Game/Shared/Hooks/MenuStart.cs`; the pause menu layout and the mod menu in the pause menu, both without a switch, started from `src/Game/Shared/Hooks/SceneStart.cs`.
 
-## Pre-compile game code
+## Fix: Pre-compile game code
 
 Source: `src/Game/Menu/FixPreCompile.cs`, `src/Game/Menu/FixPreCompile.Info.cs`.
 
-Behavior behind the mod Pre-compile game code, from crash dumps of game 1.0 (Windows, 64-bit player, Unity 4.5.3).
+Behavior behind the mod Fix: Pre-compile game code, from crash dumps of game 1.0 (Windows, 64-bit player, Unity 4.5.3).
 
 ### The crash
 
@@ -25,7 +25,7 @@ A temporary diagnostics probe (removed again for the release) compiled one unuse
 
 ### The mod
 
-- Pre-compile game code (`PreCompile`, off by default): at the title screen (`MainMenuBook.Start`, once per game start) it requests the function pointer of every method and constructor of `Assembly-UnityScript`, `Assembly-UnityScript-firstpass`, `Assembly-CSharp`, `Assembly-CSharp-firstpass`, `NorasJalopyMods.Game`, `UnityEngine`, `Boo.Lang`, `UnityScript.Lang`, and the pathfinding plugin's `Pathfinding.JsonFx` and `Pathfinding.Ionic.Zip.Reduced` (`AstarPath.Awake` reads its graphs through them whenever the game scene starts; left out, a load after a long stay on the title screen could crash there); Mono compiles a method when its function pointer is requested. The memory is still nearly empty at the title screen, so all of this code lands close together, and later first actions compile almost nothing new.
+- Fix: Pre-compile game code (`PreCompile`, off by default): at the title screen (`MainMenuBook.Start`, once per game start) it requests the function pointer of every method and constructor of `Assembly-UnityScript`, `Assembly-UnityScript-firstpass`, `Assembly-CSharp`, `Assembly-CSharp-firstpass`, `NorasJalopyMods.Game`, `UnityEngine`, `Boo.Lang`, `UnityScript.Lang`, and the pathfinding plugin's `Pathfinding.JsonFx` and `Pathfinding.Ionic.Zip.Reduced` (`AstarPath.Awake` reads its graphs through them whenever the game scene starts; left out, a load after a long stay on the title screen could crash there); Mono compiles a method when its function pointer is requested. The memory is still nearly empty at the title screen, so all of this code lands close together, and later first actions compile almost nothing new.
 - Skipped: abstract methods, generic definitions, and engine calls (`InternalCall`); they are compiled when used, as without the mod. The .NET base libraries are left out.
 - Cost: the title screen takes about 1.5 seconds longer once per game start, right after the language choice. With debug messages on, the mod reports the number of methods and the time in the log and as a line on the title screen (the other mod messages show only in the game scene). Checked in game: about two hours of play without a crash.
 - Saves, achievements, and the game's behavior are not touched.

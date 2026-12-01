@@ -132,7 +132,7 @@ Source: `src/Game/Car/QolOdometerMapKm.cs`, `src/Game/Car/QolOdometerMapKm.Patch
 
 - Map distance on odometer divides by 22 instead of 32, calibrated in game: with 18.3, the route Dresden to Sturovo (350 map km) added 420; roads are not straight and segments differ, so it stays an estimate. The saved distance stays the real one, so the mod can be switched off again; it makes the driving achievements come sooner. The odometer still steps by 1, so the exact 999,999 of the achievement "It's a Classic" is not skipped.
 
-### Odometer fix
+### Fix: Odometer
 
 Source: `src/Game/Car/FixOdometer.cs`, `src/Game/Car/FixOdometer.Patch.cs`.
 

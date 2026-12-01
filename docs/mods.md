@@ -30,7 +30,7 @@ The mods of Noras Jalopy Mods 2.0 for Jalopy 1.0, by tab of the app. Each name l
 | [Automatic ignition](game/car.md#automatic-ignition) | in the driver's seat with the key inserted, holding accelerate or reverse starts the engine and drives off |
 | [Uncle rides along](game/uncle.md#uncle-rides-along) 🏆 | after the story the uncle sits in the passenger seat again; his suitcase there is hidden (orange trophy: the letter achievements while diary stamps are missing) |
 | [Map distance on odometer](game/car.md#map-distance-on-odometer) | a route adds about its map distance to the odometer |
-| [Odometer fix](game/car.md#odometer-fix) | fixes the odometer at high total distances |
+| [Fix: Odometer](game/car.md#fix-odometer) | fixes the odometer at high total distances |
 | [All extras in every Laika shop](game/laika-dealer.md#all-extras-in-every-laika-shop) | all 7 extras in the Laika catalogue instead of 3 |
 | [More paints and decals](game/laika-dealer.md#more-paints-and-decals) | 2 paints, 2 pearl paints, and 3 decals in the Laika catalogue instead of 4 offers (the page's maximum) |
 | [Can't buy extras twice](game/laika-dealer.md#cant-buy-extras-twice) | installed extras and the fitted replacement door are not offered again |
@@ -43,8 +43,8 @@ The mods of Noras Jalopy Mods 2.0 for Jalopy 1.0, by tab of the app. Each name l
 | [Route info](game/route.md#route-info) | a white text for 6 seconds names the automatically chosen route: length, stop, weather, road |
 | [Reroll routes](game/route.md#reroll-routes) | a die in the travel book rolls the three routes anew while none is chosen, also in Berlin and Istanbul |
 | [Drive on after border control](game/border.md#drive-on-after-border-control) | when the border lets the car pass, driving mode starts as with a click on the steering wheel |
-| [Fix error in wreck generation](game/loot.md#wrecks-fully-stocked-wrecks-fix-error-in-wreck-generation) | about one wreck in 16 no longer loses its tyres and licence plate to a game error |
-| [Pre-compile game code](game/menu.md#pre-compile-game-code) | compiles the game's code at the title screen, against crashes of the game's runtime |
+| [Fix: Error in wreck generation](game/loot.md#wrecks-fully-stocked-wrecks-fix-error-in-wreck-generation) | about one wreck in 16 no longer loses its tyres and licence plate to a game error |
+| [Fix: Pre-compile game code](game/menu.md#fix-pre-compile-game-code) | compiles the game's code at the title screen, against crashes of the game's runtime |
 
 ## Cheats
 

@@ -163,7 +163,7 @@ namespace NorasJalopyMods.Core.Tests
             Assert.Contains(ModKeys.WreckBootFix, catalog.Find(ModKeys.WreckParts).Requires);
             Assert.Null(catalog.RequiredBy(ModKeys.WreckBootFix, new ModSettings(new string[0], false)));
             Assert.Equal("required by Fully stocked wrecks.", catalog.RequiredBy(ModKeys.WreckBootFix, new ModSettings(new[] { ModKeys.WreckParts }, false)));
-            Assert.Contains(catalog.Violations(new[] { ModKeys.WreckParts }), v => v.Contains("needs Fix error in wreck generation"));
+            Assert.Contains(catalog.Violations(new[] { ModKeys.WreckParts }), v => v.Contains("needs Fix: Error in wreck generation"));
             Assert.Empty(catalog.Violations(new[] { ModKeys.WreckParts, ModKeys.WreckBootFix }));
             Assert.Empty(catalog.Violations(new[] { ModKeys.WreckBootFix }));
         }

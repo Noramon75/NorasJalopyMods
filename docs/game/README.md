@@ -9,7 +9,7 @@ One document per entity folder of `src/Game`: the game behavior the entity's mod
 | [border.md](border.md) | `src/Game/Border` | No border search, No border fines, Ignore stolen goods, Automatic passport handover, Automatic fine payment, Drive on after border control |
 | [route.md](route.md) | `src/Game/Route` | Automatic route selection, Close map after route selection, Route info, Reroll routes |
 | [world.md](world.md) | `src/Game/World` | World info, Door icons, Open all doors, Scrapyard gate always works, No illegal goods, Stolen goods stay, Weather, Fixed time of day, Longer view distance |
-| [loot.md](loot.md) | `src/Game/Loot` | Crate and wreck markers, Scrapyard parts, Fully stocked wrecks, Fix error in wreck generation |
+| [loot.md](loot.md) | `src/Game/Loot` | Crate and wreck markers, Scrapyard parts, Fully stocked wrecks, Fix: Error in wreck generation |
 | [motel.md](motel.md) | `src/Game/Motel` | Always room 1A, Motel guests give money, ??? |
 | [home.md](home.md) | `src/Game/Home` | Silent alarm clock, Laika shop in Berlin |
 | [shops.md](shops.md) | `src/Game/Shops` | Four tyres per kind, Shops buy every good |
@@ -20,6 +20,6 @@ One document per entity folder of `src/Game`: the game behavior the entity's mod
 | [controls.md](controls.md) | `src/Game/Controls` | Extra key bindings |
 | [uncle.md](uncle.md) | `src/Game/Uncle` | Uncle rides along |
 | [economy.md](economy.md) | `src/Game/Economy` | Infinite money |
-| [menu.md](menu.md) | `src/Game/Menu` | Pre-compile game code, Revving in the main menu, Pause menu layout and Mod menu in the pause menu (no switch) |
+| [menu.md](menu.md) | `src/Game/Menu` | Fix: Pre-compile game code, Revving in the main menu, Pause menu layout and Mod menu in the pause menu (no switch) |
 
 The app groups some mods differently from their entity: its category Money holds Infinite money, Shops buy every good, and Motel guests give money ([economy.md](economy.md)); World access holds Open all doors, Scrapyard gate always works, and Laika shop in Berlin.
