@@ -40,8 +40,10 @@ namespace NorasJalopyMods.App
             Cursor = Cursors.Hand;
         }
 
-        // Track size and the gap before the text, from the font, so the switch scales with DPI.
-        internal static Size TrackSize(Font font) { int h = font.Height + 3; return new Size(h * 2, h); }
+        // Track size and the gap before the text, from the font, so the switch scales with DPI. The
+        // track is four fifths of the text's line height, about the height of its capitals, so
+        // switch and name look the same height (the mod names use a larger font than the rest).
+        internal static Size TrackSize(Font font) { int h = Math.Max(10, (font.Height * 4 + 2) / 5); return new Size(h * 2, h); }
         internal static int Gap(Font font) => font.Height / 2;
 
         // Left offset of the text; used to align description lines under the text.

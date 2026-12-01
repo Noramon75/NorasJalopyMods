@@ -55,12 +55,22 @@ namespace NorasJalopyMods.App
 
         Font Font => owner.Font;
 
+        Font nameFont;
+
+        // The mods' names, larger than the descriptions below them (7/6 of the window's font: 10.5
+        // pt next to 9 pt), so a name stands out and its switch (ToggleSwitch.TrackSize) fits it.
+        internal Font NameFont => nameFont ?? (nameFont = new Font(Font.FontFamily, Font.SizeInPoints * 7f / 6f, Font.Style));
+
         // The pages of the view (ModView); extraGroup gives a group to add at the end of a tab, or null.
         internal IEnumerable<TabPage> Build(Func<ModTab, Control> extraGroup)
         {
             foreach (var viewTab in new ModView(catalog).Tabs)
             {
-                var page = new TabPage(viewTab.Title) { Padding = new Padding(6), UseVisualStyleBackColor = true };
+                // The tab control leaves an "&" out when it measures a tab's width (as a mnemonic
+                // prefix) but draws it ("Stability & Fix"), so the tab would end right after the text;
+                // a trailing space gives back the usual margin ("&&" draws the same and is measured the same).
+                string tabText = viewTab.Title.Contains("&") ? viewTab.Title + " " : viewTab.Title;
+                var page = new TabPage(tabText) { Padding = new Padding(6), UseVisualStyleBackColor = true };
                 var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true };
                 foreach (var viewCategory in viewTab.Categories)
                 {
@@ -77,7 +87,7 @@ namespace NorasJalopyMods.App
                     {
                         var keys = viewCategory.SelectAllKeys.ToList();
                         // Bold, so it stands out from the mods.
-                        var all = new ToggleSwitch { Text = "Select all", AutoCheck = false, ThreeState = true, Margin = new Padding(3, 3, 3, 6), Font = new Font(Font, FontStyle.Bold) };
+                        var all = new ToggleSwitch { Text = "Select all", AutoCheck = false, ThreeState = true, Margin = new Padding(3, 3, 3, 6), Font = new Font(NameFont, FontStyle.Bold) };
                         all.Click += (s, e) => toggleAll(keys);
                         AllBoxes[all] = keys;
                         inner.Controls.Add(all);
@@ -92,7 +102,7 @@ namespace NorasJalopyMods.App
                         bool described = !string.IsNullOrEmpty(mod.Description);
                         var box = new ToggleSwitch
                         {
-                            Text = mod.Name,
+                            Text = mod.Name, Font = NameFont,
                             // Without a description line the switch keeps the gap below itself.
                             Tag = mod, Margin = new Padding(3, 3, 3, described ? 0 : 6),
                         };
@@ -106,7 +116,7 @@ namespace NorasJalopyMods.App
                             {
                                 Text = mod.Description,
                                 AutoSize = true, ForeColor = SystemColors.GrayText,
-                                Margin = new Padding(3 + ToggleSwitch.TextIndent(Font), 0, 3, 6),
+                                Margin = new Padding(3 + ToggleSwitch.TextIndent(NameFont), 0, 3, 6),
                             });
                         }
                     }
@@ -129,9 +139,13 @@ namespace NorasJalopyMods.App
             var line = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, Margin = box.Margin };
             box.Margin = Padding.Empty;
             line.Controls.Add(box);
+            // The signs and the "?" take the switch's height and centre their glyph: the warning sign
+            // and the trophy come from a fallback font with taller lines, which made the line higher
+            // than the switch and left a gap above the description.
+            int height = box.GetPreferredSize(Size.Empty).Height;
             if (mod.Warning)
             {
-                var warning = new Label { Text = WarningSign, AutoSize = true, Margin = new Padding(0, 4, 3, 0), ForeColor = Color.DarkGoldenrod, Cursor = Cursors.Help };
+                var warning = Sign(new Label { Text = WarningSign, ForeColor = Color.DarkGoldenrod, Cursor = Cursors.Help }, height);
                 tips.SetToolTip(warning, mod.WarningText);
                 line.Controls.Add(warning);
             }
@@ -140,12 +154,28 @@ namespace NorasJalopyMods.App
                 // Trophy: red when the mod prevents or endangers achievements, orange when it may
                 // prevent them under a condition (ModInfo.Achievements); the tooltip names them.
                 Color tone = mod.Achievements.StartsWith(MayPrevent, StringComparison.Ordinal) ? Color.DarkOrange : Color.Firebrick;
-                var trophy = new Label { Text = TrophySign, AutoSize = true, Margin = new Padding(0, 3, 3, 0), ForeColor = tone, Cursor = Cursors.Help, Font = new Font("Segoe UI Symbol", Font.Size) };
+                var trophy = Sign(new Label { Text = TrophySign, ForeColor = tone, Cursor = Cursors.Help, Font = new Font("Segoe UI Symbol", Font.Size) }, height);
                 tips.SetToolTip(trophy, mod.Achievements);
                 line.Controls.Add(trophy);
             }
-            if (!string.IsNullOrEmpty(mod.Help)) { line.Controls.Add(HelpButton(mod.Name, mod.Help)); }
+            if (!string.IsNullOrEmpty(mod.Help))
+            {
+                Button help = HelpButton(mod.Name, mod.Help);
+                help.Height = height;
+                line.Controls.Add(help);
+            }
             return line;
+        }
+
+        // A sign after the name: its own width, the given height, the glyph centred.
+        static Label Sign(Label label, int height)
+        {
+            Size size = label.GetPreferredSize(Size.Empty);
+            label.AutoSize = false;
+            label.Size = new Size(size.Width, height);
+            label.TextAlign = ContentAlignment.MiddleCenter;
+            label.Margin = new Padding(0, 0, 3, 0);
+            return label;
         }
 
         // A flat, transparent button with blue text instead of a link: the bare "?" was hard to hit;
@@ -176,7 +206,7 @@ namespace NorasJalopyMods.App
             if (mod.ThreeWay)
             {
                 bool described = !string.IsNullOrEmpty(mod.Description);
-                var sw = new ThreeWaySwitch(mod.Name, mod.Options) { Tag = mod, Margin = new Padding(3, 3, 3, described ? 0 : 6) };
+                var sw = new ThreeWaySwitch(mod.Name, mod.Options) { Font = NameFont, Tag = mod, Margin = new Padding(3, 3, 3, described ? 0 : 6) };
                 sw.SelectedIndexChanged += (s, e) => changed();
                 Choices[mod.Key] = new Choice { Mod = mod, Control = sw, Get = () => sw.SelectedIndex, Set = i => sw.SelectedIndex = i, Block = b => sw.Blocked = b };
                 inner.Controls.Add(WithHelp(sw, mod));
@@ -186,7 +216,7 @@ namespace NorasJalopyMods.App
                     {
                         Text = mod.Description,
                         AutoSize = true, ForeColor = SystemColors.GrayText,
-                        Margin = new Padding(3 + ToggleSwitch.TextIndent(Font), 0, 3, 6),
+                        Margin = new Padding(3 + ToggleSwitch.TextIndent(NameFont), 0, 3, 6),
                     });
                 }
                 return;
@@ -196,7 +226,7 @@ namespace NorasJalopyMods.App
             foreach (var o in mod.Options) { combo.Items.Add(o.Label); }
             combo.SelectedIndex = 0;
             combo.SelectedIndexChanged += (s, e) => changed();
-            var name = new Label { Text = mod.Name + (mod.Warning ? WarningMark : ""), AutoSize = true, Margin = new Padding(0, 4, 3, 0) };
+            var name = new Label { Text = mod.Name + (mod.Warning ? WarningMark : ""), Font = NameFont, AutoSize = true, Margin = new Padding(0, 3, 3, 0) };
             row.Controls.Add(combo);
             row.Controls.Add(name);
             var description = new Label
@@ -217,7 +247,7 @@ namespace NorasJalopyMods.App
             bool described = !string.IsNullOrEmpty(mod.Description);
             var row = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, Margin = new Padding(3, 3, 3, described ? 0 : 6) };
             // The switch carries no ModInfo tag: it is not an on/off mod of its own.
-            var sw = new ToggleSwitch { Text = mod.Name, AutoSize = true, Margin = new Padding(0, 3, 6, 0) };
+            var sw = new ToggleSwitch { Text = mod.Name, Font = NameFont, AutoSize = true, Margin = new Padding(0, 3, 6, 0) };
             var combo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 80, Tag = mod, Margin = new Padding(0, 0, 3, 0), Enabled = false };
             foreach (var o in mod.Options.Skip(1)) { combo.Items.Add(o.Label); }
             // Noon until the player picks another hour.
@@ -245,7 +275,7 @@ namespace NorasJalopyMods.App
                 {
                     Text = mod.Description,
                     AutoSize = true, ForeColor = SystemColors.GrayText,
-                    Margin = new Padding(3 + ToggleSwitch.TextIndent(Font), 0, 3, 6),
+                    Margin = new Padding(3 + ToggleSwitch.TextIndent(NameFont), 0, 3, 6),
                 });
             }
         }

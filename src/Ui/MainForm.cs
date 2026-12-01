@@ -158,6 +158,9 @@ namespace NorasJalopyMods.App
             var warning = new Label { Text = ModTabs.WarningSign, AutoSize = true, Margin = new Padding(0, 7, 3, 0), ForeColor = Color.DarkGoldenrod, Cursor = Cursors.Help };
             tips.SetToolTip(warning, "Changes your save game. The changed entries are backed up in the settings folder (save-backups).");
             row.Controls.Add(button);
+            // The action's name in the mods' name font, a little higher for its taller line.
+            name.Font = modTabs.NameFont;
+            name.Margin = new Padding(0, 5, 3, 0);
             row.Controls.Add(name);
             if (list != null) { row.Controls.Add(list); }
             row.Controls.Add(warning);
