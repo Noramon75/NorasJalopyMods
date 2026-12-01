@@ -93,12 +93,21 @@ namespace NorasJalopyMods
         Transform frame;
         bool thirdPersonOnly;
         Renderer[] renderers;
+        // Head and hair (the helmet): hidden in the first-person view, where the camera sits in
+        // the driver's place and looking back would show only the inside of the helmet.
+        bool[] isHead;
         bool shown;
+        bool shownThird;
         float seatedSince = -1f;
         Transform driver;
         Transform rootBone;
         Transform pelvis;
         Animator animator;
+        // The neck bone (with the head below it), shrunk to nothing in the first-person view, so
+        // neither head nor neck stands up from the shoulders there; its scale as the model has it.
+        Transform neck;
+        Vector3 neckScale;
+        bool neckShrunk;
         RuntimeAnimatorController lapController;
         RigidbodyController player;
         Vector3 lapPosition;
@@ -153,10 +162,25 @@ namespace NorasJalopyMods
             bool seated = Seated();
             if (!seated) { seatedSince = -1f; }
             else if (seatedSince < 0f) { seatedSince = Time.time; }
-            bool show = seated && Time.time - seatedSince >= ShowDelay && (!thirdPersonOnly || GfxThirdPerson.Active);
-            if (show != shown) { Show(show); }
+            bool third = GfxThirdPerson.Active;
+            bool show = seated && Time.time - seatedSince >= ShowDelay && (!thirdPersonOnly || third);
+            if (show != shown) { Show(show, third); QolLaikaDriver.Report(Level.Info, show ? "shown" : "hidden"); }
+            else if (show && third != shownThird) { Show(true, third); }
             int wanted = player != null && player.driving ? 1 : 0;
             if (wanted != pose) { SetPose(wanted); }
+        }
+
+        // The first bone below the given one whose name contains the text (any case).
+        static Transform Bone(Transform from, string text)
+        {
+            if (from == null) { return null; }
+            foreach (Transform child in from)
+            {
+                if (child.name.ToLowerInvariant().IndexOf(text, System.StringComparison.Ordinal) >= 0) { return child; }
+                Transform found = Bone(child, text);
+                if (found != null) { return found; }
+            }
+            return null;
         }
 
         // The player sits in a seat of this car, or drives it.
@@ -168,11 +192,14 @@ namespace NorasJalopyMods
             return seat != null && seat.transform.IsChildOf(holder) && Player.IsSat(seat);
         }
 
-        void Show(bool show)
+        void Show(bool show, bool third)
         {
             shown = show;
-            foreach (Renderer r in renderers) { if (r != null) { r.enabled = show; } }
-            QolLaikaDriver.Report(Level.Info, show ? "shown" : "hidden");
+            shownThird = third;
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                if (renderers[i] != null) { renderers[i].enabled = show && (third || !isHead[i]); }
+            }
         }
 
         bool Setup(bool last)
@@ -192,6 +219,8 @@ namespace NorasJalopyMods
             rootBone = driver.Find("JawBone_001");
             pelvis = rootBone == null ? null : rootBone.Find("Bone/LowerBack");
             animator = driver.GetComponent(typeof(Animator)) as Animator;
+            neck = Bone(pelvis, "neck") ?? Bone(pelvis, "head");
+            if (neck != null) { neckScale = neck.localScale; }
             if (uncleSeat == null || left == null || right == null || pelvis == null || animator == null)
             {
                 QolLaikaDriver.Report(Level.Warn, "car or figure parts missing (uncle seat " + (uncleSeat != null) + ", seats " + (left != null) + "/" + (right != null) + ", skeleton " + (pelvis != null) + ", animator " + (animator != null) + ")");
@@ -224,9 +253,16 @@ namespace NorasJalopyMods
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             Component[] found = driver.GetComponentsInChildren(typeof(Renderer), true);
             renderers = new Renderer[found.Length];
-            for (int i = 0; i < found.Length; i++) { renderers[i] = (Renderer)found[i]; renderers[i].enabled = false; }
+            isHead = new bool[found.Length];
+            for (int i = 0; i < found.Length; i++)
+            {
+                renderers[i] = (Renderer)found[i];
+                renderers[i].enabled = false;
+                string n = renderers[i].name.ToLowerInvariant();
+                isHead[i] = n.IndexOf("head", System.StringComparison.Ordinal) >= 0 || n.IndexOf("hair", System.StringComparison.Ordinal) >= 0;
+            }
             driver.gameObject.SetActive(true);
-            Log(Level.Info, "laika driver: figure found (scripts off: " + scripts + "), animations " + lapController.name + ", right arm mirrored " + (mirrorLeft != null) + ", seat at " + lapPosition + ", shift " + shift);
+            Log(Level.Info, "laika driver: figure found (scripts off: " + scripts + "), animations " + lapController.name + ", right arm mirrored " + (mirrorLeft != null) + ", seat at " + lapPosition + ", shift " + shift + ", neck " + (neck == null ? "-" : neck.name));
             rootBone.name = LapRoot;
             animator.runtimeAnimatorController = lapController;
             animator.Rebind();
@@ -250,6 +286,10 @@ namespace NorasJalopyMods
         void LateUpdate()
         {
             if (!ready) { return; }
+            bool shrink = shown && !shownThird && neck != null;
+            if (shrink) { neck.localScale = Vector3.zero; }
+            else if (neckShrunk) { neck.localScale = neckScale; }
+            neckShrunk = shrink;
             if (shown && wheel != null && rim > 0f)
             {
                 ClearWheel(leftLeg);

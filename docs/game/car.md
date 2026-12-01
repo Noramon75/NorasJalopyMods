@@ -170,7 +170,7 @@ Source: `src/Game/Car/QolPaintWholeCar.cs`, `src/Game/Car/QolPaintWholeCar.Patch
 
 Source: `src/Game/Car/QolLaikaDriver.cs`, `src/Game/Car/QolLaikaDriver.Info.cs`.
 
-Quality of Life > Car, three-way switch `LaikaDriver`: off (`game`), third person (`thirdperson`), in the car (`seated`). The game's own driver figure (helmet, Laika overall) sits in the driver's seat of the player's car: hands in his lap, and on the steering wheel while the player drives. Game behavior it relies on and its implementation, derived from the code and scene data of game 1.0 and checked in game.
+Quality of Life > Car, three-way switch `LaikaDriver`: off (`game`), third person (`thirdperson`), in the car (`seated`). The game's own driver figure (helmet, Laika overall) sits in the driver's seat of the player's car: hands in his lap, and on the steering wheel while the player drives. In the first-person view (with "in the car") his head and neck are gone: the head and hair renderers (the helmet) are off and the neck bone is shrunk to nothing, so nothing stands up from the shoulders; the camera sits in his place, and looking back would show only the inside of the helmet and the neck. In the third-person view he is whole. Game behavior it relies on and its implementation, derived from the code and scene data of game 1.0 and checked in game.
 
 ### Game behavior it relies on
 
