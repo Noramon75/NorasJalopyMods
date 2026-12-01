@@ -5,7 +5,7 @@ namespace NorasJalopyMods
     {
         internal static readonly ModInfo Info = new ModInfo
         {
-            Key = ModKeys.TyreKitUnlimited, Name = "Unlimited tyre repair kit", Tab = ModTab.Cheats, Category = "Repairs",
+            Key = ModKeys.TyreKitUnlimited, Name = "Unlimited tyre repair kit", Tab = ModTab.Cheats, Category = "Items",
             Description = "Keeps the tyre repair kit in your hand after each repair.",
         };
     }

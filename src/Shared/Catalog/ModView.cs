@@ -5,17 +5,25 @@ using System.Linq;
 namespace NorasJalopyMods
 {
     // How the catalog is grouped for display: tabs in a fixed order (a tab without mods is left
-    // out), the categories of each tab in catalog order, and per category its note and the keys a
-    // "Select all" switches. The app's mod tabs are built from it; the game's menu uses the same.
+    // out), in each tab one category per game entity, and per category its note and the keys a
+    // "Select all" switches. Categories and the mods in them are in alphabetical order, except the
+    // pinned mods, which come first with their category (Pre-compile: it is what to look for when
+    // the game crashes). The app's mod tabs are built from it; the game's menus use the same.
     public sealed class ModView
     {
-        public static readonly ModTab[] Order = { ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats, ModTab.Graphics };
+        public static readonly ModTab[] Order = { ModTab.Fix, ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats, ModTab.Graphics, ModTab.Sound };
 
-        // Notes shown at the top of a category.
+        static readonly string[] Pinned = { ModKeys.PreCompile };
+
+        // Notes shown at the top of a category, by tab and category.
         static readonly Dictionary<string, string> CategoryNotes = new Dictionary<string, string>
         {
-            ["Weather"] = "Choose which weather can occur when the game rolls the weather.",
+            [NoteKey(ModTab.Cheats, "World")] = "The Weather switches choose which weather can occur when the game rolls the weather.",
         };
+
+        static string NoteKey(ModTab tab, string category) => tab + "/" + category;
+
+        static readonly StringComparer Alphabetical = StringComparer.OrdinalIgnoreCase;
 
         public ModView(ModCatalog catalog)
         {
@@ -25,25 +33,40 @@ namespace NorasJalopyMods
                 var mods = catalog.Mods.Where(m => m.Tab == tab).ToList();
                 if (mods.Count == 0) { continue; }
                 var categories = new List<ModViewCategory>();
-                foreach (var name in mods.Select(m => m.Category).Distinct())
+                var names = mods.Select(m => m.Category).Distinct()
+                    .OrderBy(c => mods.Any(m => m.Category == c && IsPinned(m)) ? 0 : 1)
+                    .ThenBy(c => c, Alphabetical);
+                foreach (var name in names)
                 {
-                    var inCategory = mods.Where(m => m.Category == name).ToList();
+                    var inCategory = mods.Where(m => m.Category == name)
+                        .OrderBy(m => IsPinned(m) ? 0 : 1).ThenBy(m => m.Name, Alphabetical).ToList();
                     string note;
-                    CategoryNotes.TryGetValue(name, out note);
+                    CategoryNotes.TryGetValue(NoteKey(tab, name), out note);
                     // On/off mods and three-way mods with an "on" option (Scrapyard parts: all slots), so a
-                    // category like Parts with one of each gets a "Select all" too.
-                    var keys = inCategory.Where(m => !m.HasOptions || OnIndex(m) > 0).Select(m => m.Key).ToList();
-                    // No "Select all" where switches are inverted or one must stay on (Weather).
-                    if (keys.Count <= 1 || inCategory.Any(m => m.Inverted || m.KeepOne != null)) { keys = new List<string>(); }
+                    // category with one of each gets a "Select all" too. Inverted switches and keep-one
+                    // groups (Weather) are left out: "all on" means something else for them.
+                    var keys = inCategory.Where(m => (!m.HasOptions || OnIndex(m) > 0) && !m.Inverted && m.KeepOne == null).Select(m => m.Key).ToList();
+                    if (keys.Count <= 1) { keys = new List<string>(); }
                     categories.Add(new ModViewCategory(name, note, inCategory, keys));
                 }
                 Tabs.Add(new ModViewTab(tab, Title(tab), categories));
             }
         }
 
+        static bool IsPinned(ModInfo mod) => Pinned.Contains(mod.Key, StringComparer.OrdinalIgnoreCase);
+
         public IList<ModViewTab> Tabs { get; }
 
-        public static string Title(ModTab tab) => tab == ModTab.QualityOfLife ? "Quality of Life" : tab == ModTab.Graphics ? "Graphics & Sound" : tab.ToString();
+        public static string Title(ModTab tab)
+        {
+            switch (tab)
+            {
+                case ModTab.Fix: return "Stability & Fix";
+                case ModTab.QualityOfLife: return "QoL";
+                case ModTab.Cheats: return "Cheat";
+                default: return tab.ToString();
+            }
+        }
 
         // The index of a three-way mod's "on" option (its right position), -1 when it has none.
         public static int OnIndex(ModInfo mod) => mod.Options.ToList().FindIndex(o => o.Tone == SwitchTone.On);

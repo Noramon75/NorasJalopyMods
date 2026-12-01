@@ -5,7 +5,7 @@ namespace NorasJalopyMods
     {
         internal static readonly ModInfo Info = new ModInfo
         {
-            Key = ModKeys.ScrapyardParts, Name = "Scrapyard parts", Tab = ModTab.Cheats, Category = "Parts",
+            Key = ModKeys.ScrapyardParts, Name = "Scrapyard parts", Tab = ModTab.Cheats, Category = "Loot",
             Description = "Controls how many scrapyard shelf slots hold a part.",
             Options =
             {

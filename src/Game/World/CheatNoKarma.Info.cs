@@ -5,7 +5,7 @@ namespace NorasJalopyMods
     {
         internal static readonly ModInfo Info = new ModInfo
         {
-            Key = ModKeys.NoKarma, Name = "Stolen goods stay", Tab = ModTab.Cheats, Category = "Border",
+            Key = ModKeys.NoKarma, Name = "Stolen goods stay", Tab = ModTab.Cheats, Category = "World",
             Description = "Unpaid goods in the boot and on the roof are never swapped for junk overnight.",
             Achievements = "Prevents: Garbage Cannot (experienced karma).",
         };

@@ -1,6 +1,6 @@
 # One time actions
 
-The group One time actions at the end of the tab Cheats holds actions that change the save once instead of the game: Reset story and Port to city. Game behavior behind them, derived from the code of game 1.0.
+The group One time actions at the end of the tab Cheat holds actions that change the save once instead of the game: Reset story and Port to city. Game behavior behind them, derived from the code of game 1.0.
 
 ## How the game keeps the story
 
@@ -11,7 +11,7 @@ The group One time actions at the end of the tab Cheats holds actions that chang
 
 ## Reset story
 
-- A button with the rewind glyph in the group One time actions of the tab Cheats, with a warning sign. It is a one-time action, so it is not a mod: no `mods.ini` key, and not counted under Mods active.
+- A button with the rewind glyph in the group One time actions of the tab Cheat, with a warning sign. It is a one-time action, so it is not a mod: no `mods.ini` key, and not counted under Mods active.
 - A "?" next to it explains the effect. A click asks a short "Are you sure?" with the warning that the move home cannot be undone after Apply, and then only marks the reset ("Reset story (on Apply)", the status line says it waits for Apply; a second click drops the mark). Apply does it, refusing while Jalopy runs (`src/Core/Save/StoryReset.cs`):
   - backs up `uncleStoryCompleted`, `routeLevel`, and `hubSpawn.txt` into `%APPDATA%\NorasJalopyMods\save-backups\<date>_<time>\` (copying them back undoes it);
   - deletes `uncleStoryCompleted`;

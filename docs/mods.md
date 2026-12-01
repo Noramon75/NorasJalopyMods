@@ -1,94 +1,256 @@
 # Mods
 
-The mods of Noras Jalopy Mods 2.0 for Jalopy 1.0, by tab of the app. Each name links to the game behavior behind the mod and how it is built, in the documents per game entity ([game/README.md](game/README.md)). Mods with a warning sign (⚠) can cause bugs; save before trying them. Saves stay loadable without the mods.
+The mods of Noras Jalopy Mods for Jalopy 1.0, by tab of the app and, inside a tab, by game entity, as the app shows them. Each name links to the game behavior behind the mod and how it is built, in the documents per game entity ([game/README.md](game/README.md)). Mods with a warning sign (⚠) can cause bugs; save before trying them. Saves stay loadable without the mods.
 
-## Quality of Life
+## Stability & Fix
+
+### Menu
 
 | Mod | What it does |
 |---|---|
-| [Price ratings](game/items.md#price-ratings) | a price rating and the average price for trade goods in the inspector notepad, e.g. `Buy: 7.3 ⋙ Ø13.8` |
-| [Buy and sell value](game/items.md#buy-and-sell-value) | the notepad of a trade good shows buy and sell value, also in a shop |
-| [Door icons](game/world.md#door-icons) | an exit sign marks every door that can be opened |
-| [Crate and wreck markers](game/loot.md#crate-and-wreck-markers) | an arrow marks unopened crates and wrecks that still have parts |
-| [World info](game/world.md#world-info) | region, economy level, and the current route (length, road, petrol stations, scrapyards, crates, wrecks) at the top left, above the debug messages |
-| [Extra key bindings](game/controls.md#extra-key-bindings) | fixed keys for the controls in the driver's seat and a run key; the ignition needs the key |
-| [Wing mirror position](game/car.md#wing-mirror-position) | after loading, the wing mirror is in its second position |
-| [No battery drain while the engine runs](game/car.md#no-battery-drain-while-the-engine-runs) | no drain while the engine runs |
-| [Horn never breaks](game/car.md#horn-never-breaks) 🏆 | the horn sounds as long as it is held and never burns out (red trophy: Hear me Roar) |
-| [Fix: Heavier car uses more fuel](game/car.md#fix-heavier-car-uses-more-fuel) | fixes the game making a heavier car use less fuel: weight now costs range |
-| [Realistic oil](game/car.md#realistic-oil) | the oil in the fuel as in a two-stroke engine: lean goes farthest, rich is strongest, no oil is weakest |
-| [Close boot and bonnet when driving off](game/car.md#close-boot-and-bonnet-when-driving-off-close-doors-when-driving-off) | releasing the handbrake closes an open boot and bonnet |
-| [Close doors when driving off](game/car.md#close-boot-and-bonnet-when-driving-off-close-doors-when-driving-off) | releasing the handbrake closes the driver's and passenger's door |
-| [Close map after route selection](game/route.md#close-map-after-route-selection) | the travel book closes a moment after you choose a route in it |
-| [Laika driver](game/car.md#laika-driver) | a Laika driver sits in the driver's seat while you sit in the car (or only in the third-person view), hands in his lap and on the steering wheel while driving |
-| [Insert the key when getting in](game/car.md#insert-the-key-when-getting-in) | sitting down in the driver's seat puts the key into the ignition, without starting the engine |
-| [Keep items when getting in](game/player.md#keep-items-when-getting-in) ⚠ | getting into the car does not drop the items in your hands |
-| [Paint the whole car](game/car.md#paint-the-whole-car) | spraying a body part paints the whole outside, an interior part the whole interior |
-| [Repaired parts gain value](game/items.md#repair-kits-unlimited-repair-kit-super-repair-kit-unlimited-tyre-repair-kit-tyre-repair-kit-always-repairs-repaired-parts-gain-value) | a repaired part's sell value follows its new condition |
-| [Less slope braking](game/driving.md#less-slope-braking) ⚠ | uphill up to half again as much power; flat top speed unchanged |
-| [Minimum uphill speed](game/driving.md#minimum-uphill-speed) ⚠ | below 30 km/h up to twice the power uphill |
-| [Automatic ignition](game/car.md#automatic-ignition) | in the driver's seat with the key inserted, holding accelerate or reverse starts the engine and drives off |
-| [Uncle rides along](game/uncle.md#uncle-rides-along) 🏆 | after the story the uncle sits in the passenger seat again; his suitcase there is hidden (orange trophy: the letter achievements while diary stamps are missing) |
-| [Map distance on odometer](game/car.md#map-distance-on-odometer) | a route adds about its map distance to the odometer |
-| [Fix: Odometer](game/car.md#fix-odometer) | fixes the odometer at high total distances |
-| [All extras in every Laika shop](game/laika-dealer.md#all-extras-in-every-laika-shop) | all 7 extras in the Laika catalogue instead of 3 |
-| [More paints and decals](game/laika-dealer.md#more-paints-and-decals) | 2 paints, 2 pearl paints, and 3 decals in the Laika catalogue instead of 4 offers (the page's maximum) |
-| [Can't buy extras twice](game/laika-dealer.md#cant-buy-extras-twice) | installed extras and the fitted replacement door are not offered again |
-| [Four tyres per kind](game/shops.md#four-tyres-per-kind) | every market and petrol station offers 4 road, 4 wet, and 4 off-road tyres of one hardness |
-| [Always room 1A](game/motel.md#always-room-1a) | the motel always gives room 1A |
-| [Basket collects](game/items.md#basket-collects) ⚠ | with a basket in a hand and one hand free, a clicked item goes straight into the first basket it fits in |
-| [Automatic passport handover](game/border.md#automatic-passport-handover) | the passport goes to the border guard without holding it and clicking |
-| [Automatic fine payment](game/border.md#automatic-fine-payment) | the fine is paid when the wallet holds enough, otherwise as in the game |
-| [Automatic route selection](game/route.md#automatic-route-selection) ⚠ | without a selected route the border, the home gate, and the town gates pick the first one; only on the way out, or both ways |
-| [Route info](game/route.md#route-info) | a white text for 6 seconds names the automatically chosen route: length, stop, weather, road |
-| [Reroll routes](game/route.md#reroll-routes) | a die in the travel book rolls the three routes anew while none is chosen, also in Berlin and Istanbul |
-| [Drive on after border control](game/border.md#drive-on-after-border-control) | when the border lets the car pass, driving mode starts as with a click on the steering wheel |
-| [Fix: Error in wreck generation](game/loot.md#wrecks-fully-stocked-wrecks-fix-error-in-wreck-generation) | about one wreck in 16 no longer loses its tyres and licence plate to a game error |
 | [Fix: Pre-compile game code](game/menu.md#fix-pre-compile-game-code) | compiles the game's code at the title screen, against crashes of the game's runtime |
 
-## Cheats
+### Car
+
+| Mod | What it does |
+|---|---|
+| [Fix: Heavier car uses more fuel](game/car.md#fix-heavier-car-uses-more-fuel) | fixes the game making a heavier car use less fuel: weight now costs range |
+| [Fix: Odometer](game/car.md#fix-odometer) | fixes the odometer at high total distances |
+
+### Loot
+
+| Mod | What it does |
+|---|---|
+| [Fix: Error in wreck generation](game/loot.md#wrecks-fully-stocked-wrecks-fix-error-in-wreck-generation) | about one wreck in 16 no longer loses its tyres and licence plate to a game error |
+
+## QoL
+
+### Border
+
+| Mod | What it does |
+|---|---|
+| [Automatic fine payment](game/border.md#automatic-fine-payment) | the fine is paid when the wallet holds enough, otherwise as in the game |
+| [Automatic passport handover](game/border.md#automatic-passport-handover) | the passport goes to the border guard without holding it and clicking |
+| [Drive on after border control](game/border.md#drive-on-after-border-control) | when the border lets the car pass, driving mode starts as with a click on the steering wheel |
+
+### Car
+
+| Mod | What it does |
+|---|---|
+| [Automatic ignition](game/car.md#automatic-ignition) | in the driver's seat with the key inserted, holding accelerate or reverse starts the engine and drives off |
+| [Close boot and bonnet when driving off](game/car.md#close-boot-and-bonnet-when-driving-off-close-doors-when-driving-off) | releasing the handbrake closes an open boot and bonnet |
+| [Close doors when driving off](game/car.md#close-boot-and-bonnet-when-driving-off-close-doors-when-driving-off) | releasing the handbrake closes the driver's and passenger's door |
+| [Horn never breaks](game/car.md#horn-never-breaks) 🏆 | the horn sounds as long as it is held and never burns out (red trophy: Hear me Roar) |
+| [Insert the key when getting in](game/car.md#insert-the-key-when-getting-in) | sitting down in the driver's seat puts the key into the ignition, without starting the engine |
+| [Laika driver](game/car.md#laika-driver) | a Laika driver sits in the driver's seat while you sit in the car (or only in the third-person view), hands in his lap and on the steering wheel while driving |
+| [Map distance on odometer](game/car.md#map-distance-on-odometer) | a route adds about its map distance to the odometer |
+| [No battery drain while the engine runs](game/car.md#no-battery-drain-while-the-engine-runs) | no drain while the engine runs |
+| [Paint the whole car](game/car.md#paint-the-whole-car) | spraying a body part paints the whole outside, an interior part the whole interior |
+| [Realistic oil](game/car.md#realistic-oil) | the oil in the fuel as in a two-stroke engine: lean goes farthest, rich is strongest, no oil is weakest |
+| [Wing mirror position](game/car.md#wing-mirror-position) | after loading, the wing mirror is in its second position |
+
+### Controls
+
+| Mod | What it does |
+|---|---|
+| [Extra key bindings](game/controls.md#extra-key-bindings) | fixed keys for the controls in the driver's seat and a run key; the ignition needs the key |
+
+### Driving
+
+| Mod | What it does |
+|---|---|
+| [Less slope braking](game/driving.md#less-slope-braking) ⚠ | uphill up to half again as much power; flat top speed unchanged |
+| [Minimum uphill speed](game/driving.md#minimum-uphill-speed) ⚠ | below 30 km/h up to twice the power uphill |
+
+### Items
+
+| Mod | What it does |
+|---|---|
+| [Basket collects](game/items.md#basket-collects) ⚠ | with a basket in a hand and one hand free, a clicked item goes straight into the first basket it fits in |
+| [Buy and sell value](game/items.md#buy-and-sell-value) | the notepad of a trade good shows buy and sell value, also in a shop |
+| [Price ratings](game/items.md#price-ratings) | a price rating and the average price for trade goods in the inspector notepad, e.g. `Buy: 7.3 ⋙ Ø13.8` |
+| [Repaired parts gain value](game/items.md#repair-kits-unlimited-repair-kit-super-repair-kit-unlimited-tyre-repair-kit-tyre-repair-kit-always-repairs-repaired-parts-gain-value) | a repaired part's sell value follows its new condition |
+
+### Laika dealer
+
+| Mod | What it does |
+|---|---|
+| [All extras in every Laika shop](game/laika-dealer.md#all-extras-in-every-laika-shop) | all 7 extras in the Laika catalogue instead of 3 |
+| [Can't buy extras twice](game/laika-dealer.md#cant-buy-extras-twice) | installed extras and the fitted replacement door are not offered again |
+| [More paints and decals](game/laika-dealer.md#more-paints-and-decals) | 2 paints, 2 pearl paints, and 3 decals in the Laika catalogue instead of 4 offers (the page's maximum) |
+
+### Loot
+
+| Mod | What it does |
+|---|---|
+| [Crate and wreck markers](game/loot.md#crate-and-wreck-markers) | an arrow marks unopened crates and wrecks that still have parts |
+
+### Motel
+
+| Mod | What it does |
+|---|---|
+| [Always room 1A](game/motel.md#always-room-1a) | the motel always gives room 1A |
+
+### Player
+
+| Mod | What it does |
+|---|---|
+| [Keep items when getting into the car](game/player.md#keep-items-when-getting-into-the-car) ⚠ | getting into the car does not drop the items in your hands |
+
+### Route
+
+| Mod | What it does |
+|---|---|
+| [Automatic route selection](game/route.md#automatic-route-selection) ⚠ | without a selected route the border, the home gate, and the town gates pick the first one; only on the way out, or both ways |
+| [Close map after route selection](game/route.md#close-map-after-route-selection) | the travel book closes a moment after you choose a route in it |
+| [Reroll routes](game/route.md#reroll-routes) | a die in the travel book rolls the three routes anew while none is chosen, also in Berlin and Istanbul |
+| [Route info](game/route.md#route-info) | a white text for 6 seconds names the automatically chosen route: length, stop, weather, road |
+
+### Shops
+
+| Mod | What it does |
+|---|---|
+| [Four tyres per kind](game/shops.md#four-tyres-per-kind) | every market and petrol station offers 4 road, 4 wet, and 4 off-road tyres of one hardness |
+
+### Uncle
+
+| Mod | What it does |
+|---|---|
+| [Uncle rides along](game/uncle.md#uncle-rides-along) 🏆 | after the story the uncle sits in the passenger seat again; his suitcase there is hidden (orange trophy: the letter achievements while diary stamps are missing) |
+
+### World
+
+| Mod | What it does |
+|---|---|
+| [Door icons](game/world.md#door-icons) | an exit sign marks every door that can be opened |
+| [World info](game/world.md#world-info) | region, economy level, and the current route (length, road, petrol stations, scrapyards, crates, wrecks) at the top left, above the debug messages |
+
+## Cheat
+
+### Border
+
+| Mod | What it does |
+|---|---|
+| [Ignore stolen goods](game/border.md#ignore-stolen-goods) | the border search ignores stolen goods |
+| [No border fines](game/border.md#no-border-fines) | no driving fines and no fines for found goods |
+| [No border search](game/border.md#no-border-search) | the border guard never searches the car |
+
+### Car
+
+| Mod | What it does |
+|---|---|
+| [Car never dirty](game/car.md#car-never-dirty) | no dirt from roads, grass, and puddles |
+| [No engine wear or window cracks, No tyre wear](game/car.md#no-engine-wear-or-window-cracks-no-tyre-wear-unlimited-fuel-and-oil-unlimited-water-unlimited-battery-charge) | the parts keep their condition; crashes do not crack the windows |
+| [Unlimited fuel and oil, water, battery charge](game/car.md#no-engine-wear-or-window-cracks-no-tyre-wear-unlimited-fuel-and-oil-unlimited-water-unlimited-battery-charge) | fuel, oil mix, water, and battery charge are not used up |
+
+### Driving
+
+| Mod | What it does |
+|---|---|
+| [High acceleration](game/driving.md#high-acceleration) ⚠ | three times the drive torque, forwards and in reverse, and three times the push by hand; top speeds unchanged |
+| [No tilt in mid-air](game/driving.md#no-tilt-in-mid-air) | without ground contact the car cannot pitch or roll any further; it keeps the tilt of the take-off |
+
+### Economy
 
 | Mod | What it does |
 |---|---|
 | [Infinite money](game/economy.md#infinite-money) | the wallet always holds 10000 |
-| [Shops buy every good](game/shops.md#shops-buy-every-good) | shops pay the game's lowest sell value for goods they refuse (broken parts, empty bottles) |
-| [Motel guests give money](game/motel.md#motel-guests-give-money): at random, always, never | whether knocking on motel doors gives money |
-| [No engine wear or window cracks, No tyre wear](game/car.md#no-engine-wear-or-window-cracks-no-tyre-wear-unlimited-fuel-and-oil-unlimited-water-unlimited-battery-charge) | the parts keep their condition; crashes do not crack the windows |
-| [Unlimited fuel and oil, water, battery charge](game/car.md#no-engine-wear-or-window-cracks-no-tyre-wear-unlimited-fuel-and-oil-unlimited-water-unlimited-battery-charge) | fuel, oil mix, water, and battery charge are not used up |
-| [Unlimited repair kit](game/items.md#repair-kits-unlimited-repair-kit-super-repair-kit-unlimited-tyre-repair-kit-tyre-repair-kit-always-repairs-repaired-parts-gain-value), [Unlimited tyre repair kit](game/items.md#repair-kits-unlimited-repair-kit-super-repair-kit-unlimited-tyre-repair-kit-tyre-repair-kit-always-repairs-repaired-parts-gain-value) | the kits are never used up |
-| [Super repair kit](game/items.md#repair-kits-unlimited-repair-kit-super-repair-kit-unlimited-tyre-repair-kit-tyre-repair-kit-always-repairs-repaired-parts-gain-value) | the repair kit, the tool rack's spanner, and the tyre repair kit repair completely |
-| [Tyre repair kit always repairs](game/items.md#repair-kits-unlimited-repair-kit-super-repair-kit-unlimited-tyre-repair-kit-tyre-repair-kit-always-repairs-repaired-parts-gain-value) | +1 condition on any tyre that is not new, also loose; no early blow-out |
-| [Unlimited sponge](game/items.md#unlimited-sponge-super-cleaner), [Super cleaner](game/items.md#unlimited-sponge-super-cleaner) | the sponge stays clean; one wipe cleans a part |
-| [Car never dirty](game/car.md#car-never-dirty) | no dirt from roads, grass, and puddles |
-| [Scrapyard parts](game/loot.md#scrapyard-parts): game, half, all | how many shelf slots of the scrapyard hold a part |
-| [Fully stocked wrecks](game/loot.md#wrecks-fully-stocked-wrecks-fix-error-in-wreck-generation) | wrecks have every engine part and four tyres |
-| [Open all doors](game/world.md#open-all-doors) ⚠ | every lockable door opens without key |
-| [Scrapyard gate always works](game/world.md#scrapyard-gate-always-works) | no part of the scrapyard gate is broken or missing |
-| [Laika shop in Berlin](game/home.md#laika-shop-in-berlin) | the closed Laika shop next to your home opens, after Turkey or at once |
-| [Reset story](one-time-actions.md#reset-story) ⚠ (button) | the uncle's story can be played again; the diary keeps its stamps |
-| [Port to city](one-time-actions.md#port-to-city) ⚠ (button and list) | the save moves once to home or a town of the route; with Reset story the story starts again there |
-| [No border search](game/border.md#no-border-search) | the border guard never searches the car |
-| [No border fines](game/border.md#no-border-fines) | no driving fines and no fines for found goods |
-| [No illegal goods](game/world.md#no-illegal-goods) | no trade good is banned at the border |
-| [Ignore stolen goods](game/border.md#ignore-stolen-goods) | the border search ignores stolen goods |
-| [Stolen goods stay](game/world.md#stolen-goods-stay) | unpaid goods in the boot and on the roof are never swapped for junk overnight; prevents the achievement Garbage Cannot |
-| [High acceleration](game/driving.md#high-acceleration) ⚠ | three times the drive torque, forwards and in reverse, and three times the push by hand; top speeds unchanged |
-| [No tilt in mid-air](game/driving.md#no-tilt-in-mid-air) | without ground contact the car cannot pitch or roll any further; it keeps the tilt of the take-off |
-| [Weightless items](game/items.md#weightless-items) | items in the car add no weight |
-| [Weather](game/world.md#weather): sun, light rain, heavy rain, fog | which weathers can occur (all on: the game's weather) |
 
-## Graphics & Sound
+### Home
 
 | Mod | What it does |
 |---|---|
-| [Third-person view](game/player.md#third-person-view) ⚠ | in the car, V switches to a view from behind the car |
-| [Longer view distance](game/world.md#longer-view-distance) ⚠ | twice the view distance, half the fog |
+| [Laika shop in Berlin](game/home.md#laika-shop-in-berlin) | the closed Laika shop next to your home opens, after Turkey or at once |
+
+### Items
+
+| Mod | What it does |
+|---|---|
+| [Super repair kit](game/items.md#repair-kits-unlimited-repair-kit-super-repair-kit-unlimited-tyre-repair-kit-tyre-repair-kit-always-repairs-repaired-parts-gain-value) | the repair kit, the tool rack's spanner, and the tyre repair kit repair completely |
+| [Tyre repair kit always repairs](game/items.md#repair-kits-unlimited-repair-kit-super-repair-kit-unlimited-tyre-repair-kit-tyre-repair-kit-always-repairs-repaired-parts-gain-value) | +1 condition on any tyre that is not new, also loose; no early blow-out |
+| [Unlimited repair kit](game/items.md#repair-kits-unlimited-repair-kit-super-repair-kit-unlimited-tyre-repair-kit-tyre-repair-kit-always-repairs-repaired-parts-gain-value), [Unlimited tyre repair kit](game/items.md#repair-kits-unlimited-repair-kit-super-repair-kit-unlimited-tyre-repair-kit-tyre-repair-kit-always-repairs-repaired-parts-gain-value) | the kits are never used up |
+| [Unlimited sponge](game/items.md#unlimited-sponge-super-cleaner), [Super cleaner](game/items.md#unlimited-sponge-super-cleaner) | the sponge stays clean; one wipe cleans a part |
+| [Weightless items](game/items.md#weightless-items) | items in the car add no weight |
+
+### Loot
+
+| Mod | What it does |
+|---|---|
+| [Fully stocked wrecks](game/loot.md#wrecks-fully-stocked-wrecks-fix-error-in-wreck-generation) | wrecks have every engine part and four tyres |
+| [Scrapyard parts](game/loot.md#scrapyard-parts): game, half, all | how many shelf slots of the scrapyard hold a part |
+
+### Motel
+
+| Mod | What it does |
+|---|---|
+| [Motel guests give money](game/motel.md#motel-guests-give-money): at random, always, never | whether knocking on motel doors gives money |
+
+### Shops
+
+| Mod | What it does |
+|---|---|
+| [Shops buy every good](game/shops.md#shops-buy-every-good) | shops pay the game's lowest sell value for goods they refuse (broken parts, empty bottles) |
+
+### World
+
+| Mod | What it does |
+|---|---|
+| [No illegal goods](game/world.md#no-illegal-goods) | no trade good is banned at the border |
+| [Open all doors](game/world.md#open-all-doors) ⚠ | every lockable door opens without key |
+| [Scrapyard gate always works](game/world.md#scrapyard-gate-always-works) | no part of the scrapyard gate is broken or missing |
+| [Stolen goods stay](game/world.md#stolen-goods-stay) | unpaid goods in the boot and on the roof are never swapped for junk overnight; prevents the achievement Garbage Cannot |
+| [Weather](game/world.md#weather): sun, light rain, heavy rain, fog | which weathers can occur (all on: the game's weather) |
+
+### One time actions
+
+Buttons at the end of the tab, not mods: they change the save once.
+
+| Mod | What it does |
+|---|---|
+| [Port to city](one-time-actions.md#port-to-city) ⚠ (button and list) | the save moves once to home or a town of the route; with Reset story the story starts again there |
+| [Reset story](one-time-actions.md#reset-story) ⚠ (button) | the uncle's story can be played again; the diary keeps its stamps |
+
+## Graphics
+
+### Car
+
+| Mod | What it does |
+|---|---|
 | [No particles from the car](game/car.md#no-particles-from-the-car) | no dust clouds on dirt roads, no smoke on grass, no tyre smoke when skidding, no exhaust smoke |
+| [Third-person view](game/car.md#third-person-view) ⚠ | in the car, V switches to a view from behind the car |
+
+### Decorations
+
+| Mod | What it does |
+|---|---|
 | [Hide back seat bundle](game/decorations.md#hide-back-seat-bundle) | hides the covered bundle on the back seat |
-| [Silent alarm clock](game/home.md#silent-alarm-clock) | the alarm clock at home does not ring |
-| ??? | Did you hear that? |
-| [Revving in the main menu](game/menu.md#revving-in-the-main-menu) | the Laika in the main menu starts its engine and revs it now and then, without driving off |
+
+### World
+
+| Mod | What it does |
+|---|---|
 | [Fixed time of day](game/world.md#fixed-time-of-day) ⚠ | the clock stops at an hour chosen in the app |
+| [Longer view distance](game/world.md#longer-view-distance) ⚠ | twice the view distance, half the fog |
+
+## Sound
+
+### Home
+
+| Mod | What it does |
+|---|---|
+| [Silent alarm clock](game/home.md#silent-alarm-clock) | the alarm clock at home does not ring |
+
+### Menu
+
+| Mod | What it does |
+|---|---|
+| [Revving in the main menu](game/menu.md#revving-in-the-main-menu) | the Laika in the main menu starts its engine and revs it now and then, without driving off |
+
+### World
+
+| Mod | What it does |
+|---|---|
+| ??? | Did you hear that? |
 
 ## Without a switch
 

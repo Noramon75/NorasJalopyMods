@@ -3,7 +3,9 @@ using System.Linq;
 
 namespace NorasJalopyMods
 {
-    public enum ModTab { QualityOfLife, Cheats, Economy, Graphics }
+    // The tab follows the kind in the mod's file name (docs/architecture.md): Fix → Fix,
+    // Qol → QualityOfLife, Eco → Economy, Cheat → Cheats, Gfx → Graphics, Sfx → Sound.
+    public enum ModTab { QualityOfLife, Cheats, Economy, Graphics, Fix, Sound }
 
     public sealed class ModConflict
     {
@@ -46,6 +48,7 @@ namespace NorasJalopyMods
         public string Name { get; set; }
         public string Description { get; set; }
         public ModTab Tab { get; set; }
+        // The game entity the mod acts on, as its folder in src/Game is shown ("Laika dealer").
         public string Category { get; set; }
         // Possible bugs or game breaks; the app shows a warning symbol.
         public bool Warning { get; set; }

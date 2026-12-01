@@ -8,7 +8,7 @@ namespace NorasJalopyMods
     {
         internal static readonly ModInfo Info = new ModInfo
         {
-            Key = ModKeys.FixedTime, Name = "Fixed time of day", Tab = ModTab.Graphics, Category = "Time of day", Warning = true,
+            Key = ModKeys.FixedTime, Name = "Fixed time of day", Tab = ModTab.Graphics, Category = "World", Warning = true,
             WarningText = "Untested combinations of time and weather may light the scene oddly.",
             Description = "Stops the clock at the chosen hour: sun, light, sky, and the clocks stay there. Sleeping still counts the days.",
             SwitchWithList = true,

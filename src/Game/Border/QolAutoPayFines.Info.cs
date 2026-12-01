@@ -5,7 +5,7 @@ namespace NorasJalopyMods
     {
         internal static readonly ModInfo Info = new ModInfo
         {
-            Key = ModKeys.AutoPayFines, Name = "Automatic fine payment", Tab = ModTab.QualityOfLife, Category = "Border & routes",
+            Key = ModKeys.AutoPayFines, Name = "Automatic fine payment", Tab = ModTab.QualityOfLife, Category = "Border",
             Description = "Automatically pays border fines when the wallet holds enough money.",
         };
     }

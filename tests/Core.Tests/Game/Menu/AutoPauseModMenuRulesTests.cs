@@ -163,7 +163,7 @@ namespace NorasJalopyMods.Core.Tests
         {
             ModViewTab qol = View.Tabs.Single(t => t.Tab == ModTab.QualityOfLife);
             int count = qol.Categories.Sum(c => c.Mods.Count);
-            Assert.Equal("Quality of Life: 1 of " + count + " active", AutoPauseModMenuRules.AreaText(qol, With(ModKeys.InsertKey, "1")));
+            Assert.Equal("QoL: 1 of " + count + " active", AutoPauseModMenuRules.AreaText(qol, With(ModKeys.InsertKey, "1")));
         }
     }
 }

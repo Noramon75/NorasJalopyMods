@@ -1,6 +1,6 @@
 # Car
 
-Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the wing mirror, paint, and the Laika driver. Facts are derived from the code and the scene data of game 1.0 unless a check in game is named. Checked in game (game 1.0): Close boot and bonnet and Close doors when driving off, Paint the whole car, and Insert the key when getting in (from the hand and from the sun visor) work.
+Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the wing mirror, paint, the Laika driver, and the third-person view. Facts are derived from the code and the scene data of game 1.0 unless a check in game is named. Checked in game (game 1.0): Close boot and bonnet and Close doors when driving off, Paint the whole car, and Insert the key when getting in (from the hand and from the sun visor) work.
 
 ## No engine wear or window cracks, No tyre wear, Unlimited fuel and oil, Unlimited water, Unlimited battery charge
 
@@ -82,7 +82,7 @@ Source: `src/Game/Car/QolHornNeverBreaks.cs`, `src/Game/Car/QolHornNeverBreaks.I
 
 ## Fix: Heavier car uses more fuel
 
-Source: `src/Game/Car/FixFuelWeight.cs`, `FixFuelWeight.Info.cs`, `FixFuelWeight.Patch.cs`. Quality of Life > Car, switch `FuelWeightFix`, a fix of a game error.
+Source: `src/Game/Car/FixFuelWeight.cs`, `FixFuelWeight.Info.cs`, `FixFuelWeight.Patch.cs`. QoL > Car, switch `FuelWeightFix`, a fix of a game error.
 
 - Game behavior (game 1.0, from the code): the fuel used per second is `currentSpeed / (R * 100)` litres, with `R = actualFuelConsumptionRate`, the distance per litre. `CarPerformance.UpdateFuelEconomy` sets R from the carburettor's rate (stock 25), its wear and the oil mix, and then adds `totalCarWeight * 0.0125`, so every kilogram of parts, cargo, and extras makes the car more economical (stock parts, 72 kg: +0.9; 100 kg more: +1.25).
 - With the fix the weight is subtracted instead: the constant 0.0125 goes through `FixFuelWeight.WeightFactor`, which gives -0.0125 while the mod is on. With stock parts the car goes about 7 % less far on a litre, with 100 kg of cargo about 12 % less than without the fix.
@@ -90,7 +90,7 @@ Source: `src/Game/Car/FixFuelWeight.cs`, `FixFuelWeight.Info.cs`, `FixFuelWeight
 
 ## Realistic oil
 
-Source: `src/Game/Car/QolRealisticOil.cs`, `.Rules.cs`, `.Info.cs`, `.Patch.cs`. Quality of Life > Car, switch `RealisticOil`.
+Source: `src/Game/Car/QolRealisticOil.cs`, `.Rules.cs`, `.Info.cs`, `.Patch.cs`. QoL > Car, switch `RealisticOil`.
 
 - Game behavior (game 1.0, from the code): the oil in the fuel (`EngineComponent.fuelMix` of the tank: 0 none, 1 lean, 2 optimal, 3 rich; at the pump every 3 litres lower it one step, a two-stroke oil bottle raises it one step) acts only in `CarPerformance`: the distance per litre (`UpdateFuelEconomy`, only while the engine runs when it is worked out) +20 % / +10 % / 0 / -10 %, the top speed (`UpdatePerformanceTopSpeed`) +5 % / +2.5 % / 0 / -15 %, and the acceleration value (`UpdatePerformanceAcceleration`, lower is quicker) -20 % / -10 % / 0 / +10 %. Besides that only the warnings, the texts, and the engine's pitch use it; it causes no wear. So no oil is best in every respect.
 - With the mod: range 0 / +20 % / +10 % / -10 %, top speed -15 % / 0 / +2.5 % / +5 %, acceleration value +10 % / 0 / -10 % / -20 % (none, lean, optimal, rich): lean goes farthest, rich is strongest but thirsty, no oil is weakest. Postfixes on the three methods take the game's factor out of the computed value and put the mod's in, under the game's own conditions; the top speed and torque of the driving script are set again as the game sets them. The weight term of the fuel economy (and Fix: Heavier car uses more fuel) is kept out of the rescale.
@@ -111,7 +111,7 @@ Source: `src/Game/Car/CheatCarNeverDirty.cs`, `src/Game/Car/CheatCarNeverDirty.P
 
 ## No particles from the car
 
-Source: `src/Game/Car/GfxNoCarParticles.cs`, `src/Game/Car/GfxNoCarParticles.Patch.cs`. A Graphics & Sound mod: it changes only what is drawn. Not checked in game.
+Source: `src/Game/Car/GfxNoCarParticles.cs`, `src/Game/Car/GfxNoCarParticles.Patch.cs`. A Graphics mod: it changes only what is drawn. Not checked in game.
 
 Key `NoCarParticles`. Until version 2.2 the mod was called No dust clouds, with the key `NoDustClouds`; a `mods.ini` with the old key is still read (`src/Shared/Config/SettingsMigration.cs`), and the app writes the new one.
 
@@ -187,7 +187,7 @@ Source: `src/Game/Car/QolPaintWholeCar.cs`, `src/Game/Car/QolPaintWholeCar.Patch
 
 Source: `src/Game/Car/QolLaikaDriver.cs`, `src/Game/Car/QolLaikaDriver.Info.cs`.
 
-Quality of Life > Car, three-way switch `LaikaDriver`: off (`game`), third person (`thirdperson`), in the car (`seated`). The game's own driver figure (helmet, Laika overall) sits in the driver's seat of the player's car: hands in his lap, and on the steering wheel while the player drives. In the first-person view (with "in the car") his head and neck are gone: the head and hair renderers (the helmet) are off and the neck bone is shrunk to nothing, so nothing stands up from the shoulders; the camera sits in his place, and looking back would show only the inside of the helmet and the neck. In the third-person view he is whole. Game behavior it relies on and its implementation, derived from the code and scene data of game 1.0 and checked in game.
+QoL > Car, three-way switch `LaikaDriver`: off (`game`), third person (`thirdperson`), in the car (`seated`). The game's own driver figure (helmet, Laika overall) sits in the driver's seat of the player's car: hands in his lap, and on the steering wheel while the player drives. In the first-person view (with "in the car") his head and neck are gone: the head and hair renderers (the helmet) are off and the neck bone is shrunk to nothing, so nothing stands up from the shoulders; the camera sits in his place, and looking back would show only the inside of the helmet and the neck. In the third-person view he is whole. Game behavior it relies on and its implementation, derived from the code and scene data of game 1.0 and checked in game.
 
 ### Game behavior it relies on
 
@@ -208,3 +208,15 @@ Quality of Life > Car, three-way switch `LaikaDriver`: off (`game`), third perso
   - The traffic drivers' wheel pose fits the same skeleton at half size, but it raises the knees and arms towards the first-person camera and is made for the Lada's wheel, so it is not used.
 - Visibility: shown while the player sits in a seat of this car or drives it, one second after sitting down (the game's getting-in movement), hidden at once when the player gets up; with "third person" only while the third-person view is on as well (`GfxThirdPerson.Active`, mod Third-person view). Hidden means the figure's renderers are off; its Animator runs on (culling mode AlwaysAnimate), so it is in pose when it appears.
 - With debug messages on it logs, prefixed "Laika driver:", the positions of pelvis, head, hands, knees, seat, wheel, and grip points in `FrameHolder` space after each pose change, the leg turns, and every shown/hidden change.
+
+## Third-person view
+
+Source: `src/Game/Car/GfxThirdPerson.cs`, `src/Game/Car/GfxThirdPerson.Patch.cs`.
+
+Behavior of the mod Third-person view and the game behavior it relies on, derived from the code of game 1.0. Checked in game (version 2.0 preview): the view switches; the first version showed the car only from the side and could not be turned; the orbiting camera with a tilt of 10 degrees is confirmed.
+
+- The player camera (tag `MainCamera`) carries `MouseLook` (pitch), `HeadBobber`, and `DragRigidbody`, which casts every interaction ray from it; its parent, the player, carries `MouseLook` (yaw) and `RigidbodyController`, which rewrites the camera's local height every physics step. While seated the chain is car → `SeatLogic.seatLoc` → player → camera; `SeatLogic.isSat` is set when sitting down starts and cleared when getting out starts.
+- The game uses V only on its key binding page; a game action bound to V by the player would fire as well.
+- The mod adds a component to the player camera (`GfxThirdPerson.Attach`, prefix in `RouteGenerator.Start`). While the player sits in the car and the game is not paused, V toggles the view. The camera is moved only for rendering: `OnPreCull` sets the third-person pose and the end of the frame restores the seat pose. The camera orbits a point 0.8 m above the car's origin at 7.2 m, in the direction the player looks from the seat, tilted down by 10° (25° at first, lowered later): looking ahead puts it behind and above the car, and the mouse turns it around the car within the seat's look limits. The car model's forward axis points sideways (the fixed pose behind the car along that axis showed the car from the side), so the pose follows the look direction instead. All game logic therefore sees the seat: interaction rays, mouse look, rain, and sound stay as in first person, and the mouse still aims from the seat in third person.
+- The travel book is shown in first person while it is open. The choice stays while the player gets out and in again, for the game session.
+- While the view is behind the car, the crosshair and the hover cursors (hand, push, paint, …) are not shown, since they mark what the mouse aims at from the seat. They are the hardware mouse cursor: the objects in `DragRigidbody.cursors` (`VfAnimCursor` of Assembly-CSharp, below the scene object `Cursors`: `CursorOff`, `CursorUSE`, `CursorHover`, `CursorPush`, `CursorPaint`, `CursorForceOff`) set their texture with `Cursor.SetCursor` when the game activates one per hover state and when an animated one changes frame; the crosshair is one of them. The mod sets a transparent cursor texture every frame after the game while the view is behind the car; when the view returns to the seat, the active cursor object sets its own texture again. The game's switching of the cursor objects is not touched (switching their scripts off instead left the last cursor, such as the hand, on screen).

@@ -95,7 +95,7 @@ namespace NorasJalopyMods.Core.Tests
         [Fact]
         public void Weather_switches_keep_one_weather()
         {
-            var weather = ModCatalog.Current.Mods.Where(m => m.Category == "Weather").Select(m => m.Key).ToList();
+            var weather = ModCatalog.Current.Mods.Where(m => m.KeepOne != null).Select(m => m.Key).ToList();
             Assert.Equal(4, weather.Count);
             Assert.NotNull(ModCatalog.Current.BlockReason(weather[0], weather.Skip(1).ToList()));
             Assert.NotEmpty(ModCatalog.Current.Violations(weather));

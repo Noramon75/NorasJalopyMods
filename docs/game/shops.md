@@ -12,7 +12,7 @@ Source: `src/Game/Shops/QolFourTyresPerKind.cs`, `src/Game/Shops/QolFourTyresPer
 
 ## Shops buy every good
 
-Source: `src/Game/Shops/CheatShopsBuyEverything.cs`, `src/Game/Shops/CheatShopsBuyEverything.Patch.cs`, `src/Game/Shops/HelperShop.Rules.cs`; the shelf cards through the shared hook `src/Game/Shared/Hooks/StoreSpawnSupplies.cs`. The app lists it in the category Money, with the other money mods of [economy.md](economy.md).
+Source: `src/Game/Shops/CheatShopsBuyEverything.cs`, `src/Game/Shops/CheatShopsBuyEverything.Patch.cs`, `src/Game/Shops/HelperShop.Rules.cs`; the shelf cards through the shared hook `src/Game/Shared/Hooks/StoreSpawnSupplies.cs`.
 
 - A shop refuses a good when `ObjectPickup.sellValue == 0` (`Shop.Trigger` and `BulkTransaction`: it answers "we don't buy that", `NoneSellable`); the batch sale skips such goods and ends in `NoneSellable` when none is left. The player is paid `totalPrice`, which `PlaceObjectIntoShoppingBagConvertToMoney` reduces by each good's `sellValue`.
 - The game sets the value to 0 for engine parts at condition 0 (`ObjectPickup.SetPriceTag`: condition 0 gives 0, below 34 % of the durability 34 % of `originalSellValue`, below 67 % 67 %, else 100 %) and for an empty water bottle (`WaterBottleLogic`); fuel cans (`PortableFuel`) range from 1 to 10. Trade goods get their value from the shop's catalogue and are not 0.

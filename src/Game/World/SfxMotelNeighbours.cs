@@ -6,7 +6,7 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // The mod "???" (Graphics & Sound > Sounds; key MotelNeighbours): behind some of the other
+    // The mod "???" (Sound > World; key MotelNeighbours): behind some of the other
     // guests' motel room doors the guests are busy: a knock there is answered by the bed squeaking
     // three times, and nobody comes to the door. Like the guest types of MotelLogic.SetGuests
     // (shady, angry, silent), it is fixed per door: each door is rolled once, at its first knock.

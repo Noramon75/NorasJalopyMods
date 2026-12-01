@@ -4,6 +4,7 @@ namespace NorasJalopyMods
     internal static class CheatWeatherInfo
     {
         // One switch per weather, on = it can occur (the game's default).
+        // Named "Weather: <weather>" so the four sort together in the category World.
         internal static readonly ModInfo[] Infos =
         {
             Weather(ModKeys.WeatherNoSun, "Sun"),
@@ -14,7 +15,7 @@ namespace NorasJalopyMods
 
         static ModInfo Weather(string key, string name) => new ModInfo
         {
-            Key = key, Name = name, Tab = ModTab.Cheats, Category = "Weather", Inverted = true, Description = "",
+            Key = key, Name = "Weather: " + name, Tab = ModTab.Cheats, Category = "World", Inverted = true, Description = "",
             KeepOne = "at least one weather has to stay possible.",
             // Applies to what is generated afterwards: the weather is rolled for each new route.
             Applies = ModApplies.NextGeneration,

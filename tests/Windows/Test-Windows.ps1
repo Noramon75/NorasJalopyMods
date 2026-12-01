@@ -149,29 +149,32 @@ try {
   $guests.SelectedIndex = 2
   Check ($guests.Text -eq 'Motel guests give money: never') "a three-way switch shows the chosen option ($($guests.Text))"
   $guests.SelectedIndex = 0
-  # Select all covers on/off mods and three-way mods with an "on" option.
-  $allMods = @($catalogMods | Where-Object { -not $_.HasOptions -or @($_.Options | Where-Object { "$($_.Tone)" -eq 'On' }).Count -gt 0 })
-  $multi = @($allMods | Group-Object { "$($_.Tab)/$($_.Category)" } | Where-Object { $_.Count -gt 1 -and -not ($_.Group | Where-Object { $_.Inverted -or $_.KeepOne }) })
+  # Select all covers on/off mods and three-way mods with an "on" option, without inverted and
+  # keep-one switches (Weather).
+  $allMods = @($catalogMods | Where-Object { (-not $_.HasOptions -or @($_.Options | Where-Object { "$($_.Tone)" -eq 'On' }).Count -gt 0) -and -not $_.Inverted -and -not $_.KeepOne })
+  $multi = @($allMods | Group-Object { "$($_.Tab)/$($_.Category)" } | Where-Object { $_.Count -gt 1 })
   $allSwitches = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Text -eq 'Select all' })
   Check ($allSwitches.Count -eq $multi.Count) "one Select all per category with several mods ($($allSwitches.Count))"
-  $selectAll = @($allSwitches | Where-Object { $_.Parent.Parent.Text -eq 'Wear && consumption' })
-  $noWear = @($modChecks | Where-Object { $_.Tag.Category -eq 'Wear & consumption' })
+  # The category Car of the tab Cheat: Car never dirty and the five no-wear switches.
+  function GroupOf($c) { while ($c -ne $null -and -not ($c -is [Windows.Forms.GroupBox])) { $c = $c.Parent }; $c }
+  $noWear = @($modChecks | Where-Object { "$($_.Tag.Tab)" -eq 'Cheats' -and $_.Tag.Category -eq 'Car' })
+  $selectAll = @($allSwitches | Where-Object { (GroupOf $_) -eq (GroupOf $noWear[0]) })
   $noWear[0].Checked = $true
   Check ($selectAll[0].CheckState -eq 'Indeterminate') 'Select all shows a partial selection'
   # A check box has no PerformClick; its OnClick raises the Click event like a mouse click.
   $onClick = [Windows.Forms.Control].GetMethod('OnClick', [Reflection.BindingFlags]'NonPublic,Instance')
   $onClick.Invoke($selectAll[0], @([EventArgs]::Empty)) | Out-Null
-  Check (@($noWear | Where-Object { $_.Checked }).Count -eq $noWear.Count -and $selectAll[0].CheckState -eq 'Checked') 'Select all switches all Wear & consumption mods on'
+  Check (@($noWear | Where-Object { $_.Checked }).Count -eq $noWear.Count -and $selectAll[0].CheckState -eq 'Checked') 'Select all switches all mods of Cheat > Car on'
   $onClick.Invoke($selectAll[0], @([EventArgs]::Empty)) | Out-Null
   Check (@($noWear | Where-Object { $_.Checked }).Count -eq 0 -and $selectAll[0].CheckState -eq 'Unchecked') 'a second click switches them all off'
-  $partsAll = @($allSwitches | Where-Object { $_.Parent.Parent.Text -eq 'Parts' })[0]
   $scrapyard = @($threeWays | Where-Object { $_.Tag.Key -eq 'ScrapyardParts' })[0]
-  Check ($partsAll -ne $null -and $partsAll.Font.Bold) 'Parts has a bold Select all'
+  $partsAll = @($allSwitches | Where-Object { (GroupOf $_) -eq (GroupOf $scrapyard) })[0]
+  Check ($partsAll -ne $null -and $partsAll.Font.Bold) 'Cheat > Loot has a bold Select all'
   $onClick.Invoke($partsAll, @([EventArgs]::Empty)) | Out-Null
   Check ($scrapyard.SelectedIndex -eq 2 -and $partsAll.CheckState -eq 'Checked') "Select all puts a three-way switch on its 'on' option ($($scrapyard.Text))"
   $onClick.Invoke($partsAll, @([EventArgs]::Empty)) | Out-Null
   Check ($scrapyard.SelectedIndex -eq 0 -and $partsAll.CheckState -eq 'Unchecked') 'a second click puts it back to the game'
-  $weather = @($modChecks | Where-Object { $_.Tag.Category -eq 'Weather' })
+  $weather = @($modChecks | Where-Object { $_.Tag.KeepOne })
   Check ($weather.Count -eq 4 -and @($weather | Where-Object { $_.Checked }).Count -eq 4) 'all four weathers are on by default'
   for ($i = 0; $i -lt 3; $i++) { $weather[$i].Checked = $false }
   $onClick.Invoke($weather[3], @([EventArgs]::Empty)) | Out-Null
@@ -192,10 +195,10 @@ try {
   Check ($wreckFix.Checked -and -not $wreckFix.Blocked) 'without Fully stocked wrecks the wreck fix can be switched off again'
   $wreckFix.Checked = $false
   $reset = @(All $main | Where-Object { $_ -is [Windows.Forms.Button] -and $_.AccessibleName -eq 'Reset story' })
-  Check ($reset.Count -eq 1 -and $reset[0].Parent.Parent.Parent.Text -eq 'One time actions') 'Cheats has a Reset story button in the group One time actions'
+  Check ($reset.Count -eq 1 -and $reset[0].Parent.Parent.Parent.Text -eq 'One time actions') 'Cheat has a Reset story button in the group One time actions'
   $port = @(All $main | Where-Object { $_ -is [Windows.Forms.Button] -and $_.AccessibleName -eq 'Port to city' })
   $towns = @(All $main | Where-Object { $_ -is [Windows.Forms.ComboBox] -and $_.AccessibleName -eq 'Town' })
-  Check ($port.Count -eq 1 -and $port[0].Parent.Parent.Parent.Text -eq 'One time actions') 'Cheats has a Port to city button in the group One time actions'
+  Check ($port.Count -eq 1 -and $port[0].Parent.Parent.Parent.Text -eq 'One time actions') 'Cheat has a Port to city button in the group One time actions'
   Check ($towns.Count -eq 1 -and $towns[0].Items.Count -eq 7 -and $towns[0].Text -eq 'Berlin (home)' -and $towns[0].Parent -eq $port[0].Parent) "Port to city has a list of home and the six towns next to it ($($towns[0].Text))"
   $helps = @(All $main | Where-Object { $_ -is [Windows.Forms.Button] -and ($_.AccessibleName -eq 'Help for Reset story' -or $_.AccessibleName -eq 'Help for Port to city') })
   Check ($helps.Count -eq 2) 'Reset story and Port to city each have a "?"'

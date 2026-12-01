@@ -3,7 +3,7 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Laika driver (Quality of Life > Car): the game's own driver figure sits in the driver's seat
+    // Laika driver (QoL > Car): the game's own driver figure sits in the driver's seat
     // of the player's car, hands in his lap, and on the steering wheel while the player drives.
     // "in the car" shows him while the player sits in the car, "third person" only while the
     // third-person view is on as well. He appears one second after the player sat down, once the

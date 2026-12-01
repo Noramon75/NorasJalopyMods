@@ -1,12 +1,12 @@
 # World
 
-Mods of the world around the car (`src/Game/World`): World info, Door icons, Open all doors, Scrapyard gate always works, No illegal goods, Stolen goods stay, Weather, Fixed time of day, and Longer view distance. Facts are derived from the code and the scene data of game 1.0 unless a check in game is named.
+Mods of the world around the car (`src/Game/World`): World info, Door icons, Open all doors, Scrapyard gate always works, No illegal goods, Stolen goods stay, Weather, Fixed time of day, Longer view distance, and "???". Facts are derived from the code and the scene data of game 1.0 unless a check in game is named.
 
 ## World info
 
 Source: `src/Game/World/QolInfoText.cs`, `src/Game/World/QolInfoText.Info.cs`; the texts are built in `src/Shared/InfoStrings.cs`, the stop-offs are identified by `src/Game/Shared/Lookups/StopOffs.cs`.
 
-The mod World info (`InfoText`, the key of its former name "Info text", so existing settings stay valid; Quality of Life, category Information) shows the country, the economy level, and the current route at the top left of the screen (left, not right) in the game scene (`Scn2_CheckpointBravo`, not the main menu). Derived from the code and the prefab data of game 1.0. Checked in game: Region and Economy show at the top left and the region after the fix. The route lines are not yet checked in game.
+The mod World info (`InfoText`, the key of its former name "Info text", so existing settings stay valid; QoL > World) shows the country, the economy level, and the current route at the top left of the screen (left, not right) in the game scene (`Scn2_CheckpointBravo`, not the main menu). Derived from the code and the prefab data of game 1.0. Checked in game: Region and Economy show at the top left and the region after the fix. The route lines are not yet checked in game.
 
 ```
 Region: Hungary
@@ -68,7 +68,7 @@ Shows the game's animated exit sign (the running-man sign above the car door whe
 
 ## Open all doors
 
-Source: `src/Game/World/CheatOpenDoors.cs`, `src/Game/World/CheatOpenDoors.Patch.cs`. The app lists it in the category World access.
+Source: `src/Game/World/CheatOpenDoors.cs`, `src/Game/World/CheatOpenDoors.Patch.cs`.
 
 > Describes the game behavior behind this mod and its implementation in version 1.2.1 (PowerShell patcher; the paths below refer to commit `5a1e2d9`). Version 2.0 reimplements the mod; its hook is listed in [architecture.md](../architecture.md#hooks).
 
@@ -87,7 +87,7 @@ Cheat: a click on any door with a lock opens it as if it were unlocked, without 
 
 ## Scrapyard gate always works
 
-Source: `src/Game/World/CheatScrapyardGate.cs`, `src/Game/World/CheatScrapyardGate.Patch.cs`. The app lists it in the category World access; the scrapyard's shelves are in [loot.md](loot.md#scrapyard-parts). Not checked in game.
+Source: `src/Game/World/CheatScrapyardGate.cs`, `src/Game/World/CheatScrapyardGate.Patch.cs`. The scrapyard's shelves are in [loot.md](loot.md#scrapyard-parts). Not checked in game.
 
 - At the entrance a gate needs four mounted parts: fuel tank, battery, engine, carburettor (`ScrapYard.gateGasTank`, `gateBattery`, `gateEngine`, `gateCarburettor`, held by `HoldingLogic`). The lever opens it (`CancelTransaction`) when all four are there, the fuel is at least 1, the charge at least 1, and every condition above 0; `GateOpen` uses 1 fuel and 10 charge. The scene values are full (condition 3 of 3, fuel 1.0, charge 100); there is no water tank.
 - `ScrapYard.DefineLockSystem` breaks one thing at random with `Random.Range(0, 8)`: no fuel, no charge, fuel tank, battery, carburettor, or engine missing, engine or carburettor at condition 0 (its case 8 is never rolled).
@@ -104,7 +104,7 @@ Source: `src/Game/World/CheatNoIllegalGoods.cs`, `src/Game/World/CheatNoIllegalG
 
 Source: `src/Game/World/CheatNoKarma.cs`, `src/Game/World/CheatNoKarma.Patch.cs`.
 
-- Karma, separate from the border (code): on every save (sleeping), `mainMenu.SavingStolenGoods` adds up the value of unpaid items in the boot and roof inventories (`AddToStolenGoodsValue`) and rolls: up to 10 a 10 % chance, up to 25 40 %, up to 50 80 %, above 100 %. On a hit it clears boot and roof, puts junk there (object IDs 171 and 172), and saves `savedStolenGoods`; opening the boot afterwards (`DoorLogic`) sends `ThiefAchieve`, the achievement "Garbage Cannot" ("Experienced karma"). Ignore stolen goods only changes the border searches, so it neither prevents the karma nor this achievement. The cheat Stolen goods stay (`NoKarma`, Cheats > Border) replaces the call `this.SavingStolenGoods()` in `mainMenu.SaveInventory` with `CheatNoKarma.SavingStolenGoods(this)`, which calls it only with the cheat off: the goods stay and the achievement cannot be earned while it is on.
+- Karma, separate from the border (code): on every save (sleeping), `mainMenu.SavingStolenGoods` adds up the value of unpaid items in the boot and roof inventories (`AddToStolenGoodsValue`) and rolls: up to 10 a 10 % chance, up to 25 40 %, up to 50 80 %, above 100 %. On a hit it clears boot and roof, puts junk there (object IDs 171 and 172), and saves `savedStolenGoods`; opening the boot afterwards (`DoorLogic`) sends `ThiefAchieve`, the achievement "Garbage Cannot" ("Experienced karma"). Ignore stolen goods only changes the border searches, so it neither prevents the karma nor this achievement. The cheat Stolen goods stay (`NoKarma`, Cheat > World) replaces the call `this.SavingStolenGoods()` in `mainMenu.SaveInventory` with `CheatNoKarma.SavingStolenGoods(this)`, which calls it only with the cheat off: the goods stay and the achievement cannot be earned while it is on.
 
 ## Weather
 
@@ -154,8 +154,14 @@ Game behavior behind the mod Fixed time of day and its implementation, derived f
 
 ## Longer view distance
 
-Source: `src/Game/World/GfxViewDistance.cs`, `src/Game/World/GfxViewDistance.Info.cs`. A Graphics & Sound mod: it changes only what is drawn. Not checked in game.
+Source: `src/Game/World/GfxViewDistance.cs`, `src/Game/World/GfxViewDistance.Info.cs`. A Graphics mod: it changes only what is drawn. Not checked in game.
 
 - How far the player sees is set by the player camera's far clip plane, the fog, and the quality level's LOD bias and shadow distance. The far clip plane, the culling distances, and the quality tables are scene and engine data; no game code changes them. The fog density is set only by `DNC_DayNight.ApplyEnvironmentState` (Assembly-CSharp-firstpass) per time of day and weather, which also reads it back. The routes are built completely at the start of a drive (`RouteGenerator.SpawnRoute1..3`), so nothing streams in with distance.
 - The mod (`src/Game/World/GfxViewDistance.cs`): at the start of the game scene it doubles the camera's far clip plane and `QualitySettings.lodBias`, and a component on the camera halves `RenderSettings.fogDensity` while the camera renders (`OnPreRender`, restored in `OnPostRender`), so the game always reads its own value. Shadows are left as they are. With mod messages on it logs the original values to `output_log.txt`.
 - It can lower the frame rate. If the fog is linear rather than exponential, halving the density has no effect (the log line names the fog mode).
+
+## ???
+
+Source: `src/Game/World/SfxMotelNeighbours.cs`, `src/Game/World/SfxMotelNeighbours.Patch.cs`.
+
+- "???" (`MotelNeighbours`, Sound > World): a prefix `SfxMotelNeighbours.BeforeKnock` on `doorKnocking.Trigger` rolls once per door, at its first knock, whether its guests are busy (a chance of 1 in 20), for every door other than the player's room (`MotelLogic.roomNumber`, chosen when the motel starts, so known before check-in; the `doorKnocking` sits two levels above `roomDoors[i]`). Like the guest types ([motel.md](motel.md#motel-guests-give-money)), the result stays for that door until the game is loaded again or another motel is reached (new door objects). At every knock on a busy door `personalityType` is 0 for that knock, so nobody answers and no money comes, and 0.9 s after the knock (just before the 1.0 s knock sound ends) the door's `AudioSource` plays `CarPerformance.shakeSFX` (`178847__j1987__squeeks`, the car's springy squeak when its load changes) three times. The guest's own type comes back in the next frame.

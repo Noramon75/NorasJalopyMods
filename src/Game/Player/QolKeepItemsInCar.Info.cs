@@ -5,7 +5,7 @@ namespace NorasJalopyMods
     {
         internal static readonly ModInfo Info = new ModInfo
         {
-            Key = ModKeys.KeepItemsInCar, Name = "Keep items when getting in", Tab = ModTab.QualityOfLife, Category = "Car", Warning = true,
+            Key = ModKeys.KeepItemsInCar, Name = "Keep items when getting into the car", Tab = ModTab.QualityOfLife, Category = "Player", Warning = true,
             WarningText = "Held items stay in your hands while you drive; heavy items and loose ones may behave oddly.",
             Description = "Getting into the car keeps the items in your hands.",
         };

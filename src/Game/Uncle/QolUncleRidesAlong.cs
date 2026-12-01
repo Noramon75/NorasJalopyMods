@@ -4,7 +4,7 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Uncle rides along (Quality of Life > Driving): after the story the uncle sits in the
+    // Uncle rides along (QoL > Uncle): after the story the uncle sits in the
     // passenger seat again, and his suitcase there is hidden (docs/game/uncle.md).
     //
     // The story is over when UncleLogic.uncleGoneForever is set: in the night in Istanbul on the

@@ -50,9 +50,9 @@ namespace NorasJalopyMods
         const int RowFont = 24;
         const float StatusY = -400f;
         const int TextFont = 22;
-        // Overview: the areas like the main page's entries, the legend below them.
+        // Overview: the areas like the main page's entries, the legend LegendGap below the last one.
         const float AreaTop = 237f;
-        const float LegendTop = 40f;
+        const float LegendGap = 71f;
         // An open drop-down stays between these heights, inside the paper above the button strip.
         const float ListTop = 440f;
         const float ListBottom = -425f;
@@ -281,11 +281,12 @@ namespace NorasJalopyMods
                 "[ffb000](!)[-] the app shows a warning for this mod     [ff7070](achievement)[-] may cost a Steam achievement",
                 "[a0a0a0](new places)[-] for what the game generates from then on: routes, shops, wrecks, the scrapyard, the motel, the catalogue",
             };
+            float legendTop = AreaTop - view.Tabs.Count * entryStep - LegendGap;
             for (int i = 0; i < legend.Length; i++)
             {
                 MenuRow line = MenuRow.Text(text, overview.transform, "NJM_Legend" + i);
                 line.Label.fontSize = TextFont;
-                LeftColumn(line, entryLeft, LegendTop - i * RowStep, Mathf.RoundToInt(Right - entryLeft));
+                LeftColumn(line, entryLeft, legendTop - i * RowStep, Mathf.RoundToInt(Right - entryLeft));
                 line.SetText(legend[i]);
             }
 

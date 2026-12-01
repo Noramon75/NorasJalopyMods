@@ -1,6 +1,6 @@
 # Economy
 
-Mods of the money (`src/Game/Economy`): Infinite money. Facts are derived from the code and the scene data of game 1.0 unless a check in game is named. The app's category Money also holds Shops buy every good ([shops.md](shops.md#shops-buy-every-good)) and Motel guests give money ([motel.md](motel.md#motel-guests-give-money)). The prices of the trade goods per country and economy state: [trade-prices.md](../trade-prices.md).
+Mods of the money (`src/Game/Economy`): Infinite money. Facts are derived from the code and the scene data of game 1.0 unless a check in game is named. The other money mods: Shops buy every good ([shops.md](shops.md#shops-buy-every-good)) and Motel guests give money ([motel.md](motel.md#motel-guests-give-money)). The prices of the trade goods per country and economy state: [trade-prices.md](../trade-prices.md).
 
 ## Infinite money
 

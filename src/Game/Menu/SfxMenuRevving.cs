@@ -4,7 +4,7 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Revving in the main menu (Graphics & Sound > Sounds): five seconds after the title screen
+    // Revving in the main menu (Sound > Menu): five seconds after the title screen
     // opens, the Laika's engine starts; then every 3 to 6 seconds it revs in one of a few rhythms
     // ("brum", "brum brum", "brum brum bruuum", "bruuuuuuuuum", each "u" about a second). A
     // rhythm starts only after the previous one has ended.

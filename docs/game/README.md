@@ -4,22 +4,21 @@ One document per entity folder of `src/Game`: the game behavior the entity's mod
 
 | Document | Folder | Mods |
 |---|---|---|
-| [car.md](car.md) | `src/Game/Car` | No engine wear or window cracks, No tyre wear, Unlimited fuel and oil, Unlimited water, Unlimited battery charge, No battery drain while the engine runs, Car never dirty, No particles from the car, Map distance on odometer, Odometer fix, Automatic ignition, Close boot and bonnet when driving off, Close doors when driving off, Insert the key when getting in, Wing mirror position, Paint the whole car, Laika driver |
+| [car.md](car.md) | `src/Game/Car` | No engine wear or window cracks, No tyre wear, Unlimited fuel and oil, Unlimited water, Unlimited battery charge, No battery drain while the engine runs, Car never dirty, No particles from the car, Map distance on odometer, Odometer fix, Automatic ignition, Close boot and bonnet when driving off, Close doors when driving off, Insert the key when getting in, Wing mirror position, Paint the whole car, Laika driver, Third-person view |
 | [driving.md](driving.md) | `src/Game/Driving` | Less slope braking, Minimum uphill speed, High acceleration, No tilt in mid-air |
 | [border.md](border.md) | `src/Game/Border` | No border search, No border fines, Ignore stolen goods, Automatic passport handover, Automatic fine payment, Drive on after border control |
 | [route.md](route.md) | `src/Game/Route` | Automatic route selection, Close map after route selection, Route info, Reroll routes |
-| [world.md](world.md) | `src/Game/World` | World info, Door icons, Open all doors, Scrapyard gate always works, No illegal goods, Stolen goods stay, Weather, Fixed time of day, Longer view distance |
+| [world.md](world.md) | `src/Game/World` | World info, Door icons, Open all doors, Scrapyard gate always works, No illegal goods, Stolen goods stay, Weather, Fixed time of day, Longer view distance, ??? |
 | [loot.md](loot.md) | `src/Game/Loot` | Crate and wreck markers, Scrapyard parts, Fully stocked wrecks, Fix: Error in wreck generation |
-| [motel.md](motel.md) | `src/Game/Motel` | Always room 1A, Motel guests give money, ??? |
+| [motel.md](motel.md) | `src/Game/Motel` | Always room 1A, Motel guests give money |
 | [home.md](home.md) | `src/Game/Home` | Silent alarm clock, Laika shop in Berlin |
 | [shops.md](shops.md) | `src/Game/Shops` | Four tyres per kind, Shops buy every good |
 | [laika-dealer.md](laika-dealer.md) | `src/Game/LaikaDealer` | All extras in every Laika shop, More paints and decals, Can't buy extras twice |
 | [decorations.md](decorations.md) | `src/Game/Decorations` | Mini Laika (no switch), Hide back seat bundle |
 | [items.md](items.md) | `src/Game/Items` | Unlimited repair kit, Super repair kit, Unlimited tyre repair kit, Tyre repair kit always repairs, Repaired parts gain value, Unlimited sponge, Super cleaner, Weightless items, Basket collects, Price ratings, Buy and sell value |
-| [player.md](player.md) | `src/Game/Player` | Third-person view, Keep items when getting in |
+| [player.md](player.md) | `src/Game/Player` | Keep items when getting into the car |
 | [controls.md](controls.md) | `src/Game/Controls` | Extra key bindings |
 | [uncle.md](uncle.md) | `src/Game/Uncle` | Uncle rides along |
 | [economy.md](economy.md) | `src/Game/Economy` | Infinite money |
 | [menu.md](menu.md) | `src/Game/Menu` | Fix: Pre-compile game code, Revving in the main menu, Pause menu layout and Mod menu in the pause menu (no switch) |
 
-The app groups some mods differently from their entity: its category Money holds Infinite money, Shops buy every good, and Motel guests give money ([economy.md](economy.md)); World access holds Open all doors, Scrapyard gate always works, and Laika shop in Berlin.

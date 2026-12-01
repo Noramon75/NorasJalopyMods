@@ -15,7 +15,7 @@ Use
 1. Unpack this folder anywhere and start NorasJalopyMods.exe.
 2. Choose the folder of Jalopy (the one with Jalopy.exe). Installations in your Steam
    libraries are offered. Only game version 1.0 is supported.
-3. Select mods in the tabs Quality of Life, Cheats, and Graphics & Sound and click Apply.
+3. Select mods in the tabs Stability & Fix, QoL, Cheat, Graphics, and Sound and click Apply.
    Mods that cannot be combined are greyed out; the tooltip says why.
 4. Click Start game. Changes made in the app take effect at the next game start.
 

@@ -10,7 +10,8 @@ using NorasJalopyMods.Core;
 namespace NorasJalopyMods.App
 {
     // Main window (fixed 800x800): the game folder and its state in the tab Game (with Restore
-    // original and the save folder), the mods in the tabs Quality of Life, Economy (hidden while empty), and Cheats,
+    // original and the save folder), the mods in their tabs (ModView: Stability & Fix, QoL, Economy while it
+    // has mods, Cheat, Graphics, Sound), then About,
     // the debug switches and the buttons Apply, Reset, and Start game below, and a status line at the bottom.
     internal sealed class MainForm : Form
     {
@@ -71,9 +72,8 @@ namespace NorasJalopyMods.App
 
         void BuildLayout()
         {
-            // Tab order: Game, Quality of Life, Economy, Cheats; Graphics added last;
-            // About after Graphics, shown as "Graphics & Sound" since sound mods
-            // joined it. A tab without mods (Economy in 2.0) is not shown.
+            // Tab order: Game, the mod tabs in ModView's order, About. A tab without mods (Economy)
+            // is not shown.
             var tabs = new TabControl { Dock = DockStyle.Fill };
             tabs.TabPages.Add(BuildGameTab());
             foreach (var page in modTabs.Build(tab => tab == ModTab.Cheats ? BuildOneTimeGroup() : null)) { tabs.TabPages.Add(page); }
@@ -437,7 +437,7 @@ namespace NorasJalopyMods.App
             choiceBoxes.Where(c => c.Value.SelectedIndex > 0).ToDictionary(c => c.Key, c => c.Value.Mod.Options[c.Value.SelectedIndex].Value),
             moreDetailsBox.Checked);
 
-        // One line per tab with mods ("Quality of Life: 3 / 25"), then the total in italics. The
+        // One line per tab with mods ("QoL: 3 / 25"), then the total in italics. The
         // "Select all" switches are not mods and do not count.
         void UpdateModCounts(ModSettings current)
         {
@@ -783,7 +783,7 @@ namespace NorasJalopyMods.App
             // mod against it stays opt-in, so a game started with mods and without it gets a hint.
             if (saved.NeedsPreCompileHint(Catalog))
             {
-                MessageBox.Show(this, "The game may crash, for example when you get into the car.\nIf it does, switch on " + Catalog.PreCompile.Name + " (Quality of Life > Stability).",
+                MessageBox.Show(this, "The game may crash, for example when you get into the car.\nIf it does, switch on " + Catalog.PreCompile.Name + " (Stability & Fix).",
                     Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             try

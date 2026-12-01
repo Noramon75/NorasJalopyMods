@@ -3,7 +3,7 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Reroll routes (Quality of Life > Border & routes): a die on the travel book's route page; a
+    // Reroll routes (QoL > Route): a die on the travel book's route page; a
     // click on it rolls the three routes anew. In the game the only reroll is the direction switch
     // ("head back", MapRelay route 8, which calls MapLogic.ChangeMap1/ChangeMap2), and that switch
     // refuses in Berlin (no way back) and has nothing to switch to in Istanbul (no way on).

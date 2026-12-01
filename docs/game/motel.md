@@ -1,6 +1,6 @@
 # Motel
 
-Mods of the motel (`src/Game/Motel`): Always room 1A, Motel guests give money, and "???". Facts are derived from the code and the scene data of game 1.0 unless a check in game is named. Not checked in game: Always room 1A and Motel guests give money.
+Mods of the motel (`src/Game/Motel`): Always room 1A and Motel guests give money ("???" acts at the motel doors too; it is in [world.md](world.md)). Facts are derived from the code and the scene data of game 1.0 unless a check in game is named. Not checked in game: Always room 1A and Motel guests give money.
 
 ## The motel in the game
 
@@ -15,12 +15,6 @@ Source: `src/Game/Motel/QolMotelRoom1A.cs`, `src/Game/Motel/QolMotelRoom1A.Patch
 
 ## Motel guests give money
 
-Source: `src/Game/Motel/CheatMotelGuestMoney.cs`, `src/Game/Motel/CheatMotelGuestMoney.Patch.cs`. The app lists it in the category Money, with the other money mods of [economy.md](economy.md).
+Source: `src/Game/Motel/CheatMotelGuestMoney.cs`, `src/Game/Motel/CheatMotelGuestMoney.Patch.cs`.
 
 - Motel guests give money: always makes every guest shady (roll 0); never turns shady guests silent (roll 99), not angry, so the border search chance does not rise; at random is the game.
-
-## ???
-
-Source: `src/Game/Motel/SfxMotelNeighbours.cs`, `src/Game/Motel/SfxMotelNeighbours.Patch.cs`.
-
-- "???" (`MotelNeighbours`, Graphics & Sound > Sounds): a prefix `SfxMotelNeighbours.BeforeKnock` on `doorKnocking.Trigger` rolls once per door, at its first knock, whether its guests are busy (a chance of 1 in 20), for every door other than the player's room (`MotelLogic.roomNumber`, chosen when the motel starts, so known before check-in; the `doorKnocking` sits two levels above `roomDoors[i]`). Like the guest types, the result stays for that door until the game is loaded again or another motel is reached (new door objects). At every knock on a busy door `personalityType` is 0 for that knock, so nobody answers and no money comes, and 0.9 s after the knock (just before the 1.0 s knock sound ends) the door's `AudioSource` plays `CarPerformance.shakeSFX` (`178847__j1987__squeeks`, the car's springy squeak when its load changes) three times. The guest's own type comes back in the next frame.

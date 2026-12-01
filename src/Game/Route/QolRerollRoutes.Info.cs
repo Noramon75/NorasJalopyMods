@@ -5,7 +5,7 @@ namespace NorasJalopyMods
     {
         internal static readonly ModInfo Info = new ModInfo
         {
-            Key = ModKeys.RerollRoutes, Name = "Reroll routes", Tab = ModTab.QualityOfLife, Category = "Border & routes",
+            Key = ModKeys.RerollRoutes, Name = "Reroll routes", Tab = ModTab.QualityOfLife, Category = "Route",
             Description = "A die in the travel book rolls the three routes anew while none is chosen.",
         };
     }

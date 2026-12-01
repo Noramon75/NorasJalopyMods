@@ -3,7 +3,7 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Close map after route selection (Quality of Life > Car): after the player chooses a route in
+    // Close map after route selection (QoL > Route): after the player chooses a route in
     // the open travel book, the book closes as with the close key (HelperPickUpKeys.CloseMap, the body of
     // MapLogic.Update's closing branch). It never opens the book.
     //

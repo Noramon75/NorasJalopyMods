@@ -5,7 +5,7 @@ namespace NorasJalopyMods
     {
         internal static readonly ModInfo Info = new ModInfo
         {
-            Key = ModKeys.DoorIcons, Name = "Door icons", Tab = ModTab.QualityOfLife, Category = "Information",
+            Key = ModKeys.DoorIcons, Name = "Door icons", Tab = ModTab.QualityOfLife, Category = "World",
             Description = "Marks openable doors with an exit sign. Also marks locked doors when Open all doors is on.",
             // Applies at the next scene: icons already shown stay until the next scene when switched off.
             Applies = ModApplies.NextScene,

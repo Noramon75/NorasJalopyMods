@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace NorasJalopyMods
 {
-    // All mods of this version, in display order. Keys are the mods.ini keys (ModKeys).
+    // All mods of this version (the display order is ModView's). Keys are the mods.ini keys (ModKeys).
     public sealed class ModCatalog
     {
         public ModCatalog(IEnumerable<ModInfo> mods)
