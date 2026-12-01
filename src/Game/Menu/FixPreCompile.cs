@@ -19,13 +19,16 @@ namespace NorasJalopyMods
     {
         static bool done;
 
-        // The game's code and the engine and script runtimes it calls. All loaded assemblies were
-        // tried and crashed: compiling System.Drawing runs class constructors that load native
-        // libraries. The .NET base libraries are left out for the same reason.
+        // The game's code, the engine and script runtimes it calls, and the pathfinding plugin's
+        // libraries: AstarPath.Awake reads its graphs through them (JSON in a zip) every time the game
+        // scene starts, so left out they were compiled at that moment, far from the rest, and a load
+        // after a long stay on the title screen could crash there. All loaded assemblies were tried
+        // and crashed: compiling System.Drawing runs class constructors that load native libraries.
+        // The .NET base libraries are left out for the same reason.
         static readonly string[] Assemblies =
         {
             "Assembly-UnityScript", "Assembly-UnityScript-firstpass", "Assembly-CSharp", "Assembly-CSharp-firstpass", "NorasJalopyMods.Game",
-            "UnityEngine", "Boo.Lang", "UnityScript.Lang",
+            "UnityEngine", "Boo.Lang", "UnityScript.Lang", "Pathfinding.JsonFx", "Pathfinding.Ionic.Zip.Reduced",
         };
 
         // From MenuStart.Attach (start of MainMenuBook.Start, the title screen), once per game session.
