@@ -79,11 +79,14 @@ namespace NorasJalopyMods
         // Grip points on the rim: angle above the horizontal, and the share of the wheel mesh's
         // largest extent at the middle of the rim (game 1.0: the mesh is a flat ring around its
         // origin, outer radius 1.11, most rim vertices at 1.07 mesh units).
-        const float GripAngle = 30f;
+        internal static float GripAngle = 30f;
         const float RimShare = 0.96f;
         // The wrist stays this share of the hand's length short of the rim, towards the shoulder,
-        // so that the hand lies on the rim instead of reaching past it.
-        const float WristShort = 0.6f;
+        // so that the rim lies under the palm and the knuckles and the fingers close around it
+        // (with the fingers curled, Curl): from 0.9 on the rim went through the fingers, at 0.7
+        // and less the finger tips stood out past it. The debug console's "driver short" sets it
+        // for trying.
+        internal static float WristShort = 0.8f;
         // Clearance of a leg below the rim, as a share of the rim's radius, and the most a thigh is
         // turned down.
         const float LegClearance = 0.15f;
@@ -114,6 +117,12 @@ namespace NorasJalopyMods
         Quaternion lapRotation;
         // Arms: upper arm, forearm, hand (the left forearm bone is called L_HandIK).
         Transform[] leftArm;
+        // The thumbs hang from the forearms in this skeleton, not from the hands; their resting
+        // place on the forearm, since the hand's twist moves them.
+        Transform leftThumb;
+        Transform rightThumb;
+        Vector3 leftThumbRest;
+        Vector3 rightThumbRest;
         Transform[] rightArm;
         // Mirrored right arm: left and right bones in parent-first order, and per pair the turn from
         // the mirrored left bone's frame to the right bone's own (from the bind pose).
@@ -234,6 +243,10 @@ namespace NorasJalopyMods
             lapRotation = Quaternion.Inverse(holder.rotation) * uncleSeat.rotation;
             leftArm = Chain(pelvis, "UpperBack/L_Arm", "UpperBack/L_Arm/L_HandIK", "UpperBack/L_Arm/L_HandIK/L_Hand");
             rightArm = Chain(pelvis, "UpperBack/R_Arm", "UpperBack/R_Arm/R_ForeArm", "UpperBack/R_Arm/R_ForeArm/R_Hand");
+            leftThumb = pelvis.Find("UpperBack/L_Arm/L_HandIK/L_ThumbKnuckle");
+            rightThumb = pelvis.Find("UpperBack/R_Arm/R_ForeArm/R_ThumbKnuckle");
+            if (leftThumb != null) { leftThumbRest = leftThumb.localPosition; }
+            if (rightThumb != null) { rightThumbRest = rightThumb.localPosition; }
             PrepareMirror();
             leftLeg = Chain(pelvis, "L_Thigh", "L_Thigh/L_shin", "L_Thigh/L_shin/L_shin_001");
             rightLeg = Chain(pelvis, "R_Thigh", "R_Thigh/R_Shin", "R_Thigh/R_Shin/R_Shin_001");
@@ -281,6 +294,22 @@ namespace NorasJalopyMods
             reportAfterSettle = true;
         }
 
+        // Debug console (driver arm): 1 hides the left arm, 2 the right one, 0 none.
+        internal static int HiddenArm = 0;
+        Vector3 armScale = Vector3.one;
+        int armHidden;
+
+        void HideArm()
+        {
+            if (leftArm == null || rightArm == null) { return; }
+            if (armHidden != 0 && armHidden != HiddenArm) { (armHidden == 1 ? leftArm : rightArm)[0].localScale = armScale; armHidden = 0; }
+            if (HiddenArm == 0 || armHidden == HiddenArm) { if (armHidden != 0) { (armHidden == 1 ? leftArm : rightArm)[0].localScale = Vector3.zero; } return; }
+            Transform upper = (HiddenArm == 1 ? leftArm : rightArm)[0];
+            armScale = upper.localScale;
+            upper.localScale = Vector3.zero;
+            armHidden = HiddenArm;
+        }
+
         // After the Animator: the arms onto the wheel while driving, and the first placement onto
         // the seat once the seated pose has been applied.
         void LateUpdate()
@@ -301,6 +330,8 @@ namespace NorasJalopyMods
                 if (mirrorLeft != null) { MirrorRightArm(); }
                 else { Grip(rightArm, 1f); }
             }
+            // After the solve, which reads both arms (the right one mirrors the left).
+            HideArm();
             if (settle <= 0 || --settle > 0) { return; }
             Vector3 hips = holder.InverseTransformPoint(pelvis.position);
             if (pose == 0 && !lapPelvisKnown)
@@ -338,6 +369,31 @@ namespace NorasJalopyMods
                 + ", knees " + At(leftLeg == null ? null : leftLeg[1]) + " " + At(rightLeg == null ? null : rightLeg[1])
                 + ", leg turns " + leftTurn.ToString("0.0") + " " + rightTurn.ToString("0.0")
                 + ", bone scale thigh " + Size(pelvis.Find("L_Thigh")) + " upper arm " + Size(leftArm == null ? null : leftArm[0]));
+        }
+
+        // Debug console (driver pose): the steering wheel (pivot, the middle of its drawn mesh,
+        // its axis), the grip points, and per arm shoulder, elbow, wrist, and finger tip, in
+        // FrameHolder space, with the wrist's distance to its grip point.
+        internal string PoseReport()
+        {
+            if (wheel == null || leftArm == null || rightArm == null) { return "driver: no wheel or arms"; }
+            Renderer r = wheel.GetComponentInChildren(typeof(Renderer)) as Renderer;
+            var sb = new System.Text.StringBuilder();
+            sb.Append("wheel pivot ").Append(At(wheel)).Append(", drawn middle ").Append(r == null ? "-" : AtPoint(r.bounds.center))
+              .Append(", axis ").Append(holder.InverseTransformDirection(wheel.forward).ToString("F2")).Append(", rim ").Append(rim.ToString("0.000")).Append(", pose ").Append(pose);
+            sb.Append("\nsettings: grip ").Append(GripAngle).Append(", short ").Append(WristShort).Append(", curl ").Append(CurlKnuckle).Append(" ").Append(CurlFinger)
+              .Append(", twist ").Append(HandTwist).Append(", elbow ").Append(ElbowTurn).Append(", thumb ").Append(ThumbKnuckle).Append(" ").Append(ThumbJoint);
+            for (int s = 0; s < 2; s++)
+            {
+                Transform[] arm = s == 0 ? leftArm : rightArm;
+                Vector3 grip = GripPoint(s == 0 ? -1f : 1f, 0f);
+                Transform tip = arm[2];
+                while (tip.childCount > 0) { tip = tip.GetChild(tip.childCount - 1); }
+                sb.Append("\n").Append(s == 0 ? "left" : "right").Append(": grip ").Append(AtPoint(grip)).Append(", shoulder ").Append(At(arm[0])).Append(", elbow ").Append(At(arm[1]))
+                  .Append(", wrist ").Append(At(arm[2])).Append(", tip ").Append(At(tip)).Append(" (").Append(tip.name).Append(")")
+                  .Append(", wrist to grip ").Append((holder.InverseTransformPoint(arm[2].position) - holder.InverseTransformPoint(grip)).ToString("F3"));
+            }
+            return sb.ToString();
         }
 
         string At(Transform t)
@@ -435,7 +491,114 @@ namespace NorasJalopyMods
             Vector3 onRim = GripPoint(side, 0f);
             Vector3 target = onRim + (arm[0].position - onRim).normalized * (hand * WristShort);
             Vector3 pole = -holder.up + holder.right * (side * 0.5f);
+            if (ElbowTurn != 0f) { pole = TurnElbow(arm[0].position, target, pole, side); }
             Reach(arm[0], arm[1], arm[2], target, pole);
+            Transform thumb = side < 0f ? leftThumb : rightThumb;
+            if (thumb != null) { thumb.localPosition = side < 0f ? leftThumbRest : rightThumbRest; }
+            // The hand turned about the wheel's axis at the wrist (counterclockwise as the driver
+            // sees it for a positive angle), the thumb with it; the right hand gets the mirror
+            // image (MirrorRightArm).
+            if (HandTwist != 0f)
+            {
+                Quaternion q = Quaternion.AngleAxis(HandTwist, wheel.forward);
+                arm[2].rotation = q * arm[2].rotation;
+                if (thumb != null)
+                {
+                    thumb.position = arm[2].position + q * (thumb.position - arm[2].position);
+                    thumb.rotation = q * thumb.rotation;
+                }
+            }
+            Curl(knuckle, onRim);
+            CurlThumb(thumb, onRim);
+        }
+
+        // Thumb bent at its two joints about the rim's tangent at the grip, towards the rim for
+        // positive angles (degrees): turned with the hand it already lies along the rim, so it
+        // closes only slightly at the knuckle. The debug console's "driver thumb" sets them for
+        // trying.
+        internal static float ThumbKnuckle = 1f;
+        internal static float ThumbJoint = 0f;
+
+        void CurlThumb(Transform thumb, Vector3 onRim)
+        {
+            if (thumb == null || thumb.childCount == 0 || (ThumbKnuckle == 0f && ThumbJoint == 0f)) { return; }
+            Transform joint = thumb.GetChild(0);
+            Vector3 axis = wheel.forward;
+            Vector3 radial = onRim - wheel.position;
+            radial -= Vector3.Project(radial, axis);
+            Vector3 tangent = Vector3.Cross(axis, radial).normalized;
+            // Which way closes: the one a small turn at the knuckle brings the tip nearer the rim.
+            // The tip is taken one segment past the last bone (it has no child).
+            Quaternion k0 = thumb.rotation;
+            float near = 0f;
+            for (int i = 0; i < 2; i++)
+            {
+                float sign = i == 0 ? 1f : -1f;
+                thumb.rotation = Quaternion.AngleAxis(sign * 10f, tangent) * k0;
+                Vector3 tip = joint.position + (joint.position - thumb.position);
+                float d = (tip - onRim).sqrMagnitude;
+                near = i == 0 ? d : (d < near ? -1f : 1f);
+            }
+            Quaternion j0 = Quaternion.Inverse(k0) * joint.rotation;
+            thumb.rotation = Quaternion.AngleAxis(near * ThumbKnuckle, tangent) * k0;
+            joint.rotation = Quaternion.AngleAxis(near * ThumbJoint, tangent) * (thumb.rotation * j0);
+        }
+
+        // Degrees the hand is turned about the wheel's axis at the wrist: clockwise by 10 as the
+        // driver sees it, so that the palm follows the rim's curve instead of crossing it. The
+        // debug console's "driver twist" sets it for trying.
+        internal static float HandTwist = -10f;
+
+        // Degrees the elbow is turned about the line from the shoulder to the wrist, outwards
+        // (away from the car's middle) for a positive angle; the wrist stays where it is. The
+        // debug console's "driver elbow" sets it for trying.
+        internal static float ElbowTurn = 10f;
+
+        // The pole turned by ElbowTurn about the shoulder-wrist line; the way that moves it towards
+        // the arm's side counts as outwards.
+        Vector3 TurnElbow(Vector3 shoulder, Vector3 target, Vector3 pole, float side)
+        {
+            Vector3 dir = (target - shoulder).normalized;
+            Vector3 outwards = holder.right * side;
+            Vector3 plus = Quaternion.AngleAxis(1f, dir) * pole;
+            float sign = Vector3.Dot(plus - pole, outwards) >= 0f ? 1f : -1f;
+            return Quaternion.AngleAxis(sign * ElbowTurn, dir) * pole;
+        }
+
+        // Fingers bent around the rim: the knuckle and the finger joint turn about the rim's
+        // tangent at the grip (see Curl for which way). The knuckle stays straight and the finger
+        // joint alone closes over the rim: bent at the knuckle as well, the fingers stood off the
+        // rim, and from about 70 degrees there their tips came up through it. Degrees; the debug
+        // console's "driver curl" sets them for trying.
+        internal static float CurlKnuckle = 0f;
+        internal static float CurlFinger = 30f;
+
+        void Curl(Transform knuckle, Vector3 onRim)
+        {
+            if (knuckle == null || knuckle.childCount == 0) { return; }
+            Transform finger = knuckle.GetChild(0);
+            Vector3 axis = wheel.forward;
+            Vector3 radial = onRim - wheel.position;
+            radial -= Vector3.Project(radial, axis);
+            Vector3 tangent = Vector3.Cross(axis, radial).normalized;
+            // Both ways are tried in full; the one kept leaves the finger tip nearest to the rim's
+            // far side, behind it as seen from the driver and a little inwards, so the fingers close
+            // around the rim instead of bending outwards. The tip is taken one finger segment past
+            // the finger bone (the bone has no child).
+            Vector3 behind = onRim - axis * (rim * 0.08f) - radial.normalized * (rim * 0.05f);
+            Quaternion k0 = knuckle.rotation, f0 = finger.rotation;
+            float best = float.MaxValue, bestSign = 1f;
+            for (int i = 0; i < 2; i++)
+            {
+                float sign = i == 0 ? 1f : -1f;
+                knuckle.rotation = Quaternion.AngleAxis(sign * CurlKnuckle, tangent) * k0;
+                finger.rotation = Quaternion.AngleAxis(sign * CurlFinger, tangent) * f0;
+                Vector3 tip = finger.position + (finger.position - knuckle.position);
+                float d = (tip - behind).sqrMagnitude;
+                if (d < best) { best = d; bestSign = sign; }
+            }
+            knuckle.rotation = Quaternion.AngleAxis(bestSign * CurlKnuckle, tangent) * k0;
+            finger.rotation = Quaternion.AngleAxis(bestSign * CurlFinger, tangent) * f0;
         }
 
         // The right arm as the mirror image of the left one (see the class comment).
@@ -451,6 +614,12 @@ namespace NorasJalopyMods
             Reach(rightArm[0], rightArm[1], rightArm[2], target, rightArm[1].position - rightArm[0].position);
             // Hand, fingers, and thumb (pairs from the forearm's children on) as mirrored above.
             for (int i = 2; i < n; i++) { mirrorRight[i].rotation = Mirror(mirrorLeft[i].rotation, holder.right) * mirrorFix[i]; }
+            // The thumb's place, moved by the hand's twist, mirrored about the wrist.
+            if (leftThumb != null && rightThumb != null)
+            {
+                rightThumb.localPosition = rightThumbRest;
+                if (HandTwist != 0f) { rightThumb.position = rightArm[2].position + Reflect(leftThumb.position - leftArm[2].position, n0); }
+            }
         }
 
         // Left and right arm bones by name, parent first.

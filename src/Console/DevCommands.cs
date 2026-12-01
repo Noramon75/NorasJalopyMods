@@ -38,6 +38,45 @@ namespace NorasJalopyMods
                 case "perf": return DevPerf.Start(a);
                 case "jit": return DevJit.Run(a);
                 case "dialogs": return Dialogs(a);
+                case "driver":
+                    if (a.Length > 1 && a[1].ToLowerInvariant() == "pose")
+                    {
+                        LaikaDriverSeat seat = UnityEngine.Object.FindObjectOfType(typeof(LaikaDriverSeat)) as LaikaDriverSeat;
+                        return seat == null ? "no Laika driver" : seat.PoseReport();
+                    }
+                    if (a.Length > 2 && a[1].ToLowerInvariant() == "twist")
+                    {
+                        LaikaDriverSeat.HandTwist = Number(a[2]);
+                        return "driver: hands turned " + a[2] + " degrees about the wheel's axis";
+                    }
+                    if (a.Length > 3 && a[1].ToLowerInvariant() == "thumb")
+                    {
+                        LaikaDriverSeat.ThumbKnuckle = Number(a[2]);
+                        LaikaDriverSeat.ThumbJoint = Number(a[3]);
+                        return "driver: thumb bent " + a[2] + " and " + a[3] + " degrees towards the rim";
+                    }
+                    if (a.Length > 2 && a[1].ToLowerInvariant() == "elbow")
+                    {
+                        LaikaDriverSeat.ElbowTurn = Number(a[2]);
+                        return "driver: elbows turned " + a[2] + " degrees outwards about the shoulder-wrist line";
+                    }
+                    if (a.Length > 2 && a[1].ToLowerInvariant() == "grip")
+                    {
+                        LaikaDriverSeat.GripAngle = Number(a[2]);
+                        return "driver: grip " + a[2] + " degrees above the horizontal";
+                    }
+                    if (a.Length > 2 && a[1].ToLowerInvariant() == "short")
+                    {
+                        LaikaDriverSeat.WristShort = Number(a[2]);
+                        return "driver: wrist " + a[2] + " hand lengths short of the rim";
+                    }
+                    if (a.Length > 3 && a[1].ToLowerInvariant() == "curl")
+                    {
+                        LaikaDriverSeat.CurlKnuckle = Number(a[2]);
+                        LaikaDriverSeat.CurlFinger = Number(a[3]);
+                        return "driver: fingers curled " + a[2] + " / " + a[3] + " degrees";
+                    }
+                    return a.Length > 2 && a[1].ToLowerInvariant() == "arm" ? DriverArm(a[2]) : DevHelp.Usage("driver");
                 case "minilaika": return a.Length > 1 && a[1].ToLowerInvariant() == "dump"
                     ? MiniLaikaModel.DumpParts(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Settings.FilePath), "minilaika-parts.txt"))
                     : DevHelp.Usage("minilaika");
@@ -332,6 +371,21 @@ namespace NorasJalopyMods
             return "dialogs: lines continue after " + QolAutoDialogs.TestWait.ToString("0.0#", CultureInfo.InvariantCulture) + " s";
         }
 
+        static Vector3 camUp = Vector3.up;
+
+        // driver arm left|right|none: hides one arm of the Laika driver (with its hand), to judge
+        // the other one's grip on the steering wheel.
+        static string DriverArm(string side)
+        {
+            switch (side.ToLowerInvariant())
+            {
+                case "left": LaikaDriverSeat.HiddenArm = 1; return "driver: left arm hidden";
+                case "right": LaikaDriverSeat.HiddenArm = 2; return "driver: right arm hidden";
+                case "none": LaikaDriverSeat.HiddenArm = 0; return "driver: both arms shown";
+                default: return DevHelp.Usage("driver");
+            }
+        }
+
         static string Cam(string[] a)
         {
             Camera cam = Camera.main;
@@ -339,6 +393,8 @@ namespace NorasJalopyMods
             if (a.Length == 2 && a[1].ToLowerInvariant() == "off")
             {
                 if (camLooks.Count == 0 && camParent == null) { return "the camera is not parked"; }
+                DevCamHold held = cam.GetComponent(typeof(DevCamHold)) as DevCamHold;
+                if (held != null) { UnityEngine.Object.Destroy(held); }
                 cam.transform.parent = camParent;
                 cam.transform.localPosition = camLocalPosition;
                 cam.transform.localRotation = camLocalRotation;
@@ -369,6 +425,52 @@ namespace NorasJalopyMods
                 target = b.center;
                 at = b.center + from.normalized * Mathf.Max(b.size.magnitude * factor, 0.3f);
             }
+            else if (a.Length >= 4 && a[1].ToLowerInvariant() == "car")
+            {
+                // cam car <name> <front|back|left|right|top|below> [distance]: the object of that
+                // name in the player's car, seen along the car's own axes (FrameHolder: x right,
+                // y up, z front) from that side, distance in world units (default 2).
+                GameObject carObject = Scene.CarObject();
+                Transform holder = carObject == null || carObject.transform.parent == null ? null : carObject.transform.parent.parent;
+                if (holder == null) { return "no car"; }
+                Transform part = null;
+                foreach (Transform t in holder.GetComponentsInChildren<Transform>(true)) { if (t.name == a[2]) { part = t; break; } }
+                if (part == null) { return "no part named " + a[2] + " in the car"; }
+                Vector3 dir;
+                switch (a[3].ToLowerInvariant())
+                {
+                    case "front": dir = holder.forward; break;
+                    case "back": dir = -holder.forward; break;
+                    case "left": dir = -holder.right; break;
+                    case "right": dir = holder.right; break;
+                    case "top": dir = holder.up; break;
+                    case "below": dir = -holder.up; break;
+                    // Along the part's own forward axis (the steering wheel's turning axis), both ways.
+                    case "axis": dir = part.forward; break;
+                    case "-axis": dir = -part.forward; break;
+                    default: return DevHelp.Usage("cam");
+                }
+                float distance = a.Length > 4 ? Number(a[4]) : 2f;
+                // The middle of what is drawn (the steering wheel's pivot sits on its column), raised
+                // to its top edge along the car's up: the side views look level across the part's
+                // top, the views from above and below straight at its middle.
+                Vector3 centre = part.position;
+                float top = 0f;
+                Renderer[] drawn = part.GetComponentsInChildren<Renderer>();
+                if (drawn.Length > 0)
+                {
+                    Bounds b = drawn[0].bounds;
+                    foreach (Renderer r in drawn) { b.Encapsulate(r.bounds); }
+                    centre = b.center;
+                    Vector3 e = b.extents;
+                    Vector3 u = holder.up;
+                    top = Mathf.Abs(u.x) * e.x + Mathf.Abs(u.y) * e.y + Mathf.Abs(u.z) * e.z;
+                }
+                bool vertical = Mathf.Abs(Vector3.Dot(dir, holder.up)) > 0.9f;
+                target = vertical ? centre : centre + holder.up * top;
+                at = target + dir * distance;
+                camUp = vertical ? holder.forward : holder.up;
+            }
             else { return DevHelp.Usage("cam"); }
             if (camLooks.Count == 0 && camParent == null)
             {
@@ -383,7 +485,14 @@ namespace NorasJalopyMods
                 cam.transform.parent = null;
             }
             cam.transform.position = at;
-            cam.transform.rotation = Quaternion.LookRotation(target - at, Vector3.up);
+            cam.transform.rotation = Quaternion.LookRotation(target - at, camUp);
+            camUp = Vector3.up;
+            // While driving the game turns the camera back every frame; the pose is set again
+            // right before the camera renders.
+            DevCamHold hold = cam.GetComponent(typeof(DevCamHold)) as DevCamHold;
+            if (hold == null) { hold = cam.gameObject.AddComponent(typeof(DevCamHold)) as DevCamHold; }
+            hold.Position = cam.transform.position;
+            hold.Rotation = cam.transform.rotation;
             return "camera at " + At(at) + " looking at " + At(target);
         }
 
@@ -1222,6 +1331,23 @@ namespace NorasJalopyMods
         internal static string At(Vector3 p)
         {
             return p.x.ToString("0.0", CultureInfo.InvariantCulture) + " " + p.y.ToString("0.0", CultureInfo.InvariantCulture) + " " + p.z.ToString("0.0", CultureInfo.InvariantCulture);
+        }
+    }
+
+    // Keeps the parked camera (cam) where it was put: set again in LateUpdate and right before it
+    // renders, after the game's scripts have moved it.
+    public class DevCamHold : MonoBehaviour
+    {
+        public Vector3 Position;
+        public Quaternion Rotation;
+
+        void LateUpdate() { Apply(); }
+        void OnPreCull() { Apply(); }
+
+        void Apply()
+        {
+            transform.position = Position;
+            transform.rotation = Rotation;
         }
     }
 }

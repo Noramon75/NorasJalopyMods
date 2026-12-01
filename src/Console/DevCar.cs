@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
 using System.Text;
@@ -30,6 +31,37 @@ namespace NorasJalopyMods
 
         static readonly string[] PartNames = { "engine", "carburettor", "air filter", "ignition coil", "fuel tank", "battery", "water tank" };
 
+        static readonly List<Renderer> xrayHidden = new List<Renderer>();
+
+        // car xray on|off: every mesh of the car switched off except the steering wheel and the
+        // driver figure (Laika driver), to look at the driver's hands on the wheel from any side.
+        static string Xray(CarLogic car, bool on)
+        {
+            foreach (Renderer r in xrayHidden) { if (r != null) { r.enabled = true; } }
+            int restored = xrayHidden.Count;
+            xrayHidden.Clear();
+            if (!on) { return "car xray off (" + restored + " meshes shown again)"; }
+            Transform frame = car.transform;
+            Transform holder = frame.parent != null && frame.parent.parent != null ? frame.parent.parent : frame;
+            foreach (Component c in holder.GetComponentsInChildren(typeof(MeshRenderer), false))
+            {
+                var r = (Renderer)c;
+                if (!r.enabled || Kept(r.transform, car)) { continue; }
+                r.enabled = false;
+                xrayHidden.Add(r);
+            }
+            return "car xray on: " + xrayHidden.Count + " meshes hidden (steering wheel and driver kept)";
+        }
+
+        static bool Kept(Transform t, CarLogic car)
+        {
+            for (Transform p = t; p != null; p = p.parent)
+            {
+                if ((car.steeringWheel != null && p == car.steeringWheel.transform) || p.name.StartsWith("Laika_Driver", System.StringComparison.Ordinal)) { return true; }
+            }
+            return false;
+        }
+
         internal static string Run(string[] a)
         {
             CarLogic car = Scene.LogicOf(Scene.CarObject());
@@ -38,6 +70,7 @@ namespace NorasJalopyMods
             if (perf == null) { return "no CarPerformance"; }
             if (a.Length == 1) { return State(car, perf); }
             if (a.Length == 4 && a[1].ToLowerInvariant() == "drop") { return Drop(car, a[2], a[3]); }
+            if (a.Length == 3 && a[1].ToLowerInvariant() == "xray") { return Xray(car, a[2].ToLowerInvariant() == "on"); }
             if (a.Length != 3) { return DevHelp.Usage("car"); }
             float n;
             if (!float.TryParse(a[2], NumberStyles.Float, CultureInfo.InvariantCulture, out n)) { return "not a number: " + a[2]; }
