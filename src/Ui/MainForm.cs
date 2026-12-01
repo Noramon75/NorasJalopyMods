@@ -17,7 +17,7 @@ namespace NorasJalopyMods.App
         static readonly ModCatalog Catalog = ModCatalog.Current;
 
         readonly AppPaths paths;
-        readonly string modAssemblySource = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, PatchInfo.ModAssemblyFile);
+        readonly string modAssemblySource = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, Program.ModAssemblySourceFile);
         readonly ModTabs modTabs;
         Dictionary<string, ToggleSwitch> boxes => modTabs.Boxes;
         Dictionary<ToggleSwitch, List<string>> allBoxes => modTabs.AllBoxes;
@@ -595,18 +595,21 @@ namespace NorasJalopyMods.App
 
         // "up to date" when byte for byte the same as this app's; otherwise "different version" with
         // the installed one in brackets (VersionText.OfFile: product version and, for a package build,
-        // its build number; "2.x" when it cannot be read).
+        // its build number; "2.x" when it cannot be read). The mod file of the debug console build
+        // (NorasJalopyMods-dev.exe) is marked as such in both.
         string ModFileText()
         {
             if (!game.ModAssemblyPresent) { return "not installed"; }
             string installed = VersionText.Unknown;
+            bool debug = false;
             try
             {
                 FileVersionInfo info = FileVersionInfo.GetVersionInfo(game.ModAssemblyPath);
-                installed = VersionText.OfFile(info.ProductVersion, info.FileVersion);
+                installed = VersionText.OfFile(info.ProductVersion, info.FileVersion, info.Comments);
+                debug = VersionText.IsDebug(info.Comments);
             }
             catch (IOException) { }
-            if (ModAssemblyCurrent()) { return "up to date"; }
+            if (ModAssemblyCurrent()) { return debug ? "up to date, " + VersionText.DebugDescription : "up to date"; }
             return "different version (" + installed + ")";
         }
 
@@ -691,7 +694,7 @@ namespace NorasJalopyMods.App
             if (!File.Exists(modAssemblySource))
             {
                 AppLog.Log(Level.Error, "Apply refused: " + modAssemblySource + " is missing");
-                MessageBox.Show(this, PatchInfo.ModAssemblyFile + " is missing next to the app. Unpack the whole package again.", Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, Program.ModAssemblySourceFile + " is missing next to the app. Unpack the whole package again.", Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
             if (storyResetPending || portPending)

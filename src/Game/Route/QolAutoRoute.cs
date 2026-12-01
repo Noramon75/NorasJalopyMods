@@ -209,20 +209,22 @@ namespace NorasJalopyMods
 
         // label: where the choice was made, for the debug message ("Border", "Gate").
         [MethodImpl(MethodImplOptions.NoInlining)]
-        // True when a route was chosen here.
-        internal static bool ChooseRoute(RouteGenerator generator, string label)
+        // True when a route was chosen here. number: the route of the map to take (1 to 3), or 0 for
+        // the first one available.
+        internal static bool ChooseRoute(RouteGenerator generator, string label, int number = 0)
         {
             if (generator == null || generator.routeGenerated) { return false; }
             // On the last level (Istanbul) the way on has no routes; the way home has (MapLogic.ChangeMap1
             // switches the three route texts on there).
             if (generator.routeLevel == 6 && !generator.drivingTowardsHome) { return false; }
 
-            // The first route of the map (route 1, else the next one available).
+            // The first route of the map (route 1, else the next one available), or the one asked for.
             MapRelay chosen = null;
             foreach (GameObject text in new[] { generator.mapText1, generator.mapText2, generator.mapText3 })
             {
                 MapRelay relay = text == null ? null : text.GetComponent(typeof(MapRelay)) as MapRelay;
                 if (relay == null || relay.distance <= 0 || relay.mapIsLocked) { continue; }
+                if (number > 0 && relay.routeNumber != number) { continue; }
                 chosen = relay;
                 break;
             }

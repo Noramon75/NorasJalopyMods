@@ -55,6 +55,7 @@ scripts/package.sh
 - Both scripts pass their arguments to `dotnet`, for example `scripts/gate.sh -p:GameManaged=<path>`.
 - The version is `VersionPrefix`/`VersionSuffix` in `Directory.Build.props`; the window title shows it (`v2.0`, a preview `v2.0-prev`). A package build adds its build number (`v2.0 (Build: 84)`), counted up by every run of `scripts/package.sh` in the untracked file `.local/data/build-number`.
 - The patched game DLL must have a known hash (`src/Core/Patching/PatchInfo.cs`); when the hooks change, the tests print the new hash.
+- Debug console for local test builds only: `dotnet build src/Ui/NorasJalopyMods.csproj -c Release -p:DevConsole=true` builds the mod assembly with it and the app as `NorasJalopyMods-dev.exe` with `NorasJalopyMods.Game.dev.dll` (`src/Console`, [docs/dev-console.md](docs/dev-console.md)). Such a build must never be published; the gate checks that the normal Release build has no console.
 - The app icon is made from the game's Steam artwork and is not in the repository; the build embeds the file in the MSBuild property `AppIcon` (default `.local/data/app.ico`) when it exists, otherwise the app has the default icon.
 
 | Folder | Content |
@@ -63,10 +64,11 @@ scripts/package.sh
 | `src/Core` | app logic and patcher |
 | `src/Game` | the mod assembly loaded by the game: shared code in `Shared`, one folder per game entity with one file per mod |
 | `src/Shared` | sources compiled into Core and Game |
+| `src/Console` | the debug console of local test builds |
 | `tests/Core.Tests` | xUnit tests (.NET 10) |
 | `tests/Windows` | checks on .NET Framework 4.8 |
 | `scripts` | gate and package |
-| `docs` | architecture ([docs/architecture.md](docs/architecture.md), with the folders, the naming of the mod files, and how to add a mod), the mods by tab and by game entity, the one-time actions, and trade prices |
+| `docs` | architecture ([docs/architecture.md](docs/architecture.md), with the folders, the naming of the mod files, and how to add a mod), the mods by tab and by game entity, the debug console, the one-time actions, and trade prices |
 
 ## License
 

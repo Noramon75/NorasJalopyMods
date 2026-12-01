@@ -12,6 +12,15 @@
     <AppIcon Condition="'$(AppIcon)' == ''">$(MSBuildThisFileDirectory)../../.local/data/app.ico</AppIcon>
     <ApplicationIcon Condition="Exists('$(AppIcon)')">$(AppIcon)</ApplicationIcon>
   </PropertyGroup>
+  <!--
+    Local test build with the debug console (-p:DevConsole=true, see src/Game): the app is
+    NorasJalopyMods-dev.exe and takes its mod assembly from NorasJalopyMods.Game.dev.dll, so that
+    it can lie in one folder with the normal app. Release packages never contain it.
+  -->
+  <PropertyGroup Condition="'$(DevConsole)' == 'true'">
+    <AssemblyName>NorasJalopyMods-dev</AssemblyName>
+    <DefineConstants>$(DefineConstants);DEV_CONSOLE</DefineConstants>
+  </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
     <Reference Include="System.Windows.Forms" />
@@ -34,5 +43,6 @@
   </ItemGroup>
   <Target Name="CopyModAssembly" AfterTargets="Build">
     <Copy SourceFiles="../Game/bin/$(Configuration)/net35/NorasJalopyMods.Game.dll" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <Copy Condition="'$(DevConsole)' == 'true'" SourceFiles="../Game/bin/$(Configuration)/net35/NorasJalopyMods.Game.dll" DestinationFiles="$(OutDir)NorasJalopyMods.Game.dev.dll" SkipUnchangedFiles="true" />
   </Target>
 </Project>

@@ -14,6 +14,10 @@ namespace NorasJalopyMods
             Start("pre-compile", () => FixPreCompile.Menu(menu));
             Start("menu revving", () => GfxMenuRevving.Attach(menu));
             Start("mod menu", () => AutoTitleModMenu.Attach(menu));
+#if DEV_CONSOLE
+            Start("dev console", () => DevConsole.Attach());
+            Start("dev auto start", () => DevAutoStart.Menu(menu));
+#endif
         }
 
         static void Start(string name, Action attach)

@@ -24,6 +24,19 @@
     <Compile Remove="**/*.Patch.cs" />
     <Compile Include="../Shared/**/*.cs" Link="Shared/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
+  <!--
+    The debug console (src/Console) is built only with -p:DevConsole=true, for local test builds;
+    release packages never contain it (a Core test checks the Release build).
+  -->
+  <PropertyGroup Condition="'$(DevConsole)' == 'true'">
+    <DefineConstants>$(DefineConstants);DEV_CONSOLE</DefineConstants>
+    <!-- The file's comment; the app shows such an installed mod file as the debug one
+         (Core/VersionText.DebugDescription). -->
+    <Description>debug console</Description>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(DevConsole)' == 'true'">
+    <Compile Include="../Console/**/*.cs" Link="Console/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
   <ItemGroup>
     <Reference Include="UnityEngine"><HintPath>$(GameManaged)/UnityEngine.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Assembly-UnityScript"><HintPath>$(GameManaged)/Assembly-UnityScript.dll</HintPath><Private>false</Private></Reference>

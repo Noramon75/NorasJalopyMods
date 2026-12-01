@@ -25,16 +25,26 @@ namespace NorasJalopyMods
         // app (1.x had none).
         public const string Unknown = "2.x";
 
+        // The description (file comment) of a mod assembly built with the debug console
+        // (NorasJalopyMods.Game.csproj).
+        public const string DebugDescription = "debug console";
+
+        public static bool IsDebug(string fileComment)
+        {
+            return string.Equals(fileComment, DebugDescription, StringComparison.Ordinal);
+        }
+
         // An installed file: its product version, plus the build number (the fourth part of the file
         // version, 0 for builds without one). The mod assembly's own assembly version stays 2.0.0.0
         // for the patch, so only these two tell its version; without a readable product version,
         // Unknown.
-        public static string OfFile(string productVersion, string fileVersion)
+        // fileComment: the debug one is marked "debug console".
+        public static string OfFile(string productVersion, string fileVersion, string fileComment = null)
         {
             string text = Short(productVersion) ?? Unknown;
             Version file = Parse(fileVersion);
             if (text != Unknown && file != null && file.Revision > 0) { text += ", build " + file.Revision; }
-            return text;
+            return IsDebug(fileComment) ? text + ", " + DebugDescription : text;
         }
 
         // Version.TryParse does not exist on .NET 3.5 (the game side).

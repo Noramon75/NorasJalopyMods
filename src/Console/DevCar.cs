@@ -1,0 +1,400 @@
+using System;
+using System.Globalization;
+using System.Reflection;
+using System.Text;
+using UnityEngine;
+
+namespace NorasJalopyMods
+{
+    // Debug console: the player's car. "car" prints what wear, drain, and the car mods change;
+    // "car <value> <n>" sets one value, so a test starts from a known state; "engine on|off" does
+    // what the ignition does around the engine flag (IgnitionLogic: CarLogic.engineOn plus
+    // EngineTurnedOn / EngineTurnedOff); "speed <s>" samples the speed for s seconds.
+    //
+    // Where the values live (game 1.0): the parts are the CarPerformance.installed* objects (and
+    // waterTankObj, the four *Tyre objects), each with an EngineComponent: condition of
+    // durability, currentFuelAmount of totalFuelAmount and fuelMix on the fuel tank, charge on the
+    // battery, currentWaterCharges of totalWaterCharges on the water tank. Dirt is the alpha of the
+    // dirt overlays (CarLogic.*DirtObj). The speed is CarControleScript.currentSpeed (the needle
+    // shows three times it), the odometer CarLogic.actualOdometer (CarControleScript.totalDistance / 32).
+    internal static class DevCar
+    {
+        internal const string Usage = "car | car fuel|mix|water|battery|condition|tyres|dirt|odometer <n> | car drop <height> <spin> | engine on|off | speed <s>";
+
+        static readonly string[] PartKeys = { "engine", "carburettor", "airfilter", "coil", "tank", "battery", "water" };
+        static readonly string[] TyreKeys = { "fl", "fr", "rl", "rr" };
+        // The body sections a sponge wipes: the FrameDirt flag of the clicked part and the dirt
+        // overlay it fades (CarLogic field), as Sponge.Action pairs them.
+        static readonly string[] FrameKeys = { "frontFrame", "rearFrame", "leftFrontFrame", "leftDoorFrame", "leftRearFrame", "rightFrontFrame", "rightDoorFrame", "rightRearFrame" };
+        static readonly string[] FrameOverlays = { "frntDirtObj", "rearDirtObj", "frntlsideDirtObj", "doorlsideDirtObj", "rearlsideDirtObj", "frntrsideDirtObj", "doorrsideDirtObj", "rearrsideDirtObj" };
+
+        static readonly string[] PartNames = { "engine", "carburettor", "air filter", "ignition coil", "fuel tank", "battery", "water tank" };
+
+        internal static string Run(string[] a)
+        {
+            CarLogic car = Scene.LogicOf(Scene.CarObject());
+            if (car == null) { return "no car"; }
+            CarPerformance perf = car.GetComponent(typeof(CarPerformance)) as CarPerformance;
+            if (perf == null) { return "no CarPerformance"; }
+            if (a.Length == 1) { return State(car, perf); }
+            if (a.Length == 4 && a[1].ToLowerInvariant() == "drop") { return Drop(car, a[2], a[3]); }
+            if (a.Length != 3) { return DevHelp.Usage("car"); }
+            float n;
+            if (!float.TryParse(a[2], NumberStyles.Float, CultureInfo.InvariantCulture, out n)) { return "not a number: " + a[2]; }
+            EngineComponent tank = Component(perf.installedFuelTank);
+            switch (a[1].ToLowerInvariant())
+            {
+                case "fuel":
+                    if (tank == null) { return "no fuel tank"; }
+                    tank.currentFuelAmount = Mathf.Clamp(n, 0f, tank.totalFuelAmount);
+                    return "fuel " + Num(tank.currentFuelAmount) + " of " + Num(tank.totalFuelAmount);
+                case "mix":
+                    if (tank == null) { return "no fuel tank"; }
+                    tank.fuelMix = (int)n;
+                    return "fuel mix " + tank.fuelMix;
+                case "water":
+                    EngineComponent water = Component(perf.waterTankObj);
+                    if (water == null) { return "no water tank"; }
+                    water.currentWaterCharges = Mathf.Clamp((int)n, 0, water.totalWaterCharges);
+                    return "water " + water.currentWaterCharges + " of " + water.totalWaterCharges;
+                case "battery":
+                    EngineComponent battery = Component(perf.installedBattery);
+                    if (battery == null) { return "no battery"; }
+                    battery.charge = n;
+                    return "battery charge " + Num(battery.charge);
+                case "condition":
+                    int parts = 0;
+                    foreach (GameObject part in Parts(perf)) { EngineComponent c = Component(part); if (c != null) { c.condition = Mathf.Min(n, c.durability); parts++; } }
+                    return parts + " parts at condition " + Num(n) + " (at most their durability)";
+                case "tyres":
+                    int tyres = 0;
+                    foreach (GameObject tyre in Tyres(perf)) { EngineComponent c = Component(tyre); if (c != null) { c.condition = Mathf.Min(n, c.durability); tyres++; } }
+                    return tyres + " tyres at condition " + Num(n);
+                case "dirt":
+                    int overlays = SetDirt(car, Mathf.Clamp01(n));
+                    return overlays + " dirt overlays at " + Num(Mathf.Clamp01(n));
+                case "odometer":
+                    // CarLogic.SetOdometer would read the distance back from the save; this does its
+                    // other steps: the distance (32 per odometer unit), the counter, the dials.
+                    CarControleScript control = Control(car);
+                    if (control == null) { return "no CarControleScript"; }
+                    control.totalDistance = n * 32f;
+                    car.actualOdometer = (int)n;
+                    foreach (GameObject dial in car.odometerDials) { if (dial != null) { Vector3 e = dial.transform.localEulerAngles; e.z = 0f; dial.transform.localEulerAngles = e; } }
+                    car.SetOdometerUp(car.actualOdometer);
+                    return "odometer " + car.actualOdometer + " (distance " + Num(control.totalDistance) + ")";
+                default:
+                    return DevHelp.Usage("car");
+            }
+        }
+
+        static string State(CarLogic car, CarPerformance perf)
+        {
+            var sb = new StringBuilder();
+            CarControleScript control = Control(car);
+            Rigidbody body = Scene.Body(car.transform);
+            sb.Append("engine ").Append(car.engineOn ? "on" : "off")
+                .Append(", key ").Append(KeyInserted(car) ? "in the ignition" : "not in the ignition")
+                .Append(", speed ").Append(control != null ? Num(control.currentSpeed) : "-")
+                .Append(", odometer ").Append(car.actualOdometer)
+                .Append(control != null ? ", distance " + Num(control.totalDistance) : "");
+            EngineComponent tank = Component(perf.installedFuelTank);
+            EngineComponent battery = Component(perf.installedBattery);
+            EngineComponent water = Component(perf.waterTankObj);
+            sb.Append("\nfuel ").Append(tank != null ? Num(tank.currentFuelAmount) + " of " + Num(tank.totalFuelAmount) + ", mix " + tank.fuelMix : "-")
+                .Append(", battery ").Append(battery != null ? Num(battery.charge) : "-")
+                .Append(", water ").Append(water != null ? water.currentWaterCharges + " of " + water.totalWaterCharges : "-");
+            sb.Append("\nparts");
+            GameObject[] parts = Parts(perf);
+            for (int i = 0; i < parts.Length; i++)
+            {
+                EngineComponent c = Component(parts[i]);
+                sb.Append(i == 0 ? " " : ", ").Append(PartNames[i]).Append(' ').Append(c != null ? Num(c.condition) + "/" + Num(c.durability) : "-");
+            }
+            sb.Append("\ntyres");
+            string[] wheels = { "fl", "fr", "rl", "rr" };
+            GameObject[] tyres = Tyres(perf);
+            for (int i = 0; i < tyres.Length; i++)
+            {
+                EngineComponent c = Component(tyres[i]);
+                sb.Append(i == 0 ? " " : ", ").Append(wheels[i]).Append(' ').Append(c != null ? Num(c.condition) + "/" + Num(c.durability) : "-");
+            }
+            sb.Append("\ndoors ").Append(Open(car.leftDoor)).Append('/').Append(Open(car.rightDoor))
+                .Append(", boot ").Append(Open(car.bootLid))
+                .Append(", bonnet ").Append(car.bonnetOpen ? "open" : car.bonnetPopped ? "popped" : "shut")
+                .Append(", dirt ").Append(Num(Dirt(car)))
+                .Append(", weight ").Append(perf.totalCarWeight).Append(" (boot ").Append(perf.carBootWeight).Append(", extras ").Append(perf.carExtrasWeight).Append(')')
+                .Append(body != null ? ", mass " + Num(body.mass) : "");
+            sb.Append("\nexhaust ").Append(Exhaust(car)).Append(", ground ").Append(car.ridingThroughDirt ? "dirt" : car.ridingThroughGrass ? "grass" : "road").Append(", dust ").Append(Dust(car));
+            return sb.ToString();
+        }
+
+        // "use <part>": a held repair item acts on a part of the car as the game's click on that part
+        // does with the item in the first hand slot (DragRigidbody.Update). The console takes the held
+        // item that fits (the tyre repair kit for a tyre, else a repair kit or the tool rack spanner)
+        // and first moves it into the first slot as the game's hand keys do (Swap2With1, Swap3With1):
+        // a used-up kit's RepairKit.Destroy empties the first slot, whatever it holds. a repair kit or tyre repair kit gets
+        // RepairKit.Action, the tool rack spanner ToolRackAction, each only below the limit the
+        // click checks (durability, or durability x level for the rack). The repair itself runs as
+        // the kit's animation; "car" shows the result a moment later.
+        internal static string Use(string[] a)
+        {
+            if (a.Length != 2) { return DevHelp.Usage("use"); }
+            CarLogic car = Scene.LogicOf(Scene.CarObject());
+            CarPerformance perf = car == null ? null : car.GetComponent(typeof(CarPerformance)) as CarPerformance;
+            if (perf == null) { return "no car"; }
+            int frame = Array.FindIndex(FrameKeys, k => string.Equals(k, a[1], StringComparison.OrdinalIgnoreCase));
+            if (frame >= 0) { return Wipe(car, frame); }
+            string key = a[1].ToLowerInvariant();
+            int i = Array.IndexOf(PartKeys, key);
+            int t = Array.IndexOf(TyreKeys, key);
+            GameObject part = i >= 0 ? Parts(perf)[i] : t >= 0 ? Tyres(perf)[t] : null;
+            if (i < 0 && t < 0) { return DevHelp.Usage("use"); }
+            EngineComponent c = Component(part);
+            if (c == null) { return "no " + key + " installed"; }
+            DragRigidbody hands = PlayerHands.Get();
+            if (hands == null) { return "no hands"; }
+            GameObject held = null;
+            RepairKit kit = null;
+            GameObject[] slots = PlayerHands.Held(hands);
+            int slot = -1;
+            for (int s = 0; s < slots.Length && kit == null; s++)
+            {
+                RepairKit k = slots[s] == null ? null : slots[s].GetComponent(typeof(RepairKit)) as RepairKit;
+                if (k != null && k.isTyreRepairKit == (t >= 0)) { held = slots[s]; kit = k; slot = s; }
+            }
+            if (kit == null) { return "no " + (t >= 0 ? "tyre repair kit" : "repair kit or tool rack spanner") + " in the hands"; }
+            if (slot == 1) { hands.Swap2With1(); }
+            if (slot == 2) { hands.Swap3With1(); }
+            string before = key + " " + Num(c.condition) + "/" + Num(c.durability) + ", " + held.name + " used " + Num(kit.spannerDamageLvl);
+            if (kit.isToolRack)
+            {
+                if (c.condition >= c.durability * kit.spannerDamageLvl) { kit.ToolRackUnAction(part); return "tool rack: " + before + ", nothing to repair (the click's limit)"; }
+                kit.ToolRackAction(part);
+                return "tool rack on " + before;
+            }
+            if (c.condition >= c.durability) { return before + ": at its durability, the click does nothing"; }
+            kit.Action(part);
+            return held.name + " on " + before;
+        }
+
+        // A sponge wipe as the click does it: the player's aim (the sponge's ObjectInteractions.target)
+        // on the body section's FrameDirt part, then Sponge.Action. It wipes while the sponge has
+        // uses (cleanness) and the section has dirt; each wipe counts for the cleaning achievement
+        // (CarLogic.cleanedTimes, saved; from 50 on every wipe unlocks it), so the console refuses the
+        // wipe that would reach 50. Beyond 50 the game has unlocked it already.
+        static string Wipe(CarLogic car, int frame)
+        {
+            if (car.cleanedTimes == 49) { return "not wiped: the car was cleaned 49 times, the next wipe would unlock the cleaning achievement (50)"; }
+            DragRigidbody hands = PlayerHands.Get();
+            GameObject held = hands == null ? null : hands.isHolding1;
+            Sponge sponge = held == null ? null : held.GetComponent(typeof(Sponge)) as Sponge;
+            if (sponge == null) { return "no sponge in the first hand slot"; }
+            ObjectInteractions aim = held.GetComponent(typeof(ObjectInteractions)) as ObjectInteractions;
+            if (aim == null) { return "the sponge has no ObjectInteractions"; }
+            FrameDirt part = null;
+            foreach (FrameDirt d in car.transform.root.GetComponentsInChildren<FrameDirt>(true))
+            {
+                FieldInfo flag = typeof(FrameDirt).GetField(FrameKeys[frame]);
+                if (flag != null && (bool)flag.GetValue(d)) { part = d; break; }
+            }
+            if (part == null) { return "no FrameDirt part for " + FrameKeys[frame]; }
+            GameObject overlay = typeof(CarLogic).GetField(FrameOverlays[frame]).GetValue(car) as GameObject;
+            string before = FrameKeys[frame] + " dirt " + (overlay != null && overlay.renderer != null ? Num(overlay.renderer.material.color.a) : "-") + ", sponge uses " + sponge.cleanness + ", cleaned " + car.cleanedTimes + " times";
+            aim.target = part.gameObject;
+            sponge.Action();
+            return "sponge on " + part.name + ": " + before + " before (car shows the result a moment later)";
+        }
+
+        // "car drop <height> <spin>": the car lifted by height units and let fall, rolling at spin
+        // radians per second about its forward axis (as after leaving a ramp at an angle); its tilt
+        // (angle between its up axis and the world's) is sampled every 0.1 s for 1.5 s.
+        static string Drop(CarLogic car, string height, string spin)
+        {
+            Rigidbody body = Scene.Body(car.transform);
+            if (body == null) { return "no car body"; }
+            float h, s;
+            if (!float.TryParse(height, NumberStyles.Float, CultureInfo.InvariantCulture, out h) || !float.TryParse(spin, NumberStyles.Float, CultureInfo.InvariantCulture, out s)) { return DevHelp.Usage("car"); }
+            if (DevConsole.Instance == null) { return "no console object"; }
+            body.velocity = Vector3.zero;
+            body.position += Vector3.up * h;
+            body.transform.position = body.position;
+            body.angularVelocity = body.transform.forward * s;
+            DevConsole.Instance.StartCoroutine(SampleTilt(body));
+            return "car lifted " + Num(h) + " units, rolling at " + Num(s) + " rad/s";
+        }
+
+        static System.Collections.IEnumerator SampleTilt(Rigidbody body)
+        {
+            var sb = new StringBuilder("tilt samples (degrees):");
+            float end = Time.realtimeSinceStartup + 1.5f;
+            while (Time.realtimeSinceStartup < end && body != null)
+            {
+                sb.Append(' ').Append(Vector3.Angle(body.transform.up, Vector3.up).ToString("0", CultureInfo.InvariantCulture));
+                yield return new WaitForSeconds(0.1f);
+            }
+            DevConsole.Instance.Report(sb.ToString());
+        }
+
+        internal static string Engine(string[] a)
+        {
+            CarLogic car = Scene.LogicOf(Scene.CarObject());
+            if (car == null) { return "no car"; }
+            string what = a.Length > 1 ? a[1].ToLowerInvariant() : "";
+            if (what == "on")
+            {
+                if (car.engineOn) { return "the engine runs already"; }
+                car.engineOn = true;
+                car.StartCoroutine(car.EngineTurnedOn());
+                return "engine on";
+            }
+            if (what == "off")
+            {
+                if (!car.engineOn) { return "the engine is off already"; }
+                car.engineOn = false;
+                car.EngineTurnedOff();
+                return "engine off";
+            }
+            return DevHelp.Usage("engine");
+        }
+
+        // Samples the speed every half second for the given time (log and dev-output.txt).
+        internal static string Speed(string[] a)
+        {
+            CarLogic car = Scene.LogicOf(Scene.CarObject());
+            CarControleScript control = car == null ? null : Control(car);
+            if (control == null) { return "no car"; }
+            float seconds = a.Length > 1 ? float.Parse(a[1], NumberStyles.Float, CultureInfo.InvariantCulture) : 5f;
+            if (DevConsole.Instance == null) { return "no console object"; }
+            DevConsole.Instance.StartCoroutine(Sample(control, seconds));
+            return "sampling the speed for " + Num(seconds) + " s";
+        }
+
+        static System.Collections.IEnumerator Sample(CarControleScript control, float seconds)
+        {
+            var sb = new StringBuilder("speed samples:");
+            float end = Time.realtimeSinceStartup + seconds;
+            float max = 0f;
+            while (Time.realtimeSinceStartup < end && control != null)
+            {
+                sb.Append(' ').Append(Num(control.currentSpeed));
+                max = Mathf.Max(max, control.currentSpeed);
+                yield return new WaitForSeconds(0.5f);
+            }
+            sb.Append(" (max ").Append(Num(max)).Append(')');
+            DevConsole.Instance.Report(sb.ToString());
+        }
+
+        internal static CarControleScript Control(CarLogic car)
+        {
+            // CarControleScript sits on FrameHolder (Frame < TweenHolder < FrameHolder).
+            Transform holder = car.transform.parent != null ? car.transform.parent.parent : null;
+            return holder == null ? null : holder.GetComponent(typeof(CarControleScript)) as CarControleScript;
+        }
+
+        static GameObject[] Parts(CarPerformance perf)
+        {
+            return new[] { perf.installedEngine, perf.installedCarburettor, perf.installedAirFilter, perf.installedIgnitionCoil, perf.installedFuelTank, perf.installedBattery, perf.waterTankObj };
+        }
+
+        static GameObject[] Tyres(CarPerformance perf)
+        {
+            return new[] { perf.frontLeftTyre, perf.frontRightTyre, perf.rearLeftTyre, perf.rearRightTyre };
+        }
+
+        static EngineComponent Component(GameObject part)
+        {
+            return part == null ? null : part.GetComponent(typeof(EngineComponent)) as EngineComponent;
+        }
+
+        // The key counts while an ObjectPickup lies at the ignition's drop-off point (child 1 of
+        // the ignition's parent), as IgnitionLogic.Trigger tests it.
+        static bool KeyInserted(CarLogic car)
+        {
+            Transform parent = car.ignition == null ? null : car.ignition.transform.parent;
+            if (parent == null || parent.childCount < 2) { return false; }
+            return parent.GetChild(1).GetComponentInChildren(typeof(ObjectPickup)) != null;
+        }
+
+        // A door, boot lid, or similar part: its script's bool "open" or "isOpen".
+        static string Open(GameObject part)
+        {
+            if (part == null) { return "-"; }
+            foreach (MonoBehaviour b in part.GetComponents<MonoBehaviour>())
+            {
+                if (b == null) { continue; }
+                foreach (string name in new[] { "open", "isOpen" })
+                {
+                    FieldInfo f = b.GetType().GetField(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                    if (f != null && f.FieldType == typeof(bool)) { return (bool)f.GetValue(b) ? "open" : "shut"; }
+                }
+            }
+            return "?";
+        }
+
+        // CarLogic.exhaust (the exhaust smoke, active while the engine runs) and how many of its
+        // renderers draw (No particles from the car switches them off).
+        static string Exhaust(CarLogic car)
+        {
+            if (car.exhaust == null) { return "-"; }
+            int on = 0, all = 0;
+            foreach (Renderer r in car.exhaust.GetComponentsInChildren<Renderer>(true)) { all++; if (r.enabled) { on++; } }
+            return (car.exhaust.activeInHierarchy ? "active" : "inactive") + ", " + on + " of " + all + " renderers on";
+        }
+
+        // The wheels' mud and grass smoke (SkiddingScript.skidMudSmoke / skidGrassSmoke, started on dirt
+        // and grass above speed 10): how many play.
+        static string Dust(CarLogic car)
+        {
+            Transform holder = car.transform.parent != null && car.transform.parent.parent != null ? car.transform.parent.parent : car.transform;
+            int mud = 0, grass = 0, wheels = 0;
+            foreach (SkiddingScript s in holder.GetComponentsInChildren<SkiddingScript>(true))
+            {
+                wheels++;
+                ParticleSystem m = s.skidMudSmoke == null ? null : s.skidMudSmoke.GetComponent<ParticleSystem>();
+                ParticleSystem g = s.skidGrassSmoke == null ? null : s.skidGrassSmoke.GetComponent<ParticleSystem>();
+                if (m != null && m.isPlaying) { mud++; }
+                if (g != null && g.isPlaying) { grass++; }
+            }
+            return "mud " + mud + ", grass " + grass + " of " + wheels + " wheels playing";
+        }
+
+        static GameObject[] DirtObjects(CarLogic car)
+        {
+            return new[] { car.frntDirtObj, car.rearDirtObj, car.frntlsideDirtObj, car.doorlsideDirtObj, car.rearlsideDirtObj, car.frntrsideDirtObj, car.doorrsideDirtObj, car.rearrsideDirtObj };
+        }
+
+        // The mean alpha of the dirt overlays.
+        static float Dirt(CarLogic car)
+        {
+            float sum = 0f;
+            int n = 0;
+            foreach (GameObject o in DirtObjects(car))
+            {
+                if (o == null || o.renderer == null) { continue; }
+                sum += o.renderer.material.color.a;
+                n++;
+            }
+            return n == 0 ? 0f : sum / n;
+        }
+
+        static int SetDirt(CarLogic car, float alpha)
+        {
+            int n = 0;
+            foreach (GameObject o in DirtObjects(car))
+            {
+                if (o == null || o.renderer == null) { continue; }
+                Color c = o.renderer.material.color;
+                c.a = alpha;
+                o.renderer.material.color = c;
+                n++;
+            }
+            return n;
+        }
+
+        static string Num(float v)
+        {
+            return v.ToString("0.##", CultureInfo.InvariantCulture);
+        }
+    }
+}

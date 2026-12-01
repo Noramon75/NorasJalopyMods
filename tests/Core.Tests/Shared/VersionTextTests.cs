@@ -28,5 +28,14 @@ namespace NorasJalopyMods.Core.Tests
         {
             Assert.Equal(expected, VersionText.OfFile(product, file));
         }
+
+        [Theory]
+        [InlineData("2.3.0-prev", "2.3.0.193", "debug console", "2.3-prev, build 193, debug console")]
+        [InlineData(null, null, "debug console", "2.x, debug console")]
+        [InlineData("2.3.0-prev", "2.3.0.193", "", "2.3-prev, build 193")]
+        public void OfFile_marks_the_debug_mod_assembly(string product, string file, string comment, string expected)
+        {
+            Assert.Equal(expected, VersionText.OfFile(product, file, comment));
+        }
     }
 }

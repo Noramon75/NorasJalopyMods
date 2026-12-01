@@ -23,6 +23,9 @@ namespace NorasJalopyMods
             Start("view distance", () => GfxViewDistance.Attach());
             Start("pause layout", () => AutoPauseLayout.Attach());
             Start("mod menu", () => AutoPauseModMenu.Attach());
+#if DEV_CONSOLE
+            Start("dev console", () => DevConsole.Attach());
+#endif
         }
 
         static void Start(string name, Action attach)

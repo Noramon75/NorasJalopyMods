@@ -36,6 +36,15 @@ namespace NorasJalopyMods.App
             }
         }
 
+        // The mod assembly next to the app; the debug console build has its own (NorasJalopyMods.csproj).
+#if DEV_CONSOLE
+        public const string ModAssemblySourceFile = "NorasJalopyMods.Game.dev.dll";
+        const string DevMark = " [debug console]";
+#else
+        public const string ModAssemblySourceFile = PatchInfo.ModAssemblyFile;
+        const string DevMark = "";
+#endif
+
         // "Noras Jalopy Mods v2.0-prev (Build: 68)": major.minor (patch if not 0), the suffix until the
         // release, and the build number of a package build (scripts/package.sh).
         public static string Title
@@ -45,7 +54,7 @@ namespace NorasJalopyMods.App
                 string info = typeof(Program).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
                 string number = VersionText.Short(info) ?? typeof(Program).Assembly.GetName().Version.ToString(2);
                 string build = typeof(Program).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "BuildNumber")?.Value;
-                return "Noras Jalopy Mods v" + number + (string.IsNullOrEmpty(build) ? "" : " (Build: " + build + ")");
+                return "Noras Jalopy Mods v" + number + (string.IsNullOrEmpty(build) ? "" : " (Build: " + build + ")") + DevMark;
             }
         }
 
