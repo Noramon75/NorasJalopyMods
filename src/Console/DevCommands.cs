@@ -37,6 +37,7 @@ namespace NorasJalopyMods
                 case "assets": return DevUi.Assets(a);
                 case "perf": return DevPerf.Start(a);
                 case "jit": return DevJit.Run(a);
+                case "dialogs": return Dialogs(a);
                 case "minilaika": return a.Length > 1 && a[1].ToLowerInvariant() == "dump"
                     ? MiniLaikaModel.DumpParts(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Settings.FilePath), "minilaika-parts.txt"))
                     : DevHelp.Usage("minilaika");
@@ -320,6 +321,16 @@ namespace NorasJalopyMods
         static Vector3 camLocalPosition;
         static Quaternion camLocalRotation;
         static readonly System.Collections.Generic.List<Behaviour> camLooks = new System.Collections.Generic.List<Behaviour>();
+
+        // dialogs <seconds> | dialogs off: finished dialog lines continue after that many seconds
+        // (Auto dialogs, whether or not the mod is on), so tests do not wait for clicks.
+        static string Dialogs(string[] a)
+        {
+            if (a.Length < 2) { return QolAutoDialogs.TestWait < 0f ? "dialogs: as the mods say" : "dialogs: lines continue after " + QolAutoDialogs.TestWait.ToString("0.0#", CultureInfo.InvariantCulture) + " s"; }
+            if (a[1].ToLowerInvariant() == "off") { QolAutoDialogs.TestWait = -1f; return "dialogs: as the mods say"; }
+            QolAutoDialogs.TestWait = Math.Max(0f, Number(a[1]));
+            return "dialogs: lines continue after " + QolAutoDialogs.TestWait.ToString("0.0#", CultureInfo.InvariantCulture) + " s";
+        }
 
         static string Cam(string[] a)
         {

@@ -18,6 +18,7 @@ One document per entity folder of `src/Game`: the game behavior the entity's mod
 | [items.md](items.md) | `src/Game/Items` | Unlimited repair kit, Super repair kit, Unlimited tyre repair kit, Tyre repair kit always repairs, Repaired parts gain value, Unlimited sponge, Super cleaner, Weightless items, Basket collects, Price ratings, Buy and sell value |
 | [player.md](player.md) | `src/Game/Player` | Keep items when getting into the car |
 | [controls.md](controls.md) | `src/Game/Controls` | Extra key bindings |
+| [dialogs.md](dialogs.md) | `src/Game/Dialogs` | Auto dialogs |
 | [uncle.md](uncle.md) | `src/Game/Uncle` | Uncle rides along |
 | [economy.md](economy.md) | `src/Game/Economy` | Infinite money |
 | [menu.md](menu.md) | `src/Game/Menu` | Fix: Pre-compile game code, Fix: Oil mix when skipping the tutorial, Revving in the main menu, Pause menu layout and Mod menu in the pause menu (no switch) |

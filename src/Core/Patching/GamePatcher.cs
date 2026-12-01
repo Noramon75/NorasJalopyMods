@@ -93,6 +93,7 @@ namespace NorasJalopyMods.Core
             QolInfoTextPatch.Patch,
             FixFuelWeightPatch.Patch,
             FixTutorialOilPatch.Patch,
+            QolAutoDialogsPatch.Patch,
             QolRealisticOilPatch.Patch,
         };
 
@@ -159,6 +160,7 @@ namespace NorasJalopyMods.Core
             QolInfoTextPatch.Counts,
             FixFuelWeightPatch.Counts,
             FixTutorialOilPatch.Counts,
+            QolAutoDialogsPatch.Counts,
             QolRealisticOilPatch.Counts);
 
         static Dictionary<string, int> Collect(params Dictionary<string, int>[] parts)

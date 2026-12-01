@@ -56,6 +56,12 @@ The mods of Noras Jalopy Mods for Jalopy 1.0, by tab of the app and, inside a ta
 |---|---|
 | [Extra key bindings](game/controls.md#extra-key-bindings) | fixed keys for the controls in the driver's seat and a run key; the ignition needs the key |
 
+### Dialogs
+
+| Mod | What it does |
+|---|---|
+| [Auto dialogs](game/dialogs.md#auto-dialogs) | a finished dialog line continues by itself after 5 seconds |
+
 ### Driving
 
 | Mod | What it does |
