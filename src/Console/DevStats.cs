@@ -98,7 +98,7 @@ namespace NorasJalopyMods
         }
 
         // Sections with one value per line (short lines), in the order of a check: what runs, how
-        // fast, how much memory, where, on what screen, on what machine.
+        // fast, how much memory, on what screen, on what machine, then where and in which scene.
         string Build(float now)
         {
             if (versions == null) { versions = Versions(); }
@@ -121,25 +121,34 @@ namespace NorasJalopyMods
             Line(sb, "Unity", allocated > 0 ? Size(allocated) + " of " + Size(Profiler.GetTotalReservedMemory()) + " reserved" : "n/a in this player");
             ProcessLines(sb);
 
-            if (now >= nextObjects)
-            {
-                nextObjects = now + ObjectRefresh;
-                objects = FindObjectsOfType(typeof(GameObject)).Length;
-            }
-            Section(sb, "Places");
-            string[] places = PlaceLine().Split('|');
-            foreach (string place in places) { if (place.Trim().Length > 0) { Line(sb, place.Trim().StartsWith("car") ? "Car" : "Player", place.Trim().Substring(place.Trim().IndexOf(' ') + 1)); } }
-
-            Section(sb, "Scene");
-            Line(sb, "Name", Application.loadedLevelName);
-            Line(sb, "Objects", objects.ToString(CultureInfo.InvariantCulture));
-            Line(sb, "Time scale", Time.timeScale.ToString("0.##", CultureInfo.InvariantCulture));
-
             Section(sb, "Display");
             Line(sb, "Screen", Screen.width + " x " + Screen.height);
             Line(sb, "Quality", QualityName());
             Line(sb, "vSync", QualitySettings.vSyncCount.ToString(CultureInfo.InvariantCulture));
             sb.Append(system);
+
+            // Where the player is comes last: it changes most and is absent in the main menu.
+            var places = new List<KeyValuePair<string, string>>();
+            foreach (string place in PlaceLine().Split('|'))
+            {
+                string p = place.Trim();
+                if (p.Length > 0) { places.Add(new KeyValuePair<string, string>(p.StartsWith("car") ? "Car" : "Player", p.Substring(p.IndexOf(' ') + 1))); }
+            }
+            OptionalSection(sb, "Places", places);
+
+            if (now >= nextObjects)
+            {
+                nextObjects = now + ObjectRefresh;
+                objects = FindObjectsOfType(typeof(GameObject)).Length;
+            }
+            var scene = new List<KeyValuePair<string, string>>();
+            if (!string.IsNullOrEmpty(Application.loadedLevelName))
+            {
+                scene.Add(new KeyValuePair<string, string>("Name", Application.loadedLevelName));
+                scene.Add(new KeyValuePair<string, string>("Objects", objects.ToString(CultureInfo.InvariantCulture)));
+                scene.Add(new KeyValuePair<string, string>("Time scale", Time.timeScale.ToString("0.##", CultureInfo.InvariantCulture)));
+            }
+            OptionalSection(sb, "Scene", scene);
             return sb.ToString();
         }
 
@@ -147,6 +156,14 @@ namespace NorasJalopyMods
         {
             if (sb.Length > 0) { sb.Append('\n'); }
             sb.Append("<b>").Append(name).Append("</b>");
+        }
+
+        // A section with its lines, left out when it has none.
+        static void OptionalSection(StringBuilder sb, string name, List<KeyValuePair<string, string>> lines)
+        {
+            if (lines.Count == 0) { return; }
+            Section(sb, name);
+            foreach (var line in lines) { Line(sb, line.Key, line.Value); }
         }
 
         static void Line(StringBuilder sb, string label, string value)
@@ -330,6 +347,51 @@ namespace NorasJalopyMods
             GUI.Box(box, "");
             GUI.Box(box, "");
             GUI.Label(new Rect(box.x + Margin, box.y + Margin, width - 2f * Margin, height - 2f * Margin), text, style);
+        }
+    }
+
+    // perf <seconds>: frame times over the given time, for finding stutters: frames, average frame
+    // rate, median, 95th percentile, and slowest frame, the frames over 50 and 100 ms, and when
+    // (seconds into the sample) the slowest ten came. Real clock, so it also measures while paused.
+    internal static class DevPerf
+    {
+        internal static string Start(string[] a)
+        {
+            float seconds = a.Length > 1 ? float.Parse(a[1], NumberStyles.Float, CultureInfo.InvariantCulture) : 10f;
+            if (DevConsole.Instance == null) { return "no console object"; }
+            DevConsole.Instance.StartCoroutine(Sample(seconds));
+            return "measuring frame times for " + seconds.ToString("0.#", CultureInfo.InvariantCulture) + " s";
+        }
+
+        static System.Collections.IEnumerator Sample(float seconds)
+        {
+            var times = new List<float>();
+            var at = new List<float>();
+            float start = Time.realtimeSinceStartup;
+            float last = start;
+            yield return null;
+            while (Time.realtimeSinceStartup - start < seconds)
+            {
+                float now = Time.realtimeSinceStartup;
+                times.Add((now - last) * 1000f);
+                at.Add(now - start);
+                last = now;
+                yield return null;
+            }
+            if (times.Count == 0) { DevConsole.Instance.Report("perf: no frames"); yield break; }
+            var sorted = new List<float>(times);
+            sorted.Sort();
+            float total = 0f;
+            int over50 = 0, over100 = 0;
+            foreach (float t in times) { total += t; if (t > 50f) { over50++; } if (t > 100f) { over100++; } }
+            var slow = new List<int>();
+            for (int i = 0; i < times.Count; i++) { slow.Add(i); }
+            slow.Sort((x, y) => times[y].CompareTo(times[x]));
+            var sb = new StringBuilder();
+            sb.AppendFormat(CultureInfo.InvariantCulture, "perf: {0} frames in {1:0.0} s, {2:0.0} fps, median {3:0.0} ms, p95 {4:0.0} ms, max {5:0.0} ms, over 50 ms {6}, over 100 ms {7}; slowest at",
+                times.Count, total / 1000f, times.Count / (total / 1000f), sorted[sorted.Count / 2], sorted[(int)(sorted.Count * 0.95f)], sorted[sorted.Count - 1], over50, over100);
+            for (int i = 0; i < Math.Min(10, slow.Count); i++) { sb.AppendFormat(CultureInfo.InvariantCulture, " {0:0.0}s/{1:0}ms", at[slow[i]], times[slow[i]]); }
+            DevConsole.Instance.Report(sb.ToString());
         }
     }
 }

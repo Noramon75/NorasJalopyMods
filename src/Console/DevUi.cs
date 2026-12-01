@@ -153,6 +153,28 @@ namespace NorasJalopyMods
             for (int i = 0; i < t.childCount; i++) { Object(sb, "child " + i, t.GetChild(i).gameObject, depth + 1, seen); }
         }
 
+        // assets <type> <text>: loaded objects of a Unity type (GameObject, Mesh, AnimationClip,
+        // RuntimeAnimatorController, Avatar, Material, Texture2D, ...) whose name contains the text,
+        // scene objects and assets in memory alike (Resources.FindObjectsOfTypeAll), at most 40.
+        internal static string Assets(string[] a)
+        {
+            if (a.Length < 3) { return DevHelp.Usage("assets"); }
+            Type type = typeof(UnityEngine.Object).Assembly.GetType("UnityEngine." + a[1], false, true);
+            if (type == null || !typeof(UnityEngine.Object).IsAssignableFrom(type)) { return "unknown Unity type " + a[1]; }
+            string text = a[2].ToLowerInvariant();
+            var sb = new StringBuilder();
+            int n = 0;
+            foreach (UnityEngine.Object o in Resources.FindObjectsOfTypeAll(type))
+            {
+                if (o == null || o.name.ToLowerInvariant().IndexOf(text, StringComparison.Ordinal) < 0) { continue; }
+                if (++n > 40) { continue; }
+                GameObject go = o as GameObject;
+                sb.Append('\n').Append(go != null ? Path(go.transform) : o.name);
+                if (go != null) { sb.Append(go.activeInHierarchy ? " (active)" : " (inactive or prefab)"); }
+            }
+            return n + " " + type.Name + " named like " + a[2] + (n > 40 ? " (first 40)" : "") + sb;
+        }
+
         // Screen rectangle in pixels (bottom left origin) of the given world points.
         static string Rect(Camera cam, Vector3[] corners)
         {

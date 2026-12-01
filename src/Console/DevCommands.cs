@@ -34,6 +34,8 @@ namespace NorasJalopyMods
                 case "set": return a.Length != 4 ? DevHelp.Usage("set") : SetField(a[1], a[2], a[3]);
                 case "overlay": return DevWorld.Overlay();
                 case "uidump": return DevUi.Dump(a);
+                case "assets": return DevUi.Assets(a);
+                case "perf": return DevPerf.Start(a);
                 case "uilabels": return DevUi.Labels(a);
                 case "uiclick": return DevUi.Click(a);
                 case "shop": return DevWorld.Goods();
@@ -576,6 +578,8 @@ namespace NorasJalopyMods
             Player.Controller(ref seated);
             if (seated != null && (seated.driving || Player.IsSat(seated.seatObj))) { return "the player sits in the car; getout first"; }
             foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsOfType(typeof(Hub_CitySpawn))) { UnityEngine.Object.Destroy(((Hub_CitySpawn)o).gameObject); }
+            // As the night does (BedLogic): the chosen route goes, so the new town starts without one.
+            if (g.routeGenerated) { g.DeleteRoute(); }
             g.spawnedHub = null;
             g.routeLevel = level;
             g.drivingTowardsHome = false;
