@@ -81,10 +81,9 @@ namespace NorasJalopyMods
             StartCoroutine(RestoreAtEndOfFrame());
         }
 
-        // The car of the seat the player sits in, or null when not seated (or the game is paused).
+        // The car of the seat the player sits in, or null when not seated. The view stays while the game is paused (the pause menu, the debug console).
         Transform SeatedCar()
         {
-            if (Time.timeScale <= 0f) { return null; }
             Player.Controller(ref player);
             SeatLogic seat = player == null ? null : Player.Seat(player.seatObj);
             if (seat == null || !seat.isSat || seat.transform.parent == null) { return null; }
@@ -102,7 +101,9 @@ namespace NorasJalopyMods
                 Log(Level.Info, "Camera views: " + Name(GfxThirdPerson.View));
             }
             bool seated = SeatedCar() != null;
-            bool hide = GfxThirdPerson.View != GfxThirdPerson.Seat && seated;
+            // The pause menu (and the mod menu, the debug console) needs the pointer: shown while the
+            // game is paused, hidden again after it in the outside views.
+            bool hide = GfxThirdPerson.View != GfxThirdPerson.Seat && seated && !QolExtraButtons.GamePaused();
             if (hide != cursorsHidden) { HideCursors(hide); }
             HoldLook(GfxThirdPerson.View == GfxThirdPerson.Bumper && seated);
         }
