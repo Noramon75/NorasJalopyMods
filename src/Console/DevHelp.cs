@@ -232,7 +232,7 @@ namespace NorasJalopyMods
                 "a script of that name, e.g. click BedLogic) and that answers the method; the answer names",
                 "its scripts. doors lists doors nearest first."),
             new Entry("engine", "engine on|off", "starts or stops the engine",
-                "Does what the ignition does around the engine (no key or seat needed)."),
+                "Does what the ignition does around the engine and turns the ignition to position 1 or 0, so the fuel gauge shows the tank and the digital dash the parts (no key or seat needed)."),
             new Entry("use", "use <part>", "uses the item in the hand on a car part",
                 "part: engine, carburettor, airfilter, coil, tank, battery, water, or a tyre fl, fr, rl, rr;",
                 "  with the sponge a body section: frontFrame, rearFrame, leftFrontFrame, leftDoorFrame,",

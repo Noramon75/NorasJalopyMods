@@ -10,7 +10,7 @@ namespace NorasJalopyMods
     // Debug console: the player's car. "car" prints what wear, drain, and the car mods change;
     // "car <value> <n>" sets one value, so a test starts from a known state; "engine on|off" does
     // what the ignition does around the engine flag (IgnitionLogic: CarLogic.engineOn plus
-    // EngineTurnedOn / EngineTurnedOff); "speed <s>" samples the speed for s seconds.
+    // EngineTurnedOn / EngineTurnedOff) and turns the ignition to position 1 or 0; "speed <s>" samples the speed for s seconds.
     //
     // Where the values live (game 1.0): the parts are the CarPerformance.installed* objects (and
     // waterTankObj, the four *Tyre objects), each with an EngineComponent: condition of
@@ -279,14 +279,16 @@ namespace NorasJalopyMods
                 if (car.engineOn) { return "the engine runs already"; }
                 car.engineOn = true;
                 car.StartCoroutine(car.EngineTurnedOn());
-                return "engine on";
+                TurnIgnition(car, 1);
+                return "engine on, ignition in position 1";
             }
             if (what == "off")
             {
                 if (!car.engineOn) { return "the engine is off already"; }
                 car.engineOn = false;
                 car.EngineTurnedOff();
-                return "engine off";
+                TurnIgnition(car, 0);
+                return "engine off, ignition in position 0";
             }
             return DevHelp.Usage("engine");
         }
@@ -338,6 +340,28 @@ namespace NorasJalopyMods
         static EngineComponent Component(GameObject part)
         {
             return part == null ? null : part.GetComponent(typeof(EngineComponent)) as EngineComponent;
+        }
+
+        // The ignition turned to a position as the key turns it (IgnitionLogic.currentPos, the lock
+        // at positionRotation[pos], the inserted key's own turn): the fuel gauge shows the tank only
+        // in position 1 (CarPerformance.Update sets its needle to 0 otherwise), and a click on the
+        // ignition in position 1 stops the engine as after a real start; the digital dash shows the
+        // parts' state (ExtraUpgrades.IgnitionCheckAllUI) or goes dark (IgnitionAllUIOff).
+        static void TurnIgnition(CarLogic car, int pos)
+        {
+            // The digital dash checks every part when the key turns (IgnitionLogic: start and turn back).
+            ExtraUpgrades dash = car.GetComponent(typeof(ExtraUpgrades)) as ExtraUpgrades;
+            if (dash != null) { if (pos == 1) { dash.IgnitionCheckAllUI(); } else { dash.IgnitionAllUIOff(); } }
+            IgnitionLogic ignition = car.ignition == null ? null : car.ignition.GetComponent(typeof(IgnitionLogic)) as IgnitionLogic;
+            if (ignition == null) { return; }
+            ignition.currentPos = pos;
+            Transform lockTurn = ignition.transform.parent;
+            if (lockTurn != null && ignition.positionRotation != null && ignition.positionRotation.Length > pos)
+            {
+                lockTurn.localRotation = Quaternion.Euler(ignition.positionRotation[pos]);
+            }
+            keyJangle key = ignition.keyObject == null ? null : ignition.keyObject.GetComponent(typeof(keyJangle)) as keyJangle;
+            if (key != null && KeyInserted(car)) { if (pos == 1) { key.IgnitionOn(); } else { key.IgnitionOff(); } }
         }
 
         // The key counts while an ObjectPickup lies at the ignition's drop-off point (child 1 of
