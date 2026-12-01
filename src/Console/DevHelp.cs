@@ -227,7 +227,7 @@ namespace NorasJalopyMods
                 "car: engine, key, speed, odometer; fuel, mix, battery, water; condition of each part",
                 "  and tyre; doors, boot, bonnet, dirt, weight and mass; exhaust smoke, ground, dust.",
                 "car fuel|mix|water|battery|condition|tyres|dirt|odometer <n>: sets it (condition and",
-                "  tyres: all at once, at most their durability; dirt 0..1).",
+                "  tyres: all at once, at most their durability; tyres apply it as wear does; dirt 0..1).",
                 "car drop <height> <spin>: lifted by height units and let fall, rolling at spin rad/s",
                 "  about its forward axis; its tilt is sampled every 0.1 s for 1.5 s.",
                 "car xray on|off: every mesh of the car off except the steering wheel and the driver figure."),

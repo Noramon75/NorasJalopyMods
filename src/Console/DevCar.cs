@@ -101,7 +101,8 @@ namespace NorasJalopyMods
                     return parts + " parts at condition " + Num(n) + " (at most their durability)";
                 case "tyres":
                     int tyres = 0;
-                    foreach (GameObject tyre in Tyres(perf)) { EngineComponent c = Component(tyre); if (c != null) { c.condition = Mathf.Min(n, c.durability); tyres++; } }
+                    // UpdateCondition, as the game's wear does: grip, wheel radius and the digital dash's tyre symbols follow.
+                    foreach (GameObject tyre in Tyres(perf)) { EngineComponent c = Component(tyre); if (c != null) { c.condition = Mathf.Min(n, c.durability); c.UpdateCondition(); tyres++; } }
                     return tyres + " tyres at condition " + Num(n);
                 case "dirt":
                     int overlays = SetDirt(car, Mathf.Clamp01(n));
