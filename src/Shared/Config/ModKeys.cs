@@ -59,6 +59,7 @@ namespace NorasJalopyMods
         public const string ViewDistance = "ViewDistance";
         public const string NoCarParticles = "NoCarParticles";
         public const string ThirdPerson = "ThirdPerson";
+        public const string CameraHud = "CameraHud";
         public const string LaikaDriver = "LaikaDriver";
         public const string UncleRidesAlong = "UncleRidesAlong";
         public const string MenuRevving = "MenuRevving";

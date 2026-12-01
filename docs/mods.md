@@ -234,6 +234,7 @@ Buttons at the end of the tab, not mods: they change the save once.
 |---|---|
 | [No particles from the car](game/car.md#no-particles-from-the-car) | no dust clouds on dirt roads, no smoke on grass, no tyre smoke when skidding, no exhaust smoke |
 | [Camera views](game/car.md#camera-views) ⚠ | in the car, V steps through the driver's view, a view from behind the car, and a bumper view at the front number plate (mouse look held still); the engine sounds as with a window open, a little quieter behind the car |
+| [Camera views: instruments](game/car.md#camera-views-instruments) | in the views from outside the car, the car's own instruments in the screen's corners: speedometer and fuel gauge, clock, and the digital dash when it is installed (needs Camera views) |
 
 ### Decorations
 

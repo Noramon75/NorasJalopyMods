@@ -183,6 +183,7 @@ namespace NorasJalopyMods
             CheatWeatherInfo.Infos[2],
             CheatWeatherInfo.Infos[3],
             GfxThirdPersonInfo.Info,
+            GfxCameraHudInfo.Info,
             GfxViewDistanceInfo.Info,
             GfxNoCarParticlesInfo.Info,
             GfxRemoveBackSeatBundleInfo.Info,

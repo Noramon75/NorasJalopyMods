@@ -105,6 +105,7 @@ namespace NorasJalopyMods
                 case "find": return a.Length > 1 ? Find(a[1]) : DevHelp.Usage("find");
                 case "aim": return a.Length > 1 ? Aim(a[1]) : DevHelp.Usage("aim");
                 case "submesh": return a.Length > 2 ? Submesh(a[1], a[2]) : DevHelp.Usage("submesh");
+                case "hud": return Hud(a);
                 case "tree": return a.Length > 1 ? Tree(a[1], a.Length > 2 ? (int)Number(a[2]) : 3) : DevHelp.Usage("tree");
                 case "time": return a.Length > 1 ? SetTime(Number(a[1])) : DevHelp.Usage("time");
                 case "money": return a.Length > 1 ? Money(Number(a[1])) : DevHelp.Usage("money");
@@ -769,6 +770,55 @@ namespace NorasJalopyMods
             for (int i = 0; i < count; i++) { mats[i] = i == index ? original[Math.Min(i, original.Length - 1)] : invisible; }
             r.sharedMaterials = mats;
             return go.name + ": only submesh " + index + " of " + count;
+        }
+
+        // Camera views: instruments, for trying: "hud pos [element]" lists an element's place and
+        // tilt; "hud <element> pos <x> <y> <z>" (camera space, world units) and "hud <element> tilt
+        // <roll> <pitch> <yaw>" (degrees) set them, "hud <element> size <zoom>" its zoom; "hud scale
+        // <s>" the copies' base size; "hud flat <f>" how much of their depth is kept; "hud light <f>" their brightness; "hud state" what is shown; "hud rebuild"
+        // copies the instruments anew.
+        static string Hud(string[] a)
+        {
+            string first = a.Length > 1 ? a[1].ToLowerInvariant() : "position";
+            if (first == "position" || first == "pos")
+            {
+                string only = a.Length > 2 ? Array.Find(GfxCameraHud.Names, n => n == a[2].ToLowerInvariant()) : null;
+                return a.Length > 2 && only == null ? DevHelp.Usage("hud") : GfxCameraHud.Positions(only);
+            }
+            if (first == "scale" && a.Length > 2) { GfxCameraHud.Scale = Number(a[2]); return "hud: scale " + a[2]; }
+            if (first == "flat" && a.Length > 2) { GfxCameraHud.Flat = Number(a[2]); return "hud: depth kept " + a[2]; }
+            if (first == "light" && a.Length > 2) { GfxCameraHud.Light = Number(a[2]); GfxCameraHud.ApplyLight(); return "hud: light " + a[2]; }
+            if (first == "state") { return GfxCameraHud.State(); }
+            if (first == "rebuild") { GfxCameraHud.RebuildRequested = true; return "hud: built anew at the next outside frame"; }
+            string element = Array.Find(GfxCameraHud.Names, n => n == first);
+            // One value alone: x, y, z of the place, roll, pitch, yaw of the tilt.
+            if (element != null && a.Length == 4)
+            {
+                string w = a[2].ToLowerInvariant();
+                int axis = Array.IndexOf(new[] { "x", "y", "z" }, w);
+                int turn = Array.IndexOf(new[] { "roll", "pitch", "yaw" }, w);
+                if (axis >= 0 || turn >= 0)
+                {
+                    GfxCameraHud.Tune tune = GfxCameraHud.Tunes[element];
+                    Vector3 one = axis >= 0 ? tune.Pos : tune.Tilt;
+                    one[axis >= 0 ? axis : turn] = Number(a[3]);
+                    if (axis >= 0) { tune.Pos = one; } else { tune.Tilt = one; }
+                    return "hud: " + element + " " + w + " " + a[3];
+                }
+            }
+            if (element != null && a.Length == 4 && a[2].ToLowerInvariant() == "size")
+            {
+                GfxCameraHud.Tunes[element].Size = Number(a[3]);
+                return "hud: " + element + " size " + a[3];
+            }
+            if (element == null || a.Length < 6) { return DevHelp.Usage("hud"); }
+            var v = new Vector3(Number(a[3]), Number(a[4]), Number(a[5]));
+            switch (a[2].ToLowerInvariant())
+            {
+                case "pos": GfxCameraHud.Tunes[element].Pos = v; return "hud: " + element + " pos " + a[3] + " " + a[4] + " " + a[5];
+                case "tilt": GfxCameraHud.Tunes[element].Tilt = v; return "hud: " + element + " tilt " + a[3] + " " + a[4] + " " + a[5];
+            }
+            return DevHelp.Usage("hud");
         }
 
         static string Find(string text)

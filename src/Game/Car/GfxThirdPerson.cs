@@ -172,6 +172,7 @@ namespace NorasJalopyMods
         {
             if (cursorsHidden) { Blank(); }
             Hear();
+            UpdateInstruments();
         }
 
         CarLogic heardCar;
@@ -238,6 +239,27 @@ namespace NorasJalopyMods
             transform.position = position;
             transform.rotation = rotation;
             if (GfxThirdPerson.View == GfxThirdPerson.Bumper) { HideBullBar(); }
+            if (hud != null && hud.Car == car && instruments.On) { hud.Show(camera); }
+        }
+
+        static readonly ModSwitch instruments = new ModSwitch(ModKeys.CameraHud);
+        GfxCameraHud hud;
+        bool hudFailed;
+
+        // Camera views: instruments (GfxCameraHud), built for the car once it is first seen from
+        // outside (here the camera stands at the seat: its position is the driver's eye), shown
+        // and synced here, placed in OnPreCull.
+        void UpdateInstruments()
+        {
+            Transform car = GfxThirdPerson.View != GfxThirdPerson.Seat && instruments.On && !hudFailed ? SeatedCar() : null;
+            if (car != null && (hud == null || hud.Car != car || GfxCameraHud.RebuildRequested))
+            {
+                GfxCameraHud.RebuildRequested = false;
+                if (hud != null) { hud.Destroy(); }
+                hud = GfxCameraHud.Build(car, transform.position);
+                if (hud == null) { hudFailed = true; return; }
+            }
+            if (hud != null) { hud.Refresh(car != null && hud.Car == car); }
         }
 
         // The pose of the chosen outside view, from the seat camera's pose (this transform outside
