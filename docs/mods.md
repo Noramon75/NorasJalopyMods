@@ -133,6 +133,14 @@ The mods of Noras Jalopy Mods for Jalopy 1.0, by tab of the app and, inside a ta
 | [Door icons](game/world.md#door-icons) | an exit sign marks every door that can be opened |
 | [World info](game/world.md#world-info) | region (and the town you are in), economy level, and the current route (length, road, petrol stations, scrapyards, crates, wrecks) at the top left, above the debug messages |
 
+## Economy
+
+### Economy
+
+| Mod | What it does |
+|---|---|
+| [Money with cents](game/economy.md#money-with-cents) | the wallet keeps the cents of every purchase and sale and shows two decimals, instead of rounding each payment to whole units |
+
 ## Cheat
 
 ### Border

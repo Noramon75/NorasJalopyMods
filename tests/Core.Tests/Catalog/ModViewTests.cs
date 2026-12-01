@@ -17,9 +17,8 @@ namespace NorasJalopyMods.Core.Tests
             var shown = View.Tabs.SelectMany(t => t.Categories).SelectMany(c => c.Mods).Select(m => m.Key).ToList();
             Assert.Equal(ModCatalog.Current.Mods.Count, shown.Count);
             Assert.Equal(ModCatalog.Current.Mods.Select(m => m.Key).OrderBy(k => k), shown.OrderBy(k => k));
-            // Economy has no mods and is left out.
-            Assert.Equal(new[] { ModTab.Fix, ModTab.QualityOfLife, ModTab.Cheats, ModTab.Graphics, ModTab.Sound }, View.Tabs.Select(t => t.Tab));
-            Assert.Equal(new[] { "Stability & Fix", "QoL", "Cheat", "Graphics", "Sound" }, View.Tabs.Select(t => t.Title));
+            Assert.Equal(new[] { ModTab.Fix, ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats, ModTab.Graphics, ModTab.Sound }, View.Tabs.Select(t => t.Tab));
+            Assert.Equal(new[] { "Stability & Fix", "QoL", "Economy", "Cheat", "Graphics", "Sound" }, View.Tabs.Select(t => t.Title));
         }
 
         [Fact]

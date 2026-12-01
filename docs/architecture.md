@@ -56,7 +56,7 @@ A mod's file is named by its kind and its `mods.ini` key (`ModKeys`): `Car/QolIn
 | `Fix` | a fix of a game bug or crash, tab Stability & Fix (Fix: Odometer, Fix: Error in wreck generation, Fix: Pre-compile game code, Fix: Heavier car uses more fuel, Fix: Oil mix when skipping the tutorial) |
 | `Qol` | a mod of the tab QoL |
 | `Cheat` | a mod of the tab Cheat |
-| `Eco` | a mod of the tab Economy (reserved; the tab has no mods yet) |
+| `Eco` | a mod of the tab Economy (Money with cents) |
 | `Gfx` | a mod of the tab Graphics: it changes what is shown |
 | `Sfx` | a mod of the tab Sound: it changes what is heard (Silent alarm clock, the motel neighbours, Revving in the main menu) |
 | `Auto` | active without a switch and without a `mods.ini` key (the Mini Laika, the pause menu layout, the mod menus in the pause menu and the options book) |
@@ -153,6 +153,7 @@ Counts are those of game 1.0; any other count aborts the patch.
 | No illegal goods (`NoIllegalGoods`) | in `BorderLogic.PerformBootSearch` and `PerformCrateSearch`, `bannedNumber` in the comparisons goes through `CheatNoIllegalGoods.BannedNumber`; `SpawnSignage()` in the border's start coroutine becomes `CheatNoIllegalGoods.Signage(this)` | 6 + 1 |
 | Stolen goods stay (`NoKarma`) | in `mainMenu.SaveInventory`, `SavingStolenGoods()` becomes `CheatNoKarma.SavingStolenGoods(this)` | 1 |
 | Infinite money (`InfiniteMoney`) | in `Wallet.ChangeMoneyPart2`, the `add` of `totalWealth + incomingFunds` becomes `CheatInfiniteMoney.Add` | 1 |
+| Money with cents (`MoneyCents`) | in the shop checkout and `EngineComponentsCataloguePage.PurchaseGo`, the `sub` of `(int)((float)incomingFunds - price)` becomes `EcoMoneyCents.Charge`; every `(float)wallet.totalWealth` in `Shop` and `EngineComponentsCataloguePage` (and their coroutine types) becomes `EcoMoneyCents.Funds(totalWealth)`; the call of `ReturnMoney` in `Wallet.ChangeMoneyPart2` becomes `EcoMoneyCents.Show(wallet)`; `ES2.Save<int>(…, "moneyAmount")` in `mainMenu.SaveData` becomes `EcoMoneyCents.SaveWhole`, and the call of `UpdateWealth` in `mainMenu.LoadPlayerDetails` becomes `EcoMoneyCents.LoadAndUpdate` ([game/economy.md](game/economy.md#money-with-cents)) | 2 + 11 + 1 + 1 + 1 |
 | Repaired parts gain value (`RepairedPartsValue`) | in `RepairKit.SpannerRot` and `ToolRackSpannerRot`, `part.ReEnableFunctionality()` becomes `QolRepairedPartsValue.Repaired(part)` | 2 |
 | Silent alarm clock (`SilentAlarmClock`) | in `AlarmClock.Start`, `AlarmGo()` becomes `SfxSilentAlarmClock.Alarm(this)` | 1 |
 | Hide back seat bundle (`RemoveBackSeatBundle`) | prefix `GfxRemoveBackSeatBundle.Tick(this)` in `CarLogic.Update` | 1 |

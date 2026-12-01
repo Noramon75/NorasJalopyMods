@@ -105,7 +105,7 @@ namespace NorasJalopyMods
                 case "find": return a.Length > 1 ? Find(a[1]) : DevHelp.Usage("find");
                 case "tree": return a.Length > 1 ? Tree(a[1], a.Length > 2 ? (int)Number(a[2]) : 3) : DevHelp.Usage("tree");
                 case "time": return a.Length > 1 ? SetTime(Number(a[1])) : DevHelp.Usage("time");
-                case "money": return a.Length > 1 ? Money((int)Number(a[1])) : DevHelp.Usage("money");
+                case "money": return a.Length > 1 ? Money(Number(a[1])) : DevHelp.Usage("money");
                 case "sit": return Sit();
                 case "getout": return GetOut();
                 case "drive": return Drive();
@@ -920,12 +920,19 @@ namespace NorasJalopyMods
             return "time " + hour.ToString("0.00", CultureInfo.InvariantCulture) + " h";
         }
 
-        static string Money(int amount)
+        // Whole units into the wallet; the cents (two decimals) only count with Money with cents on.
+        // The wallet note is redrawn as after a payment (Wallet.ChangeMoneyPart2 with nothing
+        // incoming).
+        static string Money(float amount)
         {
             Wallet wallet = UnityEngine.Object.FindObjectOfType(typeof(Wallet)) as Wallet;
             if (wallet == null) { return "no wallet"; }
-            wallet.totalWealth = amount;
-            return "money " + amount;
+            int whole = Mathf.FloorToInt(amount);
+            wallet.totalWealth = whole;
+            EcoMoneyCents.Cents = Mathf.RoundToInt((amount - whole) * 100f);
+            wallet.incomingFunds = 0;
+            wallet.ChangeMoneyPart2();
+            return "money " + whole + (EcoMoneyCents.Cents > 0 ? "." + EcoMoneyCents.Cents.ToString("00") + " (with cents)" : "") + ", wallet note \"" + (wallet.moneyText == null ? "-" : ((TextMesh)wallet.moneyText.GetComponent(typeof(TextMesh))).text) + "\"";
         }
 
         // A click on the driver's seat (CarLogic.playerSeat), as the player does it.

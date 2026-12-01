@@ -36,6 +36,7 @@ namespace NorasJalopyMods
         public const string NoBorderFines = "NoBorderFines";
         public const string NoIllegalGoods = "NoIllegalGoods";
         public const string InfiniteMoney = "InfiniteMoney";
+        public const string MoneyCents = "MoneyCents";
         public const string RepairedPartsValue = "RepairedPartsValue";
         public const string SilentAlarmClock = "SilentAlarmClock";
         public const string RemoveBackSeatBundle = "RemoveBackSeatBundle";

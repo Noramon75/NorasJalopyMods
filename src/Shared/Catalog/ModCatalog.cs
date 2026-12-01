@@ -149,6 +149,7 @@ namespace NorasJalopyMods
             QolRouteInfoInfo.Info,
             QolRerollRoutesInfo.Info,
             QolBorderDriveOnInfo.Info,
+            EcoMoneyCentsInfo.Info,
             CheatInfiniteMoneyInfo.Info,
             CheatShopsBuyEverythingInfo.Info,
             CheatMotelGuestMoneyInfo.Info,

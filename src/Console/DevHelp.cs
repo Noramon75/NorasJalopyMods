@@ -238,7 +238,7 @@ namespace NorasJalopyMods
             new Entry("time", "time <hour>", "sets the time of day",
                 "Hour as a decimal number, e.g. time 21.5; the light follows with the game's transitions."),
             new Entry("money", "money <amount>", "sets the money in the wallet",
-                "Sets the wallet to the amount, e.g. money 500."),
+                "Sets the wallet to the amount, e.g. money 500; with Money with cents on also the cents, e.g. money 12.34."),
             new Entry("sit", "sit", "sits down in the driver's seat",
                 "A click on the driver's seat, as the player does it."),
             new Entry("getout", "getout", "gets out of the car",
