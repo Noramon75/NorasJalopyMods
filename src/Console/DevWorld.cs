@@ -452,11 +452,49 @@ namespace NorasJalopyMods
             return sb.ToString();
         }
 
+        // The notepad's widgets (DragRigidbody.componentUI, componentHeader, componentTitles), also
+        // while it is hidden: path, active state, local position, size, pivot, overflow, font size,
+        // and text.
+        static string NotepadUi()
+        {
+            DragRigidbody hands = PlayerHands.Get();
+            if (hands == null || hands.componentUI == null) { return "no notepad"; }
+            var sb = new System.Text.StringBuilder("notepad " + Path(hands.componentUI.transform) + " active " + hands.componentUI.activeInHierarchy + " local " + hands.componentUI.transform.localPosition);
+            NotepadWidget(sb, "header", hands.componentHeader);
+            if (hands.componentTitles != null)
+            {
+                for (int i = 0; i < hands.componentTitles.Length; i++) { NotepadWidget(sb, "title " + i, hands.componentTitles[i]); }
+            }
+            return sb.ToString();
+        }
+
+        static void NotepadWidget(System.Text.StringBuilder sb, string what, GameObject go)
+        {
+            sb.Append("\n").Append(what).Append(": ");
+            if (go == null) { sb.Append("-"); return; }
+            sb.Append(go.name).Append(" local ").Append(go.transform.localPosition);
+            UILabel l = go.GetComponent(typeof(UILabel)) as UILabel;
+            if (l != null)
+            {
+                sb.Append(" size ").Append(l.width).Append("x").Append(l.height).Append(" pivot ").Append(l.pivot).Append(" overflow ").Append(l.overflowMethod)
+                  .Append(" font ").Append(l.fontSize).Append(" align ").Append(l.alignment).Append(" text \"").Append(l.text.Replace("\n", " / ")).Append("\"");
+            }
+        }
+
+        static string Path(Transform t)
+        {
+            string path = t.name;
+            for (Transform p = t.parent; p != null; p = p.parent) { path = p.name + "/" + path; }
+            return path;
+        }
+
         // The inspector notepad's text for an item, as DragRigidbody writes it (SetEngineCompUI1 for
         // engine parts, the pickup branch of Update for other items) and as the price mods change
-        // the price line (QolPriceInfo.Text, CheatShopsBuyEverything.SellValue). Without a name: the item in the hand.
+        // the price labels (QolPriceInfo.Text and TextRight, CheatShopsBuyEverything.SellValue). Without a
+        // name: the item in the hand; "notepad ui": the notepad's widgets.
         internal static string Notepad(string[] a)
         {
+            if (a.Length == 2 && a[1].ToLowerInvariant() == "ui") { return NotepadUi(); }
             ObjectPickup p;
             float distance = 0f;
             if (a.Length < 2)
@@ -481,13 +519,16 @@ namespace NorasJalopyMods
             string game = engine != null ? sellLabel + " : " + sell
                 : p.isPurchased ? sellLabel + " : " + sell + "\n(" + buyLabel + " : " + " : " + buy + ")"
                 : buyLabel + " : " + buy;
-            string shown = QolPriceInfo.Text(game, p);
+            // Right label (componentTitles[6]): empty for other items, the condition for parts.
+            string shown = engine != null ? QolPriceInfo.TextPart(game, p) : QolPriceInfo.Text(game, p);
+            string shownRight = engine != null ? "" : QolPriceInfo.TextRight("", p);
             var sb = new StringBuilder();
             sb.Append(p.name).Append(" (").Append(distance.ToString("0", CultureInfo.InvariantCulture)).Append(" units, ").Append(p.isPurchased ? "purchased" : "not purchased")
                 .Append(p.isTradeGood ? ", trade good " + p.supplyNumber : "").Append(")");
             sb.Append("\n").Append(Language.Get(header, "Inspector_UI"));
             sb.Append("\n").Append(Language.Get(engine != null ? engine.flavourText : p.flavourText, "Inspector_UI"));
-            sb.Append("\nprice: ").Append(shown.Replace("\n", " / "));
+            sb.Append("\nprice left: ").Append(shown.Replace("\n", " / "));
+            if (shownRight.Length > 0) { sb.Append("\nprice right: ").Append(shownRight.Replace("\n", " / ")); }
             if (shown != game) { sb.Append("\ngame: ").Append(game.Replace("\n", " / ")); }
             if (engine != null)
             {

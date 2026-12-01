@@ -2,19 +2,28 @@ namespace NorasJalopyMods.Core.Tests
 {
     public class QolPriceInfoRulesTests
     {
+        // The symbols of a rated value line: the characters around the average.
+        static string Symbols(int good, float value, bool buy)
+        {
+            string line = QolPriceInfoRules.Column("X", value, good, buy, true).Split('\n')[1];
+            int bar = line.IndexOf('|');
+            return (line.Substring(bar + 2, 1) + line.Substring(line.Length - 1)).Replace(' ', '_');
+        }
+
         [Theory]
-        [InlineData(4, 7.3f, true, "\u22D9")]     // tobacco, cheap buy: good
-        [InlineData(4, 3.6f, false, "\u22D8")]    // tobacco, cheap sell: bad
-        [InlineData(0, 51.2f, true, "")] // alcohol, middle band
-        [InlineData(0, 82.5f, true, "\u22D8")]    // alcohol, buy at the maximum
-        [InlineData(0, 110f, false, "\u22D9")]    // alcohol, sell at the maximum
-        [InlineData(2, 4.5f, false, "\u22D9")]    // coffee sells in the buy range
-        [InlineData(0, 500f, true, "\u22D8")]     // above the range: clamped
-        [InlineData(0, 1f, true, "\u22D9")]       // below the range: clamped
-        [InlineData(0, 40f, true, ">")]        // alcohol, a bit cheap
+        [InlineData(4, 7.3f, true, "_⋙")]     // tobacco, cheap buy: good
+        [InlineData(4, 3.6f, false, "⋘_")]    // tobacco, cheap sell: bad
+        [InlineData(0, 51.2f, true, "__")]         // alcohol, middle band
+        [InlineData(0, 82.5f, true, "⋘_")]    // alcohol, buy at the maximum
+        [InlineData(0, 110f, false, "_⋙")]    // alcohol, sell at the maximum
+        [InlineData(2, 4.5f, false, "_⋙")]    // coffee sells in the buy range
+        [InlineData(0, 500f, true, "⋘_")]     // above the range: clamped
+        [InlineData(0, 1f, true, "_⋙")]       // below the range: clamped
+        [InlineData(0, 40f, true, "_>")]           // alcohol, a bit cheap
+        [InlineData(0, 70f, true, "≪_")]      // alcohol, a bit dear
         public void Rates_the_price_against_the_regular_range(int good, float value, bool buy, string expected)
         {
-            Assert.Equal(expected, QolPriceInfoRules.Arrows(good, value, buy));
+            Assert.Equal(expected, Symbols(good, value, buy));
         }
 
         [Theory]
@@ -23,63 +32,106 @@ namespace NorasJalopyMods.Core.Tests
         [InlineData(0, 0f)]
         public void No_rating_for_unknown_goods_or_no_price(int good, float value)
         {
-            Assert.Equal("", QolPriceInfoRules.Arrows(good, value, true));
-        }
-
-        const string Buy = "Einkaufswert", Sell = "Verkaufswert";
-
-        [Fact]
-        public void Neither_mod_keeps_the_game_text()
-        {
-            Assert.Null(QolPriceInfoRules.Notepad(Buy, Sell, 7.3f, 3.6f, 4, true, false, false));
+            Assert.Equal("Buy:\n" + (value == 0f ? "0.00" : "5.00"), QolPriceInfoRules.Column("Buy", value, good, true, true));
         }
 
         [Fact]
-        public void Rating_marks_the_buy_value_in_a_shop()
+        public void A_column_has_two_decimals_and_a_rating_with_the_average()
         {
-            Assert.Equal("Eink.: 7.3 \u22D9 \u00D813.8", QolPriceInfoRules.Notepad(Buy, Sell, 7.3f, 3.6f, 4, false, true, false));
+            Assert.Equal("Buy:\n7.30 | _ Ø13.75 ⋙".Replace("_", " "), QolPriceInfoRules.Column("Buy", 7.3f, 4, true, true));
+            Assert.Equal("Sell:\n3.60 | ⋘ Ø16.25  ", QolPriceInfoRules.Column("Sell", 3.6f, 4, false, true));
+            Assert.Equal("Buy:\n51.20 |   Ø51.25  ", QolPriceInfoRules.Column("Buy", 51.2f, 0, true, true));
+            Assert.Equal("Buy:\n7.30", QolPriceInfoRules.Column("Buy", 7.3f, 4, true, false));
         }
 
         [Fact]
-        public void Rating_marks_the_sell_value_of_a_purchased_good_and_keeps_the_buy_line()
+        public void The_decimal_separator_is_a_point()
         {
-            Assert.Equal("Verk.: 3.6 \u22D8 \u00D816.3\n(Eink.: 7.3)", QolPriceInfoRules.Notepad(Buy, Sell, 7.3f, 3.6f, 4, true, true, false));
-        }
-
-        [Theory]
-        [InlineData(true)]
-        [InlineData(false)]
-        public void Both_values_put_buy_first_without_brackets(bool purchased)
-        {
-            Assert.Equal("Eink.: 7.3\nVerk.: 3.6", QolPriceInfoRules.Notepad(Buy, Sell, 7.3f, 3.6f, 4, purchased, false, true));
-            Assert.Equal("Eink.: 7.3 \u22D9 \u00D813.8\nVerk.: 3.6 \u22D8 \u00D816.3", QolPriceInfoRules.Notepad(Buy, Sell, 7.3f, 3.6f, 4, purchased, true, true));
-        }
-
-        [Theory]
-        [InlineData("Einkaufswert", "Eink.")]
-        [InlineData("Verkaufswert", "Verk.")]
-        [InlineData("Buy Value", "Buy")]
-        [InlineData("Sell Value", "Sell")]
-        [InlineData("Preis", "Preis")]
-        public void Labels_are_shortened(string label, string expected)
-        {
-            Assert.Equal(expected, QolPriceInfoRules.Short(label));
-        }
-
-        [Fact]
-        public void The_middle_band_shows_only_the_average()
-        {
-            Assert.Equal("Eink.: 51.2 \u00D851.3", QolPriceInfoRules.Notepad(Buy, Sell, 51.2f, 0f, 0, false, true, false));
+            var old = System.Threading.Thread.CurrentThread.CurrentCulture;
+            System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo("de-DE");
+            try { Assert.Equal("Buy:\n7.30", QolPriceInfoRules.Column("Buy", 7.3f, 4, true, false)); }
+            finally { System.Threading.Thread.CurrentThread.CurrentCulture = old; }
         }
 
         [Theory]
         [InlineData(4, 7.3f, true)]
         [InlineData(0, 999.99f, false)]
         [InlineData(0, 82.5f, true)]
-        public void A_rated_line_fits_the_notepad(int good, float value, bool buy)
+        [InlineData(0, 51.2f, true)]
+        [InlineData(2, 3.6f, false)]
+        public void A_rated_line_has_a_constant_length_that_fits_the_label(int good, float value, bool buy)
         {
-            string text = QolPriceInfoRules.Notepad(Buy, Sell, buy ? value : 1f, buy ? 1f : value, good, !buy, true, false);
-            Assert.True(text.Split('\n')[0].Length <= 23, text);
+            string line = QolPriceInfoRules.Column("X", value, good, buy, true).Split('\n')[1];
+            string mean = QolPriceInfoRules.Mean(good, buy);
+            Assert.Equal(QolPriceInfoRules.Column("X", value, good, buy, false).Split('\n')[1].Length + 7 + mean.Length, line.Length);
+            Assert.True(line.Length <= 23, line);
+        }
+
+        [Fact]
+        public void The_columns_take_the_games_labels_or_the_english_word_without_one()
+        {
+            Assert.Equal("Einkaufswert:\n7.30", QolPriceInfoRules.Left(" Einkaufswert ", 7.3f, 2, true, false, true));
+            Assert.Equal("Verkaufswert:\n3.60", QolPriceInfoRules.Right("Verkaufswert", 3.6f, 2, true, false, true));
+            Assert.Equal(PlainBuy, QolPriceInfoRules.Left("", 7.3f, 2, true, false, true));
+            Assert.Equal(PlainSell, QolPriceInfoRules.Right(null, 3.6f, 2, true, false, true));
+        }
+
+        [Fact]
+        public void A_part_shows_buy_over_sell_with_buy_and_sell_value_only()
+        {
+            Assert.Equal("Einkaufswert: 50.00\nVerkaufswert: 25.00", QolPriceInfoRules.Part("Einkaufswert", "Verkaufswert", 50f, 25f, true));
+            Assert.Equal("Buy: 0.00\nSell: 999.99", QolPriceInfoRules.Part("", null, 0f, 999.99f, true));
+            Assert.Null(QolPriceInfoRules.Part("Einkaufswert", "Verkaufswert", 50f, 25f, false));
+            Assert.True("Verkaufswert: 999.99".Length <= 23);
+        }
+
+        [Fact]
+        public void The_longest_rated_line_is_twenty_characters()
+        {
+            Assert.Equal(20, "999.99 | ⋘ Ø999.99  ".Length);
+        }
+
+        [Fact]
+        public void Both_mods_off_keep_the_game_text()
+        {
+            Assert.Null(QolPriceInfoRules.Left("Buy", 7.3f, 2, true, false, false));
+            Assert.Null(QolPriceInfoRules.Right("Sell", 3.6f, 2, true, false, false));
+        }
+
+        // Coffee (2): buy 7.3 is far above its range, sell 3.6 in the upper part of the buy range.
+        const string RatedBuy = "Buy:\n7.30 | ⋘ Ø2.63  ", RatedSell = "Sell:\n3.60 |   Ø2.63 ≫";
+        const string PlainBuy = "Buy:\n7.30", PlainSell = "Sell:\n3.60";
+
+        [Fact]
+        public void Rating_alone_in_a_shop_rates_the_buy_column_only()
+        {
+            Assert.Equal(RatedBuy, QolPriceInfoRules.Left("Buy", 7.3f, 2, false, true, false));
+            Assert.Null(QolPriceInfoRules.Right("Sell", 3.6f, 2, false, true, false));
+        }
+
+        [Fact]
+        public void Rating_alone_once_purchased_rates_the_sell_column_only()
+        {
+            Assert.Equal(PlainBuy, QolPriceInfoRules.Left("Buy", 7.3f, 2, true, true, false));
+            Assert.Equal(RatedSell, QolPriceInfoRules.Right("Sell", 3.6f, 2, true, true, false));
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void Both_values_alone_show_plain_values_in_both_columns(bool purchased)
+        {
+            Assert.Equal(PlainBuy, QolPriceInfoRules.Left("Buy", 7.3f, 2, purchased, false, true));
+            Assert.Equal(PlainSell, QolPriceInfoRules.Right("Sell", 3.6f, 2, purchased, false, true));
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void Both_mods_rate_both_columns(bool purchased)
+        {
+            Assert.Equal(RatedBuy, QolPriceInfoRules.Left("Buy", 7.3f, 2, purchased, true, true));
+            Assert.Equal(RatedSell, QolPriceInfoRules.Right("Sell", 3.6f, 2, purchased, true, true));
         }
     }
 }

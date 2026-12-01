@@ -75,8 +75,8 @@ The mods of Noras Jalopy Mods for Jalopy 1.0, by tab of the app and, inside a ta
 | Mod | What it does |
 |---|---|
 | [Basket collects](game/items.md#basket-collects) ⚠ | with a basket in a hand and one hand free, a clicked item goes straight into the first basket it fits in |
-| [Buy and sell value](game/items.md#buy-and-sell-value) | the notepad of a trade good shows buy and sell value, also in a shop |
-| [Price ratings](game/items.md#price-ratings) | a price rating and the average price for trade goods in the inspector notepad, e.g. `Buy: 7.3 ⋙ Ø13.8` |
+| [Buy and sell value](game/items.md#buy-and-sell-value) | the notepad of a trade good shows buy and sell value side by side, a car part or tyre both on two lines, also in a shop |
+| [Price ratings](game/items.md#price-ratings) | a price rating and the average price for trade goods in the inspector notepad, e.g. `7.30 |   Ø13.75 ⋙` under `Buy:` |
 | [Repaired parts gain value](game/items.md#repair-kits-unlimited-repair-kit-super-repair-kit-unlimited-tyre-repair-kit-tyre-repair-kit-always-repairs-repaired-parts-gain-value) | a repaired part's sell value follows its new condition |
 
 ### Laika dealer

@@ -4,60 +4,76 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Price info and Buy and sell value: the patch replaces the two UILabel.text assignments of
-    // the notepad price line in DragRigidbody.Update with Notepad(label, text, pickup). The text
-    // itself comes from PriceRating (shared with the app-side tests).
+    // Price ratings and Buy and sell value: the patch replaces the two UILabel.text assignments of
+    // the notepad price line (left label, buy) in DragRigidbody.Update with Notepad(label, text,
+    // pickup) and the one of the label beside it (right, sell) with NotepadRight. The texts come
+    // from QolPriceInfoRules (shared with the app-side tests).
     public static class QolPriceInfo
     {
         static readonly ModSwitch rating = new ModSwitch(ModKeys.PriceInfo);
         static readonly ModSwitch both = new ModSwitch(ModKeys.PriceBothValues);
         static DragRigidbody drag;
 
-        public static void Notepad(UILabel label, string text, ObjectPickup pickup)
+        // Left label (buy column) and right label (sell column); the patch passes the game's text
+        // and the pickup.
+        public static void Notepad(UILabel label, string text, ObjectPickup pickup) { Show(label, text, Text(text, pickup), pickup, left); }
+
+        public static void NotepadRight(UILabel label, string text, ObjectPickup pickup) { Show(label, text, TextRight(text, pickup), pickup, right); }
+
+        // Left label of a car part or tyre (DragRigidbody.SetEngineCompUI1, which sets the game's
+        // colour for the part's sell value right after, so the colour stays the game's).
+        public static void NotepadPart(UILabel label, string text, ObjectPickup pickup) { Show(label, text, TextPart(text, pickup), pickup, left, false); }
+
+        static void Show(UILabel label, string text, string result, ObjectPickup pickup, Fit fit, bool colour = true)
         {
-            string result = Text(text, pickup);
             SetText(label, result);
             bool ours = (object)result != (object)text;
             // Every frame while the notepad shows the item; ModLog leaves out the repeats.
             if (ours) { Log(Level.Trace, "Price info: " + pickup.name + ": " + result.Replace("\n", " / ")); }
-            FitHeight(label, ours && result.IndexOf('\n') >= 0);
-            if (ours) { ResetColour(label); }
+            FitHeight(label, fit, ours && result.IndexOf('\n') >= 0);
+            if (ours && colour) { ResetColour(label); }
         }
 
-        // The price label is 26 px high, one line at font size 16, overflow ShrinkContent. NGUI wraps
+        // The labels are 26 px high, one line at font size 16, overflow ShrinkContent. NGUI wraps
         // at most height / line height lines and drops the rest without shrinking, so the second line
         // vanished (it does so for the game's own two-line text too). Setting a larger height had no
         // effect (still 134x26 after the change; the label is neither anchored nor
-        // bound to an aspect ratio, so the reason stayed open). For the mods' two lines the label switches to ResizeHeight, which makes
+        // bound to an aspect ratio, so the reason stayed open). For the mods' two lines a label switches to ResizeHeight, which makes
         // NGUI size the height to the text itself; for everything else the game's overflow and size
-        // come back.
-        static bool resized;
-        static UILabel.Overflow gameOverflow;
-        static int gameWidth, gameHeight;
+        // come back. Each label keeps its own state.
+        sealed class Fit
+        {
+            public bool Resized;
+            public UILabel.Overflow Overflow;
+            public int Width, Height;
+        }
+
+        static readonly Fit left = new Fit();
+        static readonly Fit right = new Fit();
 
         [MethodImpl(MethodImplOptions.NoInlining)]
-        static void FitHeight(UILabel label, bool twoLines)
+        static void FitHeight(UILabel label, Fit fit, bool twoLines)
         {
-            if (twoLines && !resized)
+            if (twoLines && !fit.Resized)
             {
-                gameOverflow = label.overflowMethod;
-                gameWidth = label.width;
-                gameHeight = label.height;
+                fit.Overflow = label.overflowMethod;
+                fit.Width = label.width;
+                fit.Height = label.height;
                 label.overflowMethod = UILabel.Overflow.ResizeHeight;
-                resized = true;
+                fit.Resized = true;
             }
-            else if (!twoLines && resized)
+            else if (!twoLines && fit.Resized)
             {
-                label.overflowMethod = gameOverflow;
-                label.SetDimensions(gameWidth, gameHeight);
-                resized = false;
+                label.overflowMethod = fit.Overflow;
+                label.SetDimensions(fit.Width, fit.Height);
+                fit.Resized = false;
             }
         }
 
-        // DragRigidbody colours the price line only for engine parts (red at sell value 0, orange
+        // DragRigidbody colours the price labels only for engine parts (red at sell value 0, orange
         // when worn, else blue) and leaves the colour as it is for other pickups, so a trade good
         // showed the colour of the part inspected before, for example red. With the mods'
-        // text the line gets the game's normal price colour.
+        // text a label gets the game's normal price colour.
         [MethodImpl(MethodImplOptions.NoInlining)]
         static void ResetColour(UILabel label)
         {
@@ -65,16 +81,31 @@ namespace NorasJalopyMods
             if (drag != null) { label.color = drag.blue; }
         }
 
-        // The game's text, or the mods' text for a trade good.
+        // The game's labels of the notepad's price line, in the game's language: ui_pickup_15 the
+        // buy value ("Einkaufswert"), ui_pickup_14 the sell value ("Verkaufswert").
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static string GameLabel(string key) { return Language.Get(key, "Inspector_UI"); }
+
+        // The game's text, or the mods' buy column for a trade good.
         public static string Text(string text, ObjectPickup pickup)
         {
             // Reference comparison: UnityEngine.Object's == is an engine call.
             if ((!rating.On && !both.On) || (object)pickup == null || !pickup.isTradeGood) { return text; }
-            // English labels like the mods' other texts, whatever the game's language (the game's own
-            // labels were "Einkaufswert" / "Verkaufswert" in German, shortened to "Eink." / "Verk.").
-            string result = QolPriceInfoRules.Notepad("Buy", "Sell", pickup.buyValue, pickup.sellValue,
-                pickup.supplyNumber, pickup.isPurchased, rating.On, both.On);
-            return result ?? text;
+            return QolPriceInfoRules.Left(GameLabel("ui_pickup_15"), pickup.buyValue, pickup.supplyNumber, pickup.isPurchased, rating.On, both.On) ?? text;
+        }
+
+        // The game's text, or buy and sell value of a part with Buy and sell value on.
+        public static string TextPart(string text, ObjectPickup pickup)
+        {
+            if (!both.On || (object)pickup == null) { return text; }
+            return QolPriceInfoRules.Part(GameLabel("ui_pickup_15"), GameLabel("ui_pickup_14"), pickup.buyValue, pickup.sellValue, true) ?? text;
+        }
+
+        // The game's text (empty for pickups), or the mods' sell column for a trade good.
+        public static string TextRight(string text, ObjectPickup pickup)
+        {
+            if ((!rating.On && !both.On) || (object)pickup == null || !pickup.isTradeGood) { return text; }
+            return QolPriceInfoRules.Right(GameLabel("ui_pickup_14"), pickup.sellValue, pickup.supplyNumber, pickup.isPurchased, rating.On, both.On) ?? text;
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]

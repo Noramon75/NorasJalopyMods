@@ -4,7 +4,7 @@ namespace NorasJalopyMods
 {
     // Price info and buy and sell value (docs/game/items.md): the text of the inspector notepad for
     // trade goods. Engine-free so the app-side tests can check it; the game side passes the
-    // pickup's values and the game's own labels.
+    // pickup's values.
     internal static class QolPriceInfoRules
     {
         // Base price range per trade good (ObjectPickup.supplyNumber 0..5), game 1.0:
@@ -39,75 +39,72 @@ namespace NorasJalopyMods
         }
 
         // One symbol per rating, so the line stays short: ">" "≫" "⋙" good,
-        // "<" "≪" "⋘" bad, "" for the middle band, unknown goods, or no price.
+        // "<" "≪" "⋘" bad; the middle band has none.
         static readonly string[] Good = { ">", "\u226B", "\u22D9" };
         static readonly string[] Bad = { "<", "\u226A", "\u22D8" };
 
-        public static string Arrows(int good, float value, bool buy)
-        {
-            if (!Known(good) || value <= 0f) { return ""; }
-            int g = Goodness(good, value, buy);
-            return g > 0 ? Good[g - 1] : g < 0 ? Bad[-g - 1] : "";
-        }
-
-        // Average of the regular range, e.g. "Ø13.8"; "" for unknown goods.
+        // "Ø13.80" for the average of the regular range; "" for unknown goods.
         public static string Mean(int good, bool buy)
         {
             if (!Known(good)) { return ""; }
             float lo, hi;
             Range(good, buy, out lo, out hi);
-            return "\u00D8" + ((lo + hi) / 2f).ToString("0.0", CultureInfo.InvariantCulture);
+            return "\u00D8" + Number((lo + hi) / 2f);
         }
 
-        // The game's label shortened for the narrow price line: the first word of a label with
-        // several words ("Buy Value" -> "Buy"), otherwise the first four letters and a dot
-        // ("Einkaufswert" -> "Eink.").
-        public static string Short(string label)
+        // The text of one notepad column for a trade good: the label, a line break, and the value
+        // line. With a rating the value line is "<value> | <bad> Ø<average> <good>": a rating symbol
+        // takes the place of one space, so the line has the same length for every rating
+        // ("999.99 | ⋘ Ø999.99  " is 20 characters; the label holds about 23). Without a rating,
+        // for an unknown good or a value of 0, the value line is the value alone.
+        public static string Column(string label, float value, int good, bool buy, bool rated)
         {
-            string l = (label ?? "").Trim();
-            int space = l.IndexOf(' ');
-            if (space > 0) { return l.Substring(0, space); }
-            return l.Length > 5 ? l.Substring(0, 4) + "." : l;
+            string line = Number(value);
+            if (rated && Known(good) && value > 0f)
+            {
+                int g = Goodness(good, value, buy);
+                line += " | " + (g < 0 ? Bad[-g - 1] : " ") + " " + Mean(good, buy) + " " + (g > 0 ? Good[g - 1] : " ");
+            }
+            return label + ":\n" + line;
         }
 
-        // The notepad text for a trade good. The game writes "<sell label> : <sell>\n(<buy label> :
-        // <buy>)" for a purchased good and "<buy label> : <buy>" otherwise.
-        // rating (Price info): the relevant line, buy in the shop and sell once purchased, gets the
-        // rating symbol and the average of the regular range. both (Buy and sell value): both
-        // lines, buy first, without the brackets, each rated when rating is on too. Neither: null
-        // (keep the game's text). The notepad's price label is only about 23 characters wide (a
-        // longer line wraps and shrinks the font), so the labels are shortened and the rating is
-        // one symbol: "Sell: 999.99 ⋘ Ø99.9".
-        public static string Notepad(string buyLabel, string sellLabel, float buy, float sell, int good, bool purchased, bool rating, bool both)
+        // The left label (the buy column) for a trade good; null keeps the game's text. Price
+        // ratings alone rate the buy value in a shop; once purchased only the sell column is rated.
+        // Buy and sell value shows the column also in a shop and rates it when ratings are on too.
+        public static string Left(string label, float buy, int good, bool purchased, bool rating, bool both)
         {
             if (!rating && !both) { return null; }
-            string buyText = Short(buyLabel) + ": " + Number(buy);
-            string sellText = Short(sellLabel) + ": " + Number(sell);
-            if (both)
-            {
-                if (rating)
-                {
-                    buyText += Detail(good, buy, true);
-                    sellText += Detail(good, sell, false);
-                }
-                return buyText + "\n" + sellText;
-            }
-            if (purchased)
-            {
-                return sellText + Detail(good, sell, false) + "\n(" + buyText + ")";
-            }
-            return buyText + Detail(good, buy, true);
+            return Column(Label(label, "Buy"), buy, good, true, both ? rating : rating && !purchased);
         }
 
-        // " ⋘ Ø7.8", or " Ø7.8" in the middle band; "" without a price or for unknown goods.
-        static string Detail(int good, float value, bool buy)
+        // The right label (the sell column); null keeps the game's text (empty). Price ratings
+        // alone show it only once purchased, rated; Buy and sell value always, rated with ratings.
+        public static string Right(string label, float sell, int good, bool purchased, bool rating, bool both)
         {
-            if (!Known(good) || value <= 0f) { return ""; }
-            string arrows = Arrows(good, value, buy);
-            return (arrows.Length == 0 ? "" : " " + arrows) + " " + Mean(good, buy);
+            if (!both && !(rating && purchased)) { return null; }
+            return Column(Label(label, "Sell"), sell, good, false, rating);
         }
 
-        // Like the game's float.ToString() in the game (Mono, invariant format).
-        static string Number(float v) => v.ToString(CultureInfo.InvariantCulture);
+        // The left label of a car part or tyre (EngineComponent) with Buy and sell value on: buy and
+        // sell value on two lines, "Einkaufswert: 50.00" over "Verkaufswert: 25.00"; null keeps the
+        // game's text (the sell value alone, in a shop as well). A part's prices do not depend on
+        // the country, so there is no rating and no column of its own; the right label keeps the
+        // part's condition.
+        public static string Part(string buyLabel, string sellLabel, float buy, float sell, bool both)
+        {
+            if (!both) { return null; }
+            return Label(buyLabel, "Buy") + ": " + Number(buy) + "\n" + Label(sellLabel, "Sell") + ": " + Number(sell);
+        }
+
+        // The game's label in its language ("Einkaufswert", "Buy Value"), each on a line of its own
+        // above the value; the English word when the game has none.
+        static string Label(string label, string fallback)
+        {
+            string l = (label ?? "").Trim();
+            return l.Length > 0 ? l : fallback;
+        }
+
+        // Two decimals, invariant culture.
+        static string Number(float v) => v.ToString("0.00", CultureInfo.InvariantCulture);
     }
 }

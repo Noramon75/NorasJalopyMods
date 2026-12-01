@@ -108,22 +108,42 @@ Two mods for the inspector notepad of the six trade goods. Their hook is listed 
 
 The labels come from the game's localization (`Language.Get("ui_pickup_15"/"ui_pickup_14", "Inspector_UI")`); the examples are the German ones.
 
+### The notepad's price labels
+
+The bottom of the notepad has two labels side by side (`DragRigidbody.componentTitles`): [5] "Sell Value" on the left (134x26 pixels, local position -65/-153) carries the price line, [6] "Durability" on the right (136x26, 77/-153) the condition of engine parts. For other pickups the game sets [6] to an empty text right after the price line. Both are centred, font size 16, overflow ShrinkContent; about 23 characters fit a line. Both mods use the two labels as two columns for trade goods, buy always on the left and sell always on the right, each as two lines:
+
+```
+Buy:                          Sell:
+7.30 | ⋘ Ø2.63               3.60 |   Ø2.63 ≫
+```
+
+The first line of each column is the game's own label in the game's language with a colon (`Language.Get("ui_pickup_15"/"ui_pickup_14", "Inspector_UI")`: `Einkaufswert:` and `Verkaufswert:` in German, `Buy Value:` and `Sell Value:` in English), the English word "Buy" or "Sell" only where the game has no label; on its own line it has the room. The examples here use the short English words. Values and averages have two decimals with a point. In a rated line a rating symbol takes the place of one space, so its length is constant: the bad symbol (`<`, `≪`, `⋘`) stands left of the average and the good symbol (`>`, `≫`, `⋙`) right of it, the other side and the middle band show a space; `999.99 | ⋘ Ø999.99  ` has 20 characters. Without a rating (Price ratings off, unknown good, price 0) the second line is the value alone. Other objects keep the game's texts.
+
+A label is one line high: NGUI wraps at most `height / line height` lines and drops the rest without shrinking, also for the game's own two-line text (`Verkaufswert` and `(Einkaufswert)`, of which only the first line shows). Setting a larger height had no effect (still 134x26 afterwards; the label is neither anchored nor bound to an aspect ratio, so the reason stayed open). A label showing a mod text therefore switches to the overflow ResizeHeight, which sizes the height to the text; each label keeps its own state, and for every other object the game's overflow and size come back. A found good has the buy value 0, so its buy value shows as `0.00`.
+
+Both labels get the game's normal price colour (`DragRigidbody.blue`). The game colours the price labels only for engine parts (red at sell value 0, orange when worn, otherwise blue) and leaves them unchanged for other pickups, so a trade good showed the colour of the part inspected before, for example a red price.
+
 ### Price ratings
 
-Rates the price that matters in the situation: the buy value in a shop, the sell value once purchased. One symbol rates it: `>`, `≫`, `⋙` a good price for the player, `<`, `≪`, `⋘` a bad one, none an average one; after it comes the average of the regular range, for example `Buy: 7.3 ⋙ Ø13.8`. The labels are always "Buy" and "Sell", in English like the mods' other texts, whatever the game's language. The game's buy line stays in brackets.
+Rates the price that matters in the situation with the symbols and the average of the regular range, see above:
+
+| Situation | Left label | Right label |
+|---|---|---|
+| In a shop | `Buy:` value, rating, average | the game's (empty) |
+| Purchased | `Buy:` value only | `Sell:` value, rating, average |
 
 ### Buy and sell value
 
-Shows both values, also in a shop, buy value first and without brackets:
+Shows both columns, also in a shop and without the game's brackets, values only:
 
 ```
-Buy: 7.3
-Sell: 3.6
+Buy:          Sell:
+7.30          3.60
 ```
 
-Both mods also set the price line to the game's normal price colour (`DragRigidbody.blue`). The game colours that line only for engine parts (red at sell value 0, orange when worn, otherwise blue) and leaves it unchanged for other pickups, so a trade good showed the colour of the part inspected before, for example a red price.
+Together with Price ratings both columns are rated.
 
-Together with Price info both lines get the rating, for example `Buy: 7.3 ⋙ Ø13.8`. The notepad's price label holds about 23 characters per line (134 pixels at font size 16, NGUI shrinks the font when the text does not fit); a longer line wraps and the font shrinks. The label is only 26 pixels high, one line at font size 16. NGUI wraps at most `height / line height` lines and drops the rest without shrinking, also for the game's own two-line text (`Verkaufswert` and `(Einkaufswert)`, of which only the first line shows). Setting a larger height had no effect (still 134x26 afterwards; the label is neither anchored nor bound to an aspect ratio, so the reason stayed open). With the mods' two lines the label therefore switches to the overflow ResizeHeight, which sizes the height to the text, and for every other object the game's overflow and size come back. Both lines show in game. That was also the case of the wine: a found good has the buy value 0, and its sell line was invisible. Both mods shorten the game's labels (the first word, or the first four letters and a dot: `Einkaufswert` becomes `Eink.`, `Buy Value` becomes `Buy`) and use one symbol per rating; `Verk.: 999.99 ⋘ Ø99.9` has 21 characters.
+Car parts and tyres (`EngineComponent`) get both values as well, on two lines in the left label, with the game's labels: `Einkaufswert: 50.00` over `Verkaufswert: 25.00`. The game writes only the sell value there (`DragRigidbody.SetEngineCompUI1`, `componentTitles[5]`), also in a shop where the buy value is what counts; a part's prices do not depend on the country, so there is no rating. The colour stays the game's (red at sell value 0, orange when worn, otherwise blue), and the right label keeps the part's condition. The patch replaces that label's `set_text` with `QolPriceInfo.NotepadPart`.
 
 ### Rating
 
