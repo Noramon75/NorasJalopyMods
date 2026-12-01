@@ -17,7 +17,12 @@ Use
    libraries are offered. Only game version 1.0 is supported.
 3. Select mods in the tabs Quality of Life, Cheats, and Graphics & Sound and click Apply.
    Mods that cannot be combined are greyed out; the tooltip says why.
-4. Click Start game. Changes take effect at the next game start.
+4. Click Start game. Changes made in the app take effect at the next game start.
+
+In the game, "Nora's Mods" (in the pause menu below Options, and in the title screen's
+options below Credits) switches the mods while you play, with the same rules as the app.
+Most changes act at once; some act at the next load or for places the game creates
+later, as the menu says. The menu is there while the mods are installed.
 
 "Debug messages & logs" shows a short line on the screen whenever a mod acts, for
 testing; the same lines go to Jalopy_Data\output_log.txt, and everything the game logs
@@ -34,7 +39,7 @@ Files
 
 - The app changes Jalopy_Data\Managed\Assembly-UnityScript.dll once and puts
   NorasJalopyMods.Game.dll next to it. Which mods act is read at game start from
-  %APPDATA%\NorasJalopyMods\mods.ini.
+  %APPDATA%\NorasJalopyMods\mods.ini; the in-game menu writes it too.
 - The original game file is backed up in %APPDATA%\NorasJalopyMods\backups.
 - "Reset" switches all mods off at once; the game stays prepared for them.
 - "Restore original" (tab Game, the arrow button next to the backup) puts the original game file back and

@@ -15,7 +15,7 @@ Requirements: Windows 10 or 11 with .NET Framework 4.8; Jalopy 1.0 (in Steam: Pr
 Use:
 
 1. Unpack the package (a release package or your own build, see [Building from source](#building-from-source)) and start `NorasJalopyMods.exe`.
-2. Choose the Jalopy folder, select mods in the tabs, click Apply, then Start game. Changes take effect at the next game start.
+2. Choose the Jalopy folder, select mods in the tabs, click Apply, then Start game. Changes in the app take effect at the next game start; while playing, "Nora's Mods" in the pause menu switches the mods with the same rules ([docs/game/menu.md](docs/game/menu.md#mod-menu-in-the-pause-menu)).
 3. Reset switches all mods off and leaves the game prepared for them. Restore original on the tab Game (or Apply with no mod selected) puts the original game file back byte for byte; the backup is in `%APPDATA%\NorasJalopyMods\backups`.
 
 The mods, by tab: [docs/mods.md](docs/mods.md); the game behavior behind them, by game entity: [docs/game/README.md](docs/game/README.md). Mods with a warning sign (⚠) can cause bugs; save before trying them. Saves stay loadable without the mods. The package's `README.txt` has the details for players.

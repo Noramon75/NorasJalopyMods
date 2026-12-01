@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Reflection;
 using UnityEngine;
 
 namespace NorasJalopyMods
@@ -240,6 +242,119 @@ namespace NorasJalopyMods
         public void OnChange()
         {
             if (Owner != null) { Owner.Report(); }
+        }
+    }
+
+    // A drop-down like the title book's "Verkehrsdichte": a stripped clone of a game label with a
+    // UIPopupList, filled with the mod's own entries. Changed reports the index the player chose;
+    // setting Selected does not report. The open list is kept between top and bottom (local y of
+    // the row's parent), so that a long list stays inside the page's panel.
+    public sealed class MenuPopup
+    {
+        // UIPopupList.Start adds this label's SetCurrentSelection to onChange (an old NGUI field
+        // kept by the scene), which would overwrite the row's "Name: value" text with the entry.
+        static readonly FieldInfo TextLabel = typeof(UIPopupList).GetField("textLabel", BindingFlags.NonPublic | BindingFlags.Instance);
+
+        public readonly MenuRow Row;
+        public Action<int> Changed;
+        readonly UIPopupList popup;
+        bool setting;
+
+        public MenuPopup(Transform template, Transform parent, string name, IList<string> items, int maxFontSize, float top, float bottom)
+        {
+            Row = MenuRow.Button(template, parent, name);
+            popup = Row.Go.GetComponent(typeof(UIPopupList)) as UIPopupList;
+            if (popup == null) { return; }
+            if (TextLabel != null) { TextLabel.SetValue(popup, null); }
+            popup.onChange.Clear();
+            popup.isLocalized = false;
+            popup.fontSize = Math.Min(popup.fontSize, maxFontSize);
+            popup.Clear();
+            foreach (string item in items) { popup.AddItem(item); }
+            PopupRelay relay = Row.Go.AddComponent(typeof(PopupRelay)) as PopupRelay;
+            if (relay == null) { return; }
+            relay.Owner = this;
+            relay.Popup = popup;
+            relay.Top = top;
+            relay.Bottom = bottom;
+            EventDelegate.Add(popup.onChange, relay.OnChange);
+        }
+
+        // False when the template had no UIPopupList (the row is then a plain button).
+        public bool Valid { get { return popup != null; } }
+
+        public bool IsOpen { get { return popup != null && popup.isOpen; } }
+
+        public int Selected
+        {
+            set
+            {
+                if (popup == null || value < 0 || value >= popup.items.Count) { return; }
+                setting = true;
+                try { popup.value = popup.items[value]; }
+                finally { setting = false; }
+            }
+        }
+
+        // A disabled drop-down does not open; the row still takes clicks and hovers.
+        public bool Enabled
+        {
+            set
+            {
+                if (popup == null) { return; }
+                if (!value) { popup.Close(); }
+                popup.enabled = value;
+            }
+        }
+
+        public void Close()
+        {
+            if (popup != null) { popup.Close(); }
+        }
+
+        internal void Report(string item)
+        {
+            if (setting || popup == null || Changed == null) { return; }
+            int index = popup.items.IndexOf(item);
+            if (index >= 0) { Changed(index); }
+        }
+    }
+
+    // The drop-down's onChange target (NGUI's EventDelegate calls a MonoBehaviour method) and the
+    // keeper of its open list: UIPopupList.Show puts the list ("Drop-down List", a child of the
+    // row's parent) below or above the row and only keeps it on the screen.
+    public class PopupRelay : MonoBehaviour
+    {
+        internal MenuPopup Owner;
+        internal UIPopupList Popup;
+        internal float Top;
+        internal float Bottom;
+        Transform placed;
+
+        public void OnChange()
+        {
+            if (Owner != null && UIPopupList.current != null) { Owner.Report(UIPopupList.current.value); }
+        }
+
+        void LateUpdate()
+        {
+            if (Popup == null || !Popup.isOpen) { placed = null; return; }
+            if (placed != null) { return; }
+            Transform parent = transform.parent;
+            Transform list = null;
+            for (int i = parent.childCount - 1; i >= 0 && list == null; i--)
+            {
+                if (parent.GetChild(i).name == "Drop-down List") { list = parent.GetChild(i); }
+            }
+            if (list == null) { return; }
+            placed = list;
+            UISprite background = list.GetComponentInChildren(typeof(UISprite)) as UISprite;
+            if (background == null) { return; }
+            // The background's pivot is its top left corner.
+            float top = list.localPosition.y + background.cachedTransform.localPosition.y;
+            float bottom = top - background.height;
+            float shift = bottom < Bottom ? Bottom - bottom : top > Top ? Top - top : 0f;
+            if (shift != 0f) { list.localPosition += new Vector3(0f, shift, 0f); }
         }
     }
 }

@@ -22,6 +22,7 @@ namespace NorasJalopyMods
             Start("no particles from the car", () => GfxNoCarParticles.Attach());
             Start("view distance", () => GfxViewDistance.Attach());
             Start("pause layout", () => AutoPauseLayout.Attach());
+            Start("mod menu", () => AutoPauseModMenu.Attach());
         }
 
         static void Start(string name, Action attach)

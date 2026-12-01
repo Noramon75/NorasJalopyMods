@@ -34,6 +34,13 @@ namespace NorasJalopyMods
             return (SettingsFormat.Get(values, key) ?? "").ToLowerInvariant();
         }
 
+        // The selection as the app sees it (the in-game mod menu shows and checks it).
+        public static ModSettings Current()
+        {
+            Load();
+            return ModSettings.FromValues(values, ModCatalog.Current);
+        }
+
         // Reads mods.ini once; ModLog calls it before its first line, so that the log levels are set.
         internal static void EnsureLoaded()
         {

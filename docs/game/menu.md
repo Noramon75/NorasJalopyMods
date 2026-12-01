@@ -1,6 +1,6 @@
 # Menu
 
-Mods of the game's menus (`src/Game/Menu`): Pre-compile game code and Revving in the main menu on the title screen, both started from the shared hook `src/Game/Shared/Hooks/MenuStart.cs`; the pause menu layout, without a switch, started from `src/Game/Shared/Hooks/SceneStart.cs`.
+Mods of the game's menus (`src/Game/Menu`): Pre-compile game code, Revving in the main menu, and the mod menu in the options book (no switch) on the title screen, started from the shared hook `src/Game/Shared/Hooks/MenuStart.cs`; the pause menu layout and the mod menu in the pause menu, both without a switch, started from `src/Game/Shared/Hooks/SceneStart.cs`.
 
 ## Pre-compile game code
 
@@ -69,3 +69,64 @@ Measured in game 1.0 (German, 2133 x 1200 pixels, 16:9) with the debug console's
 
 `AutoPauseLayout.Attach()` from `SceneStart` (start of `RouteGenerator.Start`, the game scene) finds the `mainMenu` and sets the y positions above as absolute values, so another call changes nothing. Positions only change where the game never writes them; colliders move with their widgets.
 
+## Mod menu in the pause menu
+
+Source: `src/Game/Menu/AutoPauseModMenu.cs`, its layout and texts in `src/Game/Menu/AutoPauseModMenu.Rules.cs`, the widgets in `src/Game/Shared/Menu`. No switch and no `mods.ini` key, like the pause menu layout.
+
+The pause menu's list has the entry "Nora's Mods" below "Optionen" (the entries below it move down one row). It opens an overview of the areas, the app's tabs in the app's order (`ModView`), each with how many of its mods are set differently from the game, and a short legend. An area opens its mods by category (headers in capitals, with half a row of space above a header that does not start its column), in two columns 19 rows high; where an area does not fit, a "Page n/m" button cycles its pages. A category starts in the next column when it does not fit in the rest of one; a category longer than a column goes on under its header again. Back and Escape lead back one level: from an area to the overview, from the overview to the pause menu's list. The texts are English; Back is the game's own button with its text in the game's language.
+
+- Rows look and act like the game's "Invertierte Sicht": the text is "Name: value" and changes on click. On/off mods show On or Off (an inverted switch, Weather, shows On while its key is not set), three-way switches cycle their positions left, middle, right and show the chosen option, Fixed time of day shows Off or the chosen hour and has a 24-step slider like "Mausempfindlichkeit" below it (usable while the switch is on; a switch-on takes the slider's hour, 12:00 at first).
+- A click changes the mod at once through `Settings.Apply`: the app's rules (conflicts and keep-one groups refuse, requirements are switched on, a required mod stays on) and the same `mods.ini` the app writes. The line below the rows says what happened ("Not changed: <reason>" for a refusal) and when the change takes effect.
+- Blocked rows are faded, as the app greys them; hovering or clicking one shows the app's reason ("Not possible because ...", "Cannot be switched off: ..."). Hovering any other row shows its description.
+- Markers after the name: "(!)" in amber for a mod with a warning in the app, "(achievement)" in red (prevents or endangers) or orange (may prevent) for the trophy; after the value "(next load)" or "(new places)" for a mod whose change takes effect at the next load or for what the game generates from now on (`ModInfo.Applies`).
+- Not in the menu: the one-time actions (Reset story, Port to city), the debug switches, and "Select all".
+
+### Game behavior it relies on
+
+From the code of game 1.0 (`mainMenu`) and the `uidump` measurements (see [Pause menu layout](#pause-menu-layout)):
+
+- `mainMenu.isPaused` holds the pause page: 0 running, 1 main list, 2 unpausing, 3 options, 4 key bindings, 5 to 7 the confirmation pages. `mainMenu.Update` reads Escape (the input button "Pause") and acts only for these values; every reader compares with `==`. The confirmation pages switch the list off and on at once with `NGUITools.SetActive` and enable or disable the entries' colliders.
+- The main list's entries fade in and out with `TweenAlpha` and switch their colliders in `Pause`, `UnPause`, `OpenOptions`, and the page changes; their positions are fixed in the scene.
+- The option rows are labels with a `UIButton` whose click calls a `mainMenu` method; "Mausempfindlichkeit" is a label with a `UIScrollBar` below it, whose "<" and ">" step it by 0.1 (`MainMenuClickers.SliderUp/Down`) and whose `onChange` sets the sensitivity.
+
+### Implementation
+
+- `AutoPauseModMenu.Attach()` from `SceneStart` puts a `PauseModMenu` component on the `mainMenu` object. It clones the "Optionen" entry as "Nora's Mods" and moves Neustart, Nach Hause zurückkehren, Speichern & Beenden, and Fortsetzen down by 25 units. Every frame (`LateUpdate`) the clone copies the "Optionen" entry's active state, alpha, and collider, so it follows all of the game's fades and page changes without a hook.
+- A click on the entry while the list shows (`isPaused` 1, fully faded in) builds the pages once, sets `isPaused` to 8, a value the game ignores, hides the title and the list like the game's confirmation pages, and shows the overview. Back and Escape are handled in `LateUpdate`, after `mainMenu.Update` has read the same Escape, so one press never closes two levels; leaving the overview restores exactly the hidden objects and sets `isPaused` to 1.
+- The pages are clones of the option page's widgets: rows of "Invertierte Sicht", headers, status line, and legend of the "Mausempfindlichkeit" label, the slider of its `UIScrollBar` (24 steps, the game's `onChange` and step handlers replaced), the title of "Pausiert", Back and Page of Zurück and Akzeptieren. Rows sit at y 235 to -215, the status line at -245, the buttons at -275 (inside the bars, at 16:9). The columns take the UI root's width minus 60 units margin on each side and 80 units between them, at most 620 units each (540 at 16:9).
+- Debug messages log the build ("mod menu built: 3 areas, ...") and every change or refusal.
+
+### Verification status
+
+In game 1.0 with version 2.3.0-prev (debug console build, German, 2133 x 1200 pixels, 16:9): the entry, the overview, the area pages of all three areas with the second page of Quality of Life and Cheats, a switch (Insert the key when getting in written as 1), a three-way switch (Scrapyard parts to half), Fixed time of day off and on again at 18:00 with its slider, a refused change (High acceleration while Less slope braking is on, with the app's reason), Escape back through the levels, and the option and key binding pages afterwards; all rows and buttons inside the bars. Not checked: hovering with the mouse, dragging the slider, other screen sizes and aspect ratios, other languages.
+
+## Mod menu in the options book
+
+Source: `src/Game/Menu/AutoTitleModMenu.cs`, with the layout and texts of the pause menu's mod menu (`src/Game/Menu/AutoPauseModMenu.Rules.cs`) and the widgets in `src/Game/Shared/Menu`. No switch and no `mods.ini` key, like the pause menu's.
+
+The options book of the title screen has the entry "NORA'S MODS" below "MITWIRKENDE" on its main page. It opens the same overview of the areas and the same area pages as the [mod menu in the pause menu](#mod-menu-in-the-pause-menu), in the book's panel, fonts, and colours: two columns 22 rows high, the category headers in capitals with the same space above them, "PAGE n/m" where an area does not fit, Back (the book's own "ZURÜCK") and Escape one level back, from the overview to the options' main page. The rows act as in the pause menu (switches, three-way switches, blocked rows with the app's reason, hover descriptions, markers), with these differences:
+
+- No game scene runs on the title screen, so every change takes effect when a game is started or continued; the status line says so after a change. The rows mark only the mods that act on what the game generates "(new places)"; "(next load)" would stand after every mod.
+- Fixed time of day is a drop-down like the book's "Verkehrsdichte": Off and the 24 hours. Its open list stays inside the book's panel. A blocked list does not open and shows its reason.
+- The lines start at a common left edge (the book centres the lines of its own pages).
+
+### Game behavior it relies on
+
+From the code of game 1.0 (`MainMenuBook`, `MainMenuClickers`, `EscChecker`) and `uidump` measurements (German, 2133 x 1200 pixels, 16:9):
+
+- The options are pages under the UI root's `Options` object: `optionsBackdrops` (the panel and "OPTIONEN"), `optionsMenuMain` (one object: the title "HAUPT" with the entries Gameplay, Grafik, Ton, Mitwirkende, and Verlassen as children), and a page object per sub page. `OpenOptions` switches the backdrops and the main page on; a sub page's entry switches the main page off and its page on; its Back calls `CloseOptionsX` and `OpenOptions`. The entries and Back play `MainMenuClickers.audioClip` on the book's `AudioSource`.
+- Escape is read by an `EscChecker` on each page object, only while that page is active: on the main page it closes the options, on a sub page it goes back to the main page. `MainMenuBook.Update` reacts to Escape only while the book is open, not while the options show.
+- The UI root of the options is 1050 units high. The panel spans x -626 to 620 and y -470 to 448 (local to `Options`), the page titles sit at y 322, the main page's entries are 42 to 44 units apart, the Back and Accept buttons sit at y -451 in the panel's lower strip.
+- "Verkehrsdichte" exists once per language (`aiTrafficDensityLocalisedObj`); `MainMenuBook.Start` keeps the current language's in `aiTrafficDensityTextObj`. It is a label with an NGUI `UIPopupList`, whose `Show` builds the list as a sibling of the label, below or above it, kept on the screen only.
+
+### Implementation
+
+- `AutoTitleModMenu.Attach(book)` from `MenuStart` puts a `TitleModMenu` component on the book. The first time the options' main page shows (after the book's `Start` and the language choice set its texts and fonts), it clones "MITWIRKENDE" as a child of the main page one entry step below it, so the game shows and hides it with the page.
+- A click on the entry builds the pages once, switches the main page off, and shows the mod's page, a sibling of the book's own pages: the title is a clone of "HAUPT" without its entries, the rows clones of the gameplay page's "Invert Mouse" (font size 24, 28 units apart from y 230), headers, legend, and status line clones of "Sichtempfindlichkeit", Page and Back clones of the gameplay page's Accept and the credits page's Back at their places. Leaving the overview switches the page off and calls the book's `OpenOptions`.
+- Escape is handled in `LateUpdate`: the main page's `EscChecker` is inactive while the mod's page shows and becomes active only through Back, after every `Update` of that frame, so one press never closes two levels. A press while a drop-down is open only closes the list.
+- The drop-down (`MenuPopup`) is a clone of `aiTrafficDensityTextObj` with the mod's entries (font size at most 24), its `onChange` replaced and the popup's old `textLabel` link cleared (it would overwrite the row's text with the entry); after `Show` it moves the list into the panel above the button strip (y 440 to -425).
+- Debug messages log the build ("title mod menu built: ...") and every change or refusal.
+
+### Verification status
+
+In game 1.0 with version 2.3.0-prev (debug console build, German, 2133 x 1200 pixels, 16:9): the entry, the overview, the pages of all three areas (Quality of Life with its second page), a switch (Insert the key when getting in), a refused change (High acceleration while Less slope braking is on, with the app's reason), Fixed time of day from 18:00 to 06:00 through the drop-down, Escape back through the levels to the options' main page; all lines inside the book's panel. Not checked: the mouse (hover, clicking the list's entries by hand), other screen sizes and aspect ratios, other languages.
