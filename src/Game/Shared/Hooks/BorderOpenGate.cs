@@ -14,7 +14,7 @@ namespace NorasJalopyMods
             try
             {
                 var generator = border.director == null ? null : border.director.GetComponent(typeof(RouteGenerator)) as RouteGenerator;
-                if (QolAutoRoute.Route) { QolAutoRoute.ChooseRoute(generator, "Border"); }
+                if (QolAutoRoute.RouteFor(generator)) { QolAutoRoute.ChooseRoute(generator, "Border"); }
                 // The gate opens only with a route chosen (OpenGate asks for one otherwise): the
                 // player crosses this border now (World info's Region).
                 if (QolInfoText.Enabled) { QolInfoText.Crossed(generator); }

@@ -32,6 +32,20 @@ namespace NorasJalopyMods.Core.Tests
             Assert.False(SettingsFormat.IsOn(values, ModKeys.NoCarParticles));
         }
 
+        [Theory]
+        [InlineData("1", "both")]
+        [InlineData("TRUE", "both")]
+        [InlineData("0", "game")]
+        [InlineData("forwards", "forwards")]
+        [InlineData("both", "both")]
+        public void Automatic_route_selection_reads_the_old_switch_as_a_setting(string old, string current)
+        {
+            Assert.Equal(current, SettingsFormat.Get(SettingsFormat.Parse(new[] { "AutoRoute=" + old }), ModKeys.AutoRoute));
+            var settings = ModSettingsOf("AutoRoute=" + old);
+            Assert.Equal(current, settings.Choice(ModCatalog.Current.Find(ModKeys.AutoRoute)));
+            Assert.Contains(ModKeys.AutoRoute + "=" + current, settings.Format(ModCatalog.Current));
+        }
+
         static ModSettings ModSettingsOf(params string[] lines)
         {
             using var dir = new TempDir();

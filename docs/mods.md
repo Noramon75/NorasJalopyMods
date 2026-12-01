@@ -37,7 +37,7 @@ The mods of Noras Jalopy Mods 2.0 for Jalopy 1.0, by tab of the app. Each name l
 | [Basket collects](game/items.md#basket-collects) ⚠ | with a basket in a hand and one hand free, a clicked item goes straight into the first basket it fits in |
 | [Automatic passport handover](game/border.md#automatic-passport-handover) | the passport goes to the border guard without holding it and clicking |
 | [Automatic fine payment](game/border.md#automatic-fine-payment) | the fine is paid when the wallet holds enough, otherwise as in the game |
-| [Automatic route selection](game/route.md#automatic-route-selection) ⚠ | without a selected route the border, the home gate, and the town gates pick the first one |
+| [Automatic route selection](game/route.md#automatic-route-selection) ⚠ | without a selected route the border, the home gate, and the town gates pick the first one; only on the way out, or both ways |
 | [Route info](game/route.md#route-info) | a white text for 6 seconds names the automatically chosen route: length, stop, weather, road |
 | [Drive on after border control](game/border.md#drive-on-after-border-control) | when the border lets the car pass, driving mode starts as with a click on the steering wheel |
 | [Fix error in wreck generation](game/loot.md#wrecks-fully-stocked-wrecks-fix-error-in-wreck-generation) | about one wreck in 16 no longer loses its tyres and licence plate to a game error |

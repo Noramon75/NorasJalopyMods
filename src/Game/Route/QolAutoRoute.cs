@@ -6,7 +6,7 @@ using static NorasJalopyMods.ModLog;
 namespace NorasJalopyMods
 {
     // Automatic route selection: the first route is chosen at the border (hook BorderOpenGate), the
-    // home gate, and the town gates. docs/game/route.md.
+    // home gate, and the town gates; with "forwards" only on the way out. docs/game/route.md.
     public static class QolAutoRoute
     {
         // Distance from the car to the home gate or the town gate within which the route is chosen
@@ -22,12 +22,28 @@ namespace NorasJalopyMods
 
         static readonly ModSwitch route = new ModSwitch(ModKeys.AutoRoute);
 
+        // Any setting but the game's: "forwards" (only on the way out) or "both".
         internal static bool Route
         {
             get
             {
-                return route.On;
+                string v = route.Value;
+                return v == QolAutoRouteInfo.Forwards || v == QolAutoRouteInfo.Both;
             }
+        }
+
+        // "forwards": routes are chosen only on the way out (away from Berlin); on the way back the
+        // player chooses.
+        internal static bool ForwardsOnly
+        {
+            get { return route.Value == QolAutoRouteInfo.Forwards; }
+        }
+
+        // Whether the mod chooses a route for the generator's current direction.
+        internal static bool RouteFor(RouteGenerator generator)
+        {
+            if (!Route) { return false; }
+            return !ForwardsOnly || generator == null || !generator.drivingTowardsHome;
         }
 
         // Start of CarLogic.Update (every frame, one car): the way on also needs a route where the
@@ -52,6 +68,7 @@ namespace NorasJalopyMods
             var generator = Scene.Route();
             if (generator == null || generator.routeGenerated) { return; }
             if (generator.routeLevel == 6 && generator.drivingTowardsHome) { return; }
+            if (!RouteFor(generator)) { GateLog(now, "only forwards, and the direction is home"); return; }
             // The player drives the car (also stops while the game is paused) and does not read the map.
             if (!QolExtraButtons.InDriverSeat()) { GateLog(now, "not in the driver's seat"); return; }
             // Only while driving up to the gate: at home the parked car can stand within the range,
@@ -94,6 +111,8 @@ namespace NorasJalopyMods
             bool turned = false;
             if (townGate <= GateRange && townGate <= home && !generator.drivingTowardsHome)
             {
+                // The town's gate is the way home, which "forwards" leaves to the player.
+                if (ForwardsOnly) { GateLog(now, "only forwards, town gate is the way home"); return; }
                 if (generator.routeLevel == 0) { GateLog(now, "town gate at home level"); return; }
                 // After a turn that found no route, not again for a while: each turn and turn-back
                 // runs the map's page code (ChangeMap1/2) 4 times per second otherwise.

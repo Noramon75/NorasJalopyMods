@@ -1,8 +1,9 @@
+using System;
 using System.Collections.Generic;
 
 namespace NorasJalopyMods
 {
-    // Moves mods.ini values of an earlier version to their current keys while the file is read, so
+    // Moves mods.ini values of an earlier version to their current keys and values while the file is read, so
     // an old file still counts for the game as for the app; the app writes the current keys with the
     // next Apply. Shared by the app and the game side.
     internal static class SettingsMigration
@@ -14,6 +15,16 @@ namespace NorasJalopyMods
             { "NoDustClouds", ModKeys.NoCarParticles },
         };
 
+        // Values of a switch that became a mod with options: key, old value (case-insensitive), current value.
+        internal static readonly string[,] MappedValues =
+        {
+            // Automatic route selection became a three-way switch; on chose routes both ways.
+            { ModKeys.AutoRoute, "1", QolAutoRouteInfo.Both },
+            { ModKeys.AutoRoute, "true", QolAutoRouteInfo.Both },
+            { ModKeys.AutoRoute, "0", "game" },
+            { ModKeys.AutoRoute, "false", "game" },
+        };
+
         public static void Apply(Dictionary<string, string> values)
         {
             for (int i = 0; i < RenamedKeys.GetLength(0); i++)
@@ -23,6 +34,14 @@ namespace NorasJalopyMods
                 values.Remove(RenamedKeys[i, 0]);
                 // The current key wins when a file has both.
                 if (!values.ContainsKey(RenamedKeys[i, 1])) { values[RenamedKeys[i, 1]] = value; }
+            }
+            for (int i = 0; i < MappedValues.GetLength(0); i++)
+            {
+                string value;
+                if (values.TryGetValue(MappedValues[i, 0], out value) && string.Equals(value, MappedValues[i, 1], StringComparison.OrdinalIgnoreCase))
+                {
+                    values[MappedValues[i, 0]] = MappedValues[i, 2];
+                }
             }
         }
     }
