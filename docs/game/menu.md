@@ -1,6 +1,6 @@
 # Menu
 
-Mods of the title screen (`src/Game/Menu`): Pre-compile game code and Revving in the main menu. Both start from the shared hook `src/Game/Shared/Hooks/MenuStart.cs`.
+Mods of the game's menus (`src/Game/Menu`): Pre-compile game code and Revving in the main menu on the title screen, both started from the shared hook `src/Game/Shared/Hooks/MenuStart.cs`; the pause menu layout, without a switch, started from `src/Game/Shared/Hooks/SceneStart.cs`.
 
 ## Pre-compile game code
 
@@ -50,3 +50,22 @@ Graphics & Sound > Sounds, switch `MenuRevving`. Five seconds after the title sc
 - It plays them on an `AudioSource` of its own on the car's engine object, with the 3D settings of the car's engine sound: the start clip, after 0.94 s the loop at the idle pitch and 0.8 volume. A rev raises the pitch to 1.6 times idle (1.9 for longer revs) and the volume to 1 within 0.15 s, holds for the rest of its length, and falls back within 0.35 s; the revs of a rhythm are 0.2 s apart.
 - Sound only: the car's physics, controls, and engine state are not touched, so the car cannot move. The component ends with the title screen.
 - With debug messages on it logs, prefixed "Menu revving:", which car and clips it uses, or that no engine sound was found.
+
+## Pause menu layout
+
+Source: `src/Game/Menu/AutoPauseLayout.cs`. No switch and no `mods.ini` key: active whenever the mod assembly runs, and not counted for `AnyModActive` or `CheatsActive` (the Mini Laika's sticker).
+
+The pause menu's pages get more room: the title ("Pausiert") moves from y 260 up to 270, Akzeptieren and Zurück of the option page and Accept and Back of the key binding page from -200 down to -275, the key binding page's "reset to default" from -170 to -245 (the toggle `KEYS n/3` of Extra key bindings stays on its height). Everything stays inside the black bars of the pause screen.
+
+### Game behavior it relies on
+
+Measured in game 1.0 (German, 2133 x 1200 pixels, 16:9) with the debug console's `uidump`:
+
+- The pause menu's widgets (`mainMenu.pauseUI`, `controllerOptions`, the confirmation pages) have no `UIAnchor` or `UIStretch`, and no game code sets a position: their positions are fixed in the scene. Index 0 is the title, 1, 2, 3, 8, 10 the main list, 4 to 7, 9, 12 to 14 the option page (7 Akzeptieren, 9 Zurück).
+- The UI root scales by height; at this size one UI unit is 1.485 pixels and y 0 is the screen centre. The black bars are the eyelids (`mainMenu.topEyeLid`, `bottomEyeLid`, 3D objects before the camera), which `mainMenu.Squint` moves to local y +-0.65 while paused: their inner edges are at about +-289 UI units. A 22 units high label at 270 or -275 ends at 281 or -286.
+- Rows of the option page are 25 units apart; the main list runs from Optionen at -40 to Fortsetzen at -160.
+
+### Implementation
+
+`AutoPauseLayout.Attach()` from `SceneStart` (start of `RouteGenerator.Start`, the game scene) finds the `mainMenu` and sets the y positions above as absolute values, so another call changes nothing. Positions only change where the game never writes them; colliders move with their widgets.
+

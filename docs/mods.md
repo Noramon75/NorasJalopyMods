@@ -91,6 +91,7 @@ The mods of Noras Jalopy Mods 2.0 for Jalopy 1.0, by tab of the app. Each name l
 | Addition | What it does |
 |---|---|
 | [Mini Laika](game/decorations.md#mini-laika) | while any mod is installed, a miniature Laika with a "Nora's Mods" sticker hangs from the rear-view mirror; "Cheater Edition" is added while a cheat is on |
+| [Pause menu layout](game/menu.md#pause-menu-layout) | the pause menu's title sits higher and the buttons of the option and key binding pages lower, inside the black bars, so the pages have more room |
 
 ## Testing and limitations
 

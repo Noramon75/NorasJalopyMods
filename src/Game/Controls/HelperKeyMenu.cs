@@ -150,7 +150,7 @@ namespace NorasJalopyMods
         static KeyPage Find(GameObject options)
         {
             if (options == null) { return null; }
-            Transform root = KeyPage.Child(options.transform, RootName);
+            Transform root = MenuKit.Child(options.transform, RootName);
             return root == null ? null : root.GetComponent(typeof(KeyPage)) as KeyPage;
         }
 
@@ -214,12 +214,12 @@ namespace NorasJalopyMods
         string[] library;
         MainMenuBook title;
         mainMenu pause;
-        readonly GameObject[] pages = new GameObject[2];
+        readonly MenuPages pages = new MenuPages();
         UILabel toggleLabel;
         readonly List<KeyBox> boxes = new List<KeyBox>();
         readonly List<UILabel> hints = new List<UILabel>();
         Color hintColor = Color.white;
-        readonly List<GameObject> hidden = new List<GameObject>();
+        readonly HiddenObjects hidden = new HiddenObjects();
 
         KeyBox capturing;
         float captureStart;
@@ -237,22 +237,17 @@ namespace NorasJalopyMods
         internal static KeyPage Build(GameObject options, Sprite[] sprites, string[] library, MainMenuBook title, mainMenu pause)
         {
             Transform t = options.transform;
-            Transform[] rowTemplates = { Child(t, "Forward"), Child(t, "Accelerate"), Child(t, "Pickup / Interact") };
-            Transform[] headerTemplates = { Child(t, "On Foot"), Child(t, "Driving"), Child(t, "Interactions") };
-            Transform accept = Child(t, "Accept");
-            Transform reset = Child(t, "Default");
+            Transform[] rowTemplates = { MenuKit.Child(t, "Forward"), MenuKit.Child(t, "Accelerate"), MenuKit.Child(t, "Pickup / Interact") };
+            Transform[] headerTemplates = { MenuKit.Child(t, "On Foot"), MenuKit.Child(t, "Driving"), MenuKit.Child(t, "Interactions") };
+            Transform accept = MenuKit.Child(t, "Accept");
+            Transform reset = MenuKit.Child(t, "Default");
             foreach (Transform x in new[] { rowTemplates[0], rowTemplates[1], rowTemplates[2], headerTemplates[0], headerTemplates[1], headerTemplates[2], accept, reset })
             {
                 if (x == null) { Log(Level.Warn, "key page: a template of the game's key page is missing; no extra pages"); return null; }
             }
 
-            var rootGo = new GameObject(HelperKeyMenu.RootName);
-            rootGo.layer = options.layer;
+            GameObject rootGo = MenuKit.Group(HelperKeyMenu.RootName, t);
             Transform root = rootGo.transform;
-            root.parent = t;
-            root.localPosition = Vector3.zero;
-            root.localRotation = Quaternion.identity;
-            root.localScale = Vector3.one;
             KeyPage page = rootGo.AddComponent(typeof(KeyPage)) as KeyPage;
             if ((object)page == null) { Object.Destroy(rootGo); Log(Level.Warn, "key page: component could not be added"); return null; }
             page.options = options;
@@ -263,22 +258,16 @@ namespace NorasJalopyMods
             page.escChecker = options.GetComponent(typeof(EscChecker)) as Behaviour;
             HelperKeyMenu.CaptureKeys(library);
 
-            for (int p = 0; p < page.pages.Length; p++)
+            for (int p = 0; p < 2; p++)
             {
-                var pageGo = new GameObject("NJM_KeyPage" + (p + 2));
-                pageGo.layer = options.layer;
-                pageGo.transform.parent = root;
-                pageGo.transform.localPosition = Vector3.zero;
-                pageGo.transform.localRotation = Quaternion.identity;
-                pageGo.transform.localScale = Vector3.one;
-                page.pages[p] = pageGo;
+                GameObject pageGo = MenuKit.Group("NJM_KeyPage" + (p + 2), root);
                 for (int c = 0; c < 3; c++)
                 {
                     List<float> ys = RowYs(t, rowTemplates[c]);
                     string header = KeyBindingsFormat.PageHeaders[p][c];
                     if (header.Length > 0)
                     {
-                        UILabel h = Clone(headerTemplates[c], pageGo.transform).GetComponent(typeof(UILabel)) as UILabel;
+                        UILabel h = MenuKit.Clone(headerTemplates[c], pageGo.transform).GetComponent(typeof(UILabel)) as UILabel;
                         if (h != null) { h.overflowMethod = UILabel.Overflow.ResizeFreely; h.text = header; }
                     }
                     string[] ids = KeyBindingsFormat.PageColumns[p][c];
@@ -290,14 +279,14 @@ namespace NorasJalopyMods
                     }
                     for (int k = 0; k < ids.Length; k++) { page.AddRow(rowTemplates[c], pageGo.transform, Y(ys, k), ids[k]); }
                 }
-                pageGo.SetActive(false);
+                page.pages.Add(pageGo);
             }
 
             // The toggle, a clone of Accept so its text has the size of ACCEPT and BACK (1.2.1 cloned
             // Default, whose label shrinks to fit 220 units). Title: left of Reset to default in the
             // bottom bar; pause: left of it, below the first column.
-            GameObject toggle = Clone(accept, root);
-            Strip(toggle);
+            GameObject toggle = MenuKit.Clone(accept, root);
+            MenuKit.Strip(toggle);
             toggle.transform.localPosition = title != null
                 ? new Vector3(-150f, reset.localPosition.y, accept.localPosition.z)
                 : new Vector3(reset.localPosition.x - 300f, reset.localPosition.y, accept.localPosition.z);
@@ -343,12 +332,12 @@ namespace NorasJalopyMods
         {
             KeyAction action = KeyBindingsFormat.Find(id);
             if (action == null) { return; }
-            GameObject row = Clone(template, parent);
+            GameObject row = MenuKit.Clone(template, parent);
             row.transform.localPosition = new Vector3(template.localPosition.x, y, template.localPosition.z);
             row.name = "NJM_" + id;
             // The pause copy's row labels Backward, Left Strafe, Right Strafe, and Crouch carry a stray
             // InvertMouse button (game bug); the template is Forward, but strip the row anyway.
-            StripRow(row);
+            MenuKit.StripRow(row);
             var keys = new List<Transform>();
             for (int i = 0; i < row.transform.childCount; i++)
             {
@@ -371,7 +360,7 @@ namespace NorasJalopyMods
             {
                 GameObject field = keys[s].gameObject;
                 field.name = "NJM_Key" + (s + 1);
-                Strip(field);
+                MenuKit.Strip(field);
                 KeyBox box = field.AddComponent(typeof(KeyBox)) as KeyBox;
                 if (box == null) { continue; }
                 box.Init(this, id, s);
@@ -381,10 +370,10 @@ namespace NorasJalopyMods
 
         static UILabel HintLine(Transform template, Transform parent, float y)
         {
-            GameObject line = Clone(template, parent);
+            GameObject line = MenuKit.Clone(template, parent);
             line.name = "NJM_Hint";
             line.transform.localPosition = new Vector3(template.localPosition.x, y, template.localPosition.z);
-            StripRow(line);
+            MenuKit.StripRow(line);
             float right = 0f;
             while (line.transform.childCount > 0)
             {
@@ -402,55 +391,6 @@ namespace NorasJalopyMods
             return label;
         }
 
-        internal static Transform Child(Transform parent, string name)
-        {
-            // Transform.Find treats '/' as a path separator ("Pickup / Interact").
-            for (int i = 0; i < parent.childCount; i++)
-            {
-                if (parent.GetChild(i).name == name) { return parent.GetChild(i); }
-            }
-            return null;
-        }
-
-        // Instantiates a widget and parents it at once: NGUI looks for the widget's panel in Start,
-        // so the clone joins the page's panel instead of creating one of its own.
-        static GameObject Clone(Transform template, Transform parent)
-        {
-            GameObject go = (GameObject)Object.Instantiate(template.gameObject);
-            go.name = "NJM_" + template.name;
-            Transform tr = go.transform;
-            tr.parent = parent;
-            tr.localPosition = template.localPosition;
-            tr.localRotation = template.localRotation;
-            tr.localScale = template.localScale;
-            go.SetActive(true);
-            NGUITools.MarkParentAsChanged(go);
-            return go;
-        }
-
-        // Removes the game's click and key handlers from a cloned button or key box; the UIButton
-        // stays for the hover colour, with an empty onClick.
-        static void Strip(GameObject go)
-        {
-            UIButton button = go.GetComponent(typeof(UIButton)) as UIButton;
-            if (button != null) { button.onClick.Clear(); }
-            foreach (string type in new[] { "UIKeyBinding", "MainMenuClickers", "UIButtonMessage" })
-            {
-                Component c = go.GetComponent(type);
-                if (c != null) { Object.DestroyImmediate(c); }
-            }
-        }
-
-        // A row label: no button, collider, or key binding of its own.
-        static void StripRow(GameObject row)
-        {
-            Strip(row);
-            Component button = row.GetComponent(typeof(UIButton));
-            if (button != null) { Object.DestroyImmediate(button); }
-            Component collider = row.GetComponent(typeof(Collider));
-            if (collider != null) { Object.DestroyImmediate(collider); }
-        }
-
         // 0 = the game's page, 1 and 2 = the mod's pages 2 and 3. The game's rows and headers that
         // are active when the mod's page opens are hidden and exactly those come back on page 1.
         internal void Show(int n)
@@ -459,8 +399,7 @@ namespace NorasJalopyMods
             RestoreMenuInput();
             if (n == 0)
             {
-                foreach (GameObject go in hidden) { if (go != null) { go.SetActive(true); } }
-                hidden.Clear();
+                hidden.Restore();
             }
             else if (Shown == 0)
             {
@@ -472,12 +411,11 @@ namespace NorasJalopyMods
                 for (int i = 0; i < t.childCount; i++)
                 {
                     GameObject go = t.GetChild(i).gameObject;
-                    if (go == gameObject || Array.IndexOf(Kept, go.name) >= 0 || !go.activeSelf) { continue; }
-                    hidden.Add(go);
-                    go.SetActive(false);
+                    if (go == gameObject || Array.IndexOf(Kept, go.name) >= 0) { continue; }
+                    hidden.Hide(go);
                 }
             }
-            for (int p = 0; p < pages.Length; p++) { pages[p].SetActive(p == n - 1); }
+            pages.Show(n - 1);
             Shown = n;
             if (toggleLabel != null) { toggleLabel.text = "KEYS " + (n + 1) + "/3"; }
             Refresh();
@@ -539,9 +477,8 @@ namespace NorasJalopyMods
 
         internal void Clicked(KeyBox box)
         {
-            // Left mouse button only: NGUI also sends OnClick for the other buttons and for the
-            // keyboard's submit key (Return) on the selected object, which would restart a capture.
-            if (UICamera.currentTouchID != -1) { return; }
+            // Left mouse button only: a Return on the selected box would restart a capture.
+            if (!MenuKit.LeftClick()) { return; }
             if (box.Id == null) { Show((Shown + 1) % 3); return; }
             if (box == cancelled && Time.realtimeSinceStartup - cancelledAt < 1f)
             {
