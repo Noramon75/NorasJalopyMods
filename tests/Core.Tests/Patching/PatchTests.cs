@@ -55,7 +55,7 @@ namespace NorasJalopyMods.Core.Tests
                 "QolExtraButtons.GetOut", "QolExtraButtons.HornReleased", "QolExtraButtons.IgnitionHeld", "QolExtraButtons.IgnitionHovered", "QolExtraButtons.IgnitionReleased",
                 "QolExtraButtons.InsertKeyPressed", "QolExtraButtons.KeyChild", "QolExtraButtons.WalkSpeed", "QolExtraButtons.WiperSpray", "QolFourTyresPerKind.TyreCount", "QolFourTyresPerKind.Tyres", "QolHornNeverBreaks.BreakSeconds", "QolInfoText.BeforeLock",
                 "QolInsertKey.Seated", "QolKeepItemsInCar.Start", "QolLaikaMorePaints.AfterSelectPaintDecals", "QolLootMarkers.Crate", "QolLootMarkers.LockedCrate", "QolLootMarkers.Wreck",
-                "QolMirrorPosition.Mirror", "QolMotelRoom1A.Room", "QolOdometerMapKm.Divisor", "QolPaintWholeCar.Apply", "QolPriceInfo.Notepad", "QolRepairedPartsValue.Repaired",
+                "QolMirrorPosition.Mirror", "QolMotelRoom1A.Room", "QolOdometerMapKm.Divisor", "QolPaintWholeCar.Apply", "QolPriceInfo.Notepad", "QolRealisticOil.AfterAcceleration", "QolRealisticOil.AfterFuelEconomy", "QolRealisticOil.AfterTopSpeed", "QolRealisticOil.RichMix", "QolRepairedPartsValue.Repaired",
                 "RepairKitSites.Inspect", "RepairKitSites.TyreLimit", "RepairKitSites.TyreRepaired", "RepairKitSites.Use", "SceneStart.Attach", "StoreSpawnSupplies.AfterSupplies", "WearSites.SubF",
                 "WheelFixedUpdate.After",
             };

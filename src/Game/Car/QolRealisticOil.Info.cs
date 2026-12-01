@@ -1,0 +1,14 @@
+namespace NorasJalopyMods
+{
+    // Catalog entry of QolRealisticOil, compiled into the app and the game (game side: Car/QolRealisticOil.cs).
+    internal static class QolRealisticOilInfo
+    {
+        internal static readonly ModInfo Info = new ModInfo
+        {
+            Key = ModKeys.RealisticOil, Name = "Realistic oil", Tab = ModTab.QualityOfLife, Category = "Car",
+            Description = "The oil in the fuel works as in a two-stroke engine: lean goes farthest, optimal balances range and power, rich is strongest but thirsty, and no oil is weakest.",
+            // The game works these values out at a load and when fuel, oil, parts, or cargo change.
+            Applies = ModApplies.NextScene,
+        };
+    }
+}

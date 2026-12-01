@@ -88,6 +88,15 @@ Source: `src/Game/Car/FixFuelWeight.cs`, `FixFuelWeight.Info.cs`, `FixFuelWeight
 - With the fix the weight is subtracted instead: the constant 0.0125 goes through `FixFuelWeight.WeightFactor`, which gives -0.0125 while the mod is on. With stock parts the car goes about 7 % less far on a litre, with 100 kg of cargo about 12 % less than without the fix.
 - The game works R out at a load and whenever parts, fuel, or cargo change (`UpdateFuelEconomy`), so a change of the switch in a running game takes effect then.
 
+## Realistic oil
+
+Source: `src/Game/Car/QolRealisticOil.cs`, `.Rules.cs`, `.Info.cs`, `.Patch.cs`. Quality of Life > Car, switch `RealisticOil`.
+
+- Game behavior (game 1.0, from the code): the oil in the fuel (`EngineComponent.fuelMix` of the tank: 0 none, 1 lean, 2 optimal, 3 rich; at the pump every 3 litres lower it one step, a two-stroke oil bottle raises it one step) acts only in `CarPerformance`: the distance per litre (`UpdateFuelEconomy`, only while the engine runs when it is worked out) +20 % / +10 % / 0 / -10 %, the top speed (`UpdatePerformanceTopSpeed`) +5 % / +2.5 % / 0 / -15 %, and the acceleration value (`UpdatePerformanceAcceleration`, lower is quicker) -20 % / -10 % / 0 / +10 %. Besides that only the warnings, the texts, and the engine's pitch use it; it causes no wear. So no oil is best in every respect.
+- With the mod: range 0 / +20 % / +10 % / -10 %, top speed -15 % / 0 / +2.5 % / +5 %, acceleration value +10 % / 0 / -10 % / -20 % (none, lean, optimal, rich): lean goes farthest, rich is strongest but thirsty, no oil is weakest. Postfixes on the three methods take the game's factor out of the computed value and put the mod's in, under the game's own conditions; the top speed and torque of the driving script are set again as the game sets them. The weight term of the fuel economy (and Fix: Heavier car uses more fuel) is kept out of the rescale.
+- Sound: the engine's pitch by mix (`CarLogic` when the engine starts and stops, `IgnitionLogic` when the key starts it) is higher with no oil (pitch / 0.9) and lean (/ 0.95); for rich the game means a lower pitch (/ 1.1), but its blocks compare the mix with 2 twice, so rich sounds like optimal. With the mod the second compare goes through `QolRealisticOil.RichMix` (3), and rich gets the lower pitch.
+- The game works these values out at a load and when fuel, oil, parts, or cargo change, so a change of the switch in a running game takes effect then.
+
 ## Car never dirty
 
 Source: `src/Game/Car/CheatCarNeverDirty.cs`, `src/Game/Car/CheatCarNeverDirty.Patch.cs`. Checked in game (game 1.0): works. The sponge mods are in [items.md](items.md#unlimited-sponge-super-cleaner).

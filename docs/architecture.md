@@ -157,6 +157,7 @@ Counts are those of game 1.0; any other count aborts the patch.
 | No battery drain while the engine runs (`BatteryWhileEngineRuns`) | no hook of its own: the battery charge sites (`WearSites.SubF`, category battery) keep the charge while `CarLogic.engineOn` is set and Unlimited battery charge is off | 0 |
 | Horn never breaks (`HornNeverBreaks`) | in `CarHorn.Update`, the constant 15 of `timeOn < 15` (when `BreakHorn` is called) goes through `QolHornNeverBreaks.BreakSeconds` ([game/car.md](game/car.md#horn-never-breaks)) | 1 |
 | Fix: Heavier car uses more fuel (`FuelWeightFix`) | in `CarPerformance.UpdateFuelEconomy`, the constant 0.0125 of `totalCarWeight * 0.0125` goes through `FixFuelWeight.WeightFactor` (-0.0125 with the fix) | 1 |
+| Realistic oil (`RealisticOil`) | postfixes `QolRealisticOil.AfterFuelEconomy/AfterTopSpeed/AfterAcceleration(this)` on `CarPerformance.UpdateFuelEconomy`, `UpdatePerformanceTopSpeed`, and `UpdatePerformanceAcceleration`; in the engine pitch blocks of `CarLogic` and `IgnitionLogic`'s coroutines the constant of every second `fuelMix == 2` goes through `QolRealisticOil.RichMix` | 1 + 1 + 1 + 4 |
 
 The game behavior behind each mod: [game/README.md](game/README.md).
 
