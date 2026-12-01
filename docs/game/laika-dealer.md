@@ -1,6 +1,6 @@
 # Laika dealer
 
-Mods of the Laika shop catalogue (`src/Game/LaikaDealer`): All extras in every Laika shop, More paints and decals, and Can't buy extras twice. They share `src/Game/LaikaDealer/HelperLaikaCatalogue.cs` and the hook `src/Game/Shared/Hooks/CataloguePage.cs`. Derived from the code and the scene data of game 1.0. Checked in game (game 1.0): the pages of All extras in every Laika shop and More paints and decals (2 paints, 2 pearl paints, 3 decals) work, and the paints page with every extra installed shows its offers. Can't buy extras twice is not recorded as checked after the padding fix. The closed shop next to the player's home is opened by Laika shop in Berlin ([home.md](home.md#laika-shop-in-berlin)).
+Mods of the Laika shop catalogue (`src/Game/LaikaDealer`): All extras in every Laika shop, More paints and decals, and Can't buy extras twice. They share `src/Game/LaikaDealer/HelperLaikaCatalogue.cs` and the hook `src/Game/Shared/Hooks/CataloguePage.cs`. Derived from the code and the scene data of game 1.0. The closed shop next to the player's home is opened by Laika shop in Berlin ([home.md](home.md#laika-shop-in-berlin)).
 
 ## The game
 
@@ -18,7 +18,7 @@ Source: `src/Game/LaikaDealer/QolLaikaAllExtras.cs`, `src/Game/LaikaDealer/QolLa
 
 Source: `src/Game/LaikaDealer/QolLaikaMorePaints.cs`, `src/Game/LaikaDealer/QolLaikaMorePaints.Patch.cs`.
 
-- More paints and decals (`LaikaMorePaints`): 7 instead of 4, the page's maximum: always 2 paints (slots 1 and 2, `PaintCan` without `isMetalic`), 2 pearl paints (slots 3 and 4, `PaintCan.isMetalic`, which change only the specular colour) and 3 decals (slots 5 to 7) (an earlier version had 3 paints and 4 decals). The game's 4 picks go back into the pool and the 7 are drawn from all 33 again (6 paints, 6 pearl paints, 21 decals); when one kind runs short the others fill up. The "?" of the switch explains the order. Checked in game: with every extra installed the page shows its offers and they can be bought.
+- More paints and decals (`LaikaMorePaints`): 7 instead of 4, the page's maximum: always 2 paints (slots 1 and 2, `PaintCan` without `isMetalic`), 2 pearl paints (slots 3 and 4, `PaintCan.isMetalic`, which change only the specular colour) and 3 decals (slots 5 to 7). The game's 4 picks go back into the pool and the 7 are drawn from all 33 again (6 paints, 6 pearl paints, 21 decals); when one kind runs short the others fill up. The "?" of the switch explains the order.
 
 ## Can't buy extras twice
 

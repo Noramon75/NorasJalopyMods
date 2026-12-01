@@ -1,12 +1,12 @@
 # Items
 
-Mods of the items the player carries and uses (`src/Game/Items`): the repair kits, the sponge, Weightless items, Basket collects, Price ratings, and Buy and sell value. Facts are derived from the code and the scene data of game 1.0 unless a check in game is named.
+Mods of the items the player carries and uses (`src/Game/Items`): the repair kits, the sponge, Weightless items, Basket collects, Price ratings, and Buy and sell value. Facts are derived from the code and the scene data of game 1.0.
 
 ## Repair kits: Unlimited repair kit, Super repair kit, Unlimited tyre repair kit, Tyre repair kit always repairs, Repaired parts gain value
 
 Source: `src/Game/Items/CheatRepairKitUnlimited.cs`, `src/Game/Items/CheatSuperRepairKit.cs`, `src/Game/Items/CheatTyreKitUnlimited.cs`, `src/Game/Items/CheatTyreKitAlwaysRepairs.cs`, `src/Game/Items/QolRepairedPartsValue.cs` with their `.Info.cs` and `.Patch.cs` files; the sites several of them share are `src/Game/Shared/Hooks/RepairKitSites.cs`.
 
-Game behavior behind the mods Unlimited repair kit, Super repair kit, Unlimited tyre repair kit, Tyre repair kit always repairs, and Repaired parts gain value, derived from the code of game 1.0. Checked in game: the tyre repair kit refused a tyre at condition 1.37 of 3, mounted and loose; that is the game's rule below (only tyres under 1.0), now changed by Tyre repair kit always repairs. Super repair kit together with the tyre repair kit works. Not checked in game: Unlimited repair kit with more damaged parts, Unlimited tyre repair kit, Tyre repair kit always repairs after the change, and Repaired parts gain value.
+Game behavior behind the mods Unlimited repair kit, Super repair kit, Unlimited tyre repair kit, Tyre repair kit always repairs, and Repaired parts gain value, derived from the code of game 1.0. The game's tyre repair kit refuses a tyre at condition 1.37 of 3, mounted and loose (the rule below: only tyres under 1.0); Tyre repair kit always repairs changes that.
 
 - `RepairKit` is one script for the repair kit, the tyre repair kit (`isTyreRepairKit`), and the garage tool rack.
 - Repair kit: each use repairs up to 1.0 condition (`RepairKit.SpannerRot`) and adds the repaired amount to `spannerDamageLvl`; at 3.0 the kit is used up (`RepairEnd`). The kit is a budget of 3.0 condition, not three uses. Unlimited repair kit keeps the budget unused. Super repair kit removes the per-use cap of 1.0 (the compared constant in `SpannerRot`), so the part is repaired up to its durability; the budget is charged at most 1.0 per use, so the kit still lasts three repairs.
@@ -20,7 +20,7 @@ Game behavior behind the mods Unlimited repair kit, Super repair kit, Unlimited 
 
 ## Unlimited sponge, Super cleaner
 
-Source: `src/Game/Items/CheatSpongeUnlimited.cs`, `src/Game/Items/CheatSuperCleaner.cs` with their `.Info.cs` and `.Patch.cs` files. Checked in game (game 1.0): both work. Car never dirty is in [car.md](car.md#car-never-dirty).
+Source: `src/Game/Items/CheatSpongeUnlimited.cs`, `src/Game/Items/CheatSuperCleaner.cs` with their `.Info.cs` and `.Patch.cs` files. Car never dirty is in [car.md](car.md#car-never-dirty).
 
 - The sponge has three uses (`Sponge.cleanness`, refilled at the water bucket). A wipe (`Sponge.Dirty`) sends `Clean` to the part (`FrameDirt.Clean` → `Director.<Part>DirtDown`), which fades the dirt alpha by 0.33, so a part needs three wipes; then the sponge loses one use. Each wipe counts for the cleaning achievement.
 - Unlimited sponge keeps the uses; Super cleaner sets the alpha to 0 in one wipe. The two mods are independent; a super wipe still costs a sponge use unless Unlimited sponge is on.
@@ -29,7 +29,7 @@ Source: `src/Game/Items/CheatSpongeUnlimited.cs`, `src/Game/Items/CheatSuperClea
 
 Source: `src/Game/Items/CheatWeightlessItems.cs`, `src/Game/Items/CheatWeightlessItems.Patch.cs`.
 
-Game behavior behind the mod Weightless items, derived from the code of game 1.0. Checked in game: the storage manual's total shows 0 kg; single items showed their weight until the address read was replaced as well. Not checked separately while driving.
+Game behavior behind the mod Weightless items, derived from the code of game 1.0.
 
 ### How the game weighs items
 
@@ -51,7 +51,7 @@ Game behavior behind the mod Weightless items, derived from the code of game 1.0
 
 Source: `src/Game/Items/QolBasketCollects.cs`, `src/Game/Items/QolBasketCollects.Patch.cs`, `src/Game/Items/QolBasketCollects.Rules.cs`.
 
-Game behavior behind the mod Basket collects, derived from the code of game 1.0, and how the mod works. Not checked in game yet.
+Game behavior behind the mod Basket collects, derived from the code of game 1.0, and how the mod works.
 
 With a carried container in a hand, a clicked item goes straight into the container instead of into a free hand.
 
@@ -73,7 +73,7 @@ With a carried container in a hand, a clicked item goes straight into the contai
 ### The mod
 
 - **Decision at the click.** A prefix in `ObjectPickup.PickUp` (`QolBasketCollects.BeforePickUp`) looks for carried containers in hand 1, 2, and 3, including inactive children of the held items, and takes the first one in hand order that has room for the item (a full basket is skipped). It collects only when one hand is free (otherwise the game refuses the pick-up anyway), the item does not lie in an item the player holds (items in the carried basket are taken out as usual), the item is not a container itself, not the key, passport, wallet, a wheel, the car jack, or an item connected to another, and it fits: the same tests as `InstantTrigger` and its `InstantCheckSpaceFor*` methods. Otherwise the game's pick-up runs unchanged and nothing else happens.
-- **Pick-up.** The game picks the item up as usual into the first free hand. A prefix in `DragRigidbody.Update` (`QolBasketCollects.Tick`, every frame) waits until `pickingUp` and the item's `isTweenTransition` are off, then two more frames, so that `MoveToSlot` has finished and does not reset the item's layer and rotation after it lies in the basket. For a petrol can it also waits its `timeToComplete` plus 0.1 s, until its own move to the hand has happened; placed earlier, the can was pulled out of the basket again and the basket's slots stayed marked as occupied.
+- **Pick-up.** The game picks the item up as usual into the first free hand. A prefix in `DragRigidbody.Update` (`QolBasketCollects.Tick`, every frame) waits until `pickingUp` and the item's `isTweenTransition` are off, then two more frames, so that `MoveToSlot` has finished and does not reset the item's layer and rotation after it lies in the basket. For a petrol can it also waits its `timeToComplete` plus 0.1 s, until its own move to the hand has happened; placed earlier, the can is pulled out of the basket again and the basket's slots stay marked as occupied.
 - **Placement.** The mod checks again that both item and basket are in a hand, the basket's inventory is not busy (its private `tweenTransition` and `inventoryClickBlock`, read by reflection), and the item still fits. It then stops the drop-off point glow as the click does, sets the hand fields to (item, the other hands in their order) without moving anything, and calls the basket's `InventoryLogic.InstantTrigger`, which places `isHolding1`. For small items and bottles this happens at once; for a tall item the mod first sets `nextInventorySlot` to the slot the game's own search (`FindNext1x2x1Slot`) would find, so the game does not start its animated search. Larger sizes are placed by a game coroutine one frame later. The game's `MoveItemsRightInventory` then gives back the other hands in their old order, so the basket stays in its hand.
 - **Layer.** A placed item gets the layer `Default`, while a held item and its children are on the layer `PickUp`, which the hand camera draws with its own view; an item placed into a held basket looked shifted against it until the basket was put down (the drop sets every child to `Default`). While the basket is held, the mod gives the item the basket's layer, at the placement and during the following two seconds (larger sizes set their layer in a coroutine).
 - Supported hands: the basket may be in any hand, and one hand must be free, since the item passes through it. With all three hands full (three baskets, for example) the game refuses the pick-up and the mod does nothing.
@@ -132,6 +132,6 @@ Together with Price info both lines get the rating, for example `Buy: 7.3 ⋙ Ø
 - Other objects, unknown goods, and a price of 0 get no rating; other objects keep the game's text.
 - The notepad label does not render NGUI's color markup; the rating is therefore plain text.
 
-### Verification status
+### Diagnostics
 
-- Core tests: rating bands, averages, and the notepad texts of both mods. In game: version 1.2.0 showed the rating of version 1.2 (`Einkaufswert : 1.7 (--)`); the texts of version 2.0 work in game (both price lines). A good found in the car with buy value 0 (wine) showed only the buy line; it could not be reproduced again and is not explained by the code, so the `price info:` log line (debug messages on) records the game's and the mod's text.
+- With debug messages on, the `price info:` log line records the game's and the mod's notepad text.

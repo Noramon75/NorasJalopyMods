@@ -1,10 +1,10 @@
 # Home
 
-Mods of the player's home in Berlin (`src/Game/Home`): Silent alarm clock and Laika shop in Berlin. Facts are derived from the code and the scene data of game 1.0 unless a check in game is named.
+Mods of the player's home in Berlin (`src/Game/Home`): Silent alarm clock and Laika shop in Berlin. Facts are derived from the code and the scene data of game 1.0.
 
 ## Silent alarm clock
 
-Source: `src/Game/Home/SfxSilentAlarmClock.cs`, `src/Game/Home/SfxSilentAlarmClock.Patch.cs`. Checked in game: works.
+Source: `src/Game/Home/SfxSilentAlarmClock.cs`, `src/Game/Home/SfxSilentAlarmClock.Patch.cs`.
 
 - Alarm clock: `AlarmClock.Start` starts the alarm (`AlarmGo`) on the clock at home unless the saved `alarmSilent` is set; it rings for 7 seconds or until the button is pressed, which saves `alarmSilent`. Silent alarm clock skips `AlarmGo`; nothing is saved, the button stays in its position.
 
@@ -12,7 +12,7 @@ Source: `src/Game/Home/SfxSilentAlarmClock.cs`, `src/Game/Home/SfxSilentAlarmClo
 
 Source: `src/Game/Home/CheatLaikaBerlin.cs`, `src/Game/Home/CheatLaikaBerlin.Info.cs`. The catalogue mods that apply in it are in [laika-dealer.md](laika-dealer.md).
 
-Game behavior and the mod Laika shop in Berlin (`LaikaBerlin`), derived from the code and the scene data of game 1.0. Checked in game (game 1.0): the three settings behave as intended with a finished and a new game; doors, shopkeeper, catalogue, and buying work; the plasterboard panels are gone while the shop is open and present while it is closed; bought parts land correctly on the pallet; with a new game the extras page shows all 7 offers; the shopkeeper greets and thanks.
+Game behavior and the mod Laika shop in Berlin (`LaikaBerlin`), derived from the code and the scene data of game 1.0.
 
 - The shop at the front of `StartingArea/LaikaStartBuilding` (the building with the uncle's garage and the player's home) has the same layout as the town shop `LaikaBuilding`. It is closed by data only:
   - the front double door (`DoorPlain_02`, two leaves) is `EnvironmentDoors.isLocked` with an empty `keyName`, so no key opens it;

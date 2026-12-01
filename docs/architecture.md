@@ -1,6 +1,6 @@
 # Architecture
 
-How version 2.0 changes the game and how the parts fit together. The game behavior behind each mod is in the documents per game entity, [game/README.md](game/README.md).
+How the app changes the game and how the parts fit together. The game behavior behind each mod is in the documents per game entity, [game/README.md](game/README.md).
 
 ## Parts
 
@@ -97,7 +97,7 @@ Counts are those of game 1.0; any other count aborts the patch.
 
 | Mod (`mods.ini` key) | Hook | Sites |
 |---|---|---|
-| No Wear (`NoWear.Parts`, `NoWear.Tyres`) and No Drain (`NoDrain.FuelAndOil`, `.Water`, `.Battery`) | each wear or consumption `sub` (or `add`) becomes `ldc.i4 <category>; call WearSites.SubF` (float) or `CheatNoWearAndDrain.SubI/AddF`; the field stored after it decides float or int. The sites and their categories are in `src/Game/Car/CheatNoWearAndDrain.Patch.cs` (the 80 sites of version 1.2.1 plus 4 found in 2.0, see [game/car.md](game/car.md)) | 84: engine parts 14, tyres 45, fuel and oil 13, water 2, battery charge 10 |
+| No Wear (`NoWear.Parts`, `NoWear.Tyres`) and No Drain (`NoDrain.FuelAndOil`, `.Water`, `.Battery`) | each wear or consumption `sub` (or `add`) becomes `ldc.i4 <category>; call WearSites.SubF` (float) or `CheatNoWearAndDrain.SubI/AddF`; the field stored after it decides float or int. The sites and their categories are in `src/Game/Car/CheatNoWearAndDrain.Patch.cs` (see [game/car.md](game/car.md)) | 84: engine parts 14, tyres 45, fuel and oil 13, water 2, battery charge 10 |
 | Price ratings (`PriceInfo`), Buy and sell value (`PriceBothValues`) | in `DragRigidbody.Update`, the two `label.text = …` of the notepad price line (purchased, in a shop) become `QolPriceInfo.Notepad(label, text, pickup)`, which sets the text itself ([game/items.md](game/items.md#price-ratings-buy-and-sell-value)) | 2 |
 | Door icons (`DoorIcons`) | prefix `QolDoorIcons.Tick(this)` in `EnvironmentDoors.Update` | 1 |
 | Crate and wreck markers (`LootMarkers`) | prefix `QolLootMarkers.Crate(this)` in `BoxLogic.Update` and `QolLootMarkers.LockedCrate(this)` in `padLock.Update`; prefix `QolLootMarkers.Wreck(this)` in `abandonCar.Start`, which adds the `WreckMarker` component ([game/loot.md](game/loot.md#crate-and-wreck-markers)) | 1 + 1 + 1 |
@@ -189,9 +189,3 @@ Extra key bindings reads its keys from `%APPDATA%\NorasJalopyMods\keys.ini` (def
 - The tab Cheat ends with the group One time actions: the buttons Reset story (rewind glyph) and Port to city (location glyph, followed by its town list), each with a warning sign, a "?", and a question before it marks the action. They change the save rather than the game, so they are not mods: no `mods.ini` key, not counted under Mods active. A click marks the action (the status line says it waits for Apply; a second click drops the mark); Apply runs the marked actions before the game files, Reset story first (`src/Core/Save/OneTimeActions.cs`), and refuses while Jalopy runs ([one-time-actions.md](one-time-actions.md)).
 - A mod can require others (`ModInfo.Requires`; Fully stocked wrecks requires Fix: Error in wreck generation): while it is set differently from the game, the app switches the required mods on and blocks them with the tooltip "Cannot be switched off: required by <name>."; `ModCatalog.Violations` reports a missing requirement.
 - A mod with a switch plus a list (Fixed time of day) shows a switch with the name and a drop-down list after it: off stores the first option (the game's behavior), on stores the option chosen in the list; the list is usable only while the switch is on.
-
-## Verification status
-
-Checked in game (app 2.0.0-prev on Windows, game 1.0, Steam build 3760563): game folder dialog, Apply, Start game, switching mods between game starts, and Restore original work; the mod assembly loads and reads `mods.ini`; the on-screen messages appear; the mods of the first package (No Wear, Price info, Door icons, Open all doors, No border search, Extra buttons) behave as described (No Wear checked with tyres off and the other parts on, then tyres on).
-
-Later checks in game (game 1.0, version 2.0 preview builds): Silent alarm clock, Hide back seat bundle, Infinite money, and the first version of Weather work; the cleaning mods and the border mods work; the ignition starts only with the key inserted, mouse and J; the app, the pre-compile option (about two hours without a crash), Super repair kit with the tyre kit, and the scrapyard parts are fine; the price lines, Less slope braking, and the Laika paints page with every extra installed are fine; the Laika pages, Route info, Four tyres per kind, Shops buy every good, closing boot, bonnet, and doors, Paint the whole car, and High acceleration are fine; the route choice at the gates and Insert the key from the sun visor work. Not checked in game: the weather switches, the battery mods, the room, guest, gate, and wreck mods ([game/motel.md](game/motel.md), [game/world.md](game/world.md#scrapyard-gate-always-works), [game/loot.md](game/loot.md)), the graphics mods, and the driving and odometer mods other than Less slope braking and High acceleration (details in the docs of each mod).

@@ -1,6 +1,6 @@
 # Mods by game entity
 
-One document per entity folder of `src/Game`: the game behavior the entity's mods rely on, what each mod does, and the verified facts with their conditions. Each mod has a section named as the app shows it, with its source files. The mods by tab of the app: [../mods.md](../mods.md).
+One document per entity folder of `src/Game`: the game behavior the entity's mods rely on, what each mod does, and the facts with their conditions. Each mod has a section named as the app shows it, with its source files. The mods by tab of the app: [../mods.md](../mods.md).
 
 | Document | Folder | Mods |
 |---|---|---|

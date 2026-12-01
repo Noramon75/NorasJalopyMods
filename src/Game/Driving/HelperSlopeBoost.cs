@@ -14,9 +14,8 @@ namespace NorasJalopyMods
         // Per wheel (instance id): the torque this mod wrote last step, the game's torque it was
         // based on, and the smoothed slope. TorqueControle does not set the torque in every step
         // (handbrake on, nobody driving, standing still at the speed limit checks), so the collider
-        // keeps the old value; adding to that again every step made the torque grow without limit,
-        // and the car shot off when the handbrake was released (0 to
-        // 120 km/h in 2 s).
+        // keeps the old value; adding to that again every step would make the torque grow without limit,
+        // and the car would shoot off when the handbrake is released.
         struct Wheel { public float Torque; public float Base; public float Slope; }
         static readonly Dictionary<int, Wheel> wheels = new Dictionary<int, Wheel>();
 

@@ -1,12 +1,12 @@
 # Border
 
-Mods of the border control (`src/Game/Border`): No border search, No border fines, Ignore stolen goods, and the border automation (Automatic passport handover, Automatic fine payment, Drive on after border control). Facts are derived from the code and the scene data of game 1.0 unless a check in game is named. Checked in game (game 1.0): No border fines and Ignore stolen goods work. No illegal goods and Stolen goods stay change the world rather than the border control and are in [world.md](world.md); the automatic route choice at the border is in [route.md](route.md); the wallet in [economy.md](economy.md).
+Mods of the border control (`src/Game/Border`): No border search, No border fines, Ignore stolen goods, and the border automation (Automatic passport handover, Automatic fine payment, Drive on after border control). Facts are derived from the code and the scene data of game 1.0. No illegal goods and Stolen goods stay change the world rather than the border control and are in [world.md](world.md); the automatic route choice at the border is in [route.md](route.md); the wallet in [economy.md](economy.md).
 
 ## Fines and searches in the game
 
 - Driving fines: `CarLogic.penaltyFare` rises by 10 for each red light (`TrafficLightPenalty`) and each collision with another car faster than `CarCollisions.fineVelocity`; the border charges it (`DrivingFine`), also when the guard does not search. It also raises the chance of a search. It is not saved.
 - Goods: the boot and crate searches (`PerformBootSearch`, `PerformCrateSearch`) take away banned trade goods and unpaid items and count them (an item that is not a trade good and has `ObjectPickup.isPurchased` false counts as stolen; Ignore stolen goods makes the searches read it as paid, so stolen goods stay, cost nothing, and the guard says nothing about them); `BannedGoodsSearch` then charges 10 per item. Without enough money the fine is owed at the next border (`RepayFine`, not saved).
-- What the boot search sees: `PerformBootSearch` looks only at the items lying directly in the boot's single slots (`InventoryLogic.inventorySlots`) and, in the large slots (`slot3x2x3`), only into baskets (object ID 210). An item that takes a larger slot is never checked, whether stolen or banned. Checked in game (game 1.0): with the search forced, a stolen water bottle and the banned good were taken, while a stolen engine repair kit and a stolen tyre repair kit stayed.
+- What the boot search sees: `PerformBootSearch` looks only at the items lying directly in the boot's single slots (`InventoryLogic.inventorySlots`) and, in the large slots (`slot3x2x3`), only into baskets (object ID 210). An item that takes a larger slot is never checked, whether stolen or banned.
 
 Karma, the overnight swap of stolen goods, is separate from the border: [world.md](world.md#stolen-goods-stay).
 
@@ -14,7 +14,7 @@ Karma, the overnight swap of stolen goods, is separate from the border: [world.m
 
 Source: `src/Game/Border/CheatNoBorderSearch.cs`, `src/Game/Border/CheatNoBorderSearch.Patch.cs`.
 
-> Describes the game behavior behind this mod and its implementation in version 1.2.1 (PowerShell patcher; the paths below refer to commit `5a1e2d9`). Version 2.0 reimplements the mod; its hook is listed in [architecture.md](../architecture.md#hooks).
+The hook is listed in [architecture.md](../architecture.md#hooks).
 
 Cheat: the border guard never searches the boot or the crates and always lets the car through with the game's "all OK", even with contraband or stolen goods.
 
@@ -23,16 +23,14 @@ Cheat: the border guard never searches the boot or the crates and always lets th
 - After reading the papers, `BorderLogic.ReadThroughPapers` (a coroutine) decides by chance whether the guard searches the boot (`searchState` 1) or the crates (2) and starts `GuardToBoot`; otherwise it starts `NoSearch`. When the guard reaches the boot, `GuardArrivedAtBoot` runs `PerformBootSearch` or `PerformCrateSearch`, which find banned goods (`bannedNumber`) and unpaid, stolen goods (`isPurchased` false).
 - The cheat replaces all six `StartCoroutine("GuardToBoot")` in the coroutine with `StartCoroutine("NoSearch")`. The guard stays put and the game's no-search path runs: it opens the gate (`OpenGate`) and runs `WineAchievementCheck`.
 - Contraband and stolen goods are detected only by the two searches, so they pass. Unpaid fines and driving fines are separate border steps and stay unchanged.
-- The patcher detects the cheat by the absence of `"GuardToBoot"` in that coroutine.
 
 ### Achievements
 
 The achievement logic is unchanged. `WineAchievementCheck` runs on the no-search path as in the game, so with this cheat every border passage counts as unchecked.
 
-### Verification status
+### Chance of a search
 
-- `src/test/Test-JalopyMod.ps1`: all nine starts in the papers check are `NoSearch`, and all combinations build with known hashes.
-- Checked in game (game 1.0): with the search forced through the game's own roll, the guard did not search and stolen and banned goods stayed; without the cheat he searched the boot. Without a driving fine the roll is 0 to 99 plus 5 per annoyed motel guest (`Director.guestAnnoyance`, capped at 100), and up to 75 means no search, so 16 or more annoyed guests make every roll a search.
+- Without a driving fine the roll is 0 to 99 plus 5 per annoyed motel guest (`Director.guestAnnoyance`, capped at 100), and up to 75 means no search, so 16 or more annoyed guests make every roll a search.
 
 ## No border fines
 
@@ -50,7 +48,7 @@ Source: `src/Game/Border/CheatIgnoreStolenGoods.cs`, `src/Game/Border/CheatIgnor
 
 Source: `src/Game/Border/HelperBorderWindow.cs` (handing an item to the border window), with the shared hook `src/Game/Shared/Hooks/BorderUpdate.cs`.
 
-Derived from the code of game 1.0. The route choice is checked in game; handing over the passport and paying the fine are not recorded as checked. The passport and the fine are handed over the way the player does it: the item is put into `DragRigidbody.isHolding1` and `BorderLogic.ActionRelay` (the click on the window) runs, so the search, the speech, and the gate continue as in the game. The check runs every frame in a prefix on `BorderLogic.Update`.
+Derived from the code of game 1.0. The passport and the fine are handed over the way the player does it: the item is put into `DragRigidbody.isHolding1` and `BorderLogic.ActionRelay` (the click on the window) runs, so the search, the speech, and the gate continue as in the game. The check runs every frame in a prefix on `BorderLogic.Update`.
 
 ### Automatic passport handover
 
@@ -68,7 +66,7 @@ Source: `src/Game/Border/QolAutoPayFines.cs`, `src/Game/Border/QolAutoPayFines.I
 
 Source: `src/Game/Border/QolBorderDriveOn.cs`, `src/Game/Border/QolBorderDriveOn.Info.cs`.
 
-- Drive on after border control (`BorderDriveOn`): enters driving mode once when the border lets the car pass, so the player need not click the steering wheel or the handbrake. Not checked in game; derived from the code of game 1.0:
+- Drive on after border control (`BorderDriveOn`): enters driving mode once when the border lets the car pass, so the player need not click the steering wheel or the handbrake. Derived from the code of game 1.0:
   - At the border: when the car enters the border's trigger, `BorderLogic.OnTriggerEnter` starts `PapersPlease`, which sets `Director.isSatAtBorder`, and `RestrictCarControl`, whose `CarLogic.BorderControlState` runs `DrivingStop` (handbrake applied, driving mode off), locks the driver's door, and sets `IgnitionLogic.preventIgnition`. The engine keeps running: the key cannot be turned while `preventIgnition` is set. While `isSatAtBorder` is set, the steering wheel and the handbrake lever only play their error sound.
   - The controls: greeting, passport (`ReadThroughPapers`), the search roll, the guard walking to the boot and the search (`GuardToBoot`, `PerformBootSearch`, `BannedGoodsSearch`), the fines (`FinePaid`), then `NoSearch`, which hands the passport back and calls `OpenGate` when that tween completes.
   - The release is the main branch of `BorderLogic.OpenGate`, which runs only with a route chosen (otherwise it asks for one, and `Update` calls it again once a route exists): it clears `isSatAtBorder`, starts the gate's 5 s opening tween, sets `borderCrossed`, and calls `BorderControlStateOff` (door unlocked, `preventIgnition` cleared). `borderCrossed` is set nowhere else and never cleared. Without enough money for the fine (`FinePaidInsufficiantFunds`) `BorderControlStateOff` runs but `isSatAtBorder` stays set and the gate stays shut; that is no release.

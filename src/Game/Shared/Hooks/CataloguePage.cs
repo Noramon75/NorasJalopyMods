@@ -28,9 +28,9 @@ namespace NorasJalopyMods
 
         // Start of ComponentGo (every category of the catalogue, also the engine parts): shows the
         // first slots again that AfterExtrasGo hid on an extras page with fewer than three offers;
-        // the extras page hides them again at its end. Before, only the paints page showed them
-        // again, so after an empty extras page the next other category lacked its first three
-        // entries.
+        // the extras page hides them again at its end. Every category has to show them again,
+        // otherwise after an empty extras page the next other category would lack its first
+        // three entries.
         public static void BeforeComponentGo(EngineComponentsCataloguePage page)
         {
             if (!QolLaikaAllExtras.AllExtras && !QolNoDoubleExtras.NoTwice) { return; }

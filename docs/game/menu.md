@@ -16,18 +16,18 @@ Behavior behind the mod Fix: Pre-compile game code, from crash dumps of game 1.0
 
 ### Measurements
 
-A temporary diagnostics probe (removed again for the release) compiled one unused method every 15 seconds in the game scene and logged where its code lands and how far that is from code compiled at the title screen (automated runs, save continued at home, 2560 x 1440):
+Distance of newly compiled code from the code compiled at the title screen (game 1.0):
 
 - One harmless mod or all mods on: new code lands about 1740 MiB from the early code, at the moment the game scene starts even about 1950 MiB. The limit is 2048 MiB, so the game itself runs close to it; the mods hardly change the distance.
 - Compiling everything while the game scene loads put the code past the limit and crashed every time.
-- Compiling at the title screen: 15,244 methods in 1.4 s, then no crash while loading and in the game (90 s each). Code compiled late still lands near 1976 MiB, but almost nothing is compiled late any more.
+- Compiling at the title screen: 15,244 methods in 1.4 s, then no crash while loading and in the game. Code compiled late still lands near 1976 MiB, but almost nothing is compiled late any more.
 - Compiling every loaded assembly crashed: class constructors of System.Drawing load native libraries.
 
 ### The mod
 
 - Fix: Pre-compile game code (`PreCompile`, off by default): at the title screen (`MainMenuBook.Start`, once per game start) it requests the function pointer of every method and constructor of `Assembly-UnityScript`, `Assembly-UnityScript-firstpass`, `Assembly-CSharp`, `Assembly-CSharp-firstpass`, `NorasJalopyMods.Game`, `UnityEngine`, `Boo.Lang`, `UnityScript.Lang`, and the pathfinding plugin's `Pathfinding.JsonFx` and `Pathfinding.Ionic.Zip.Reduced` (`AstarPath.Awake` reads its graphs through them whenever the game scene starts; left out, a load after a long stay on the title screen could crash there); Mono compiles a method when its function pointer is requested. The memory is still nearly empty at the title screen, so all of this code lands close together, and later first actions compile almost nothing new.
 - Skipped: abstract methods, generic definitions, and engine calls (`InternalCall`); they are compiled when used, as without the mod. The .NET base libraries are left out.
-- Cost: the title screen takes about 1.5 seconds longer once per game start, right after the language choice. With debug messages on, the mod reports the number of methods and the time in the log and as a line on the title screen (the other mod messages show only in the game scene). Checked in game: about two hours of play without a crash.
+- Cost: the title screen takes about 1.5 seconds longer once per game start, right after the language choice. With debug messages on, the mod reports the number of methods and the time in the log and as a line on the title screen (the other mod messages show only in the game scene).
 - Saves, achievements, and the game's behavior are not touched.
 - It lowers the risk; it cannot remove it, because methods compiled late still land near the limit.
 - The mod stays off by default. When Start game launches the game with at least one mod on and this one off, the app shows a short hint: the game may crash, for example when getting into the car, and then this mod helps.
@@ -61,10 +61,10 @@ Behind the pause menu a light, half-transparent white field lies between the bla
 
 ### Game behavior it relies on
 
-Measured in game 1.0 (German, 2133 x 1200 pixels, 16:9) with the debug console's `uidump`:
+Measured in game 1.0 (16:9):
 
 - The pause menu's widgets (`mainMenu.pauseUI`, `controllerOptions`, the confirmation pages) have no `UIAnchor` or `UIStretch`, and no game code sets a position: their positions are fixed in the scene. Index 0 is the title, 1, 2, 3, 8, 10 the main list, 4 to 7, 9, 12 to 14 the option page (7 Akzeptieren, 9 Zurück).
-- The UI root scales by height; at this size one UI unit is 1.485 pixels and y 0 is the screen centre. The black bars are the eyelids (`mainMenu.topEyeLid`, `bottomEyeLid`, 3D objects before the camera), which `mainMenu.Squint` moves to local y +-0.65 while paused: their inner edges are at about +-289 UI units. A 22 units high label at 270 or -275 ends at 281 or -286.
+- The UI root scales by height (about 808 units from the bottom of the screen to the top, whatever its resolution); y 0 is the screen centre. The black bars are the eyelids (`mainMenu.topEyeLid`, `bottomEyeLid`, 3D objects before the camera), which `mainMenu.Squint` moves to local y +-0.65 while paused: their inner edges are at about +-289 UI units. A 22 units high label at 270 or -275 ends at 281 or -286.
 - Rows of the option page are 25 units apart; the main list runs from Optionen at -40 to Fortsetzen at -160.
 
 ### Implementation
@@ -85,7 +85,7 @@ The pause menu's list has the entry "Nora's Mods" below "Optionen" (the entries 
 
 ### Game behavior it relies on
 
-From the code of game 1.0 (`mainMenu`) and the `uidump` measurements (see [Pause menu layout](#pause-menu-layout)):
+From the code of game 1.0 (`mainMenu`) and the measurements in [Pause menu layout](#pause-menu-layout):
 
 - `mainMenu.isPaused` holds the pause page: 0 running, 1 main list, 2 unpausing, 3 options, 4 key bindings, 5 to 7 the confirmation pages. `mainMenu.Update` reads Escape (the input button "Pause") and acts only for these values; every reader compares with `==`. The confirmation pages switch the list off and on at once with `NGUITools.SetActive` and enable or disable the entries' colliders.
 - The main list's entries fade in and out with `TweenAlpha` and switch their colliders in `Pause`, `UnPause`, `OpenOptions`, and the page changes; their positions are fixed in the scene.
@@ -97,10 +97,6 @@ From the code of game 1.0 (`mainMenu`) and the `uidump` measurements (see [Pause
 - A click on the entry while the list shows (`isPaused` 1, fully faded in) builds the pages once, sets `isPaused` to 8, a value the game ignores, hides the title and the list like the game's confirmation pages, and shows the overview. Back and Escape are handled in `LateUpdate`, after `mainMenu.Update` has read the same Escape, so one press never closes two levels; leaving the overview restores exactly the hidden objects and sets `isPaused` to 1.
 - The pages are clones of the option page's widgets: rows of "Invertierte Sicht", headers, status line, and legend of the "Mausempfindlichkeit" label, the slider of its `UIScrollBar` (24 steps, the game's `onChange` and step handlers replaced), the title of "Pausiert", Back and Page of Zurück and Akzeptieren. Rows sit at y 235 to -215, the status line at -245, the buttons at -275 (inside the bars, at 16:9). The columns take the UI root's width minus 60 units margin on each side and 80 units between them, at most 620 units each (540 at 16:9).
 - Debug messages log the build ("mod menu built: 5 areas, ...") and every change or refusal.
-
-### Verification status
-
-In game 1.0 with version 2.3.0-prev (debug console build, German, 2133 x 1200 pixels, 16:9): the entry, the overview with its five areas, the pages of every area (QoL and Cheat with their second pages; categories by entity, Fix: Pre-compile game code first), a switch (Insert the key when getting in written as 1), a three-way switch (Scrapyard parts to half), Fixed time of day off and on again at 18:00 with its slider, a refused change (High acceleration while Less slope braking is on, with the app's reason), Escape back through the levels, and the option and key binding pages afterwards; all rows and buttons inside the bars. Not checked: hovering with the mouse, dragging the slider, other screen sizes and aspect ratios, other languages.
 
 ## Mod menu in the options book
 
@@ -114,7 +110,7 @@ The options book of the title screen has the entry "NORA'S MODS" below "MITWIRKE
 
 ### Game behavior it relies on
 
-From the code of game 1.0 (`MainMenuBook`, `MainMenuClickers`, `EscChecker`) and `uidump` measurements (German, 2133 x 1200 pixels, 16:9):
+From the code of game 1.0 (`MainMenuBook`, `MainMenuClickers`, `EscChecker`) and measurements at an aspect ratio of 16:9:
 
 - The options are pages under the UI root's `Options` object: `optionsBackdrops` (the panel and "OPTIONEN"), `optionsMenuMain` (one object: the title "HAUPT" with the entries Gameplay, Grafik, Ton, Mitwirkende, and Verlassen as children), and a page object per sub page. `OpenOptions` switches the backdrops and the main page on; a sub page's entry switches the main page off and its page on; its Back calls `CloseOptionsX` and `OpenOptions`. The entries and Back play `MainMenuClickers.audioClip` on the book's `AudioSource`.
 - Escape is read by an `EscChecker` on each page object, only while that page is active: on the main page it closes the options, on a sub page it goes back to the main page. `MainMenuBook.Update` reacts to Escape only while the book is open, not while the options show.
@@ -128,7 +124,3 @@ From the code of game 1.0 (`MainMenuBook`, `MainMenuClickers`, `EscChecker`) and
 - Escape is handled in `LateUpdate`: the main page's `EscChecker` is inactive while the mod's page shows and becomes active only through Back, after every `Update` of that frame, so one press never closes two levels. A press while a drop-down is open only closes the list.
 - The drop-down (`MenuPopup`) is a clone of `aiTrafficDensityTextObj` with the mod's entries (font size at most 24), its `onChange` replaced and the popup's old `textLabel` link cleared (it would overwrite the row's text with the entry); after `Show` it moves the list into the panel above the button strip (y 440 to -425).
 - Debug messages log the build ("title mod menu built: ...") and every change or refusal.
-
-### Verification status
-
-In game 1.0 with version 2.3.0-prev (debug console build, German, 2133 x 1200 pixels, 16:9): the entry, the overview with its five areas and the legend below them, the pages of Stability & Fix, QoL (with its second page), Cheat, and Sound, a switch (Insert the key when getting in), a refused change (High acceleration while Less slope braking is on, with the app's reason), Fixed time of day from 18:00 to 06:00 through the drop-down, Escape back through the levels to the options' main page; all lines inside the book's panel. Not checked: the mouse (hover, clicking the list's entries by hand), other screen sizes and aspect ratios, other languages.

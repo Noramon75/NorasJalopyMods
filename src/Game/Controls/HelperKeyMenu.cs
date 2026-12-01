@@ -180,7 +180,7 @@ namespace NorasJalopyMods
         // Key names the capture listens for: the menu's inputStringLibrary (each name once), without
         // mouse buttons (mouse 0 is the click, mouse 1 closes the title book) and without names
         // Unity rejects. The scene holds the quote and backslash keys typed escaped ("\"", "\\"),
-        // which make Input.GetKey throw; in 1.2.1 that broke every letter press.
+        // which make Input.GetKey throw.
         internal static List<string> CaptureKeys(string[] library)
         {
             if (captureKeys != null) { return captureKeys; }
@@ -282,8 +282,8 @@ namespace NorasJalopyMods
                 page.pages.Add(pageGo);
             }
 
-            // The toggle, a clone of Accept so its text has the size of ACCEPT and BACK (1.2.1 cloned
-            // Default, whose label shrinks to fit 220 units). Title: left of Reset to default in the
+            // The toggle, a clone of Accept so its text has the size of ACCEPT and BACK (Default's label
+            // shrinks to fit 220 units). Title: left of Reset to default in the
             // bottom bar; pause: left of it, below the first column.
             GameObject toggle = MenuKit.Clone(accept, root);
             MenuKit.Strip(toggle);
@@ -517,7 +517,7 @@ namespace NorasJalopyMods
                 // Escape is not bound: the game uses it to leave the page.
                 if (key == "escape" || !Input.GetKeyDown(key)) { continue; }
                 KeyBox box = capturing;
-                // Backspace clears the second key (like 1.2.1); on the first key it is a key.
+                // Backspace clears the second key; on the first key it is a key.
                 HelperKeyMenu.Set(box.Id, box.Slot, key == "backspace" && box.Slot == 1 ? "" : key);
                 StopCapture();
                 return;

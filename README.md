@@ -20,7 +20,7 @@ Use:
 
 The mods, by tab: [docs/mods.md](docs/mods.md); the game behavior behind them, by game entity: [docs/game/README.md](docs/game/README.md). Mods with a warning sign (⚠) can cause bugs; save before trying them. Saves stay loadable without the mods. The package's `README.txt` has the details for players.
 
-Changes per version: [CHANGELOG.md](CHANGELOG.md). Version 1.2.1 was a PowerShell console patcher (commit `5a1e2d9`).
+Changes per version: [CHANGELOG.md](CHANGELOG.md).
 
 ## Building from source
 

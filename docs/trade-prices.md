@@ -1,6 +1,6 @@
 # Trade good prices
 
-Derived from the code of `Assembly-UnityScript.dll` (game version 1.0, original SHA-256 `806b95c9…7ec9f`) and the serialized `Store` and `ObjectPickup` data in `sharedassets3.assets`. Not observed in game.
+Derived from the code of `Assembly-UnityScript.dll` (game version 1.0, original SHA-256 `806b95c9…7ec9f`) and the serialized `Store` and `ObjectPickup` data in `sharedassets3.assets`.
 
 "Buy" is what the player pays (`ObjectPickup.buyValue`), "sell" is what the player receives (`ObjectPickup.sellValue`); the event log uses them that way.
 

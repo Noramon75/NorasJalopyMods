@@ -1,6 +1,6 @@
 # Car
 
-Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the wing mirror, paint, the Laika driver, and the third-person view. Facts are derived from the code and the scene data of game 1.0 unless a check in game is named. Checked in game (game 1.0): Close boot and bonnet and Close doors when driving off, Paint the whole car, and Insert the key when getting in (from the hand and from the sun visor) work.
+Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the wing mirror, paint, the Laika driver, and the third-person view. Facts are derived from the code and the scene data of game 1.0.
 
 ## No engine wear or window cracks, No tyre wear, Unlimited fuel and oil, Unlimited water, Unlimited battery charge
 
@@ -8,11 +8,11 @@ Source: `src/Game/Car/CheatNoWearAndDrain.cs`, `src/Game/Car/CheatNoWearAndDrain
 
 Stops consumption and wear: fuel, water, fuel-oil mix, battery charge, and part condition stay at their current level.
 
-Version 2.0 splits the mod by what is kept, using the same sites and their categories (`src/Game/Car/CheatNoWearAndDrain.Patch.cs`):
+The mod is split by what is kept, using the sites and their categories (`src/Game/Car/CheatNoWearAndDrain.Patch.cs`):
 
 | Mod | Category | What wears or drains (game 1.0 code) | Sites |
 |---|---|---|---|
-| No engine wear or window cracks | Parts | engine block, carburettor, air filter: driving wear in their `…DurabilityLossCalc` (also while reversing, 3 sites found in 2.0); collisions in `CarCollisions.ApplyDamage` for engine block, air filter, carburettor, fuel tank, water tank, ignition coil, and battery (the battery's condition, not its charge). Fuel tank, water tank, ignition coil, and battery wear only in collisions. A collision also lowers the car's total condition `CarPerformance.carCondition` directly in `CarCollisions.OnCollisionEnter`: the window cracks show `1 − carCondition / carDurability` (`CarLogic.CarDamageUp`, six `glassdamage` overlays), so without this site a crash cracked the windows although no part lost condition. The cracks are not saved; the game recomputes them from the parts' conditions after loading, fitting, or repairing a part, so cracks of parts worn before the mod stay until those parts are repaired. | 14 |
+| No engine wear or window cracks | Parts | engine block, carburettor, air filter: driving wear in their `…DurabilityLossCalc` (also while reversing); collisions in `CarCollisions.ApplyDamage` for engine block, air filter, carburettor, fuel tank, water tank, ignition coil, and battery (the battery's condition, not its charge). Fuel tank, water tank, ignition coil, and battery wear only in collisions. A collision also lowers the car's total condition `CarPerformance.carCondition` directly in `CarCollisions.OnCollisionEnter`: the window cracks show `1 − carCondition / carDurability` (`CarLogic.CarDamageUp`, six `glassdamage` overlays), so without this site a crash cracked the windows although no part lost condition. The cracks are not saved; the game recomputes them from the parts' conditions after loading, fitting, or repairing a part, so cracks of parts worn before the mod stay until those parts are repaired. | 14 |
 | No tyre wear | Tyres | `TyreDurabilityLossCalc`, skidding, potholes | 45 |
 | Unlimited fuel and oil | FuelAndOil | fuel use, the fuel-oil mix, fuel leaks | 13 |
 | Unlimited water | Water | the water tank: washer spray (`CarLogic.WaterSpray`) and leaks; the game has no radiator or coolant | 2 |
@@ -20,62 +20,19 @@ Version 2.0 splits the mod by what is kept, using the same sites and their categ
 
 The quality-of-life mod "No battery drain while the engine runs" uses the battery sites too and cannot be combined with Unlimited battery charge. Not covered: `Shop.ReturnAllToShelf` subtracts the fuel used during a shop's test drive (left as it is).
 
-### Version 1.2.1
+### What it does not touch
 
-> Describes the game behavior behind this mod and its implementation in version 1.2.1 (PowerShell patcher; the paths below refer to commit `5a1e2d9`). Version 2.0 reimplements the mod; its hook is listed in [architecture.md](../architecture.md#hooks).
-
-The sections below describe version 1.2.1.
-
-#### Target
-
-- Game: Jalopy, Steam App 446020, game version 1.0.
-- File: `Jalopy_Data/Managed/Assembly-UnityScript.dll`, 2,094,080 bytes. Not `Assembly-CSharp.dll`.
-- SHA-256 original: `806b95c905b517ceb7c82adc18e4e46f051c51afc55fa20b244350637a67ec9f`
-- SHA-256 of the old byte patcher's result (No Wear v1.1): `97b589e88922382f5524716c93ea2a4329f9bba02a714de7758e5a97812edbe2`
-
-The positions are valid only for this exact file and must never be applied to another game version.
-
-#### Edits
-
-No Wear replaces 80 arithmetic instructions in 23 methods with `pop`:
-
-- 79 times `sub` (`0x59`), once `add` (`0x58`, in `CarControleScript::CalculateSpeed`, `currentFuelAmount`).
-- `src/main/lib/NoWear.ps1` lists each site with its absolute file offset in the original DLL, the MethodDef row id, the IL offset within the method, and the original opcode. The patcher applies the edits with Mono.Cecil by row id and IL offset; the file offsets are used only to undo the old byte patcher (until v1.1 the edits were written as single bytes at those offsets).
-- The row ids and IL offsets were derived from the file offsets with a disassembly of the original DLL (method body header plus code range). Applying them with Cecil gives the same instructions as the old byte patch in all 23 methods (`src/test/Test-JalopyMod.ps1`).
-
-A typical update is `ldfld <field>; <load amount>; sub; stfld <field>`. `sub` consumes both values and pushes the result; `pop` discards the amount and leaves the loaded field value on the stack, so the field is written back unchanged. Nothing is refilled or repaired; low values stay low.
-
-| Field (comment in the script) | Edits | Meaning |
-|---|---:|---|
-| `condition` | 55 | part condition and wear |
-| `charge` | 10 | battery charge: `CarLogic.Update` drains 0.025 per second each for radio, wipers, headlights or hazard lights, and ceiling light while the engine is off (also on the title screen, whose car plays the radio); further sites in `CarHorn.Update` and `IgnitionLogic.Update` |
-| `currentFuelAmount` | 5 | fuel in the tank |
-| `fuelMix` | 4 | fuel-oil mix |
-| `fuelTillOilDown` | 4 | counter for mix degradation |
-| `currentWaterCharges` | 2 | water supply |
-
-The field comments come from the original analysis, which attributed the sites to tyres, engine, air filter, carburettor, leaks, potholes, and collisions among others. The methods are named in `src/main/lib/NoWear.ps1`. Before extending or changing the edit list, disassemble the affected methods (ILSpy or dnSpyEx) and check field references, operand order, and control flow; suppressing the single `add` in particular may affect another update path.
-
-#### What it does not touch
-
-All 80 sites store into `EngineComponent` consumption fields only: `condition` (55), `charge` (10), `currentFuelAmount` (5), `fuelMix` (4), `fuelTillOilDown` (4), `currentWaterCharges` (2) (checked against the instruction after each site). The day-night clock is `DNC_DayNight` in `Assembly-CSharp.dll`, which the patcher does not change. In game 1.0 the clock stops at 7:30 in the morning (`isMorning`, `isPaused`) until a new route is started (`RouteGenerator.SetWeather`) or a border gate opens (`BorderLogic.OpenGate`); the day counter grows when the player sleeps (`BedLogic`) or the running clock passes midnight.
-
-#### Verification status
-
-- Binary: applied to the original DLL in memory, all 80 original bytes matched and the patched hash was reached; reverting all edits reproduced the original hash.
-- In game (byte patcher 1.1): a drive to Dresden and beyond without the fuel level dropping, parts stayed at full condition.
-- Checked in game (app 2.0.0-prev): with No Wear battery (now Unlimited battery charge) and the mod messages on, "No Wear kept battery from wearing" already appeared on the title screen.
-- Checked in game (app 2.0.0-prev): No Wear checked with tyres off and the other parts on, then tyres on; the windows' cracks follow the parts' condition (not checked since the collision site was added). Not checked in game: water, fuel-oil mix, every damage path, switching off on Windows, and the achievements "There, and back again." and "It's a Classic".
+All the sites store into `EngineComponent` consumption fields only: `condition`, `charge`, `currentFuelAmount`, `fuelMix`, `fuelTillOilDown`, and `currentWaterCharges`. The day-night clock is `DNC_DayNight` in `Assembly-CSharp.dll`, which the patcher does not change. In game 1.0 the clock stops at 7:30 in the morning (`isMorning`, `isPaused`) until a new route is started (`RouteGenerator.SetWeather`) or a border gate opens (`BorderLogic.OpenGate`); the day counter grows when the player sleeps (`BedLogic`) or the running clock passes midnight.
 
 ## No battery drain while the engine runs
 
-Source: `src/Game/Car/QolBatteryWhileEngineRuns.cs`, `src/Game/Car/QolBatteryWhileEngineRuns.Info.cs`. Not checked in game.
+Source: `src/Game/Car/QolBatteryWhileEngineRuns.cs`, `src/Game/Car/QolBatteryWhileEngineRuns.Info.cs`.
 
 - Battery: the charge drains with the engine off through radio, wipers, lights, and ceiling light (`CarLogic.Update`, 0.025 per second each) and while cranking (`IgnitionLogic.Update`); the horn drains always (`CarHorn.Update`). Nothing charges the battery. No battery drain while the engine runs therefore stops the horn drain while the engine runs; it is not combinable with Unlimited battery charge, which stops every drain.
 
 ## Horn never breaks
 
-Source: `src/Game/Car/QolHornNeverBreaks.cs`, `src/Game/Car/QolHornNeverBreaks.Info.cs`, `src/Game/Car/QolHornNeverBreaks.Patch.cs`. Patched IL checked by the tests; not checked in game.
+Source: `src/Game/Car/QolHornNeverBreaks.cs`, `src/Game/Car/QolHornNeverBreaks.Info.cs`, `src/Game/Car/QolHornNeverBreaks.Patch.cs`.
 
 - Game 1.0: `CarHorn.Update` adds the frame time to `timeOn` while the horn sounds; at 15 seconds it calls `BreakHorn`, which sets `isDead` (from then on `Trigger` plays only `hornDeadAudio`) and sends `HornDead` to the Steam object, which unlocks the achievement "Hear me Roar" ("Use the horn till it burns out"). `isDead` is not saved: a broken horn works again after the next load.
 - The mod: the constant 15 of that check goes through `QolHornNeverBreaks.BreakSeconds`, which returns infinity while the mod is on, so `BreakHorn` is never called and the horn sounds as long as it is held. Off, it returns the 15 unchanged. The horn's battery drain stays (No battery drain while the engine runs and Unlimited battery charge cover it). Red trophy: the mod prevents "Hear me Roar".
@@ -99,7 +56,7 @@ Source: `src/Game/Car/QolRealisticOil.cs`, `.Rules.cs`, `.Info.cs`, `.Patch.cs`.
 
 ## Car never dirty
 
-Source: `src/Game/Car/CheatCarNeverDirty.cs`, `src/Game/Car/CheatCarNeverDirty.Patch.cs`. Checked in game (game 1.0): works. The sponge mods are in [items.md](items.md#unlimited-sponge-super-cleaner).
+Source: `src/Game/Car/CheatCarNeverDirty.cs`, `src/Game/Car/CheatCarNeverDirty.Patch.cs`. The sponge mods are in [items.md](items.md#unlimited-sponge-super-cleaner).
 
 - Dirt is the alpha of overlay objects on the car (`CarLogic`): 10 body parts, 3 layers of the front window, 4 further windows, and the 4 wheels.
 - It rises in three places:
@@ -111,9 +68,9 @@ Source: `src/Game/Car/CheatCarNeverDirty.cs`, `src/Game/Car/CheatCarNeverDirty.P
 
 ## No particles from the car
 
-Source: `src/Game/Car/GfxNoCarParticles.cs`, `src/Game/Car/GfxNoCarParticles.Patch.cs`. A Graphics mod: it changes only what is drawn. Not checked in game.
+Source: `src/Game/Car/GfxNoCarParticles.cs`, `src/Game/Car/GfxNoCarParticles.Patch.cs`. A Graphics mod: it changes only what is drawn.
 
-Key `NoCarParticles`. Until version 2.2 the mod was called No dust clouds, with the key `NoDustClouds`; a `mods.ini` with the old key is still read (`src/Shared/Config/SettingsMigration.cs`), and the app writes the new one.
+Key `NoCarParticles`. The former key `NoDustClouds` (the mod was called No dust clouds) is still read (`src/Shared/Config/SettingsMigration.cs`), and the app writes the new one.
 
 - `SkiddingScript.Update` plays two particle systems per wheel above a speed of 10: `skidMudSmoke` on dirt roads (tag `Dirt`) and `skidGrassSmoke` on grass. The mod leaves out both: the mud smoke (the dust of the dirt roads) and the grass smoke.
 - The white tyre smoke when a wheel skids (braking, spinning) comes from the legacy emitters `skidSmoke` and `skidWetSmoke` of each wheel's `SkiddingScript` (`SmokeRL`/`SmokeRR`, `WaterSmokeRL`/`WaterSmokeRR` on `FrameHolder`), which `SkiddingScript.Update` switches on and off. The exhaust is `CarLogic.exhaust`, set active when the engine starts (`EngineTurnedOn`) and inactive when it stops. At the start of the game scene (`SceneStart`) the mod switches the renderers of these objects off, so the game's own switching runs on and draws nothing.
@@ -121,7 +78,7 @@ Key `NoCarParticles`. Until version 2.2 the mod was called No dust clouds, with 
 
 ## Odometer
 
-The odometer mods are made for the odometer, as the project rules require; with them off, the game counts as before. Not checked in game: a check needs more than 200 km, so they are verified by code and unit tests only.
+The odometer mods are made for the odometer, as the project rules require; with them off, the game counts as before.
 
 - `CarControleScript.CalculateOdometer` adds the distance the car moved each frame (while the wheels turn) to the float `totalDistance`; `CarLogic.UpdateOdometer` shows `Round(totalDistance / 32)`, checked every 32 units. The value is saved as `odometerTotalDistance`.
 - A route segment is about 1000 units, which the map shows as 70 km and the odometer counts as about 31 km plus the bends (a 210 km route added about 120 km).
@@ -130,7 +87,7 @@ The odometer mods are made for the odometer, as the project rules require; with 
 
 Source: `src/Game/Car/QolOdometerMapKm.cs`, `src/Game/Car/QolOdometerMapKm.Patch.cs`.
 
-- Map distance on odometer divides by 22 instead of 32, calibrated in game: with 18.3, the route Dresden to Sturovo (350 map km) added 420; roads are not straight and segments differ, so it stays an estimate. The saved distance stays the real one, so the mod can be switched off again; it makes the driving achievements come sooner. The odometer still steps by 1, so the exact 999,999 of the achievement "It's a Classic" is not skipped.
+- Map distance on odometer divides by 22 instead of 32, so a route adds about its map distance (22 game units per map km, measured on a route of 350 map km); roads are not straight and segments differ, so it stays an estimate. The saved distance stays the real one, so the mod can be switched off again; it makes the driving achievements come sooner. The odometer still steps by 1, so the exact 999,999 of the achievement "It's a Classic" is not skipped.
 
 ### Fix: Odometer
 
@@ -140,7 +97,7 @@ Source: `src/Game/Car/FixOdometer.cs`, `src/Game/Car/FixOdometer.Patch.cs`.
 
 ## Automatic ignition
 
-Source: `src/Game/Car/QolAutoIgnition.cs`, `src/Game/Car/QolAutoIgnition.Patch.cs`. Not checked in game yet; it is built from the decompiled code of game 1.0.
+Source: `src/Game/Car/QolAutoIgnition.cs`, `src/Game/Car/QolAutoIgnition.Patch.cs`. It is built from the decompiled code of game 1.0.
 
 The ignition in game 1.0 (`IgnitionLogic`):
 
@@ -173,7 +130,7 @@ Source: `src/Game/Car/QolInsertKey.cs`, `src/Game/Car/QolInsertKey.Patch.cs`.
 
 ## Wing mirror position
 
-Source: `src/Game/Car/QolMirrorPosition.cs`, `src/Game/Car/QolMirrorPosition.Patch.cs`. The first version also moved the sun visors and the rear-view mirror; since then it acts on the wing mirror only. Not checked in game after that change (position 2 after loading).
+Source: `src/Game/Car/QolMirrorPosition.cs`, `src/Game/Car/QolMirrorPosition.Patch.cs`.
 
 - Mirror: an adjustable mirror (`MirrorLogic`) toggles on a click between two rotations (`currentPos` 0 and 1, `positionRotation[0]` and `[1]`); after loading it is always in position 0. Wing mirror sets position 1 at the start (`MirrorLogic.Start`), without the animation and sound of a click. `MirrorLogic` also moves the rear-view mirror and both sun visors (in a game log: `Mirror L Sunguard`, `Mirror R Sunguard`, `Mirror RV Mirror 001`, `WingMirror`); the mod acts only on the object whose name contains `WingMirror`.
 
@@ -187,7 +144,7 @@ Source: `src/Game/Car/QolPaintWholeCar.cs`, `src/Game/Car/QolPaintWholeCar.Patch
 
 Source: `src/Game/Car/QolLaikaDriver.cs`, `src/Game/Car/QolLaikaDriver.Info.cs`.
 
-QoL > Car, three-way switch `LaikaDriver`: off (`game`), third person (`thirdperson`), in the car (`seated`). The game's own driver figure (helmet, Laika overall) sits in the driver's seat of the player's car: hands in his lap, and on the steering wheel while the player drives. In the first-person view (with "in the car") his head and neck are gone: the head and hair renderers (the helmet) are off and the neck bone is shrunk to nothing, so nothing stands up from the shoulders; the camera sits in his place, and looking back would show only the inside of the helmet and the neck. In the third-person view he is whole. Game behavior it relies on and its implementation, derived from the code and scene data of game 1.0 and checked in game.
+QoL > Car, three-way switch `LaikaDriver`: off (`game`), third person (`thirdperson`), in the car (`seated`). The game's own driver figure (helmet, Laika overall) sits in the driver's seat of the player's car: hands in his lap, and on the steering wheel while the player drives. In the first-person view (with "in the car") his head and neck are gone: the head and hair renderers (the helmet) are off and the neck bone is shrunk to nothing, so nothing stands up from the shoulders; the camera sits in his place, and looking back would show only the inside of the helmet and the neck. In the third-person view he is whole. Game behavior it relies on and its implementation, derived from the code and scene data of game 1.0.
 
 ### Game behavior it relies on
 
@@ -213,7 +170,7 @@ QoL > Car, three-way switch `LaikaDriver`: off (`game`), third person (`thirdper
 
 Source: `src/Game/Car/GfxThirdPerson.cs`, `src/Game/Car/GfxThirdPerson.Patch.cs`.
 
-Behavior of the mod Third-person view and the game behavior it relies on, derived from the code of game 1.0. Checked in game (version 2.0 preview): the view switches; the first version showed the car only from the side and could not be turned; the orbiting camera with a tilt of 10 degrees is confirmed.
+Behavior of the mod Third-person view and the game behavior it relies on, derived from the code of game 1.0.
 
 - The player camera (tag `MainCamera`) carries `MouseLook` (pitch), `HeadBobber`, and `DragRigidbody`, which casts every interaction ray from it; its parent, the player, carries `MouseLook` (yaw) and `RigidbodyController`, which rewrites the camera's local height every physics step. While seated the chain is car → `SeatLogic.seatLoc` → player → camera; `SeatLogic.isSat` is set when sitting down starts and cleared when getting out starts.
 - The game uses V only on its key binding page; a game action bound to V by the player would fire as well.

@@ -9,7 +9,7 @@ namespace NorasJalopyMods
     // at the top of the view, "under the sun visor") moves into the ignition; the ignition is not
     // turned.
     //
-    // Measured in game: sending the key the DropOff message made its 0.2 s iTween fail on every
+    // Sending the key the DropOff message made its 0.2 s iTween fail on every
     // physics step (NullReferenceException in iTween.ApplyMoveToTargets), so it stayed in the
     // hand. The end state of ObjectPickup.DropOffSecure is set directly instead: parent, posAdjust
     // and rotAdjust of the ignition holder, the holder's targetObject and DropOff message.

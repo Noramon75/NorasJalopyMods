@@ -3,11 +3,11 @@ namespace NorasJalopyMods
     // Less slope braking and Minimum uphill speed (docs/game/driving.md): how much the game's own motor
     // torque is raised uphill. Engine-free so the app-side tests can check it.
     //
-    // The first versions added the physical slope force (mass x g x slope) back. The slope read at
-    // the wheel jumps on every pothole, kerb, or ridge, and that force is many times the game's
-    // small constant drive force, so the car shot forward on every bump and climbed with far too
-    // much power. Now the slope is smoothed over about a second and the
-    // game's torque is only multiplied, with a fixed upper limit.
+    // The physical slope force (mass x g x slope) is not added back: the slope read at the wheel
+    // jumps on every pothole, kerb, or ridge, and that force is many times the game's small
+    // constant drive force, so the car would shoot forward on every bump and climb with far too
+    // much power. Instead the slope is smoothed over about a second and the game's torque is
+    // only multiplied, with a fixed upper limit.
     internal static class HelperSlopeBoostRules
     {
         // Below this smoothed slope (sin of the pitch) nothing changes: the roads read about 1 %

@@ -1,12 +1,12 @@
 # Decorations
 
-Additions to the look of the car's interior (`src/Game/Decorations`): the Mini Laika and Hide back seat bundle. Facts are derived from the code and the scene data of game 1.0 unless a check in game is named.
+Additions to the look of the car's interior (`src/Game/Decorations`): the Mini Laika and Hide back seat bundle. Facts are derived from the code and the scene data of game 1.0.
 
 ## Mini Laika
 
 Source: `src/Game/Decorations/AutoMiniLaika.cs` (no switch and no patch site of its own).
 
-A miniature of the Laika hangs on a string from the rear-view mirror whenever the mod assembly runs. It has no switch of its own. Game behavior it relies on and its implementation, derived from the code and scene data of game 1.0. Not checked in game yet.
+A miniature of the Laika hangs on a string from the rear-view mirror whenever the mod assembly runs. It has no switch of its own. Game behavior it relies on and its implementation, derived from the code and scene data of game 1.0.
 
 ### Game behavior it relies on
 
@@ -37,6 +37,6 @@ A miniature of the Laika hangs on a string from the rear-view mirror whenever th
 
 ## Hide back seat bundle
 
-Source: `src/Game/Decorations/GfxRemoveBackSeatBundle.cs`, `src/Game/Decorations/GfxRemoveBackSeatBundle.Patch.cs`. Checked in game: works.
+Source: `src/Game/Decorations/GfxRemoveBackSeatBundle.cs`, `src/Game/Decorations/GfxRemoveBackSeatBundle.Patch.cs`.
 
 - Back seat: the covered bundle is the object `backseatJunk` in the game scene, a mesh below the car's frame without collider or script; nothing in the code refers to it. Hide back seat bundle deactivates it once per car (prefix in `CarLogic.Update`).

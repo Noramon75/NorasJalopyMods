@@ -12,7 +12,7 @@ namespace NorasJalopyMods
         // High acceleration: the game sets positive torque only below its speed limit and negative
         // torque only above its reverse limit (WheelScriptPC.TorqueControle: topSpeed,
         // maxReverseSpeed), so neither top speed changes and the engine sound table is not overrun
-        // (the cause of the overspeed in an earlier version was the uphill assist without a limit).
+        // (an uphill assist without a limit would overrun it).
         // Negative torque while still rolling forwards is the reverse key braking; that stays as
         // in the game.
         // The message once per game start: the factor is always on, a line every few seconds said nothing new.

@@ -31,7 +31,7 @@ namespace NorasJalopyMods.Core
 
     // App side of CheatNoWearAndDrain: patch sites (game side:
     // Car/CheatNoWearAndDrain.cs, the float "sub" sites call Shared/Hooks/WearSites).
-    // The 80 No Wear sites, taken from version 1.2.1. Categories by field and method: tyre
+    // The No Wear sites of game 1.0. Categories by field and method: tyre
     // durability, potholes, and skidding are Tyres; collisions and the engine, carburettor, and
     // air filter durability are Parts.
     internal static class CheatNoWearAndDrainPatch
@@ -165,8 +165,8 @@ namespace NorasJalopyMods.Core
             new NoWearSite(429623, 1148, 227, 0x59, NoWearCategory.FuelAndOil), // fuelTillOilDown: FuelSupplyRelay::PortableFuelActionOptimalOil
         };
 
-        // Wear the 1.2.1 table missed. Not part of the 1.1 byte patch, so they have no file offset
-        // (-1) and stay out of All.
+        // Sites that the old 1.1 byte patch did not cover, so they have no file offset (-1) and stay
+        // out of All.
         // - The durability calculations of carburettor, air filter, and engine
         //   block also wear the part while reversing (negative speed rate, "condition + rate * deltaTime").
         // - A collision also lowers the car's total condition directly; the window

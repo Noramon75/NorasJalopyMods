@@ -1,12 +1,12 @@
 # Uncle
 
-Mods of the uncle (`src/Game/Uncle`): Uncle rides along. Facts are derived from the code and the scene data of game 1.0 unless a check in game is named.
+Mods of the uncle (`src/Game/Uncle`): Uncle rides along. Facts are derived from the code and the scene data of game 1.0.
 
 ## Uncle rides along
 
 Source: `src/Game/Uncle/QolUncleRidesAlong.cs`, `src/Game/Uncle/QolUncleRidesAlong.Info.cs`.
 
-QoL > Uncle, switch `UncleRidesAlong`. After the story the uncle sits in the passenger seat of the player's car again; his suitcase, which lies there after the story, is hidden. Game behavior it relies on and its implementation, derived from the code of game 1.0 and checked in game (a save with the story finished: the uncle sits in the passenger seat, the suitcase is gone).
+QoL > Uncle, switch `UncleRidesAlong`. After the story the uncle sits in the passenger seat of the player's car again; his suitcase, which lies there after the story, is hidden. Game behavior it relies on and its implementation, derived from the code of game 1.0.
 
 ### Game behavior it relies on
 
@@ -20,5 +20,5 @@ QoL > Uncle, switch `UncleRidesAlong`. After the story the uncle sits in the pas
 - The uncle shown is a copy of his model: his transforms (bones included) with his skinned and plain mesh renderers, without his billboard, navigation blocker, and suitcase, and without any script or collider. An Animator with his avatar and controller plays `Uncle_car_Stationary_idle` (root motion off). The real uncle is not touched, so his story, dialogue, and motel code cannot react; he does not talk and the story stays finished.
 - The copy is a child of `FrameHolder` (positive scale; `Frame` is mirrored) at the position and rotation of `Frame/UncleCarTransform`, at the uncle's own size. The player can sit only in the driver's seat, so the passenger seat stays his.
 - The suitcase's renderers and colliders are switched off (checked once a second), so it is neither seen nor clickable.
-- Achievements: with diary stamps still missing, the letters of the countries can no longer be read after the story, so the letter achievements ("State Denial, August 1989" … "Goodbye") stay locked while the mod is on. The app shows an orange trophy ("May prevent").
+- Achievements: with diary stamps still missing, the letters of the countries can not be read after the story, so the letter achievements ("State Denial, August 1989" … "Goodbye") stay locked while the mod is on. The app shows an orange trophy ("May prevent").
 - With debug messages on it logs, prefixed "uncle rides along:", the decision, the copy (transforms, renderers, seat), and the hidden suitcase.

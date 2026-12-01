@@ -1,6 +1,6 @@
 # Motel
 
-Mods of the motel (`src/Game/Motel`): Always room 1A and Motel guests give money ("???" acts at the motel doors too; it is in [world.md](world.md)). Facts are derived from the code and the scene data of game 1.0 unless a check in game is named. Not checked in game: Always room 1A and Motel guests give money.
+Mods of the motel (`src/Game/Motel`): Always room 1A and Motel guests give money ("???" acts at the motel doors too; it is in [world.md](world.md)). Facts are derived from the code and the scene data of game 1.0.
 
 ## The motel in the game
 

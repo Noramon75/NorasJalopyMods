@@ -127,12 +127,11 @@ namespace NorasJalopyMods
             }
             // A turn without a chosen route would leave the direction on "head back" for the
             // player's own choice in the map book, which then spawns a route home although the map
-            // was read as the way on (route 2 chosen, route 2 home
-            // spawned). So the direction goes back to "on" when no route could be chosen.
+            // was read as the way on. So the direction goes back to "on" when no route could be chosen.
             if (turned && !chosen) { TurnOnward(generator, bookOpen); noTurnUntil = now + 10f; }
-            // SpawnRouteN opens the town's gate for a route home; in game the route
-            // home was chosen and the fence stayed shut, so the gate is opened here as well (the
-            // same tween to the same place, harmless when the game already started it).
+            // SpawnRouteN opens the town's gate for a route home, but with the route chosen here the
+            // fence can stay shut in front of the moving car, so the gate is opened here as well
+            // (GateOpen again, harmless when the game already started it, then a faster tween).
             if (townGate <= GateRange && townGate <= home && generator.routeGenerated && generator.drivingTowardsHome && hub != null && hub.gateObj != null)
             {
                 hub.GateOpen();
