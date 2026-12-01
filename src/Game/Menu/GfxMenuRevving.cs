@@ -51,7 +51,9 @@ namespace NorasJalopyMods
         const float LongPeak = 1.9f;
         const float IdleVolume = 0.8f;
 
-        // The rhythms, as the length of each rev in units.
+        // The rhythms, as the length of each rev in units. The log names each rev by its length
+        // (RevName), so "brum brum bruuum" is "short short long".
+
         static readonly int[][] Rhythms =
         {
             new[] { 1 },
@@ -59,6 +61,16 @@ namespace NorasJalopyMods
             new[] { 1, 1, 3 },
             new[] { 9 },
         };
+
+        // One word per rev: 1 unit short, 2 med, 3 long, more very long.
+        static string RevName(int units) => units <= 1 ? "short" : units == 2 ? "med" : units == 3 ? "long" : "very long";
+
+        static string RhythmName(int[] revs)
+        {
+            var words = new string[revs.Length];
+            for (int i = 0; i < revs.Length; i++) { words[i] = RevName(revs[i]); }
+            return string.Join(" ", words);
+        }
 
         static readonly string[] StartClips = { "Engine_Start", "EngineStart_01", "ignitionStart" };
         static readonly string[] IdleClips = { "Engine", "lowIdle", "medIdle" };
@@ -78,6 +90,7 @@ namespace NorasJalopyMods
             AudioClip start, idle;
             if (!Setup(out start, out idle)) { yield break; }
             if (start != null) { source.PlayOneShot(start, 1f); }
+            GfxMenuRevving.Report(Level.Trace, "engine start at " + Time.timeSinceLevelLoad.ToString("0.0") + " s");
             yield return new WaitForSeconds(start != null ? StartToIdle : 0f);
             source.clip = idle;
             source.loop = true;
@@ -90,6 +103,7 @@ namespace NorasJalopyMods
                 int pick = Random.Range(0, Rhythms.Length);
                 if (pick == lastRhythm) { pick = (pick + 1) % Rhythms.Length; }
                 lastRhythm = pick;
+                GfxMenuRevving.Report(Level.Trace, "revving \"" + RhythmName(Rhythms[pick]) + "\" at " + Time.timeSinceLevelLoad.ToString("0.0") + " s");
                 int[] revs = Rhythms[pick];
                 for (int i = 0; i < revs.Length; i++)
                 {
