@@ -104,6 +104,7 @@ namespace NorasJalopyMods
                 case "cam": return Cam(a);
                 case "find": return a.Length > 1 ? Find(a[1]) : DevHelp.Usage("find");
                 case "aim": return a.Length > 1 ? Aim(a[1]) : DevHelp.Usage("aim");
+                case "submesh": return a.Length > 2 ? Submesh(a[1], a[2]) : DevHelp.Usage("submesh");
                 case "tree": return a.Length > 1 ? Tree(a[1], a.Length > 2 ? (int)Number(a[2]) : 3) : DevHelp.Usage("tree");
                 case "time": return a.Length > 1 ? SetTime(Number(a[1])) : DevHelp.Usage("time");
                 case "money": return a.Length > 1 ? Money(Number(a[1])) : DevHelp.Usage("money");
@@ -592,7 +593,19 @@ namespace NorasJalopyMods
                     else if (v is float) { s = ((float)v).ToString("0.###", CultureInfo.InvariantCulture); }
                     else if (v is Vector3) { s = At((Vector3)v); }
                     else if (v is UnityEngine.Object) { s = ((UnityEngine.Object)v) == null ? "null" : ((UnityEngine.Object)v).name; }
-                    else if (v is Array) { s = "[" + ((Array)v).Length + "]"; }
+                    else if (v is Array)
+                    {
+                        // Arrays of objects list their names (at most 8).
+                        var arr = (Array)v;
+                        var names = new List<string>();
+                        foreach (object x in arr)
+                        {
+                            if (!(x is UnityEngine.Object)) { break; }
+                            if (names.Count == 8) { names.Add("..."); break; }
+                            names.Add((UnityEngine.Object)x == null ? "null" : ((UnityEngine.Object)x).name);
+                        }
+                        s = "[" + arr.Length + "]" + (names.Count > 0 ? " " + string.Join(",", names.ToArray()) : "");
+                    }
                     else if (v is ValueType || v is string) { s = Convert.ToString(v, CultureInfo.InvariantCulture); }
                     else { continue; }
                     sb.Append(' ').Append(f.Name).Append('=').Append(s);
@@ -729,6 +742,33 @@ namespace NorasJalopyMods
             }
             if (level >= depth) { if (t.childCount > 0) { sb.Append(" (+").Append(t.childCount).Append(" children)"); } return; }
             for (int i = 0; i < t.childCount; i++) { TreeLines(sb, t.GetChild(i), level + 1, depth); }
+        }
+
+        // Draws only one submesh of the nearest object named like the text (the others get a fully
+        // transparent material), or all again ("all"); to see which part of a mesh a submesh is.
+        static readonly Dictionary<Renderer, Material[]> submeshOriginal = new Dictionary<Renderer, Material[]>();
+        static Material invisible;
+
+        static string Submesh(string text, string which)
+        {
+            GameObject go = Named(text, 1);
+            Renderer r = go == null ? null : go.renderer;
+            if (r == null) { return "no renderer named like " + text; }
+            Material[] original;
+            if (!submeshOriginal.TryGetValue(r, out original)) { original = r.sharedMaterials; submeshOriginal[r] = original; }
+            MeshFilter mf = go.GetComponent(typeof(MeshFilter)) as MeshFilter;
+            int count = mf != null && mf.sharedMesh != null ? mf.sharedMesh.subMeshCount : original.Length;
+            if (which.ToLowerInvariant() == "all") { r.sharedMaterials = original; return go.name + ": all " + count + " submeshes"; }
+            int index = (int)Number(which);
+            if (invisible == null)
+            {
+                invisible = new Material(Shader.Find("Transparent/Diffuse"));
+                invisible.color = new Color(0f, 0f, 0f, 0f);
+            }
+            var mats = new Material[count];
+            for (int i = 0; i < count; i++) { mats[i] = i == index ? original[Math.Min(i, original.Length - 1)] : invisible; }
+            r.sharedMaterials = mats;
+            return go.name + ": only submesh " + index + " of " + count;
         }
 
         static string Find(string text)
@@ -1426,9 +1466,10 @@ namespace NorasJalopyMods
             t.position = target;
         }
 
+        // A decimal comma counts as a point (typed in a German game).
         internal static float Number(string s)
         {
-            return float.Parse(s, NumberStyles.Float, CultureInfo.InvariantCulture);
+            return float.Parse(s.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture);
         }
 
         internal static string At(Vector3 p)
