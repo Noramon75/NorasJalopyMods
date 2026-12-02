@@ -40,9 +40,11 @@ namespace NorasJalopyMods
         // effect (still 134x26 after the change; the label is neither anchored nor
         // bound to an aspect ratio, so the reason stayed open). For the mods' two lines a label switches to ResizeHeight, which makes
         // NGUI size the height to the text itself; for everything else the game's overflow and size
-        // come back. Each label keeps its own state.
+        // come back. Each label keeps its own state; a new label object (the notepad is rebuilt with
+        // every scene, for example when a save loads) starts with the game's settings again.
         sealed class Fit
         {
+            public UILabel Label;
             public bool Resized;
             public UILabel.Overflow Overflow;
             public int Width, Height;
@@ -54,6 +56,11 @@ namespace NorasJalopyMods
         [MethodImpl(MethodImplOptions.NoInlining)]
         static void FitHeight(UILabel label, Fit fit, bool twoLines)
         {
+            if (!ReferenceEquals(fit.Label, label))
+            {
+                fit.Label = label;
+                fit.Resized = false;
+            }
             if (twoLines && !fit.Resized)
             {
                 fit.Overflow = label.overflowMethod;
