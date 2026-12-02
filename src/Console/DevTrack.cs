@@ -6,8 +6,9 @@ using UnityEngine;
 namespace NorasJalopyMods
 {
     // track <ground> <length> <angle>: a straight test track built at run time, for driving tests on
-    // one ground over a long distance, level or on a slope. 10 units wide with an even middle and
-    // sides that rise 1.5 units (a U), so the car stays on it, and a wall at each end; a new track
+    // one ground over a long distance, level or on a slope. An even middle 10 units wide and sides
+    // that rise in four sections of 1.5 units, ever steeper (a U, about 3.6 units high), so the car
+    // stays on it, and a wall at each end; a new track
     // replaces the previous one. It stands high above the world's origin, where the coordinates are
     // small (far out they keep little precision and parts shiver), clear of the towns' buildings.
     //
@@ -26,10 +27,14 @@ namespace NorasJalopyMods
         // High above the origin: the towns are built around it, none reaches this height.
         static readonly Vector3 Origin = new Vector3(0f, 600f, 0f);
         const float Width = 10f;
-        const float SideWidth = 2f;
-        const float SideHeight = 1.5f;
+        // Each side rises in sections of SideStep units, each steeper than the one before: gentle
+        // where the car leaves the even middle, steep at the top, so that it rolls back instead of
+        // ending up on the edge (about 3.6 units high, 6 units wide).
+        const float SideStep = 1.5f;
+        static readonly float[] SideAngles = { 10f, 20f, 35f, 50f };
+        static float SideWidth { get { return SideStep * SideAngles.Length; } }
         const float Step = 10f;
-        const float WallHeight = 3f;
+        const float WallHeight = 5f;
         const float MaxLength = 10000f;
         // Where the car starts: this far along the track from its beginning.
         const float StartAt = 15f;
@@ -123,13 +128,23 @@ namespace NorasJalopyMods
             }
         }
 
-        // The cross-section: the even middle, then each side rising SideHeight over SideWidth; one
-        // row of it every Step units along +z.
+        // The cross-section: the even middle, then each side in its sections (SideAngles); one row
+        // of it every Step units along +z.
         static Mesh TrackMesh(float length)
         {
             float half = Width / 2f;
-            float[] xs = { -half - SideWidth, -half, half, half + SideWidth };
-            float[] ys = { SideHeight, 0f, 0f, SideHeight };
+            int n = SideAngles.Length;
+            var xs = new float[2 * n + 2];
+            var ys = new float[2 * n + 2];
+            float y = 0f;
+            xs[n] = -half; xs[n + 1] = half;
+            for (int i = 0; i < n; i++)
+            {
+                y += SideStep * Mathf.Tan(SideAngles[i] * Mathf.Deg2Rad);
+                float x = half + SideStep * (i + 1);
+                xs[n - 1 - i] = -x; ys[n - 1 - i] = y;
+                xs[n + 2 + i] = x; ys[n + 2 + i] = y;
+            }
             int rows = Mathf.CeilToInt(length / Step) + 1;
             var vertices = new Vector3[rows * xs.Length];
             var uv = new Vector2[vertices.Length];
@@ -190,10 +205,11 @@ namespace NorasJalopyMods
             {
                 Transform hr = h.collider.transform.root;
                 if (h.collider.isTrigger || hr == carRoot || hr == playerRoot) { continue; }
+                // On the track itself: the road of the first build (Remembered) below.
+                if (root != null && h.collider.transform.IsChildOf(root.transform)) { continue; }
                 if (!found || h.distance < hit.distance) { hit = h; found = true; }
             }
-            if (!found) { return null; }
-            if (root != null && hit.collider.transform.IsChildOf(root.transform)) { return Remembered(out layer); }
+            if (!found) { return root != null ? Remembered(out layer) : null; }
             layer = hit.collider.gameObject.layer;
             Renderer r = hit.collider.renderer;
             rememberedLayer = layer;
