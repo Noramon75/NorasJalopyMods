@@ -30,6 +30,11 @@ namespace NorasJalopyMods
             { ModKeys.MotelRoom, "true", "1a" },
             { ModKeys.MotelRoom, "0", "game" },
             { ModKeys.MotelRoom, "false", "game" },
+            // High acceleration: on meant three times the torque.
+            { ModKeys.HighAcceleration, "1", CheatHighAccelerationRules.Default },
+            { ModKeys.HighAcceleration, "true", CheatHighAccelerationRules.Default },
+            { ModKeys.HighAcceleration, "0", "game" },
+            { ModKeys.HighAcceleration, "false", "game" },
         };
 
         public static void Apply(Dictionary<string, string> values)

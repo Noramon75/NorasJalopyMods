@@ -52,7 +52,7 @@ namespace NorasJalopyMods.Core.Tests
         public void Refuses_a_conflict_in_both_directions()
         {
             var slope = Of(ModKeys.SlopeAssist + "=1");
-            Assert.Equal("High acceleration already gives the car more power uphill too.", slope.With(Catalog, ModKeys.HighAcceleration, "1", out _));
+            Assert.Equal("High acceleration already gives the car more power uphill too.", slope.With(Catalog, ModKeys.HighAcceleration, "3", out _));
             Assert.NotNull(Of(ModKeys.HighAcceleration + "=1").With(Catalog, ModKeys.SlopeAssist, "1", out _));
         }
 

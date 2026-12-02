@@ -170,7 +170,7 @@ The fixes are switched together: one "Select all" switches all of them on or off
 
 | Mod | What it does |
 |---|---|
-| [High acceleration](game/driving.md#high-acceleration) ⚠ | three times the drive torque, forwards and in reverse, and three times the push by hand; top speeds unchanged |
+| [High acceleration](game/driving.md#high-acceleration) ⚠ | the drive torque, forwards and in reverse, and the push by hand times a chosen factor (1.5 to 5); top speeds unchanged |
 | [No tilt in mid-air](game/driving.md#no-tilt-in-mid-air) | without ground contact the car cannot pitch or roll any further; it keeps the tilt of the take-off |
 
 ### Economy

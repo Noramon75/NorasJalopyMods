@@ -22,8 +22,6 @@ namespace NorasJalopyMods
         // Minimum uphill speed below MinSpeed km/h: torque + 10 x slope, at most +100 %.
         public const float MinimumGain = 10f, MinimumMax = 1f;
         public const float MinSpeed = 30f;
-        // High acceleration (cheat): three times the game's torque.
-        public const float HighAccelerationExtra = 2f;
 
         // The next smoothed slope from the previous one and this step's reading.
         public static float Smooth(float previous, float sample, float deltaSeconds)

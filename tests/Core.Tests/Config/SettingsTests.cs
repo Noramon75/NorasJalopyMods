@@ -61,6 +61,17 @@ namespace NorasJalopyMods.Core.Tests
             Assert.DoesNotContain("MotelRoom1A", settings.Format(ModCatalog.Current));
         }
 
+        [Theory]
+        [InlineData("HighAcceleration=1", "3")]
+        [InlineData("HighAcceleration=TRUE", "3")]
+        [InlineData("HighAcceleration=0", "game")]
+        [InlineData("HighAcceleration=4.5", "4.5")]
+        public void High_acceleration_reads_the_old_switch_as_three_times(string line, string current)
+        {
+            Assert.Equal(current, SettingsFormat.Get(SettingsFormat.Parse(new[] { line }), ModKeys.HighAcceleration));
+            Assert.Equal(current, ModSettingsOf(line).Choice(ModCatalog.Current.Find(ModKeys.HighAcceleration)));
+        }
+
         static ModSettings ModSettingsOf(params string[] lines)
         {
             using var dir = new TempDir();
