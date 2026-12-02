@@ -52,7 +52,7 @@ namespace NorasJalopyMods
 
         // The value as mods.ini holds it: 1 or 0, or an option value (the first option, the game's
         // behavior, for a missing or unknown value).
-        static string Current(ModInfo mod)
+        internal static string Current(ModInfo mod)
         {
             if (!mod.HasOptions) { return Settings.On(mod.Key) ? "1" : "0"; }
             string v = Settings.Value(mod.Key);

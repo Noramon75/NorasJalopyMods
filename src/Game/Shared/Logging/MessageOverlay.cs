@@ -48,6 +48,12 @@ namespace NorasJalopyMods
 
         // A white text for Duration seconds, independent of the debug switch and without prefix
         // (Route info).
+        // A note shown for the given time instead of the usual six seconds.
+        public static void AddNote(string text, float now, float seconds)
+        {
+            AddNote(text, now + seconds - Duration);
+        }
+
         public static void AddNote(string text, float now)
         {
             Ensure();

@@ -41,7 +41,8 @@ namespace NorasJalopyMods
                 case "overlay": return DevWorld.Overlay();
                 case "uidump": return DevUi.Dump(a);
                 case "assets": return DevUi.Assets(a);
-                case "perf": return DevPerf.Start(a);
+                case "bench":
+                case "perf": return DevBench.Run(a);
                 case "jit": return DevJit.Run(a);
                 case "code": return DevCode.Run(a);
                 case "dialogs": return Dialogs(a);

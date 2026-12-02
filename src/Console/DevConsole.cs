@@ -38,6 +38,7 @@ namespace NorasJalopyMods
 
         // For commands that need frames to pass (DevCommands).
         internal static DevConsole Instance { get { return instance; } }
+        internal bool IsOpen { get { return open; } }
 
         string inbox;
         string outbox;
