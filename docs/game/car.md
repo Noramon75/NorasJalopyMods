@@ -1,6 +1,6 @@
 # Car
 
-Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the wing mirror, paint, the Laika driver, the camera views, and Fix: Removed tyres in the save. Facts are derived from the code and the scene data of game 1.0.
+Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the wing mirror, paint, the Laika driver, the camera views, Fix: Removed tyres in the save, and Fix: Flickering lights option for the headlight. Facts are derived from the code and the scene data of game 1.0.
 
 ## No engine wear or window cracks, No tyre wear, Unlimited fuel and oil, Unlimited water, Unlimited battery charge
 
@@ -203,3 +203,13 @@ Game behavior behind the mod Fix: Removed tyres in the save (`TyreSaveFix`), fro
 - Saving (`mainMenu.SaveData`) writes each wheel's tyre ID, compound, condition, and purist flag (`flWheelID`, `flCompoundID`, `flWheelCondition`, `flTyrePurist`, and `fr…`, `rl…`, `rr…`). When a hub has no tyre (`CarPerformance.frontLeftTyre` and so on is null) it saves 222: for the front wheels as the tyre ID, for the rear wheels under the condition key (`rlWheelCondition`, `rrWheelCondition`, an int under a key that is loaded as a float); the rear tyre IDs keep the value of an earlier save.
 - Loading (`mainMenu`, then `CarPerformance.LoadTyreComponents`) puts a tyre of the saved type on every hub whose tyre ID is not 0 (an ID past the catalogue, such as 222, gives type 1) and, at 0, removes the tyre and puts bricks under the hub (the car becomes kinematic). With the 222 a removed tyre therefore came back after loading: at the front as type 1, at the rear as the removed tyre; the rear condition then failed to load ("Easy Save 2 Error: The data you are trying to load does not match the Load method"), so the tyre came back at full condition, while the removed tyre itself was still in the inventory.
 - With the fix a missing tyre is saved as tyre ID 0 under the tyre ID key (`FixTyreSave.SaveMissing` in place of the four `ES2.Save(222, …)`), and `FixTyreSave.BeforeLoad` reads a 222 as tyre ID of an older save as 0. The loader then puts bricks under that hub, as the game does for ID 0. A rear wheel saved by the game without the fix keeps its stale ID (the save does not say that the tyre was removed).
+
+## Fix: Flickering lights option for the headlight
+
+Source: `src/Game/Car/FixFlickerOption.cs`, `src/Game/Car/FixFlickerOption.Patch.cs`.
+
+Game behavior behind the mod Fix: Flickering lights option for the headlight (`FlickerOptionFix`), from the code of game 1.0.
+
+- The game's option to prevent flickering lights (options book, `MainMenuBook.preventFlickeringLights`) is saved as `preventFlickeringLights`; the street lights (`StreetLight.FlickerLight`) read that key.
+- Each time the headlights are switched on (`CarLogic.HeadLightOn`), the right front headlight (`lightFrontRHeadlight`) flickers for a random 0 to 4 s (`CarLogic.FlickerLight`, a random on or off every `flickerSpeed` 0.07 s). That coroutine reads the key `preventFlickerLight`, which is never saved, so the headlight flickered with the option on (debug console `watch RFLight Light enabled`: 7 and 15 changes in two switch-ons, as many as with the option off).
+- With the fix the coroutine reads `preventFlickeringLights` (`FixFlickerOption.Key` after both strings), so with the option on the headlight comes on once and stays on (one change).
