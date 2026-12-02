@@ -291,7 +291,7 @@ namespace NorasJalopyMods
             string[] legend =
             {
                 "Click a mod to switch it. Changes are saved at once, as the app saves them, and take effect when a game is started or continued.",
-                "[ffb000](!)[-] the app shows a warning for this mod     [ff7070](achievement)[-] may cost a Steam achievement",
+                "[ffb000](!)[-] the app warns     [ff7070](achievement)[-] may cost a Steam achievement     [70d070](achievement)[-] helps to get one",
                 "[a0a0a0](new places)[-] for what the game generates from then on: routes, shops, wrecks, the scrapyard, the motel, the catalogue",
             };
             float legendTop = AreaTop - view.Tabs.Count * entryStep - LegendGap;

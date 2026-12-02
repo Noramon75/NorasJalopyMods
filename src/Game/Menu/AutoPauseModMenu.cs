@@ -250,7 +250,7 @@ namespace NorasJalopyMods
             string[] legend =
             {
                 "Click a mod to switch it. Changes are saved at once, as the app saves them.",
-                "[ffb000](!)[-] the app shows a warning for this mod     [ff7070](achievement)[-] may cost a Steam achievement",
+                "[ffb000](!)[-] the app warns     [ff7070](achievement)[-] may cost a Steam achievement     [70d070](achievement)[-] helps to get one",
                 "[a0a0a0](next load)[-] takes effect at the next load     [a0a0a0](new places)[-] for what the game generates from now on",
             };
             for (int i = 0; i < legend.Length; i++)

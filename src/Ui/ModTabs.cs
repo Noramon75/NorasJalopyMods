@@ -19,6 +19,7 @@ namespace NorasJalopyMods.App
         const string WarningMark = " ⚠";
         const string TrophySign = "\U0001F3C6";
         const string MayPrevent = "May prevent: ";
+        const string Helps = "Helps: ";
         const int ChoiceWidth = 150;
 
         // A mod with options: a drop-down list or a three-way switch (ThreeWaySwitch).
@@ -161,8 +162,10 @@ namespace NorasJalopyMods.App
             if (!string.IsNullOrEmpty(mod.Achievements))
             {
                 // Trophy: red when the mod prevents or endangers achievements, orange when it may
-                // prevent them under a condition (ModInfo.Achievements); the tooltip names them.
-                Color tone = mod.Achievements.StartsWith(MayPrevent, StringComparison.Ordinal) ? Color.DarkOrange : Color.Firebrick;
+                // prevent them under a condition, green when it helps to get them
+                // (ModInfo.Achievements); the tooltip names them.
+                Color tone = mod.Achievements.StartsWith(Helps, StringComparison.Ordinal) ? Color.ForestGreen
+                    : mod.Achievements.StartsWith(MayPrevent, StringComparison.Ordinal) ? Color.DarkOrange : Color.Firebrick;
                 var trophy = Sign(new Label { Text = TrophySign, ForeColor = tone, Cursor = Cursors.Help, Font = new Font("Segoe UI Symbol", Font.Size) }, height);
                 tips.SetToolTip(trophy, mod.Achievements);
                 line.Controls.Add(trophy);

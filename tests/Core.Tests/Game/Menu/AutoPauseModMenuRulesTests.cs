@@ -69,6 +69,15 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
+        public void A_fix_that_helps_an_achievement_shows_a_green_marker()
+        {
+            string odometer = AutoPauseModMenuRules.RowText(Catalog.Find(ModKeys.OdometerFix), With(), false);
+            Assert.Contains("[70d070](achievement)[-]", odometer);
+            string horn = AutoPauseModMenuRules.RowText(Catalog.Find(ModKeys.HornNeverBreaks), With(), false);
+            Assert.Contains("[ff7070](achievement)[-]", horn);
+        }
+
+        [Fact]
         public void A_header_below_other_rows_has_half_a_row_above_it()
         {
             foreach (var column in View.Tabs.SelectMany(t => AutoPauseModMenuRules.Pages(t, 19, 2)).SelectMany(p => p))

@@ -21,11 +21,11 @@ The fixes are switched together: one "Select all" switches all of them on or off
 | [Fix: Flickering lights option for the headlight](game/car.md#fix-flickering-lights-option-for-the-headlight) | the game's option to prevent flickering lights also stops the right headlight flickering when the headlights are switched on |
 | [Fix: Heavier car uses more fuel](game/car.md#fix-heavier-car-uses-more-fuel) | fixes the game making a heavier car use less fuel: weight now costs range |
 | [Fix: Item states in the save](game/items.md#fix-item-states-in-the-save) | items in the boot, on the roof rack, and in the home storage load with the condition, fill level, and charge of the last save; the game gives them those of the session's first save |
-| [Fix: Odometer](game/car.md#fix-odometer) | fixes the odometer at high total distances |
+| [Fix: Odometer](game/car.md#fix-odometer) 🏆 | fixes the odometer at high total distances (green trophy: It's a Classic) |
 | [Fix: Oil mix when skipping the tutorial](game/menu.md#fix-oil-mix-when-skipping-the-tutorial) | a new game started with Skip Tutorial gets the optimal oil mix in the tank, not the rich one |
 | [Fix: Original carburettor in the save](game/car.md#fix-original-carburettor-in-the-save) | the carburettor keeps whether it is the car's original part after loading, as the other parts do (counts for the Purist achievement) |
 | [Fix: Removed tyres in the save](game/car.md#fix-removed-tyres-in-the-save) | a tyre taken off the car stays off after loading (the car stands on bricks there); the game puts a new one back |
-| [Fix: Roof rack baskets for the Bootlegger achievement](game/border.md#fix-roof-rack-baskets-for-the-bootlegger-achievement) | wine in baskets on the roof rack counts for the Bootlegger achievement, and wine in the boot's baskets counts once; the game counts the boot's baskets twice and never the roof's |
+| [Fix: Roof rack baskets for the Bootlegger achievement](game/border.md#fix-roof-rack-baskets-for-the-bootlegger-achievement) 🏆 | wine in baskets on the roof rack counts for the Bootlegger achievement, and wine in the boot's baskets counts once; the game counts the boot's baskets twice and never the roof's (green trophy: Bootlegger) |
 | [Fix: Roof rack baskets in the border search](game/border.md#fix-roof-rack-baskets-in-the-border-search) | the border search looks into the baskets on the roof rack and counts the baskets in the boot once; the game searches the boot's baskets twice (twice the fine) and never the roof's |
 | [Fix: Water tank wear warning](game/car.md#fix-water-tank-wear-warning) | a worn water tank shows the orange warning on the digital dash and keeps it; the game turns it back to green |
 

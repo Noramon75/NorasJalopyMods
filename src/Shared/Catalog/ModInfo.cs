@@ -65,9 +65,10 @@ namespace NorasJalopyMods
         // A switch plus a drop-down list: off = the first option (the game),
         // on = the option chosen in the list, which holds the other options.
         public bool SwitchWithList { get; set; }
-        // Steam achievements the mod prevents or endangers (null: none); the app shows a trophy with
-        // this text as its tooltip: red for "Prevents: " and "Endangers: ", orange for
-        // "May prevent: " (only under a condition the player can check, such as items still missing).
+        // Steam achievements the mod prevents, endangers, or helps to get (null: none); the app shows
+        // a trophy with this text as its tooltip: red for "Prevents: " and "Endangers: ", orange for
+        // "May prevent: " (only under a condition the player can check, such as items still missing),
+        // green for "Helps: " (a fix that makes an achievement reachable or count as it should).
         public string Achievements { get; set; }
         // More text behind a "?" next to the name (for example the default keys).
         public string Help { get; set; }

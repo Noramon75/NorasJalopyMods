@@ -202,7 +202,8 @@ namespace NorasJalopyMods
             if (mod.Achievements != null)
             {
                 bool may = mod.Achievements.StartsWith("May", StringComparison.Ordinal);
-                text += may ? " [ffa040](achievement)[-]" : " [ff7070](achievement)[-]";
+                bool helps = mod.Achievements.StartsWith("Helps", StringComparison.Ordinal);
+                text += helps ? " [70d070](achievement)[-]" : may ? " [ffa040](achievement)[-]" : " [ff7070](achievement)[-]";
             }
             text += ": " + Value(mod, settings);
             string marker = titleScreen && mod.Applies != ModApplies.NextGeneration ? null : AppliesMarker(mod.Applies);
