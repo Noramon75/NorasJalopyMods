@@ -6,32 +6,14 @@ Mods of the game's menus (`src/Game/Menu`): Fix: Pre-compile game code, Fix: Oil
 
 Source: `src/Game/Menu/FixPreCompile.cs`, `src/Game/Menu/FixPreCompile.Info.cs`.
 
-Behavior behind the mod Fix: Pre-compile game code, from crash dumps of game 1.0 (Windows, 64-bit player, Unity 4.5.3).
+An option, off by default: it can make the game faster overall, but the game start takes longer.
 
-### The crash
-
-- The game's runtime is the 64-bit Mono of Unity 4.5. It compiles a method the first time it runs (just in time) and calls other compiled methods with a 32-bit displacement, which reaches at most 2 GiB.
-- Late in a session, new code can be placed more than 2 GiB away from code compiled early. In two dumps the calling code was at about 0x8A000000-0x8B000000 and the target at about 0x06000000-0x07000000, 2.06 GiB apart; the call landed exactly 4 GiB too high (`0x1_0xxx0000`), and the game stopped with "Oops! The game crashed" (access violation, the error log shows the address cut to 32 bits).
-- It happened at first actions of a session: switching on the lights, buying home storage, getting into the car. It is not caused by a single mod and not reproducible on demand; it depends on where the code memory happens to lie, so more memory use makes it more likely.
-
-### Measurements
-
-Distance of newly compiled code from the code compiled at the title screen (game 1.0):
-
-- One harmless mod or all mods on: new code lands about 1740 MiB from the early code, at the moment the game scene starts even about 1950 MiB. The limit is 2048 MiB, so the game itself runs close to it; the mods hardly change the distance.
-- Compiling everything while the game scene loads put the code past the limit and crashed every time.
-- Compiling at the title screen: no crash while loading and in the game. The code the runtime compiles when the game starts lies at about 115 MiB, the title-screen code at about 2045 to 2080 MiB; what is still compiled later lands next to it, about 1965 MiB from the startup code.
-- What is still compiled late (debug console `jit`, from the title screen through loading, a town change, a route, and the first drive): about 700 methods with the game's and the engine's code compiled, about 150 with the engine calls, the .NET libraries, and the plugins too. The rest are generic methods over value types (`Array.Resize<Vector3>`, `List<int>.Sort`, `ES2.Save<bool>`) and the runtime's own wrappers, which cannot be listed in advance.
-- Compiling every loaded assembly crashed: class constructors of System.Drawing load native libraries.
-
-### The mod
-
-- Fix: Pre-compile game code (`PreCompile`, off by default): at the title screen (`MainMenuBook.Start`, once per game start) it requests the function pointer of every method and constructor of `Assembly-UnityScript`, `Assembly-UnityScript-firstpass`, `Assembly-CSharp`, `Assembly-CSharp-firstpass`, `NorasJalopyMods.Game`, `UnityEngine`, `Boo.Lang`, `UnityScript.Lang`, the pathfinding plugin's `Pathfinding.JsonFx` and `Pathfinding.Ionic.Zip.Reduced` (`AstarPath.Awake` reads its graphs through them whenever the game scene starts; left out, a load after a long stay on the title screen could crash there), Easy Save (`ES2`, `MoodkieSecurity`), and the camera effects (`AmplifyColor`, `ProCore`, `SixBySeven`); Mono compiles a method when its function pointer is requested, for an engine call (`InternalCall`) its wrapper. Then the .NET base libraries `mscorlib`, `System`, and `System.Core`, for at most 3 seconds (`LibraryBudget`); the mod stops there if they take longer. The memory is still nearly empty at the title screen, so all of this code lands close together, and later first actions compile little new.
-- Skipped: abstract methods, generic definitions, and the runtime's own methods (delegate `Invoke` and the like); they are compiled when used, as without the mod. The other .NET libraries are left out.
-- Cost (shown as a warning in the app and the in-game menus): the title screen takes up to about 5 seconds longer once per game start (about 48,000 methods: the game and the engine about 2 s, the .NET libraries about 2 s, at most 3 s), right after the language choice. With debug messages on, the mod reports the number of methods and the time in the log and as a line on the title screen (the other mod messages show only in the game scene).
+- The game's runtime is the 64-bit Mono of Unity 4.5. It compiles a method the first time it runs (just in time), so first actions of a session (getting into the car, switching on the lights, a route, a town) wait for code to be compiled.
+- The mod (`PreCompile`) compiles most of that code at the title screen instead (`MainMenuBook.Start`, once per game start): it requests the function pointer of every method and constructor of `Assembly-UnityScript`, `Assembly-UnityScript-firstpass`, `Assembly-CSharp`, `Assembly-CSharp-firstpass`, `NorasJalopyMods.Game`, `UnityEngine`, `Boo.Lang`, `UnityScript.Lang`, the pathfinding plugin's `Pathfinding.JsonFx` and `Pathfinding.Ionic.Zip.Reduced`, Easy Save (`ES2`, `MoodkieSecurity`), and the camera effects (`AmplifyColor`, `ProCore`, `SixBySeven`); Mono compiles a method when its function pointer is requested, for an engine call (`InternalCall`) its wrapper. Then the .NET base libraries `mscorlib`, `System`, and `System.Core`, for at most 3 seconds (`LibraryBudget`); the mod stops there if they take longer.
+- Skipped: abstract methods, generic definitions, and the runtime's own methods (delegate `Invoke` and the like); they are compiled when used, as without the mod. Generic methods over value types (`Array.Resize<Vector3>`, `List<int>.Sort`, `ES2.Save<bool>`) and the runtime's wrappers are still compiled when first used. The other .NET libraries are left out: compiling every loaded assembly runs class constructors of System.Drawing that load native libraries, and the game crashed.
+- Cost: the title screen takes up to about 5 seconds longer once per game start (about 48,000 methods: the game and the engine about 2 s, the .NET libraries about 2 s, at most 3 s), right after the language choice. With debug messages on, the mod reports the number of methods and the time in the log and as a line on the title screen (the other mod messages show only in the game scene).
 - Saves, achievements, and the game's behavior are not touched.
-- It lowers the risk; it cannot remove it, because methods compiled late still land near the limit.
-- The mod stays off by default. When Start game launches the game with at least one mod on and this one off, the app shows a short hint: the game may crash, for example when getting into the car, and then this mod helps.
+- The crashes of the game's 64-bit runtime ("Oops! The game crashed" at a first action or while loading) do not depend on this option: Apply installs a rebuilt runtime that fixes them ([../mono-runtime.md](../mono-runtime.md)).
 
 ## Fix: Oil mix when skipping the tutorial
 

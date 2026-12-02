@@ -38,9 +38,6 @@ namespace NorasJalopyMods
 
         public ModInfo Find(string key) => Mods.FirstOrDefault(m => string.Equals(m.Key, key, StringComparison.OrdinalIgnoreCase));
 
-        // Pre-compile game code, named in the app's hint at Start game.
-        public ModInfo PreCompile => Find(ModKeys.PreCompile);
-
         // Why the mod cannot be selected together with the current selection, or null.
         public string BlockReason(string key, ICollection<string> selected)
         {

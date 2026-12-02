@@ -7,8 +7,8 @@ namespace NorasJalopyMods
     // How the catalog is grouped for display: tabs in a fixed order (a tab without mods is left
     // out), in each tab one category per game entity, and per category its note and the keys a
     // "Select all" switches. Categories and the mods in them are in alphabetical order, except the
-    // pinned mods, which come first with their category (Pre-compile: it is what to look for when
-    // the game crashes). The app's mod tabs are built from it; the game's menus use the same.
+    // pinned mods, which come first with their category (Pre-compile: a setting for the whole
+    // game's code). The app's mod tabs are built from it; the game's menus use the same.
     public sealed class ModView
     {
         public static readonly ModTab[] Order = { ModTab.Fix, ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats, ModTab.Graphics, ModTab.Sound };

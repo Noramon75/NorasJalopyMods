@@ -93,14 +93,6 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
-        public void Pre_compile_hint_only_with_mods_and_without_pre_compile()
-        {
-            Assert.True(new ModSettings(new[] { ModKeys.ExtraButtons }, false).NeedsPreCompileHint(ModCatalog.Current));
-            Assert.False(new ModSettings(new[] { ModKeys.ExtraButtons, ModKeys.PreCompile }, false).NeedsPreCompileHint(ModCatalog.Current));
-            Assert.False(new ModSettings(System.Linq.Enumerable.Empty<string>(), true).NeedsPreCompileHint(ModCatalog.Current));
-        }
-
-        [Fact]
         public void Any_mod_active_follows_the_mods()
         {
             var on = new ModSettings(new[] { ModKeys.PriceInfo }, false);

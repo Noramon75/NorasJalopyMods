@@ -6,23 +6,18 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Pre-compile game code (opt-in, docs/game/menu.md). The 64-bit Mono runtime of Unity 4.5
-    // compiles a method when it first runs and calls other methods with a 32-bit displacement.
-    // Late in a session, new code can be placed more than 2 GiB away from code compiled early;
-    // the call then lands exactly 4 GiB off and the game crashes (crash dumps).
-    // Compiling the game's and the mods' code once while the game scene loads keeps all of it
-    // close together, so first actions later (getting into the car, lights) compile nothing new.
-    // It runs at the title screen: compiled while the game scene loads, the code landed near the
-    // 2 GiB limit already and the game crashed; at the title screen the memory is
-    // still nearly empty.
+    // Pre-compile game code (opt-in, docs/game/menu.md). The Mono runtime of Unity 4.5 compiles a
+    // method when it first runs, so first actions of a session (getting into the car, lights)
+    // wait for code to be compiled. This compiles the game's, the engine's, and the mods' code
+    // once at the title screen instead; the game start takes a few seconds longer. (The crashes of
+    // the 64-bit runtime are fixed by the rebuilt runtime Apply installs, docs/mono-runtime.md.)
     public static class FixPreCompile
     {
         static bool done;
 
         // The game's code, the engine and script runtimes it calls, and the game's plugins: the
         // pathfinding libraries (AstarPath.Awake reads its graphs through them, JSON in a zip, every
-        // time the game scene starts; left out, a load after a long stay on the title screen could
-        // crash there), Easy Save (ES2, with MoodkieSecurity; compiled at the first save otherwise),
+        // time the game scene starts), Easy Save (ES2, with MoodkieSecurity; compiled at the first save otherwise),
         // and the camera effects (AmplifyColor, ProCore, SixBySeven).
         static readonly string[] Assemblies =
         {
