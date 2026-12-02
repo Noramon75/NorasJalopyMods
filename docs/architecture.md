@@ -53,7 +53,7 @@ A mod's file is named by its kind and its `mods.ini` key (`ModKeys`): `Car/QolIn
 
 | Kind | Meaning |
 |---|---|
-| `Fix` | a fix of a game bug or crash, tab Stability & Fix (Fix: Odometer, Fix: Error in wreck generation, Fix: Pre-compile game code, Fix: Heavier car uses more fuel, Fix: Oil mix when skipping the tutorial) |
+| `Fix` | a fix of a game bug or crash, tab Stability & Fix (Fix: Odometer, Fix: Error in wreck generation, Fix: Pre-compile game code, Fix: Heavier car uses more fuel, Fix: Oil mix when skipping the tutorial, Fix: Item states in the save) |
 | `Qol` | a mod of the tab QoL |
 | `Cheat` | a mod of the tab Cheat |
 | `Eco` | a mod of the tab Economy (Money with cents) |
@@ -148,6 +148,7 @@ Counts are those of game 1.0; any other count aborts the patch.
 | Scrapyard gate always works (`ScrapyardGate`) | in `ScrapYard.DefineLockSystem`, `Random.Range(0, 8)` becomes `CheatScrapyardGate.GateLock(0, 8, this)` | 1 |
 | Fully stocked wrecks (`WreckParts`) | in the seven `abandonCar.Spawn<Part>`, `Random.Range(0, 101)` becomes `CheatWreckParts.WreckRoll`; in `abandonCar.SpawnTyre`, the roll read for the first compare goes through `CheatWreckParts.WreckTyres` and is stored back | 7 + 1 |
 | Fix: Error in wreck generation (`WreckBootFix`) | in `abandonCar.SpawnBoot`, `call FixWreckBoot.BootLength` after each `ldfld bootSpawns; ldlen; conv.i4` that is followed by `ble` ([game/loot.md](game/loot.md#wrecks-fully-stocked-wrecks-fix-error-in-wreck-generation)) | 9 |
+| Fix: Item states in the save (`ItemStateSaveFix`) | prefix `FixItemStateSave.BeforeSave(this)` in `mainMenu.SaveInventory` ([game/items.md](game/items.md#fix-item-states-in-the-save)) | 1 |
 | Weather (`Weather.NoSun`, `.NoLightRain`, `.NoHeavyRain`, `.NoFog`) | in `RouteGenerator.GetPrecipitation`, the final `GetRoute1()` becomes `CheatWeather.Roll(this)`, which sets the four thresholds first | 1 |
 | No border fines (`NoBorderFines`) | in `CarLogic.TrafficLightPenalty` and `PenaltyUp`, `penaltyFare + 10` goes through `CheatNoBorderFines.Penalty`; prefix `CheatNoBorderFines.Search(this)` in `BorderLogic.BannedGoodsSearch` | 2 + 1 |
 | No illegal goods (`NoIllegalGoods`) | in `BorderLogic.PerformBootSearch` and `PerformCrateSearch`, `bannedNumber` in the comparisons goes through `CheatNoIllegalGoods.BannedNumber`; `SpawnSignage()` in the border's start coroutine becomes `CheatNoIllegalGoods.Signage(this)` | 6 + 1 |

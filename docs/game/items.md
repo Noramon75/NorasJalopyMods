@@ -1,6 +1,6 @@
 # Items
 
-Mods of the items the player carries and uses (`src/Game/Items`): the repair kits, the sponge, Weightless items, Basket collects, Price ratings, and Buy and sell value. Facts are derived from the code and the scene data of game 1.0.
+Mods of the items the player carries and uses (`src/Game/Items`): the repair kits, the sponge, Weightless items, Basket collects, Price ratings, Buy and sell value, and Fix: Item states in the save. Facts are derived from the code and the scene data of game 1.0.
 
 ## Repair kits: Unlimited repair kit, Super repair kit, Unlimited tyre repair kit, Tyre repair kit always repairs, Repaired parts gain value
 
@@ -155,3 +155,14 @@ Car parts and tyres (`EngineComponent`) get both values as well, on two lines in
 ### Diagnostics
 
 - With debug messages on, the `price info:` log line records the game's and the mod's notepad text.
+
+## Fix: Item states in the save
+
+Source: `src/Game/Items/FixItemStateSave.cs`, `src/Game/Items/FixItemStateSave.Patch.cs`.
+
+Game behavior behind the mod Fix: Item states in the save (`ItemStateSaveFix`), from the code of game 1.0.
+
+- Saving (`mainMenu.SaveData`, at every sleep, Save & Quit, and the other saves) calls `mainMenu.SaveInventory`, which writes the boot, the roof rack, and the five home storages to `inventorySave.txt`. For every item it adds the item's values to nine lists of `mainMenu` and saves the lists again after each item: `componentConditions`, `componentWaters`, `componentFuels`, `componentFuelMixs`, `componentCharges`, `waterBottleLevels`, `fuelCanLevels`, `fuelCanMixs`, `oilBottleLevels`.
+- `SaveData` clears the slot lists (which item lies where) before saving, but not these nine lists; they are cleared only after a load (`mainMenu.ClearInventoryLoadDetails`). The second save of a session therefore writes the first save's entries followed by the new ones (debug console `savelists component`: 7 entries after the first save, 14 after the second, with the same items).
+- Loading spawns the items in the saved order and gives each the front entry of each list (`[0]`, then `RemoveAt(0)`). After two or more saves in one session the items get the values of the session's first save: a fuel can or water bottle filled again, a part with its old condition, a battery with its old charge; with items added or removed in between the values shift to other items.
+- With the fix, `FixItemStateSave.BeforeSave` calls `ClearInventoryLoadDetails` at the start of `SaveInventory`, so each save holds one entry per item, in the order the loader expects (boot, roof rack, home storages).

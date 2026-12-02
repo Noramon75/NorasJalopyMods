@@ -44,6 +44,7 @@ namespace NorasJalopyMods
         public const string HornNeverBreaks = "HornNeverBreaks";
         public const string FuelWeightFix = "FuelWeightFix";
         public const string TutorialOilFix = "TutorialOilFix";
+        public const string ItemStateSaveFix = "ItemStateSaveFix";
         public const string AutoDialogs = "AutoDialogs";
         public const string NoDialogsUncle = "NoDialogs.Uncle";
         public const string NoDialogsReception = "NoDialogs.Reception";

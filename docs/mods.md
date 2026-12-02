@@ -18,6 +18,12 @@ The mods of Noras Jalopy Mods for Jalopy 1.0, by tab of the app and, inside a ta
 | [Fix: Heavier car uses more fuel](game/car.md#fix-heavier-car-uses-more-fuel) | fixes the game making a heavier car use less fuel: weight now costs range |
 | [Fix: Odometer](game/car.md#fix-odometer) | fixes the odometer at high total distances |
 
+### Items
+
+| Mod | What it does |
+|---|---|
+| [Fix: Item states in the save](game/items.md#fix-item-states-in-the-save) | items in the boot, on the roof rack, and in the home storage load with the condition, fill level, and charge of the last save; the game gives them those of the session's first save |
+
 ### Loot
 
 | Mod | What it does |

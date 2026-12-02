@@ -94,6 +94,7 @@ namespace NorasJalopyMods.Core
             QolInfoTextPatch.Patch,
             FixFuelWeightPatch.Patch,
             FixTutorialOilPatch.Patch,
+            FixItemStateSavePatch.Patch,
             QolAutoDialogsPatch.Patch,
             QolNoDialogsPatch.Patch,
             QolRealisticOilPatch.Patch,
@@ -163,6 +164,7 @@ namespace NorasJalopyMods.Core
             QolInfoTextPatch.Counts,
             FixFuelWeightPatch.Counts,
             FixTutorialOilPatch.Counts,
+            FixItemStateSavePatch.Counts,
             QolAutoDialogsPatch.Counts,
             QolNoDialogsPatch.Counts,
             QolRealisticOilPatch.Counts);

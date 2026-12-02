@@ -122,6 +122,7 @@ namespace NorasJalopyMods
             QolHornNeverBreaksInfo.Info,
             FixFuelWeightInfo.Info,
             FixTutorialOilInfo.Info,
+            FixItemStateSaveInfo.Info,
             QolAutoDialogsInfo.Info,
             QolNoDialogsInfo.Infos[0],
             QolNoDialogsInfo.Infos[1],
