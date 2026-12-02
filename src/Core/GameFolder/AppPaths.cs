@@ -7,17 +7,23 @@ using System.Text;
 namespace NorasJalopyMods.Core
 {
     // Everything the app stores lives in one folder, by default %APPDATA%\NorasJalopyMods:
-    // mods.ini and keys.ini (read by the game; keys.ini is written by the game), app.ini (game path), backups\<game folder id>\ (original DLL),
+    // mods.ini (mod-debug.ini for the debug console build) and keys.ini (read by the game; keys.ini is written by the game), app.ini (game path), backups\<game folder id>\ (original DLL),
     // logs\ (written by the game while debug messages are on).
     public sealed class AppPaths
     {
-        public AppPaths(string root) { Root = root; }
+        // debugSettings: the debug console build, whose mod selection is mod-debug.ini.
+        public AppPaths(string root, bool debugSettings = false) { Root = root; DebugSettings = debugSettings; }
 
-        public static AppPaths Default => new AppPaths(Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), SettingsFormat.FolderName));
+        static string DefaultRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), SettingsFormat.FolderName);
+
+        public static AppPaths Default => new AppPaths(DefaultRoot);
+
+        // The debug console build: the same folder, the mod selection in mod-debug.ini.
+        public static AppPaths DebugConsole => new AppPaths(DefaultRoot, true);
 
         public string Root { get; }
-        public string ModSettingsFile => Path.Combine(Root, SettingsFormat.FileName);
+        public bool DebugSettings { get; }
+        public string ModSettingsFile => Path.Combine(Root, DebugSettings ? SettingsFormat.DebugFileName : SettingsFormat.FileName);
         public string KeyBindingsFile => Path.Combine(Root, SettingsFormat.KeysFileName);
         public string AppSettingsFile => Path.Combine(Root, "app.ini");
         public string LogDir => Path.Combine(Root, SettingsFormat.LogFolderName);

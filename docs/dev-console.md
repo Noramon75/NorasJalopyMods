@@ -4,6 +4,8 @@ A console for testing in game, only in local test builds: `dotnet build src/Ui/N
 
 With the property the app is built as `NorasJalopyMods-dev.exe` (title ending in "[debug console]") and takes its mod assembly from `NorasJalopyMods.Game.dev.dll` next to it, so both apps of one build can lie in the same folder; each installs its own mod assembly as `NorasJalopyMods.Game.dll` in the game.
 
+The console build (the app and the mod assembly) keeps its mod selection in `%APPDATA%\NorasJalopyMods\mod-debug.ini` instead of `mods.ini` (`SettingsFormat.DebugFileName`, `AppPaths.DebugConsole`, `Settings.FilePath` under `DEV_CONSOLE`), in the same format; test runs with it leave the release build's selection alone. The key bindings (`keys.ini`), logs, and backups are shared. In the console's commands below, `mods.ini` means this file.
+
 ## Use
 
 - In game, `^` (the key left of 1: `KeyCode.BackQuote` on a US keyboard, on a German one a dead key reported like the US `\` key) or F8 opens a line at the bottom of the screen; Enter runs the command, the same key or Escape closes it. Up and down step through the last 50 typed command lines (past the newest comes an empty line); a line run from there is added again as the newest. Commands from the command file are not among them. Only key codes count, not the typed `^`: the dead key puts it in front of the next typed character. While it is open the game is paused (`Time.timeScale` 0) and mouse look and the player's clicks (`MouseLook`, `DragRigidbody`) are off, so typing does not act in the game.

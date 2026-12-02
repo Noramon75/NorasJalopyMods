@@ -17,7 +17,12 @@ namespace NorasJalopyMods
             get
             {
                 string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), SettingsFormat.FolderName);
+#if DEV_CONSOLE
+                // The debug console build has a selection of its own (SettingsFormat.DebugFileName).
+                return Path.Combine(dir, SettingsFormat.DebugFileName);
+#else
                 return Path.Combine(dir, SettingsFormat.FileName);
+#endif
             }
         }
 

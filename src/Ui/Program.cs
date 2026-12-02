@@ -15,7 +15,11 @@ namespace NorasJalopyMods.App
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+#if DEV_CONSOLE
+            var paths = AppPaths.DebugConsole;
+#else
             var paths = AppPaths.Default;
+#endif
             AppLog.Init(paths.LogDir);
             AppLog.Log(Level.Info, Title + " started, " + Environment.OSVersion + ", .NET " + Environment.Version);
             GameFolder game = LoadSavedGame(paths) ?? AskForGame(paths, null, initial: true);

@@ -3,7 +3,8 @@ using System.IO;
 
 namespace NorasJalopyMods.Core.Tests
 {
-    // The game's log files below the settings folder, as the app lists and deletes them.
+    // The files below the settings folder: the game's log files as the app lists and deletes them,
+    // and the mod selection of the release and the debug console build.
     public class AppPathsTests
     {
         [Fact]
@@ -63,6 +64,16 @@ namespace NorasJalopyMods.Core.Tests
         public void Shown_paths_use_the_shortest_user_folder_variable(string path, string shown)
         {
             Assert.Equal(shown, AppPaths.Short(path, Folders));
+        }
+
+        [Fact]
+        public void The_debug_console_build_keeps_its_selection_in_mod_debug_ini()
+        {
+            using var dir = new TempDir();
+            Assert.Equal("mods.ini", System.IO.Path.GetFileName(new AppPaths(dir.Path).ModSettingsFile));
+            var debug = new AppPaths(dir.Path, true);
+            Assert.Equal("mod-debug.ini", System.IO.Path.GetFileName(debug.ModSettingsFile));
+            Assert.Equal(new AppPaths(dir.Path).KeyBindingsFile, debug.KeyBindingsFile);
         }
     }
 }
