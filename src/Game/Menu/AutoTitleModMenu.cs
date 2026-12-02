@@ -86,6 +86,8 @@ namespace NorasJalopyMods
         {
             public int Page;
             public ModInfo Mod;
+            // The "Select all" row of this area (Mod null).
+            public ModViewTab All;
             public MenuRow Row;
             public MenuPopup List;
         }
@@ -318,7 +320,7 @@ namespace NorasJalopyMods
                     {
                         for (int k = 0; k < layout[p][c].Count; k++)
                         {
-                            AddItem(layout[p][c][k], pageGo.transform, pageIndex, invert, text, listTemplate, xs[c], TopRow - layout[p][c][k].Row * RowStep, columnWidth);
+                            AddItem(layout[p][c][k], view.Tabs[a], pageGo.transform, pageIndex, invert, text, listTemplate, xs[c], TopRow - layout[p][c][k].Row * RowStep, columnWidth);
                         }
                     }
                 }
@@ -327,8 +329,19 @@ namespace NorasJalopyMods
             Log(Level.Info, "title mod menu built: " + view.Tabs.Count + " areas, " + (pages.Count - 1) + " area pages, " + bindings.Count + " rows");
         }
 
-        void AddItem(ModMenuItem item, Transform parent, int page, Transform invert, Transform text, Transform listTemplate, float x, float y, int width)
+        void AddItem(ModMenuItem item, ModViewTab tab, Transform parent, int page, Transform invert, Transform text, Transform listTemplate, float x, float y, int width)
         {
+            if (item.Kind == ModMenuItemKind.SelectAll)
+            {
+                var all = new Binding { Page = page, All = tab };
+                all.Row = MenuRow.Button(invert, parent, "NJM_SelectAll");
+                all.Row.Label.fontSize = RowFont;
+                LeftColumn(all.Row, x, y, width);
+                all.Row.Click.Clicked = () => SelectAllClicked(tab);
+                all.Row.Click.Hovered = over => SetStatus(over ? AutoPauseModMenuRules.SelectAllDescription : message);
+                bindings.Add(all);
+                return;
+            }
             if (item.Kind == ModMenuItemKind.Header)
             {
                 MenuRow header = MenuRow.Text(text, parent, "NJM_Header");
@@ -374,11 +387,23 @@ namespace NorasJalopyMods
 
         void Clicked(ModInfo mod)
         {
+            if (ModCatalog.Current.IsBundledFix(mod.Key)) { SetStatus(message = AutoPauseModMenuRules.SwitchlessText); return; }
             ModSettings settings = Settings.Current();
             string blocked = AutoPauseModMenuRules.Blocked(ModCatalog.Current, mod, settings);
             if (blocked != null) { SetStatus(message = blocked); return; }
             // A switch with a list without its drop-down switches on at 12:00, as in the pause menu.
             Change(mod, AutoPauseModMenuRules.NextValue(mod, settings, NoonIndex));
+        }
+
+        // "Select all": every fix on or off (ModSettings.With switches them all through one key).
+        void SelectAllClicked(ModViewTab tab)
+        {
+            string value = AutoPauseModMenuRules.SelectAllNext(tab, Settings.Current());
+            string refused = Settings.Apply(tab.SelectAllKeys[0], value);
+            message = refused != null ? "Not changed: " + refused : AutoPauseModMenuRules.SelectAllText(tab, Settings.Current()) + ". " + AutoPauseModMenuRules.TitleAppliesText(ModApplies.Now);
+            Log(Level.Info, "title mod menu: fixes=" + value + (refused != null ? " refused: " + refused : ""));
+            SetStatus(message);
+            Refresh();
         }
 
         // A click on a drop-down's row opens the list (UIPopupList); a blocked one stays closed
@@ -439,6 +464,7 @@ namespace NorasJalopyMods
             foreach (Binding b in bindings)
             {
                 if (b.Page != page) { continue; }
+                if (b.All != null) { b.Row.SetText(AutoPauseModMenuRules.SelectAllText(b.All, settings)); continue; }
                 bool blocked = AutoPauseModMenuRules.Blocked(catalog, b.Mod, settings) != null;
                 b.Row.SetText(AutoPauseModMenuRules.RowText(b.Mod, settings, true));
                 b.Row.Blocked(blocked);

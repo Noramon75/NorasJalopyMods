@@ -141,7 +141,13 @@ try {
   $modChecks = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Tag -is [NorasJalopyMods.ModInfo] })
   $catalogMods = @([NorasJalopyMods.ModCatalog]::Current.Mods)
   $switchMods = @($catalogMods | Where-Object { -not $_.HasOptions })
-  Check ($modChecks.Count -eq $switchMods.Count) "main window has one switch per on/off mod ($($modChecks.Count))"
+  # The fixes have no switch of their own (one Select all at the top of their tab): their names
+  # are labels.
+  $fixKeys = @([NorasJalopyMods.ModCatalog]::Current.FixKeys)
+  $fixNames = @($catalogMods | Where-Object { $fixKeys -contains $_.Key } | ForEach-Object { $_.Name })
+  $fixLabels = @(All $main | Where-Object { $_ -is [Windows.Forms.Label] -and $fixNames -contains $_.Text })
+  Check ($modChecks.Count -eq $switchMods.Count - $fixKeys.Count -and $fixKeys.Count -gt 0) "main window has one switch per on/off mod except the fixes ($($modChecks.Count))"
+  Check ($fixLabels.Count -eq $fixKeys.Count) "each fix is listed by name without a switch ($($fixLabels.Count))"
   # The town list of Port to city is not a mod: it carries no mod tag.
   $choices = @(All $main | Where-Object { $_ -is [Windows.Forms.ComboBox] -and $_.Tag -ne $null })
   $threeWays = @(All $main | Where-Object { $_.GetType().Name -eq 'ThreeWaySwitch' })
@@ -155,10 +161,10 @@ try {
   $guests.SelectedIndex = 0
   # Select all covers on/off mods and three-way mods with an "on" option, without inverted and
   # keep-one switches (Weather).
-  $allMods = @($catalogMods | Where-Object { (-not $_.HasOptions -or @($_.Options | Where-Object { "$($_.Tone)" -eq 'On' }).Count -gt 0) -and -not $_.Inverted -and -not $_.KeepOne })
+  $allMods = @($catalogMods | Where-Object { (-not $_.HasOptions -or @($_.Options | Where-Object { "$($_.Tone)" -eq 'On' }).Count -gt 0) -and -not $_.Inverted -and -not $_.KeepOne -and $fixKeys -notcontains $_.Key })
   $multi = @($allMods | Group-Object { "$($_.Tab)/$($_.Category)" } | Where-Object { $_.Count -gt 1 })
   $allSwitches = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Text -eq 'Select all' })
-  Check ($allSwitches.Count -eq $multi.Count) "one Select all per category with several mods ($($allSwitches.Count))"
+  Check ($allSwitches.Count -eq $multi.Count + 1) "one Select all per category with several mods, and one for the fixes ($($allSwitches.Count))"
   # The category Car of the tab Cheat: Car never dirty and the five no-wear switches.
   function GroupOf($c) { while ($c -ne $null -and -not ($c -is [Windows.Forms.GroupBox])) { $c = $c.Parent }; $c }
   $noWear = @($modChecks | Where-Object { "$($_.Tag.Tab)" -eq 'Cheats' -and $_.Tag.Category -eq 'Car' })
@@ -191,13 +197,25 @@ try {
   Check ($fixedCombo -ne $null -and $fixedSwitch -ne $null -and $fixedCombo.Items.Count -eq 24 -and -not $fixedCombo.Enabled) "Fixed time of day: switch plus a list of 24 hours, the list off while the switch is off ($($fixedCombo.Text))"
   $fixedSwitch.Checked = $true
   Check ($fixedCombo.Enabled -and $fixedCombo.Text -eq '12:00') "switching Fixed time of day on enables the hour list ($($fixedCombo.Text))"
+  # The fixes' Select all: the one in the group Fixes.
+  $fixesAll = @($allSwitches | Where-Object { (GroupOf $_).Text -eq 'Fixes' })[0]
+  # Cheat > Loot's Select all above switched Fully stocked wrecks on and off: it requires the
+  # wreck fix, which brought all fixes, and they stay on.
+  Check ($fixesAll -ne $null -and $fixesAll.CheckState -eq 'Checked') 'a required fix brought all fixes on'
+  $onClick.Invoke($fixesAll, @([EventArgs]::Empty)) | Out-Null
+  Check ($fixesAll.CheckState -eq 'Unchecked') 'Select all switches all fixes off'
+  $onClick.Invoke($fixesAll, @([EventArgs]::Empty)) | Out-Null
+  Check ($fixesAll.CheckState -eq 'Checked') 'a second click switches all fixes on'
+  $onClick.Invoke($fixesAll, @([EventArgs]::Empty)) | Out-Null
+  # Fully stocked wrecks requires the wreck fix, and so all fixes.
   $wrecks = @($modChecks | Where-Object { $_.Tag.Key -eq 'WreckParts' })[0]
-  $wreckFix = @($modChecks | Where-Object { $_.Tag.Key -eq 'WreckBootFix' })[0]
   $wrecks.Checked = $true
-  Check ($wreckFix.Checked -and $wreckFix.Blocked) 'Fully stocked wrecks switches the wreck fix on and keeps it on'
+  Check ($fixesAll.CheckState -eq 'Checked') 'Fully stocked wrecks switches all fixes on'
+  $onClick.Invoke($fixesAll, @([EventArgs]::Empty)) | Out-Null
+  Check ($fixesAll.CheckState -eq 'Checked') 'while Fully stocked wrecks is on the fixes stay on'
   $wrecks.Checked = $false
-  Check ($wreckFix.Checked -and -not $wreckFix.Blocked) 'without Fully stocked wrecks the wreck fix can be switched off again'
-  $wreckFix.Checked = $false
+  $onClick.Invoke($fixesAll, @([EventArgs]::Empty)) | Out-Null
+  Check ($fixesAll.CheckState -eq 'Unchecked') 'without Fully stocked wrecks the fixes can be switched off again'
   $reset = @(All $main | Where-Object { $_ -is [Windows.Forms.Button] -and $_.AccessibleName -eq 'Reset story' })
   Check ($reset.Count -eq 1 -and $reset[0].Parent.Parent.Parent.Text -eq 'One time actions') 'Cheat has a Reset story button in the group One time actions'
   $port = @(All $main | Where-Object { $_ -is [Windows.Forms.Button] -and $_.AccessibleName -eq 'Port to city' })

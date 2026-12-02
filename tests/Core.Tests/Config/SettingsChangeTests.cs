@@ -81,6 +81,48 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
+        public void A_fix_switches_every_fix_but_not_pre_compile()
+        {
+            var catalog = ModCatalog.Current;
+            Assert.DoesNotContain(ModKeys.PreCompile, catalog.FixKeys);
+            Assert.Contains(ModKeys.OdometerFix, catalog.FixKeys);
+            var none = new ModSettings(new string[0], false);
+            ModSettings on;
+            Assert.Null(none.With(catalog, ModKeys.OdometerFix, "1", out on));
+            Assert.Subset(on.Selected, new System.Collections.Generic.HashSet<string>(catalog.FixKeys));
+            Assert.Equal(catalog.FixKeys.Count, on.Selected.Count);
+            ModSettings off;
+            Assert.Null(on.With(catalog, ModKeys.TyreSaveFix, "0", out off));
+            Assert.Empty(off.Selected);
+            ModSettings pre;
+            Assert.Null(none.With(catalog, ModKeys.PreCompile, "1", out pre));
+            Assert.Equal(new[] { ModKeys.PreCompile }, pre.Selected);
+        }
+
+        [Fact]
+        public void A_mod_that_requires_a_fix_switches_all_fixes_on_and_keeps_them_on()
+        {
+            var catalog = ModCatalog.Current;
+            var requiring = catalog.Mods.First(m => m.Requires.Any(catalog.IsBundledFix));
+            ModSettings on;
+            Assert.Null(new ModSettings(new string[0], false).With(catalog, requiring.Key, "1", out on));
+            Assert.True(catalog.FixKeys.All(on.Selected.Contains));
+            ModSettings off;
+            Assert.NotNull(on.With(catalog, catalog.FixKeys[0], "0", out off));
+        }
+
+        [Fact]
+        public void Only_some_fixes_on_in_the_file_counts_as_all_on()
+        {
+            var catalog = ModCatalog.Current;
+            var values = SettingsFormat.Parse(new[] { ModKeys.OdometerFix + "=1", ModKeys.PreCompile + "=0" });
+            var settings = ModSettings.FromValues(values, catalog);
+            Assert.True(catalog.FixKeys.All(settings.Selected.Contains));
+            Assert.DoesNotContain(ModKeys.PreCompile, settings.Selected);
+            Assert.Empty(ModSettings.FromValues(SettingsFormat.Parse(new[] { ModKeys.PreCompile + "=1" }), catalog).Selected.Intersect(catalog.FixKeys));
+        }
+
+        [Fact]
         public void Keeps_the_debug_switches_and_reads_renamed_keys()
         {
             var changed = Changed(Of("NoDustClouds=1", ModKeys.DebugMessages + "=1", ModKeys.MoreDetails + "=1"), ModKeys.DoorIcons, "1");

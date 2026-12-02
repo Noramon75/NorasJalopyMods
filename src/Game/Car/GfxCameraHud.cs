@@ -40,7 +40,7 @@ namespace NorasJalopyMods
         // factor. The debug console's "hud" command sets them for trying. A class, not a struct in
         // a Dictionary: the runtime compiles generic code over value types (Dictionary<string,
         // Vector3>, List<Vector3>) only when first used, here at the first outside view, and late
-        // compiled code can crash the game (docs/game/menu.md, Fix: Pre-compile game code), so the
+        // compiled code can crash the game (docs/game/menu.md, Pre-compile game code), so the
         // HUD uses none.
         internal sealed class Tune
         {

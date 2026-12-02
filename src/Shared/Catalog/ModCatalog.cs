@@ -36,6 +36,19 @@ namespace NorasJalopyMods
 
         public IList<ModInfo> Mods { get; }
 
+        // The fixes are switched all together, all or nothing: every on/off mod of the tab Fix,
+        // except Pre-compile, a speed option with a cost of its own (a longer game start).
+        static readonly string[] SeparateFixes = { ModKeys.PreCompile };
+
+        IList<string> fixKeys;
+
+        // The keys of the fixes switched together, in the catalog's order.
+        public IList<string> FixKeys => fixKeys ?? (fixKeys = Mods
+            .Where(m => m.Tab == ModTab.Fix && !m.HasOptions && !m.Inverted && !SeparateFixes.Contains(m.Key, StringComparer.OrdinalIgnoreCase))
+            .Select(m => m.Key).ToList());
+
+        public bool IsBundledFix(string key) => FixKeys.Contains(key, StringComparer.OrdinalIgnoreCase);
+
         public ModInfo Find(string key) => Mods.FirstOrDefault(m => string.Equals(m.Key, key, StringComparison.OrdinalIgnoreCase));
 
         // Why the mod cannot be selected together with the current selection, or null.

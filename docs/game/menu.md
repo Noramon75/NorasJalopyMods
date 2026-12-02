@@ -1,8 +1,8 @@
 # Menu
 
-Mods of the game's menus (`src/Game/Menu`): Fix: Pre-compile game code, Fix: Oil mix when skipping the tutorial, Revving in the main menu, and the mod menu in the options book (no switch) on the title screen, started from the shared hook `src/Game/Shared/Hooks/MenuStart.cs`; the pause menu layout and the mod menu in the pause menu, both without a switch, started from `src/Game/Shared/Hooks/SceneStart.cs`.
+Mods of the game's menus (`src/Game/Menu`): Pre-compile game code, Fix: Oil mix when skipping the tutorial, Revving in the main menu, and the mod menu in the options book (no switch) on the title screen, started from the shared hook `src/Game/Shared/Hooks/MenuStart.cs`; the pause menu layout and the mod menu in the pause menu, both without a switch, started from `src/Game/Shared/Hooks/SceneStart.cs`.
 
-## Fix: Pre-compile game code
+## Pre-compile game code
 
 Source: `src/Game/Menu/FixPreCompile.cs`, `src/Game/Menu/FixPreCompile.Info.cs`.
 
@@ -71,7 +71,8 @@ The pause menu's list has the entry "Nora's Mods" below "Optionen" (the entries 
 - A click changes the mod at once through `Settings.Apply`: the app's rules (conflicts and keep-one groups refuse, requirements are switched on, a required mod stays on) and the same `mods.ini` the app writes. The line below the rows says what happened ("Not changed: <reason>" for a refusal) and when the change takes effect.
 - Blocked rows are faded, as the app greys them; hovering or clicking one shows the app's reason ("Not possible because ...", "Cannot be switched off: ..."). Hovering any other row shows its description.
 - Markers after the name: "(!)" in amber for a mod with a warning in the app, "(achievement)" in red (prevents or endangers) or orange (may prevent) for the trophy; after the value "(next load)" or "(new places)" for a mod whose change takes effect at the next load or for what the game generates from now on (`ModInfo.Applies`).
-- Not in the menu: the one-time actions (Reset story, Port to city), the debug switches, and "Select all".
+- The fixes are one category FIXES whose first row is "Select all: On/Off": a click switches every fix on or off (`ModSettings.With` switches all of them through one key). A fix's own row shows its state and description but does not switch it; a click says that the fixes go together.
+- Not in the menu: the one-time actions (Reset story, Port to city), the debug switches, and the "Select all" of the other categories.
 
 ### Game behavior it relies on
 

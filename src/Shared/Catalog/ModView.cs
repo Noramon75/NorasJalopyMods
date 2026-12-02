@@ -6,7 +6,9 @@ namespace NorasJalopyMods
 {
     // How the catalog is grouped for display: tabs in a fixed order (a tab without mods is left
     // out), in each tab one category per game entity, and per category its note and the keys a
-    // "Select all" switches. Categories and the mods in them are in alphabetical order, except the
+    // "Select all" switches; the fixes switched together (ModCatalog.FixKeys) are one category
+    // "Fixes" whose "Select all" is their only switch. Categories and the mods in them are in
+    // alphabetical order, except the
     // pinned mods, which come first with their category (Pre-compile: a setting for the whole
     // game's code). The app's mod tabs are built from it; the game's menus use the same.
     public sealed class ModView
@@ -14,6 +16,10 @@ namespace NorasJalopyMods
         public static readonly ModTab[] Order = { ModTab.Fix, ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats, ModTab.Graphics, ModTab.Sound };
 
         static readonly string[] Pinned = { ModKeys.PreCompile };
+
+        // The fixes switched together (ModCatalog.FixKeys) form one category of their own, whatever
+        // game entity each fixes.
+        public const string FixesCategory = "Fixes";
 
         // Notes shown at the top of a category, by tab and category.
         static readonly Dictionary<string, string> CategoryNotes = new Dictionary<string, string>
@@ -33,12 +39,13 @@ namespace NorasJalopyMods
                 var mods = catalog.Mods.Where(m => m.Tab == tab).ToList();
                 if (mods.Count == 0) { continue; }
                 var categories = new List<ModViewCategory>();
-                var names = mods.Select(m => m.Category).Distinct()
-                    .OrderBy(c => mods.Any(m => m.Category == c && IsPinned(m)) ? 0 : 1)
+                Func<ModInfo, string> categoryOf = m => catalog.IsBundledFix(m.Key) ? FixesCategory : m.Category;
+                var names = mods.Select(categoryOf).Distinct()
+                    .OrderBy(c => mods.Any(m => categoryOf(m) == c && IsPinned(m)) ? 0 : 1)
                     .ThenBy(c => c, Alphabetical);
                 foreach (var name in names)
                 {
-                    var inCategory = mods.Where(m => m.Category == name)
+                    var inCategory = mods.Where(m => categoryOf(m) == name)
                         .OrderBy(m => IsPinned(m) ? 0 : 1).ThenBy(m => m.Name, Alphabetical).ToList();
                     string note;
                     CategoryNotes.TryGetValue(NoteKey(tab, name), out note);
@@ -49,7 +56,9 @@ namespace NorasJalopyMods
                     if (keys.Count <= 1) { keys = new List<string>(); }
                     categories.Add(new ModViewCategory(name, note, inCategory, keys));
                 }
-                Tabs.Add(new ModViewTab(tab, Title(tab), categories));
+                // The fixes have no switch of their own; their category's "Select all" switches them.
+                var fixes = catalog.FixKeys.Where(k => mods.Any(m => string.Equals(m.Key, k, StringComparison.OrdinalIgnoreCase))).ToList();
+                Tabs.Add(new ModViewTab(tab, Title(tab), categories, fixes));
             }
         }
 
@@ -74,10 +83,19 @@ namespace NorasJalopyMods
 
     public sealed class ModViewTab
     {
-        public ModViewTab(ModTab tab, string title, IList<ModViewCategory> categories) { Tab = tab; Title = title; Categories = categories; }
+        public ModViewTab(ModTab tab, string title, IList<ModViewCategory> categories, IList<string> selectAllKeys)
+        {
+            Tab = tab; Title = title; Categories = categories; SelectAllKeys = selectAllKeys;
+        }
+
         public ModTab Tab { get; }
         public string Title { get; }
         public IList<ModViewCategory> Categories { get; }
+        // The mods without a switch of their own, which their category's "Select all" switches all
+        // together (the fixes); empty when the tab has none.
+        public IList<string> SelectAllKeys { get; }
+
+        public bool IsSwitchless(ModInfo mod) => SelectAllKeys.Contains(mod.Key, StringComparer.OrdinalIgnoreCase);
     }
 
     public sealed class ModViewCategory

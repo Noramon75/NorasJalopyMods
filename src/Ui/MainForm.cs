@@ -532,6 +532,14 @@ namespace NorasJalopyMods.App
                 e.Value.Checked = !((ModInfo)e.Value.Tag).Inverted;
                 forced = true;
             }
+            // The fixes go together (ModCatalog.FixKeys): one switched on as a requirement switches
+            // them all on.
+            var fixBoxes = Catalog.FixKeys.Where(boxes.ContainsKey).Select(k => boxes[k]).ToList();
+            if (fixBoxes.Any(b => b.Checked) && !fixBoxes.All(b => b.Checked))
+            {
+                foreach (var b in fixBoxes) { b.Checked = true; }
+                forced = true;
+            }
             updating = false;
             if (forced) { current = Current(); }
             UpdateModCounts(current);

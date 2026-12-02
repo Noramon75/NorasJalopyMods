@@ -43,6 +43,32 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
+        public void The_fixes_are_one_category_with_select_all_below_its_header()
+        {
+            ModViewTab fixes = View.Tabs.Single(t => t.Tab == ModTab.Fix);
+            Assert.Equal(Catalog.FixKeys.OrderBy(k => k), fixes.SelectAllKeys.OrderBy(k => k));
+            ModViewCategory group = fixes.Categories.Single(c => c.Name == ModView.FixesCategory);
+            Assert.Equal(Catalog.FixKeys.OrderBy(k => k), group.Mods.Select(m => m.Key).OrderBy(k => k));
+            Assert.Equal(group.Mods.Select(m => m.Key).OrderBy(k => k), group.SelectAllKeys.OrderBy(k => k));
+            Assert.DoesNotContain(fixes.Categories.Where(c => c != group).SelectMany(c => c.Mods), m => Catalog.IsBundledFix(m.Key));
+            var items = AutoPauseModMenuRules.Pages(fixes, 19, 2).SelectMany(p => p).SelectMany(c => c).ToList();
+            int row = items.FindIndex(i => i.Kind == ModMenuItemKind.SelectAll);
+            Assert.Equal("FIXES", items[row - 1].Header);
+            Assert.Single(items, i => i.Kind == ModMenuItemKind.SelectAll);
+            Assert.All(View.Tabs.Where(t => t.Tab != ModTab.Fix), t => Assert.Empty(t.SelectAllKeys));
+
+            ModSettings none = With();
+            Assert.Equal("Select all: Off", AutoPauseModMenuRules.SelectAllText(fixes, none));
+            Assert.Equal("1", AutoPauseModMenuRules.SelectAllNext(fixes, none));
+            ModSettings all;
+            Assert.Null(none.With(Catalog, fixes.SelectAllKeys[0], "1", out all));
+            Assert.Equal("Select all: On", AutoPauseModMenuRules.SelectAllText(fixes, all));
+            Assert.Equal("0", AutoPauseModMenuRules.SelectAllNext(fixes, all));
+            var partly = new ModSettings(new[] { fixes.SelectAllKeys[0] }, false);
+            Assert.Equal("Select all: Partly", AutoPauseModMenuRules.SelectAllText(fixes, partly));
+        }
+
+        [Fact]
         public void A_header_below_other_rows_has_half_a_row_above_it()
         {
             foreach (var column in View.Tabs.SelectMany(t => AutoPauseModMenuRules.Pages(t, 19, 2)).SelectMany(p => p))

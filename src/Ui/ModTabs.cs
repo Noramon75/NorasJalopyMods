@@ -8,7 +8,8 @@ using NorasJalopyMods.Core;
 namespace NorasJalopyMods.App
 {
     // The mod tabs of the main window, built from the catalog: one tab per ModTab with mods (a tab
-    // without mods is not shown), a group per category with its note and "Select all", and per mod
+    // without mods is not shown), a group per category with its note and "Select all" (the group
+    // Fixes: its "Select all" is the only switch, ModViewTab.IsSwitchless), and per mod
     // its control (switch, three-way switch, drop-down list, or switch with list) with warning
     // sign, trophy, "?", and description. The form keeps the selection logic and reads the state
     // of the controls through Boxes, AllBoxes, and Choices.
@@ -108,7 +109,15 @@ namespace NorasJalopyMods.App
                         };
                         box.CheckedChanged += (s, e) => changed();
                         Boxes[mod.Key] = box;
-                        inner.Controls.Add(WithHelp(box, mod));
+                        if (viewTab.IsSwitchless(mod))
+                        {
+                            // A fix: its switch holds the state for the form's logic but is not
+                            // shown; the group's "Select all" sets it. The name stands where the
+                            // switch's text would.
+                            var name = new Label { Text = mod.Name, Font = NameFont, AutoSize = true, Margin = new Padding(3 + ToggleSwitch.TextIndent(NameFont), 3, 3, described ? 0 : 6) };
+                            inner.Controls.Add(WithHelp(name, mod));
+                        }
+                        else { inner.Controls.Add(WithHelp(box, mod)); }
                         if (described)
                         {
                             // The warning text is in the tooltip only.
