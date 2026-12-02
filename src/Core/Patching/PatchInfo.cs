@@ -18,6 +18,14 @@ namespace NorasJalopyMods.Core
         // The old No Wear byte patcher (1.1): 80 opcodes replaced by pop; undone with CheatNoWearAndDrainPatch.All.
         public const string NoWearBytePatchHash = "97b589e88922382f5524716c93ea2a4329f9bba02a714de7758e5a97812edbe2";
 
+        // Jalopy_Data/Mono/mono.dll: the game's own Mono runtime (Unity 4.5.3) and the rebuild that
+        // Apply installs over it (docs/mono-runtime.md). The rebuild ships next to the app as
+        // Mono\mono.dll; only these two hashes are replaced or restored.
+        public const string MonoDllName = "mono.dll";
+        public const string OriginalMonoHash = "2bc2efb8c067cb8b022d254c1d09f3ca53bf487820305c591110f1aefa96124f";
+        public const string RuntimeMonoHash = "05a8dfd2d31d1e2a847e0a49f0670764247af6d6f0802f646e8e45065d3d955d";
+        public const string RuntimePackageFolder = "Mono";
+
         // Files of earlier tools in Jalopy_Data/Managed that the restore removes.
         public static readonly string[] ObsoleteFiles = { "NorasJalopyMods.dll" };
     }

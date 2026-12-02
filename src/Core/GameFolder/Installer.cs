@@ -10,10 +10,11 @@ namespace NorasJalopyMods.Core
     {
         public static bool GameRunning() => Process.GetProcessesByName("Jalopy").Length > 0;
 
-        // With at least one mod selected: back up the original, install the patched DLL and the mod
-        // assembly. With none: restore the original. Then write mods.ini.
-        // modAssemblySource: NorasJalopyMods.Game.dll shipped next to the app.
-        public static void Apply(GameFolder game, ModSettings settings, ModCatalog catalog, AppPaths paths, string modAssemblySource)
+        // With at least one mod selected: back up the originals, install the patched DLL, the mod
+        // assembly, and the rebuilt Mono runtime. With none: restore the originals. Then write mods.ini.
+        // modAssemblySource: NorasJalopyMods.Game.dll shipped next to the app; runtimeSource:
+        // Mono\mono.dll shipped next to the app (docs/mono-runtime.md).
+        public static void Apply(GameFolder game, ModSettings settings, ModCatalog catalog, AppPaths paths, string modAssemblySource, string runtimeSource)
         {
             var violations = catalog.Violations(settings.Selected);
             if (violations.Count > 0) { throw new InvalidOperationException("These mods cannot be combined:\n" + string.Join("\n", violations)); }
@@ -21,6 +22,8 @@ namespace NorasJalopyMods.Core
 
             if (settings.AnyMod)
             {
+                // Checked before anything is written, so a refusal leaves the game as it was.
+                byte[] runtime = ReadRuntime(game, runtimeSource);
                 // The patch is the same for every selection; an installed patch stays as it is.
                 byte[] patched = null;
                 if (game.DllHash != PatchInfo.PatchedHash)
@@ -29,11 +32,13 @@ namespace NorasJalopyMods.Core
                     string hash = Hashes.Sha256(patched);
                     if (hash != PatchInfo.PatchedHash) { throw new PatchException("The patched DLL has an unexpected hash (" + hash + "); nothing was changed."); }
                 }
+                if (runtime != null) { EnsureMonoBackup(game, paths); }
                 if (!game.ModAssemblyPresent || Hashes.Sha256File(game.ModAssemblyPath) != Hashes.Sha256File(modAssemblySource))
                 {
                     FileUtil.WriteAtomic(game.ModAssemblyPath, File.ReadAllBytes(modAssemblySource));
                 }
                 if (patched != null) { FileUtil.WriteAtomic(game.DllPath, patched); }
+                if (runtime != null) { FileUtil.WriteAtomic(game.MonoDllPath, runtime); }
                 RemoveObsolete(game);
             }
             else
@@ -43,13 +48,52 @@ namespace NorasJalopyMods.Core
             settings.Save(paths.ModSettingsFile, catalog);
         }
 
-        // Puts the original DLL back and removes the mod assembly; mods.ini stays.
+        // The runtime to write, or null when the game already has it. Refuses a game whose mono.dll
+        // is neither Jalopy's original nor the rebuild, and a runtime file with another hash.
+        static byte[] ReadRuntime(GameFolder game, string runtimeSource)
+        {
+            if (game.MonoIsRuntime) { return null; }
+            if (!game.MonoIsOriginal)
+            {
+                throw new InvalidOperationException("The game's Jalopy_Data\\Mono\\mono.dll is " + (game.MonoHash == null ? "missing" : "not the one of Jalopy 1.0")
+                    + "; nothing was changed. Verify the game files in Steam and try again.");
+            }
+            if (!File.Exists(runtimeSource)) { throw new InvalidOperationException(PatchInfo.RuntimePackageFolder + "\\" + PatchInfo.MonoDllName + " is missing next to the app. Unpack the whole package again."); }
+            byte[] runtime = File.ReadAllBytes(runtimeSource);
+            if (Hashes.Sha256(runtime) != PatchInfo.RuntimeMonoHash) { throw new InvalidOperationException(PatchInfo.RuntimePackageFolder + "\\" + PatchInfo.MonoDllName + " next to the app is not the expected file. Unpack the whole package again."); }
+            return runtime;
+        }
+
+        // Puts the original DLL and Mono runtime back and removes the mod assembly; mods.ini stays.
+        // A mono.dll that is neither the original nor the rebuild is left alone.
         public static void Restore(GameFolder game, AppPaths paths)
         {
             byte[] original = EnsureBackup(game, paths);
             if (Hashes.Sha256File(game.DllPath) != PatchInfo.OriginalHash) { FileUtil.WriteAtomic(game.DllPath, original); }
             if (game.ModAssemblyPresent) { File.Delete(game.ModAssemblyPath); }
             RemoveObsolete(game);
+            if (game.MonoIsRuntime)
+            {
+                string backup = MonoBackupPath(game, paths);
+                if (!File.Exists(backup) || Hashes.Sha256File(backup) != PatchInfo.OriginalMonoHash)
+                {
+                    throw new InvalidOperationException("The original game DLL is back, but the backup of the original mono.dll is missing. Verify the game files in Steam to get it back.");
+                }
+                FileUtil.WriteAtomic(game.MonoDllPath, File.ReadAllBytes(backup));
+            }
+        }
+
+        static string MonoBackupPath(GameFolder game, AppPaths paths) => Path.Combine(paths.BackupDir(game.Dir), PatchInfo.MonoDllName);
+
+        // Stores the game's original mono.dll in the backup folder when not there yet.
+        static void EnsureMonoBackup(GameFolder game, AppPaths paths)
+        {
+            string backup = MonoBackupPath(game, paths);
+            if (File.Exists(backup) && Hashes.Sha256File(backup) == PatchInfo.OriginalMonoHash) { return; }
+            byte[] original = File.ReadAllBytes(game.MonoDllPath);
+            if (Hashes.Sha256(original) != PatchInfo.OriginalMonoHash) { throw new InvalidOperationException("The original mono.dll could not be read; nothing was changed."); }
+            Directory.CreateDirectory(Path.GetDirectoryName(backup));
+            FileUtil.WriteAtomic(backup, original);
         }
 
         // The original bytes; stored in the backup folder of this game folder when not there yet.

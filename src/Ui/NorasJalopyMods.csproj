@@ -31,6 +31,11 @@
          an exe started from a network path (for example \\wsl.localhost). -->
     <EmbeddedResource Include="$(AppIcon)" LogicalName="NorasJalopyMods.app.ico" />
   </ItemGroup>
+  <ItemGroup Condition="Exists('$(MonoRuntime)')">
+    <!-- The rebuilt Mono runtime that Apply installs (docs/mono-runtime.md); built outside this
+         repository, so it is copied only when the local file exists. Without it Apply refuses. -->
+    <None Include="$(MonoRuntime)" Link="Mono\mono.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
   <ItemGroup Condition="'$(BuildNumber)' != ''">
     <!-- Set by scripts/package.sh; shown in the title. Every assembly also carries it in its file
          version (Directory.Build.props), so every package has its own mod file. -->

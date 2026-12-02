@@ -9,8 +9,8 @@ using UnityEngine;
 namespace NorasJalopyMods
 {
     // jit on / jit: which methods the runtime still compiles after Pre-compile game code, where their
-    // code lies, and how far from the code compiled when the game started (docs/game/menu.md: a call
-    // across more than 2048 MiB crashes the 64-bit Mono of Unity 4.5). Uses the legacy profiler API that
+    // code lies, and how far from the code compiled when the game started (docs/mono-runtime.md: with
+    // Jalopy's original runtime a trampoline more than 2048 MiB above the startup code crashes). Uses the legacy profiler API that
     // the game's mono.dll exports: a JIT-end callback records the MonoMethod pointers in a fixed
     // ring; the console's update resolves names and addresses on the main thread (outside the JIT)
     // and logs one line per method. The callback cannot be removed again; "jit off" only stops

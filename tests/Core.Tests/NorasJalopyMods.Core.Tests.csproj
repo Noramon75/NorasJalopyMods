@@ -23,6 +23,14 @@
       <_Parameter2>$(GameManaged)</_Parameter2>
     </AssemblyAttribute>
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>GameMono</_Parameter1>
+      <_Parameter2>$(GameMono)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>MonoRuntime</_Parameter1>
+      <_Parameter2>$(MonoRuntime)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
       <_Parameter1>ModAssembly</_Parameter1>
       <_Parameter2>$(MSBuildThisFileDirectory)../../src/Game/bin/$(Configuration)/net35/NorasJalopyMods.Game.dll</_Parameter2>
     </AssemblyAttribute>

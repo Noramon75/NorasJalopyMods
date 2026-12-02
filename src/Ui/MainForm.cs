@@ -19,6 +19,8 @@ namespace NorasJalopyMods.App
 
         readonly AppPaths paths;
         readonly string modAssemblySource = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, Program.ModAssemblySourceFile);
+        // The rebuilt Mono runtime that Apply installs (docs/mono-runtime.md).
+        readonly string runtimeSource = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, PatchInfo.RuntimePackageFolder, PatchInfo.MonoDllName);
         readonly ModTabs modTabs;
         Dictionary<string, ToggleSwitch> boxes => modTabs.Boxes;
         Dictionary<ToggleSwitch, List<string>> allBoxes => modTabs.AllBoxes;
@@ -108,7 +110,7 @@ namespace NorasJalopyMods.App
             status.Items.Add(pendingLabel);
             tips.SetToolTip(applyButton, "Installs the selected mods. They take effect at the next game start.");
             tips.SetToolTip(resetButton, "Switches all mods off now. The game stays prepared for the mods, so switching them on again needs only Apply.");
-            tips.SetToolTip(restoreButton, "Restore original: puts the original game file back and removes the mods from the game. The selection is kept.");
+            tips.SetToolTip(restoreButton, "Restore original: puts the original game files back (Assembly-UnityScript.dll and mono.dll) and removes the mods from the game. The selection is kept.");
             tips.SetToolTip(startButton, "Starts Jalopy.");
             applyButton.Click += (s, e) => Apply();
             resetButton.Click += (s, e) => ResetMods();
@@ -360,7 +362,7 @@ namespace NorasJalopyMods.App
                 ("Game file", gameFileValue, "State of Jalopy_Data\\Managed\\Assembly-UnityScript.dll: original or patched for the mods.", null),
                 null,
                 ("Mod file", modFileValue, "NorasJalopyMods.Game.dll next to the game file, compared with the one that came with this app.", null),
-                ("Backup", backupValue, "The app's copy of the original game file, used by Restore original.", restoreButton),
+                ("Backup", backupValue, "The app's copies of the original game files, used by Restore original.", restoreButton),
                 ("Settings", settingsValue, "Folder with mods.ini (the mod selection the game reads at its start), app.ini, and the backups.", openSettings),
                 ("Mods active", modsValue, "Mods set differently from the game, per tab, as selected in the app now (Apply installs them). A mod with several settings counts once.", null),
             };
@@ -626,7 +628,8 @@ namespace NorasJalopyMods.App
         {
             game = updated;
             AppLog.Log(Level.Info, "game " + game.Dir + ": " + game.State + ", mod file " + (game.ModAssemblyPresent ? (ModAssemblyCurrent() ? "up to date" : "different") : "not installed")
-                + ", original " + (game.OriginalSource ?? "not found"));
+                + ", original " + (game.OriginalSource ?? "not found")
+                + ", mono.dll " + (game.MonoIsOriginal ? "original" : game.MonoIsRuntime ? "rebuilt runtime" : game.MonoHash == null ? "missing" : "unknown " + game.MonoHash));
             folderValue.Text = AppPaths.Short(game.Dir);
             // Every state but Unsupported identifies game 1.0 (hash of the original, of this patch,
             // or an original found for a changed file).
@@ -648,7 +651,7 @@ namespace NorasJalopyMods.App
             switch (game.State)
             {
                 case DllState.Original: return "original, no mods installed";
-                case DllState.Patched: return "mods installed (patched by this app version)";
+                case DllState.Patched: return game.MonoIsRuntime ? "mods installed (patched by this app version, with the rebuilt Mono runtime)" : "mods installed (patched by this app version)";
                 case DllState.Modified: return "changed by another version of this app or another tool; Apply replaces it, Restore original brings back the original";
                 default: return "not supported";
             }
@@ -713,7 +716,7 @@ namespace NorasJalopyMods.App
                 }
             }
             AppLog.Log(Level.Info, "Apply: " + Selection(current));
-            return Run(() => Installer.Apply(game, current, Catalog, paths, modAssemblySource), () => saved = current,
+            return Run(() => Installer.Apply(game, current, Catalog, paths, modAssemblySource, runtimeSource), () => saved = current,
                 current.AnyMod ? "Applied. The changes take effect at the next game start." : "No mod selected: the original game files are back.");
         }
 
@@ -735,7 +738,7 @@ namespace NorasJalopyMods.App
         void RestoreOriginal()
         {
             if (!GameNotRunning() || !Reinspect()) { return; }
-            if (MessageBox.Show(this, "Put the original game file back and remove the mods from the game?\nYour mod selection is kept for the next Apply.",
+            if (MessageBox.Show(this, "Put the original game files back and remove the mods from the game?\nYour mod selection is kept for the next Apply.",
                 Text, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) { return; }
             AppLog.Log(Level.Info, "Restore original");
             Run(() => Installer.Restore(game, paths), null, "The original game files are back.");

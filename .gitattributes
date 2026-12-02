@@ -14,6 +14,9 @@
 *.ps1 text eol=crlf
 src/Ui/package/*.txt text eol=crlf
 
+# Patches applied byte for byte to the Unity mono source (one adds a CRLF batch file)
+third-party/unity-mono/*.patch -text
+
 # Documents
 *.md  text
 *.txt text

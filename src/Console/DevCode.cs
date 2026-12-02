@@ -7,7 +7,7 @@ using System.Text;
 namespace NorasJalopyMods
 {
     // code <type> <method> <offset> [before] [after]: the machine code around a call site of a
-    // compiled method, for the crash analysis of the 64-bit Mono JIT (docs/game/menu.md). Crash dumps
+    // compiled method, for the crash analysis of the 64-bit Mono JIT (docs/mono-runtime.md). Crash dumps
     // name a managed method and the offset of the return address; this reads the bytes before it,
     // decodes the call that ends there (E8 rel32 = direct call with a 32-bit displacement;
     // 49 BB imm64 + 41 FF D3 = call through r11 with a full address), and follows the target one step

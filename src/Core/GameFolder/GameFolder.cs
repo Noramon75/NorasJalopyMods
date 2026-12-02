@@ -27,7 +27,12 @@ namespace NorasJalopyMods.Core
         public string DllPath => Path.Combine(ManagedDir, PatchInfo.GameDllName);
         public string ExePath => Path.Combine(Dir, "Jalopy.exe");
         public string ModAssemblyPath => Path.Combine(ManagedDir, PatchInfo.ModAssemblyFile);
+        public string MonoDllPath => Path.Combine(Dir, "Jalopy_Data", "Mono", PatchInfo.MonoDllName);
         public string DllHash { get; private set; }
+        // SHA-256 of Jalopy_Data/Mono/mono.dll, or null when the file is missing.
+        public string MonoHash { get; private set; }
+        public bool MonoIsOriginal => MonoHash == PatchInfo.OriginalMonoHash;
+        public bool MonoIsRuntime => MonoHash == PatchInfo.RuntimeMonoHash;
         public DllState State { get; private set; }
         // Where the original can be recovered from (backup, the DLL itself, a backup of an older tool), or null.
         public string OriginalSource { get; private set; }
@@ -54,6 +59,7 @@ namespace NorasJalopyMods.Core
         {
             var g = new GameFolder { Dir = dir };
             g.DllHash = Hashes.Sha256File(g.DllPath);
+            g.MonoHash = File.Exists(g.MonoDllPath) ? Hashes.Sha256File(g.MonoDllPath) : null;
             g.BuildInfo = SteamLocator.BuildInfo(dir);
             g.OriginalSource = OriginalCandidates(g, paths).FirstOrDefault(c => RecoverOriginal(c) != null);
             if (g.DllHash == PatchInfo.OriginalHash) { g.State = DllState.Original; }

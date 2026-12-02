@@ -1,4 +1,4 @@
-Noras Jalopy Mods ships the following third-party component.
+Noras Jalopy Mods ships the following third-party components.
 
 Mono.Cecil 0.11.6 (Mono.Cecil.dll)
 https://github.com/jbevain/cecil
@@ -26,3 +26,19 @@ NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
 LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+Mono runtime (Mono/mono.dll)
+https://github.com/Unity-Technologies/mono
+
+A rebuild of the Mono runtime of Jalopy 1.0: Unity's Mono source at
+commit 74242f8238b (branch unity-4.5) with three patches that fix crashes
+of the 64-bit runtime. The patches, the build steps, and the reasons are
+in the source repository of Noras Jalopy Mods:
+https://github.com/Noramon75/NorasJalopyMods
+(docs/mono-runtime.md, third-party/unity-mono).
+
+The Mono runtime is licensed under the terms of the GNU Library General
+Public License, version 2; the license text is Mono/COPYING.LIB.txt.
+Its complete source is the Mono repository above at that commit plus the
+patches in the Noras Jalopy Mods repository.

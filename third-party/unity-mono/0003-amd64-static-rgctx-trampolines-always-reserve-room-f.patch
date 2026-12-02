@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: njm <njm@localhost>
+Date: Wed, 2 Dec 2026 15:43:58 +0100
+Subject: [PATCH 3/3] amd64: static rgctx trampolines always reserve room for
+ the long jump
+
+amd64_jump_code emits mov r11, imm64; jmp r11 when the target is more than 2 GiB away even below 4 GiB; the 16 bytes reserved for that case did not fit and the size assertion aborted. Reserve 32 bytes as in the MONO_ARCH_NOMAP32BIT build.
+---
+ mono/mini/tramp-amd64.c | 13 +++++--------
+ 1 file changed, 5 insertions(+), 8 deletions(-)
+
+diff --git a/mono/mini/tramp-amd64.c b/mono/mini/tramp-amd64.c
+index 3cf9f7d3b2c..64b15b948d9 100644
+--- a/mono/mini/tramp-amd64.c
++++ b/mono/mini/tramp-amd64.c
+@@ -75,15 +75,12 @@ mono_arch_get_static_rgctx_trampoline (MonoMethod *m, MonoMethodRuntimeGenericCo
+ 
+ 	MonoDomain *domain = mono_domain_get ();
+ 
+-#ifdef MONO_ARCH_NOMAP32BIT
++	/*
++	 * Always room for the long form: amd64_jump_code emits "mov r11, imm64; jmp r11" when addr
++	 * is more than 2 GiB away even if it lies below 4 GiB, which did not fit the 16 bytes
++	 * reserved for that case (g_assert below failed). As in the MONO_ARCH_NOMAP32BIT build.
++	 */
+ 	buf_len = 32;
+-#else
+-	/* AOTed code could still have a non-32 bit address */
+-	if ((((guint64)addr) >> 32) == 0)
+-		buf_len = 16;
+-	else
+-		buf_len = 30;
+-#endif
+ 
+ 	start = code = mono_domain_code_reserve (domain, buf_len);
+ 

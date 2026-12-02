@@ -20,5 +20,9 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <!-- Copy of the game's Jalopy_Data/Managed folder with the ORIGINAL game 1.0 DLLs; game files are never committed. -->
     <GameManaged Condition="'$(GameManaged)' == ''">$(MSBuildThisFileDirectory).local/data/Managed</GameManaged>
+    <!-- Copy of the game's original Jalopy_Data/Mono/mono.dll (tests only) and the rebuilt runtime
+         the app installs (docs/mono-runtime.md); both stay local, neither is committed. -->
+    <GameMono Condition="'$(GameMono)' == ''">$(MSBuildThisFileDirectory).local/data/Mono/mono.dll</GameMono>
+    <MonoRuntime Condition="'$(MonoRuntime)' == ''">$(MSBuildThisFileDirectory).local/data/mono-runtime/mono.dll</MonoRuntime>
   </PropertyGroup>
 </Project>

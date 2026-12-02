@@ -1,0 +1,68 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: njm <njm@localhost>
+Date: Wed, 2 Dec 2026 15:43:58 +0100
+Subject: [PATCH 2/3] amd64: specific trampolines reach a far generic
+ trampoline with call [rip+disp32]
+
+A specific trampoline created more than 2 GiB from the generic trampoline called it with a 32-bit displacement and landed 4 GiB off. When out of reach, emit a RIP-relative indirect call with the 8-byte target stored after the argument; it clobbers no register (r11 is MONO_ARCH_IMT_REG in this state) and the generic trampoline still finds the argument right after the call.
+---
+ mono/mini/tramp-amd64.c | 34 +++++++++++++++++++++++++++++-----
+ 1 file changed, 29 insertions(+), 5 deletions(-)
+
+diff --git a/mono/mini/tramp-amd64.c b/mono/mini/tramp-amd64.c
+index b617c245545..3cf9f7d3b2c 100644
+--- a/mono/mini/tramp-amd64.c
++++ b/mono/mini/tramp-amd64.c
+@@ -627,16 +627,36 @@ mono_arch_create_specific_trampoline (gpointer arg1, MonoTrampolineType tramp_ty
+ 	guint8 *code, *buf, *tramp;
+ 	int size;
+ 
++	int arg_size;
++	gboolean use_far;
++
+ 	tramp = mono_get_trampoline_code (tramp_type);
+ 
+-	if ((((guint64)arg1) >> 32) == 0)
+-		size = 5 + 1 + 4;
+-	else
+-		size = 5 + 1 + 8;
++	arg_size = ((((guint64)arg1) >> 32) == 0) ? 1 + 4 : 1 + 8;
++	/*
++	 * Room for the far form: "call qword ptr [rip+disp32]" (6 bytes), the argument, and the
++	 * 8-byte address of the generic trampoline after it. The near form uses 5 bytes less.
++	 */
++	size = 6 + arg_size + 8;
+ 
+ 	code = buf = mono_domain_code_reserve_align (domain, size, 1);
+ 
+-	amd64_call_code (code, tramp);
++	/*
++	 * A specific trampoline created more than 2 GiB away from the generic trampoline cannot
++	 * reach it with a 32-bit call (the call would land 4 GiB off). Use a RIP-relative indirect
++	 * call then: it clobbers no register (r11 is MONO_ARCH_IMT_REG here), and the generic
++	 * trampoline still finds the argument right after the call instruction (it reads it at
++	 * return address - 5 + 5).
++	 */
++	use_far = !amd64_is_imm32 ((gint64)tramp - ((gint64)code + 5));
++	if (use_far) {
++		*code++ = 0xff;
++		*code++ = 0x15;
++		*(guint32*)code = arg_size;
++		code += 4;
++	} else {
++		amd64_call_code (code, tramp);
++	}
+ 	/* The trampoline code will obtain the argument from the instruction stream */
+ 	if ((((guint64)arg1) >> 32) == 0) {
+ 		*code = 0x4;
+@@ -647,6 +667,10 @@ mono_arch_create_specific_trampoline (gpointer arg1, MonoTrampolineType tramp_ty
+ 		*(guint64*)(code + 1) = (gint64)arg1;
+ 		code += 9;
+ 	}
++	if (use_far) {
++		*(guint64*)code = (guint64)tramp;
++		code += 8;
++	}
+ 
+ 	g_assert ((code - buf) <= size);
+ 
