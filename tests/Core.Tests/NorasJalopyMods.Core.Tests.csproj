@@ -13,6 +13,10 @@
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Pure rules of the debug console (no Unity calls); the console itself is built only into dev builds. -->
+    <Compile Include="../../src/Console/**/*.Rules.cs" Link="Console/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../../src/Core/NorasJalopyMods.Core.csproj" />
     <!-- Built first; the game-data tests patch against its output. Not referenced (net35, Unity). -->
     <ProjectReference Include="../../src/Game/NorasJalopyMods.Game.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />

@@ -10,7 +10,7 @@ How the app changes the game and how the parts fit together. The game behavior b
 | `src/Core` | `NorasJalopyMods.Core.dll` (net48 for the app, net10.0 for the tests) | the app | game folder and its state, backups, save changes, the patcher (Mono.Cecil) |
 | `src/Game` | `NorasJalopyMods.Game.dll` (net35) | the game (Unity 4.5, Mono, .NET 2.0/3.5 profile) | all mod logic; reads `mods.ini` |
 | `src/Shared` | compiled into Core and Game | both | what app and game agree on: the mod catalog with its rules and view, the mod selection (`ModSettings`, which writes `mods.ini`), the `mods.ini` keys and format, the `keys.ini` action table and format, log levels, version text, and the World info and Route info texts |
-| `src/Console` | compiled into Game only with `-p:DevConsole=true` | the game | the debug console of local test builds ([dev-console.md](dev-console.md)) |
+| `src/Console` | compiled into Game only with `-p:DevConsole=true` | the game | the debug console of local test builds ([dev-console.md](dev-console.md)); its pure `*.Rules.cs` are also linked into the tests |
 
 `src/Game` is built against the original game DLLs (`UnityEngine.dll`, `Assembly-UnityScript.dll`). They are not part of the repository; the build reads them from the folder in the MSBuild property `GameManaged` (see the README).
 

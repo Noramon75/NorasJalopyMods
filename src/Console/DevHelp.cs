@@ -28,7 +28,9 @@ namespace NorasJalopyMods
         {
             new Entry("help", "help [command]", "this list, or one command explained",
                 "help: every command with its short form",
-                "help <command>: the command with its options, e.g. help tp"),
+                "help <command>: the command with its options, e.g. help tp",
+                "F7 (console closed) runs the lines of %APPDATA%\\NorasJalopyMods\\shortcut.txt in order;",
+                "empty lines and lines starting with # are skipped; without commands: <no shortcut defined>."),
             new Entry("state", "state", "scene, player, car, route, town, time",
                 "Prints the scene and time scale, the player's position (on foot or seated), the car's",
                 "position, speed and engine, the route level (out or home), the chosen route, the weather,",

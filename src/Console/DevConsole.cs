@@ -13,7 +13,8 @@ namespace NorasJalopyMods
     //   it is open the game is paused (Time.timeScale 0) and mouse look and the player's clicks
     //   (MouseLook, DragRigidbody) are off, so typing does not act in the game;
     // - the file %APPDATA%\NorasJalopyMods\commands.txt: lines appended to it while the game runs
-    //   are run in order (read four times a second; what the file held at the start is skipped).
+    //   are run in order (read four times a second; what the file held at the start is skipped);
+    // - F7 (console closed): the lines of shortcut.txt next to it, in order (DevShortcutRules).
     // Every command and its result go to the log (Info, "dev: ") and to dev-output.txt next to it.
     // Start without animations: after a load (and after a town change, DevCommands) the player
     // lies asleep in bed (mainMenu.isAsleep), the eyelids (mainMenu.topEyeLid and bottomEyeLid, the
@@ -42,6 +43,8 @@ namespace NorasJalopyMods
 
         string inbox;
         string outbox;
+        string shortcut;
+        const float ShortcutNoteSeconds = 5f;
         long read;
         float nextPoll;
         bool open;
@@ -78,8 +81,9 @@ namespace NorasJalopyMods
             Directory.CreateDirectory(folder);
             inbox = Path.Combine(folder, "commands.txt");
             outbox = Path.Combine(folder, "dev-output.txt");
+            shortcut = Path.Combine(folder, DevShortcutRules.FileName);
             read = File.Exists(inbox) ? new FileInfo(inbox).Length : 0;
-            Output("console ready (^ or F8 opens it; commands.txt is read), scene " + Application.loadedLevelName + "; type help");
+            Output("console ready (^ or F8 opens it; commands.txt is read; F7 runs shortcut.txt), scene " + Application.loadedLevelName + "; type help");
         }
 
         void OnLevelWasLoaded(int level)
@@ -107,6 +111,11 @@ namespace NorasJalopyMods
             {
                 KeyCode key = TogglePressed();
                 if (key != KeyCode.None) { SetOpen(true); toggledAt = Time.realtimeSinceStartup; Output("console opened (" + key + ")"); }
+            }
+            if (!open && Input.GetKeyDown(KeyCode.F7))
+            {
+                try { RunShortcut(); }
+                catch (Exception e) { Output(DevShortcutRules.FileName + ": " + e.Message); }
             }
             if (Time.realtimeSinceStartup >= nextPoll)
             {
@@ -286,6 +295,23 @@ namespace NorasJalopyMods
                 string line = raw.Trim();
                 if (line.Length > 0) { Run(line); }
             }
+        }
+
+        // F7: the commands of shortcut.txt (DevShortcutRules), in order, as the inbox runs its lines.
+        void RunShortcut()
+        {
+            string text = File.Exists(shortcut) ? File.ReadAllText(shortcut, Encoding.UTF8) : null;
+            List<string> commands = DevShortcutRules.Commands(text);
+            if (commands.Count == 0)
+            {
+                Output(DevShortcutRules.Undefined);
+                MessageOverlay.AddNote(DevShortcutRules.Undefined, Time.realtimeSinceStartup, ShortcutNoteSeconds);
+                return;
+            }
+            string started = "shortcut (F7): " + commands.Count + (commands.Count == 1 ? " command" : " commands");
+            Output(started);
+            MessageOverlay.AddNote(started, Time.realtimeSinceStartup, ShortcutNoteSeconds);
+            foreach (string line in commands) { Run(line); }
         }
 
         void Run(string line)
