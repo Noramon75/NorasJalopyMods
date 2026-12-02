@@ -144,6 +144,17 @@ namespace NorasJalopyMods.Core
             return null;
         }
 
+        // Index of the local an ldloc instruction loads, or null.
+        internal static int? LoadedLocal(Instruction ins)
+        {
+            if (ins.OpCode == OpCodes.Ldloc_0) { return 0; }
+            if (ins.OpCode == OpCodes.Ldloc_1) { return 1; }
+            if (ins.OpCode == OpCodes.Ldloc_2) { return 2; }
+            if (ins.OpCode == OpCodes.Ldloc_3) { return 3; }
+            if ((ins.OpCode == OpCodes.Ldloc_S || ins.OpCode == OpCodes.Ldloc) && ins.Operand is VariableDefinition v) { return v.Index; }
+            return null;
+        }
+
         internal static bool IsField(Instruction ins, OpCode op, string type, string field) =>
             ins.OpCode == op && ins.Operand is FieldReference f && f.DeclaringType.Name == type && f.Name == field;
 

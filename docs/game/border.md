@@ -1,12 +1,13 @@
 # Border
 
-Mods of the border control (`src/Game/Border`): No border search, No border fines, Ignore stolen goods, and the border automation (Automatic passport handover, Automatic fine payment, Drive on after border control). Facts are derived from the code and the scene data of game 1.0. No illegal goods and Stolen goods stay change the world rather than the border control and are in [world.md](world.md); the automatic route choice at the border is in [route.md](route.md); the wallet in [economy.md](economy.md).
+Mods of the border control (`src/Game/Border`): No border search, No border fines, Ignore stolen goods, the border automation (Automatic passport handover, Automatic fine payment, Drive on after border control), and Fix: Roof rack baskets in the border search. Facts are derived from the code and the scene data of game 1.0. No illegal goods and Stolen goods stay change the world rather than the border control and are in [world.md](world.md); the automatic route choice at the border is in [route.md](route.md); the wallet in [economy.md](economy.md).
 
 ## Fines and searches in the game
 
 - Driving fines: `CarLogic.penaltyFare` rises by 10 for each red light (`TrafficLightPenalty`) and each collision with another car faster than `CarCollisions.fineVelocity`; the border charges it (`DrivingFine`), also when the guard does not search. It also raises the chance of a search. It is not saved.
 - Goods: the boot and crate searches (`PerformBootSearch`, `PerformCrateSearch`) take away banned trade goods and unpaid items and count them (an item that is not a trade good and has `ObjectPickup.isPurchased` false counts as stolen; Ignore stolen goods makes the searches read it as paid, so stolen goods stay, cost nothing, and the guard says nothing about them); `BannedGoodsSearch` then charges 10 per item. Without enough money the fine is owed at the next border (`RepayFine`, not saved).
 - What the boot search sees: `PerformBootSearch` looks only at the items lying directly in the boot's single slots (`InventoryLogic.inventorySlots`) and, in the large slots (`slot3x2x3`), only into baskets (object ID 210). An item that takes a larger slot is never checked, whether stolen or banned.
+- With a roof rack fitted (`ExtraUpgrades.roofRackInstalled`) it checks the roof's single slots the same way; its loop over the roof's baskets reads the boot's large slots instead ([Fix: Roof rack baskets in the border search](#fix-roof-rack-baskets-in-the-border-search)).
 
 Karma, the overnight swap of stolen goods, is separate from the border: [world.md](world.md#stolen-goods-stay).
 
@@ -76,3 +77,14 @@ Source: `src/Game/Border/QolBorderDriveOn.cs`, `src/Game/Border/QolBorderDriveOn
   - With debug messages on, the lines start with `Drive on after border control:`: `border released the car`, `driving mode entered`, and `driving mode not entered (…)` with the reason (`not in the driver's seat`, `engine off`, `already driving`, `border`, `handbrake blocked`, `handbrake lever busy`); while it waits, the log gets `waiting (…)`.
 
 - Search odds, fine amounts, achievements, and the other border mods are untouched.
+
+## Fix: Roof rack baskets in the border search
+
+Source: `src/Game/Border/FixBorderRoofSearch.cs`, `src/Game/Border/FixBorderRoofSearch.Patch.cs`.
+
+Game behavior behind the mod Fix: Roof rack baskets in the border search (`BorderRoofSearchFix`), from the code of game 1.0.
+
+- With a roof rack, `BorderLogic.PerformBootSearch` runs its basket loop a second time for the roof: the loop counts up to the roof's number of large slots (`roofInventory`'s `InventoryLogic.slot3x2x3`) but reads `bootInventory`'s `slot3x2x3[m]`. Boot and roof have four large slots each, so the index stays in range.
+- The boot's baskets are therefore searched twice. The guard's removal (`ObjectPickup.BorderRemoveFromInventory`, a coroutine) has not taken a found good out of the basket yet when the second loop runs, so each banned good in a boot basket counts twice in `bannedGoodsFound`, and `BannedGoodsSearch` charges 20 instead of 10 for it. Baskets on the roof rack are never searched: banned and stolen goods in them pass.
+- The fix passes the roof's inventory to that loop (`FixBorderRoofSearch.Inventory` after the loop's `ldloc bootInventory`), so the boot's baskets count once and the roof's are searched. In the roof's basket loop the game checks for unpaid items only among trade goods that are not banned (the check sits inside the trade-good branch, unlike in the boot's loop), so an unpaid item that is not a trade good passes in a roof basket also with the fix.
+- `BorderLogic.WineAchievementCheck`, which counts banned goods for the Smuggler achievement (6 or more passed unchecked), has the same loop; the fix leaves it unchanged, since achievement logic changes only in a mod made for it.

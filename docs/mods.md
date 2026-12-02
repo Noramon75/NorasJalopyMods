@@ -11,6 +11,12 @@ The mods of Noras Jalopy Mods for Jalopy 1.0, by tab of the app and, inside a ta
 | [Fix: Pre-compile game code](game/menu.md#fix-pre-compile-game-code) ⚠ | compiles the game's code at the title screen, against crashes of the game's runtime; the game takes about 5 seconds longer to load |
 | [Fix: Oil mix when skipping the tutorial](game/menu.md#fix-oil-mix-when-skipping-the-tutorial) | a new game started with Skip Tutorial gets the optimal oil mix in the tank, not the rich one |
 
+### Border
+
+| Mod | What it does |
+|---|---|
+| [Fix: Roof rack baskets in the border search](game/border.md#fix-roof-rack-baskets-in-the-border-search) | the border search looks into the baskets on the roof rack and counts the baskets in the boot once; the game searches the boot's baskets twice (twice the fine) and never the roof's |
+
 ### Car
 
 | Mod | What it does |

@@ -50,6 +50,7 @@ namespace NorasJalopyMods
         public const string CarburettorPuristFix = "CarburettorPuristFix";
         public const string WaterTankWarningFix = "WaterTankWarningFix";
         public const string BatteryWarningFix = "BatteryWarningFix";
+        public const string BorderRoofSearchFix = "BorderRoofSearchFix";
         public const string AutoDialogs = "AutoDialogs";
         public const string NoDialogsUncle = "NoDialogs.Uncle";
         public const string NoDialogsReception = "NoDialogs.Reception";
