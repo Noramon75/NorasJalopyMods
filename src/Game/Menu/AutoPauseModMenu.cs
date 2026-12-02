@@ -147,7 +147,7 @@ namespace NorasJalopyMods
             catch (Exception e)
             {
                 Log(Level.Error, "mod menu: build failed: " + e);
-                if (root != null) { Destroy(root); root = null; }
+                Discard();
                 return;
             }
             menu.isPaused = PausedHere;
@@ -179,7 +179,6 @@ namespace NorasJalopyMods
             pages.Show(0);
             title.SetText(MenuTitle);
             pageButton.Show(false);
-            back.Place(0f, AutoPauseLayout.ButtonsY);
             SetStatus(message = "");
             Refresh();
         }
@@ -193,9 +192,19 @@ namespace NorasJalopyMods
             title.SetText(MenuTitle + ": " + view.Tabs[a].Title);
             pageButton.Show(list.Count > 1);
             pageButton.SetText("Page " + (page + 1) + "/" + list.Count);
-            back.Place(list.Count > 1 ? 100f : 0f, AutoPauseLayout.ButtonsY);
             SetStatus(message = "");
             Refresh();
+        }
+
+        // After a failed Build: the half-built pages and their lists go, so the next click builds
+        // them from scratch instead of adding to stale indexes.
+        void Discard()
+        {
+            if (root != null) { Destroy(root); root = null; }
+            pages.Clear();
+            areaPages.Clear();
+            areaRows.Clear();
+            bindings.Clear();
         }
 
         void Build()
@@ -216,10 +225,13 @@ namespace NorasJalopyMods
             title.Place(0f, ui[0].transform.localPosition.y);
             status = MenuRow.Text(text, r, "NJM_ModMenuStatus");
             status.Centred(StatusY, Mathf.RoundToInt(width - 2 * Margin));
+            // Back and Page stay at the places of the option page's Zurück and Akzeptieren on every
+            // page, so a second click on Back at the same spot leads back another level.
             back = MenuRow.Button(ui[9].transform, r, "NJM_ModMenuBack");
+            back.Place(ui[9].transform.localPosition.x, AutoPauseLayout.ButtonsY);
             back.Click.Clicked = () => backRequested = true;
             pageButton = MenuRow.Button(ui[7].transform, r, "NJM_ModMenuPage");
-            pageButton.Place(-100f, AutoPauseLayout.ButtonsY);
+            pageButton.Place(ui[7].transform.localPosition.x, AutoPauseLayout.ButtonsY);
             pageButton.Click.Clicked = () => { if (area >= 0) { ShowArea(area, (areaPage + 1) % areaPages[area].Count); } };
 
             // The overview: one row per area, then a short legend of the row markers.

@@ -157,7 +157,7 @@ namespace NorasJalopyMods
             catch (Exception e)
             {
                 Log(Level.Error, "title mod menu: build failed: " + e);
-                if (root != null) { Destroy(root); root = null; }
+                Discard();
                 return;
             }
             // As the book's OpenOptionsCredits: the main page off, the sub page on.
@@ -217,6 +217,17 @@ namespace NorasJalopyMods
             pageButton.SetText("PAGE " + (page + 1) + "/" + list.Count);
             SetStatus(message = "");
             Refresh();
+        }
+
+        // After a failed Build: the half-built pages and their lists go, so the next click builds
+        // them from scratch instead of adding to stale indexes.
+        void Discard()
+        {
+            if (root != null) { Destroy(root); root = null; }
+            pages.Clear();
+            areaPages.Clear();
+            areaRows.Clear();
+            bindings.Clear();
         }
 
         void Build()

@@ -137,6 +137,13 @@ namespace NorasJalopyMods
 
         public GameObject this[int i] { get { return pages[i]; } }
 
+        // Forgets the pages (their objects are destroyed with their parent).
+        public void Clear()
+        {
+            pages.Clear();
+            Shown = -1;
+        }
+
         public void Show(int n)
         {
             for (int p = 0; p < pages.Count; p++) { if (pages[p] != null) { pages[p].SetActive(p == n); } }
