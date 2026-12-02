@@ -181,6 +181,9 @@ namespace NorasJalopyMods
                 spawnedAt = -1f;
                 countsDone = 0;
                 crateCount = lockedCount = wreckCount = 0;
+                // A route chosen right after another one (the debug console's route create closes
+                // one and locks the next in the same frame) must not keep the previous stop-off.
+                spawnedKind = -1;
             }
             catch (Exception e) { Log(Level.Error, "world info: " + e.Message); }
         }
