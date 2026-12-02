@@ -338,7 +338,9 @@ namespace NorasJalopyMods.App
 
         TabPage BuildGameTab()
         {
-            var page = new TabPage("Game") { Padding = new Padding(12), UseVisualStyleBackColor = true };
+            // AutoScroll: a scroll bar when the rows are taller than the page (larger Windows scaling,
+            // more tabs under Mods active), as the mod tabs have.
+            var page = new TabPage("Game") { Padding = new Padding(12), UseVisualStyleBackColor = true, AutoScroll = true };
             var table = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 2 };
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
