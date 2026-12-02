@@ -5,7 +5,7 @@ One document per entity folder of `src/Game`: the game behavior the entity's mod
 | Document | Folder | Mods |
 |---|---|---|
 | [car.md](car.md) | `src/Game/Car` | No engine wear or window cracks, No tyre wear, Unlimited fuel and oil, Unlimited water, Unlimited battery charge, No battery drain while the engine runs, Car never dirty, No particles from the car, Map distance on odometer, Odometer fix, Automatic ignition, Close boot and bonnet when driving off, Close doors when driving off, Insert the key when getting in, Wing mirror position, Paint the whole car, Laika driver, Camera views, Camera views: instruments |
-| [driving.md](driving.md) | `src/Game/Driving` | Less slope braking, Minimum uphill speed, High acceleration, No tilt in mid-air |
+| [driving.md](driving.md) | `src/Game/Driving` | Less slope braking, Minimum uphill speed, Less tipping in fast bends, High acceleration, No tilt in mid-air |
 | [border.md](border.md) | `src/Game/Border` | No border search, No border fines, Ignore stolen goods, Automatic passport handover, Automatic fine payment, Drive on after border control |
 | [route.md](route.md) | `src/Game/Route` | Automatic route selection, Close map after route selection, Route info, Reroll routes |
 | [world.md](world.md) | `src/Game/World` | World info, Door icons, Open all doors, Scrapyard gate always works, No illegal goods, Stolen goods stay, Weather, Fixed time of day, Longer view distance, ??? |

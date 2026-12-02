@@ -76,6 +76,7 @@ The fixes are switched together: one "Select all" switches all of them on or off
 |---|---|
 | [Less slope braking](game/driving.md#less-slope-braking) ⚠ | uphill up to half again as much power; flat top speed unchanged |
 | [Minimum uphill speed](game/driving.md#minimum-uphill-speed) ⚠ | below 30 km/h up to twice the power uphill |
+| [Less tipping in fast bends](game/driving.md#less-tipping-in-fast-bends) | the car rolls over less easily: beyond a lean of 5 degrees against the road it is held back about its long axis; speed, acceleration, and steering unchanged |
 
 ### Items
 

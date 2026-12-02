@@ -32,6 +32,13 @@ Source: `src/Game/Driving/CheatHighAcceleration.cs`, `src/Game/Driving/CheatHigh
 - The physical slope force (`mass × 9.81 × slope × wheel radius / driven wheels`) is not added back: the slope reading jumps on every pothole, kerb, or ridge, and that force is many times the game's small constant drive force, so the car would shoot forward on every bump, climb with far too much power, and go faster than the game's engine sound table allows (`IndexOutOfRangeException` in `CarControleScript.EngineSound`).
 - `WheelScriptPC.TorqueControle` does not set the torque in every step (handbrake on, nobody driving), so the mods raise only a torque the game set in this step and otherwise put the game's last value back; adding to their own result every step would accumulate.
 
+## Less tipping in fast bends
+
+Source: `src/Game/Driving/QolLessTipping.cs`, `src/Game/Driving/QolLessTipping.Info.cs`, `src/Game/Driving/QolLessTipping.Rules.cs`.
+
+- The car's body (`FrameHolder`, mass 2400) has its centre of mass at about (0, -1.52, 1.25) in its own space, below the wheels' centres (-1.11, radius 0.55); there is no anti-roll bar (`Antiroll_Bar` is not on the car), and the springs (9000, damper 100, travel 0.18) rest on their stops under the body's weight. The wheels' sideways friction curve keeps rising past its extremum (extremum 450 at the front and 150 at the rear at slip 5, asymptote 1000 at slip 10, stiffness 1.65), so the harder the car slides sideways, the harder the wheels pull. Steering with the throttle held near top speed (above about 140 km/h with High acceleration) lifts the inner wheels and rolls the car over; steering alone, without throttle, leans it by about 5 degrees.
+- Less tipping in fast bends (`LessTipping`): a component on the car's rigidbody, attached from `SceneStart.Attach` for every game scene (no patch site of its own) and active while the switch is on, so it applies at once. Each physics step it takes the road's up as the mean ground normal of the wheels that touch it (`WheelCollider.GetGroundHit`), and the car's roll as the angle from it to the car's up about the car's long axis. Up to 5 degrees nothing happens. Beyond, an angular acceleration about the long axis holds the roll back: 60 rad/s² per radian beyond the limit, plus 8 times the roll speed while the car rolls further out, at most 25 rad/s² (`QolLessTippingRules`). A banked road or a slope is not taken for roll. Without ground contact nothing is done, so a car on its side is not turned back up. Speed, acceleration, and steering stay the game's; the car still slides when it is steered too hard.
+
 ## No tilt in mid-air
 
 Source: `src/Game/Driving/CheatNoAirTilt.cs`, `src/Game/Driving/CheatNoAirTilt.Info.cs`.

@@ -86,6 +86,7 @@ namespace NorasJalopyMods
         public const string ScrapyardGate = "ScrapyardGate";
         public const string SlopeAssist = "SlopeAssist";
         public const string MinUphillSpeed = "MinUphillSpeed";
+        public const string LessTipping = "LessTipping";
         public const string HighAcceleration = "HighAcceleration";
         public const string NoAirTilt = "NoAirTilt";
         public const string OdometerFix = "OdometerFix";
