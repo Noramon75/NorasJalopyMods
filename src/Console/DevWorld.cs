@@ -76,6 +76,10 @@ namespace NorasJalopyMods
         }
 
         // The nearest shop's goods within ShopRange: tyres by kind and hardness, the rest by name.
+        static int Len(Array a) { return a == null ? 0 : a.Length; }
+        static int Len<T>(List<T> l) { return l == null ? 0 : l.Count; }
+        static int[] ToArray(IEnumerable<int> values) { return new List<int>(values).ToArray(); }
+
         internal static string Goods()
         {
             Vector3 from = PlayerPosition();
@@ -123,6 +127,14 @@ namespace NorasJalopyMods
             sb.Append(shop != null && IsPetrol(shop) ? "petrol station " : "shop ").Append(store.transform.root == store.transform ? store.name : store.transform.root.name + "/" + store.name)
                 .Append(" at ").Append(DevCommands.At(store.transform.position)).Append(", ").Append(distance.ToString("0", CultureInfo.InvariantCulture))
                 .Append(" units, country ").Append(store.countryCode).Append(", ").Append(list.Count).Append(" kinds");
+            // The places per kind (what the shop stock switches fill at "full") and the trade goods' tiers.
+            sb.Append("\nplaces: petrol cans ").Append(Len(store.gasCanSpawnLocs)).Append(", repair kits ").Append(Len(store.repairKitSpawnLocs))
+                .Append(", tyre repair kits ").Append(Len(store.tyreRepairKitSpawnLocs)).Append(", water ").Append(Len(store.waterSpawnLocs)).Append(" (game ").Append(store.waterMin).Append("..").Append(store.waterMax - 1)
+                .Append("), oil ").Append(Len(store.oilSpawnLocs)).Append(" (game ").Append(store.oilMin).Append("..").Append(store.oilMax - 1)
+                .Append("), tyres road ").Append(Len(store.onRoadTyreSpawnLocs)).Append(" wet ").Append(Len(store.wetTyreSpawnLocs)).Append(" off-road ").Append(Len(store.offRoadTyreSpawnLocs))
+                .Append(", goods ").Append(Len(store.supplySpawnLocs1)).Append('/').Append(Len(store.supplySpawnLocs2)).Append('/').Append(Len(store.supplySpawnLocs3))
+                .Append('/').Append(Len(store.supplySpawnLocs4)).Append('/').Append(Len(store.supplySpawnLocs5)).Append('/').Append(Len(store.supplySpawnLocs6))
+                .Append(" tiers ").Append(store.supplyCatalogueState == null ? "-" : string.Join("/", Array.ConvertAll(ToArray(store.supplyCatalogueState), x => x.ToString(CultureInfo.InvariantCulture))));
             for (int i = 0; i < list.Count && i < MaxLines - 1; i++)
             {
                 Good g = list[i];

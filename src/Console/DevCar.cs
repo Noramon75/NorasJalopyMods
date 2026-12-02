@@ -71,6 +71,8 @@ namespace NorasJalopyMods
             if (a.Length == 1) { return State(car, perf); }
             if (a.Length == 4 && a[1].ToLowerInvariant() == "drop") { return Drop(car, a[2], a[3]); }
             if (a.Length == 3 && a[1].ToLowerInvariant() == "xray") { return Xray(car, a[2].ToLowerInvariant() == "on"); }
+            if (a.Length == 2 && a[1].ToLowerInvariant() == "physics") { return PhysicsReport(car); }
+            if (a.Length == 3 && a[1].ToLowerInvariant() == "roll") { return Roll(car, a[2]); }
             if (a.Length != 3) { return DevHelp.Usage("car"); }
             float n;
             if (!float.TryParse(a[2], NumberStyles.Float, CultureInfo.InvariantCulture, out n)) { return "not a number: " + a[2]; }
@@ -257,6 +259,77 @@ namespace NorasJalopyMods
             body.angularVelocity = body.transform.forward * s;
             DevConsole.Instance.StartCoroutine(SampleTilt(body));
             return "car lifted " + Num(h) + " units, rolling at " + Num(s) + " rad/s";
+        }
+
+        // "car physics": what decides how easily the car rolls over: the body's mass, centre of mass
+        // and inertia, each wheel collider's place (in the body's space), radius, suspension, and
+        // friction, and the anti-roll bars (Antiroll_Bar) below the body.
+        static string PhysicsReport(CarLogic car)
+        {
+            Rigidbody body = Scene.Body(car.transform);
+            if (body == null) { return "no car body"; }
+            var sb = new StringBuilder();
+            sb.Append("body ").Append(body.name).Append(", mass ").Append(Num(body.mass)).Append(", centre of mass ").Append(body.centerOfMass.ToString("F3"))
+              .Append(", inertia ").Append(body.inertiaTensor.ToString("F0")).Append(" rotated ").Append(body.inertiaTensorRotation.eulerAngles.ToString("F0"))
+              .Append(", drag ").Append(Num(body.drag)).Append(", angular drag ").Append(Num(body.angularDrag)).Append(", max angular velocity ").Append(Num(body.maxAngularVelocity));
+            foreach (WheelCollider w in body.GetComponentsInChildren(typeof(WheelCollider), true))
+            {
+                Vector3 at = body.transform.InverseTransformPoint(w.transform.TransformPoint(w.center));
+                JointSpring spring = w.suspensionSpring;
+                WheelFrictionCurve side = w.sidewaysFriction, fwd = w.forwardFriction;
+                sb.Append("\nwheel ").Append(w.name).Append(" at ").Append(at.ToString("F3")).Append(", radius ").Append(Num(w.radius)).Append(", mass ").Append(Num(w.mass))
+                  .Append(", suspension ").Append(Num(w.suspensionDistance)).Append(" spring ").Append(Num(spring.spring)).Append(" damper ").Append(Num(spring.damper)).Append(" target ").Append(Num(spring.targetPosition))
+                  .Append(", sideways ext ").Append(Num(side.extremumSlip)).Append('/').Append(Num(side.extremumValue)).Append(" asym ").Append(Num(side.asymptoteSlip)).Append('/').Append(Num(side.asymptoteValue)).Append(" stiff ").Append(Num(side.stiffness))
+                  .Append(", forward stiff ").Append(Num(fwd.stiffness)).Append(", grounded ").Append(w.isGrounded).Append(w.enabled ? "" : ", disabled");
+            }
+            Component[] bars = body.GetComponentsInChildren(typeof(Antiroll_Bar), true);
+            foreach (Antiroll_Bar bar in bars)
+            {
+                sb.Append("\nanti-roll bar on ").Append(bar.name).Append(": ").Append(bar.WheelL != null ? bar.WheelL.name : "-").Append(" / ").Append(bar.WheelR != null ? bar.WheelR.name : "-")
+                  .Append(", force ").Append(Num(bar.AntiRoll)).Append(bar.enabled ? "" : ", disabled");
+            }
+            if (bars.Length == 0) { sb.Append("\nno anti-roll bar"); }
+            return sb.ToString();
+        }
+
+        // "car roll <seconds>": every 0.1 s the car's speed, its roll (degrees about its forward axis,
+        // positive: leaning to its right) and pitch, and how many wheels touch the ground; then the
+        // largest roll and the fewest grounded wheels. For tipping tests while keys are held.
+        static string Roll(CarLogic car, string seconds)
+        {
+            Rigidbody body = Scene.Body(car.transform);
+            if (body == null) { return "no car body"; }
+            float s;
+            if (!float.TryParse(seconds, NumberStyles.Float, CultureInfo.InvariantCulture, out s) || s <= 0f || s > 120f) { return DevHelp.Usage("car"); }
+            if (DevConsole.Instance == null) { return "no console object"; }
+            DevConsole.Instance.StartCoroutine(SampleRoll(body, s));
+            return "car roll: sampling for " + Num(s) + " s";
+        }
+
+        static System.Collections.IEnumerator SampleRoll(Rigidbody body, float seconds)
+        {
+            Component[] wheels = body.GetComponentsInChildren(typeof(WheelCollider), false);
+            var sb = new StringBuilder("roll samples (t s: km/h roll pitch grounded):");
+            float start = Time.realtimeSinceStartup, maxRoll = 0f, atMax = 0f;
+            int fewest = wheels.Length;
+            while (Time.realtimeSinceStartup - start < seconds && body != null)
+            {
+                Transform t = body.transform;
+                float roll = Mathf.Asin(Mathf.Clamp(-Vector3.Dot(t.right, Vector3.up), -1f, 1f)) * Mathf.Rad2Deg;
+                if (Vector3.Dot(t.up, Vector3.up) < 0f) { roll = roll >= 0f ? 180f - roll : -180f - roll; }
+                float pitch = Mathf.Asin(Mathf.Clamp(Vector3.Dot(t.forward, Vector3.up), -1f, 1f)) * Mathf.Rad2Deg;
+                int grounded = 0;
+                foreach (WheelCollider w in wheels) { if (w.isGrounded) { grounded++; } }
+                float at = Time.realtimeSinceStartup - start;
+                if (Mathf.Abs(roll) > Mathf.Abs(maxRoll)) { maxRoll = roll; atMax = at; }
+                if (grounded < fewest) { fewest = grounded; }
+                sb.Append(' ').Append(at.ToString("0.0", CultureInfo.InvariantCulture)).Append(':').Append((body.velocity.magnitude * 3.6f).ToString("0", CultureInfo.InvariantCulture))
+                  .Append('/').Append(roll.ToString("0.0", CultureInfo.InvariantCulture)).Append('/').Append(pitch.ToString("0", CultureInfo.InvariantCulture)).Append('/').Append(grounded);
+                yield return new WaitForSeconds(0.1f);
+            }
+            sb.Append("\nroll: largest ").Append(maxRoll.ToString("0.0", CultureInfo.InvariantCulture)).Append(" degrees at ").Append(atMax.ToString("0.0", CultureInfo.InvariantCulture))
+              .Append(" s, fewest grounded wheels ").Append(fewest).Append(" of ").Append(wheels.Length);
+            DevConsole.Instance.Report(sb.ToString());
         }
 
         static System.Collections.IEnumerator SampleTilt(Rigidbody body)
