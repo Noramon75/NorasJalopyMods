@@ -1,6 +1,6 @@
 # Car
 
-Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the wing mirror, paint, the Laika driver, and the camera views. Facts are derived from the code and the scene data of game 1.0.
+Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the wing mirror, paint, the Laika driver, the camera views, and Fix: Removed tyres in the save. Facts are derived from the code and the scene data of game 1.0.
 
 ## No engine wear or window cracks, No tyre wear, Unlimited fuel and oil, Unlimited water, Unlimited battery charge
 
@@ -193,3 +193,13 @@ Behavior of the mod Camera views: instruments (`CameraHud`, needs Camera views) 
 - Each element stands parallel to the screen and is pressed flat along the camera's forward, so it shows like a picture wherever it is on the screen; its place, tilt, and size are set per element (debug console `hud`).
 - The copies are drawn without the scene's lights, as bright as a face the sun shines on straight: texture times material colour times 2 (Unity 4 lights with twice the light's colour). The dial faces are dark in the texture (white scale and numbers); the rings get the shades of the lit ring in the cockpit.
 - Timing (Unity 4.5): a renderer switched on in a camera's `OnPreCull` was not drawn in that frame, and under the flattening scale not at all in the view behind the car; so the elements are shown, hidden, and synced in `LateUpdate`, and only placed in `OnPreCull`. The HUD code uses no generic collections over value types (`List<Vector3>`, `Dictionary<string, Vector3>`), which the runtime compiles only when first used, here at the first outside view, and late compiled code can crash the game ([menu.md](menu.md#fix-pre-compile-game-code)).
+
+## Fix: Removed tyres in the save
+
+Source: `src/Game/Car/FixTyreSave.cs`, `src/Game/Car/FixTyreSave.Patch.cs`.
+
+Game behavior behind the mod Fix: Removed tyres in the save (`TyreSaveFix`), from the code of game 1.0.
+
+- Saving (`mainMenu.SaveData`) writes each wheel's tyre ID, compound, condition, and purist flag (`flWheelID`, `flCompoundID`, `flWheelCondition`, `flTyrePurist`, and `fr…`, `rl…`, `rr…`). When a hub has no tyre (`CarPerformance.frontLeftTyre` and so on is null) it saves 222: for the front wheels as the tyre ID, for the rear wheels under the condition key (`rlWheelCondition`, `rrWheelCondition`, an int under a key that is loaded as a float); the rear tyre IDs keep the value of an earlier save.
+- Loading (`mainMenu`, then `CarPerformance.LoadTyreComponents`) puts a tyre of the saved type on every hub whose tyre ID is not 0 (an ID past the catalogue, such as 222, gives type 1) and, at 0, removes the tyre and puts bricks under the hub (the car becomes kinematic). With the 222 a removed tyre therefore came back after loading: at the front as type 1, at the rear as the removed tyre; the rear condition then failed to load ("Easy Save 2 Error: The data you are trying to load does not match the Load method"), so the tyre came back at full condition, while the removed tyre itself was still in the inventory.
+- With the fix a missing tyre is saved as tyre ID 0 under the tyre ID key (`FixTyreSave.SaveMissing` in place of the four `ES2.Save(222, …)`), and `FixTyreSave.BeforeLoad` reads a 222 as tyre ID of an older save as 0. The loader then puts bricks under that hub, as the game does for ID 0. A rear wheel saved by the game without the fix keeps its stale ID (the save does not say that the tyre was removed).
