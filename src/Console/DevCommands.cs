@@ -1383,7 +1383,7 @@ namespace NorasJalopyMods
         {
             Rigidbody[] all = body.GetComponentsInChildren<Rigidbody>(true);
             var wasKinematic = new bool[all.Length];
-            for (int i = 0; i < all.Length; i++) { wasKinematic[i] = all[i].isKinematic; all[i].velocity = Vector3.zero; all[i].angularVelocity = Vector3.zero; all[i].isKinematic = true; }
+            for (int i = 0; i < all.Length; i++) { wasKinematic[i] = all[i].isKinematic; if (!wasKinematic[i]) { all[i].velocity = Vector3.zero; all[i].angularVelocity = Vector3.zero; } all[i].isKinematic = true; }
             body.transform.rotation = upright;
             body.transform.position = target;
             for (int step = 0; step < SettleSteps; step++) { yield return new WaitForFixedUpdate(); }
@@ -1636,8 +1636,12 @@ namespace NorasJalopyMods
         {
             if (body != null)
             {
-                body.velocity = Vector3.zero;
-                body.angularVelocity = Vector3.zero;
+                // A kinematic body (the seated player) takes no velocity; PhysX logs an error for it.
+                if (!body.isKinematic)
+                {
+                    body.velocity = Vector3.zero;
+                    body.angularVelocity = Vector3.zero;
+                }
                 body.position = target;
             }
             t.position = target;
