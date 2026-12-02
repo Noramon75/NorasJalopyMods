@@ -53,7 +53,7 @@ A mod's file is named by its kind and its `mods.ini` key (`ModKeys`): `Car/QolIn
 
 | Kind | Meaning |
 |---|---|
-| `Fix` | a fix of a game bug or crash, tab Stability & Fix (Fix: Odometer, Fix: Error in wreck generation, Fix: Pre-compile game code, Fix: Heavier car uses more fuel, Fix: Oil mix when skipping the tutorial, Fix: Item states in the save, Fix: Removed tyres in the save, Fix: Flickering lights option for the headlight, Fix: Original carburettor in the save, Fix: Water tank wear warning, Fix: Error with a flat battery, Fix: Roof rack baskets in the border search) |
+| `Fix` | a fix of a game bug or crash, tab Stability & Fix (Fix: Odometer, Fix: Error in wreck generation, Fix: Pre-compile game code, Fix: Heavier car uses more fuel, Fix: Oil mix when skipping the tutorial, Fix: Item states in the save, Fix: Removed tyres in the save, Fix: Flickering lights option for the headlight, Fix: Original carburettor in the save, Fix: Water tank wear warning, Fix: Error with a flat battery, Fix: Roof rack baskets in the border search, Fix: Roof rack baskets for the Bootlegger achievement) |
 | `Qol` | a mod of the tab QoL |
 | `Cheat` | a mod of the tab Cheat |
 | `Eco` | a mod of the tab Economy (Money with cents) |
@@ -156,6 +156,7 @@ Counts are those of game 1.0; any other count aborts the patch.
 | Fix: Error with a flat battery (`BatteryWarningFix`) | in `EngineComponent.BatteryDurabilityCalc`, `ldarg.0; call FixBatteryWarning.Dash` after the `GetComponent(typeof(ExtraUpgrades))` on the battery itself ([game/car.md](game/car.md#fix-error-with-a-flat-battery)) | 1 |
 | Fix: Roof rack baskets in the border search (`BorderRoofSearchFix`) | in `BorderLogic.PerformBootSearch`, `ldloc roofInventory; call FixBorderRoofSearch.Inventory` after the `ldloc bootInventory` of the roof loop's `slot3x2x3` read ([game/border.md](game/border.md#fix-roof-rack-baskets-in-the-border-search)) | 1 |
 | Dialog log (no switch) | prefix `AutoDialogLog.Line(this)` in `DialogueStuffs.StartTypeText(GameObject)` ([game/dialogs.md](game/dialogs.md#dialog-log)) | 1 |
+| Fix: Roof rack baskets for the Bootlegger achievement (`BootleggerRoofFix`) | in `BorderLogic.WineAchievementCheck`, `ldloc roofInventory; call FixBootleggerRoof.Inventory` after the `ldloc bootInventory` of the roof loop's `slot3x2x3` read ([game/border.md](game/border.md#fix-roof-rack-baskets-for-the-bootlegger-achievement)) | 1 |
 | Weather (`Weather.NoSun`, `.NoLightRain`, `.NoHeavyRain`, `.NoFog`) | in `RouteGenerator.GetPrecipitation`, the final `GetRoute1()` becomes `CheatWeather.Roll(this)`, which sets the four thresholds first | 1 |
 | No border fines (`NoBorderFines`) | in `CarLogic.TrafficLightPenalty` and `PenaltyUp`, `penaltyFare + 10` goes through `CheatNoBorderFines.Penalty`; prefix `CheatNoBorderFines.Search(this)` in `BorderLogic.BannedGoodsSearch` | 2 + 1 |
 | No illegal goods (`NoIllegalGoods`) | in `BorderLogic.PerformBootSearch` and `PerformCrateSearch`, `bannedNumber` in the comparisons goes through `CheatNoIllegalGoods.BannedNumber`; `SpawnSignage()` in the border's start coroutine becomes `CheatNoIllegalGoods.Signage(this)` | 6 + 1 |

@@ -1,6 +1,6 @@
 # Border
 
-Mods of the border control (`src/Game/Border`): No border search, No border fines, Ignore stolen goods, the border automation (Automatic passport handover, Automatic fine payment, Drive on after border control), and Fix: Roof rack baskets in the border search. Facts are derived from the code and the scene data of game 1.0. No illegal goods and Stolen goods stay change the world rather than the border control and are in [world.md](world.md); the automatic route choice at the border is in [route.md](route.md); the wallet in [economy.md](economy.md).
+Mods of the border control (`src/Game/Border`): No border search, No border fines, Ignore stolen goods, the border automation (Automatic passport handover, Automatic fine payment, Drive on after border control), Fix: Roof rack baskets in the border search, and Fix: Roof rack baskets for the Bootlegger achievement. Facts are derived from the code and the scene data of game 1.0. No illegal goods and Stolen goods stay change the world rather than the border control and are in [world.md](world.md); the automatic route choice at the border is in [route.md](route.md); the wallet in [economy.md](economy.md).
 
 ## Fines and searches in the game
 
@@ -87,4 +87,14 @@ Game behavior behind the mod Fix: Roof rack baskets in the border search (`Borde
 - With a roof rack, `BorderLogic.PerformBootSearch` runs its basket loop a second time for the roof: the loop counts up to the roof's number of large slots (`roofInventory`'s `InventoryLogic.slot3x2x3`) but reads `bootInventory`'s `slot3x2x3[m]`. Boot and roof have four large slots each, so the index stays in range.
 - The boot's baskets are therefore searched twice. The guard's removal (`ObjectPickup.BorderRemoveFromInventory`, a coroutine) has not taken a found good out of the basket yet when the second loop runs, so each banned good in a boot basket counts twice in `bannedGoodsFound`, and `BannedGoodsSearch` charges 20 instead of 10 for it. Baskets on the roof rack are never searched: banned and stolen goods in them pass.
 - The fix passes the roof's inventory to that loop (`FixBorderRoofSearch.Inventory` after the loop's `ldloc bootInventory`), so the boot's baskets count once and the roof's are searched. In the roof's basket loop the game checks for unpaid items only among trade goods that are not banned (the check sits inside the trade-good branch, unlike in the boot's loop), so an unpaid item that is not a trade good passes in a roof basket also with the fix.
-- `BorderLogic.WineAchievementCheck`, which counts banned goods for the Smuggler achievement (6 or more passed unchecked), has the same loop; the fix leaves it unchanged, since achievement logic changes only in a mod made for it.
+- `BorderLogic.WineAchievementCheck` has the same loop; [Fix: Roof rack baskets for the Bootlegger achievement](#fix-roof-rack-baskets-for-the-bootlegger-achievement) corrects it, since achievement logic changes only in a mod made for it.
+
+## Fix: Roof rack baskets for the Bootlegger achievement
+
+Source: `src/Game/Border/FixBootleggerRoof.cs`, `src/Game/Border/FixBootleggerRoof.Patch.cs` (the site search is shared with Fix: Roof rack baskets in the border search, `FixBorderRoofSearchPatch.RoofLoop`).
+
+Game behavior behind the mod Fix: Roof rack baskets for the Bootlegger achievement (`BootleggerRoofFix`), from the code of game 1.0.
+
+- The achievement Bootlegger ("Smuggle 6 bottles of wine through a single checkpoint", `ACH_CHAL_1`) is counted by `BorderLogic.WineAchievementCheck`. The no-search path (`NoSearch`) starts it when wine (trade good 0) is the banned good. It counts the banned goods in the boot's single slots, in the boot's baskets, on the roof rack's single slots, and in the roof's baskets; at 6 or more it sends `SmugglerAchievement` to the Steam object, which sets `SteamStatsAndAchievements._smuggledWine`; that script's achievement check unlocks the achievement from the flag later.
+- Its roof basket loop reads the boot's large slots (`bootInventory`'s `slot3x2x3[m]`), as in the border search: wine in the boot's baskets counts twice, wine in baskets on the roof rack not at all.
+- The fix passes the roof's inventory to that loop (`FixBootleggerRoof.Inventory`), so every bottle counts once wherever it lies.

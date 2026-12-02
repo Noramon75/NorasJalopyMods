@@ -8,7 +8,8 @@ namespace NorasJalopyMods
     // boot are searched twice, each banned good in them counted twice (twice the fine), and baskets
     // on the roof rack never (docs/game/border.md). Boot and roof have four such slots each, so the
     // wrong index never runs out of range. With the fix the second loop reads the roof's slots.
-    // The same slip in WineAchievementCheck (the Smuggler achievement's count) stays as it is.
+    // The same slip in WineAchievementCheck (the Bootlegger achievement's count) is fixed by its own
+    // mod, FixBootleggerRoof, since achievement logic changes only in a mod made for it.
     public static class FixBorderRoofSearch
     {
         static readonly ModSwitch on = new ModSwitch(ModKeys.BorderRoofSearchFix);

@@ -17,17 +17,21 @@ namespace NorasJalopyMods.Core
 
         internal static void Patch(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
         {
-            // BorderLogic.PerformBootSearch keeps both inventories in locals ("ldfld
-            // CarLogic::bootInventory; stloc", the same for roofInventory). After the roof's stloc,
-            // the "ldloc bootInventory" whose GetComponent<InventoryLogic>() reads slot3x2x3 gets
-            // "ldloc roofInventory; call FixBorderRoofSearch.Inventory" behind it.
-            var method = FindMethod(module, "BorderLogic", "PerformBootSearch");
+            counts["BorderRoofSearchFix"] = RoofLoop(module, "PerformBootSearch", refs.Get("FixBorderRoofSearch", "Inventory"));
+        }
+
+        // BorderLogic.PerformBootSearch and WineAchievementCheck (FixBootleggerRoofPatch) keep both
+        // inventories in locals ("ldfld CarLogic::bootInventory; stloc", the same for
+        // roofInventory). After the roof's stloc, the "ldloc bootInventory" whose
+        // GetComponent<InventoryLogic>() reads slot3x2x3 gets "ldloc roofInventory; call hook"
+        // behind it; hook(boot, roof) returns the inventory the loop reads.
+        internal static int RoofLoop(ModuleDefinition module, string name, MethodReference hook)
+        {
+            var method = FindMethod(module, "BorderLogic", name);
             var il = method.Body.GetILProcessor();
-            var hook = refs.Get("FixBorderRoofSearch", "Inventory");
-            var all = method.Body.Instructions.ToList();
             int? boot = null, roof = null;
             int sites = 0;
-            foreach (var ins in all)
+            foreach (var ins in method.Body.Instructions.ToList())
             {
                 if (IsField(ins, OpCodes.Ldfld, "CarLogic", "bootInventory") && ins.Next != null && boot == null) { boot = StoredLocal(ins.Next); continue; }
                 if (IsField(ins, OpCodes.Ldfld, "CarLogic", "roofInventory") && ins.Next != null && roof == null) { roof = StoredLocal(ins.Next); continue; }
@@ -39,7 +43,7 @@ namespace NorasJalopyMods.Core
                 il.InsertAfter(ins, il.Create(OpCodes.Ldloc, method.Body.Variables[roof.Value]));
                 sites++;
             }
-            counts["BorderRoofSearchFix"] = sites;
+            return sites;
         }
     }
 }
