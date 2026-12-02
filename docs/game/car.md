@@ -1,6 +1,6 @@
 # Car
 
-Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the wing mirror, paint, the Laika driver, the camera views, Fix: Removed tyres in the save, Fix: Flickering lights option for the headlight, and Fix: Original carburettor in the save. Facts are derived from the code and the scene data of game 1.0.
+Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the wing mirror, paint, the Laika driver, the camera views, Fix: Removed tyres in the save, Fix: Flickering lights option for the headlight, Fix: Original carburettor in the save, and Fix: Water tank wear warning. Facts are derived from the code and the scene data of game 1.0.
 
 ## No engine wear or window cracks, No tyre wear, Unlimited fuel and oil, Unlimited water, Unlimited battery charge
 
@@ -223,3 +223,14 @@ Game behavior behind the mod Fix: Original carburettor in the save (`Carburettor
 - Every part keeps whether it is the car's original part (`EngineComponent.puristCheck`); `mainMenu.SaveData` saves it per installed part (`carburettorPurist`, `batteryPurist`, `flTyrePurist`, …) and `EngineComponent.LoadConditionValues` loads it. Sleeping in a bed in Turkey with the original engine, carburettor, and the other parts unlocks the Purist achievement (`BedLogic`, Steam message `Purist`).
 - For the carburettor the loader checks `ES2.Exists("carburettorCoilPurist")`, a key that is never saved, before loading `carburettorPurist`, so after loading the carburettor kept the flag it was spawned with (debug console: saved `carburettorPurist` true, loaded `puristCheck` false).
 - With the fix the check uses `carburettorPurist` (`FixCarburettorPurist.Key`), and the carburettor loads its saved flag as the other parts do (saved true, loaded true).
+
+## Fix: Water tank wear warning
+
+Source: `src/Game/Car/FixWaterTankWarning.cs`, `src/Game/Car/FixWaterTankWarning.Patch.cs`.
+
+Game behavior behind the mod Fix: Water tank wear warning (`WaterTankWarningFix`), from the code of game 1.0.
+
+- Each part's wear check (`EngineComponent.*DurabilityCalc`, run at each wear update) sorts the part's condition: 0 red (the digital dash's red symbol, a leak for tanks), below 34 % of its durability orange, below 67 % the middle band, above that green; the dash's check at the ignition (`ExtraUpgrades.IgnitionCheckAllUI`) uses the same 34 % of the durability.
+- The water tank's check (`WaterTankDurabilityCalc`) takes 34 % and 67 % of its condition instead of its durability; a condition above 0 is then always above both, so the tank always counted as green: the orange warning that the ignition's check set went back to green at the next wear update (debug console: water tank at 0.9 of 3, dash state 1 after the start, 0 after `call WaterContainer EngineComponent WaterTankDurabilityCalc`), and a leak stopped.
+- With the fix the bands come from the durability (`FixWaterTankWarning.Base` in place of the two `condition` reads), so the orange warning stays (state 1 after the check).
+
