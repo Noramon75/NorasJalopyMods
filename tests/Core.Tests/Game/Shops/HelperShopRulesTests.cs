@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace NorasJalopyMods.Core.Tests
 {
     public class HelperShopRulesTests
@@ -18,15 +20,36 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Theory]
-        [InlineData(1, 0)]    // Random.Range(min, places + 1) with no places
-        [InlineData(2, 1)]
-        [InlineData(4, 3)]
-        [InlineData(5, 4)]
-        [InlineData(9, 4)]
-        [InlineData(0, 0)]
-        public void Tyre_count_is_four_but_never_above_the_places(int max, int expected)
+        [InlineData("game", 0, 6, 0)]      // the game's roll stays, even none
+        [InlineData("game", 3, 6, 3)]
+        [InlineData("", 2, 6, 2)]          // key missing: the game's roll
+        [InlineData("min", 0, 6, 1)]       // at least one
+        [InlineData("min", 4, 6, 4)]       // a higher roll stays
+        [InlineData("min", 0, 0, 0)]       // no place for it: none
+        [InlineData("min", 9, 4, 4)]       // never more than the places
+        [InlineData("max", 0, 6, 6)]       // every place
+        [InlineData("max", 2, 18, 18)]     // every place, above the game's own limits
+        [InlineData("max", 3, 0, 0)]
+        [InlineData("max", 0, -1, 0)]      // no places (Random.Range(0, places + 1) with max 0)
+        public void Stock_keeps_the_roll_makes_it_at_least_one_or_fills_every_place(string value, int roll, int places, int expected)
         {
-            Assert.Equal(expected, HelperShopRules.TyreCount(max));
+            Assert.Equal(expected, HelperShopRules.Stock(value, roll, places));
+        }
+
+        [Fact]
+        public void Every_shop_stock_switch_has_the_three_positions()
+        {
+            string[] keys = { ModKeys.ShopTyres, ModKeys.ShopPetrolCans, ModKeys.ShopRepairKits, ModKeys.ShopTyreRepairKits, ModKeys.ShopWater, ModKeys.ShopOil, ModKeys.ShopTradeGoods };
+            foreach (string key in keys)
+            {
+                ModInfo mod = ModCatalog.Current.Find(key);
+                Assert.NotNull(mod);
+                Assert.True(mod.ThreeWay, key);
+                Assert.Equal(new[] { "game", "min", "max" }, mod.Options.Select(o => o.Value));
+                Assert.Equal(new[] { "game", "at least 1", "full" }, mod.Options.Select(o => o.Label));
+                Assert.Equal(ModApplies.NextGeneration, mod.Applies);
+                Assert.Equal("Shops", mod.Category);
+            }
         }
 
         [Theory]

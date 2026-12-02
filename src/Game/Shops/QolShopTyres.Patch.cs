@@ -7,20 +7,20 @@ using static NorasJalopyMods.Core.GamePatcher;
 
 namespace NorasJalopyMods.Core
 {
-    // App side of QolFourTyresPerKind: patch sites (game side: Shops/QolFourTyresPerKind.cs).
-    internal static class QolFourTyresPerKindPatch
+    // App side of QolShopTyres: patch sites (game side: Shops/QolShopTyres.cs).
+    internal static class QolShopTyresPatch
     {
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {
-            ["FourTyresPerKind.Prefix"] = 3,
-            ["FourTyresPerKind.Count"] = 3,
+            ["ShopTyres.Prefix"] = 3,
+            ["ShopTyres.Count"] = 3,
         };
 
         internal static void Patch(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
         {
-            // Store.Spawn{OnRoad,Wet,OffRoad}Tyres: prefix QolFourTyresPerKind.Tyres(this, kind), and the first
-            // Random.Range (the tyre count, before the loop) becomes QolFourTyresPerKind.TyreCount.
+            // Store.Spawn{OnRoad,Wet,OffRoad}Tyres: prefix QolShopTyres.Tyres(this, kind), and the first
+            // Random.Range (the tyre count, before the loop) becomes QolShopTyres.TyreCount.
             var kinds = new[] { "SpawnOnRoadTyres", "SpawnWetTyres", "SpawnOffRoadTyres" };
             int prefixes = 0, ranges = 0;
             for (int kind = 0; kind < kinds.Length; kind++)
@@ -29,15 +29,15 @@ namespace NorasJalopyMods.Core
                 var il = spawn.Body.GetILProcessor();
                 var first = spawn.Body.Instructions[0];
                 var range = spawn.Body.Instructions.FirstOrDefault(i => IsCall(i, IntRange)) ?? throw new PatchException($"Store.{kinds[kind]}: no Random.Range.");
-                range.Operand = refs.Get("QolFourTyresPerKind", "TyreCount");
+                range.Operand = refs.Get("QolShopTyres", "TyreCount");
                 ranges++;
                 il.InsertBefore(first, il.Create(OpCodes.Ldarg_0));
                 il.InsertBefore(first, il.Create(OpCodes.Ldc_I4, kind));
-                il.InsertBefore(first, il.Create(OpCodes.Call, refs.Get("QolFourTyresPerKind", "Tyres")));
+                il.InsertBefore(first, il.Create(OpCodes.Call, refs.Get("QolShopTyres", "Tyres")));
                 prefixes++;
             }
-            counts["FourTyresPerKind.Prefix"] = prefixes;
-            counts["FourTyresPerKind.Count"] = ranges;
+            counts["ShopTyres.Prefix"] = prefixes;
+            counts["ShopTyres.Count"] = ranges;
         }
     }
 }

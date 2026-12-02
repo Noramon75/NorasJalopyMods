@@ -3,7 +3,33 @@ namespace NorasJalopyMods
     // Pure rules of the shop mods (docs/game/shops.md), engine-free so the app-side tests can check them.
     internal static class HelperShopRules
     {
-        public const int TyresPerKind = 4;
+        // The three positions of the shop stock switches (Petrol cans in shops, Tyres in shops, ...).
+        public const string Game = "game";
+        public const string AtLeastOne = "min";
+        public const string Full = "max";
+
+        public static System.Collections.Generic.IList<ModOption> StockOptions()
+        {
+            return new System.Collections.Generic.List<ModOption>
+            {
+                new ModOption(Game, "game", 0, SwitchTone.Off),
+                new ModOption(AtLeastOne, "at least 1", 1, SwitchTone.Partial),
+                new ModOption(Full, "full", 2, SwitchTone.On),
+            };
+        }
+
+        public const string StockHelp = "game: as many as the game rolls, often none.\nat least 1: the game's roll, but at least one where the shop has a place for it.\nfull: every place of the shop is filled.\n\nApplies to shops stocked afterwards (the next town or petrol station, or after a load).";
+
+        // How many of one kind a shop is stocked with: roll is the game's count, places the shop's
+        // places for that kind. "game" keeps the roll as it is, "min" makes it at least one (never
+        // more than the places), "max" fills every place.
+        public static int Stock(string value, int roll, int places)
+        {
+            if (places < 0) { places = 0; }
+            if (value == AtLeastOne) { return System.Math.Min(System.Math.Max(roll, 1), places); }
+            if (value == Full) { return places; }
+            return roll;
+        }
 
         // The hardness of a tyre prefab from its name suffix: Road_Tyre_1, Wet_Tyre_2, off_Tyre_3 give
         // 1..3 (1 = most grip, cheapest). The array order of a shop is not reliable (Market_BUL's wet
@@ -16,15 +42,6 @@ namespace NorasJalopyMods
             if (name.Length < 2 || name[name.Length - 2] != '_') { return 0; }
             char c = name[name.Length - 1];
             return c >= '1' && c <= '3' ? c - '0' : 0;
-        }
-
-        // Four tyres per kind, but never more than the shop has places for
-        // (the game's own roll is Random.Range(min, places + 1), so max - 1 is the number of places).
-        public static int TyreCount(int max)
-        {
-            int places = max - 1;
-            if (places < 0) { return 0; }
-            return places < TyresPerKind ? places : TyresPerKind;
         }
 
         // The sell value a shop pays (a shop never refuses a good). A value above 0

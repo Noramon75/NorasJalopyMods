@@ -15,6 +15,8 @@ namespace NorasJalopyMods
             { "NoDustClouds", ModKeys.NoCarParticles },
             // Always room 1A became Motel room with a choice of the room.
             { "MotelRoom1A", ModKeys.MotelRoom },
+            // Four tyres per kind became Tyres in shops with three positions.
+            { "FourTyresPerKind", ModKeys.ShopTyres },
         };
 
         // Values of a switch that became a mod with options: key, old value (case-insensitive), current value.
@@ -35,6 +37,11 @@ namespace NorasJalopyMods
             { ModKeys.HighAcceleration, "true", CheatHighAccelerationRules.Default },
             { ModKeys.HighAcceleration, "0", "game" },
             { ModKeys.HighAcceleration, "false", "game" },
+            // Four tyres per kind: on meant tyres of one hardness per shop, now every place (full).
+            { ModKeys.ShopTyres, "1", HelperShopRules.Full },
+            { ModKeys.ShopTyres, "true", HelperShopRules.Full },
+            { ModKeys.ShopTyres, "0", HelperShopRules.Game },
+            { ModKeys.ShopTyres, "false", HelperShopRules.Game },
         };
 
         public static void Apply(Dictionary<string, string> values)

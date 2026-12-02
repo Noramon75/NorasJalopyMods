@@ -62,6 +62,21 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Theory]
+        [InlineData("FourTyresPerKind=1", "max")]
+        [InlineData("FourTyresPerKind=true", "max")]
+        [InlineData("FourTyresPerKind=0", "game")]
+        [InlineData("ShopTyres=min", "min")]
+        [InlineData("FourTyresPerKind=1|ShopTyres=min", "min")]
+        public void Four_tyres_per_kind_is_read_as_full_tyre_stock(string lines, string current)
+        {
+            string[] file = lines.Split('|');
+            Assert.Equal(current, SettingsFormat.Get(SettingsFormat.Parse(file), ModKeys.ShopTyres));
+            var settings = ModSettingsOf(file);
+            Assert.Equal(current, settings.Choice(ModCatalog.Current.Find(ModKeys.ShopTyres)));
+            Assert.DoesNotContain("FourTyresPerKind", settings.Format(ModCatalog.Current));
+        }
+
+        [Theory]
         [InlineData("HighAcceleration=1", "3")]
         [InlineData("HighAcceleration=TRUE", "3")]
         [InlineData("HighAcceleration=0", "game")]

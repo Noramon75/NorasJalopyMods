@@ -12,7 +12,7 @@ One document per entity folder of `src/Game`: the game behavior the entity's mod
 | [loot.md](loot.md) | `src/Game/Loot` | Crate and wreck markers, Scrapyard parts, Fully stocked wrecks, Fix: Error in wreck generation |
 | [motel.md](motel.md) | `src/Game/Motel` | Motel room, Motel guests give money |
 | [home.md](home.md) | `src/Game/Home` | Silent alarm clock, Laika shop in Berlin |
-| [shops.md](shops.md) | `src/Game/Shops` | Four tyres per kind, Shops buy every good |
+| [shops.md](shops.md) | `src/Game/Shops` | Shop stock switches (tyres, petrol cans, repair kits, water, oil, trade goods), Shops buy every good, Fix: Goods falling behind the shop counter |
 | [laika-dealer.md](laika-dealer.md) | `src/Game/LaikaDealer` | All extras in every Laika shop, More paints and decals, Can't buy extras twice |
 | [decorations.md](decorations.md) | `src/Game/Decorations` | Mini Laika (no switch), Hide back seat bundle |
 | [items.md](items.md) | `src/Game/Items` | Unlimited repair kit, Super repair kit, Unlimited tyre repair kit, Tyre repair kit always repairs, Repaired parts gain value, Unlimited sponge, Super cleaner, Weightless items, Basket collects, Price ratings, Buy and sell value |

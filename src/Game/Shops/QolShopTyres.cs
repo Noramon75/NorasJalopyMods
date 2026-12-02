@@ -4,13 +4,13 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Four tyres per kind (docs/game/shops.md).
-    public static class QolFourTyresPerKind
+    // Tyres in shops (docs/game/shops.md#tyres-in-shops).
+    public static class QolShopTyres
     {
         const int OnRoad = 0, Wet = 1, OffRoad = 2;
         static readonly string[] KindNames = { "road", "wet", "off-road" };
 
-        static readonly ModSwitch fourTyres = new ModSwitch(ModKeys.FourTyresPerKind);
+        static readonly ModSwitch stock = new ModSwitch(ModKeys.ShopTyres);
         // Per kind: hardness (1..3) -> the prefab, from every Store seen. The tyre prefabs are the
         // same assets in every shop, so a prefab found in one shop can be spawned in another.
         static readonly Dictionary<int, GameObject>[] known =
@@ -19,11 +19,12 @@ namespace NorasJalopyMods
         // Store instance id -> the hardness of that shop's tyres, the same for all three kinds.
         static readonly Dictionary<int, int> hardness = new Dictionary<int, int>();
 
-        static bool FourTyres
+        // "full": every place, all of one hardness per shop; "at least 1" keeps the game's pick per tyre.
+        static bool OneHardness
         {
             get
             {
-                return fourTyres.On;
+                return stock.Value == HelperShopRules.Full;
             }
         }
 
@@ -35,7 +36,7 @@ namespace NorasJalopyMods
         // a prefab that is not in the list. Nothing else reads these arrays.
         public static void Tyres(Store store, int kind)
         {
-            if (!FourTyres || (object)store == null) { return; }
+            if (!OneHardness || (object)store == null) { return; }
             if (!scanned) { Scan(); }
             GameObject[] own = Prefabs(store, kind);
             Learn(kind, own);
@@ -47,18 +48,19 @@ namespace NorasJalopyMods
             GameObject prefab;
             if (!known[kind].TryGetValue(h, out prefab) || (object)prefab == null)
             {
-                Log(Level.Warn, "four tyres: no " + KindNames[kind] + " tyre of hardness " + h + " known; " + store.name + " keeps its own");
+                Log(Level.Warn, "Tyres in shops: no " + KindNames[kind] + " tyre of hardness " + h + " known; " + store.name + " keeps its own");
                 return;
             }
             SetArray(store, kind, new[] { prefab });
             Log(Level.Info, "Shop " + store.name + ": " + KindNames[kind] + " tyres of hardness " + h);
         }
 
-        // Replaces the roll Random.Range(min, places + 1) of the tyre count in the three methods.
+        // Replaces the roll Random.Range(0, places + 1) of the tyre count in the three methods
+        // (max - 1 is the number of places); the game's roll is made in every position.
         public static int TyreCount(int min, int max)
         {
-            if (!FourTyres) { return Random.Range(min, max); }
-            return HelperShopRules.TyreCount(max);
+            int roll = Random.Range(min, max);
+            return HelperShopRules.Stock(stock.Value, roll, max - 1);
         }
 
         static void Scan()
@@ -71,7 +73,7 @@ namespace NorasJalopyMods
                 if ((object)s == null) { continue; }
                 for (int kind = 0; kind < 3; kind++) { Learn(kind, Prefabs(s, kind)); }
             }
-            Log(Level.Info, "four tyres: " + stores.Length + " shops scanned, known hardness road " + known[OnRoad].Count + ", wet " + known[Wet].Count + ", off-road " + known[OffRoad].Count);
+            Log(Level.Info, "Tyres in shops: " + stores.Length + " shops scanned, known hardness road " + known[OnRoad].Count + ", wet " + known[Wet].Count + ", off-road " + known[OffRoad].Count);
         }
 
         static void Learn(int kind, GameObject[] prefabs)

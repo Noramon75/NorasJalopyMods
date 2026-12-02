@@ -125,7 +125,13 @@ The fixes are switched together: one "Select all" switches all of them on or off
 
 | Mod | What it does |
 |---|---|
-| [Four tyres per kind](game/shops.md#four-tyres-per-kind) | every market and petrol station offers 4 road, 4 wet, and 4 off-road tyres of one hardness |
+| [Tyres in shops](game/shops.md#tyres-in-shops) | road, wet, and off-road tyres in markets and petrol stations: as the game rolls, at least one per kind, or every place full with one hardness per shop |
+| [Petrol cans in shops](game/shops.md#shop-stock) | petrol cans: as the game rolls, at least one, or every place full |
+| [Engine repair kits in shops](game/shops.md#shop-stock) | engine repair kits: as the game rolls, at least one, or every place full |
+| [Tyre repair kits in shops](game/shops.md#shop-stock) | tyre repair kits: as the game rolls, at least one, or every place full |
+| [Water in shops](game/shops.md#shop-stock) | water bottles: as the game rolls, at least one, or every place full |
+| [Oil in shops](game/shops.md#shop-stock) | oil cans: as the game rolls, at least one, or every place full |
+| [Trade goods in shops](game/shops.md#shop-stock) | the six trade goods of a market, one switch for all: as the game rolls, at least one of each good in stock, or every shelf place full |
 
 ### Uncle
 

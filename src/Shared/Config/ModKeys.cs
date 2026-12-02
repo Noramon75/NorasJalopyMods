@@ -100,7 +100,13 @@ namespace NorasJalopyMods
         public const string RerollRoutes = "RerollRoutes";
         // World info; the key keeps the mod's former name "Info text", so existing settings stay valid.
         public const string InfoText = "InfoText";
-        public const string FourTyresPerKind = "FourTyresPerKind";
+        public const string ShopTyres = "ShopTyres";
+        public const string ShopPetrolCans = "ShopPetrolCans";
+        public const string ShopRepairKits = "ShopRepairKits";
+        public const string ShopTyreRepairKits = "ShopTyreRepairKits";
+        public const string ShopWater = "ShopWater";
+        public const string ShopOil = "ShopOil";
+        public const string ShopTradeGoods = "ShopTradeGoods";
         public const string ShopsBuyEverything = "ShopsBuyEverything";
         public const string CloseBootAndBonnet = "CloseBootAndBonnet";
         public const string CloseDoors = "CloseDoors";
