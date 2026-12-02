@@ -173,5 +173,28 @@ namespace NorasJalopyMods.Core.Tests
         {
             Assert.Throws<ArgumentException>(() => new ModCatalog(new[] { new ModInfo { Key = "A", Name = "A", Requires = { "B" } } }));
         }
+
+        [Fact]
+        public void A_switch_with_a_list_starts_at_its_default_option()
+        {
+            foreach (ModInfo mod in ModCatalog.Current.Mods.Where(m => m.SwitchWithList))
+            {
+                Assert.InRange(mod.DefaultIndex, 1, mod.Options.Count - 1);
+                if (mod.DefaultOption != null) { Assert.Equal(mod.DefaultOption, mod.Options[mod.DefaultIndex].Value); }
+            }
+            Assert.Equal("12", ModCatalog.Current.Find(ModKeys.FixedTime).Options[ModCatalog.Current.Find(ModKeys.FixedTime).DefaultIndex].Value);
+            Assert.Equal(1, ModCatalog.Current.Find(ModKeys.MotelRoom).DefaultIndex);
+        }
+
+        [Fact]
+        public void Without_a_default_option_the_first_after_the_games_is_used()
+        {
+            var mod = new ModInfo { Key = "X", SwitchWithList = true, Options = { new ModOption("game", "game"), new ModOption("a", "A"), new ModOption("b", "B") } };
+            Assert.Equal(1, mod.DefaultIndex);
+            mod.DefaultOption = "b";
+            Assert.Equal(2, mod.DefaultIndex);
+            mod.DefaultOption = "missing";
+            Assert.Equal(1, mod.DefaultIndex);
+        }
     }
 }

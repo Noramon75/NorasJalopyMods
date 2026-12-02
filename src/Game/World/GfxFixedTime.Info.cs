@@ -12,6 +12,7 @@ namespace NorasJalopyMods
             WarningText = "Untested combinations of time and weather may light the scene oddly.",
             Description = "Stops the clock at the chosen hour: sun, light, sky, and the clocks stay there. Sleeping still counts the days.",
             SwitchWithList = true,
+            DefaultOption = "12",
             Options = FixedTimeOptions(),
             Applies = ModApplies.NextScene,
         };

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -65,6 +66,17 @@ namespace NorasJalopyMods
         // A switch plus a drop-down list: off = the first option (the game),
         // on = the option chosen in the list, which holds the other options.
         public bool SwitchWithList { get; set; }
+        // The option a switch with a list starts at until another one is picked (null: the first
+        // after the game's): the app's drop-down and the in-game slider.
+        public string DefaultOption { get; set; }
+        public int DefaultIndex
+        {
+            get
+            {
+                for (int i = 1; i < Options.Count; i++) { if (Options[i].Value == DefaultOption) { return i; } }
+                return Math.Min(1, Options.Count - 1);
+            }
+        }
         // Steam achievements the mod prevents, endangers, or helps to get (null: none); the app shows
         // a trophy with this text as its tooltip: red for "Prevents: " and "Endangers: ", orange for
         // "May prevent: " (only under a condition the player can check, such as items still missing),

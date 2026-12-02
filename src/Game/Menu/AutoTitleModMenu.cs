@@ -57,8 +57,6 @@ namespace NorasJalopyMods
         const float ListTop = 440f;
         const float ListBottom = -425f;
         const int ListFont = 24;
-        // Fixed time of day: option 13 is 12:00 (option 0 is the game's).
-        const int NoonIndex = 13;
 
         internal MainMenuBook Book;
         GameObject mainPage;
@@ -391,8 +389,8 @@ namespace NorasJalopyMods
             ModSettings settings = Settings.Current();
             string blocked = AutoPauseModMenuRules.Blocked(ModCatalog.Current, mod, settings);
             if (blocked != null) { SetStatus(message = blocked); return; }
-            // A switch with a list without its drop-down switches on at 12:00, as in the pause menu.
-            Change(mod, AutoPauseModMenuRules.NextValue(mod, settings, NoonIndex));
+            // A switch with a list without its drop-down switches on at the mod's default option.
+            Change(mod, AutoPauseModMenuRules.NextValue(mod, settings, mod.DefaultIndex));
         }
 
         // "Select all": every fix on or off (ModSettings.With switches them all through one key).

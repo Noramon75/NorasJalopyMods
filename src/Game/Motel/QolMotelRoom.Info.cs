@@ -8,6 +8,7 @@ namespace NorasJalopyMods
             Key = ModKeys.MotelRoom, Name = "Motel room", Tab = ModTab.QualityOfLife, Category = "Motel",
             Description = "Always assigns the chosen motel room instead of a random one.",
             SwitchWithList = true,
+            DefaultOption = "1a",
             // "game" (switch off), then the five rooms in the game's order (QolMotelRoomRules.Rooms).
             Options =
             {

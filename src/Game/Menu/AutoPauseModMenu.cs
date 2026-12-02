@@ -50,8 +50,6 @@ namespace NorasJalopyMods
         const float ColumnGap = 80f;
         const float Margin = 60f;
         const int MaxColumnWidth = 620;
-        // Fixed time of day: 12:00 until the player picks another hour (option 0 is the game's).
-        const int NoonIndex = 13;
 
         mainMenu menu;
         MenuRow entry;
@@ -75,7 +73,9 @@ namespace NorasJalopyMods
         bool open;
         bool backRequested;
         string message = "";
-        int hourIndex = NoonIndex;
+        // Per switch with a list: the option its slider stands at, applied at the next switch-on
+        // (the mod's DefaultIndex until the player picks one).
+        readonly Dictionary<string, int> listIndexes = new Dictionary<string, int>();
 
         sealed class Binding
         {
@@ -313,7 +313,7 @@ namespace NorasJalopyMods
                 b.Slider = new MenuSlider(slider, parent, "NJM_Slider_" + item.Mod.Key, item.Mod.Options.Count - 1);
                 b.Slider.Place(x + 90f, y);
                 ModInfo mod = item.Mod;
-                b.Slider.Changed = step => HourChosen(mod, step);
+                b.Slider.Changed = step => StepChosen(mod, step);
             }
             else
             {
@@ -332,7 +332,7 @@ namespace NorasJalopyMods
             ModSettings settings = Settings.Current();
             string blocked = AutoPauseModMenuRules.Blocked(ModCatalog.Current, mod, settings);
             if (blocked != null) { SetStatus(message = blocked); return; }
-            string value = AutoPauseModMenuRules.NextValue(mod, settings, hourIndex);
+            string value = AutoPauseModMenuRules.NextValue(mod, settings, Remembered(mod));
             Change(mod, value);
         }
 
@@ -347,13 +347,19 @@ namespace NorasJalopyMods
             Refresh();
         }
 
-        // An hour picked on the slider of Fixed time of day: applied while its switch is on,
-        // remembered for the next switch-on otherwise.
-        void HourChosen(ModInfo mod, int step)
+        int Remembered(ModInfo mod)
+        {
+            int index;
+            return listIndexes.TryGetValue(mod.Key, out index) ? index : mod.DefaultIndex;
+        }
+
+        // A step picked on the slider of a switch with a list (an hour, a room, a factor): applied
+        // while its switch is on, remembered for the next switch-on otherwise.
+        void StepChosen(ModInfo mod, int step)
         {
             int index = step + 1;
-            if (index == hourIndex && AutoPauseModMenuRules.ListIndex(mod, Settings.Current()) == index) { return; }
-            hourIndex = index;
+            if (index == Remembered(mod) && AutoPauseModMenuRules.ListIndex(mod, Settings.Current()) == index) { return; }
+            listIndexes[mod.Key] = index;
             ModSettings settings = Settings.Current();
             if (!settings.IsActive(mod) || AutoPauseModMenuRules.ListIndex(mod, settings) == index) { Refresh(); return; }
             Change(mod, mod.Options[index].Value);
@@ -415,8 +421,8 @@ namespace NorasJalopyMods
                 if (b.Slider != null)
                 {
                     int index = AutoPauseModMenuRules.ListIndex(b.Mod, settings);
-                    if (index > 0) { hourIndex = index; }
-                    b.Slider.Step = hourIndex - 1;
+                    if (index > 0) { listIndexes[b.Mod.Key] = index; }
+                    b.Slider.Step = Remembered(b.Mod) - 1;
                     b.Slider.Enabled = settings.IsActive(b.Mod);
                 }
             }

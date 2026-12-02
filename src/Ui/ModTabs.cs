@@ -262,8 +262,8 @@ namespace NorasJalopyMods.App
             var sw = new ToggleSwitch { Text = mod.Name, Font = NameFont, AutoSize = true, Margin = new Padding(0, 3, 6, 0) };
             var combo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 80, Tag = mod, Margin = new Padding(0, 0, 3, 0), Enabled = false };
             foreach (var o in mod.Options.Skip(1)) { combo.Items.Add(o.Label); }
-            // Noon until the player picks another hour.
-            combo.SelectedIndex = Math.Min(12, combo.Items.Count - 1);
+            // The mod's default option until the player picks another one.
+            combo.SelectedIndex = Math.Max(0, mod.DefaultIndex - 1);
             bool blocked = false;
             sw.CheckedChanged += (s, e) => { combo.Enabled = sw.Checked && !blocked; changed(); };
             combo.SelectedIndexChanged += (s, e) => { if (sw.Checked) { changed(); } };
