@@ -55,7 +55,7 @@ A mod's file is named by its kind and its `mods.ini` key (`ModKeys`): `Car/QolIn
 
 | Kind | Meaning |
 |---|---|
-| `Fix` | a mod of the tab Stability & Fix: a fix of a game bug or crash (Fix: Odometer, Fix: Error in wreck generation, Fix: Heavier car uses more fuel, Fix: Oil mix when skipping the tutorial, Fix: Item states in the save, Fix: Removed tyres in the save, Fix: Flickering lights option for the headlight, Fix: Original carburettor in the save, Fix: Water tank wear warning, Fix: Error with a flat battery, Fix: Roof rack baskets in the border search, Fix: Roof rack baskets for the Bootlegger achievement), or Pre-compile game code, a speed option |
+| `Fix` | a mod of the tab Stability & Fix: a fix of a game bug or crash (Fix: Odometer, Fix: Error in wreck generation, Fix: Heavier car uses more fuel, Fix: Oil mix when skipping the tutorial, Fix: Item states in the save, Fix: Basket full after selling, Fix: Removed tyres in the save, Fix: Flickering lights option for the headlight, Fix: Original carburettor in the save, Fix: Water tank wear warning, Fix: Error with a flat battery, Fix: Roof rack baskets in the border search, Fix: Roof rack baskets for the Bootlegger achievement), or Pre-compile game code, a speed option |
 | `Qol` | a mod of the tab QoL |
 | `Cheat` | a mod of the tab Cheat |
 | `Eco` | a mod of the tab Economy (Money with cents) |
@@ -151,6 +151,7 @@ Counts are those of game 1.0; any other count aborts the patch.
 | Fully stocked wrecks (`WreckParts`) | in the seven `abandonCar.Spawn<Part>`, `Random.Range(0, 101)` becomes `CheatWreckParts.WreckRoll`; in `abandonCar.SpawnTyre`, the roll read for the first compare goes through `CheatWreckParts.WreckTyres` and is stored back | 7 + 1 |
 | Fix: Error in wreck generation (`WreckBootFix`) | in `abandonCar.SpawnBoot`, `call FixWreckBoot.BootLength` after each `ldfld bootSpawns; ldlen; conv.i4` that is followed by `ble` ([game/loot.md](game/loot.md#wrecks-fully-stocked-wrecks-fix-error-in-wreck-generation)) | 9 |
 | Fix: Item states in the save (`ItemStateSaveFix`) | prefix `FixItemStateSave.BeforeSave(this)` in `mainMenu.SaveInventory` ([game/items.md](game/items.md#fix-item-states-in-the-save)) | 1 |
+| Fix: Basket full after selling (`InventorySlotsFix`) | prefix `FixInventorySlots.BeforePlace(this)` in `InventoryLogic.Trigger` and `InventoryLogic.InstantTrigger` ([game/items.md](game/items.md#fix-basket-full-after-selling)) | 2 |
 | Fix: Removed tyres in the save (`TyreSaveFix`) | in `mainMenu.SaveData`, the four `ES2.Save<int>(222, key)` of a missing tyre become `FixTyreSave.SaveMissing(int, string)`; prefix `FixTyreSave.BeforeLoad(this)` in `CarPerformance.LoadTyreComponents` ([game/car.md](game/car.md#fix-removed-tyres-in-the-save)) | 5 |
 | Fix: Flickering lights option for the headlight (`FlickerOptionFix`) | in the coroutine `CarLogic.FlickerLight`, `call FixFlickerOption.Key` after both `ldstr "preventFlickerLight"` ([game/car.md](game/car.md#fix-flickering-lights-option-for-the-headlight)) | 2 |
 | Fix: Original carburettor in the save (`CarburettorPuristFix`) | in `EngineComponent.LoadConditionValues`, `call FixCarburettorPurist.Key` after `ldstr "carburettorCoilPurist"` ([game/car.md](game/car.md#fix-original-carburettor-in-the-save)) | 1 |

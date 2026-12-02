@@ -153,6 +153,9 @@ namespace NorasJalopyMods
             if (QolBasketCollectsRules.IsPersonal(p.name, p.objectID)) { return p.name + " never goes into an inventory"; }
             if (p.name == "Wheel" || p.GetComponent(typeof(CarJack)) != null) { return "wheels and the car jack are not collected"; }
             if (p.connectedTo != null) { return "the item is connected to another item"; }
+            // The game's own count of free slots, recounted first when Fix: Basket full after
+            // selling is on (a basket sold at a shop keeps counting as full otherwise).
+            FixInventorySlots.BeforePlace(inventory);
             if (inventory.inventorySlots == null || inventory.slotsAvailable == 0 || inventory.slotsAvailable > inventory.inventorySlots.Length) { return "the basket is full"; }
             string size = QolBasketCollectsRules.SizeName(p.dimensionX, p.dimensionY, p.dimensionZ);
             switch (QolBasketCollectsRules.ShapeOf(p.dimensionX, p.dimensionY, p.dimensionZ))

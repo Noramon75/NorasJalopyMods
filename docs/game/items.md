@@ -1,6 +1,6 @@
 # Items
 
-Mods of the items the player carries and uses (`src/Game/Items`): the repair kits, the sponge, Weightless items, Basket collects, Price ratings, Buy and sell value, and Fix: Item states in the save. Facts are derived from the code and the scene data of game 1.0.
+Mods of the items the player carries and uses (`src/Game/Items`): the repair kits, the sponge, Weightless items, Basket collects, Price ratings, Buy and sell value, Fix: Item states in the save, and Fix: Basket full after selling. Facts are derived from the code and the scene data of game 1.0.
 
 ## Repair kits: Unlimited repair kit, Super repair kit, Unlimited tyre repair kit, Tyre repair kit always repairs, Repaired parts gain value
 
@@ -166,3 +166,15 @@ Game behavior behind the mod Fix: Item states in the save (`ItemStateSaveFix`), 
 - `SaveData` clears the slot lists (which item lies where) before saving, but not these nine lists; they are cleared only after a load (`mainMenu.ClearInventoryLoadDetails`). The second save of a session therefore writes the first save's entries followed by the new ones (debug console `savelists component`: 7 entries after the first save, 14 after the second, with the same items).
 - Loading spawns the items in the saved order and gives each the front entry of each list (`[0]`, then `RemoveAt(0)`). After two or more saves in one session the items get the values of the session's first save: a fuel can or water bottle filled again, a part with its old condition, a battery with its old charge; with items added or removed in between the values shift to other items.
 - With the fix, `FixItemStateSave.BeforeSave` calls `ClearInventoryLoadDetails` at the start of `SaveInventory`, so each save holds one entry per item, in the order the loader expects (boot, roof rack, home storages).
+
+## Fix: Basket full after selling
+
+Source: `src/Game/Items/FixInventorySlots.cs`, `src/Game/Items/FixInventorySlots.Patch.cs`.
+
+Game behavior behind the mod Fix: Basket full after selling (`InventorySlotsFix`), from the code of game 1.0.
+
+- Every inventory keeps the number of its free single slots in `InventoryLogic.slotsAvailable`. A click on the inventory with an item in hand (`Trigger`) and the direct placement (`InstantTrigger`) refuse the item (pick-up error) while it is 0 or larger than the number of slots.
+- Only `InventoryLogic.AvailableSlotCount` recounts it, from the slots' `InventoryRelay.isOccupied`. The game calls it when an item is placed, when an item is taken out (`ObjectPickup`), and when the inventories are loaded.
+- Holding the shop basket (`objectID` 210) at a shop counter sells its contents (`Shop.BulkTransaction`): each sold item is removed and its slots are marked free (`isOccupied = false`, `UnOccupy`), and `UpdateInventory` picks the next free slot, but `AvailableSlotCount` is never called. The basket keeps the count from before the sale; a basket that was full refuses every item until the next load.
+- While the trade waits for payment the sold goods lie on the counter and their slots in the basket are free. The basket may take new goods meanwhile; cancelling the trade does not put the sold goods back into it (they drop in front of the counter, see [shops.md](shops.md#fix-goods-falling-behind-the-shop-counter)), and unpaid goods still in the basket go back to their shelves, so the basket never holds more than its slots.
+- With the fix, `FixInventorySlots.BeforePlace` calls `AvailableSlotCount` at the start of `Trigger` and `InstantTrigger`, and Basket collects calls it before its own test for a full basket.
