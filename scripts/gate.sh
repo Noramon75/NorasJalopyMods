@@ -21,7 +21,7 @@ if command -v powershell.exe >/dev/null && command -v wslpath >/dev/null && [ -f
   cp -r "$managed" "$work/managed"
   cp tests/Windows/Test-Windows.ps1 "$work/"
   powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(wslpath -w "$work/Test-Windows.ps1")" \
-    -AppDir "$(wslpath -w "$work/app")" -GameManaged "$(wslpath -w "$work/managed")"
+    -AppDir "$(wslpath -w "$work/app")" -GameManaged "$(wslpath -w "$work/managed")" -WorkDir "$(wslpath -w "$work/test")"
 else
   echo "Windows checks skipped (needs WSL with powershell.exe and the game copy in GameManaged)."
 fi

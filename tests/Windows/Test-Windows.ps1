@@ -6,10 +6,14 @@
 # Nothing outside a temporary folder is touched; %APPDATA% is not used.
 #   -AppDir      build output of src/Ui (bin\<Configuration>\net48)
 #   -GameManaged copy of Jalopy_Data\Managed with the ORIGINAL game 1.0 DLLs
+#   -WorkDir     the temporary folder (default: a new one in %TEMP%). The assemblies this script
+#                loads stay locked until PowerShell exits, so its own cleanup cannot remove them;
+#                the gate passes a folder inside its work folder, which it deletes afterwards.
 param(
   [Parameter(Mandatory)] [string]$AppDir,
   [Parameter(Mandatory)] [string]$GameManaged,
-  [string]$PictureDir
+  [string]$PictureDir,
+  [string]$WorkDir
 )
 $ErrorActionPreference = 'Stop'
 $failures = 0
@@ -17,7 +21,7 @@ function Check([bool]$ok, [string]$what) {
   if ($ok) { Write-Output "ok   $what" } else { Write-Output "FAIL $what"; $script:failures++ }
 }
 
-$work = Join-Path ([IO.Path]::GetTempPath()) ('njm-test-' + [Guid]::NewGuid().ToString('N'))
+$work = if ($WorkDir) { $WorkDir } else { Join-Path ([IO.Path]::GetTempPath()) ('njm-test-' + [Guid]::NewGuid().ToString('N')) }
 New-Item -ItemType Directory $work | Out-Null
 try {
   # Copies, so nothing locks the build output or the game data.
