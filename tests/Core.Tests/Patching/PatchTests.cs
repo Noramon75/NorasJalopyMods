@@ -41,7 +41,7 @@ namespace NorasJalopyMods.Core.Tests
                 .Where(m => m.DeclaringType.Scope.Name == PatchInfo.ModAssemblyName).ToList();
             var expected = new[]
             {
-                "BorderOpenGate.EnsureRoute", "BorderUpdate.Tick", "CarDrivingGo.DrivingGo", "CataloguePage.AfterExtrasGo", "CataloguePage.AfterPaintDecalsGo", "CataloguePage.AfterSelectExtras",
+                "AutoDialogLog.Line", "BorderOpenGate.EnsureRoute", "BorderUpdate.Tick", "CarDrivingGo.DrivingGo", "CataloguePage.AfterExtrasGo", "CataloguePage.AfterPaintDecalsGo", "CataloguePage.AfterSelectExtras",
                 "CataloguePage.BeforeComponentGo", "CheatCarNeverDirty.Level", "CheatCarNeverDirty.Rate", "CheatCarNeverDirty.Skip", "CheatHighAcceleration.PushPower",
                 "CheatIgnoreStolenGoods.Purchased", "CheatInfiniteMoney.Add", "CheatMotelGuestMoney.GuestRoll", "CheatNoBorderFines.Penalty", "CheatNoBorderFines.Search", "CheatNoBorderSearch.Guard",
                 "CheatNoIllegalGoods.BannedNumber", "CheatNoIllegalGoods.Signage", "CheatNoKarma.SavingStolenGoods", "CheatNoWearAndDrain.AddF", "CheatNoWearAndDrain.SubI", "CheatOpenDoors.Trigger",

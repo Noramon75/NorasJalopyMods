@@ -1,6 +1,6 @@
 # Dialogs
 
-Mods of the characters' dialog lines (`src/Game/Dialogs`): Auto dialogs and No dialogs. Facts are derived from the code of game 1.0.
+Mods of the characters' dialog lines (`src/Game/Dialogs`): Auto dialogs, No dialogs, and the dialog log. Facts are derived from the code of game 1.0.
 
 ## How the game shows a line
 
@@ -29,3 +29,12 @@ QoL > Dialogs, one switch per speaker: `NoDialogs.Uncle` (the uncle, also in the
 - Hints instead of lines that ask for something, as white notes in the upper centre like Route info (shown again at the earliest after 8 s): with the border guard hidden, his fine lines (`ba_gen_journ_15`, `24`, `33`) give "Fine to pay: hold your wallet and click the guard's window." and his route line (`ba_gen_journ_19`, `BorderLogic.NeedToSelectRoute`) gives "Choose a route in the travel book first."; with the shopkeepers hidden, "not enough money" (`sk_shp_nomny_01..03`, `Shop.ShopInsufficientFunds`, when the shop's cash is less than what it would pay) gives "The shop does not have enough money for that." The patch passes these `Language.Get(key, "Speech")` calls (9 in `BorderLogic`, 3 in `Shop`) through `QolNoDialogs.BorderLine` and `ShopLine`, so the note comes when the line would.
 - What still works without the lines: paying the motel takes one click on the reception with the wallet in the hand (`MotelLogic.Trigger`), as soon as the hidden greeting has passed; the guests' money slides under the door when they answer (`doorKnocking`), whether their line shows or not; fines are paid with the wallet at the guard's window (`BorderLogic.ActionRelay`).
 
+## Dialog log
+
+Source: `src/Game/Dialogs/AutoDialogLog.cs`, `src/Game/Dialogs/AutoDialogLog.Patch.cs`.
+
+Active without a switch and without a `mods.ini` key, so it does not count as an active mod. It writes every line a character says to the log, so a log shows which line came and which value it named, for example the border's goods count and fine.
+
+- The prefix `AutoDialogLog.Line(this)` in `DialogueStuffs.StartTypeText` reads the finished line from `DialogueStuffs.word`; every speaker above passes its lines through it.
+- The speakers build their lines from the game's texts (`Language.Get(key, sheet)`) joined with numbers and names: the border guard's goods line is the text `ba_gen_journ_13`, the count, and `ba_gen_journ_29`. The log finds the keys back by searching the current language's texts (every sheet, texts of three or more characters, the longest first) in the line; what no text covers, without NGUI's markup such as `[b]`, are the values: `dialog: message id: ba_gen_journ_13, ba_gen_journ_29; values: [2]`. A line no text matches has the id `-` and the whole line as its value.
+- The line is written at level Debug ("Debug messages & logs"); without it nothing is searched. The debug console build writes it to its output as well ([dev-console.md](../dev-console.md)).

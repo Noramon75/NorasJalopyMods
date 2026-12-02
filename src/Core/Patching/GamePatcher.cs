@@ -101,6 +101,7 @@ namespace NorasJalopyMods.Core
             FixWaterTankWarningPatch.Patch,
             FixBatteryWarningPatch.Patch,
             FixBorderRoofSearchPatch.Patch,
+            AutoDialogLogPatch.Patch,
             QolAutoDialogsPatch.Patch,
             QolNoDialogsPatch.Patch,
             QolRealisticOilPatch.Patch,
@@ -177,6 +178,7 @@ namespace NorasJalopyMods.Core
             FixWaterTankWarningPatch.Counts,
             FixBatteryWarningPatch.Counts,
             FixBorderRoofSearchPatch.Counts,
+            AutoDialogLogPatch.Counts,
             QolAutoDialogsPatch.Counts,
             QolNoDialogsPatch.Counts,
             QolRealisticOilPatch.Counts);

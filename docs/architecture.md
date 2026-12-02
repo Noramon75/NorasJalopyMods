@@ -59,7 +59,7 @@ A mod's file is named by its kind and its `mods.ini` key (`ModKeys`): `Car/QolIn
 | `Eco` | a mod of the tab Economy (Money with cents) |
 | `Gfx` | a mod of the tab Graphics: it changes what is shown |
 | `Sfx` | a mod of the tab Sound: it changes what is heard (Silent alarm clock, the motel neighbours, Revving in the main menu) |
-| `Auto` | active without a switch and without a `mods.ini` key (the Mini Laika, the pause menu layout, the mod menus in the pause menu and the options book) |
+| `Auto` | active without a switch and without a `mods.ini` key (the Mini Laika, the pause menu layout, the mod menus in the pause menu and the options book, the dialog log) |
 | `Helper` | no mod of its own: code that mods of the same folder share (`Controls/HelperKeyMenu`, `Driving/HelperSlopeBoost`) |
 
 The files in `src/Game/Shared` and `src/Core` carry no kind. The kind decides the mod's tab in the app and the in-game menus, its folder the category inside the tab (`ModInfo.Tab`, `ModInfo.Category`; a test checks both against the file's name and folder).
@@ -155,6 +155,7 @@ Counts are those of game 1.0; any other count aborts the patch.
 | Fix: Water tank wear warning (`WaterTankWarningFix`) | in `EngineComponent.WaterTankDurabilityCalc`, the `ldfld condition` in front of 0.34 and 0.67 becomes `call FixWaterTankWarning.Base(this)` ([game/car.md](game/car.md#fix-water-tank-wear-warning)) | 2 |
 | Fix: Error with a flat battery (`BatteryWarningFix`) | in `EngineComponent.BatteryDurabilityCalc`, `ldarg.0; call FixBatteryWarning.Dash` after the `GetComponent(typeof(ExtraUpgrades))` on the battery itself ([game/car.md](game/car.md#fix-error-with-a-flat-battery)) | 1 |
 | Fix: Roof rack baskets in the border search (`BorderRoofSearchFix`) | in `BorderLogic.PerformBootSearch`, `ldloc roofInventory; call FixBorderRoofSearch.Inventory` after the `ldloc bootInventory` of the roof loop's `slot3x2x3` read ([game/border.md](game/border.md#fix-roof-rack-baskets-in-the-border-search)) | 1 |
+| Dialog log (no switch) | prefix `AutoDialogLog.Line(this)` in `DialogueStuffs.StartTypeText(GameObject)` ([game/dialogs.md](game/dialogs.md#dialog-log)) | 1 |
 | Weather (`Weather.NoSun`, `.NoLightRain`, `.NoHeavyRain`, `.NoFog`) | in `RouteGenerator.GetPrecipitation`, the final `GetRoute1()` becomes `CheatWeather.Roll(this)`, which sets the four thresholds first | 1 |
 | No border fines (`NoBorderFines`) | in `CarLogic.TrafficLightPenalty` and `PenaltyUp`, `penaltyFare + 10` goes through `CheatNoBorderFines.Penalty`; prefix `CheatNoBorderFines.Search(this)` in `BorderLogic.BannedGoodsSearch` | 2 + 1 |
 | No illegal goods (`NoIllegalGoods`) | in `BorderLogic.PerformBootSearch` and `PerformCrateSearch`, `bannedNumber` in the comparisons goes through `CheatNoIllegalGoods.BannedNumber`; `SpawnSignage()` in the border's start coroutine becomes `CheatNoIllegalGoods.Signage(this)` | 6 + 1 |
