@@ -10,7 +10,7 @@ One document per entity folder of `src/Game`: the game behavior the entity's mod
 | [route.md](route.md) | `src/Game/Route` | Automatic route selection, Close map after route selection, Route info, Reroll routes |
 | [world.md](world.md) | `src/Game/World` | World info, Door icons, Open all doors, Scrapyard gate always works, No illegal goods, Stolen goods stay, Weather, Fixed time of day, Longer view distance, ??? |
 | [loot.md](loot.md) | `src/Game/Loot` | Crate and wreck markers, Scrapyard parts, Fully stocked wrecks, Fix: Error in wreck generation |
-| [motel.md](motel.md) | `src/Game/Motel` | Always room 1A, Motel guests give money |
+| [motel.md](motel.md) | `src/Game/Motel` | Motel room, Motel guests give money |
 | [home.md](home.md) | `src/Game/Home` | Silent alarm clock, Laika shop in Berlin |
 | [shops.md](shops.md) | `src/Game/Shops` | Four tyres per kind, Shops buy every good |
 | [laika-dealer.md](laika-dealer.md) | `src/Game/LaikaDealer` | All extras in every Laika shop, More paints and decals, Can't buy extras twice |

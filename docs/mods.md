@@ -104,7 +104,7 @@ The fixes are switched together: one "Select all" switches all of them on or off
 
 | Mod | What it does |
 |---|---|
-| [Always room 1A](game/motel.md#always-room-1a) | the motel always gives room 1A |
+| [Motel room](game/motel.md#motel-room) | the motel always gives the chosen room (1A, 1B, 2A, 2B, 2C) |
 
 ### Player
 

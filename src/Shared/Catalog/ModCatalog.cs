@@ -160,7 +160,7 @@ namespace NorasJalopyMods
             QolLaikaAllExtrasInfo.Info,
             QolLaikaMorePaintsInfo.Info,
             QolNoDoubleExtrasInfo.Info,
-            QolMotelRoom1AInfo.Info,
+            QolMotelRoomInfo.Info,
             QolFourTyresPerKindInfo.Info,
             QolBasketCollectsInfo.Info,
             QolAutoPassportInfo.Info,

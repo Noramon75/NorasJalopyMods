@@ -13,6 +13,8 @@ namespace NorasJalopyMods
         {
             // No dust clouds became No particles from the car when it took in tyre smoke and exhaust.
             { "NoDustClouds", ModKeys.NoCarParticles },
+            // Always room 1A became Motel room with a choice of the room.
+            { "MotelRoom1A", ModKeys.MotelRoom },
         };
 
         // Values of a switch that became a mod with options: key, old value (case-insensitive), current value.
@@ -23,6 +25,11 @@ namespace NorasJalopyMods
             { ModKeys.AutoRoute, "true", QolAutoRouteInfo.Both },
             { ModKeys.AutoRoute, "0", "game" },
             { ModKeys.AutoRoute, "false", "game" },
+            // Always room 1A: on meant room 1A.
+            { ModKeys.MotelRoom, "1", "1a" },
+            { ModKeys.MotelRoom, "true", "1a" },
+            { ModKeys.MotelRoom, "0", "game" },
+            { ModKeys.MotelRoom, "false", "game" },
         };
 
         public static void Apply(Dictionary<string, string> values)

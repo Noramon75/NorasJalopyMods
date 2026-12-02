@@ -46,6 +46,21 @@ namespace NorasJalopyMods.Core.Tests
             Assert.Contains(ModKeys.AutoRoute + "=" + current, settings.Format(ModCatalog.Current));
         }
 
+        [Theory]
+        [InlineData("MotelRoom1A=1", "1a")]
+        [InlineData("MotelRoom1A=true", "1a")]
+        [InlineData("MotelRoom1A=0", "game")]
+        [InlineData("MotelRoom=2b", "2b")]
+        [InlineData("MotelRoom1A=1|MotelRoom=2c", "2c")]
+        public void Always_room_1A_is_read_as_the_motel_room_choice(string lines, string current)
+        {
+            string[] file = lines.Split('|');
+            Assert.Equal(current, SettingsFormat.Get(SettingsFormat.Parse(file), ModKeys.MotelRoom));
+            var settings = ModSettingsOf(file);
+            Assert.Equal(current, settings.Choice(ModCatalog.Current.Find(ModKeys.MotelRoom)));
+            Assert.DoesNotContain("MotelRoom1A", settings.Format(ModCatalog.Current));
+        }
+
         static ModSettings ModSettingsOf(params string[] lines)
         {
             using var dir = new TempDir();

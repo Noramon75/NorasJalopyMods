@@ -7,20 +7,20 @@ using static NorasJalopyMods.Core.GamePatcher;
 
 namespace NorasJalopyMods.Core
 {
-    // App side of QolMotelRoom1A: patch sites (game side: Motel/QolMotelRoom1A.cs).
-    internal static class QolMotelRoom1APatch
+    // App side of QolMotelRoom: patch sites (game side: Motel/QolMotelRoom.cs).
+    internal static class QolMotelRoomPatch
     {
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {
-            ["MotelRoom1A"] = 2,
+            ["MotelRoom"] = 2,
         };
 
         internal static void Patch(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
         {
             // Motel: roomNumber = Random.Range(0, roomKey.Length) in the start coroutine, and the
-            // fallback Random.Range(0, roomBeds.Length) in WakeUpInTown -> QolMotelRoom1A.Room.
-            var room = refs.Get("QolMotelRoom1A", "Room");
+            // fallback Random.Range(0, roomBeds.Length) in WakeUpInTown -> QolMotelRoom.Room.
+            var room = refs.Get("QolMotelRoom", "Room");
             int rooms = 0;
             foreach (var ins in CoroutineMoveNext(module, "MotelLogic", "Start").Body.Instructions)
             {
@@ -30,7 +30,7 @@ namespace NorasJalopyMods.Core
             {
                 if (IsCall(ins, IntRange) && ins.Previous.Previous != null && IsField(ins.Previous.Previous, OpCodes.Ldfld, "MotelLogic", "roomBeds")) { ins.Operand = room; rooms++; }
             }
-            counts["MotelRoom1A"] = rooms;
+            counts["MotelRoom"] = rooms;
         }
     }
 }
