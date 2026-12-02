@@ -76,6 +76,11 @@ namespace NorasJalopyMods
         // camera, so it keeps its size and place on the screen. The odometer rolls stay:
         // the dial face hides their rows above and below the window. Debug console "hud push".
         internal static float Push = 0.002f;
+        // How much of the odometer rolls' depth is kept (1: all of it), on a layer of their own.
+        // The rolls lie between the needle's pivot and the plane of the face built anew; kept
+        // deeper than the face (Flat), they go behind it and the odometer vanishes (at 1 it is
+        // gone), so they keep the same share as the rest. Debug console "hud rolls".
+        internal static float RollsFlat = 0.1f;
 
         // Render queue: after everything else (+1 for transparent materials). The depth around the
         // copies is left alone: the game's fog is drawn from the depth, so any depth written where
@@ -102,6 +107,11 @@ namespace NorasJalopyMods
             public readonly List<Pair> Pulled = new List<Pair>();
             // Original -> copy, for every transform of the element.
             public readonly Dictionary<Transform, Transform> Made = new Dictionary<Transform, Transform>();
+            // A second layer placed like Screen and Mount but pressed flat by RollsFlat (the
+            // odometer rolls), with its own chain of copies; null for the other elements.
+            public Transform DeepScreen;
+            public Transform DeepMount;
+            public readonly Dictionary<Transform, Transform> DeepMade = new Dictionary<Transform, Transform>();
             // The middle (car space) and the driver's view of it (car space).
             public Vector3 Anchor;
             public Quaternion View;
@@ -144,9 +154,9 @@ namespace NorasJalopyMods
             Material face = dashboard != null && dashboard.renderer != null ? dashboard.renderer.sharedMaterial : null;
             if (speedo != null && face != null)
             {
-                var sources = new List<Transform> { speedo };
-                if (logic != null && logic.odometerDials != null) { foreach (GameObject d in logic.odometerDials) { if (d != null) { sources.Add(d.transform); } } }
-                Element e = Add(Speed, sources, null, speedo.position, eye);
+                var rolls = new List<Transform>();
+                if (logic != null && logic.odometerDials != null) { foreach (GameObject d in logic.odometerDials) { if (d != null) { rolls.Add(d.transform); } } }
+                Element e = Add(Speed, new List<Transform> { speedo }, null, speedo.position, eye, rolls);
                 Pull(e, speedo);
                 AddDial(e, speedo, SpeedDial, face);
             }
@@ -193,7 +203,9 @@ namespace NorasJalopyMods
 
         // An element: a mount with copies of the sources (and their ancestors up to the scene's
         // root); its middle and the driver's view of it from the eye, with the car's up.
-        Element Add(string name, List<Transform> sources, string[] skip, Vector3 middle, Vector3 eye)
+        // deep: sources copied on a layer of their own (Deep), pressed flat by RollsFlat instead of
+        // Flat (the odometer rolls).
+        Element Add(string name, List<Transform> sources, string[] skip, Vector3 middle, Vector3 eye, List<Transform> deep = null)
         {
             var e = new Element { Name = name };
             e.Screen = new GameObject("NorasJalopyMods.Hud." + name).transform;
@@ -202,7 +214,14 @@ namespace NorasJalopyMods
             // Listed before anything can fail, so Destroy also removes a half-built element.
             elements.Add(e);
             Dictionary<Transform, Transform> made = e.Made;
-            foreach (Transform source in sources) { Copy(e, source, Chain(e, source.parent, made), made, skip); }
+            foreach (Transform source in sources) { Copy(e, source, Chain(e, source.parent, made, e.Mount), made, skip); }
+            if (deep != null && deep.Count > 0)
+            {
+                e.DeepScreen = new GameObject("NorasJalopyMods.Hud." + name + ".Deep").transform;
+                e.DeepMount = new GameObject("Mount").transform;
+                e.DeepMount.parent = e.DeepScreen;
+                foreach (Transform source in deep) { Copy(e, source, Chain(e, source.parent, e.DeepMade, e.DeepMount), e.DeepMade, skip); }
+            }
             e.Anchor = car.InverseTransformPoint(middle);
             Vector3 look = middle - eye;
             Quaternion view = Quaternion.LookRotation(look.sqrMagnitude > 1e-6f ? look : car.root.forward, car.root.up);
@@ -236,12 +255,12 @@ namespace NorasJalopyMods
             return false;
         }
 
-        Transform Chain(Element e, Transform t, Dictionary<Transform, Transform> made)
+        Transform Chain(Element e, Transform t, Dictionary<Transform, Transform> made, Transform root)
         {
-            if (t == null) { return e.Mount; }
+            if (t == null) { return root; }
             Transform done;
             if (made.TryGetValue(t, out done)) { return done; }
-            Transform parent = Chain(e, t.parent, made);
+            Transform parent = Chain(e, t.parent, made, root);
             Transform copy = new GameObject(t.name).transform;
             copy.parent = parent;
             made[t] = copy;
@@ -624,19 +643,38 @@ namespace NorasJalopyMods
                 e.Mount.localRotation = turn;
                 e.Mount.localScale = Vector3.one * k;
                 e.Mount.localPosition = -(turn * (car.TransformPoint(e.Anchor) * k));
+                if (e.DeepScreen != null)
+                {
+                    e.DeepScreen.position = e.Screen.position;
+                    e.DeepScreen.rotation = t.rotation;
+                    e.DeepScreen.localScale = new Vector3(1f, 1f, Mathf.Max(RollsFlat, 1e-4f));
+                    e.DeepMount.localRotation = turn;
+                    e.DeepMount.localScale = e.Mount.localScale;
+                    e.DeepMount.localPosition = e.Mount.localPosition;
+                }
                 // The game's parts in front of the own faces: from their synced pose, scaled towards
                 // the camera by the ratio that brings them Push nearer. Moved along the line of sight
                 // and shrunk by the same ratio, every point of the part stays where it was on the
-                // screen (a scaling about the camera's position); only its depth changes.
+                // screen (a scaling about the camera's position); only its depth changes. Worked out
+                // in the parent's space, where the part's own position is small: far out on a route
+                // the world coordinates are large and keep only about half a thousandth of a unit,
+                // which made the parts shiver against their faces when set in world space. The
+                // camera's position enters only with the factor 1 - ratio (below 1 %).
                 foreach (Pair p in e.Pulled)
                 {
                     if (p.Original == null) { continue; }
-                    p.Copy.localPosition = p.Original.localPosition;
+                    Transform parent = p.Copy.parent;
+                    Vector3 local = p.Original.localPosition;
+                    p.Copy.localPosition = local;
                     p.Copy.localScale = p.Original.localScale;
                     float z = Vector3.Dot(p.Copy.position - t.position, t.forward);
-                    if (z <= 2f * Push) { continue; }
+                    if (z <= 2f * Push || parent == null) { continue; }
                     float ratio = (z - Push) / z;
-                    p.Copy.position = t.position + (p.Copy.position - t.position) * ratio + t.right * tune.Parts.x + t.up * tune.Parts.y;
+                    Vector3 eye = parent.InverseTransformPoint(t.position);
+                    // The shift along the screen as a vector in the parent's space (rotation and scale,
+                    // no translation, so no large numbers).
+                    Vector3 shift = parent.worldToLocalMatrix.MultiplyVector(t.right * tune.Parts.x + t.up * tune.Parts.y);
+                    p.Copy.localPosition = local * ratio + eye * (1f - ratio) + shift;
                     p.Copy.localScale = p.Original.localScale * ratio;
                 }
             }
@@ -721,6 +759,7 @@ namespace NorasJalopyMods
             foreach (Element e in elements)
             {
                 if (e.Screen != null) { Object.Destroy(e.Screen.gameObject); }
+                if (e.DeepScreen != null) { Object.Destroy(e.DeepScreen.gameObject); }
             }
             elements.Clear();
             foreach (Material m in ownCopies.Values) { if (!copies.ContainsValue(m)) { Object.Destroy(m); } }

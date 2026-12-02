@@ -793,7 +793,7 @@ namespace NorasJalopyMods
         // tilt; "hud <element> pos <x> <y> <z>" (camera space, world units) and "hud <element> tilt
         // <roll> <pitch> <yaw>" (degrees) set them, "hud <element> size <zoom>" its zoom, "hud <element> parts <dx> <dy>"
         // its needles, hands, or symbols against the faces behind them; "hud scale
-        // <s>" the copies' base size; "hud flat <f>" how much of their depth is kept; "hud push <d>" how much nearer the game's parts stand than the own faces; "hud light <f>" their brightness; "hud state" what is shown; "hud rebuild"
+        // <s>" the copies' base size; "hud flat <f>" how much of their depth is kept; "hud push <d>" how much nearer the game's parts stand than the own faces; "hud rolls <f>" the odometer rolls' depth; "hud light <f>" their brightness; "hud state" what is shown; "hud rebuild"
         // copies the instruments anew.
         static string Hud(string[] a)
         {
@@ -805,6 +805,7 @@ namespace NorasJalopyMods
             }
             if (first == "scale" && a.Length > 2) { GfxCameraHud.Scale = Number(a[2]); return "hud: scale " + a[2]; }
             if (first == "flat" && a.Length > 2) { GfxCameraHud.Flat = Number(a[2]); return "hud: depth kept " + a[2]; }
+            if (first == "rolls" && a.Length > 2) { GfxCameraHud.RollsFlat = Number(a[2]); return "hud: odometer rolls keep " + a[2] + " of their depth"; }
             if (first == "push" && a.Length > 2) { GfxCameraHud.Push = Number(a[2]); return "hud: the game's parts " + a[2] + " nearer than the faces"; }
             if (first == "light" && a.Length > 2) { GfxCameraHud.Light = Number(a[2]); GfxCameraHud.ApplyLight(); return "hud: light " + a[2]; }
             if (first == "state") { return GfxCameraHud.State(); }
