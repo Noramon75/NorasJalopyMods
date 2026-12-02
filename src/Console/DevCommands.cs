@@ -109,6 +109,7 @@ namespace NorasJalopyMods
                 case "engine": return DevCar.Engine(a);
                 case "use": return DevCar.Use(a);
                 case "speed": return DevCar.Speed(a);
+                case "track": return DevTrack.Run(a);
                 case "cam": return Cam(a);
                 case "find": return a.Length > 1 ? Find(a[1]) : DevHelp.Usage("find");
                 case "aim": return a.Length > 1 ? Aim(a[1]) : DevHelp.Usage("aim");
@@ -318,6 +319,12 @@ namespace NorasJalopyMods
                     : n > 1 ? list[n - 1].transform.position - list[n - 2].transform.position : Vector3.zero;
                 along.y = 0f;
                 if (along.sqrMagnitude > 1f) { heading = Quaternion.LookRotation(along.normalized, Vector3.up); }
+            }
+            else if (to == "track")
+            {
+                Quaternion along;
+                if (!DevTrack.Start(who == "player", out target, out along)) { return "no test track; build one with track <ground> <length> <angle>"; }
+                heading = along;
             }
             else if (Array.IndexOf(DevPlaces.Names, to) >= 0)
             {
