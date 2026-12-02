@@ -97,6 +97,20 @@ namespace NorasJalopyMods
             return total;
         }
 
+        // The overview as plain text with the objects counted now, plus the counts that make a scene
+        // slow (rigidbodies, lights switched on, renderers): debug console "stats print", for
+        // following a session's cost over a long test run.
+        internal string Snapshot()
+        {
+            nextObjects = 0f;
+            string text = Build(Time.realtimeSinceStartup).Replace("<b>", "").Replace("</b>", "");
+            int bodies = FindObjectsOfType(typeof(Rigidbody)).Length;
+            int lights = 0;
+            foreach (Light l in FindObjectsOfType(typeof(Light))) { if (l.enabled) { lights++; } }
+            int renderers = FindObjectsOfType(typeof(Renderer)).Length;
+            return text + "\n    Rigidbodies: " + bodies + "\n    Lights on: " + lights + "\n    Renderers: " + renderers;
+        }
+
         // Sections with one value per line (short lines), in the order of a check: what runs, how
         // fast, how much memory, on what screen, on what machine, then where and in which scene.
         string Build(float now)

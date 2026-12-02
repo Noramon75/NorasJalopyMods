@@ -103,7 +103,7 @@ namespace NorasJalopyMods
                 case "items": return DevItems.Items(a);
                 case "segments": return Segments();
                 case "borders": return Borders();
-                case "stats": return Stats();
+                case "stats": return a.Length > 1 && a[1].ToLowerInvariant() == "print" ? StatsPrint() : Stats();
                 case "car": return DevCar.Run(a);
                 case "click": return a.Length > 1 ? ClickArgs(a) : DevHelp.Usage("click");
                 case "engine": return DevCar.Engine(a);
@@ -896,6 +896,12 @@ namespace NorasJalopyMods
             DevStats stats = DevConsole.Instance == null ? null : DevConsole.Instance.GetComponent(typeof(DevStats)) as DevStats;
             if (stats == null) { return "no stats overlay"; }
             return stats.Toggle() ? "stats shown (top right)" : "stats hidden";
+        }
+
+        static string StatsPrint()
+        {
+            DevStats stats = DevConsole.Instance == null ? null : DevConsole.Instance.GetComponent(typeof(DevStats)) as DevStats;
+            return stats == null ? "no stats overlay" : stats.Snapshot();
         }
 
         static string Get(string[] a)
