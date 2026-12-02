@@ -9,7 +9,8 @@ namespace NorasJalopyMods
     // view is moved only for rendering: OnPreCull sets the pose and the end of the frame puts the
     // first-person pose back, so the game's logic (interaction rays, mouse look, rain, sounds)
     // always sees the seat. The mouse therefore still aims from the seat behind the car. The choice
-    // is kept while the player gets out and in again (per game session).
+    // is kept while the player gets out and in again (per game session), and so is the look from
+    // the seat while an outside view is chosen (KeepLook).
     // The bumper view looks straight ahead along the car and does not follow the mouse: mouse look
     // is held still meanwhile (both MouseLook sensitivities 0), so the seat's view has not moved
     // when the player switches back. The bull bar extra stands in front of the number plate; its
@@ -105,7 +106,46 @@ namespace NorasJalopyMods
             // game is paused, hidden again after it in the outside views.
             bool hide = GfxThirdPerson.View != GfxThirdPerson.Seat && seated && !QolExtraButtons.GamePaused();
             if (hide != cursorsHidden) { HideCursors(hide); }
+            KeepLook();
             HoldLook(GfxThirdPerson.View == GfxThirdPerson.Bumper && seated);
+        }
+
+        // The look from the seat is what the outside views follow (yaw and pitch of mouse look).
+        // Sitting down, the game turns the player to the car's front (SeatLogic.Trigger) and keeps
+        // the pitch from walking, so the view behind the car jumped back to straight behind and,
+        // after looking down at the door, stood steep above the car. While an outside view is
+        // chosen, a player who sits down gets the look of the last time seated back, level ahead
+        // the first time. In the seat view the game's behavior stays.
+        bool settled;
+        bool haveLook;
+        float keptYaw;
+        float keptPitch;
+        static readonly System.Reflection.FieldInfo PitchField = typeof(MouseLook).GetField("rotationY", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+
+        void KeepLook()
+        {
+            Transform body = transform.parent;
+            MouseLook pitchLook = GetComponent(typeof(MouseLook)) as MouseLook;
+            SeatLogic seat = SeatedCar() == null || player == null ? null : Player.Seat(player.seatObj);
+            // Settled: SeatLogic.RestoreControl has put the player under the seat and given mouse
+            // look back, the end of the sit-down tween.
+            bool now = seat != null && body != null && seat.seatLoc != null && body.parent == seat.seatLoc && pitchLook != null && pitchLook.enabled && PitchField != null;
+            if (now && !settled && GfxThirdPerson.View != GfxThirdPerson.Seat)
+            {
+                float yaw = haveLook ? keptYaw : 0f;
+                float pitch = haveLook ? keptPitch : 0f;
+                body.localRotation = Quaternion.Euler(0f, yaw, 0f);
+                PitchField.SetValue(pitchLook, pitch);
+                transform.localEulerAngles = new Vector3(-pitch, 0f, 0f);
+                Log(Level.Debug, "Camera views: look on sitting down " + (haveLook ? "as when last seated" : "level ahead") + " (yaw " + yaw.ToString("0") + ", pitch " + pitch.ToString("0") + ")");
+            }
+            if (now)
+            {
+                keptYaw = body.localEulerAngles.y;
+                keptPitch = (float)PitchField.GetValue(pitchLook);
+                haveLook = true;
+            }
+            settled = now;
         }
 
         static string Name(int view)
