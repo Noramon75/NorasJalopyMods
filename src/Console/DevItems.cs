@@ -26,7 +26,7 @@ namespace NorasJalopyMods
     internal static class DevItems
     {
         const int MaxLines = 15;
-        const int MaxCount = 10;
+        const int MaxCount = 50;
         const float HoldRange = 40f;
         const float DefaultRadius = 10f;
         static readonly string[] Where = { "hand", "hand 2", "hand 3" };
@@ -42,7 +42,8 @@ namespace NorasJalopyMods
             if (last > first)
             {
                 int n;
-                if (int.TryParse(a[last - 1], NumberStyles.Integer, CultureInfo.InvariantCulture, out n) && last - 1 > first) { count = n; last--; }
+                // The count follows the name; "give illegal <n>" needs no name (the banned good).
+                if (int.TryParse(a[last - 1], NumberStyles.Integer, CultureInfo.InvariantCulture, out n) && (last - 1 > first || mode == "illegal")) { count = n; last--; }
             }
             if (count < 1 || count > MaxCount) { return "count 1.." + MaxCount; }
             string name = last > first ? string.Join(" ", a, first, last - first) : "";
@@ -67,12 +68,14 @@ namespace NorasJalopyMods
             }
             Camera cam = Camera.main;
             if (cam == null) { return "no camera"; }
-            // Ahead of the camera, a little below it, one above the other for several.
+            // Ahead of the camera, a little below it; several in rows of five across the view, the
+            // rows one above the other.
             Vector3 at = cam.transform.position + cam.transform.forward * 3f - Vector3.up * 0.5f;
             var placed = new List<ObjectPickup>();
             for (int i = 0; i < count; i++)
             {
-                ObjectPickup p = Spawn(prefab, at + Vector3.up * (0.6f * i), mode == "broken");
+                Vector3 offset = cam.transform.right * (0.5f * (i % 5 - 2)) + Vector3.up * (0.6f * (i / 5));
+                ObjectPickup p = Spawn(prefab, (count == 1 ? at : at + offset), mode == "broken");
                 if (p != null) { placed.Add(p); }
             }
             if (mode == "stolen" && DevConsole.Instance != null)
@@ -166,6 +169,39 @@ namespace NorasJalopyMods
             hands.pickingUp = true;
             p.SendMessage("PickUp", SendMessageOptions.DontRequireReceiver);
             return "picking up " + p.name + " at " + DevCommands.At(p.transform.position) + " (" + distance.ToString("0", CultureInfo.InvariantCulture) + " units)";
+        }
+
+        // Takes items out of the car's inventories as the border guard does: ObjectPickup.
+        // BorderRemoveFromInventory frees the slot, takes the weight off the car, and destroys the
+        // item. "remove <name> [boot|roof] [n]": the n items named like the text in the boot or on the
+        // roof rack (in baskets there too), nearest first.
+        internal static string Remove(string[] a)
+        {
+            if (a.Length < 2) { return DevHelp.Usage("remove"); }
+            int last = a.Length;
+            int count = 1;
+            int n;
+            if (last > 2 && int.TryParse(a[last - 1], NumberStyles.Integer, CultureInfo.InvariantCulture, out n)) { count = n; last--; }
+            string place = "";
+            if (last > 2 && (a[last - 1].ToLowerInvariant() == "boot" || a[last - 1].ToLowerInvariant() == "roof")) { place = a[last - 1].ToLowerInvariant(); last--; }
+            if (count < 1) { return "count 1 or more"; }
+            string wanted = Normal(string.Join(" ", a, 1, last - 1));
+            CarLogic car = Scene.LogicOf(Scene.CarObject());
+            if (car == null) { return "no car"; }
+            Vector3 from = DevWorld.PlayerPosition();
+            var found = new List<ObjectPickup>();
+            foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsOfType(typeof(ObjectPickup)))
+            {
+                ObjectPickup p = (ObjectPickup)o;
+                if (p.inventoryPlacedAt == null || Normal(p.name).IndexOf(wanted, StringComparison.Ordinal) < 0) { continue; }
+                bool inBoot = car.bootInventory != null && p.transform.IsChildOf(car.bootInventory.transform);
+                bool onRoof = car.roofInventory != null && p.transform.IsChildOf(car.roofInventory.transform);
+                if ((place == "" && (inBoot || onRoof)) || (place == "boot" && inBoot) || (place == "roof" && onRoof)) { found.Add(p); }
+            }
+            found.Sort((x, y) => (x.transform.position - from).sqrMagnitude.CompareTo((y.transform.position - from).sqrMagnitude));
+            int removed = 0;
+            for (int i = 0; i < found.Count && removed < count; i++, removed++) { found[i].StartCoroutine(found[i].BorderRemoveFromInventory()); }
+            return "removing " + removed + " of " + found.Count + " items named like " + wanted + (place == "" ? " in boot and roof" : " in the " + place);
         }
 
         // Items within a radius of the player (default DefaultRadius units) and everything in the boot.

@@ -157,6 +157,7 @@ namespace NorasJalopyMods
                 .Append(", boot ").Append(Open(car.bootLid))
                 .Append(", bonnet ").Append(car.bonnetOpen ? "open" : car.bonnetPopped ? "popped" : "shut")
                 .Append(", dirt ").Append(Num(Dirt(car)))
+                .Append(", wheel dirt ").Append(Alpha(car.flWheelDirt)).Append('/').Append(Alpha(car.frWheelDirt)).Append('/').Append(Alpha(car.rlWheelDirt)).Append('/').Append(Alpha(car.rrWheelDirt))
                 .Append(", weight ").Append(perf.totalCarWeight).Append(" (boot ").Append(perf.carBootWeight).Append(", extras ").Append(perf.carExtrasWeight).Append(')')
                 .Append(body != null ? ", mass " + Num(body.mass) : "");
             sb.Append("\nexhaust ").Append(Exhaust(car)).Append(", ground ").Append(car.ridingThroughDirt ? "dirt" : car.ridingThroughGrass ? "grass" : "road").Append(", dust ").Append(Dust(car));
@@ -434,6 +435,12 @@ namespace NorasJalopyMods
                 n++;
             }
             return n == 0 ? 0f : sum / n;
+        }
+
+        // The alpha of one wheel's dirt overlay (CarLogic.flWheelDirt and so on), "-" without one.
+        static string Alpha(GameObject o)
+        {
+            return o == null || o.renderer == null ? "-" : Num(o.renderer.material.color.a);
         }
 
         static int SetDirt(CarLogic car, float alpha)

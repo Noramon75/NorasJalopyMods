@@ -51,10 +51,13 @@ namespace NorasJalopyMods
             // "gamewake": this game session wakes the player with the game's own animations (to compare).
             // "stats": the F9 overview is on from the start.
             if (Has(words, "stats")) { DevStats.ShowAtStart = true; }
+            // "jit": the console's jit log (DevJit) runs from the title screen on, so the methods the
+            // game scene's start compiles are in it.
+            if (Has(words, "jit")) { DevConsole.Say(DevJit.Run(new[] { "jit", "on" })); }
             if (Has(words, "gamewake")) { DevConsole.KeepGameWake = true; DevConsole.Say("autostart: the game's own wake-ups for this game start"); }
             foreach (string word in words)
             {
-                if (word.ToLowerInvariant() != "english" && word.ToLowerInvariant() != "continue" && word.ToLowerInvariant() != "gamewake" && word.ToLowerInvariant() != "stats") { DevConsole.Say("autostart: unknown word \"" + word + "\" ignored"); }
+                if (word.ToLowerInvariant() != "english" && word.ToLowerInvariant() != "continue" && word.ToLowerInvariant() != "gamewake" && word.ToLowerInvariant() != "stats" && word.ToLowerInvariant() != "jit") { DevConsole.Say("autostart: unknown word \"" + word + "\" ignored"); }
             }
             if (english) { SwitchToEnglish(); }
             if (!load) { return; }

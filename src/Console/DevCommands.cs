@@ -30,6 +30,11 @@ namespace NorasJalopyMods
                 case "book": return Book(a);
                 case "guests": return Guests();
                 case "save": return a.Length == 2 && a[1].ToLowerInvariant() == "inventory" ? SaveInventory() : DevHelp.Usage("save");
+                case "savelists": return SaveLists(a.Length > 1 ? a[1] : "");
+                case "sizes": return Sizes(a);
+                case "es2": return Es2(a);
+                case "call": return DevProbe.Call(a);
+                case "watch": return DevProbe.Watch(a);
                 case "ahead": return Ahead(a.Length > 1 ? Number(a[1]) : 300f, a.Length > 2 ? Number(a[2]) : 20f);
                 case "inspect": return a.Length < 2 ? DevHelp.Usage("inspect") : Inspect(a[1], a.Length > 2 ? Math.Max(1, (int)Number(a[2])) : 1);
                 case "set": return a.Length != 4 ? DevHelp.Usage("set") : SetField(a[1], a[2], a[3]);
@@ -38,6 +43,7 @@ namespace NorasJalopyMods
                 case "assets": return DevUi.Assets(a);
                 case "perf": return DevPerf.Start(a);
                 case "jit": return DevJit.Run(a);
+                case "code": return DevCode.Run(a);
                 case "dialogs": return Dialogs(a);
                 case "driver":
                     if (a.Length > 1 && a[1].ToLowerInvariant() == "pose")
@@ -92,6 +98,7 @@ namespace NorasJalopyMods
                 case "notepad": return DevWorld.Notepad(a);
                 case "give": return DevItems.Give(a);
                 case "hold": return DevItems.Hold(a);
+                case "remove": return DevItems.Remove(a);
                 case "items": return DevItems.Items(a);
                 case "segments": return Segments();
                 case "borders": return Borders();
@@ -1126,6 +1133,101 @@ namespace NorasJalopyMods
             }
             menu.SaveInventory();
             return "inventory saved (karma roll included; " + cleared + " save lists emptied first, as SaveData does)";
+        }
+
+        // The lists of mainMenu (the save's inventory and item lists): name, count, and the first
+        // values; only lists whose name contains the filter, without one only those with entries.
+        static string SaveLists(string filter)
+        {
+            mainMenu menu = Camera.main == null ? null : Camera.main.GetComponent(typeof(mainMenu)) as mainMenu;
+            if (menu == null) { return "no player camera"; }
+            var sb = new StringBuilder();
+            int shown = 0;
+            foreach (System.Reflection.FieldInfo f in typeof(mainMenu).GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic))
+            {
+                if (filter.Length > 0 && f.Name.IndexOf(filter, StringComparison.OrdinalIgnoreCase) < 0) { continue; }
+                System.Collections.IList list = f.GetValue(menu) as System.Collections.IList;
+                if (list == null || f.FieldType.IsArray || (filter.Length == 0 && list.Count == 0)) { continue; }
+                sb.Append(shown++ == 0 ? "" : "\n").Append(f.Name).Append(": ").Append(list.Count);
+                for (int i = 0; i < list.Count && i < 8; i++)
+                {
+                    object v = list[i];
+                    sb.Append(i == 0 ? " [" : ", ").Append(v is float ? ((float)v).ToString("0.##", CultureInfo.InvariantCulture) : v is UnityEngine.Object ? ((UnityEngine.Object)v).name : Convert.ToString(v, CultureInfo.InvariantCulture));
+                }
+                if (list.Count > 0) { sb.Append(list.Count > 8 ? ", ...]" : "]"); }
+            }
+            return shown == 0 ? "no lists" + (filter.Length > 0 ? " named like " + filter : " with entries") : sb.ToString();
+        }
+
+        // Direct access to the save's keys (ES2, the game's default save file): "es2 <key>" whether it
+        // exists and its value read as int, float, bool, and string (what does not fit says so);
+        // "es2 int|float|bool|string <key> <value>" writes it; "es2 delete <key>". Writes change the
+        // save: only with a backup of it.
+        static string Es2(string[] a)
+        {
+            if (a.Length == 2)
+            {
+                string key = a[1];
+                if (!ES2.Exists(key)) { return key + ": not in the save"; }
+                var sb = new StringBuilder(key + ":");
+                sb.Append(" int ").Append(Try(() => Convert.ToString(ES2.Load<int>(key), CultureInfo.InvariantCulture)));
+                sb.Append(", float ").Append(Try(() => ES2.Load<float>(key).ToString("0.###", CultureInfo.InvariantCulture)));
+                sb.Append(", bool ").Append(Try(() => ES2.Load<bool>(key).ToString()));
+                sb.Append(", string ").Append(Try(() => ES2.Load<string>(key)));
+                return sb.ToString();
+            }
+            if (a.Length == 3 && a[1].ToLowerInvariant() == "delete")
+            {
+                if (!ES2.Exists(a[2])) { return a[2] + ": not in the save"; }
+                ES2.Delete(a[2]);
+                return a[2] + ": deleted";
+            }
+            if (a.Length != 4) { return DevHelp.Usage("es2"); }
+            string type = a[1].ToLowerInvariant(), k = a[2], v = a[3];
+            switch (type)
+            {
+                case "int": ES2.Save((int)Number(v), k); break;
+                case "float": ES2.Save(Number(v), k); break;
+                case "bool": ES2.Save(v == "1" || v.ToLowerInvariant() == "true", k); break;
+                case "string": ES2.Save(v, k); break;
+                default: return DevHelp.Usage("es2");
+            }
+            return k + ": saved as " + type + " " + v;
+        }
+
+        static string Try(Func<string> read)
+        {
+            try { return read(); }
+            catch (Exception e) { return "(" + e.GetType().Name + ")"; }
+        }
+
+        // The inventory sizes of the loaded items (ObjectPickup.dimensionX/Y/Z: the slot type they take
+        // in boot, roof rack, and home storage), scene objects and prefabs; with a size only those.
+        static string Sizes(string[] a)
+        {
+            string only = a.Length >= 4 ? a[1] + "x" + a[2] + "x" + a[3] : null;
+            var count = new Dictionary<string, int>();
+            var names = new Dictionary<string, List<string>>();
+            foreach (UnityEngine.Object o in Resources.FindObjectsOfTypeAll(typeof(ObjectPickup)))
+            {
+                var p = o as ObjectPickup;
+                if (p == null) { continue; }
+                string size = p.dimensionX + "x" + p.dimensionY + "x" + p.dimensionZ;
+                if (only != null && size != only) { continue; }
+                if (!count.ContainsKey(size)) { count[size] = 0; names[size] = new List<string>(); }
+                count[size]++;
+                string n = p.gameObject.name.Replace("(Clone)", "");
+                if (!names[size].Contains(n)) { names[size].Add(n); }
+            }
+            if (count.Count == 0) { return "no items" + (only != null ? " of size " + only : ""); }
+            var sb = new StringBuilder();
+            foreach (KeyValuePair<string, int> kv in count)
+            {
+                List<string> n = names[kv.Key];
+                sb.Append(sb.Length == 0 ? "" : "\n").Append(kv.Key).Append(": ").Append(kv.Value).Append(" (")
+                  .Append(string.Join(", ", n.GetRange(0, Math.Min(n.Count, only != null ? 60 : 8)).ToArray())).Append(n.Count > (only != null ? 60 : 8) ? ", ..." : "").Append(")");
+            }
+            return sb.ToString();
         }
 
         // The motel guests behind the room doors (doorKnocking.personalityType, rolled by

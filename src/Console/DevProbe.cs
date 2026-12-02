@@ -1,0 +1,109 @@
+using System;
+using System.Collections;
+using System.Globalization;
+using System.Reflection;
+using System.Text;
+using UnityEngine;
+
+namespace NorasJalopyMods
+{
+    // Debug console: calling game code and watching values over time, to provoke and observe bugs.
+    // "call <name> <component> <method>" runs a parameterless method of a script on the nearest
+    // object named like the text (a coroutine is started on that script); "watch <name> <component>
+    // <member> [seconds]" samples a field or property every 0.05 s and reports each change.
+    internal static class DevProbe
+    {
+        const BindingFlags Any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+
+        internal static string Call(string[] a)
+        {
+            if (a.Length != 4) { return DevHelp.Usage("call"); }
+            Component c = Find(a[1], a[2]);
+            if (c == null) { return "no " + a[2] + " on an object named like " + a[1]; }
+            MethodInfo m = c.GetType().GetMethod(a[3], Any, null, Type.EmptyTypes, null);
+            if (m == null) { return c.GetType().Name + " has no parameterless method " + a[3]; }
+            object r;
+            try { r = m.Invoke(c, null); }
+            catch (TargetInvocationException thrown)
+            {
+                Exception inner = thrown.InnerException ?? thrown;
+                return c.name + ": " + c.GetType().Name + "." + a[3] + " threw " + inner.GetType().Name + ": " + inner.Message;
+            }
+            var e = r as IEnumerator;
+            if (e != null && c is MonoBehaviour)
+            {
+                ((MonoBehaviour)c).StartCoroutine(e);
+                return c.name + ": " + c.GetType().Name + "." + a[3] + " started as a coroutine";
+            }
+            return c.name + ": " + c.GetType().Name + "." + a[3] + (m.ReturnType == typeof(void) ? " called" : " returned " + Convert.ToString(r, CultureInfo.InvariantCulture));
+        }
+
+        internal static string Watch(string[] a)
+        {
+            if (a.Length < 4) { return DevHelp.Usage("watch"); }
+            Component c = Find(a[1], a[2]);
+            if (c == null) { return "no " + a[2] + " on an object named like " + a[1]; }
+            Func<object> read = Reader(c, a[3]);
+            if (read == null) { return c.GetType().Name + " has no field or property " + a[3]; }
+            float seconds = a.Length > 4 ? float.Parse(a[4].Replace(',', '.'), CultureInfo.InvariantCulture) : 3f;
+            DevConsole.Instance.StartCoroutine(Sample(c.name + " " + c.GetType().Name + "." + a[3], read, seconds));
+            return "watching " + c.name + " " + c.GetType().Name + "." + a[3] + " for " + seconds.ToString("0.##", CultureInfo.InvariantCulture) + " s";
+        }
+
+        static IEnumerator Sample(string what, Func<object> read, float seconds)
+        {
+            float start = Time.realtimeSinceStartup;
+            string last = Text(read());
+            var sb = new StringBuilder(what + ": " + last);
+            int changes = 0;
+            while (Time.realtimeSinceStartup - start < seconds)
+            {
+                yield return new WaitForSeconds(0.05f);
+                string now;
+                try { now = Text(read()); }
+                catch (Exception e) { now = "(" + e.GetType().Name + ")"; }
+                if (now == last) { continue; }
+                changes++;
+                if (changes <= 40) { sb.Append(", ").Append((Time.realtimeSinceStartup - start).ToString("0.00", CultureInfo.InvariantCulture)).Append(" s ").Append(now); }
+                last = now;
+            }
+            sb.Append(" | ").Append(changes).Append(" changes in ").Append(seconds.ToString("0.##", CultureInfo.InvariantCulture)).Append(" s");
+            DevConsole.Instance.Report(sb.ToString());
+        }
+
+        static Func<object> Reader(Component c, string member)
+        {
+            FieldInfo f = c.GetType().GetField(member, Any);
+            if (f != null) { return () => f.GetValue(c); }
+            PropertyInfo p = c.GetType().GetProperty(member, Any);
+            if (p != null && p.CanRead && p.GetIndexParameters().Length == 0) { return () => p.GetValue(c, null); }
+            return null;
+        }
+
+        static string Text(object v)
+        {
+            if (v == null) { return "null"; }
+            if (v is float) { return ((float)v).ToString("0.###", CultureInfo.InvariantCulture); }
+            if (v is UnityEngine.Object) { return ((UnityEngine.Object)v).name; }
+            return Convert.ToString(v, CultureInfo.InvariantCulture);
+        }
+
+        // The component of the given type name on the nearest object named like the text that has
+        // one ("*": any object).
+        static Component Find(string name, string component)
+        {
+            Vector3 from = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
+            Component best = null;
+            float bestDistance = float.MaxValue;
+            foreach (GameObject go in UnityEngine.Object.FindObjectsOfType(typeof(GameObject)))
+            {
+                if ((name != "*" && go.name.IndexOf(name, StringComparison.OrdinalIgnoreCase) < 0) || go.transform.root.name.StartsWith("NorasJalopyMods", StringComparison.Ordinal)) { continue; }
+                Component c = go.GetComponent(component);
+                if (c == null) { continue; }
+                float d = (go.transform.position - from).sqrMagnitude - (string.Equals(go.name, name, StringComparison.OrdinalIgnoreCase) ? 1e9f : 0f);
+                if (d < bestDistance) { bestDistance = d; best = c; }
+            }
+            return best;
+        }
+    }
+}
