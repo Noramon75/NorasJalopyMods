@@ -1,6 +1,6 @@
 # Car
 
-Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the wing mirror, paint, the Laika driver, the camera views, Fix: Removed tyres in the save, and Fix: Flickering lights option for the headlight. Facts are derived from the code and the scene data of game 1.0.
+Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the wing mirror, paint, the Laika driver, the camera views, Fix: Removed tyres in the save, Fix: Flickering lights option for the headlight, and Fix: Original carburettor in the save. Facts are derived from the code and the scene data of game 1.0.
 
 ## No engine wear or window cracks, No tyre wear, Unlimited fuel and oil, Unlimited water, Unlimited battery charge
 
@@ -213,3 +213,13 @@ Game behavior behind the mod Fix: Flickering lights option for the headlight (`F
 - The game's option to prevent flickering lights (options book, `MainMenuBook.preventFlickeringLights`) is saved as `preventFlickeringLights`; the street lights (`StreetLight.FlickerLight`) read that key.
 - Each time the headlights are switched on (`CarLogic.HeadLightOn`), the right front headlight (`lightFrontRHeadlight`) flickers for a random 0 to 4 s (`CarLogic.FlickerLight`, a random on or off every `flickerSpeed` 0.07 s). That coroutine reads the key `preventFlickerLight`, which is never saved, so the headlight flickered with the option on (debug console `watch RFLight Light enabled`: 7 and 15 changes in two switch-ons, as many as with the option off).
 - With the fix the coroutine reads `preventFlickeringLights` (`FixFlickerOption.Key` after both strings), so with the option on the headlight comes on once and stays on (one change).
+
+## Fix: Original carburettor in the save
+
+Source: `src/Game/Car/FixCarburettorPurist.cs`, `src/Game/Car/FixCarburettorPurist.Patch.cs`.
+
+Game behavior behind the mod Fix: Original carburettor in the save (`CarburettorPuristFix`), from the code of game 1.0.
+
+- Every part keeps whether it is the car's original part (`EngineComponent.puristCheck`); `mainMenu.SaveData` saves it per installed part (`carburettorPurist`, `batteryPurist`, `flTyrePurist`, …) and `EngineComponent.LoadConditionValues` loads it. Sleeping in a bed in Turkey with the original engine, carburettor, and the other parts unlocks the Purist achievement (`BedLogic`, Steam message `Purist`).
+- For the carburettor the loader checks `ES2.Exists("carburettorCoilPurist")`, a key that is never saved, before loading `carburettorPurist`, so after loading the carburettor kept the flag it was spawned with (debug console: saved `carburettorPurist` true, loaded `puristCheck` false).
+- With the fix the check uses `carburettorPurist` (`FixCarburettorPurist.Key`), and the carburettor loads its saved flag as the other parts do (saved true, loaded true).

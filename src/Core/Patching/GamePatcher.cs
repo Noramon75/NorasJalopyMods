@@ -97,6 +97,7 @@ namespace NorasJalopyMods.Core
             FixItemStateSavePatch.Patch,
             FixTyreSavePatch.Patch,
             FixFlickerOptionPatch.Patch,
+            FixCarburettorPuristPatch.Patch,
             QolAutoDialogsPatch.Patch,
             QolNoDialogsPatch.Patch,
             QolRealisticOilPatch.Patch,
@@ -169,6 +170,7 @@ namespace NorasJalopyMods.Core
             FixItemStateSavePatch.Counts,
             FixTyreSavePatch.Counts,
             FixFlickerOptionPatch.Counts,
+            FixCarburettorPuristPatch.Counts,
             QolAutoDialogsPatch.Counts,
             QolNoDialogsPatch.Counts,
             QolRealisticOilPatch.Counts);

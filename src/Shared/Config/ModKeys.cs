@@ -47,6 +47,7 @@ namespace NorasJalopyMods
         public const string ItemStateSaveFix = "ItemStateSaveFix";
         public const string TyreSaveFix = "TyreSaveFix";
         public const string FlickerOptionFix = "FlickerOptionFix";
+        public const string CarburettorPuristFix = "CarburettorPuristFix";
         public const string AutoDialogs = "AutoDialogs";
         public const string NoDialogsUncle = "NoDialogs.Uncle";
         public const string NoDialogsReception = "NoDialogs.Reception";
