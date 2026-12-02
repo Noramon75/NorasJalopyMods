@@ -96,8 +96,15 @@ namespace NorasJalopyMods
             return lines.ToArray();
         }
 
-        // The kind of the chosen route's stop-off (StopOffs), as Route info shows it.
+        // The kind of the leg's stop-off: once the leg is spawned, the stop-off the game built
+        // (spawnedKind); before that the chosen route's (StopOffs), as Route info shows it.
         static int StopOff(RouteGenerator g)
+        {
+            if (spawnedKind >= 0) { return spawnedKind; }
+            return ChosenKind(g);
+        }
+
+        static int ChosenKind(RouteGenerator g)
         {
             switch (g.routeChosen)
             {
@@ -131,6 +138,8 @@ namespace NorasJalopyMods
         static bool baselineTaken;
         static float spawnedAt = -1f;
         static int crateCount, lockedCount, wreckCount;
+        // The stop-off found among the leg's spawned objects (InfoStrings kind), -1 until found.
+        static int spawnedKind = -1;
 
         static void ResetLeg()
         {
@@ -138,6 +147,7 @@ namespace NorasJalopyMods
             baselineTaken = false;
             spawnedAt = -1f;
             crateCount = lockedCount = wreckCount = 0;
+            spawnedKind = -1;
             lockedAt = -1f;
             countsDone = 0;
         }
@@ -149,6 +159,10 @@ namespace NorasJalopyMods
             AddIds(typeof(padLock));
             AddIds(typeof(abandonCar));
             AddIds(typeof(SpawnContinue));
+            if (generator != null && generator.spawnedRouteSegments != null)
+            {
+                foreach (GameObject go in generator.spawnedRouteSegments) { if (go != null) { baseline.Add(go.GetInstanceID()); } }
+            }
             baseline.Sort();
             baselineTaken = true;
         }
@@ -181,6 +195,7 @@ namespace NorasJalopyMods
                 spawnedAt = -1f;
                 countsDone = 0;
                 crateCount = lockedCount = wreckCount = 0;
+                spawnedKind = -1;
                 return;
             }
             if (!baselineTaken) { return; }
@@ -196,10 +211,40 @@ namespace NorasJalopyMods
                 crateCount = Math.Max(crateCount, CountNew(typeof(BoxLogic)));
                 lockedCount = Math.Max(lockedCount, CountNew(typeof(padLock)));
                 wreckCount = Math.Max(wreckCount, CountNew(typeof(abandonCar)));
+                if (spawnedKind < 0) { FindStopOff(); }
                 // The leg's destination town (or home) is spawned with the leg.
                 NoteAll(typeof(Hub_CitySpawn));
                 NoteAll(typeof(HomeLogic));
             }
+        }
+
+        // SpawnContinue.SpawnStopOff adds the stop-off it instantiates to
+        // RouteGenerator.spawnedRouteSegments: the first of those with a ScrapYard is a scrapyard,
+        // one with RefuelLogic or PetrolStationDistanceCheck a petrol station (objects in the
+        // baseline and towns are left out; towns have petrol stations of their own). A kind other
+        // than the chosen route's
+        // (StopOffs) is logged.
+        static void FindStopOff()
+        {
+            if (generator.spawnedRouteSegments == null) { return; }
+            foreach (GameObject go in generator.spawnedRouteSegments)
+            {
+                // Only what the leg added (the list keeps earlier legs' objects).
+                if (go == null || baseline.BinarySearch(go.GetInstanceID()) >= 0) { continue; }
+                if (Has(go, typeof(Hub_CitySpawn)) || Has(go, typeof(HomeLogic))) { continue; }
+                int kind = Has(go, typeof(ScrapYard)) ? InfoStrings.Scrapyard
+                    : Has(go, typeof(RefuelLogic)) || Has(go, typeof(PetrolStationDistanceCheck)) ? InfoStrings.PetrolStation : -1;
+                if (kind < 0) { continue; }
+                spawnedKind = kind;
+                int chosen = ChosenKind(generator);
+                Log(chosen == kind ? Level.Debug : Level.Warn, "world info: the leg's stop-off is " + go.name + (chosen == kind ? "" : ", not the kind of the chosen route's stop-off index (route " + generator.routeChosen + ")"));
+                return;
+            }
+        }
+
+        static bool Has(GameObject go, Type type)
+        {
+            return go.GetComponentsInChildren(type, true).Length > 0;
         }
 
         static void AddIds(Type type)
