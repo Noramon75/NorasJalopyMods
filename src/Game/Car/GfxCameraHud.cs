@@ -46,21 +46,36 @@ namespace NorasJalopyMods
         {
             public Vector3 Pos, Tilt;
             public float Size;
-            public Tune(Vector3 pos, Vector3 tilt, float size) { Pos = pos; Tilt = tilt; Size = size; }
+            // The game's parts (needles, hands, symbols) moved against the own faces behind them,
+            // along the screen's right and up (world units at the element's distance): where the
+            // faces built anew sit a little off the originals' marks.
+            public Vector2 Parts;
+            public Tune(Vector3 pos, Vector3 tilt, float size, Vector2 parts = default(Vector2)) { Pos = pos; Tilt = tilt; Size = size; Parts = parts; }
         }
 
         internal static readonly Dictionary<string, Tune> Tunes = new Dictionary<string, Tune>
         {
             { Speed, new Tune(new Vector3(0.63f, -0.31f, 0.5f), new Vector3(-5f, 20f, 20f), 2.5f) },
-            { Fuel, new Tune(new Vector3(0.49f, -0.35f, 0.5f), new Vector3(-8f, 20f, 25f), 2f) },
+            // The fuel needle's pivot sits a little left of and above the middle of its face built anew.
+            { Fuel, new Tune(new Vector3(0.49f, -0.35f, 0.5f), new Vector3(-8f, 20f, 25f), 2f, new Vector2(0.002f, -0.003f)) },
             { Clock, new Tune(new Vector3(0.4f, 0.22f, 0.3f), new Vector3(-25.5f, 0f, 45f), 1.75f) },
             { Dash, new Tune(new Vector3(-0.64f, -0.32f, 0.5f), new Vector3(-1f, 25f, 0f), 1.75f) },
         };
 
         // The copies' size against the originals.
         internal static float Scale = 0.3f;
-        // How much of the copies' depth along the camera's forward is kept (1: all of it).
-        internal static float Flat = 0.02f;
+        // How much of the copies' depth along the camera's forward is kept (1: all of it). A tenth:
+        // flat enough to read as a picture, deep enough that the odometer rolls' rows above and
+        // below the window stay behind the dial face instead of flickering through it.
+        internal static float Flat = 0.1f;
+        // How much nearer to the camera (world units, along its forward) the copies of the game's
+        // moving parts stand than the HUD's own faces behind them (dial faces, clock plate, the
+        // dash's face). Pressed flat, the millimetres between a needle and its face shrink below
+        // what the depth buffer tells apart, and the two flickered through each other; this gap
+        // keeps every needle, hand, and symbol in front. Each pulled part is scaled towards the
+        // camera, so it keeps its size and place on the screen. The odometer rolls stay:
+        // the dial face hides their rows above and below the window. Debug console "hud push".
+        internal static float Push = 0.002f;
 
         // Render queue: after everything else (+1 for transparent materials). The depth around the
         // copies is left alone: the game's fog is drawn from the depth, so any depth written where
@@ -83,6 +98,8 @@ namespace NorasJalopyMods
             public Transform Screen;
             public Transform Mount;
             public readonly List<Pair> Pairs = new List<Pair>();
+            // The copies of the sources pulled towards the camera (Push), with their originals.
+            public readonly List<Pair> Pulled = new List<Pair>();
             // Original -> copy, for every transform of the element.
             public readonly Dictionary<Transform, Transform> Made = new Dictionary<Transform, Transform>();
             // The middle (car space) and the driver's view of it (car space).
@@ -130,11 +147,13 @@ namespace NorasJalopyMods
                 var sources = new List<Transform> { speedo };
                 if (logic != null && logic.odometerDials != null) { foreach (GameObject d in logic.odometerDials) { if (d != null) { sources.Add(d.transform); } } }
                 Element e = Add(Speed, sources, null, speedo.position, eye);
+                Pull(e, speedo);
                 AddDial(e, speedo, SpeedDial, face);
             }
             if (fuel != null && face != null)
             {
                 Element e = Add(Fuel, new List<Transform> { fuel }, null, fuel.position, eye);
+                Pull(e, fuel);
                 AddDial(e, fuel, FuelDial, face);
             }
             if (clock != null)
@@ -144,6 +163,7 @@ namespace NorasJalopyMods
                 if (hands != null && material != null)
                 {
                     Element e = Add(Clock, new List<Transform> { hands }, null, hands.position, eye);
+                    Pull(e, hands);
                     AddMesh(e, clock, ClockFace(), material);
                 }
             }
@@ -151,6 +171,9 @@ namespace NorasJalopyMods
             {
                 Transform body = tracker.Find("MeshReciever/Cube_1476");
                 Element e = Add(Dash, new List<Transform> { tracker }, new[] { "cable", "Glass" }, body != null && body.renderer != null ? body.renderer.bounds.center : tracker.position, eye);
+                // The symbols lie on the body's face, which is drawn anew below as an own mesh in
+                // the body's copy: every copied part with a renderer but the body is pulled.
+                PullRenderers(e, body);
                 // The body (Cube_1476: face, grey ring, black housing in one mesh) is drawn
                 // anew without its housing.
                 Pair copy = body == null || body.renderer == null ? null : e.Pairs.Find(p => p.Original == body);
@@ -176,14 +199,41 @@ namespace NorasJalopyMods
             e.Screen = new GameObject("NorasJalopyMods.Hud." + name).transform;
             e.Mount = new GameObject("Mount").transform;
             e.Mount.parent = e.Screen;
+            // Listed before anything can fail, so Destroy also removes a half-built element.
+            elements.Add(e);
             Dictionary<Transform, Transform> made = e.Made;
             foreach (Transform source in sources) { Copy(e, source, Chain(e, source.parent, made), made, skip); }
             e.Anchor = car.InverseTransformPoint(middle);
             Vector3 look = middle - eye;
             Quaternion view = Quaternion.LookRotation(look.sqrMagnitude > 1e-6f ? look : car.root.forward, car.root.up);
             e.View = Quaternion.Inverse(car.rotation) * view;
-            elements.Add(e);
             return e;
+        }
+
+        // The copy of original (made by Add) is pulled towards the camera in Show.
+        static void Pull(Element e, Transform original)
+        {
+            Pair pair = e.Pairs.Find(p => p.Original == original);
+            if (pair != null) { e.Pulled.Add(pair); }
+        }
+
+        // Every copied part with a renderer except one (and what lies below it), each once: a part
+        // below one already pulled moves with it. Add lists parents before their children.
+        static void PullRenderers(Element e, Transform except)
+        {
+            foreach (Pair p in e.Pairs)
+            {
+                if (p.CopyRenderer == null || p.Original == except || Below(p.Original, except)) { continue; }
+                if (e.Pulled.Exists(q => Below(p.Original, q.Original))) { continue; }
+                e.Pulled.Add(p);
+            }
+        }
+
+        static bool Below(Transform t, Transform ancestor)
+        {
+            if (ancestor == null) { return false; }
+            for (Transform u = t.parent; u != null; u = u.parent) { if (u == ancestor) { return true; } }
+            return false;
         }
 
         Transform Chain(Element e, Transform t, Dictionary<Transform, Transform> made)
@@ -574,6 +624,21 @@ namespace NorasJalopyMods
                 e.Mount.localRotation = turn;
                 e.Mount.localScale = Vector3.one * k;
                 e.Mount.localPosition = -(turn * (car.TransformPoint(e.Anchor) * k));
+                // The game's parts in front of the own faces: from their synced pose, scaled towards
+                // the camera by the ratio that brings them Push nearer. Moved along the line of sight
+                // and shrunk by the same ratio, every point of the part stays where it was on the
+                // screen (a scaling about the camera's position); only its depth changes.
+                foreach (Pair p in e.Pulled)
+                {
+                    if (p.Original == null) { continue; }
+                    p.Copy.localPosition = p.Original.localPosition;
+                    p.Copy.localScale = p.Original.localScale;
+                    float z = Vector3.Dot(p.Copy.position - t.position, t.forward);
+                    if (z <= 2f * Push) { continue; }
+                    float ratio = (z - Push) / z;
+                    p.Copy.position = t.position + (p.Copy.position - t.position) * ratio + t.right * tune.Parts.x + t.up * tune.Parts.y;
+                    p.Copy.localScale = p.Original.localScale * ratio;
+                }
             }
         }
 
@@ -621,7 +686,7 @@ namespace NorasJalopyMods
                 if (sb.Length > 0) { sb.Append("\n"); }
                 sb.Append(n).Append(": x = ").Append(F(p.x)).Append("; y = ").Append(F(p.y)).Append("; z = ").Append(F(p.z))
                   .Append(" | roll = ").Append(F(r.x)).Append("; pitch = ").Append(F(r.y)).Append("; yaw = ").Append(F(r.z))
-                  .Append(" | size = ").Append(F(tune.Size));
+                  .Append(" | size = ").Append(F(tune.Size)).Append(" | parts = ").Append(F(tune.Parts.x)).Append(" ").Append(F(tune.Parts.y));
             }
             return sb.ToString();
         }

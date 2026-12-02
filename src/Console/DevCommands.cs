@@ -782,8 +782,9 @@ namespace NorasJalopyMods
 
         // Camera views: instruments, for trying: "hud pos [element]" lists an element's place and
         // tilt; "hud <element> pos <x> <y> <z>" (camera space, world units) and "hud <element> tilt
-        // <roll> <pitch> <yaw>" (degrees) set them, "hud <element> size <zoom>" its zoom; "hud scale
-        // <s>" the copies' base size; "hud flat <f>" how much of their depth is kept; "hud light <f>" their brightness; "hud state" what is shown; "hud rebuild"
+        // <roll> <pitch> <yaw>" (degrees) set them, "hud <element> size <zoom>" its zoom, "hud <element> parts <dx> <dy>"
+        // its needles, hands, or symbols against the faces behind them; "hud scale
+        // <s>" the copies' base size; "hud flat <f>" how much of their depth is kept; "hud push <d>" how much nearer the game's parts stand than the own faces; "hud light <f>" their brightness; "hud state" what is shown; "hud rebuild"
         // copies the instruments anew.
         static string Hud(string[] a)
         {
@@ -795,6 +796,7 @@ namespace NorasJalopyMods
             }
             if (first == "scale" && a.Length > 2) { GfxCameraHud.Scale = Number(a[2]); return "hud: scale " + a[2]; }
             if (first == "flat" && a.Length > 2) { GfxCameraHud.Flat = Number(a[2]); return "hud: depth kept " + a[2]; }
+            if (first == "push" && a.Length > 2) { GfxCameraHud.Push = Number(a[2]); return "hud: the game's parts " + a[2] + " nearer than the faces"; }
             if (first == "light" && a.Length > 2) { GfxCameraHud.Light = Number(a[2]); GfxCameraHud.ApplyLight(); return "hud: light " + a[2]; }
             if (first == "state") { return GfxCameraHud.State(); }
             if (first == "rebuild") { GfxCameraHud.RebuildRequested = true; return "hud: built anew at the next outside frame"; }
@@ -813,6 +815,11 @@ namespace NorasJalopyMods
                     if (axis >= 0) { tune.Pos = one; } else { tune.Tilt = one; }
                     return "hud: " + element + " " + w + " " + a[3];
                 }
+            }
+            if (element != null && a.Length == 5 && a[2].ToLowerInvariant() == "parts")
+            {
+                GfxCameraHud.Tunes[element].Parts = new Vector2(Number(a[3]), Number(a[4]));
+                return "hud: " + element + " parts " + a[3] + " " + a[4];
             }
             if (element != null && a.Length == 4 && a[2].ToLowerInvariant() == "size")
             {

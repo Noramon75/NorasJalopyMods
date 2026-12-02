@@ -284,22 +284,34 @@ namespace NorasJalopyMods
 
         static readonly ModSwitch instruments = new ModSwitch(ModKeys.CameraHud);
         GfxCameraHud hud;
-        bool hudFailed;
+        // The car whose instruments could not be copied: not tried again for it until another
+        // car is seated or the debug console asks for a rebuild.
+        Transform hudFailedCar;
 
         // Camera views: instruments (GfxCameraHud), built for the car once it is first seen from
         // outside (here the camera stands at the seat: its position is the driver's eye), shown
-        // and synced here, placed in OnPreCull.
+        // and synced here, placed in OnPreCull. Hidden while the view has no pose (bumper view of a
+        // car without front bumper), since OnPreCull then does not place it.
         void UpdateInstruments()
         {
-            Transform car = GfxThirdPerson.View != GfxThirdPerson.Seat && instruments.On && !hudFailed ? SeatedCar() : null;
-            if (car != null && (hud == null || hud.Car != car || GfxCameraHud.RebuildRequested))
+            Transform car = GfxThirdPerson.View != GfxThirdPerson.Seat && instruments.On ? SeatedCar() : null;
+            if (car != null && (hud == null || hud.Car != car || GfxCameraHud.RebuildRequested)
+                && (car != hudFailedCar || GfxCameraHud.RebuildRequested))
             {
                 GfxCameraHud.RebuildRequested = false;
                 if (hud != null) { hud.Destroy(); }
                 hud = GfxCameraHud.Build(car, transform.position);
-                if (hud == null) { hudFailed = true; return; }
+                hudFailedCar = hud == null ? car : null;
+                if (hud == null) { return; }
             }
-            if (hud != null) { hud.Refresh(car != null && hud.Car == car); }
+            if (hud != null) { hud.Refresh(car != null && hud.Car == car && HasPose(car)); }
+        }
+
+        bool HasPose(Transform car)
+        {
+            if (GfxThirdPerson.View != GfxThirdPerson.Bumper) { return true; }
+            if (car != bumperCar) { FindFront(car); }
+            return frontBumper != null && localForward != Vector3.zero;
         }
 
         // The pose of the chosen outside view, from the seat camera's pose (this transform outside
@@ -331,8 +343,7 @@ namespace NorasJalopyMods
         {
             position = Vector3.zero;
             rotation = Quaternion.identity;
-            if (car != bumperCar) { FindFront(car); }
-            if (frontBumper == null || localForward == Vector3.zero) { return false; }
+            if (!HasPose(car)) { return false; }
             Vector3 forward = car.TransformDirection(localForward);
             Vector3 plate = frontPlate != null ? frontPlate.bounds.center : frontBumper.bounds.center;
             position = plate + forward * GfxThirdPerson.PlateAhead;
