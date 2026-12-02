@@ -46,6 +46,7 @@ namespace NorasJalopyMods
         public const string TutorialOilFix = "TutorialOilFix";
         public const string ItemStateSaveFix = "ItemStateSaveFix";
         public const string InventorySlotsFix = "InventorySlotsFix";
+        public const string ShopCounterFix = "ShopCounterFix";
         public const string TyreSaveFix = "TyreSaveFix";
         public const string FlickerOptionFix = "FlickerOptionFix";
         public const string CarburettorPuristFix = "CarburettorPuristFix";

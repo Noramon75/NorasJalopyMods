@@ -134,6 +134,7 @@ namespace NorasJalopyMods
             FixTutorialOilInfo.Info,
             FixItemStateSaveInfo.Info,
             FixInventorySlotsInfo.Info,
+            FixShopCounterInfo.Info,
             FixTyreSaveInfo.Info,
             FixFlickerOptionInfo.Info,
             FixCarburettorPuristInfo.Info,
