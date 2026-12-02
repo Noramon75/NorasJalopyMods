@@ -19,6 +19,7 @@ The mods of Noras Jalopy Mods for Jalopy 1.0, by tab of the app and, inside a ta
 | [Fix: Odometer](game/car.md#fix-odometer) | fixes the odometer at high total distances |
 | [Fix: Original carburettor in the save](game/car.md#fix-original-carburettor-in-the-save) | the carburettor keeps whether it is the car's original part after loading, as the other parts do (counts for the Purist achievement) |
 | [Fix: Water tank wear warning](game/car.md#fix-water-tank-wear-warning) | a worn water tank shows the orange warning on the digital dash and keeps it; the game turns it back to green |
+| [Fix: Error with a flat battery](game/car.md#fix-error-with-a-flat-battery) | a flat battery with the engine off no longer causes an error in the battery's check |
 | [Fix: Flickering lights option for the headlight](game/car.md#fix-flickering-lights-option-for-the-headlight) | the game's option to prevent flickering lights also stops the right headlight flickering when the headlights are switched on |
 | [Fix: Removed tyres in the save](game/car.md#fix-removed-tyres-in-the-save) | a tyre taken off the car stays off after loading (the car stands on bricks there); the game puts a new one back |
 

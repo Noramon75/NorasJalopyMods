@@ -53,7 +53,7 @@ A mod's file is named by its kind and its `mods.ini` key (`ModKeys`): `Car/QolIn
 
 | Kind | Meaning |
 |---|---|
-| `Fix` | a fix of a game bug or crash, tab Stability & Fix (Fix: Odometer, Fix: Error in wreck generation, Fix: Pre-compile game code, Fix: Heavier car uses more fuel, Fix: Oil mix when skipping the tutorial, Fix: Item states in the save, Fix: Removed tyres in the save, Fix: Flickering lights option for the headlight, Fix: Original carburettor in the save, Fix: Water tank wear warning) |
+| `Fix` | a fix of a game bug or crash, tab Stability & Fix (Fix: Odometer, Fix: Error in wreck generation, Fix: Pre-compile game code, Fix: Heavier car uses more fuel, Fix: Oil mix when skipping the tutorial, Fix: Item states in the save, Fix: Removed tyres in the save, Fix: Flickering lights option for the headlight, Fix: Original carburettor in the save, Fix: Water tank wear warning, Fix: Error with a flat battery) |
 | `Qol` | a mod of the tab QoL |
 | `Cheat` | a mod of the tab Cheat |
 | `Eco` | a mod of the tab Economy (Money with cents) |
@@ -153,6 +153,7 @@ Counts are those of game 1.0; any other count aborts the patch.
 | Fix: Flickering lights option for the headlight (`FlickerOptionFix`) | in the coroutine `CarLogic.FlickerLight`, `call FixFlickerOption.Key` after both `ldstr "preventFlickerLight"` ([game/car.md](game/car.md#fix-flickering-lights-option-for-the-headlight)) | 2 |
 | Fix: Original carburettor in the save (`CarburettorPuristFix`) | in `EngineComponent.LoadConditionValues`, `call FixCarburettorPurist.Key` after `ldstr "carburettorCoilPurist"` ([game/car.md](game/car.md#fix-original-carburettor-in-the-save)) | 1 |
 | Fix: Water tank wear warning (`WaterTankWarningFix`) | in `EngineComponent.WaterTankDurabilityCalc`, the `ldfld condition` in front of 0.34 and 0.67 becomes `call FixWaterTankWarning.Base(this)` ([game/car.md](game/car.md#fix-water-tank-wear-warning)) | 2 |
+| Fix: Error with a flat battery (`BatteryWarningFix`) | in `EngineComponent.BatteryDurabilityCalc`, `ldarg.0; call FixBatteryWarning.Dash` after the `GetComponent(typeof(ExtraUpgrades))` on the battery itself ([game/car.md](game/car.md#fix-error-with-a-flat-battery)) | 1 |
 | Weather (`Weather.NoSun`, `.NoLightRain`, `.NoHeavyRain`, `.NoFog`) | in `RouteGenerator.GetPrecipitation`, the final `GetRoute1()` becomes `CheatWeather.Roll(this)`, which sets the four thresholds first | 1 |
 | No border fines (`NoBorderFines`) | in `CarLogic.TrafficLightPenalty` and `PenaltyUp`, `penaltyFare + 10` goes through `CheatNoBorderFines.Penalty`; prefix `CheatNoBorderFines.Search(this)` in `BorderLogic.BannedGoodsSearch` | 2 + 1 |
 | No illegal goods (`NoIllegalGoods`) | in `BorderLogic.PerformBootSearch` and `PerformCrateSearch`, `bannedNumber` in the comparisons goes through `CheatNoIllegalGoods.BannedNumber`; `SpawnSignage()` in the border's start coroutine becomes `CheatNoIllegalGoods.Signage(this)` | 6 + 1 |

@@ -1,6 +1,6 @@
 # Car
 
-Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the wing mirror, paint, the Laika driver, the camera views, Fix: Removed tyres in the save, Fix: Flickering lights option for the headlight, Fix: Original carburettor in the save, and Fix: Water tank wear warning. Facts are derived from the code and the scene data of game 1.0.
+Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the wing mirror, paint, the Laika driver, the camera views, Fix: Removed tyres in the save, Fix: Flickering lights option for the headlight, Fix: Original carburettor in the save, Fix: Water tank wear warning, and Fix: Error with a flat battery. Facts are derived from the code and the scene data of game 1.0.
 
 ## No engine wear or window cracks, No tyre wear, Unlimited fuel and oil, Unlimited water, Unlimited battery charge
 
@@ -234,3 +234,11 @@ Game behavior behind the mod Fix: Water tank wear warning (`WaterTankWarningFix`
 - The water tank's check (`WaterTankDurabilityCalc`) takes 34 % and 67 % of its condition instead of its durability; a condition above 0 is then always above both, so the tank always counted as green: the orange warning that the ignition's check set went back to green at the next wear update (debug console: water tank at 0.9 of 3, dash state 1 after the start, 0 after `call WaterContainer EngineComponent WaterTankDurabilityCalc`), and a leak stopped.
 - With the fix the bands come from the durability (`FixWaterTankWarning.Base` in place of the two `condition` reads), so the orange warning stays (state 1 after the check).
 
+## Fix: Error with a flat battery
+
+Source: `src/Game/Car/FixBatteryWarning.cs`, `src/Game/Car/FixBatteryWarning.Patch.cs`.
+
+Game behavior behind the mod Fix: Error with a flat battery (`BatteryWarningFix`), from the code of game 1.0.
+
+- The battery's wear check (`EngineComponent.BatteryDurabilityCalc`, also run when a battery is fitted and after collisions) shows the digital dash's "out of charge" symbol when the charge is 0. With the engine off it reads the dash's state from `GetComponent(typeof(ExtraUpgrades))` on the battery itself instead of the car (`carLogic`), which returns null, so the check threw a `NullReferenceException` and its rest (the price tag, the other bands) did not run (debug console: charge 0, engine off, `call Battery EngineComponent BatteryDurabilityCalc` threw).
+- With the fix the null is replaced by the car's `ExtraUpgrades` (`FixBatteryWarning.Dash`), and the check runs through.

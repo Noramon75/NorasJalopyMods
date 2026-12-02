@@ -127,6 +127,7 @@ namespace NorasJalopyMods
             FixFlickerOptionInfo.Info,
             FixCarburettorPuristInfo.Info,
             FixWaterTankWarningInfo.Info,
+            FixBatteryWarningInfo.Info,
             QolAutoDialogsInfo.Info,
             QolNoDialogsInfo.Infos[0],
             QolNoDialogsInfo.Infos[1],
