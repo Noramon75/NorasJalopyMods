@@ -749,6 +749,15 @@ namespace NorasJalopyMods
                 foreach (Material m in r.sharedMaterials) { names.Add(m == null ? "-" : m.name); }
                 sb.Append(", materials ").Append(string.Join(" ", names.ToArray()));
             }
+            // Physics: each collider (type, on or off, trigger) with the object's layer, and a rigidbody.
+            foreach (Component c in t.GetComponents(typeof(Collider)))
+            {
+                Collider col = (Collider)c;
+                sb.Append(", ").Append(col.GetType().Name).Append(col.enabled ? " on" : " off").Append(col.isTrigger ? " trigger" : "")
+                  .Append(" layer ").Append(LayerMask.LayerToName(t.gameObject.layer));
+            }
+            Rigidbody body = t.rigidbody;
+            if (body != null) { sb.Append(", rigidbody").Append(body.isKinematic ? " kinematic" : "").Append(body.detectCollisions ? "" : " no collisions"); }
             if (level >= depth) { if (t.childCount > 0) { sb.Append(" (+").Append(t.childCount).Append(" children)"); } return; }
             for (int i = 0; i < t.childCount; i++) { TreeLines(sb, t.GetChild(i), level + 1, depth); }
         }
