@@ -9,8 +9,9 @@ namespace NorasJalopyMods
     // view is moved only for rendering: OnPreCull sets the pose and the end of the frame puts the
     // first-person pose back, so the game's logic (interaction rays, mouse look, rain, sounds)
     // always sees the seat. The mouse therefore still aims from the seat behind the car. The choice
-    // is kept while the player gets out and in again (per game session), and so is the look from
-    // the seat while an outside view is chosen (KeepLook).
+    // is kept while the player gets out and in again and in the save, and so is the look from
+    // the seat while an outside view is chosen (KeepLook). Getting in shows the game's tween into
+    // the seat first (arrived).
     // The bumper view looks straight ahead along the car and does not follow the mouse: mouse look
     // is held still meanwhile (both MouseLook sensitivities 0), so the seat's view has not moved
     // when the player switches back. The bull bar extra stands in front of the number plate; its
@@ -49,8 +50,10 @@ namespace NorasJalopyMods
         public const int Seat = 0;
         public const int Behind = 1;
         public const int Bumper = 2;
-        // The view chosen with V (shown while seated).
+        // The view chosen with V (shown while seated). Kept in the save under SaveKey (Saved, Load),
+        // so a loaded game starts in it.
         public static int View;
+        const string SaveKey = "norasCameraView";
 
         // Behind the car (the Laika driver shows the whole figure there).
         public static bool Active { get { return View == Behind; } }
@@ -59,10 +62,38 @@ namespace NorasJalopyMods
         public static void Attach(RouteGenerator rg)
         {
             if (!Settings.On(ModKeys.ThirdPerson)) { return; }
+            Load();
             Camera cam = Camera.main;
             if (cam == null || cam.GetComponent(typeof(ThirdPersonCamera)) != null) { return; }
             cam.gameObject.AddComponent(typeof(ThirdPersonCamera));
             Log(Level.Info, "third person: attached to " + cam.name);
+        }
+
+        // End of mainMenu.SaveData (every save: bed, leaving to the title, the border). With the
+        // mod off the key stays as it was, so the view is back when the mod is on again.
+        public static void Saved(mainMenu menu)
+        {
+            if (!Settings.On(ModKeys.ThirdPerson)) { return; }
+            try { ES2.Save(View, SaveKey); }
+            catch (System.Exception e) { Log(Level.Error, "Camera views: saving the view failed: " + e.Message); }
+        }
+
+        static void Load()
+        {
+            try
+            {
+                if (!ES2.Exists(SaveKey)) { return; }
+                int view = ES2.Load<int>(SaveKey);
+                if (view < Seat || view > Bumper) { return; }
+                View = view;
+                Log(Level.Debug, "Camera views: view from the save: " + Name(view));
+            }
+            catch (System.Exception e) { Log(Level.Error, "Camera views: loading the view failed: " + e.Message); }
+        }
+
+        public static string Name(int view)
+        {
+            return view == Behind ? "behind the car" : view == Bumper ? "bumper" : "seat";
         }
     }
 
@@ -82,16 +113,36 @@ namespace NorasJalopyMods
             StartCoroutine(RestoreAtEndOfFrame());
         }
 
-        // The car of the seat the player sits in, or null when not seated. The view stays while the game is paused (the pause menu, the debug console).
-        Transform SeatedCar()
+        // The seat the player sits in (also while getting in), or null.
+        SeatLogic CurrentSeat()
         {
             Player.Controller(ref player);
             SeatLogic seat = player == null ? null : Player.Seat(player.seatObj);
-            if (seat == null || !seat.isSat || seat.transform.parent == null) { return null; }
+            return seat == null || !seat.isSat || seat.transform.parent == null ? null : seat;
+        }
+
+        // The car of the seat the player sits in, or null when not seated. The view stays while the game is paused (the pause menu, the debug console).
+        Transform SeatedCar()
+        {
+            SeatLogic seat = CurrentSeat();
+            if (seat == null) { return null; }
             // The travel book is tweened in front of the camera; it stays readable only in first person.
             if (map == null) { map = Object.FindObjectOfType(typeof(MapLogic)) as MapLogic; }
             if (map != null && map.isBookOpen) { return null; }
             return seat.transform.parent;
+        }
+
+        // Getting in, the game tweens the player from where they stood into the seat (SeatLogic.Trigger,
+        // isSat true from its start) and gives control back at the end (RestoreControl). That tween
+        // is shown from the seat as in the game; the outside view takes over once the player is
+        // settled (KeepLook) and stays until they get out again, also while the travel book or the
+        // Laika manual takes mouse look away for a moment.
+        bool arrived;
+
+        // The car to show from outside: seated and arrived, or null.
+        Transform ViewCar()
+        {
+            return arrived ? SeatedCar() : null;
         }
 
         void Update()
@@ -101,13 +152,13 @@ namespace NorasJalopyMods
                 GfxThirdPerson.View = (GfxThirdPerson.View + 1) % 3;
                 Log(Level.Info, "Camera views: " + Name(GfxThirdPerson.View));
             }
-            bool seated = SeatedCar() != null;
+            KeepLook();
+            bool seated = ViewCar() != null;
             // The pause menu (and the mod menu, the debug console) needs the pointer, and so does
             // everything the game unlocks the cursor for (travel book, Laika manual, letters:
             // Screen.lockCursor false): shown then, hidden again after it in the outside views.
             bool hide = GfxThirdPerson.View != GfxThirdPerson.Seat && seated && !QolExtraButtons.GamePaused() && Screen.lockCursor;
             if (hide != cursorsHidden) { HideCursors(hide); }
-            KeepLook();
             HoldLook(GfxThirdPerson.View == GfxThirdPerson.Bumper && seated);
         }
 
@@ -147,11 +198,17 @@ namespace NorasJalopyMods
                 haveLook = true;
             }
             settled = now;
+            if (CurrentSeat() == null) { arrived = false; }
+            else if (now && !arrived)
+            {
+                arrived = true;
+                if (GfxThirdPerson.View != GfxThirdPerson.Seat) { Log(Level.Debug, "Camera views: seated, " + Name(GfxThirdPerson.View) + " again"); }
+            }
         }
 
         static string Name(int view)
         {
-            return view == GfxThirdPerson.Behind ? "behind the car" : view == GfxThirdPerson.Bumper ? "bumper" : "seat";
+            return GfxThirdPerson.Name(view);
         }
 
         // Mouse look of the camera (pitch) and the player (yaw).
@@ -227,7 +284,7 @@ namespace NorasJalopyMods
         // sounds stay as in the seat.
         void Hear()
         {
-            Transform car = GfxThirdPerson.View != GfxThirdPerson.Seat ? SeatedCar() : null;
+            Transform car = GfxThirdPerson.View != GfxThirdPerson.Seat ? ViewCar() : null;
             CarLogic logic = car == null ? null : car.GetComponent(typeof(CarLogic)) as CarLogic;
             AudioSource engine = EngineSound(logic);
             if (engine == null) { HearSeat(); return; }
@@ -269,7 +326,7 @@ namespace NorasJalopyMods
         void OnPreCull()
         {
             if (GfxThirdPerson.View == GfxThirdPerson.Seat || moved) { return; }
-            Transform car = SeatedCar();
+            Transform car = ViewCar();
             if (car == null) { return; }
             Vector3 position;
             Quaternion rotation;
@@ -295,7 +352,7 @@ namespace NorasJalopyMods
         // car without front bumper), since OnPreCull then does not place it.
         void UpdateInstruments()
         {
-            Transform car = GfxThirdPerson.View != GfxThirdPerson.Seat && instruments.On ? SeatedCar() : null;
+            Transform car = GfxThirdPerson.View != GfxThirdPerson.Seat && instruments.On ? ViewCar() : null;
             if (car != null && (hud == null || hud.Car != car || GfxCameraHud.RebuildRequested)
                 && (car != hudFailedCar || GfxCameraHud.RebuildRequested))
             {

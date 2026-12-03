@@ -39,9 +39,15 @@ namespace NorasJalopyMods.Core
         // ret becomes "ldarg.0" (branches to it stay valid) and "call hook; ret" follow it.
         internal static int Postfix(ModuleDefinition module, string type, string method, MethodReference hook)
         {
-            var target = FindMethod(module, type, method);
+            return Postfix(FindMethod(module, type, method), hook);
+        }
+
+        // The same for any void instance method (its parameters are not passed to the hook).
+        internal static int Postfix(MethodDefinition target, MethodReference hook)
+        {
+            if (target.IsStatic || target.ReturnType.MetadataType != MetadataType.Void) { throw new PatchException($"{target.FullName}: unexpected signature."); }
             var rets = target.Body.Instructions.Where(i => i.OpCode == OpCodes.Ret).ToList();
-            if (rets.Count != 1 || target.Body.HasExceptionHandlers) { throw new PatchException($"{type}.{method}: expected one ret and no handlers."); }
+            if (rets.Count != 1 || target.Body.HasExceptionHandlers) { throw new PatchException($"{target.DeclaringType.Name}.{target.Name}: expected one ret and no handlers."); }
             var il = target.Body.GetILProcessor();
             var ret = rets[0];
             var call = il.Create(OpCodes.Call, hook);

@@ -13,12 +13,15 @@ namespace NorasJalopyMods.Core
         // Expected number of sites per count key in game 1.0.
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {
-            ["ThirdPerson"] = 1,
+            ["ThirdPerson"] = 2,
         };
 
+        // Prefix GfxThirdPerson.Attach at RouteGenerator.Start; postfix GfxThirdPerson.Saved at the only
+        // ret of mainMenu.SaveData (keeps the chosen view in the save).
         internal static void Patch(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
         {
-            counts["ThirdPerson"] = Prefix(module, "RouteGenerator", "Start", refs.Get("GfxThirdPerson", "Attach"));
+            counts["ThirdPerson"] = Prefix(module, "RouteGenerator", "Start", refs.Get("GfxThirdPerson", "Attach"))
+                + Postfix(FindMethodByName(module, "mainMenu", "SaveData"), refs.Get("GfxThirdPerson", "Saved"));
         }
     }
 }
