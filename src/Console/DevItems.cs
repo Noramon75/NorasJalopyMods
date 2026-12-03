@@ -162,6 +162,7 @@ namespace NorasJalopyMods
                 if (p == null) { return "give has made no item yet"; }
                 distance = DevCommands.PlayerDistance(p.transform.position);
             }
+            else if (text.ToLowerInvariant() == "shelf") { p = NearestShelfItem(hands, out distance); }
             else { p = NearestPickup(text, HoldRange, out distance, hands); }
             if (p == null) { return "no item named like " + text + " within " + HoldRange + " units that is not held"; }
             // What the game's click does: the hands are busy until the pickup has run, then the item's
@@ -274,6 +275,23 @@ namespace NorasJalopyMods
                 ObjectPickup p = (ObjectPickup)o;
                 if (Normal(p.name).IndexOf(wanted, StringComparison.Ordinal) < 0) { continue; }
                 if (hands != null && PlayerHands.HandOf(hands, p.gameObject) >= 0) { continue; }
+                float d = (p.transform.position - from).magnitude;
+                if (d <= distance) { distance = d; best = p; }
+            }
+            return best;
+        }
+
+        // The nearest good on a shop's shelf (not purchased, with a shop to return to) within HoldRange
+        // that no hand holds: "hold shelf", the click on a shelf good whatever the shop stocks.
+        static ObjectPickup NearestShelfItem(DragRigidbody hands, out float distance)
+        {
+            Vector3 from = DevWorld.PlayerPosition();
+            ObjectPickup best = null;
+            distance = HoldRange;
+            foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsOfType(typeof(ObjectPickup)))
+            {
+                ObjectPickup p = (ObjectPickup)o;
+                if (p.isPurchased || p.store == null || PlayerHands.HandOf(hands, p.gameObject) >= 0) { continue; }
                 float d = (p.transform.position - from).magnitude;
                 if (d <= distance) { distance = d; best = p; }
             }

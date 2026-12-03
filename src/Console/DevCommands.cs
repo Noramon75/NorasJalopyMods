@@ -90,7 +90,8 @@ namespace NorasJalopyMods
                     : DevHelp.Usage("minilaika");
                 case "uilabels": return DevUi.Labels(a);
                 case "uiclick": return DevUi.Click(a);
-                case "shop": return DevWorld.Goods();
+                case "shop": return DevWorld.Goods(a);
+                case "cleanup": return DevCleanup.Run();
                 case "laika": return DevWorld.Catalogue();
                 case "scrapyard": return DevWorld.Scrapyard();
                 case "wrecks": return DevWorld.Wrecks();
@@ -107,6 +108,9 @@ namespace NorasJalopyMods
                 case "car": return DevCar.Run(a);
                 case "click": return a.Length > 1 ? ClickArgs(a) : DevHelp.Usage("click");
                 case "engine": return DevCar.Engine(a);
+                case "detach": return DevCar.Detach(a);
+                case "attach": return DevCar.Attach(a);
+                case "pad": return DevPad.Run(a);
                 case "use": return DevCar.Use(a);
                 case "speed": return DevCar.Speed(a);
                 case "track": return DevTrack.Run(a);
@@ -117,7 +121,10 @@ namespace NorasJalopyMods
                 case "hud": return Hud(a);
                 case "tree": return a.Length > 1 ? Tree(a[1], a.Length > 2 ? (int)Number(a[2]) : 3) : DevHelp.Usage("tree");
                 case "time": return a.Length > 1 ? SetTime(Number(a[1])) : DevHelp.Usage("time");
-                case "money": return a.Length > 1 ? Money(Number(a[1])) : DevHelp.Usage("money");
+                case "money":
+                    if (a.Length == 1) { return MoneyState(); }
+                    if (a.Length == 3 && a[1].ToLowerInvariant() == "pay") { return Pay(Number(a[2])); }
+                    return a.Length == 2 ? Money(Number(a[1])) : DevHelp.Usage("money");
                 case "sit": return Sit();
                 case "getout": return GetOut();
                 case "drive": return Drive();
@@ -1104,6 +1111,32 @@ namespace NorasJalopyMods
             wallet.incomingFunds = 0;
             wallet.ChangeMoneyPart2();
             return "money " + whole + (EcoMoneyCents.Cents > 0 ? "." + EcoMoneyCents.Cents.ToString("00") + " (with cents)" : "") + ", wallet note \"" + (wallet.moneyText == null ? "-" : ((TextMesh)wallet.moneyText.GetComponent(typeof(TextMesh))).text) + "\"";
+        }
+
+        static string MoneyState()
+        {
+            Wallet wallet = UnityEngine.Object.FindObjectOfType(typeof(Wallet)) as Wallet;
+            return wallet == null ? "no wallet" : WalletText(wallet);
+        }
+
+        // The wallet as the checks see it (totalWealth, with the cents of Money with cents) and what is
+        // still to be added (incomingFunds).
+        static string WalletText(Wallet wallet)
+        {
+            return "wallet " + wallet.totalWealth + (EcoMoneyCents.Cents > 0 ? "." + EcoMoneyCents.Cents.ToString("00") : "") + ", incoming " + wallet.incomingFunds;
+        }
+
+        // A payment as the shop's checkout does it: the affordability check on the wallet, the price into
+        // incomingFunds (through the cents of Money with cents), and Wallet.UpdateWealth.
+        static string Pay(float price)
+        {
+            Wallet wallet = UnityEngine.Object.FindObjectOfType(typeof(Wallet)) as Wallet;
+            if (wallet == null) { return "no wallet"; }
+            string text = price.ToString("0.##", CultureInfo.InvariantCulture);
+            if (!(EcoMoneyCents.Funds(wallet.totalWealth) >= price)) { return "refused " + text + ": " + WalletText(wallet); }
+            wallet.incomingFunds = (int)EcoMoneyCents.Charge((float)wallet.incomingFunds, price);
+            wallet.UpdateWealth();
+            return "paid " + text + ": " + WalletText(wallet);
         }
 
         // A click on the driver's seat (CarLogic.playerSeat), as the player does it.

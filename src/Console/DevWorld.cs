@@ -80,7 +80,7 @@ namespace NorasJalopyMods
         static int Len<T>(List<T> l) { return l == null ? 0 : l.Count; }
         static int[] ToArray(IEnumerable<int> values) { return new List<int>(values).ToArray(); }
 
-        internal static string Goods()
+        internal static string Goods(string[] a)
         {
             Vector3 from = PlayerPosition();
             float distance;
@@ -99,6 +99,14 @@ namespace NorasJalopyMods
             if (store == null) { store = Nearest(typeof(Store), from, ShopRange, out distance) as Store; }
             if (store == null) { return "no shop within " + ShopRange + " units"; }
             Shop shop = store.shop == null ? null : store.shop.GetComponent(typeof(Shop)) as Shop;
+            // "shop cash <n>": the till the shop pays the player's sales from (Shop.shopCash, 200 to 600 in the game).
+            if (a.Length > 1)
+            {
+                float cash;
+                if (a.Length != 3 || a[1].ToLowerInvariant() != "cash" || !float.TryParse(a[2], NumberStyles.Float, CultureInfo.InvariantCulture, out cash)) { return DevHelp.Usage("shop"); }
+                if (shop == null) { return "the shop has no Shop script"; }
+                shop.shopCash = cash;
+            }
             var groups = new Dictionary<string, Good>();
             foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsOfType(typeof(ObjectPickup)))
             {
@@ -127,6 +135,8 @@ namespace NorasJalopyMods
             sb.Append(shop != null && IsPetrol(shop) ? "petrol station " : "shop ").Append(store.transform.root == store.transform ? store.name : store.transform.root.name + "/" + store.name)
                 .Append(" at ").Append(DevCommands.At(store.transform.position)).Append(", ").Append(distance.ToString("0", CultureInfo.InvariantCulture))
                 .Append(" units, country ").Append(store.countryCode).Append(", ").Append(list.Count).Append(" kinds");
+            // The till and the sum in the shop's counter (negative: the shop owes the player that much for goods it bought).
+            if (shop != null) { sb.Append("\ntill: shop cash ").Append(Num(shop.shopCash)).Append(", total price ").Append(Num(shop.totalPrice)); }
             // The places per kind (what the shop stock switches fill at "full") and the trade goods' tiers.
             sb.Append("\nplaces: petrol cans ").Append(Len(store.gasCanSpawnLocs)).Append(", repair kits ").Append(Len(store.repairKitSpawnLocs))
                 .Append(", tyre repair kits ").Append(Len(store.tyreRepairKitSpawnLocs)).Append(", water ").Append(Len(store.waterSpawnLocs)).Append(" (game ").Append(store.waterMin).Append("..").Append(store.waterMax - 1)
@@ -135,6 +145,18 @@ namespace NorasJalopyMods
                 .Append(", goods ").Append(Len(store.supplySpawnLocs1)).Append('/').Append(Len(store.supplySpawnLocs2)).Append('/').Append(Len(store.supplySpawnLocs3))
                 .Append('/').Append(Len(store.supplySpawnLocs4)).Append('/').Append(Len(store.supplySpawnLocs5)).Append('/').Append(Len(store.supplySpawnLocs6))
                 .Append(" tiers ").Append(store.supplyCatalogueState == null ? "-" : string.Join("/", Array.ConvertAll(ToArray(store.supplyCatalogueState), x => x.ToString(CultureInfo.InvariantCulture))));
+            // The goods taken from the shelves and not yet paid (Store.unPaidCatalogue) and the gate,
+            // as Store.GateCheck reads them: per entry the name, whether it is paid, and where it is.
+            sb.Append("\nunpaid list: ").Append(Len(store.unPaidCatalogue)).Append(", gate ").Append(store.gateClosed ? "closed" : "open");
+            for (int i = 0; store.unPaidCatalogue != null && i < store.unPaidCatalogue.Count; i++)
+            {
+                GameObject entry = store.unPaidCatalogue[i];
+                ObjectPickup item = entry == null ? null : entry.GetComponent(typeof(ObjectPickup)) as ObjectPickup;
+                sb.Append(i == 0 ? " [" : ", ").Append(entry == null ? "destroyed" : entry.name)
+                    .Append(item != null && item.isPurchased ? " paid" : " unpaid")
+                    .Append(entry != null && entry.transform.parent != null ? " in " + entry.transform.parent.name : "");
+                if (i == store.unPaidCatalogue.Count - 1) { sb.Append(']'); }
+            }
             for (int i = 0; i < list.Count && i < MaxLines - 1; i++)
             {
                 Good g = list[i];

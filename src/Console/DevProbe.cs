@@ -98,12 +98,37 @@ namespace NorasJalopyMods
             foreach (GameObject go in UnityEngine.Object.FindObjectsOfType(typeof(GameObject)))
             {
                 if ((name != "*" && go.name.IndexOf(name, StringComparison.OrdinalIgnoreCase) < 0) || go.transform.root.name.StartsWith("NorasJalopyMods", StringComparison.Ordinal)) { continue; }
-                Component c = go.GetComponent(component);
+                Component c = go.GetComponent(component) ?? ByTypeName(go, component);
                 if (c == null) { continue; }
                 float d = (go.transform.position - from).sqrMagnitude - (string.Equals(go.name, name, StringComparison.OrdinalIgnoreCase) ? 1e9f : 0f);
                 if (d < bestDistance) { bestDistance = d; best = c; }
             }
-            return best;
+            return best ?? Inactive(name, component);
+        }
+
+        // FindObjectsOfType sees active objects only; the title screen keeps scripts such as
+        // MainMenuClickers on book pages that are inactive until the book opens. The first inactive
+        // object named like the text that has the component.
+        static Component Inactive(string name, string component)
+        {
+            foreach (GameObject go in Resources.FindObjectsOfTypeAll(typeof(GameObject)))
+            {
+                if (go.activeInHierarchy || (name != "*" && go.name.IndexOf(name, StringComparison.OrdinalIgnoreCase) < 0) || go.transform.root.name.StartsWith("NorasJalopyMods", StringComparison.Ordinal)) { continue; }
+                Component c = go.GetComponent(component) ?? ByTypeName(go, component);
+                if (c != null) { return c; }
+            }
+            return null;
+        }
+
+        // GetComponent(string) misses a script whose type name exists twice (the game's
+        // DragRigidbody next to the one of Unity's standard assets); the type's own name finds it.
+        static Component ByTypeName(GameObject go, string component)
+        {
+            foreach (Component c in go.GetComponents(typeof(Component)))
+            {
+                if (c != null && c.GetType().Name == component) { return c; }
+            }
+            return null;
         }
     }
 }

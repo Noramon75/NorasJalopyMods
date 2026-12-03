@@ -20,7 +20,7 @@ namespace NorasJalopyMods
     // shows three times it), the odometer CarLogic.actualOdometer (CarControleScript.totalDistance / 32).
     internal static class DevCar
     {
-        internal const string Usage = "car | car fuel|mix|water|battery|condition|tyres|dirt|odometer <n> | car drop <height> <spin> | engine on|off | speed <s>";
+        internal const string Usage = "car | car fuel|mix|water|battery|condition|tyres|dirt|odometer <n> | car drop <height> <spin> | engine on|off | detach <part> | attach <part> [id|list] | speed <s>";
 
         static readonly string[] PartKeys = { "engine", "carburettor", "airfilter", "coil", "tank", "battery", "water" };
         static readonly string[] TyreKeys = { "fl", "fr", "rl", "rr" };
@@ -73,6 +73,7 @@ namespace NorasJalopyMods
             if (a.Length == 3 && a[1].ToLowerInvariant() == "xray") { return Xray(car, a[2].ToLowerInvariant() == "on"); }
             if (a.Length == 2 && a[1].ToLowerInvariant() == "physics") { return PhysicsReport(car); }
             if (a.Length == 3 && a[1].ToLowerInvariant() == "roll") { return Roll(car, a[2]); }
+            if (a.Length == 4 && a[1].ToLowerInvariant() == "tyres") { return OneTyre(perf, a[2], a[3]); }
             if (a.Length != 3) { return DevHelp.Usage("car"); }
             float n;
             if (!float.TryParse(a[2], NumberStyles.Float, CultureInfo.InvariantCulture, out n)) { return "not a number: " + a[2]; }
@@ -122,6 +123,21 @@ namespace NorasJalopyMods
                 default:
                     return DevHelp.Usage("car");
             }
+        }
+
+        // "car tyres <n> <fl|fr|rl|rr>": one tyre's condition as the wear sets it, so that only that wheel's
+        // grip is updated (CarPerformance.UpdateGrip).
+        static string OneTyre(CarPerformance perf, string value, string wheel)
+        {
+            float n;
+            if (!float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out n)) { return "not a number: " + value; }
+            int i = System.Array.IndexOf(new[] { "fl", "fr", "rl", "rr" }, wheel.ToLowerInvariant());
+            if (i < 0) { return DevHelp.Usage("car"); }
+            EngineComponent c = Component(Tyres(perf)[i]);
+            if (c == null) { return "no tyre " + wheel; }
+            c.condition = Mathf.Min(n, c.durability);
+            c.UpdateCondition();
+            return "tyre " + wheel.ToLowerInvariant() + " at condition " + Num(c.condition);
         }
 
         static string State(CarLogic car, CarPerformance perf)
@@ -367,6 +383,178 @@ namespace NorasJalopyMods
             }
             return DevHelp.Usage("engine");
         }
+
+        // "detach <part>" and "attach <part> [id|list]": a part out of the car and into it, as the game
+        // does it, without the player's hands.
+        //
+        // Detach does what ObjectPickup.RemoveFromEngine does once the struggle is over: EngineDamageNone
+        // for the engine, isInEngine = false, EngineComponent.RemoveStatsFromCarPerf (the stats, the weight,
+        // the CarPerformance reference; for the engine EngineRemoved, which stops a running engine), then
+        // what ObjectPickup.PickUp does to the holder (HoldingLogic.isOccupied = false,
+        // StopFunctionalLogic) and its collider on again (as CarPerformance.LoadEngineComponents leaves an
+        // empty holder). The part is put down loose in front of the player.
+        //
+        // Attach does what CarPerformance.LoadEngineComponents does for a saved part: the part at the
+        // holder (local position and rotation zero), isInEngine = true, placedAt = holder, the holder
+        // occupied with its collider off, then SendStatsToCarPerf. The id is the index into the car's
+        // catalogue of that part (CarPerformance.engineCatalogue, ...), the number the save keeps as
+        // engineLoadID, carburettorLoadID, ...; without an id the part last detached goes back.
+        internal static string Detach(string[] a)
+        {
+            CarPerformance perf;
+            int i;
+            string error = PartArgument(a, "detach", out perf, out i);
+            if (error != null) { return error; }
+            GameObject part = Parts(perf)[i];
+            if (part == null) { return "no " + PartNames[i] + " installed"; }
+            ObjectPickup pickup = part.GetComponent(typeof(ObjectPickup)) as ObjectPickup;
+            EngineComponent component = Component(part);
+            if (pickup == null || component == null) { return PartNames[i] + " " + part.name + " has no ObjectPickup or EngineComponent"; }
+            GameObject holder = pickup.placedAt != null ? pickup.placedAt : (part.transform.parent != null ? part.transform.parent.gameObject : null);
+            CarLogic car = perf.GetComponent(typeof(CarLogic)) as CarLogic;
+            bool running = car != null && car.engineOn;
+            if (i == 0) { perf.gameObject.SendMessage("EngineDamageNone", SendMessageOptions.DontRequireReceiver); }
+            pickup.isInEngine = false;
+            component.RemoveStatsFromCarPerf();
+            HoldingLogic holding = holder == null ? null : holder.GetComponent(typeof(HoldingLogic)) as HoldingLogic;
+            if (holding != null)
+            {
+                holding.isOccupied = false;
+                holding.StopFunctionalLogic();
+                if (holder.collider != null) { holder.collider.enabled = true; }
+                holders[i] = holder;
+            }
+            pickup.placedAt = null;
+            part.transform.parent = null;
+            Camera cam = Camera.main;
+            if (cam != null) { part.transform.position = cam.transform.position + cam.transform.forward * 2f - Vector3.up * 0.5f; }
+            foreach (Collider c in part.GetComponents<Collider>()) { c.isTrigger = false; c.enabled = true; }
+            if (part.rigidbody == null) { part.AddComponent(typeof(Rigidbody)); }
+            part.rigidbody.isKinematic = false;
+            part.rigidbody.useGravity = true;
+            detached[i] = part;
+            return PartNames[i] + " " + part.name + " detached" + (i == 0 && running ? " (the engine ran: EngineRemoved stops it)" : "")
+                + "; " + (Parts(perf)[i] == null ? "the car has none now" : "the car still names " + Parts(perf)[i].name)
+                + (holding == null ? "; no holder found" : "");
+        }
+
+        internal static string Attach(string[] a)
+        {
+            CarPerformance perf;
+            int i;
+            string error = PartArgument(a, "attach", out perf, out i);
+            if (error != null) { return error; }
+            GameObject[] catalogue = Catalogue(perf, i);
+            string arg = a.Length > 2 ? a[2].ToLowerInvariant() : "";
+            if (arg == "list") { return CatalogueList(perf, i, catalogue); }
+            if (Parts(perf)[i] != null) { return "a " + PartNames[i] + " is installed (" + Installed(perf, i) + "); detach it first"; }
+            GameObject holder = Holder(perf, i);
+            if (holder == null) { return "no free holder for the " + PartNames[i] + " found"; }
+            GameObject part;
+            if (arg == "")
+            {
+                part = detached[i];
+                if (part == null) { return "no " + PartNames[i] + " was detached; attach " + PartKeys[i] + " <id> (attach " + PartKeys[i] + " list)"; }
+            }
+            else
+            {
+                int id;
+                if (!int.TryParse(arg, NumberStyles.Integer, CultureInfo.InvariantCulture, out id) || catalogue == null || id < 0 || id >= catalogue.Length || catalogue[id] == null)
+                {
+                    return "id 0.." + (catalogue == null ? -1 : catalogue.Length - 1) + " (attach " + PartKeys[i] + " list)";
+                }
+                part = (GameObject)UnityEngine.Object.Instantiate(catalogue[id], holder.transform.position, holder.transform.rotation);
+                part.name = catalogue[id].name;
+                if (!part.activeSelf) { part.SetActive(true); }
+            }
+            ObjectPickup pickup = part.GetComponent(typeof(ObjectPickup)) as ObjectPickup;
+            if (pickup == null || Component(part) == null) { return part.name + " has no ObjectPickup or EngineComponent"; }
+            // A part made from the catalogue was never on a shelf: as "give" does, it counts as bought.
+            pickup.isPurchased = true;
+            if (part.rigidbody != null) { part.rigidbody.isKinematic = true; part.rigidbody.useGravity = false; }
+            part.transform.parent = holder.transform;
+            part.transform.localPosition = Vector3.zero;
+            part.transform.localEulerAngles = Vector3.zero;
+            foreach (Collider c in part.GetComponents<Collider>()) { c.isTrigger = true; }
+            pickup.isInEngine = true;
+            pickup.placedAt = holder;
+            HoldingLogic holding = holder.GetComponent(typeof(HoldingLogic)) as HoldingLogic;
+            if (holding != null) { holding.isOccupied = true; }
+            if (holder.collider != null) { holder.collider.enabled = false; }
+            // SendStatsToCarPerf is a coroutine that waits a frame; it sets installed<Part> and the stats.
+            part.SendMessage("SendStatsToCarPerf");
+            detached[i] = null;
+            return PartNames[i] + " " + part.name + " attached at " + holder.name;
+        }
+
+        static string PartArgument(string[] a, string command, out CarPerformance perf, out int i)
+        {
+            perf = null;
+            i = a.Length > 1 ? Array.IndexOf(PartKeys, a[1].ToLowerInvariant()) : -1;
+            if (i < 0) { return DevHelp.Usage(command); }
+            CarLogic car = Scene.LogicOf(Scene.CarObject());
+            perf = car == null ? null : car.GetComponent(typeof(CarPerformance)) as CarPerformance;
+            return perf == null ? "no car" : null;
+        }
+
+        // The installed part with its id. ObjectPickup.Start renames a part to its kind (engineString:
+        // "Battery", "EngineBlock"), so the variant shows only in the id SendStatsToCarPerf keeps.
+        static string Installed(CarPerformance perf, int i)
+        {
+            int[] ids = { perf.engineLoadID, perf.carburettorLoadID, perf.airFilterLoadID, perf.ignitionCoilLoadID, perf.fuelTankLoadID, perf.batteryLoadID, perf.waterTankLoadID };
+            return Parts(perf)[i].name + ", id " + ids[i];
+        }
+
+        // The car's catalogue of a part, in the order of PartKeys.
+        static GameObject[] Catalogue(CarPerformance perf, int i)
+        {
+            switch (i)
+            {
+                case 0: return perf.engineCatalogue;
+                case 1: return perf.carburettorCatalogue;
+                case 2: return perf.airFilterCatalogue;
+                case 3: return perf.ignitionCoilCatalogue;
+                case 4: return perf.fuelTankCatalogue;
+                case 5: return perf.batteryCatalogue;
+                default: return perf.waterTankCatalogue;
+            }
+        }
+
+        static string CatalogueList(CarPerformance perf, int i, GameObject[] catalogue)
+        {
+            if (catalogue == null || catalogue.Length == 0) { return "no " + PartNames[i] + " catalogue"; }
+            var sb = new StringBuilder(PartNames[i] + " ids (installed: " + (Parts(perf)[i] == null ? "none" : Installed(perf, i)) + "):");
+            for (int k = 0; k < catalogue.Length; k++) { sb.Append(k % 6 == 0 ? "\n" : ", ").Append(k).Append(' ').Append(catalogue[k] == null ? "-" : catalogue[k].name); }
+            GameObject holder = Holder(perf, i);
+            sb.Append("\nholder ").Append(holder == null ? "not found" : holder.name);
+            return sb.ToString();
+        }
+
+        // The holder of a part: the parent of the installed part, else the one a detach left. A part
+        // the player took out by hand left no record here: then the free engine holder of the car whose
+        // target name (HoldingLogic.targetObjectStringName, the name of the item it takes) matches the
+        // catalogue's parts.
+        static GameObject Holder(CarPerformance perf, int i)
+        {
+            GameObject part = Parts(perf)[i];
+            if (part != null && part.transform.parent != null) { return holders[i] = part.transform.parent.gameObject; }
+            if (holders[i] != null) { return holders[i]; }
+            GameObject[] catalogue = Catalogue(perf, i);
+            if (catalogue == null) { return null; }
+            foreach (HoldingLogic h in perf.transform.root.GetComponentsInChildren<HoldingLogic>(true))
+            {
+                if (!h.isEngineDropOff || h.gateDropOff || h.isOccupied || string.IsNullOrEmpty(h.targetObjectStringName)) { continue; }
+                foreach (GameObject c in catalogue)
+                {
+                    if (c != null && (c.name == h.targetObjectStringName || c.name.StartsWith(h.targetObjectStringName + "_", StringComparison.Ordinal))) { return holders[i] = h.gameObject; }
+                }
+            }
+            return null;
+        }
+
+        // The holder and the loose part of the last detach, per part (order of PartKeys).
+        static readonly GameObject[] holders = new GameObject[7];
+        static readonly GameObject[] detached = new GameObject[7];
 
         // Samples the speed every half second for the given time (log and dev-output.txt).
         internal static string Speed(string[] a)
