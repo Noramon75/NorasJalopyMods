@@ -114,6 +114,26 @@ namespace NorasJalopyMods.Core
             QolAutoDialogsPatch.Patch,
             QolNoDialogsPatch.Patch,
             QolRealisticOilPatch.Patch,
+            FixRouteCratesPatch.Patch,
+            FixBorderWindowPatch.Patch,
+            FixStolenGoodsSavePatch.Patch,
+            FixKeyInHandPatch.Patch,
+            FixUnpaidGoodsPatch.Patch,
+            FixEngineRemovedPatch.Patch,
+            FixBonnetNoEnginePatch.Patch,
+            FixCanOilMixPatch.Patch,
+            FixThrottleFuelPatch.Patch,
+            FixBulkSellCashPatch.Patch,
+            FixWalletDelayPatch.Patch,
+            FixParkedGripPatch.Patch,
+            FixBorderBasketUnpaidPatch.Patch,
+            FixBootleggerFinePatch.Patch,
+            FixTradeTrackerPatch.Patch,
+            FixNewGameSavePatch.Patch,
+            FixRouteWeatherPatch.Patch,
+            FixFuelLeakPatch.Patch,
+            FixPadItemSwitchPatch.Patch,
+            FixPadClickPatch.Patch,
         };
 
         // Expected number of sites per count key in game 1.0; any other count aborts the patch.
@@ -199,7 +219,22 @@ namespace NorasJalopyMods.Core
             FixBootleggerRoofPatch.Counts,
             QolAutoDialogsPatch.Counts,
             QolNoDialogsPatch.Counts,
-            QolRealisticOilPatch.Counts);
+            QolRealisticOilPatch.Counts,
+            FixRouteCratesPatch.Counts,
+            FixBorderWindowPatch.Counts,
+            FixStolenGoodsSavePatch.Counts,
+            FixKeyInHandPatch.Counts,
+            FixUnpaidGoodsPatch.Counts,
+            FixEngineRemovedPatch.Counts,
+            FixBonnetNoEnginePatch.Counts,
+            FixCanOilMixPatch.Counts,
+            FixThrottleFuelPatch.Counts,
+            FixBulkSellCashPatch.Counts,
+            FixWalletDelayPatch.Counts,
+            FixParkedGripPatch.Counts,
+            FixBorderBasketUnpaidPatch.Counts,
+            FixPadItemSwitchPatch.Counts,
+            FixPadClickPatch.Counts);
 
         static Dictionary<string, int> Collect(params Dictionary<string, int>[] parts)
         {

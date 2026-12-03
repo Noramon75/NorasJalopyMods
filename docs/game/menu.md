@@ -1,6 +1,6 @@
 # Menu
 
-Mods of the game's menus (`src/Game/Menu`): Pre-compile game code, Fix: Oil mix when skipping the tutorial, Revving in the main menu, and the mod menu in the options book (no switch) on the title screen, started from the shared hook `src/Game/Shared/Hooks/MenuStart.cs`; the pause menu layout and the mod menu in the pause menu, both without a switch, started from `src/Game/Shared/Hooks/SceneStart.cs`.
+Mods of the game's menus (`src/Game/Menu`): Pre-compile game code, Fix: Oil mix when skipping the tutorial, Fix: Statistics and parts kept by a new game, Revving in the main menu, and the mod menu in the options book (no switch) on the title screen, started from the shared hook `src/Game/Shared/Hooks/MenuStart.cs`; the pause menu layout and the mod menu in the pause menu, both without a switch, started from `src/Game/Shared/Hooks/SceneStart.cs`.
 
 ## Pre-compile game code
 
@@ -115,3 +115,13 @@ From the code of game 1.0 (`MainMenuBook`, `MainMenuClickers`, `EscChecker`) and
 - Escape is handled in `LateUpdate`: the main page's `EscChecker` is inactive while the mod's page shows and becomes active only through Back, after every `Update` of that frame, so one press never closes two levels. A press while a drop-down is open only closes the list.
 - The drop-down (`MenuPopup`) is a clone of `aiTrafficDensityTextObj` with the mod's entries (font size at most 24), its `onChange` replaced and the popup's old `textLabel` link cleared (it would overwrite the row's text with the entry); after `Show` it moves the list into the panel above the button strip (y 440 to -425).
 - Debug messages log the build ("title mod menu built: ...") and every change or refusal.
+
+## Fix: Statistics and parts kept by a new game
+
+Source: `src/Game/Menu/FixNewGameSave.cs`, `src/Game/Menu/FixNewGameSave.Rules.cs`, `src/Game/Menu/FixNewGameSave.Patch.cs`.
+
+Game behavior behind the mod Fix: Statistics and parts kept by a new game (`NewGameSaveFix`), from the code of game 1.0.
+
+- Both ways to start a new game (`MainMenuClickers.StartNewGame` and `StartNewGameSkipTutorial`) call `EraseSaveData`, which deletes the state of the old game: the trade statistics, the day count, the parts and tyres, the extras, the dirt, the story stamps, the money, the inventory, paint, and route files.
+- It leaves some of the old game's state: the statistics `footStepsCounter`, `fuelUsedStats`, `tyrePoppedStats`, `topSpeedStats`, and `repairKitsUsedStats`, the cleaning counter `cleanedTimes` (the Proud Owner achievement unlocks at 50 wipes), the original-part flags of the parts and the four tyres (`carEnginePurist`, `ignitionCoilPurist`, `fuelTankPurist`, `carburettorPurist`, `airFilterPurist`, `waterTankPurist`, `batteryPurist`, `flTyrePurist`, `frTyrePurist`, `rlTyrePurist`, `rrTyrePurist`; the Purist achievement), the licence plate (`plateStringID`, `plateStringIDDate`; both are drawn at random when missing), and `savedStolenGoods` (a theft flag of the old game's last save). The new game loads them: it continues the statistics and the cleaning count, and a fitted part takes over the flag of the old game's part.
+- With the fix, `FixNewGameSave.Erase` (a postfix of `EraseSaveData`) deletes exactly those keys (`FixNewGameSaveRules.Keys`) if they exist. Not touched: the options, key bindings, language, and display settings, the traffic density, achievements, the odometer (`odometerTotalDistance`), and the flags the game keeps across games (the tutorial and story flags it deletes itself).

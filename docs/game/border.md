@@ -1,6 +1,6 @@
 # Border
 
-Mods of the border control (`src/Game/Border`): No border search, No border fines, Ignore stolen goods, the border automation (Automatic passport handover, Automatic fine payment, Drive on after border control), Fix: Roof rack baskets in the border search, and Fix: Roof rack baskets for the Bootlegger achievement. Facts are derived from the code and the scene data of game 1.0. No illegal goods and Stolen goods stay change the world rather than the border control and are in [world.md](world.md); the automatic route choice at the border is in [route.md](route.md); the wallet in [economy.md](economy.md).
+Mods of the border control (`src/Game/Border`): No border search, No border fines, Ignore stolen goods, the border automation (Automatic passport handover, Automatic fine payment, Drive on after border control), Fix: Roof rack baskets in the border search, Fix: Roof rack baskets for the Bootlegger achievement, Fix: Unpaid items in baskets in the border search, Fix: Bootlegger achievement after a border fine, and Fix: Error at the border window with empty hands. Facts are derived from the code and the scene data of game 1.0. No illegal goods and Stolen goods stay change the world rather than the border control and are in [world.md](world.md); the automatic route choice at the border is in [route.md](route.md); the wallet in [economy.md](economy.md).
 
 ## Fines and searches in the game
 
@@ -86,7 +86,7 @@ Game behavior behind the mod Fix: Roof rack baskets in the border search (`Borde
 
 - With a roof rack, `BorderLogic.PerformBootSearch` runs its basket loop a second time for the roof: the loop counts up to the roof's number of large slots (`roofInventory`'s `InventoryLogic.slot3x2x3`) but reads `bootInventory`'s `slot3x2x3[m]`. Boot and roof have four large slots each, so the index stays in range.
 - The boot's baskets are therefore searched twice. The guard's removal (`ObjectPickup.BorderRemoveFromInventory`, a coroutine) has not taken a found good out of the basket yet when the second loop runs, so each banned good in a boot basket counts twice in `bannedGoodsFound`, and `BannedGoodsSearch` charges 20 instead of 10 for it. Baskets on the roof rack are never searched: banned and stolen goods in them pass.
-- The fix passes the roof's inventory to that loop (`FixBorderRoofSearch.Inventory` after the loop's `ldloc bootInventory`), so the boot's baskets count once and the roof's are searched. In the roof's basket loop the game checks for unpaid items only among trade goods that are not banned (the check sits inside the trade-good branch, unlike in the boot's loop), so an unpaid item that is not a trade good passes in a roof basket also with the fix.
+- The fix passes the roof's inventory to that loop (`FixBorderRoofSearch.Inventory` after the loop's `ldloc bootInventory`), so the boot's baskets count once and the roof's are searched. The unpaid test of the goods in the baskets is a separate fix, [Fix: Unpaid items in baskets in the border search](#fix-unpaid-items-in-baskets-in-the-border-search), which works with this one.
 - `BorderLogic.WineAchievementCheck` has the same loop; [Fix: Roof rack baskets for the Bootlegger achievement](#fix-roof-rack-baskets-for-the-bootlegger-achievement) corrects it, since achievement logic changes only in a mod made for it.
 
 ## Fix: Roof rack baskets for the Bootlegger achievement
@@ -98,3 +98,34 @@ Game behavior behind the mod Fix: Roof rack baskets for the Bootlegger achieveme
 - The achievement Bootlegger ("Smuggle 6 bottles of wine through a single checkpoint", `ACH_CHAL_1`) is counted by `BorderLogic.WineAchievementCheck`. The no-search path (`NoSearch`) starts it when wine (trade good 0) is the banned good. It counts the banned goods in the boot's single slots, in the boot's baskets, on the roof rack's single slots, and in the roof's baskets; at 6 or more it sends `SmugglerAchievement` to the Steam object, which sets `SteamStatsAndAchievements._smuggledWine`; that script's achievement check unlocks the achievement from the flag later.
 - Its roof basket loop reads the boot's large slots (`bootInventory`'s `slot3x2x3[m]`), as in the border search: wine in the boot's baskets counts twice, wine in baskets on the roof rack not at all.
 - The fix passes the roof's inventory to that loop (`FixBootleggerRoof.Inventory`), so every bottle counts once wherever it lies.
+
+## Fix: Error at the border window with empty hands
+
+Source: `src/Game/Border/FixBorderWindow.cs`, `src/Game/Border/FixBorderWindow.Patch.cs`.
+
+Game behavior behind the mod Fix: Error at the border window with empty hands (`BorderWindowFix`), from the code of game 1.0.
+
+- A click on the guard's window (`ActionRelay`, which sends `ActionRelay` to the `BorderLogic`) hands over what the player holds: with `readyToTakePapers` set (after the greeting) the item in hand 1 named `PassportStuff`, with `readyToTakeWallet` set (a fine is due) the item named `Wallet`.
+- Both tests read `DragRigidbody.isHolding1.name` without testing for an empty hand. With the flag set and nothing in hand 1 the click throws a `NullReferenceException` (logged; the click does nothing else, and the window handles the next click as usual).
+- With the fix, `FixBorderWindow.HeldName` replaces the two reads and gives an empty hand the name "", which matches neither item.
+
+## Fix: Unpaid items in baskets in the border search
+
+Source: `src/Game/Border/FixBorderBasketUnpaid.cs`, `src/Game/Border/FixBorderBasketUnpaid.Patch.cs`.
+
+Game behavior behind the mod Fix: Unpaid items in baskets in the border search (`BorderBasketUnpaidFix`), from the code of game 1.0.
+
+- In `PerformBootSearch` an item in a single slot of the boot or on the roof rack is tested like this: a trade good is taken when it is banned; any other item is taken and counted as stolen when it is unpaid (`isPurchased` false). Trade goods are tested only for being banned.
+- The loops over the goods inside a basket (`objectID` 210, in a large slot of the boot or the roof rack) have the unpaid test inside the trade-good branch, as the `else` of the banned test: an unpaid trade good that is not banned counts as stolen, and an unpaid item that is not a trade good, such as a bottle of oil, passes unchecked. The boot's and the roof's basket loops are the same.
+- These loops read only the basket's small slots (the `inventorySlots` of the basket's inventory). An item too large for them, such as a repair kit, lies in the basket's large slot and is not searched at all, with or without the fix.
+- With the fix, the jump of the trade-good test in those two loops sends an item that is not a trade good into the game's own unpaid test while the mod is on (`FixBorderBasketUnpaid.On`). It is then counted and taken like in a single slot; what the game does for trade goods is not changed. The mod does not depend on [Fix: Roof rack baskets in the border search](#fix-roof-rack-baskets-in-the-border-search), which makes the roof's loop read the roof's baskets; with both on, the baskets of the boot and of the roof are searched once each.
+
+## Fix: Bootlegger achievement after a border fine
+
+Source: `src/Game/Border/FixBootleggerFine.cs`, `src/Game/Border/FixBootleggerFine.Patch.cs`.
+
+Game behavior behind the mod Fix: Bootlegger achievement after a border fine (`BootleggerFineFix`), from the code of game 1.0.
+
+- The coroutine `BorderLogic.NoSearch` runs when the guard does not search and after a search whose fine was paid (`BannedGoodsSearch` and the fine's payment both end in it). With wine banned (`bannedNumber` 0) it first calls `WineAchievementCheck`, which adds the wine it finds in the car to `bannedGoodsFound`, sends `SmugglerAchievement` at 6 or more (the Bootlegger achievement), and sets the counter to 0. Only after that call does `NoSearch` set `bannedGoodsFound` and `stolenGoodsFound` to 0.
+- After a search that found goods, `bannedGoodsFound` still holds the count of the goods the guard took (the fine is charged from it). When the fine is paid, `NoSearch` runs with that count in place: 6 bottles taken by the guard make the check reach 6 and unlock the achievement for wine that was not smuggled through anything.
+- With the fix, `FixBootleggerFine.Reset` sets `bannedGoodsFound` to 0 in front of the call of `WineAchievementCheck`, so the check counts only the wine that is in the car. The game's own reset after it stays.

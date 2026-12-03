@@ -1,6 +1,6 @@
 # Items
 
-Mods of the items the player carries and uses (`src/Game/Items`): the repair kits, the sponge, Weightless items, Basket collects, Price ratings, Buy and sell value, Fix: Item states in the save, and Fix: Basket full after selling. Facts are derived from the code and the scene data of game 1.0.
+Mods of the items the player carries and uses (`src/Game/Items`): the repair kits, the sponge, Weightless items, Basket collects, Price ratings, Buy and sell value, Fix: Item states in the save, Fix: Basket full after selling, and Fix: Oil mix of a refilled petrol can. Facts are derived from the code and the scene data of game 1.0.
 
 ## Repair kits: Unlimited repair kit, Super repair kit, Unlimited tyre repair kit, Tyre repair kit always repairs, Repaired parts gain value
 
@@ -178,3 +178,13 @@ Game behavior behind the mod Fix: Basket full after selling (`InventorySlotsFix`
 - Holding the shop basket (`objectID` 210) at a shop counter sells its contents (`Shop.BulkTransaction`): each sold item is removed and its slots are marked free (`isOccupied = false`, `UnOccupy`), and `UpdateInventory` picks the next free slot, but `AvailableSlotCount` is never called. The basket keeps the count from before the sale; a basket that was full refuses every item until the next load.
 - While the trade waits for payment the sold goods lie on the counter and their slots in the basket are free. The basket may take new goods meanwhile; cancelling the trade does not put the sold goods back into it (they drop in front of the counter, see [shops.md](shops.md#fix-goods-falling-behind-the-shop-counter)), and unpaid goods still in the basket go back to their shelves, so the basket never holds more than its slots.
 - With the fix, `FixInventorySlots.BeforePlace` calls `AvailableSlotCount` at the start of `Trigger` and `InstantTrigger`, and Basket collects calls it before its own test for a full basket.
+
+## Fix: Oil mix of a refilled petrol can
+
+Source: `src/Game/Items/FixCanOilMix.cs`, `src/Game/Items/FixCanOilMix.Patch.cs`.
+
+Game behavior behind the mod Fix: Oil mix of a refilled petrol can (`CanOilMixFix`), from the code of game 1.0.
+
+- A petrol can (`PortableFuel`) holds a fuel level and a mix step (`fuelMix`, 0 to 3, shown by the colour of its window) and counts the litres until the next step in `fuelTillOilDown` (3 when it is made). `RefuelLogic` adds a litre per second while the player fills a can at the pump, takes one off `fuelTillOilDown`, and calls `PortableFuel.FuelOilDown` when it is 0 or below: the mix goes one step leaner.
+- The car's tank sets its counter back to 3 after each step. The can's `FuelOilDown` does not, so after the first 3 litres the counter stays at 0 or below and every further litre takes another step: a can with a rich mix is lean after 3 litres and, from then on, with each litre the mix drops further.
+- With the fix, `FixCanOilMix.Reset` is a postfix of `PortableFuel.FuelOilDown` that sets `fuelTillOilDown` back to 3.

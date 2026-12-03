@@ -19,18 +19,26 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | Mod | What it does |
 |---|---|
 | [Fix: Flickering lights option for the headlight](game/car.md#fix-flickering-lights-option-for-the-headlight) | the game's option to prevent flickering lights also stops the right headlight flickering when the headlights are switched on |
+| [Fix: Home storage after a theft](game/world.md#fix-home-storage-after-a-theft) | the home storage stays in the save when thieves take the goods from the car in the night; the game deletes the whole inventory save, so the shelves load empty |
 | [Fix: Item states in the save](game/items.md#fix-item-states-in-the-save) | items in the boot, on the roof rack, and in the home storage load with the condition, fill level, and charge of the last save; the game gives them those of the session's first save |
 | [Fix: Oil mix when skipping the tutorial](game/menu.md#fix-oil-mix-when-skipping-the-tutorial) | a new game started with Skip Tutorial gets the optimal oil mix in the tank, not the rich one |
 | [Fix: Original carburettor in the save](game/car.md#fix-original-carburettor-in-the-save) | the carburettor keeps whether it is the car's original part after loading, as the other parts do (counts for the Purist achievement) |
 | [Fix: Removed tyres in the save](game/car.md#fix-removed-tyres-in-the-save) | a tyre taken off the car stays off after loading (the car stands on bricks there); the game puts a new one back |
+| [Fix: Statistics and parts kept by a new game](game/menu.md#fix-statistics-and-parts-kept-by-a-new-game) 🏆 | a new game starts with empty statistics, a cleaning counter of zero, no original-part flags, and a new licence plate; the game keeps those of the old game (green trophy: Proud Owner, Purist) |
 
 #### Car, driving, and parts
 
 | Mod | What it does |
 |---|---|
+| [Fix: Error when closing the bonnet without an engine](game/car.md#fix-error-when-closing-the-bonnet-without-an-engine) | closing the bonnet of a car with no engine in it no longer causes an error |
+| [Fix: Error when pulling the running engine](game/car.md#fix-error-when-pulling-the-running-engine) | taking the engine out of the car while it runs no longer causes an error that leaves the engine shaking and the driving mode half switched off |
 | [Fix: Error with a flat battery](game/car.md#fix-error-with-a-flat-battery) | a flat battery with the engine off no longer causes an error in the battery's check |
+| [Fix: Fuel leak of a broken tank](game/car.md#fix-fuel-leak-of-a-broken-tank) | a broken fuel tank loses 0.001 litre per second at any frame rate; the game takes the length of one frame instead, about 0.001 litre per minute |
+| [Fix: Fuel taken while pushing or with the engine off](game/car.md#fix-fuel-taken-while-pushing-or-with-the-engine-off) | tapping the throttle at low speed uses no petrol while you push the car or the engine is off; the game takes 0.1 litre per tap |
+| [Fix: Grip of the parked car](game/car.md#fix-grip-of-the-parked-car) | a tyre change or a weather change while the car is parked no longer leaves a wheel sliding or with a negative grip when you drive off; the game loses the parked car's extra grip on the wheel it updates |
 | [Fix: Heavier car uses more fuel](game/car.md#fix-heavier-car-uses-more-fuel) | fixes the game making a heavier car use less fuel: weight now costs range |
 | [Fix: Odometer](game/car.md#fix-odometer) 🏆 | fixes the odometer at high total distances (green trophy: It's a Classic) |
+| [Fix: Oil mix of a refilled petrol can](game/items.md#fix-oil-mix-of-a-refilled-petrol-can) | a petrol can filled up at the pump loses one mix step per three litres, as the car's tank does; the game takes one step per litre after the first three |
 | [Fix: Water tank wear warning](game/car.md#fix-water-tank-wear-warning) | a worn water tank shows the orange warning on the digital dash and keeps it; the game turns it back to green |
 
 #### Economy, items, and motel
@@ -38,15 +46,27 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | Mod | What it does |
 |---|---|
 | [Fix: Basket full after selling](game/items.md#fix-basket-full-after-selling) | a shop basket whose contents were sold at a shop counter takes items again; the game keeps counting it as full until the next load |
+| [Fix: Car key kept when getting into the car](game/player.md#fix-car-key-kept-when-getting-into-the-car) | the car key stays in the hand when you sit down or go to bed, also from the second or third hand; the game throws it away from there |
+| [Fix: Country trade statistics counted twice](game/economy.md#fix-country-trade-statistics-counted-twice) | the trade statistics of the countries after Germany count the value of a sale once; the game adds it twice |
+| [Fix: D-pad left with a gamepad](game/player.md#fix-d-pad-left-with-a-gamepad) | with a gamepad, D-pad left switches the items in your hands the other way round; the game switches them the same way as D-pad right |
+| [Fix: Error on a gamepad click with empty hands](game/player.md#fix-error-on-a-gamepad-click-with-empty-hands) | with a gamepad, a click while you hold nothing no longer causes an error each time |
 | [Fix: Goods falling behind the shop counter](game/shops.md#fix-goods-falling-behind-the-shop-counter) | an invisible wall along the back of the market counter keeps traded goods on it; the game lets them fall behind it, out of reach |
+| [Fix: Money after quick purchases](game/economy.md#fix-money-after-quick-purchases) | a payment is taken from the wallet at once, so two quick purchases cannot take it below zero; the game does it only after the wallet note has finished moving (0.75 s) |
+| [Fix: Shop cash for bulk sales](game/shops.md#fix-shop-cash-for-bulk-sales) | a shop does not pay more for the larger goods in a basket than the cash it has, as it does for small ones; the game checks only the small goods |
+| [Fix: Shop gate after paying or returning goods](game/shops.md#fix-shop-gate-after-paying-or-returning-goods) | a shop keeps track of the goods you took and have not paid for correctly when you pay for or return the second one first, so its gate opens only when everything is paid |
 
 #### World, routes, and borders
 
 | Mod | What it does |
 |---|---|
+| [Fix: Bootlegger achievement after a border fine](game/border.md#fix-bootlegger-achievement-after-a-border-fine) 🏆 | the goods a guard has just taken from the car no longer count as smuggled through the border once you have paid the fine (green trophy: Bootlegger) |
+| [Fix: Crate pick-up after a route change](game/route.md#fix-crate-pick-up-after-a-route-change) | items and crates that stay behind when the route is cleared at night can be picked up again; the game can fail to take them or take another one off its cleanup list |
+| [Fix: Error at the border window with empty hands](game/border.md#fix-error-at-the-border-window-with-empty-hands) | clicking the guard's window with empty hands while he waits for the papers or the fine no longer causes an error |
 | [Fix: Error in wreck generation](game/loot.md#wrecks-fully-stocked-wrecks-fix-error-in-wreck-generation) | about one wreck in 16 no longer loses its tyres and licence plate to a game error |
+| [Fix: Heavy rain on route 2 and in Turkey](game/route.md#fix-heavy-rain-on-route-2-and-in-turkey) | heavy rain on the second route is real weather and not only the map icon, and the last legs in Turkey no longer leave rolls 96 to 100 without weather |
 | [Fix: Roof rack baskets for the Bootlegger achievement](game/border.md#fix-roof-rack-baskets-for-the-bootlegger-achievement) 🏆 | wine in baskets on the roof rack counts for the Bootlegger achievement, and wine in the boot's baskets counts once; the game counts the boot's baskets twice and never the roof's (green trophy: Bootlegger) |
 | [Fix: Roof rack baskets in the border search](game/border.md#fix-roof-rack-baskets-in-the-border-search) | the border search looks into the baskets on the roof rack and counts the baskets in the boot once; the game searches the boot's baskets twice (twice the fine) and never the roof's |
+| [Fix: Unpaid items in baskets in the border search](game/border.md#fix-unpaid-items-in-baskets-in-the-border-search) | the border search takes unpaid items such as oil out of baskets in the boot and on the roof rack, as it does when they lie in the boot; the game checks only trade goods there |
 
 ## QoL
 

@@ -1,6 +1,6 @@
 # World
 
-Mods of the world around the car (`src/Game/World`): World info, Door icons, Open all doors, Scrapyard gate always works, No illegal goods, Stolen goods stay, Weather, Fixed time of day, Longer view distance, and "???". Facts are derived from the code and the scene data of game 1.0.
+Mods of the world around the car (`src/Game/World`): World info, Door icons, Open all doors, Scrapyard gate always works, No illegal goods, Stolen goods stay, Weather, Fixed time of day, Longer view distance, "???", and Fix: Home storage after a theft. Facts are derived from the code and the scene data of game 1.0.
 
 ## World info
 
@@ -155,3 +155,13 @@ Source: `src/Game/World/GfxViewDistance.cs`, `src/Game/World/GfxViewDistance.Inf
 Source: `src/Game/World/SfxMotelNeighbours.cs`, `src/Game/World/SfxMotelNeighbours.Patch.cs`.
 
 - "???" (`MotelNeighbours`, Sound > World): a prefix `SfxMotelNeighbours.BeforeKnock` on `doorKnocking.Trigger` rolls once per door, at its first knock, whether its guests are busy (a chance of 1 in 20), for every door other than the player's room (`MotelLogic.roomNumber`, chosen when the motel starts, so known before check-in; the `doorKnocking` sits two levels above `roomDoors[i]`). Like the guest types ([motel.md](motel.md#motel-guests-give-money)), the result stays for that door until the game is loaded again or another motel is reached (new door objects). At every knock on a busy door `personalityType` is 0 for that knock, so nobody answers and no money comes, and 0.9 s after the knock (just before the 1.0 s knock sound ends) the door's `AudioSource` plays `CarPerformance.shakeSFX` (`178847__j1987__squeeks`, the car's springy squeak when its load changes) three times. The guest's own type comes back in the next frame.
+
+## Fix: Home storage after a theft
+
+Source: `src/Game/World/FixStolenGoodsSave.cs`, `src/Game/World/FixStolenGoodsSave.Patch.cs`.
+
+Game behavior behind the mod Fix: Home storage after a theft (`StolenGoodsSaveFix`), from the code of game 1.0.
+
+- `mainMenu.SaveInventory` writes the boot, the roof rack, and the home storage shelves to the save file `inventorySave.txt`, then runs the karma roll (`SavingStolenGoods`, see [Stolen goods stay](#stolen-goods-stay)). On a hit the method empties the boot and the roof rack in the scene (`ClearBootInventory`, `ClearRoofInventory`, which also empty the save lists), puts the junk there, and deletes the keys `savedStolenGoods` and the whole file `inventorySave.txt`.
+- The home storage shelves are in that file and the theft does not touch them in the scene. Until the next save (the next night, or Save & Quit) a load finds no inventory at all: boot, roof rack, and home storage load empty, and the items of the shelves are lost with it.
+- With the fix, `FixStolenGoodsSave.KeepHome` runs right after the delete: for each shelf that is installed it clears the shelf's save lists and writes it again (`ClearHomeNInventory`, `SaveHomeNInventory`, the calls `SaveInventory` makes), so the new file holds the home storage and, as in the game, an empty boot and roof rack.

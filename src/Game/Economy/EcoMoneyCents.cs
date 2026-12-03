@@ -53,6 +53,13 @@ namespace NorasJalopyMods
             return incoming + whole;
         }
 
+        // Takes the cents of a payment over at once, with the whole part (Fix: Money after quick
+        // purchases adds incomingFunds when the payment starts, not when the note's tween ends).
+        internal static void Settle()
+        {
+            if (pending) { cents = pendingCents; pending = false; }
+        }
+
         // The wallet in the affordability checks, in place of "(float)totalWealth".
         public static float Funds(int wealth)
         {

@@ -1,6 +1,6 @@
 # Shops
 
-Mods of the markets and petrol stations (`src/Game/Shops`): the shop stock switches (Tyres, Petrol cans, Engine repair kits, Tyre repair kits, Water, Oil, and Trade goods in shops), Shops buy every good, and Fix: Goods falling behind the shop counter. Derived from the code and the scene data of game 1.0. The Laika dealer is in [laika-dealer.md](laika-dealer.md).
+Mods of the markets and petrol stations (`src/Game/Shops`): the shop stock switches (Tyres, Petrol cans, Engine repair kits, Tyre repair kits, Water, Oil, and Trade goods in shops), Shops buy every good, Fix: Goods falling behind the shop counter, Fix: Shop gate after paying or returning goods, and Fix: Shop cash for bulk sales. Derived from the code and the scene data of game 1.0. The Laika dealer is in [laika-dealer.md](laika-dealer.md).
 
 ## Shop stock
 
@@ -40,3 +40,24 @@ Game behavior behind the mod Fix: Goods falling behind the shop counter (`ShopCo
 - The counter (`HUB_Market/Cube_1111`, 10.8 × 2.8 units) is open towards the shop lady (`Shop.shopCharacter`). A good that rolls or is pushed off its back edge falls behind the counter, where the player cannot go.
 - Every market prefab (one per country: `Market_CSFR`, `Market_HUN`, `Market_YUGO`, `Market_BUL`, `Market_TURK`) holds the same `HUB_Market` with this counter, turned with the building.
 - With the fix, `FixShopCounter.Build` (prefix of `Shop.Start`, so once per market when the town spawns) adds an invisible box collider as a child of the counter: in the counter's own frame from its mesh bounds, on the side towards the shop lady, along the whole counter, 1.5 units high above the top and 0.1 units thick, on the counter's layer. It has no renderer and is named `NorasJalopyMods.CounterWall`. The log names each wall with its position (`Shop counter: wall behind the counter of …`).
+
+## Fix: Shop gate after paying or returning goods
+
+Source: `src/Game/Shops/FixUnpaidGoods.cs`, `src/Game/Shops/FixUnpaidGoods.Patch.cs`.
+
+Game behavior behind the mod Fix: Shop gate after paying or returning goods (`UnpaidGoodsFix`), from the code of game 1.0.
+
+- A goods shop (`Store`) closes its gate (`GateClose`) when a customer takes a good from a shelf and enters the good in `Store.unPaidCatalogue` (`ObjectPickup.PickUp`, only while the third hand is free). `Store.GateCheck` opens the gate again only when every listed good is paid and in the cart and the cart and the total price are empty.
+- Putting a good on the counter to pay (`Shop.Trigger`) or putting the goods of a basket there (`Shop.BulkTransaction`), and returning a good to its shelf (`ObjectPickup.ReturnToShelf`) remove the list's first entry (`RemoveAt(0)`), whichever good it is: the order of the list is the order of taking the goods, the order of paying is the player's.
+- With two goods taken (list: first, second), paying or returning the second one removes the first one's entry. The list then holds the second good, which is paid or back on its shelf, and not the first one, which the player still carries unpaid: the gate opens once the second good is paid although the first is not, or stays shut over a good that is back on the shelf.
+- With the fix, `FixUnpaidGoods.Remove` replaces the `RemoveAt(0)` in those seven places and removes the entry of the good being paid or returned (a good that is not in the list removes nothing).
+
+## Fix: Shop cash for bulk sales
+
+Source: `src/Game/Shops/FixBulkSellCash.cs`, `src/Game/Shops/FixBulkSellCash.Patch.cs`.
+
+Game behavior behind the mod Fix: Shop cash for bulk sales (`BulkSellCashFix`), from the code of game 1.0.
+
+- A shop pays the player's sales from its cash (`Shop.shopCash`, 200 to 600, reduced by what it pays). Selling the contents of a basket at the counter (`Shop.BulkTransaction`, started by the click on the shopkeeper with a shop basket in the first hand) goes through the basket's slots in five groups by size: single slots (1x1x1), 2x2x1, 2x1x2, 2x2x2, and 2x2x3.
+- Only the first group checks that the shop can pay the good (the good's sell value less the sum in the counter against `shopCash`) and answers with the shop's "insufficient funds" line when it cannot. The four groups of larger goods put the good on the counter without the check, so a basket of petrol cans, repair kits, or batteries is paid out whatever the shop has, and the shop's cash goes below zero.
+- With the fix, `FixBulkSellCash.Short` runs in front of the selling code of each of those four groups with the same test; when the shop cannot pay, it does what the first group does (the "insufficient funds" dialog, the shop ready again), the good stays in the basket and the transaction ends.

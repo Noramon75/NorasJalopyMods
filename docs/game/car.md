@@ -1,6 +1,6 @@
 # Car
 
-Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the wing mirror, paint, the Laika driver, the camera views, Fix: Removed tyres in the save, Fix: Flickering lights option for the headlight, Fix: Original carburettor in the save, Fix: Water tank wear warning, and Fix: Error with a flat battery. Facts are derived from the code and the scene data of game 1.0.
+Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the wing mirror, paint, the Laika driver, the camera views, Fix: Removed tyres in the save, Fix: Flickering lights option for the headlight, Fix: Original carburettor in the save, Fix: Water tank wear warning, Fix: Error with a flat battery, Fix: Error when pulling the running engine, Fix: Error when closing the bonnet without an engine, Fix: Fuel taken while pushing or with the engine off, Fix: Grip of the parked car, and Fix: Fuel leak of a broken tank. Facts are derived from the code and the scene data of game 1.0.
 
 ## No engine wear or window cracks, No tyre wear, Unlimited fuel and oil, Unlimited water, Unlimited battery charge
 
@@ -245,3 +245,51 @@ Game behavior behind the mod Fix: Error with a flat battery (`BatteryWarningFix`
 
 - The battery's wear check (`EngineComponent.BatteryDurabilityCalc`, also run when a battery is fitted and after collisions) shows the digital dash's "out of charge" symbol when the charge is 0. With the engine off it reads the dash's state from `GetComponent(typeof(ExtraUpgrades))` on the battery itself instead of the car (`carLogic`), which returns null, so the check threw a `NullReferenceException` and its rest (the price tag, the other bands) did not run (debug console: charge 0, engine off, `call Battery EngineComponent BatteryDurabilityCalc` threw).
 - With the fix the null is replaced by the car's `ExtraUpgrades` (`FixBatteryWarning.Dash`), and the check runs through.
+
+## Fix: Error when pulling the running engine
+
+Source: `src/Game/Car/FixEngineRemoved.cs`, `src/Game/Car/FixEngineRemoved.Patch.cs`.
+
+Game behavior behind the mod Fix: Error when pulling the running engine (`EngineRemovedFix`), from the code of game 1.0.
+
+- Taking the engine out (`EngineComponent.RemoveStatsFromCarPerf`) calls `CarPerformance.EngineRemoved`, which starts the ignition's `TurnBack` when the engine runs, and only then sets `installedEngine` to null. The first part of `TurnBack` runs at once, the second a frame later, when the engine is gone.
+- The second part turns the ignition back, stops the engine, and calls `CarLogic.DrivingStop` (`BorderControlState` calls it too). `DrivingStop` stops the car's driving state and then reads the engine's audio pitch from `installedEngine` without a null check, so it throws a `NullReferenceException` there. What follows is skipped: the speedometer needle, switching off `CarControleScript`, and in `TurnBack` stopping the engine shake and the engine and car tweens and telling the uncle.
+- With the fix, `FixEngineRemoved.NoEngine` makes `DrivingStop` jump over the pitch part (the statements from the engine's pitch up to the write to its `AudioSource`) while there is no engine installed. The rest of the method and of `TurnBack` runs.
+
+## Fix: Error when closing the bonnet without an engine
+
+Source: `src/Game/Car/FixBonnetNoEngine.cs`, `src/Game/Car/FixBonnetNoEngine.Patch.cs`.
+
+Game behavior behind the mod Fix: Error when closing the bonnet without an engine (`BonnetNoEngineFix`), from the code of game 1.0.
+
+- `CarLogic.BonnetClosed` reads the installed engine's condition to show the damage smoke (`engineDamageParticles`). Unlike `BonnetOpen` it does not check that an engine is installed, so closing the bonnet of a car without an engine throws a `NullReferenceException`.
+- With the fix, `FixBonnetNoEngine.NoEngine` is a prefix of `BonnetClosed` that skips the method while no engine is installed.
+
+## Fix: Fuel taken while pushing or with the engine off
+
+Source: `src/Game/Car/FixThrottleFuel.cs`, `src/Game/Car/FixThrottleFuel.Patch.cs`.
+
+Game behavior behind the mod Fix: Fuel taken while pushing or with the engine off (`ThrottleFuelFix`), from the code of game 1.0.
+
+- `CarControleScript` runs while the car is driven and also while the player pushes it (`CarLogic.PushCarGo`). In `Update`, a press of the throttle key below 15 km/h adds 5 to `currentSpeed` and takes 0.1 from the fuel tank (`currentFuelAmount`) and adds it to the fuel statistics (`Director.fuelUsedStats`), without asking whether the engine runs.
+- With the engine off, as when pushing, every such tap uses fuel.
+- With the fix, the 0.1 goes through `FixThrottleFuel.Amount`, which returns 0 while `CarLogic.engineOn` is false. The speed the tap adds is as in the game.
+
+## Fix: Grip of the parked car
+
+Source: `src/Game/Car/FixParkedGrip.cs`, `src/Game/Car/FixParkedGrip.Patch.cs`.
+
+Game behavior behind the mod Fix: Grip of the parked car (`ParkedGripFix`), from the code of game 1.0.
+
+- Stopping the car (`CarLogic.DrivingStop`, from the handbrake and the steering wheel) adds 10000 to the sideways friction (`WheelCollider.sidewaysFriction.extremumValue`) of all four wheels, so that a parked car does not slide. Driving off (`CarLogic.DrivingGo`) takes the 10000 off all four wheels, decided by the first wheel alone: only when its value is above 10000.
+- `CarPerformance.UpdateGrip(wheelID, ...)` computes a wheel's sideways friction from its tyre (grip, wear, wet or dry road, weight) and writes it, without the 10000 of a parked car. The game calls it when a tyre is fitted, at every change of a tyre's condition, and when the weather changes the road's grip. A parked car's wheel then slides until the next stop. When only some wheels are updated, the first wheel decides wrongly at the next drive-off: if it was updated and the others are not, the others keep the 10000 (a car that hardly steers); if another wheel was updated and the first is not, `DrivingGo` takes 10000 from a wheel that has none, and its sideways friction becomes negative.
+- With the fix, `FixParkedGrip.Before` (a prefix of `UpdateGrip`) notes whether the wheel has the parked grip (`extremumValue` of 10000 or more, the game's own test), and `FixParkedGrip.After` (at the end of the method) adds the 10000 again to a wheel that had it. A wheel that did not have it is left as the game sets it, and so is everything about driving: `DrivingStop` and `DrivingGo` are not changed.
+
+## Fix: Fuel leak of a broken tank
+
+Source: `src/Game/Car/FixFuelLeak.cs`, `src/Game/Car/FixFuelLeak.Patch.cs`.
+
+Game behavior behind the mod Fix: Fuel leak of a broken tank (`FuelLeakFix`), from the code of game 1.0.
+
+- A fuel tank whose condition is 0 starts `InvokeRepeating("LeakFuel", 0, 1)` in `EngineComponent.FuelTankDurabilityCalc`, so `LeakFuel` runs once per second. Each run takes `0.001 * Time.deltaTime` litres from `currentFuelAmount`: the length of the frame the call lands in, not the second since the last call. At 60 frames per second that is about 0.001 litre per minute, and the loss depends on the frame rate.
+- With the fix the factor is the interval of the invoke, 1 second (`FixFuelLeak.Seconds` in place of the `Time.get_deltaTime` call), so a broken tank loses 0.001 litre per second (0.06 litre per minute) at any frame rate. The subtraction is the one No wear and drain switches off, so with it on nothing is lost.

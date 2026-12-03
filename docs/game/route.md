@@ -1,6 +1,6 @@
 # Route
 
-Mods of the route choice in the travel book (`src/Game/Route`): Automatic route selection, Close map after route selection, Route info, and Reroll routes. Facts are derived from the code and the scene data of game 1.0. The border control itself is in [border.md](border.md).
+Mods of the route choice in the travel book (`src/Game/Route`): Automatic route selection, Close map after route selection, Route info, and Reroll routes, Fix: Crate pick-up after a route change, and Fix: Heavy rain on route 2 and in Turkey. Facts are derived from the code and the scene data of game 1.0. The border control itself is in [border.md](border.md).
 
 ## Automatic route selection
 
@@ -34,3 +34,25 @@ Source: `src/Game/Route/QolRerollRoutes.cs`, `src/Game/Route/QolRerollRoutes.Inf
 - The roll is the game's own `RouteGenerator.RouteDistances` (lengths 3 to 6 segments, then `GetRoadCondition`, `GetPrecipitation`, and `GetRoute1..3`: road, weather, stop-off, the segment lists, and the page's distance texts and weather and road icons). The stop-off icons are set afterwards as `ChangeMap1`/`ChangeMap2` set them (`stopOffIcons[routeNStopOff]` for routes longer than 3 segments, else hidden), and the click plays the page sound of the direction switch. The route lines drawn on the map while the cursor is on a route text are picked by length (`MapRelay.SetRouteToMap`, `SetReturnRouteToMap`, which `BedLogic` calls each morning after its roll): the direction switch leaves the old lines, the die picks them again for the current direction. Nothing else changes; the chosen route is spawned by the game as before.
 - The die is shown only while the mod is on, the book is open on its route page (route text 1 active: `MapLogic` switches the route texts off on its other pages, when closing, and in Istanbul on the way on), and no route is chosen (`RouteGenerator.routeGenerated`, set by `MapRelay.LockMap`; the night's `DeleteRoute` clears it). So it is gone once a route is chosen and comes back the next morning.
 - It is built and clicked like the route texts: a flat ink drawing of a die's five (a texture made at start, shader `Unlit/Transparent Colored`) in the plane of the route texts, black, white while the cursor is on it (the route texts' hover colours). While the book is open the game frees the cursor and Unity sends `OnMouseEnter`/`OnMouseExit` to the collider under it; a highlighted control acts on the left mouse button or on the two keys `MapRelay.Update` also checks (`mainMenu.assignedInputStrings[16]`, `[17]`). Like the route texts, the die has a trigger collider on the layer `PickUp` with a kinematic rigidbody of its own: the book hangs below the player's camera in the car's hierarchy, and without its own rigidbody the collider would belong to the car's rigidbody (`FrameHolder`), which Unity then sends the mouse messages to.
+
+## Fix: Crate pick-up after a route change
+
+Source: `src/Game/Route/FixRouteCrates.cs`, `src/Game/Route/FixRouteCrates.Patch.cs`.
+
+Game behavior behind the mod Fix: Crate pick-up after a route change (`RouteCratesFix`), from the code of game 1.0.
+
+- Every crate the road spawns (`SpawnContinue`) and every item the player throws or drops (`ObjectPickup.ThrowLogic`) is added to `RouteGenerator.cratesToBeCleanedUp`, and the item keeps its place in the list as `ObjectPickup.isInGarbageCollection` (-1 when it is in none). Picking an item up removes the entry at that index and lowers the index of every later item by one (`RouteGenerator.UpdateGarbageCollection`).
+- `RouteGenerator.DeleteRoute` runs at every night (`BedLogic`). It drops the entries that are destroyed and destroys the items farther than 150 units from the player, each with `RemoveAt(k)` in a forward loop: the entry behind a removed one moves to `k` and is skipped, and the items that stay are not renumbered.
+- The items that stay (those near the player, and skipped ones) therefore keep indices of the old list. Picking one up removes the entry at its old index: another item's entry, which then no longer gets cleaned up, or, when the index is past the end of the shorter list, throws an `ArgumentOutOfRangeException` at the start of the pick-up coroutine, so the item cannot be picked up.
+- With the fix, `FixRouteCrates.AfterDelete` (postfix of `DeleteRoute`) removes the destroyed entries from the list and sets every remaining item's `isInGarbageCollection` to its index.
+
+## Fix: Heavy rain on route 2 and in Turkey
+
+Source: `src/Game/Route/FixRouteWeather.cs`, `src/Game/Route/FixRouteWeather.Patch.cs`.
+
+Game behavior behind the mod Fix: Heavy rain on route 2 and in Turkey (`RouteWeatherFix`), from the code of game 1.0.
+
+- `RouteGenerator` rolls a weather per route (0 to 100) against four rising thresholds (`sunChance`, `fogChance`, `lightRainChance`, `heavyRainChance`) and stores a code (0 sun, 1 fog, 2 light rain, 3 heavy rain) in `route1WeatherCode`, `route2WeatherCode`, and `route3WeatherCode`; the weather of the route taken comes from its code, and the map shows the icon.
+- In `GetRoute2` the heavy rain branch sets the map icon of route 2 but writes the code 3 into `route3WeatherCode` (route 3's own roll normally overwrites it right after). Route 2's code keeps its value from an earlier roll, so the weather on that route differs from the icon the map showed.
+- On the last legs in Turkey (route level 5 outbound, 6 homebound) `GetPrecipitation` sets `heavyRainChance` to 10, below `lightRainChance` 95: heavy rain is then impossible and the rolls 96 to 100 match no branch, so icon and code keep their earlier values. The other legs use 100 or 101.
+- With the fix `GetRoute2` writes the heavy rain code into `route2WeatherCode` (`FixRouteWeather.Route2Own` selects the branch), and the two assignments of 10 go through `FixRouteWeather.HeavyRain`, which gives 100: rolls 96 to 100 are heavy rain on those legs. Weather (the cheat) replaces the thresholds after this and is not affected.

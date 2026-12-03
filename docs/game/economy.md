@@ -1,6 +1,6 @@
 # Economy
 
-Mods of the money (`src/Game/Economy`): Money with cents and Infinite money. Facts are derived from the code and the scene data of game 1.0. The other money mods: Shops buy every good ([shops.md](shops.md#shops-buy-every-good)) and Motel guests give money ([motel.md](motel.md#motel-guests-give-money)). The prices of the trade goods per country and economy state: [trade-prices.md](../trade-prices.md).
+Mods of the money (`src/Game/Economy`): Money with cents, Infinite money, Fix: Money after quick purchases, and Fix: Country trade statistics counted twice. Facts are derived from the code and the scene data of game 1.0. The other money mods: Shops buy every good ([shops.md](shops.md#shops-buy-every-good)) and Motel guests give money ([motel.md](motel.md#motel-guests-give-money)). The prices of the trade goods per country and economy state: [trade-prices.md](../trade-prices.md).
 
 ## Infinite money
 
@@ -31,3 +31,24 @@ Behavior:
 - Not combinable with Infinite money, which sets the wallet to a fixed whole amount.
 
 Patch sites (game 1.0): the `sub` of the two truncating payments (2); every `(float)wallet.totalWealth` in `Shop`, `EngineComponentsCataloguePage`, and their coroutine types (11); the call of `ReturnMoney` at the end of `Wallet.ChangeMoneyPart2` (1), where `EcoMoneyCents.Show` sets the text and calls it; the `ES2.Save<int>` of `moneyAmount` (1); the call of `Wallet.UpdateWealth` at the end of `LoadPlayerDetails` (1).
+
+## Fix: Money after quick purchases
+
+Source: `src/Game/Economy/FixWalletDelay.cs`, `src/Game/Economy/FixWalletDelay.Patch.cs`.
+
+Game behavior behind the mod Fix: Money after quick purchases (`WalletDelayFix`), from the code of game 1.0.
+
+- A payment changes the wallet in two steps. The shop's checkout, the Laika catalogue, the home storage clipboard, and the motel write the price into `Wallet.incomingFunds` and call `Wallet.UpdateWealth`, which calls `Wallet.ChangeMoney`. That moves the wallet note away in a 0.75 s tween, and only when the tween has ended does `Wallet.ChangeMoneyPart2` add `incomingFunds` to `totalWealth` (and copy it to `Director.totalWealth`, which the fuel pump reads).
+- Every affordability check reads `totalWealth`. For 0.75 s after a payment it still holds the money that is already spent, so a second purchase in that time is allowed against it, and both together can take the wallet below zero.
+- With the fix, `FixWalletDelay.Settle` runs at the start of `ChangeMoney`: it adds `incomingFunds` to `totalWealth`, sets `incomingFunds` to 0, and copies the sum to `Director.totalWealth`, so the next check sees the payment. `ChangeMoneyPart2` then adds 0 and shows the note as before.
+- With Money with cents the cents of a payment are taken over with the whole part (`EcoMoneyCents.Settle`), so the checks, which count whole units plus cents, see the new amount as a whole. Infinite money sets the wallet to a fixed amount in `ChangeMoneyPart2`, so the fix leaves the adding to it while it is on.
+
+## Fix: Country trade statistics counted twice
+
+Source: `src/Game/Economy/FixTradeTracker.cs`, `src/Game/Economy/FixTradeTracker.Patch.cs`.
+
+Game behavior behind the mod Fix: Country trade statistics counted twice (`TradeTrackerFix`), from the code of game 1.0.
+
+- `Shop.CheckAchievements` runs after every sale (`totalPrice` below 0). It adds the value of the sale to the trade statistic of the shop's country (`Director.gerGoodTracker`, `csfrGoodTracker`, `hunGoodTracker`, `yugoGoodTracker`, `bulGoodTracker`, `turkGoodTracker`; saved, shown on the statistics board per country and as the total). When the Steam object exists, a second block sends the value to it (`UpdateGerGoodsTracking` and the others) and, for the countries 1 to 5 but not Germany, adds the value to the same statistic once more.
+- Those five statistics therefore grow by twice the turnover; Germany's by the turnover. The Steam script keeps its own value (it takes the value of the single sale, `UpdateCsfrGoodsTracking` assigns it) and never reads these statistics, so the trade achievements are not affected.
+- With the fix, the `add` of that second update goes through `FixTradeTracker.Add`, which returns the statistic unchanged. The message to the Steam object is as in the game.
