@@ -102,9 +102,10 @@ namespace NorasJalopyMods
                 Log(Level.Info, "Camera views: " + Name(GfxThirdPerson.View));
             }
             bool seated = SeatedCar() != null;
-            // The pause menu (and the mod menu, the debug console) needs the pointer: shown while the
-            // game is paused, hidden again after it in the outside views.
-            bool hide = GfxThirdPerson.View != GfxThirdPerson.Seat && seated && !QolExtraButtons.GamePaused();
+            // The pause menu (and the mod menu, the debug console) needs the pointer, and so does
+            // everything the game unlocks the cursor for (travel book, Laika manual, letters:
+            // Screen.lockCursor false): shown then, hidden again after it in the outside views.
+            bool hide = GfxThirdPerson.View != GfxThirdPerson.Seat && seated && !QolExtraButtons.GamePaused() && Screen.lockCursor;
             if (hide != cursorsHidden) { HideCursors(hide); }
             KeepLook();
             HoldLook(GfxThirdPerson.View == GfxThirdPerson.Bumper && seated);
