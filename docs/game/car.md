@@ -1,6 +1,6 @@
 # Car
 
-Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the wing mirror, paint, the Laika driver, the camera views, the headlights, Fix: Removed tyres in the save, Fix: Flickering lights option for the headlight, Fix: Original carburettor in the save, Fix: Water tank wear warning, Fix: Error with a flat battery, Fix: Error when pulling the running engine, Fix: Error when closing the bonnet without an engine, Fix: Fuel taken while pushing or with the engine off, Fix: Grip of the parked car, and Fix: Fuel leak of a broken tank. Facts are derived from the code and the scene data of game 1.0.
+Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the wing mirror, paint, the Laika driver, the camera views, the headlights, the right wiper, Fix: Removed tyres in the save, Fix: Flickering lights option for the headlight, Fix: Original carburettor in the save, Fix: Water tank wear warning, Fix: Error with a flat battery, Fix: Error when pulling the running engine, Fix: Error when closing the bonnet without an engine, Fix: Fuel taken while pushing or with the engine off, Fix: Grip of the parked car, and Fix: Fuel leak of a broken tank. Facts are derived from the code and the scene data of game 1.0.
 
 ## No engine wear or window cracks, No tyre wear, Unlimited fuel and oil, Unlimited water, Unlimited battery charge
 
@@ -45,6 +45,13 @@ Source: `src/Game/Car/QolHeadlightRepair.cs`, `src/Game/Car/QolHeadlightRepair.R
 - Each switch-on (`CarLogic.HeadLightOn`) also flickers the right front light for a random 0 to 4 s ([Fix: Flickering lights option for the headlight](#fix-flickering-lights-option-for-the-headlight)).
 - The mod: a component on the car (`HeadlightRepairer`, started from `SceneStart`, before the Mini Laika copies the car) hides the cap's renderer while the mod is on and shows it again when it is switched off; the light sources below it stay. Both lenses then look alike, and the game's lights as well as the indicators of [Extra key bindings](controls.md#indicators) still light each lens on its own side.
 - The flicker: in `CarLogic.FlickerLight`, the value of `randomizer` (0 switches the light off) goes through `QolHeadlightRepair.Flicker`, which returns 1 while the mod is on, so the light comes on once and stays on, whatever the game's option against flickering lights says. The game still draws its random numbers.
+
+## Wiper never sticks
+
+Source: `src/Game/Car/QolWipersNeverStick.cs`, `src/Game/Car/QolWipersNeverStick.Info.cs`, `src/Game/Car/QolWipersNeverStick.Patch.cs`.
+
+- Game 1.0: the right wiper (`R_WindowWiper`) has `WiperLogic.isBroken` set and `brokenDoorFailChance` 0.8; the left one does not. Before each stroke `WiperLogic.WiperUp` (and, during a washer spray, `WaterWipe` for each of its three strokes) checks `isBroken && !(Random.value < brokenDoorFailChance)`. When that holds, about one stroke in five, the wiper swings only to `rotations[2]`, about 10 degrees above its rest, with an elastic easing instead of the full sweep of about 140 degrees to `rotations[1]`, so it twitches at the bottom of the windscreen.
+- The mod: each read of `brokenDoorFailChance` in those two coroutines goes through `QolWipersNeverStick.FailChance`, which returns 2 while the mod is on, above any `Random.value`, so every stroke is a full one. Off, it returns the chance unchanged. The random roll is still drawn.
 
 ## Fix: Heavier car uses more fuel
 

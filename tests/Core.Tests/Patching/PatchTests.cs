@@ -56,7 +56,7 @@ namespace NorasJalopyMods.Core.Tests
                 "QolExtraButtons.InsertKeyPressed", "QolExtraButtons.KeyChild", "QolExtraButtons.WalkSpeed", "QolExtraButtons.WiperSpray", "QolHeadlightRepair.Flicker", "QolHornNeverBreaks.BreakSeconds", "QolInfoText.BeforeLock",
                 "QolInsertKey.Seated", "QolKeepItemsInCar.Start", "QolLaikaMorePaints.AfterSelectPaintDecals", "QolLootMarkers.Crate", "QolLootMarkers.LockedCrate", "QolLootMarkers.Wreck",
                 "QolMirrorPosition.Mirror", "QolMotelRoom.Room", "QolNoDialogs.BorderLine", "QolNoDialogs.Bubble", "QolNoDialogs.MuteUncle", "QolNoDialogs.ShopLine", "QolNoDialogs.Voice", "QolOdometerMapKm.Divisor", "QolPaintWholeCar.Apply", "QolPriceInfo.Notepad", "QolPriceInfo.NotepadPart", "QolPriceInfo.NotepadRight", "QolRealisticOil.AfterAcceleration", "QolRealisticOil.AfterFuelEconomy", "QolRealisticOil.AfterTopSpeed", "QolRealisticOil.RichMix", "QolRepairedPartsValue.Repaired",
-                "QolShopOil.Count", "QolShopPetrolCans.Count", "QolShopRepairKits.Count", "QolShopTradeGoods.Count", "QolShopTyreRepairKits.Count", "QolShopTyres.TyreCount", "QolShopTyres.Tyres", "QolShopWater.Count",
+                "QolShopOil.Count", "QolShopPetrolCans.Count", "QolShopRepairKits.Count", "QolShopTradeGoods.Count", "QolShopTyreRepairKits.Count", "QolShopTyres.TyreCount", "QolShopTyres.Tyres", "QolShopWater.Count", "QolWipersNeverStick.FailChance",
                 "RepairKitSites.Inspect", "RepairKitSites.TyreLimit", "RepairKitSites.TyreRepaired", "RepairKitSites.Use", "SceneStart.Attach", "SfxMotelNeighbours.BeforeKnock", "SfxSilentAlarmClock.Alarm", "StoreSpawnSupplies.AfterSupplies", "WearSites.SubF",
                 "WheelFixedUpdate.After",
             };
