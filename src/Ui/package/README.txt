@@ -33,7 +33,8 @@ Mods marked with a warning sign can cause bugs or break a game; save before usin
 Mods marked with crossed swords cannot be on together with another mod; the sign's
 tooltip names it and the reason.
 
-While mods are installed, a Mini Laika hangs from the rear-view mirror;
+While mods are installed, a Mini Laika hangs from the rear-view mirror.
+While any mod is on, a "Powered By Nora's Mods" oval sits on the boot lid;
 it says "Cheater Edition" while a cheat is on.
 
 Files

@@ -165,7 +165,7 @@ namespace NorasJalopyMods
         public bool AnyCheat(ModCatalog catalog) => catalog.Mods.Any(m => m.Tab == ModTab.Cheats && IsActive(m));
 
         // At least one mod differs from the game (written as AnyModActive): Reset writes all mods
-        // off but leaves the patched DLL in place, and the Mini Laika must not show then.
+        // off but leaves the patched DLL in place, and the boot sticker must not show then.
         public bool AnyModActive(ModCatalog catalog) => catalog.Mods.Any(IsActive);
 
         public string Format(ModCatalog catalog)

@@ -6,10 +6,9 @@ using static NorasJalopyMods.ModLog;
 namespace NorasJalopyMods
 {
     // Mini Laika (docs/game/decorations.md): a miniature of the standard Laika hangs on a string
-    // from the rear-view mirror whenever the mod assembly runs; it has no switch of its own. It is
-    // built at runtime from the game's own meshes and the Snap ITC font, so no model or image
-    // ships with the mods. The sticker on both doors reads "Powered By" / "Nora's Mods", plus
-    // "Cheater Edition" while the app reports an active cheat (CheatsActive in mods.ini).
+    // from the rear-view mirror whenever the mod assembly runs, also after Reset with every mod
+    // off; it has no switch of its own. It is built at runtime from the game's own meshes, so no
+    // model or image ships with the mods.
     public static class AutoMiniLaika
     {
         const string GameScene = "Scn2_CheckpointBravo";
@@ -22,8 +21,6 @@ namespace NorasJalopyMods
             {
                 if (rg == null || Application.loadedLevelName != GameScene) { return; }
                 if (rg.GetComponent(typeof(MiniLaikaBuilder)) != null) { return; }
-                // Reset leaves the patched DLL installed with every mod off; nothing shows then.
-                if (!Settings.On(ModKeys.AnyModActive)) { Report(Level.Info, "not shown, no mod is on"); return; }
                 rg.gameObject.AddComponent(typeof(MiniLaikaBuilder));
             }
             catch (Exception e) { Log(Level.Error, "mini laika: attach failed: " + e.Message); }
@@ -69,28 +66,6 @@ namespace NorasJalopyMods
         const float StringLength = 0.12f;
         const float StringThickness = 0.004f;
 
-        // Sticker on the doors, as fractions of the car's length (front to back) and height: the
-        // oval spans about from wheel arch to wheel arch, below the windows, its centre slightly
-        // ahead of the car's middle (where the wheel base is centred).
-        const float OvalWidth = 0.44f;
-        const float OvalHeight = 0.40f;   // from just above the sills to just below the windows
-        const float OvalCentreAhead = 0.04f;
-        const float OvalCentreUp = 0.42f;
-        const float RimWidth = 0.09f;
-        // Gaps in game units: sticker group outside the doors, cream oval in front of the rim, print
-        // in front of the group. The depth buffer gets coarser with the square of the distance; gaps
-        // under 0.2 mm let door, rim, and oval fight (z-fighting) when seen from a few units away.
-        // These stay under 3 mm on the 10 cm miniature.
-        const float StickerGap = 0.003f;
-        const float OvalGap = 0.0015f;
-        const float PrintGap = 0.004f;
-        // "Nora's Mods" takes at most this share of the oval's width and height, so the lines above
-        // and below keep room; they are as large as fits there, at most as large as the main line.
-        const float MainWidthShare = 0.66f;
-        const float MainHeightShare = 0.30f;
-        const float LineGap = 0.08f;
-        const int FontSize = 64;
-
         // Default colours of game 1.0 (scene materials Trabbi_CustomPaint*): body, roof. The windows
         // are transparent in the game (TestMat_Glass_Diamond, Alpha-Glossy); at this size that
         // reads as an empty frame, so they are an opaque dark grey-blue.
@@ -99,11 +74,6 @@ namespace NorasJalopyMods
         static readonly Color GlassColor = new Color(0.17f, 0.22f, 0.26f);
         static readonly Color GlassSpec = new Color(0.73f, 0.76f, 0.794f);
         static readonly Color StringColor = new Color(0.88f, 0.86f, 0.80f);
-        static readonly Color CreamColor = new Color(240f / 255f, 228f / 255f, 178f / 255f);
-        static readonly Color RimColor = new Color(120f / 255f, 116f / 255f, 104f / 255f);
-        static readonly Color BlackText = new Color(0f, 0f, 0f);
-        static readonly Color BlueText = new Color(60f / 255f, 70f / 255f, 200f / 255f);
-        static readonly Color RedText = new Color(215f / 255f, 30f / 255f, 35f / 255f);
 
         // Parts of the car object that are not part of the standard Laika's look: dirt and damage
         // overlays, rain, the uncle, engine bay parts, installed extras (roof rack, bull bar, mud
@@ -412,7 +382,6 @@ namespace NorasJalopyMods
             // Bounds in the car's axes: x = right, y = up, z = front.
             Bounds car3 = BoundsOf(parts, toBasis, false);
             float length = Mathf.Max(car3.size.z, 0.01f);
-            float height = Mathf.Max(car3.size.y, 0.01f);
             float scale = ModelLength / length;
 
             // The Mini Laika's own space: y up, x along the miniature from back to front (the
@@ -457,20 +426,6 @@ namespace NorasJalopyMods
             float lift = MirrorLift(mirror) * 0.35f;
             str.transform.localPosition = new Vector3(0f, (lift - StringLength) / 2f, 0f);
             AddMesh(str, Box(new Vector3(StringThickness, StringLength + lift, StringThickness)), mats.Opaque(StringColor, Color.black, 0.05f), owned);
-
-            // Sticker: in the Mini Laika's space a car-basis point q maps to (q.z, q.y, -q.x) * scale
-            // + bodyPos. The driver's side (car right) faces -z.
-            Bounds doors = BoundsOf(parts, toBasis, true);
-            if (doors.size == Vector3.zero) { doors = car3; }
-            float cx = (car3.center.z + OvalCentreAhead * length - top.z) * scale;
-            float cy = -StringLength + (car3.min.y + OvalCentreUp * height - top.y) * scale;
-            float a = OvalWidth * length * scale / 2f;
-            float b = OvalHeight * height * scale / 2f;
-            float rightSide = -(doors.max.x - top.x) * scale;
-            float leftSide = -(doors.min.x - top.x) * scale;
-            Sticker sticker = new Sticker(a, b, mats, owned);
-            sticker.Place(rootObject.transform, new Vector3(cx, cy, rightSide - StickerGap), Quaternion.identity, layer);
-            sticker.Place(rootObject.transform, new Vector3(cx, cy, leftSide + StickerGap), Quaternion.Euler(0f, 180f, 0f), layer);
 
             MiniLaikaSwing swing = rootObject.AddComponent(typeof(MiniLaikaSwing)) as MiniLaikaSwing;
             swing.Owned = owned;
@@ -595,35 +550,6 @@ namespace NorasJalopyMods
             return mesh;
         }
 
-        // A flat ellipse in the plane z = 0 facing -z.
-        internal static Mesh Ellipse(float a, float b, int segments)
-        {
-            Vector3[] verts = new Vector3[segments + 1];
-            Vector3[] norms = new Vector3[segments + 1];
-            int[] tris = new int[segments * 3];
-            verts[0] = Vector3.zero;
-            for (int i = 0; i < segments; i++)
-            {
-                float t = 2f * Mathf.PI * i / segments;
-                verts[i + 1] = new Vector3(a * Mathf.Cos(t), b * Mathf.Sin(t), 0f);
-            }
-            for (int i = 0; i <= segments; i++) { norms[i] = Vector3.back; }
-            for (int i = 0; i < segments; i++)
-            {
-                // Centre, the next corner (counter-clockwise), this corner: clockwise from -z.
-                tris[i * 3] = 0;
-                tris[i * 3 + 1] = 1 + (i + 1) % segments;
-                tris[i * 3 + 2] = 1 + i;
-            }
-            Mesh mesh = new Mesh();
-            mesh.name = "MiniLaikaOval";
-            mesh.vertices = verts;
-            mesh.normals = norms;
-            mesh.triangles = tris;
-            mesh.RecalculateBounds();
-            return mesh;
-        }
-
         // The miniature's own materials: the standard Laika, whatever the player's car looks like
         // (paint, decals, and a glow while the cursor is on a part change the car's materials).
         sealed class Materials
@@ -706,176 +632,6 @@ namespace NorasJalopyMods
                 copies[m] = copy;
                 owned.Add(copy);
                 return copy;
-            }
-        }
-
-        // The oval sticker with its three lines; placed once per side.
-        sealed class Sticker
-        {
-            readonly float a, b;
-            readonly List<UnityEngine.Object> owned;
-            readonly Mesh rimMesh, creamMesh;
-            readonly Material rimMat, creamMat, textMat;
-            readonly Font font;
-            readonly bool cheats;
-            // Text sizes: characterSize and the offset that centres each line's glyphs.
-            readonly float[] sizes = new float[3];
-            readonly Vector3[] offsets = new Vector3[3];
-            static readonly string[] Lines = { "Powered By", "Nora's Mods", "Cheater Edition" };
-            static readonly Color[] Colors = { BlueText, BlackText, RedText };
-
-            public Sticker(float a, float b, Materials mats, List<UnityEngine.Object> owned)
-            {
-                this.a = a;
-                this.b = b;
-                this.owned = owned;
-                rimMesh = Ellipse(a, b, 48);
-                float rim = RimWidth * b;
-                creamMesh = Ellipse(a - rim, b - rim, 48);
-                owned.Add(rimMesh);
-                owned.Add(creamMesh);
-                rimMat = mats.Opaque(RimColor, Color.black, 0.1f);
-                creamMat = mats.Opaque(CreamColor, Color.black, 0.1f);
-                font = FindFont();
-                textMat = TextMaterial(font);
-                cheats = Settings.On(ModKeys.CheatsActive);
-                AutoMiniLaika.Report(Level.Debug, "cheat line " + (cheats ? "on" : "off"));
-                Layout(a - rim, b - rim);
-            }
-
-            static Font FindFont()
-            {
-                foreach (UnityEngine.Object o in Resources.FindObjectsOfTypeAll(typeof(Font)))
-                {
-                    if (o.name == "SNAP IT") { AutoMiniLaika.Report(Level.Debug, "font SNAP IT (Snap ITC)"); return (Font)o; }
-                }
-                // resources.assets lists it as "fonts/snap it".
-                Font f = Resources.Load("fonts/snap it", typeof(Font)) as Font;
-                if (f != null) { AutoMiniLaika.Report(Level.Debug, "font SNAP IT loaded from resources"); return f; }
-                Log(Level.Warn, "mini laika: font SNAP IT not found, using Arial");
-                AutoMiniLaika.Report(Level.Warn, "font SNAP IT not found, Arial");
-                return Resources.GetBuiltinResource(typeof(Font), "Arial.ttf") as Font;
-            }
-
-            // A TextMesh with the font's own material uses the GUI/Text shader, which ignores the
-            // depth buffer: the print of the far side would show through the car. "Unlit/Text"
-            // (NGUI's text shader, in the game's resources.assets) tests depth (no ZTest, so
-            // LEqual), writes no depth, blends by the font texture's alpha (Alpha8 works), and takes
-            // the colour from the vertex colours, which TextMesh.color sets per line. It is unlit,
-            // so the print does not darken at night.
-            static Material TextMaterial(Font font)
-            {
-                Shader s = Shader.Find("Unlit/Text");
-                if (s == null || font == null)
-                {
-                    Log(Level.Warn, "mini laika: shader Unlit/Text not found, the print uses the font's own material");
-                    AutoMiniLaika.Report(Level.Warn, "text shader Unlit/Text not found, font material");
-                    return font != null ? font.material : null;
-                }
-                Material m = new Material(s);
-                m.mainTexture = font.material.mainTexture;
-                // Drawn after the opaque car parts.
-                m.renderQueue = 3000;
-                AutoMiniLaika.Report(Level.Debug, "text shader Unlit/Text");
-                return m;
-            }
-
-            // Size of a line at characterSize 1, measured on a TextMesh at the origin.
-            Bounds Measure(string text)
-            {
-                GameObject go = NewText(text, Color.white, 1f);
-                Bounds bounds = go.renderer.bounds;
-                UnityEngine.Object.DestroyImmediate(go);
-                if (bounds.size.x <= 0f || bounds.size.y <= 0f)
-                {
-                    // About FontSize / 10 units per line at characterSize 1, glyphs about half as wide.
-                    bounds = new Bounds(Vector3.zero, new Vector3(text.Length * FontSize * 0.05f, FontSize * 0.08f, 0f));
-                }
-                return bounds;
-            }
-
-            GameObject NewText(string text, Color color, float characterSize)
-            {
-                GameObject go = new GameObject("Print");
-                go.AddComponent(typeof(MeshRenderer));
-                TextMesh tm = go.AddComponent(typeof(TextMesh)) as TextMesh;
-                tm.font = font;
-                tm.fontSize = FontSize;
-                tm.characterSize = characterSize;
-                tm.anchor = TextAnchor.MiddleCenter;
-                tm.alignment = TextAlignment.Center;
-                tm.color = color;
-                tm.text = text;
-                if (textMat != null) { go.renderer.sharedMaterial = textMat; }
-                go.renderer.castShadows = false;
-                go.renderer.receiveShadows = false;
-                return go;
-            }
-
-            // "Nora's Mods" centred, as large as its share of the oval allows; "Powered By" above and
-            // "Cheater Edition" below at one common size, the largest for which both fit between it
-            // and the oval's edge (computed for both, so the size does not depend on the cheat line).
-            void Layout(float ia, float ib)
-            {
-                Bounds top = Measure(Lines[0]), main = Measure(Lines[1]), bottom = Measure(Lines[2]);
-                float ea = ia * 0.92f, eb = ib * 0.92f;
-                float f = Mathf.Min(MainWidthShare * 2f * ia / Mathf.Max(main.size.x, 1e-6f), MainHeightShare * 2f * ib / Mathf.Max(main.size.y, 1e-6f));
-                while (f > 1e-5f && !Inside(main.size.x * f / 2f, main.size.y * f / 2f, ea, eb)) { f *= 0.97f; }
-                float mainHalf = main.size.y * f / 2f, gap = LineGap * main.size.y * f;
-                float lo = 0f, hi = f;
-                for (int i = 0; i < 30; i++)
-                {
-                    float k = (lo + hi) / 2f;
-                    bool fits = Inside(top.size.x * k / 2f, mainHalf + gap + top.size.y * k, ea, eb)
-                        && Inside(bottom.size.x * k / 2f, mainHalf + gap + bottom.size.y * k, ea, eb);
-                    if (fits) { lo = k; } else { hi = k; }
-                }
-                float small = lo;
-                sizes[0] = small; sizes[1] = f; sizes[2] = small;
-                offsets[0] = new Vector3(0f, mainHalf + gap + top.size.y * small / 2f, 0f) - top.center * small;
-                offsets[1] = -main.center * f;
-                offsets[2] = new Vector3(0f, -(mainHalf + gap + bottom.size.y * small / 2f), 0f) - bottom.center * small;
-                AutoMiniLaika.Report(Level.Debug, "sticker text: main " + f.ToString("0.000") + ", lines above/below " + small.ToString("0.000") + " (" + (small / Mathf.Max(f, 1e-6f) * 100f).ToString("0") + " %)");
-            }
-
-            static bool Inside(float x, float y, float ea, float eb)
-            {
-                return (x * x) / (ea * ea) + (y * y) / (eb * eb) <= 1f;
-            }
-
-            // The sticker group faces -z in its own space (rotation 180 degrees about y for the
-            // other side): rim, cream oval slightly in front of it, the print in front of both.
-            public void Place(Transform parent, Vector3 position, Quaternion rotation, int layer)
-            {
-                GameObject group = Child(parent, "Sticker", layer);
-                group.transform.localPosition = position;
-                group.transform.localRotation = rotation;
-                GameObject rim = Child(group.transform, "Rim", layer);
-                AddShared(rim, rimMesh, rimMat);
-                GameObject cream = Child(group.transform, "Oval", layer);
-                cream.transform.localPosition = new Vector3(0f, 0f, -OvalGap);
-                AddShared(cream, creamMesh, creamMat);
-                if (font == null) { return; }
-                for (int i = 0; i < 3; i++)
-                {
-                    if (i == 2 && !cheats) { continue; }
-                    GameObject go = NewText(Lines[i], Colors[i], sizes[i]);
-                    go.layer = layer;
-                    go.transform.parent = group.transform;
-                    go.transform.localPosition = offsets[i] + new Vector3(0f, 0f, -PrintGap);
-                    go.transform.localRotation = Quaternion.identity;
-                    go.transform.localScale = Vector3.one;
-                }
-            }
-
-            static void AddShared(GameObject go, Mesh mesh, Material material)
-            {
-                MeshFilter mf = go.AddComponent(typeof(MeshFilter)) as MeshFilter;
-                mf.sharedMesh = mesh;
-                MeshRenderer mr = go.AddComponent(typeof(MeshRenderer)) as MeshRenderer;
-                mr.sharedMaterial = material;
-                mr.castShadows = false;
-                mr.receiveShadows = false;
             }
         }
     }

@@ -146,7 +146,7 @@ namespace NorasJalopyMods
         // the wear and drain ticks), in the log file and on screen.
         public const string MoreDetails = "MoreDetails";
         // Not a mod: derived by the app on Apply, "1" while at least one mod of the tab Cheats is
-        // set differently from the game. The Mini Laika prints its "Cheater Edition" line then.
+        // set differently from the game. The boot sticker prints its "Cheater Edition" line then.
         public const string CheatsActive = "CheatsActive";
         // Derived as well: at least one mod is on (Reset leaves the patched DLL installed with all mods off).
         public const string AnyModActive = "AnyModActive";
