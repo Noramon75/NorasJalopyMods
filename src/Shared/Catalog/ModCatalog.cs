@@ -58,6 +58,25 @@ namespace NorasJalopyMods
 
         public ModInfo Find(string key) => Mods.FirstOrDefault(m => string.Equals(m.Key, key, StringComparison.OrdinalIgnoreCase));
 
+        // The mods this one cannot be selected together with, in both directions of the declared
+        // conflicts, each once with its reason (the app's crossed swords sign).
+        public List<KeyValuePair<ModInfo, string>> ConflictsWith(string key)
+        {
+            var result = new List<KeyValuePair<ModInfo, string>>();
+            var mod = Find(key);
+            if (mod == null) { return result; }
+            foreach (var c in mod.Conflicts) { result.Add(new KeyValuePair<ModInfo, string>(Find(c.OtherKey), c.Reason)); }
+            foreach (var other in Mods)
+            {
+                if (other.Key == mod.Key || result.Any(r => r.Key.Key == other.Key)) { continue; }
+                foreach (var c in other.Conflicts)
+                {
+                    if (string.Equals(c.OtherKey, key, StringComparison.OrdinalIgnoreCase)) { result.Add(new KeyValuePair<ModInfo, string>(other, c.Reason)); break; }
+                }
+            }
+            return result;
+        }
+
         // Why the mod cannot be selected together with the current selection, or null.
         public string BlockReason(string key, ICollection<string> selected)
         {

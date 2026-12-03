@@ -25,6 +25,19 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
+        public void Conflicts_with_lists_both_directions_once()
+        {
+            var catalog = Sample();
+            var a = catalog.ConflictsWith("A");
+            var b = catalog.ConflictsWith("B");
+            Assert.Equal(new[] { "B" }, a.Select(c => c.Key.Key));
+            Assert.Equal(new[] { "A" }, b.Select(c => c.Key.Key));
+            Assert.Equal("B changes the same value", b.Single().Value);
+            Assert.Empty(catalog.ConflictsWith("C"));
+            Assert.Empty(catalog.ConflictsWith("unknown"));
+        }
+
+        [Fact]
         public void Violations_list_conflicting_selections()
         {
             var catalog = Sample();

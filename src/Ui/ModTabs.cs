@@ -19,6 +19,7 @@ namespace NorasJalopyMods.App
         internal const string WarningSign = "⚠";
         const string WarningMark = " ⚠";
         const string TrophySign = "\U0001F3C6";
+        internal const string ConflictSign = "\u2694";
         const string MayPrevent = "May prevent: ";
         const string Helps = "Helps: ";
         const int ChoiceWidth = 150;
@@ -224,11 +225,13 @@ namespace NorasJalopyMods.App
             return dialog;
         }
 
-        // The switch, followed by the warning sign (its text in the sign's own
-        // tooltip) and a "?" that shows the mod's help text (for example the default keys).
+        // The switch, followed by the warning sign (its text in the sign's own tooltip), the
+        // crossed swords of conflicting mods, the trophy, and a "?" that shows the mod's help text
+        // (for example the default keys).
         Control WithHelp(Control box, ModInfo mod, IWin32Window helpOwner = null)
         {
-            if (!mod.Warning && string.IsNullOrEmpty(mod.Help) && string.IsNullOrEmpty(mod.Achievements)) { return box; }
+            var conflicts = catalog.ConflictsWith(mod.Key);
+            if (!mod.Warning && conflicts.Count == 0 && string.IsNullOrEmpty(mod.Help) && string.IsNullOrEmpty(mod.Achievements)) { return box; }
             var line = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, Margin = box.Margin };
             box.Margin = Padding.Empty;
             line.Controls.Add(box);
@@ -241,6 +244,14 @@ namespace NorasJalopyMods.App
                 var warning = Sign(new Label { Text = WarningSign, ForeColor = Color.DarkGoldenrod, Cursor = Cursors.Help }, height);
                 tips.SetToolTip(warning, mod.WarningText);
                 line.Controls.Add(warning);
+            }
+            if (conflicts.Count > 0)
+            {
+                // Crossed swords: the mod cannot be selected together with the named ones (both
+                // directions of ModInfo.Conflicts), shown before a conflict blocks a switch.
+                var swords = Sign(new Label { Text = ConflictSign, ForeColor = Color.DimGray, Cursor = Cursors.Help, Font = new Font("Segoe UI Symbol", Font.Size) }, height);
+                tips.SetToolTip(swords, "Not together with:\n" + string.Join("\n", conflicts.Select(c => c.Key.Name + ": " + c.Value)));
+                line.Controls.Add(swords);
             }
             if (!string.IsNullOrEmpty(mod.Achievements))
             {

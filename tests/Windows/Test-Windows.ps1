@@ -148,6 +148,10 @@ try {
   Check ($modChecks.Count -eq $switchMods.Count - $fixKeys.Count -and $fixKeys.Count -gt 0) "main window has one switch per on/off mod except the fixes ($($modChecks.Count))"
   $mainFixLabels = @(All $main | Where-Object { $_ -is [Windows.Forms.Label] -and $fixNames -contains $_.Text })
   Check ($mainFixLabels.Count -eq 0) "the main window does not list the fixes ($($mainFixLabels.Count))"
+  # Crossed swords after every mod that cannot be on together with another (either direction).
+  $swords = @(All $main | Where-Object { $_ -is [Windows.Forms.Label] -and $_.Text -eq [string][char]0x2694 })
+  $conflicting = @($catalogMods | Where-Object { [NorasJalopyMods.ModCatalog]::Current.ConflictsWith($_.Key).Count -gt 0 })
+  Check ($swords.Count -eq $conflicting.Count -and $conflicting.Count -gt 0) "every mod with a conflict shows crossed swords ($($swords.Count) of $($conflicting.Count))"
   $bugButtons = @(All $main | Where-Object { $_ -is [Windows.Forms.Button] -and $_.AccessibleName -eq 'List of the bug fixes' })
   Check ($bugButtons.Count -eq 1 -and $bugButtons[0].Tag -is [Windows.Forms.Form]) 'the group Bugs has one bug symbol with its dialog'
   $bugDialog = $bugButtons[0].Tag

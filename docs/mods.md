@@ -1,6 +1,6 @@
 # Mods
 
-The mods of Noras Jalopy Mods for Jalopy 1.0, by tab of the app and, inside a tab, by game entity, as the app shows them. Each name links to the game behavior behind the mod and how it is built, in the documents per game entity ([game/README.md](game/README.md)). Mods with a warning sign (⚠) can cause bugs; save before trying them. Saves stay loadable without the mods.
+The mods of Noras Jalopy Mods for Jalopy 1.0, by tab of the app and, inside a tab, by game entity, as the app shows them. Each name links to the game behavior behind the mod and how it is built, in the documents per game entity ([game/README.md](game/README.md)). Mods with a warning sign (⚠) can cause bugs; save before trying them. Mods with crossed swords (⚔) cannot be on together with the mod named in their row. Saves stay loadable without the mods.
 
 ## Stability & Fix
 
@@ -89,7 +89,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | [Insert the key when getting in](game/car.md#insert-the-key-when-getting-in) | sitting down in the driver's seat puts the key into the ignition, without starting the engine |
 | [Laika driver](game/car.md#laika-driver) | a Laika driver sits in the driver's seat while you sit in the car (or only in the view from behind the car), hands in his lap and on the steering wheel while driving |
 | [Map distance on odometer](game/car.md#map-distance-on-odometer) | a route adds about its map distance to the odometer |
-| [No battery drain while the engine runs](game/car.md#no-battery-drain-while-the-engine-runs) | no drain while the engine runs |
+| [No battery drain while the engine runs](game/car.md#no-battery-drain-while-the-engine-runs) ⚔ | no drain while the engine runs; not together with Unlimited battery charge |
 | [Paint the whole car](game/car.md#paint-the-whole-car) | spraying a body part paints the whole outside, an interior part the whole interior |
 | [Realistic oil](game/car.md#realistic-oil) | the oil in the fuel as in a two-stroke engine: lean goes farthest, rich is strongest, no oil is weakest |
 | [Wing mirror position](game/car.md#wing-mirror-position) | after loading, the wing mirror is in its second position |
@@ -111,8 +111,8 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 
 | Mod | What it does |
 |---|---|
-| [Less slope braking](game/driving.md#less-slope-braking) ⚠ | uphill up to half again as much power; flat top speed unchanged |
-| [Minimum uphill speed](game/driving.md#minimum-uphill-speed) ⚠ | below 30 km/h up to twice the power uphill |
+| [Less slope braking](game/driving.md#less-slope-braking) ⚠ ⚔ | uphill up to half again as much power; flat top speed unchanged; not together with High acceleration |
+| [Minimum uphill speed](game/driving.md#minimum-uphill-speed) ⚠ ⚔ | below 30 km/h up to twice the power uphill; not together with High acceleration |
 | [Less tipping in fast bends](game/driving.md#less-tipping-in-fast-bends) | the car rolls over less easily: beyond a lean of 5 degrees against the road it is held back about its long axis; speed, acceleration, and steering unchanged |
 
 ### Items
@@ -190,7 +190,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 
 | Mod | What it does |
 |---|---|
-| [Money with cents](game/economy.md#money-with-cents) | the wallet keeps the cents of every purchase and sale and shows two decimals, instead of rounding each payment to whole units |
+| [Money with cents](game/economy.md#money-with-cents) ⚔ | the wallet keeps the cents of every purchase and sale and shows two decimals, instead of rounding each payment to whole units; not together with Infinite money |
 
 ## Cheat
 
@@ -208,20 +208,20 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 |---|---|
 | [Car never dirty](game/car.md#car-never-dirty) | no dirt from roads, grass, and puddles |
 | [No engine wear or window cracks, No tyre wear](game/car.md#no-engine-wear-or-window-cracks-no-tyre-wear-unlimited-fuel-and-oil-unlimited-water-unlimited-battery-charge) | the parts keep their condition; crashes do not crack the windows |
-| [Unlimited fuel and oil, water, battery charge](game/car.md#no-engine-wear-or-window-cracks-no-tyre-wear-unlimited-fuel-and-oil-unlimited-water-unlimited-battery-charge) | fuel, oil mix, water, and battery charge are not used up |
+| [Unlimited fuel and oil, water, battery charge](game/car.md#no-engine-wear-or-window-cracks-no-tyre-wear-unlimited-fuel-and-oil-unlimited-water-unlimited-battery-charge) ⚔ | fuel, oil mix, water, and battery charge are not used up; battery charge not together with No battery drain while the engine runs |
 
 ### Driving
 
 | Mod | What it does |
 |---|---|
-| [High acceleration](game/driving.md#high-acceleration) ⚠ | the drive torque, forwards and in reverse, and the push by hand times a chosen factor (1.5 to 5); top speeds unchanged |
+| [High acceleration](game/driving.md#high-acceleration) ⚠ ⚔ | the drive torque, forwards and in reverse, and the push by hand times a chosen factor (1.5 to 5); top speeds unchanged; not together with Less slope braking or Minimum uphill speed |
 | [No tilt in mid-air](game/driving.md#no-tilt-in-mid-air) | without ground contact the car cannot pitch or roll any further; it keeps the tilt of the take-off |
 
 ### Economy
 
 | Mod | What it does |
 |---|---|
-| [Infinite money](game/economy.md#infinite-money) | the wallet always holds 10000 |
+| [Infinite money](game/economy.md#infinite-money) ⚔ | the wallet always holds 10000; not together with Money with cents |
 
 ### Home
 
