@@ -62,6 +62,71 @@ namespace NorasJalopyMods
             return false;
         }
 
+        // Laika shop paints: the PaintCan prefabs (plain cans set the colour, pearl cans with
+        // isMetalic only the specular colour). Applied to every Trabbi_CustomPaint* material of the
+        // car at once with the can's final colour (the game lerps one sprayed part towards it), not
+        // saved.
+        static string Paint(CarLogic car, string arg)
+        {
+            var cans = new System.Collections.Generic.List<PaintCan>();
+            foreach (UnityEngine.Object o in Resources.FindObjectsOfTypeAll(typeof(PaintCan)))
+            {
+                PaintCan pc = (PaintCan)o;
+                if (pc.transform.parent == null && !cans.Exists(c => c.canColor == pc.canColor && c.isMetalic == pc.isMetalic)) { cans.Add(pc); }
+            }
+            cans.Sort((x, y) => x.isMetalic != y.isMetalic ? (x.isMetalic ? 1 : -1) : string.CompareOrdinal(x.name, y.name));
+            if (arg == "" || arg.ToLowerInvariant() == "list")
+            {
+                var sb = new System.Text.StringBuilder(cans.Count + " paints:");
+                for (int i = 0; i < cans.Count; i++) { sb.Append(' ').Append(i + 1).Append(' ').Append(cans[i].name).Append(cans[i].isMetalic ? " (pearl)" : "").Append(','); }
+                return sb.ToString().TrimEnd(',');
+            }
+            int n;
+            if (!int.TryParse(arg, NumberStyles.Integer, CultureInfo.InvariantCulture, out n) || n < 1 || n > cans.Count) { return "paint 1 to " + cans.Count + " (car paint list)"; }
+            PaintCan can = cans[n - 1];
+            Transform root = car.transform.root;
+            int count = 0;
+            var renderers = new System.Collections.Generic.List<Renderer>(root.GetComponentsInChildren<Renderer>(true));
+            if (car.rightDoor != null && !car.rightDoor.transform.IsChildOf(root)) { renderers.AddRange(car.rightDoor.GetComponentsInChildren<Renderer>(true)); }
+            foreach (Renderer r in renderers)
+            {
+                if (r.sharedMaterials.Length == 0 || r.sharedMaterial == null || !r.sharedMaterial.name.StartsWith("Trabbi_CustomPaint", StringComparison.Ordinal)) { continue; }
+                Material m = r.material;
+                if (can.isMetalic) { m.SetColor("_SpecColor", can.canColor); }
+                else { m.color = can.canColor; m.SetColor("_SpecColor", Color.black); }
+                count++;
+            }
+            return "paint " + n + " " + can.name + (can.isMetalic ? " (pearl)" : "") + " on " + count + " parts";
+        }
+
+        // Laika shop decals: the ExtraComponent prefabs with isCustomDecal (loaded with the scene's
+        // catalogue pages). Applied as the game applies a bought one (ExtraComponent: decalColour,
+        // then ExtraUpgrades.SetDecals with its material), not saved.
+        static string Sticker(CarLogic car, string arg)
+        {
+            ExtraUpgrades upgrades = car.GetComponent(typeof(ExtraUpgrades)) as ExtraUpgrades;
+            if (upgrades == null) { return "no ExtraUpgrades on the car"; }
+            var decals = new System.Collections.Generic.List<ExtraComponent>();
+            foreach (UnityEngine.Object o in Resources.FindObjectsOfTypeAll(typeof(ExtraComponent)))
+            {
+                ExtraComponent ec = (ExtraComponent)o;
+                if (ec.isCustomDecal && ec.material != null && ec.transform.parent == null && !decals.Exists(d => d.material == ec.material)) { decals.Add(ec); }
+            }
+            decals.Sort((x, y) => string.CompareOrdinal(x.name, y.name));
+            if (arg == "" || arg.ToLowerInvariant() == "list")
+            {
+                var sb = new System.Text.StringBuilder(decals.Count + " stickers:");
+                for (int i = 0; i < decals.Count; i++) { sb.Append(' ').Append(i + 1).Append(' ').Append(decals[i].name).Append(','); }
+                return sb.ToString().TrimEnd(',');
+            }
+            int n;
+            if (!int.TryParse(arg, NumberStyles.Integer, CultureInfo.InvariantCulture, out n) || n < 1 || n > decals.Count) { return "sticker 1 to " + decals.Count + " (car sticker list)"; }
+            ExtraComponent chosen = decals[n - 1];
+            upgrades.decalColour = chosen.materialColour;
+            upgrades.SetDecals(chosen.material);
+            return "sticker " + n + " " + chosen.name;
+        }
+
         internal static string Run(string[] a)
         {
             CarLogic car = Scene.LogicOf(Scene.CarObject());
@@ -74,6 +139,8 @@ namespace NorasJalopyMods
             if (a.Length == 2 && a[1].ToLowerInvariant() == "physics") { return PhysicsReport(car); }
             if (a.Length == 3 && a[1].ToLowerInvariant() == "roll") { return Roll(car, a[2]); }
             if (a.Length == 4 && a[1].ToLowerInvariant() == "tyres") { return OneTyre(perf, a[2], a[3]); }
+            if (a.Length >= 2 && a[1].ToLowerInvariant() == "sticker") { return Sticker(car, a.Length > 2 ? a[2] : ""); }
+            if (a.Length >= 2 && a[1].ToLowerInvariant() == "paint") { return Paint(car, a.Length > 2 ? a[2] : ""); }
             if (a.Length != 3) { return DevHelp.Usage("car"); }
             float n;
             if (!float.TryParse(a[2], NumberStyles.Float, CultureInfo.InvariantCulture, out n)) { return "not a number: " + a[2]; }

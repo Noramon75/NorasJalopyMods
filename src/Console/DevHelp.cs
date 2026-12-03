@@ -266,7 +266,7 @@ namespace NorasJalopyMods
             new Entry("tree", "tree <text> [depth]", "the objects below the nearest one named like the text",
                 "Depth levels deep (default 3): name, active state, local position, for a renderer its mesh",
                 "with vertex and submesh count and its materials, each collider (type, on/off, trigger, layer), a rigidbody."),
-            new Entry("car", "car | car <value> <n> | car tyres <n> <wheel> | car drop <height> <spin> | car physics | car roll <s>", "the car's state, or one value set",
+            new Entry("car", "car | car <value> <n> | car tyres <n> <wheel> | car paint [list|<n>] | car sticker [list|<n>] | car drop <height> <spin> | car physics | car roll <s>", "the car's state, or one value set",
                 "car: engine, key, speed, odometer; fuel, mix, battery, water; condition of each part",
                 "  and tyre; doors, boot, bonnet, dirt, wheel dirt (fl/fr/rl/rr), weight and mass; exhaust smoke, ground, dust.",
                 "car fuel|mix|water|battery|condition|tyres|dirt|odometer <n>: sets it (condition and",
