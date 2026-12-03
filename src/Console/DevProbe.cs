@@ -150,6 +150,10 @@ namespace NorasJalopyMods
         {
             if (v == null) { return "null"; }
             if (v is float) { return ((float)v).ToString("0.###", CultureInfo.InvariantCulture); }
+            // A scene object with its parent, so that two objects of one name (such as the two
+            // headlight lenses) can be told apart.
+            GameObject go = v as GameObject ?? (v is Component ? ((Component)v).gameObject : null);
+            if (go != null) { return go.transform.parent == null ? go.name : go.transform.parent.name + "/" + go.name; }
             if (v is UnityEngine.Object) { return ((UnityEngine.Object)v).name; }
             return Convert.ToString(v, CultureInfo.InvariantCulture);
         }
