@@ -204,6 +204,7 @@ namespace NorasJalopyMods
             QolSlopeAssistInfo.Info,
             QolMinUphillSpeedInfo.Info,
             QolLessTippingInfo.Info,
+            QolNoHandbrakeStoppieInfo.Info,
             QolAutoIgnitionInfo.Info,
             QolUncleRidesAlongInfo.Info,
             QolOdometerMapKmInfo.Info,

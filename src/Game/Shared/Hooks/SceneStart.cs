@@ -22,6 +22,7 @@ namespace NorasJalopyMods
             Start("reroll routes", () => QolRerollRoutes.Attach(rg));
             Start("no tilt in mid-air", () => CheatNoAirTilt.Attach());
             Start("less tipping", () => QolLessTipping.Attach());
+            Start("no handbrake stoppie", () => QolNoHandbrakeStoppie.Attach());
             Start("laika driver", () => QolLaikaDriver.Attach());
             Start("uncle rides along", () => QolUncleRidesAlong.Attach());
             Start("no particles from the car", () => GfxNoCarParticles.Attach());

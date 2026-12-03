@@ -118,6 +118,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | [Less slope braking](game/driving.md#less-slope-braking) ⚠ ⚔ | uphill up to half again as much power; flat top speed unchanged; not together with High acceleration |
 | [Minimum uphill speed](game/driving.md#minimum-uphill-speed) ⚠ ⚔ | below 30 km/h up to twice the power uphill; not together with High acceleration |
 | [Less tipping in fast bends](game/driving.md#less-tipping-in-fast-bends) | the car rolls over less easily: beyond a lean of 5 degrees against the road it is held back about its long axis; speed, acceleration, and steering unchanged |
+| [No handbrake stoppie](game/driving.md#no-handbrake-stoppie) | pulling the handbrake at speed no longer tips the car onto its nose: while it stops, it is held level with the road; the stop itself unchanged |
 
 ### Items
 
