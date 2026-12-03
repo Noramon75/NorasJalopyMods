@@ -9,133 +9,248 @@ namespace NorasJalopyMods
 {
     // The commands of the debug console (DevConsole). Each returns a short text for the console,
     // the log, and dev-output.txt. Positions are world coordinates, as "state" prints them.
-    internal static class DevCommands
+    internal static partial class DevCommands
     {
         internal static string Run(string line)
         {
             string[] a = line.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+            string act = Act(a);
             switch (a[0].ToLowerInvariant())
             {
                 case "help": return DevHelp.Text(a);
-                case "state": return State();
+                case "state": return a.Length > 1 ? StatePart(act) : State();
                 case "screenshot": return Screenshot(a.Length > 1 ? a[1] : null);
                 // The command line itself is the marker.
                 case "log": return "";
-                case "tp": return Teleport(a);
-                case "getup": return GetUp();
-                case "get": return Get(a);
-                case "town": return a.Length > 1 ? Town((int)Number(a[1])) : DevHelp.Usage("town");
-                case "route": return a.Length > 1 && a[1].ToLowerInvariant() == "create" ? DevRoute.Create(a) : a.Length > 1 && a[1].ToLowerInvariant() == "reroll" ? DevWorld.Reroll() : Route(a.Length > 1 ? (int)Number(a[1]) : 0);
-                case "map": return DevWorld.Map();
-                case "book": return Book(a);
-                case "guests": return Guests();
-                case "save": return a.Length == 2 && a[1].ToLowerInvariant() == "inventory" ? SaveInventory() : DevHelp.Usage("save");
-                case "savelists": return SaveLists(a.Length > 1 ? a[1] : "");
-                case "sizes": return Sizes(a);
-                case "es2": return Es2(a);
-                case "call": return DevProbe.Call(a);
-                case "watch": return DevProbe.Watch(a);
-                case "ahead": return Ahead(a.Length > 1 ? Number(a[1]) : 300f, a.Length > 2 ? Number(a[2]) : 20f);
-                case "inspect": return a.Length < 2 ? DevHelp.Usage("inspect") : Inspect(a[1], a.Length > 2 ? Math.Max(1, (int)Number(a[2])) : 1);
-                case "set": return a.Length != 4 ? DevHelp.Usage("set") : SetField(a[1], a[2], a[3]);
-                case "overlay": return DevWorld.Overlay();
-                case "uidump": return DevUi.Dump(a);
-                case "assets": return DevUi.Assets(a);
-                case "bench":
-                case "perf": return DevBench.Run(a);
-                case "jit": return DevJit.Run(a);
-                case "code": return DevCode.Run(a);
-                case "dialogs": return Dialogs(a);
-                case "driver":
-                    if (a.Length > 1 && a[1].ToLowerInvariant() == "pose")
-                    {
-                        LaikaDriverSeat seat = UnityEngine.Object.FindObjectOfType(typeof(LaikaDriverSeat)) as LaikaDriverSeat;
-                        return seat == null ? "no Laika driver" : seat.PoseReport();
-                    }
-                    if (a.Length > 2 && a[1].ToLowerInvariant() == "twist")
-                    {
-                        LaikaDriverSeat.HandTwist = Number(a[2]);
-                        return "driver: hands turned " + a[2] + " degrees about the wheel's axis";
-                    }
-                    if (a.Length > 3 && a[1].ToLowerInvariant() == "thumb")
-                    {
-                        LaikaDriverSeat.ThumbKnuckle = Number(a[2]);
-                        LaikaDriverSeat.ThumbJoint = Number(a[3]);
-                        return "driver: thumb bent " + a[2] + " and " + a[3] + " degrees towards the rim";
-                    }
-                    if (a.Length > 2 && a[1].ToLowerInvariant() == "elbow")
-                    {
-                        LaikaDriverSeat.ElbowTurn = Number(a[2]);
-                        return "driver: elbows turned " + a[2] + " degrees outwards about the shoulder-wrist line";
-                    }
-                    if (a.Length > 2 && a[1].ToLowerInvariant() == "grip")
-                    {
-                        LaikaDriverSeat.GripAngle = Number(a[2]);
-                        return "driver: grip " + a[2] + " degrees above the horizontal";
-                    }
-                    if (a.Length > 2 && a[1].ToLowerInvariant() == "short")
-                    {
-                        LaikaDriverSeat.WristShort = Number(a[2]);
-                        return "driver: wrist " + a[2] + " hand lengths short of the rim";
-                    }
-                    if (a.Length > 3 && a[1].ToLowerInvariant() == "curl")
-                    {
-                        LaikaDriverSeat.CurlKnuckle = Number(a[2]);
-                        LaikaDriverSeat.CurlFinger = Number(a[3]);
-                        return "driver: fingers curled " + a[2] + " / " + a[3] + " degrees";
-                    }
-                    return a.Length > 2 && a[1].ToLowerInvariant() == "arm" ? DriverArm(a[2]) : DevHelp.Usage("driver");
-                case "minilaika": return a.Length > 1 && a[1].ToLowerInvariant() == "dump"
-                    ? MiniLaikaModel.DumpParts(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Settings.FilePath), "minilaika-parts.txt"))
-                    : DevHelp.Usage("minilaika");
-                case "uilabels": return DevUi.Labels(a);
-                case "uiclick": return DevUi.Click(a);
-                case "shop": return DevWorld.Goods(a);
-                case "cleanup": return DevCleanup.Run();
-                case "laika": return DevWorld.Catalogue();
-                case "scrapyard": return DevWorld.Scrapyard();
-                case "wrecks": return DevWorld.Wrecks();
-                case "crates": return DevWorld.Crates();
-                case "crate": return DevGates.Crate(a);
-                case "gates": return DevGates.Gates();
-                case "gate": return DevGates.Gate(a);
-                case "doors": return DevWorld.Doors();
-                case "notepad": return DevWorld.Notepad(a);
-                case "give": return DevItems.Give(a);
-                case "hold": return DevItems.Hold(a);
-                case "remove": return DevItems.Remove(a);
-                case "items": return DevItems.Items(a);
-                case "segments": return Segments();
-                case "borders": return Borders();
-                case "stats": return a.Length > 1 && a[1].ToLowerInvariant() == "print" ? StatsPrint() : Stats();
-                case "car": return DevCar.Run(a);
-                case "click": return a.Length > 1 ? ClickArgs(a) : DevHelp.Usage("click");
-                case "engine": return DevCar.Engine(a);
-                case "detach": return DevCar.Detach(a);
-                case "attach": return DevCar.Attach(a);
-                case "pad": return DevPad.Run(a);
-                case "use": return DevCar.Use(a);
-                case "speed": return DevCar.Speed(a);
-                case "track": return DevTrack.Run(a);
-                case "cam": return Cam(a);
-                case "find": return a.Length > 1 ? Find(a[1]) : DevHelp.Usage("find");
-                case "aim": return a.Length > 1 ? Aim(a[1]) : DevHelp.Usage("aim");
-                case "submesh": return a.Length > 2 ? Submesh(a[1], a[2]) : DevHelp.Usage("submesh");
-                case "hud": return Hud(a);
-                case "tree": return a.Length > 1 ? Tree(a[1], a.Length > 2 ? (int)Number(a[2]) : 3) : DevHelp.Usage("tree");
-                case "time": return a.Length > 1 ? SetTime(Number(a[1])) : DevHelp.Usage("time");
+                case "pos": return Pos(a, act);
+                // The short name of "pos set".
+                case "tp": return Teleport(a, false);
+                case "time": return TimeCommand(a, act);
+                case "town": return a.Length > 1 ? Town((int)Number(a[1])) : TownState();
+                case "player": return PlayerCommand(a, act);
+                case "car": return CarCommand(a, act);
+                case "route": return RouteCommand(a, act);
+                case "world": return WorldCommand(a, act);
+                case "item": return ItemCommand(a, act);
+                case "shop": return ShopCommand(a, act);
                 case "money":
                     if (a.Length == 1) { return MoneyState(); }
-                    if (a.Length == 3 && a[1].ToLowerInvariant() == "pay") { return Pay(Number(a[2])); }
+                    if (a.Length == 3 && act == "pay") { return Pay(Number(a[2])); }
                     return a.Length == 2 ? Money(Number(a[1])) : DevHelp.Usage("money");
-                case "sit": return Sit();
-                case "getout": return GetOut();
-                case "drive": return Drive();
-                case "mods": return DevSettings.Mods(a);
-                case "mod": return DevSettings.Mod(a);
-                case "view": return View(a.Length > 1 ? a[1].ToLowerInvariant() : "");
+                case "save": return SaveCommand(a, act);
+                case "obj": return ObjCommand(a, act);
+                case "cam": return a.Length == 1 ? CamState() : Cam(act == "at" ? Shift(a) : a);
+                case "ui": return UiCommand(a, act);
+                case "mod":
+                    if (a.Length == 1) { return DevSettings.Mods(new[] { "mods" }); }
+                    if (act == "reload") { return DevSettings.Mods(new[] { "mods", "reload" }); }
+                    if (act == "list") { return a.Length > 2 ? DevSettings.Mods(new[] { "mods", a[2] }) : DevSettings.Mods(new[] { "mods" }); }
+                    return DevSettings.Mod(a);
+                case "perf":
+                    if (act == "stats") { return a.Length > 2 && a[2].ToLowerInvariant() == "print" ? StatsPrint() : Stats(); }
+                    if (act == "bench") { return DevBench.Run(Shift(a)); }
+                    return DevHelp.Usage("perf");
+                case "jit": return act == "code" ? DevCode.Run(Shift(a)) : DevJit.Run(a);
+                case "pad": return DevPad.Run(a);
                 default: return "unknown command " + a[0] + "; type help";
             }
+        }
+
+        // The action word after the entity, lower case ("" without one).
+        static string Act(string[] a) { return a.Length > 1 ? a[1].ToLowerInvariant() : ""; }
+
+        // The words from the action on: "item give kit 2" -> "give kit 2", so that the action's
+        // handler sees its own name first, as it did as a command of its own.
+        static string[] Shift(string[] a)
+        {
+            var r = new string[a.Length - 1];
+            Array.Copy(a, 1, r, 0, r.Length);
+            return r;
+        }
+
+        static string PlayerCommand(string[] a, string act)
+        {
+            switch (act)
+            {
+                case "": return PlayerState();
+                case "getup": return GetUp();
+                case "sit": return Sit();
+                case "getout": return GetOut();
+                case "aim": return a.Length > 2 ? Aim(string.Join(" ", a, 2, a.Length - 2)) : DevHelp.Usage("player aim");
+                case "click": return a.Length > 2 ? ClickArgs(Shift(a)) : DevHelp.Usage("player click");
+                case "use": return DevCar.Use(Shift(a));
+                case "sleep": return Sleep();
+                case "drop": return DropAll();
+                default: return DevHelp.Usage("player");
+            }
+        }
+
+        static string CarCommand(string[] a, string act)
+        {
+            switch (act)
+            {
+                case "engine": return DevCar.Engine(Shift(a));
+                case "detach": return DevCar.Detach(Shift(a));
+                case "attach": return DevCar.Attach(Shift(a));
+                case "book": return Book(Shift(a));
+                case "drive": return Drive();
+                case "view": return View(a.Length > 2 ? a[2].ToLowerInvariant() : "");
+                case "speed": return DevCar.Speed(Shift(a));
+                case "ahead": return Ahead(a.Length > 2 ? Number(a[2]) : 300f, a.Length > 3 ? Number(a[3]) : 20f);
+                case "driver": return Driver(Shift(a));
+                case "dump": return MiniLaikaModel.DumpParts(Path.Combine(Path.GetDirectoryName(Settings.FilePath), "minilaika-parts.txt"));
+                default: return DevCar.Run(a);
+            }
+        }
+
+        static string RouteCommand(string[] a, string act)
+        {
+            switch (act)
+            {
+                case "": return DevWorld.Map();
+                case "select": return Route(a.Length > 2 ? (int)Number(a[2]) : 0);
+                case "create": return DevRoute.Create(a);
+                case "reroll": return DevWorld.Reroll();
+                case "segments": return Segments();
+                case "wrecks": return DevWorld.Wrecks();
+                case "crates": return DevWorld.Crates();
+                case "crate": return DevGates.Crate(Shift(a));
+                case "stop": return RouteStop();
+                case "cleanup": return DevCleanup.Run();
+                default: return DevHelp.Usage("route");
+            }
+        }
+
+        static string WorldCommand(string[] a, string act)
+        {
+            switch (act)
+            {
+                case "borders": return Borders();
+                case "doors": return DevWorld.Doors();
+                case "guests": return Guests();
+                case "gates": return DevGates.Gates();
+                case "gate": return DevGates.Gate(Shift(a));
+                case "weather": return Weather(a);
+                case "economy": return Economy(a);
+                case "track": return DevTrack.Run(Shift(a));
+                default: return DevHelp.Usage("world");
+            }
+        }
+
+        static string ItemCommand(string[] a, string act)
+        {
+            switch (act)
+            {
+                case "list": return DevItems.Items(Shift(a));
+                case "names": return a.Length > 2 ? DevItems.Give(new[] { "give", "list", string.Join(" ", a, 2, a.Length - 2) }) : DevItems.Give(new[] { "give" });
+                case "give": return a.Length > 2 ? DevItems.Give(Shift(a)) : DevHelp.Usage("item give");
+                case "hold": return DevItems.Hold(Shift(a));
+                case "remove": return DevItems.Remove(Shift(a));
+                case "illegal": return DevItems.IllegalList();
+                case "notepad": return a.Length > 2 && a[2].ToLowerInvariant() == "ui" ? DevHelp.Usage("item notepad") : DevWorld.Notepad(Shift(a));
+                case "sizes": return Sizes(Shift(a));
+                default: return DevHelp.Usage("item");
+            }
+        }
+
+        static string ShopCommand(string[] a, string act)
+        {
+            switch (act)
+            {
+                case "": return DevWorld.Shops();
+                case "store": return DevWorld.Goods(Shift(a));
+                case "laika": return a.Length == 2 ? DevWorld.Catalogue() : DevHelp.Usage("shop laika");
+                default: return DevHelp.Usage("shop");
+            }
+        }
+
+        static string SaveCommand(string[] a, string act)
+        {
+            switch (act)
+            {
+                case "key": return Es2(Shift(a));
+                case "lists": return SaveLists(a.Length > 2 ? a[2] : "");
+                case "inventory": return SaveInventory();
+                case "now": return SaveNow();
+                case "backup": return SaveBackup();
+                case "restore": return SaveRestore();
+                default: return DevHelp.Usage("save");
+            }
+        }
+
+        static string ObjCommand(string[] a, string act)
+        {
+            switch (act)
+            {
+                case "find": return a.Length > 2 ? Find(a[2]) : DevHelp.Usage("obj find");
+                case "inspect": return a.Length > 2 ? Inspect(a[2], a.Length > 3 ? Math.Max(1, (int)Number(a[3])) : 1) : DevHelp.Usage("obj inspect");
+                case "tree": return a.Length > 2 ? Tree(a[2], a.Length > 3 ? (int)Number(a[3]) : 3) : DevHelp.Usage("obj tree");
+                case "get": return DevProbe.Get(Shift(a));
+                case "set": return DevProbe.Set(Shift(a));
+                case "call": return DevProbe.Call(Shift(a));
+                case "watch": return DevProbe.Watch(Shift(a));
+                case "submesh": return a.Length > 3 ? Submesh(a[2], a[3]) : DevHelp.Usage("obj submesh");
+                case "assets": return DevUi.Assets(Shift(a));
+                default: return DevHelp.Usage("obj");
+            }
+        }
+
+        static string UiCommand(string[] a, string act)
+        {
+            switch (act)
+            {
+                case "dump": return DevUi.Dump(Shift(a));
+                case "labels": return DevUi.Labels(Shift(a));
+                case "click": return DevUi.Click(Shift(a));
+                case "notepad": return DevWorld.Notepad(new[] { "notepad", "ui" });
+                case "overlay": return DevWorld.Overlay();
+                case "hud": return Hud(Shift(a));
+                case "dialogs": return Dialogs(Shift(a));
+                default: return DevHelp.Usage("ui");
+            }
+        }
+
+        // "car driver ...": the Laika driver's arms and grip, for tuning (a[0] is "driver").
+        static string Driver(string[] a)
+        {
+            if (a.Length > 1 && a[1].ToLowerInvariant() == "pose")
+            {
+                LaikaDriverSeat seat = UnityEngine.Object.FindObjectOfType(typeof(LaikaDriverSeat)) as LaikaDriverSeat;
+                return seat == null ? "no Laika driver" : seat.PoseReport();
+            }
+            if (a.Length > 2 && a[1].ToLowerInvariant() == "twist")
+            {
+                LaikaDriverSeat.HandTwist = Number(a[2]);
+                return "driver: hands turned " + a[2] + " degrees about the wheel's axis";
+            }
+            if (a.Length > 3 && a[1].ToLowerInvariant() == "thumb")
+            {
+                LaikaDriverSeat.ThumbKnuckle = Number(a[2]);
+                LaikaDriverSeat.ThumbJoint = Number(a[3]);
+                return "driver: thumb bent " + a[2] + " and " + a[3] + " degrees towards the rim";
+            }
+            if (a.Length > 2 && a[1].ToLowerInvariant() == "elbow")
+            {
+                LaikaDriverSeat.ElbowTurn = Number(a[2]);
+                return "driver: elbows turned " + a[2] + " degrees outwards about the shoulder-wrist line";
+            }
+            if (a.Length > 2 && a[1].ToLowerInvariant() == "grip")
+            {
+                LaikaDriverSeat.GripAngle = Number(a[2]);
+                return "driver: grip " + a[2] + " degrees above the horizontal";
+            }
+            if (a.Length > 2 && a[1].ToLowerInvariant() == "short")
+            {
+                LaikaDriverSeat.WristShort = Number(a[2]);
+                return "driver: wrist " + a[2] + " hand lengths short of the rim";
+            }
+            if (a.Length > 3 && a[1].ToLowerInvariant() == "curl")
+            {
+                LaikaDriverSeat.CurlKnuckle = Number(a[2]);
+                LaikaDriverSeat.CurlFinger = Number(a[3]);
+                return "driver: fingers curled " + a[2] + " / " + a[3] + " degrees";
+            }
+            return a.Length > 2 && a[1].ToLowerInvariant() == "arm" ? DriverArm(a[2]) : DevHelp.Usage("car driver");
         }
 
         static string State()
@@ -184,9 +299,11 @@ namespace NorasJalopyMods
             return "screenshot " + file;
         }
 
-        static string Teleport(string[] a)
+        // "tp <who> <place>" (a[0] is "tp" or "set"). dry: only where the place is, for "pos get" and
+        // "pos list"; nothing is moved.
+        static string Teleport(string[] a, bool dry)
         {
-            if (a.Length < 3) { return DevHelp.Usage("tp"); }
+            if (a.Length < 3) { return DevHelp.Usage("pos set"); }
             string who = a[1].ToLowerInvariant();
             RigidbodyController player = null;
             Player.Controller(ref player);
@@ -202,11 +319,6 @@ namespace NorasJalopyMods
             // Where the player looks after a place with a counter or an object.
             Vector3? face = null;
             string to = a[2].ToLowerInvariant();
-            if (to == "town")
-            {
-                if (who != "player" || a.Length < 4) { return "tp player town <1-6>"; }
-                return Town((int)Number(a[3]));
-            }
             if (to == "car")
             {
                 if (carBody == null) { return "no car"; }
@@ -333,7 +445,7 @@ namespace NorasJalopyMods
             else if (to == "track")
             {
                 Quaternion along;
-                if (!DevTrack.Start(who == "player", out target, out along)) { return "no test track; build one with track <ground> <length> <angle>"; }
+                if (!DevTrack.Start(who == "player", out target, out along)) { return "no test track; build one with world track <ground> <length> <angle>"; }
                 heading = along;
             }
             else if (Array.IndexOf(DevPlaces.Names, to) >= 0)
@@ -347,12 +459,17 @@ namespace NorasJalopyMods
             {
                 target = new Vector3(Number(a[2]), Number(a[3]), Number(a[4]));
             }
-            else { return DevHelp.Usage("tp"); }
+            else { return DevHelp.Usage("pos set"); }
 
+            if (dry)
+            {
+                return to + " at " + At(target) + (heading.HasValue ? ", heading " + heading.Value.eulerAngles.y.ToString("0", CultureInfo.InvariantCulture) : "")
+                    + ", " + PlayerDistance(target).ToString("0", CultureInfo.InvariantCulture) + " units away" + note;
+            }
             if (who == "player")
             {
                 if (player == null) { return "no player"; }
-                if (player.driving || Player.IsSat(player.seatObj)) { return "the player sits in the car; get out first"; }
+                if (player.driving || Player.IsSat(player.seatObj)) { return "the player sits in the car; player getout first"; }
                 string ground;
                 target = OnGround(target, player.transform, 1f, carBody == null ? null : carBody.transform, out ground);
                 Move(player.transform, player.rigidbody, target);
@@ -381,7 +498,7 @@ namespace NorasJalopyMods
                 DevConsole.Instance.StartCoroutine(SettleCar(carBody, target, upright, afterSettle));
                 return "car at " + At(target) + note;
             }
-            return DevHelp.Usage("tp");
+            return DevHelp.Usage("pos set");
         }
 
         // The main camera parked at a point, looking at another, for screenshots; mouse look is off
@@ -412,7 +529,7 @@ namespace NorasJalopyMods
                 case "left": LaikaDriverSeat.HiddenArm = 1; return "driver: left arm hidden";
                 case "right": LaikaDriverSeat.HiddenArm = 2; return "driver: right arm hidden";
                 case "none": LaikaDriverSeat.HiddenArm = 0; return "driver: both arms shown";
-                default: return DevHelp.Usage("driver");
+                default: return DevHelp.Usage("car driver");
             }
         }
 
@@ -543,6 +660,24 @@ namespace NorasJalopyMods
             return Click(a[1], method, n);
         }
 
+        // The click on the nearest bed (BedLogic.Trigger), wherever it stands: the motel room's bed
+        // is usually farther than the 30 units of "player click".
+        static string Sleep()
+        {
+            RigidbodyController player = null;
+            Player.Controller(ref player);
+            Vector3 from = player != null ? player.transform.position : Vector3.zero;
+            BedLogic best = null;
+            foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsOfType(typeof(BedLogic)))
+            {
+                BedLogic bed = (BedLogic)o;
+                if (best == null || (bed.transform.position - from).sqrMagnitude < (best.transform.position - from).sqrMagnitude) { best = bed; }
+            }
+            if (best == null) { return "no bed (BedLogic) in the scene"; }
+            best.SendMessage("Trigger", SendMessageOptions.DontRequireReceiver);
+            return "Trigger sent to the bed " + best.name + " at " + At(best.transform.position) + " (" + (best.transform.position - from).magnitude.ToString("0", CultureInfo.InvariantCulture) + " units)";
+        }
+
         static string Click(string text, string method, int n)
         {
             RigidbodyController player = null;
@@ -638,34 +773,6 @@ namespace NorasJalopyMods
                 }
             }
             return sb.ToString();
-        }
-
-        // A public field of a number, bool, or string type on the nearest object named like the
-        // text (as inspect finds it), for putting the game into a state a test needs (a fine due,
-        // a counter near its limit). The first script with the field gets the value.
-        static string SetField(string text, string field, string value)
-        {
-            GameObject go = Named(text, 1);
-            if (go == null) { return "no object named like " + text; }
-            foreach (MonoBehaviour b in go.GetComponents<MonoBehaviour>())
-            {
-                System.Reflection.FieldInfo f = b == null ? null : b.GetType().GetField(field, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public);
-                if (f == null) { continue; }
-                object v;
-                try
-                {
-                    if (f.FieldType == typeof(float)) { v = Number(value); }
-                    else if (f.FieldType == typeof(int)) { v = (int)Number(value); }
-                    else if (f.FieldType == typeof(bool)) { v = bool.Parse(value); }
-                    else if (f.FieldType == typeof(string)) { v = value; }
-                    else { return f.Name + " is a " + f.FieldType.Name + "; set takes numbers, bools, and strings"; }
-                }
-                catch (FormatException) { return "not a " + f.FieldType.Name + ": " + value; }
-                object old = f.GetValue(b);
-                f.SetValue(b, v);
-                return go.name + " " + b.GetType().Name + "." + f.Name + ": " + Convert.ToString(old, CultureInfo.InvariantCulture) + " -> " + Convert.ToString(v, CultureInfo.InvariantCulture);
-            }
-            return "no script on " + go.name + " has a public field " + field;
         }
 
         // The nth nearest active object named like the text: exact names before partial ones, not
@@ -818,7 +925,7 @@ namespace NorasJalopyMods
             if (first == "position" || first == "pos")
             {
                 string only = a.Length > 2 ? Array.Find(GfxCameraHud.Names, n => n == a[2].ToLowerInvariant()) : null;
-                return a.Length > 2 && only == null ? DevHelp.Usage("hud") : GfxCameraHud.Positions(only);
+                return a.Length > 2 && only == null ? DevHelp.Usage("ui hud") : GfxCameraHud.Positions(only);
             }
             if (first == "scale" && a.Length > 2) { GfxCameraHud.Scale = Number(a[2]); return "hud: scale " + a[2]; }
             if (first == "flat" && a.Length > 2) { GfxCameraHud.Flat = Number(a[2]); return "hud: depth kept " + a[2]; }
@@ -853,14 +960,14 @@ namespace NorasJalopyMods
                 GfxCameraHud.Tunes[element].Size = Number(a[3]);
                 return "hud: " + element + " size " + a[3];
             }
-            if (element == null || a.Length < 6) { return DevHelp.Usage("hud"); }
+            if (element == null || a.Length < 6) { return DevHelp.Usage("ui hud"); }
             var v = new Vector3(Number(a[3]), Number(a[4]), Number(a[5]));
             switch (a[2].ToLowerInvariant())
             {
                 case "pos": GfxCameraHud.Tunes[element].Pos = v; return "hud: " + element + " pos " + a[3] + " " + a[4] + " " + a[5];
                 case "tilt": GfxCameraHud.Tunes[element].Tilt = v; return "hud: " + element + " tilt " + a[3] + " " + a[4] + " " + a[5];
             }
-            return DevHelp.Usage("hud");
+            return DevHelp.Usage("ui hud");
         }
 
         static string Find(string text)
@@ -914,24 +1021,6 @@ namespace NorasJalopyMods
             return stats == null ? "no stats overlay" : stats.Snapshot();
         }
 
-        static string Get(string[] a)
-        {
-            if (a.Length < 3 || a[1].ToLowerInvariant() != "pos") { return DevHelp.Usage("get"); }
-            if (a[2].ToLowerInvariant() == "player")
-            {
-                RigidbodyController player = null;
-                Player.Controller(ref player);
-                return player == null ? "no player" : "player " + At(player.transform.position) + ", heading " + player.transform.eulerAngles.y.ToString("0", CultureInfo.InvariantCulture);
-            }
-            if (a[2].ToLowerInvariant() == "car")
-            {
-                CarLogic car = Scene.LogicOf(Scene.CarObject());
-                Rigidbody body = car == null ? null : Scene.Body(car.transform);
-                return body == null ? "no car" : "car " + At(body.position) + ", heading " + body.rotation.eulerAngles.y.ToString("0", CultureInfo.InvariantCulture);
-            }
-            return DevHelp.Usage("get");
-        }
-
         static readonly string[] Towns = { "Berlin", "Dresden", "Sturovo", "Letenye", "Dubrovnik", "Malko Tarnovo", "Istanbul" };
 
         // A town change without a load: the current town (every Hub_CitySpawn) is removed, the route
@@ -944,12 +1033,16 @@ namespace NorasJalopyMods
         {
             RouteGenerator g = Scene.Route();
             if (g == null) { return "no route generator"; }
+            // Berlin has no start of its own: the home is the scene's starting place (destroyed at
+            // the first night elsewhere) or the destination a drive home spawns; mainMenu.
+            // LoadLevelGeneration knows only the levels 1 to 6.
+            if (level == 0) { return "town 0 (Berlin) needs a load: the game spawns the home only as the destination of a drive home"; }
             if (level < 1 || level > 6) { return "town 1..6 (Dresden, Sturovo, Letenye, Dubrovnik, Malko Tarnovo, Istanbul)"; }
             // The wake-up moves the player while the seat holds him as its child: he stays broken
             // (RigidbodyController.FixedUpdate throws every frame) and the game ended soon after.
             RigidbodyController seated = null;
             Player.Controller(ref seated);
-            if (seated != null && (seated.driving || Player.IsSat(seated.seatObj))) { return "the player sits in the car; getout first"; }
+            if (seated != null && (seated.driving || Player.IsSat(seated.seatObj))) { return "the player sits in the car; player getout first"; }
             foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsOfType(typeof(Hub_CitySpawn))) { UnityEngine.Object.Destroy(((Hub_CitySpawn)o).gameObject); }
             // As the night does (BedLogic): the chosen route goes, so the new town starts without one.
             if (g.routeGenerated) { g.DeleteRoute(); }
@@ -1249,7 +1342,7 @@ namespace NorasJalopyMods
                 ES2.Delete(a[2]);
                 return a[2] + ": deleted";
             }
-            if (a.Length != 4) { return DevHelp.Usage("es2"); }
+            if (a.Length != 4) { return DevHelp.Usage("save key"); }
             string type = a[1].ToLowerInvariant(), k = a[2], v = a[3];
             switch (type)
             {
@@ -1257,7 +1350,7 @@ namespace NorasJalopyMods
                 case "float": ES2.Save(Number(v), k); break;
                 case "bool": ES2.Save(v == "1" || v.ToLowerInvariant() == "true", k); break;
                 case "string": ES2.Save(v, k); break;
-                default: return DevHelp.Usage("es2");
+                default: return DevHelp.Usage("save key");
             }
             return k + ": saved as " + type + " " + v;
         }
@@ -1339,9 +1432,9 @@ namespace NorasJalopyMods
                 map.PickUp();
                 return "opening the travel book";
             }
-            if (what == "route" && a.Length > 2)
+            if (what == "select" && a.Length > 2)
             {
-                if (!map.isBookOpen) { return "the travel book is closed; book open first"; }
+                if (!map.isBookOpen) { return "the travel book is closed; car book open first"; }
                 RouteGenerator g = Scene.Route();
                 int n = (int)Number(a[2]);
                 GameObject text = g == null ? null : n == 1 ? g.mapText1 : n == 2 ? g.mapText2 : n == 3 ? g.mapText3 : null;
@@ -1352,7 +1445,7 @@ namespace NorasJalopyMods
                 relay.LockMap();
                 return "route " + n + " clicked in the book (" + relay.distance + ")";
             }
-            return DevHelp.Usage("book");
+            return DevHelp.Usage("car book");
         }
 
         // The first segment of the leg that is a piece of the dirt road with ruts (prefab name with
@@ -1666,7 +1759,7 @@ namespace NorasJalopyMods
         static string View(string which)
         {
             int view = which == "first" ? GfxThirdPerson.Seat : which == "third" ? GfxThirdPerson.Behind : which == "bumper" ? GfxThirdPerson.Bumper : -1;
-            if (view < 0) { return DevHelp.Usage("view"); }
+            if (view < 0) { return DevHelp.Usage("car view"); }
             if (Camera.main == null || Camera.main.GetComponent(typeof(ThirdPersonCamera)) == null) { return "the Camera views mod is off"; }
             GfxThirdPerson.View = view;
             return "view " + which + (Player.Controller(ref viewPlayer) != null && (viewPlayer.driving || Player.IsSat(viewPlayer.seatObj)) ? "" : " (shown once the player sits in the car)");

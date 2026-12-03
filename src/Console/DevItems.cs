@@ -7,10 +7,10 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // Debug console: items. "give" spawns a game item in front of the player, "hold" puts the nearest
-    // item of a name into the player's hand, "items" lists the items near the player and in the boot.
+    // Debug console: items. "item give" spawns a game item in front of the player, "item hold" puts the nearest
+    // item of a name into the player's hand, "item list" lists the items near the player and in the boot.
     //
-    // Where the items come from (game 1.0): there is no list of all items, so "give" collects the
+    // Where the items come from (game 1.0): there is no list of all items, so "item give" collects the
     // prefabs the game's own spawners hold: the shops' catalogues (Store: tools, trade goods, petrol
     // cans, repair kits, tyre repair kits, water, oil, tyres, crate goods), the scrapyard's parts
     // (ScrapYard.spawnCatalogue), the wrecks' parts, tyres, boot items and paints (abandonCar), the
@@ -31,7 +31,7 @@ namespace NorasJalopyMods
         const float DefaultRadius = 10f;
         static readonly string[] Where = { "hand", "hand 2", "hand 3" };
 
-        // "give [broken|stolen|illegal] <item> [n]", "give list [text]", or just "give" for the list.
+        // "item give [broken|stolen|illegal] <item> [n]" (a[0] is "give"), "give list [text]" (item names), or "give" alone for the list.
         internal static string Give(string[] a)
         {
             int first = 1;
@@ -48,6 +48,7 @@ namespace NorasJalopyMods
             if (count < 1 || count > MaxCount) { return "count 1.." + MaxCount; }
             string name = last > first ? string.Join(" ", a, first, last - first) : "";
             var catalogue = Catalogue();
+            // "list" is what "item names" passes; a give without a name lists too.
             if (mode == "" && (name == "" || (a.Length > 1 && a[1].ToLowerInvariant() == "list")))
             {
                 return List(catalogue, a.Length > 2 ? string.Join(" ", a, 2, a.Length - 2) : "");
@@ -61,7 +62,7 @@ namespace NorasJalopyMods
             }
             else
             {
-                if (name == "") { return DevHelp.Usage("give"); }
+                if (name == "") { return DevHelp.Usage("item give"); }
                 string error;
                 prefab = Match(catalogue, name, out error);
                 if (prefab == null) { return error; }
@@ -130,7 +131,7 @@ namespace NorasJalopyMods
         {
             string note;
             BorderLogic border = DevCommands.OnwardBorder(out note);
-            if (border == null) { error = "no border in this town; give <trade good> works without one"; return null; }
+            if (border == null) { error = "no border in this town; item give <trade good> works without one"; return null; }
             GameObject match = null;
             foreach (KeyValuePair<string, GameObject> pair in catalogue)
             {
@@ -143,13 +144,13 @@ namespace NorasJalopyMods
 
         // The nearest item whose name contains the text, within HoldRange of the player; the item in the
         // hand is taken out of the hands first.
-        // The item the last give made ("hold last": its name may not be known before, as for the
+        // The item the last give made ("item hold last": its name may not be known before, as for the
         // banned good of give illegal).
         static ObjectPickup lastGiven;
 
         internal static string Hold(string[] a)
         {
-            if (a.Length < 2) { return DevHelp.Usage("hold"); }
+            if (a.Length < 2) { return DevHelp.Usage("item hold"); }
             DragRigidbody hands = PlayerHands.Get();
             if (hands == null) { return "no hands (the player camera has no DragRigidbody)"; }
             if (hands.isHolding1 != null && hands.isHolding2 != null && hands.isHolding3 != null) { return "all three hand slots are full"; }
@@ -159,7 +160,7 @@ namespace NorasJalopyMods
             if (text.ToLowerInvariant() == "last")
             {
                 p = lastGiven;
-                if (p == null) { return "give has made no item yet"; }
+                if (p == null) { return "item give has made no item yet"; }
                 distance = DevCommands.PlayerDistance(p.transform.position);
             }
             else if (text.ToLowerInvariant() == "shelf") { p = NearestShelfItem(hands, out distance); }
@@ -172,37 +173,94 @@ namespace NorasJalopyMods
             return "picking up " + p.name + " at " + DevCommands.At(p.transform.position) + " (" + distance.ToString("0", CultureInfo.InvariantCulture) + " units)";
         }
 
-        // Takes items out of the car's inventories as the border guard does: ObjectPickup.
-        // BorderRemoveFromInventory frees the slot, takes the weight off the car, and destroys the
-        // item. "remove <name> [boot|roof] [n]": the n items named like the text in the boot or on the
-        // roof rack (in baskets there too), nearest first.
+        // "item remove <name> [n]": the n items named like the text wherever they are, nearest first:
+        // loose in the world (a shop's shelf too), in the hands, in the boot or on the roof rack.
+        // "item remove car|boot|roof <name> [n]": only from the car's inventories (car: both).
+        // From the car as the border guard does (ObjectPickup.BorderRemoveFromInventory frees the
+        // slot, takes the weight off the car, and destroys the item); a held item is first taken out
+        // of the hands (PlayerHands.Release); a loose or held item leaves the route generator's
+        // cleanup list as a pick-up takes it out (RemoveAt and UpdateGarbageCollection), then it is
+        // destroyed. Parts installed in the car and items in other inventories (home storage) stay.
         internal static string Remove(string[] a)
         {
-            if (a.Length < 2) { return DevHelp.Usage("remove"); }
+            if (a.Length < 2) { return DevHelp.Usage("item remove"); }
+            int first = 1;
+            string place = "";
+            string word = a[1].ToLowerInvariant();
+            if (word == "car" || word == "boot" || word == "roof") { place = word; first = 2; }
             int last = a.Length;
             int count = 1;
             int n;
-            if (last > 2 && int.TryParse(a[last - 1], NumberStyles.Integer, CultureInfo.InvariantCulture, out n)) { count = n; last--; }
-            string place = "";
-            if (last > 2 && (a[last - 1].ToLowerInvariant() == "boot" || a[last - 1].ToLowerInvariant() == "roof")) { place = a[last - 1].ToLowerInvariant(); last--; }
+            if (last > first + 1 && int.TryParse(a[last - 1], NumberStyles.Integer, CultureInfo.InvariantCulture, out n)) { count = n; last--; }
+            if (last <= first) { return DevHelp.Usage("item remove"); }
             if (count < 1) { return "count 1 or more"; }
-            string wanted = Normal(string.Join(" ", a, 1, last - 1));
+            string wanted = Normal(string.Join(" ", a, first, last - first));
             CarLogic car = Scene.LogicOf(Scene.CarObject());
-            if (car == null) { return "no car"; }
+            if (car == null && place != "") { return "no car"; }
+            DragRigidbody hands = PlayerHands.Get();
             Vector3 from = DevWorld.PlayerPosition();
-            var found = new List<ObjectPickup>();
+            var found = new List<Row>();
             foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsOfType(typeof(ObjectPickup)))
             {
                 ObjectPickup p = (ObjectPickup)o;
-                if (p.inventoryPlacedAt == null || Normal(p.name).IndexOf(wanted, StringComparison.Ordinal) < 0) { continue; }
-                bool inBoot = car.bootInventory != null && p.transform.IsChildOf(car.bootInventory.transform);
-                bool onRoof = car.roofInventory != null && p.transform.IsChildOf(car.roofInventory.transform);
-                if ((place == "" && (inBoot || onRoof)) || (place == "boot" && inBoot) || (place == "roof" && onRoof)) { found.Add(p); }
+                if (p.isInEngine || p.isInGateLock || Normal(p.name).IndexOf(wanted, StringComparison.Ordinal) < 0) { continue; }
+                bool inBoot = car != null && car.bootInventory != null && p.transform.IsChildOf(car.bootInventory.transform);
+                bool onRoof = car != null && car.roofInventory != null && p.transform.IsChildOf(car.roofInventory.transform);
+                bool held = hands != null && PlayerHands.HandOf(hands, p.gameObject) >= 0;
+                string where;
+                if (inBoot && p.inventoryPlacedAt != null) { where = "boot"; }
+                else if (onRoof && p.inventoryPlacedAt != null) { where = "roof"; }
+                else if (held) { where = "hand"; }
+                else if (p.inventoryPlacedAt == null) { where = "world"; }
+                else { continue; }
+                bool wantedHere = place == "" || (place == "car" && (where == "boot" || where == "roof")) || place == where;
+                if (wantedHere) { found.Add(new Row { Pickup = p, Where = where, Distance = (p.transform.position - from).magnitude }); }
             }
-            found.Sort((x, y) => (x.transform.position - from).sqrMagnitude.CompareTo((y.transform.position - from).sqrMagnitude));
+            found.Sort((x, y) => x.Distance.CompareTo(y.Distance));
+            var where2 = new Dictionary<string, int>();
             int removed = 0;
-            for (int i = 0; i < found.Count && removed < count; i++, removed++) { found[i].StartCoroutine(found[i].BorderRemoveFromInventory()); }
-            return "removing " + removed + " of " + found.Count + " items named like " + wanted + (place == "" ? " in boot and roof" : " in the " + place);
+            for (int i = 0; i < found.Count && removed < count; i++, removed++)
+            {
+                ObjectPickup p = found[i].Pickup;
+                string where = found[i].Where;
+                where2[where] = (where2.ContainsKey(where) ? where2[where] : 0) + 1;
+                if (where == "boot" || where == "roof") { p.StartCoroutine(p.BorderRemoveFromInventory()); continue; }
+                if (where == "hand") { PlayerHands.Release(hands, p.gameObject); }
+                LeaveCleanupList(p);
+                UnityEngine.Object.Destroy(p.gameObject);
+            }
+            var sb = new StringBuilder("removing " + removed + " of " + found.Count + " items named like " + wanted + (place == "" ? "" : " (" + place + ")"));
+            foreach (KeyValuePair<string, int> pair in where2) { sb.Append(", ").Append(pair.Value).Append(' ').Append(pair.Key); }
+            return sb.ToString();
+        }
+
+        // As ObjectPickup.PickUp takes an item out of RouteGenerator.cratesToBeCleanedUp.
+        static void LeaveCleanupList(ObjectPickup p)
+        {
+            RouteGenerator g = Scene.Route();
+            int index = p.isInGarbageCollection;
+            if (g == null || index < 0 || index >= g.cratesToBeCleanedUp.Count) { return; }
+            g.cratesToBeCleanedUp.RemoveAt(index);
+            g.UpdateGarbageCollection(index);
+            p.isInGarbageCollection = -1;
+        }
+
+        // "item illegal": the trade good banned at the next border post (BorderLogic.bannedNumber is a
+        // trade good's supplyNumber) with the item names that carry it.
+        internal static string IllegalList()
+        {
+            string note;
+            BorderLogic border = DevCommands.OnwardBorder(out note);
+            if (border == null) { return "no border post onwards in this town"; }
+            var names = new List<string>();
+            foreach (KeyValuePair<string, GameObject> pair in Catalogue())
+            {
+                ObjectPickup p = pair.Value.GetComponent(typeof(ObjectPickup)) as ObjectPickup;
+                if (p != null && p.isTradeGood && p.supplyNumber == border.bannedNumber) { names.Add(pair.Value.name); }
+            }
+            RouteGenerator g = Scene.Route();
+            return "banned at " + border.name + ": trade good " + border.bannedNumber + " (" + (names.Count == 0 ? "no item of it in the catalogues" : string.Join(", ", names.ToArray())) + ")"
+                + (g != null ? ", economy " + g.economyState : "");
         }
 
         // Items within a radius of the player (default DefaultRadius units) and everything in the boot.
@@ -282,7 +340,7 @@ namespace NorasJalopyMods
         }
 
         // The nearest good on a shop's shelf (not purchased, with a shop to return to) within HoldRange
-        // that no hand holds: "hold shelf", the click on a shelf good whatever the shop stocks.
+        // that no hand holds: "item hold shelf", the click on a shelf good whatever the shop stocks.
         static ObjectPickup NearestShelfItem(DragRigidbody hands, out float distance)
         {
             Vector3 from = DevWorld.PlayerPosition();
@@ -312,7 +370,7 @@ namespace NorasJalopyMods
                 if (filter == "" || Normal(pair.Value.name).IndexOf(Normal(filter), StringComparison.Ordinal) >= 0) { names.Add(pair.Value.name); }
             }
             names.Sort(StringComparer.OrdinalIgnoreCase);
-            var sb = new StringBuilder(names.Count + " items" + (filter == "" ? "" : " like " + filter) + " (give [broken|stolen|illegal] <name> [n]):");
+            var sb = new StringBuilder(names.Count + " items" + (filter == "" ? "" : " like " + filter) + " (item give [broken|stolen|illegal] <name> [n]):");
             var line = new StringBuilder();
             int lines = 0;
             foreach (string n in names)
@@ -337,7 +395,7 @@ namespace NorasJalopyMods
                 if (n.IndexOf(wanted, StringComparison.Ordinal) >= 0) { found.Add(pair.Value); }
             }
             if (found.Count == 1) { return found[0]; }
-            if (found.Count == 0) { error = "no item named like " + text + "; give lists them"; return null; }
+            if (found.Count == 0) { error = "no item named like " + text + "; item names lists them"; return null; }
             var sb = new StringBuilder(found.Count + " items like " + text + ":");
             for (int i = 0; i < found.Count && i < 10; i++) { sb.Append(i == 0 ? " " : ", ").Append(found[i].name); }
             error = sb.ToString();

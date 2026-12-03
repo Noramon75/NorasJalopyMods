@@ -5,9 +5,9 @@ using System.Text;
 
 namespace NorasJalopyMods
 {
-    // The mod settings in the running game: "mods [filter]" lists them, "mod <key> [value]" shows or
-    // changes one through Settings.Apply (the same rules and the same mods.ini as the app), "mods
-    // reload" reads mods.ini again. One line per mod with fixed fields, so that the output can be
+    // The mod settings in the running game: "mod" and "mod list [filter]" list them (Mods gets
+    // "mods [filter]"), "mod <key> [value]" shows or changes one through Settings.Apply (the same
+    // rules and the same mods.ini as the app), "mod reload" reads mods.ini again. One line per mod with fixed fields, so that the output can be
     // read by a script as well as by eye.
     internal static class DevSettings
     {

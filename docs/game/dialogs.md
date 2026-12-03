@@ -16,7 +16,7 @@ Source: `src/Game/Dialogs/QolAutoDialogs.cs`, `src/Game/Dialogs/QolAutoDialogs.P
 QoL > Dialogs, switch `AutoDialogs`. A finished line continues by itself after 5 seconds, as if the player had clicked; a click still continues it at once.
 
 - Every `Input.GetButtonDown("Fire1")` in the speakers listed above and their coroutines (100 in game 1.0, 93 of them in the tutorial) goes through `QolAutoDialogs.Click`, which returns the player's click, or true once the click icon has been showing for 5 seconds. The wait runs in game time, so a paused game does not advance a line. Waits for other actions (dropping an item, a right click) show other icons and are not affected.
-- The debug console's `dialogs <seconds>` sets a shorter wait for tests, whether or not the mod is on ([dev-console.md](../dev-console.md)).
+- The debug console's `ui dialogs <seconds>` sets a shorter wait for tests, whether or not the mod is on ([dev-console.md](../dev-console.md)).
 
 ## No dialogs
 

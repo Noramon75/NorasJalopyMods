@@ -5,8 +5,8 @@ namespace NorasJalopyMods.Core.Tests
         [Fact]
         public void Every_command_line_is_run_in_its_order()
         {
-            Assert.Equal(new[] { "tp car track", "mod HighAcceleration 3", "speed 10" },
-                DevShortcutRules.Commands("tp car track\r\nmod HighAcceleration 3\nspeed 10"));
+            Assert.Equal(new[] { "tp car track", "mod HighAcceleration 3", "car speed 10" },
+                DevShortcutRules.Commands("tp car track\r\nmod HighAcceleration 3\ncar speed 10"));
         }
 
         [Fact]

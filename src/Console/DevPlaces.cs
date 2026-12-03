@@ -5,8 +5,8 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // Debug console: the named places of "tp player|car <place>" beyond the ones DevCommands knows
-    // (gate, border, segment, town): the shops and the motel in the town, the home door in Berlin,
+    // Debug console: the named places of "pos set" (tp) "player|car <place>" beyond the ones DevCommands knows
+    // (gate, bridge, border, segment, track): the shops and the motel in the town, the home door in Berlin,
     // the leg's stop-off, a wreck or a crate of the leg, and the town ahead. Every place is found
     // by its scripts in the spawned scene, not by the prefab fields of Hub_CitySpawn (those are
     // prefabs; the spawned buildings are their clones).
@@ -244,7 +244,7 @@ namespace NorasJalopyMods
             return Counter(typeof(MotelPlayerTrigger), from, true, ref target, ref face, ref note, ref error);
         }
 
-        // The nth wreck or crate of the leg (as "wrecks" and "crates" number them), the player a few
+        // The nth wreck or crate of the leg (as "route wrecks" and "route crates" number them), the player a few
         // units before it towards where he is now, the car a little further.
         static bool Spot(string kind, string who, string[] a, Vector3 from, ref Vector3 target, ref Vector3? face, ref string note, ref string error)
         {

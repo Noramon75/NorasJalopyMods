@@ -8,16 +8,17 @@ using UnityEngine;
 namespace NorasJalopyMods
 {
     // Debug console: calling game code and watching values over time, to provoke and observe bugs.
-    // "call <name> <component> <method>" runs a parameterless method of a script on the nearest
-    // object named like the text (a coroutine is started on that script); "watch <name> <component>
-    // <member> [seconds]" samples a field or property every 0.05 s and reports each change.
+    // "obj call <name> <component> <method>" runs a parameterless method of a script on the nearest
+    // object named like the text (a coroutine is started on that script); "obj watch <name>
+    // <component> <member> [seconds]" samples a field or property every 0.05 s and reports each
+    // change; "obj get" and "obj set" read or write one field or property.
     internal static class DevProbe
     {
         const BindingFlags Any = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
         internal static string Call(string[] a)
         {
-            if (a.Length != 4) { return DevHelp.Usage("call"); }
+            if (a.Length != 4) { return DevHelp.Usage("obj call"); }
             Component c = Find(a[1], a[2]);
             if (c == null) { return "no " + a[2] + " on an object named like " + a[1]; }
             MethodInfo m = c.GetType().GetMethod(a[3], Any, null, Type.EmptyTypes, null);
@@ -38,9 +39,74 @@ namespace NorasJalopyMods
             return c.name + ": " + c.GetType().Name + "." + a[3] + (m.ReturnType == typeof(void) ? " called" : " returned " + Convert.ToString(r, CultureInfo.InvariantCulture));
         }
 
+        // "obj get <name> <component> <member>" (a[0] is "get"): a field or property read once; "*"
+        // as the component: the first script on the nearest object named like the text that has it.
+        internal static string Get(string[] a)
+        {
+            if (a.Length != 4) { return DevHelp.Usage("obj get"); }
+            Component c = Target(a[1], a[2], a[3]);
+            if (c == null) { return "no " + a[2] + " with " + a[3] + " on an object named like " + a[1]; }
+            Func<object> read = Reader(c, a[3]);
+            return read == null ? c.GetType().Name + " has no field or property " + a[3] : c.name + " " + c.GetType().Name + "." + a[3] + " = " + Text(read());
+        }
+
+        // "obj set <name> <component> <member> <value>": a field or writable property of a number,
+        // bool (true, false, 1, 0), string, or enum type, public or not.
+        internal static string Set(string[] a)
+        {
+            if (a.Length != 5) { return DevHelp.Usage("obj set"); }
+            Component c = Target(a[1], a[2], a[3]);
+            if (c == null) { return "no " + a[2] + " with " + a[3] + " on an object named like " + a[1]; }
+            FieldInfo f = c.GetType().GetField(a[3], Any);
+            PropertyInfo p = f == null ? c.GetType().GetProperty(a[3], Any) : null;
+            if (f == null && (p == null || !p.CanWrite || p.GetIndexParameters().Length > 0)) { return c.GetType().Name + " has no field or writable property " + a[3]; }
+            Type type = f != null ? f.FieldType : p.PropertyType;
+            object v;
+            try { v = Parse(type, a[4]); }
+            catch (Exception) { return "not a " + type.Name + ": " + a[4]; }
+            if (v == null) { return a[3] + " is a " + type.Name + "; obj set takes numbers, bools, strings, and enums"; }
+            object old = f != null ? f.GetValue(c) : p.GetValue(c, null);
+            if (f != null) { f.SetValue(c, v); } else { p.SetValue(c, v, null); }
+            return c.name + " " + c.GetType().Name + "." + a[3] + ": " + Text(old) + " -> " + Text(v);
+        }
+
+        static object Parse(Type type, string s)
+        {
+            if (type == typeof(string)) { return s; }
+            if (type == typeof(bool)) { return s == "1" || (s != "0" && bool.Parse(s)); }
+            if (type.IsEnum) { return Enum.Parse(type, s, true); }
+            if (type == typeof(float) || type == typeof(double) || type == typeof(int) || type == typeof(long) || type == typeof(short) || type == typeof(byte))
+            {
+                return Convert.ChangeType(double.Parse(s.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture), type, CultureInfo.InvariantCulture);
+            }
+            return null;
+        }
+
+        // The component, or with "*" the first script on the nearest object named like the text that
+        // has the member.
+        static Component Target(string name, string component, string member)
+        {
+            if (component != "*") { return Find(name, component); }
+            Vector3 from = Camera.main != null ? Camera.main.transform.position : Vector3.zero;
+            Component best = null;
+            float bestDistance = float.MaxValue;
+            foreach (GameObject go in UnityEngine.Object.FindObjectsOfType(typeof(GameObject)))
+            {
+                if ((name != "*" && go.name.IndexOf(name, StringComparison.OrdinalIgnoreCase) < 0) || go.transform.root.name.StartsWith("NorasJalopyMods", StringComparison.Ordinal)) { continue; }
+                foreach (MonoBehaviour b in go.GetComponents<MonoBehaviour>())
+                {
+                    if (b == null || Reader(b, member) == null) { continue; }
+                    float d = (go.transform.position - from).sqrMagnitude - (string.Equals(go.name, name, StringComparison.OrdinalIgnoreCase) ? 1e9f : 0f);
+                    if (d < bestDistance) { bestDistance = d; best = b; }
+                    break;
+                }
+            }
+            return best;
+        }
+
         internal static string Watch(string[] a)
         {
-            if (a.Length < 4) { return DevHelp.Usage("watch"); }
+            if (a.Length < 4) { return DevHelp.Usage("obj watch"); }
             Component c = Find(a[1], a[2]);
             if (c == null) { return "no " + a[2] + " on an object named like " + a[1]; }
             Func<object> read = Reader(c, a[3]);

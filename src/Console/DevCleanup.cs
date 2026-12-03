@@ -1,6 +1,6 @@
 namespace NorasJalopyMods
 {
-    // The console command "cleanup": the items the route generator cleans up when the route is
+    // The console command "route cleanup": the items the route generator cleans up when the route is
     // deleted, as pick-up sees them (docs/dev-console.md).
     internal static class DevCleanup
     {

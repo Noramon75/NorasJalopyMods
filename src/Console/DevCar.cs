@@ -8,9 +8,10 @@ using UnityEngine;
 namespace NorasJalopyMods
 {
     // Debug console: the player's car. "car" prints what wear, drain, and the car mods change;
-    // "car <value> <n>" sets one value, so a test starts from a known state; "engine on|off" does
-    // what the ignition does around the engine flag (IgnitionLogic: CarLogic.engineOn plus
-    // EngineTurnedOn / EngineTurnedOff) and turns the ignition to position 1 or 0; "speed <s>" samples the speed for s seconds.
+    // "car <value> [n]" reads or sets one value, so a test starts from a known state; "car engine
+    // on|off" does what the ignition does around the engine flag (IgnitionLogic: CarLogic.engineOn
+    // plus EngineTurnedOn / EngineTurnedOff) and turns the ignition to position 1 or 0; "car speed
+    // <s>" samples the speed for s seconds.
     //
     // Where the values live (game 1.0): the parts are the CarPerformance.installed* objects (and
     // waterTankObj, the four *Tyre objects), each with an EngineComponent: condition of
@@ -20,8 +21,6 @@ namespace NorasJalopyMods
     // shows three times it), the odometer CarLogic.actualOdometer (CarControleScript.totalDistance / 32).
     internal static class DevCar
     {
-        internal const string Usage = "car | car fuel|mix|water|battery|condition|tyres|dirt|odometer <n> | car drop <height> <spin> | engine on|off | detach <part> | attach <part> [id|list] | speed <s>";
-
         static readonly string[] PartKeys = { "engine", "carburettor", "airfilter", "coil", "tank", "battery", "water" };
         static readonly string[] TyreKeys = { "fl", "fr", "rl", "rr" };
         // The body sections a sponge wipes: the FrameDirt flag of the clicked part and the dirt
@@ -75,7 +74,16 @@ namespace NorasJalopyMods
                 if (pc.transform.parent == null && !cans.Exists(c => c.canColor == pc.canColor && c.isMetalic == pc.isMetalic)) { cans.Add(pc); }
             }
             cans.Sort((x, y) => x.isMetalic != y.isMetalic ? (x.isMetalic ? 1 : -1) : string.CompareOrdinal(x.name, y.name));
-            if (arg == "" || arg.ToLowerInvariant() == "list")
+            if (arg == "")
+            {
+                // The colour of the roof (one Trabbi_CustomPaint part; the game saves each part's own).
+                Renderer roof = car.roof != null ? car.roof.GetComponent<Renderer>() : null;
+                if (roof == null) { return "no roof renderer"; }
+                Color c = roof.material.color, spec = roof.material.GetColor("_SpecColor");
+                int match = cans.FindIndex(x => x.isMetalic ? x.canColor == spec : x.canColor == c);
+                return "paint of the roof: colour " + c + ", specular " + spec + (match >= 0 ? " = paint " + (match + 1) + " " + cans[match].name : "") + " (car paint list)";
+            }
+            if (arg.ToLowerInvariant() == "list")
             {
                 var sb = new System.Text.StringBuilder(cans.Count + " paints:");
                 for (int i = 0; i < cans.Count; i++) { sb.Append(' ').Append(i + 1).Append(' ').Append(cans[i].name).Append(cans[i].isMetalic ? " (pearl)" : "").Append(','); }
@@ -113,11 +121,31 @@ namespace NorasJalopyMods
                 if (ec.isCustomDecal && ec.material != null && ec.transform.parent == null && !decals.Exists(d => d.material == ec.material)) { decals.Add(ec); }
             }
             decals.Sort((x, y) => string.CompareOrdinal(x.name, y.name));
-            if (arg == "" || arg.ToLowerInvariant() == "list")
+            if (arg == "")
+            {
+                return "sticker: id " + upgrades.installedDecalID + (upgrades.installedDecal != null ? ", material " + upgrades.installedDecal.name : "") + " (car sticker list)";
+            }
+            if (arg.ToLowerInvariant() == "list")
             {
                 var sb = new System.Text.StringBuilder(decals.Count + " stickers:");
                 for (int i = 0; i < decals.Count; i++) { sb.Append(' ').Append(i + 1).Append(' ').Append(decals[i].name).Append(','); }
                 return sb.ToString().TrimEnd(',');
+            }
+            if (arg.ToLowerInvariant() == "off")
+            {
+                // As taking a sticker off the car in the game shows it: the decal targets get the
+                // empty material the decal items carry (ExtraComponent.noDecalMaterial).
+                // Not every item carries it; the decal "Empty" item's own material is the same blank.
+                Material none = null;
+                foreach (UnityEngine.Object o in Resources.FindObjectsOfTypeAll(typeof(ExtraComponent)))
+                {
+                    ExtraComponent ec = (ExtraComponent)o;
+                    if (ec.noDecalMaterial != null) { none = ec.noDecalMaterial; break; }
+                }
+                if (none == null) { ExtraComponent empty = decals.Find(d => d.name.IndexOf("Empty", StringComparison.OrdinalIgnoreCase) >= 0); none = empty == null ? null : empty.material; }
+                if (none == null) { return "no decal item with an empty material loaded"; }
+                upgrades.SetDecals(none);
+                return "sticker off";
             }
             int n;
             if (!int.TryParse(arg, NumberStyles.Integer, CultureInfo.InvariantCulture, out n) || n < 1 || n > decals.Count) { return "sticker 1 to " + decals.Count + " (car sticker list)"; }
@@ -141,6 +169,7 @@ namespace NorasJalopyMods
             if (a.Length == 4 && a[1].ToLowerInvariant() == "tyres") { return OneTyre(perf, a[2], a[3]); }
             if (a.Length >= 2 && a[1].ToLowerInvariant() == "sticker") { return Sticker(car, a.Length > 2 ? a[2] : ""); }
             if (a.Length >= 2 && a[1].ToLowerInvariant() == "paint") { return Paint(car, a.Length > 2 ? a[2] : ""); }
+            if (a.Length == 2 && Array.IndexOf(ValueKeys, a[1].ToLowerInvariant()) >= 0) { return Value(car, perf, a[1].ToLowerInvariant()); }
             if (a.Length != 3) { return DevHelp.Usage("car"); }
             float n;
             if (!float.TryParse(a[2], NumberStyles.Float, CultureInfo.InvariantCulture, out n)) { return "not a number: " + a[2]; }
@@ -170,10 +199,9 @@ namespace NorasJalopyMods
                     foreach (GameObject part in Parts(perf)) { EngineComponent c = Component(part); if (c != null) { c.condition = Mathf.Min(n, c.durability); parts++; } }
                     return parts + " parts at condition " + Num(n) + " (at most their durability)";
                 case "tyres":
-                    int tyres = 0;
                     // UpdateCondition, as the game's wear does: grip, wheel radius and the digital dash's tyre symbols follow.
-                    foreach (GameObject tyre in Tyres(perf)) { EngineComponent c = Component(tyre); if (c != null) { c.condition = Mathf.Min(n, c.durability); c.UpdateCondition(); tyres++; } }
-                    return tyres + " tyres at condition " + Num(n);
+                    foreach (GameObject tyre in Tyres(perf)) { EngineComponent c = Component(tyre); if (c != null) { c.condition = Mathf.Min(n, c.durability); c.UpdateCondition(); } }
+                    return Value(car, perf, "tyres") + " (at most their durability)";
                 case "dirt":
                     int overlays = SetDirt(car, Mathf.Clamp01(n));
                     return overlays + " dirt overlays at " + Num(Mathf.Clamp01(n));
@@ -189,6 +217,41 @@ namespace NorasJalopyMods
                     return "odometer " + car.actualOdometer + " (distance " + Num(control.totalDistance) + ")";
                 default:
                     return DevHelp.Usage("car");
+            }
+        }
+
+        static readonly string[] ValueKeys = { "fuel", "mix", "water", "battery", "condition", "tyres", "dirt", "odometer" };
+
+        // "car <value>": one value as "car" shows it.
+        static string Value(CarLogic car, CarPerformance perf, string key)
+        {
+            EngineComponent tank = Component(perf.installedFuelTank);
+            var sb = new StringBuilder();
+            switch (key)
+            {
+                case "fuel": return tank == null ? "no fuel tank" : "fuel " + Num(tank.currentFuelAmount) + " of " + Num(tank.totalFuelAmount);
+                case "mix": return tank == null ? "no fuel tank" : "fuel mix " + tank.fuelMix;
+                case "water":
+                    EngineComponent water = Component(perf.waterTankObj);
+                    return water == null ? "no water tank" : "water " + water.currentWaterCharges + " of " + water.totalWaterCharges;
+                case "battery":
+                    EngineComponent battery = Component(perf.installedBattery);
+                    return battery == null ? "no battery" : "battery charge " + Num(battery.charge);
+                case "condition":
+                    GameObject[] parts = Parts(perf);
+                    sb.Append("parts");
+                    for (int i = 0; i < parts.Length; i++) { EngineComponent c = Component(parts[i]); sb.Append(i == 0 ? " " : ", ").Append(PartNames[i]).Append(' ').Append(c != null ? Num(c.condition) + "/" + Num(c.durability) : "-"); }
+                    return sb.ToString();
+                case "tyres":
+                    GameObject[] tyres = Tyres(perf);
+                    sb.Append("tyres");
+                    for (int i = 0; i < tyres.Length; i++) { EngineComponent c = Component(tyres[i]); sb.Append(i == 0 ? " " : ", ").Append(TyreKeys[i]).Append(' ').Append(c != null ? Num(c.condition) + "/" + Num(c.durability) : "-"); }
+                    return sb.ToString();
+                case "dirt":
+                    return "dirt " + Num(Dirt(car)) + ", wheel dirt " + Alpha(car.flWheelDirt) + "/" + Alpha(car.frWheelDirt) + "/" + Alpha(car.rlWheelDirt) + "/" + Alpha(car.rrWheelDirt);
+                default:
+                    CarControleScript control = Control(car);
+                    return "odometer " + car.actualOdometer + (control != null ? " (distance " + Num(control.totalDistance) + ")" : "");
             }
         }
 
@@ -259,7 +322,7 @@ namespace NorasJalopyMods
         // the kit's animation; "car" shows the result a moment later.
         internal static string Use(string[] a)
         {
-            if (a.Length != 2) { return DevHelp.Usage("use"); }
+            if (a.Length != 2) { return DevHelp.Usage("player use"); }
             CarLogic car = Scene.LogicOf(Scene.CarObject());
             CarPerformance perf = car == null ? null : car.GetComponent(typeof(CarPerformance)) as CarPerformance;
             if (perf == null) { return "no car"; }
@@ -269,7 +332,7 @@ namespace NorasJalopyMods
             int i = Array.IndexOf(PartKeys, key);
             int t = Array.IndexOf(TyreKeys, key);
             GameObject part = i >= 0 ? Parts(perf)[i] : t >= 0 ? Tyres(perf)[t] : null;
-            if (i < 0 && t < 0) { return DevHelp.Usage("use"); }
+            if (i < 0 && t < 0) { return DevHelp.Usage("player use"); }
             EngineComponent c = Component(part);
             if (c == null) { return "no " + key + " installed"; }
             DragRigidbody hands = PlayerHands.Get();
@@ -448,7 +511,7 @@ namespace NorasJalopyMods
                 TurnIgnition(car, 0);
                 return "engine off, ignition in position 0";
             }
-            return DevHelp.Usage("engine");
+            return DevHelp.Usage("car engine");
         }
 
         // "detach <part>" and "attach <part> [id|list]": a part out of the car and into it, as the game
@@ -468,9 +531,10 @@ namespace NorasJalopyMods
         // engineLoadID, carburettorLoadID, ...; without an id the part last detached goes back.
         internal static string Detach(string[] a)
         {
+            if (a.Length > 1 && Array.IndexOf(ExtraKeys, a[1].ToLowerInvariant()) >= 0) { return DetachExtra(a[1].ToLowerInvariant()); }
             CarPerformance perf;
             int i;
-            string error = PartArgument(a, "detach", out perf, out i);
+            string error = PartArgument(a, "car detach", out perf, out i);
             if (error != null) { return error; }
             GameObject part = Parts(perf)[i];
             if (part == null) { return "no " + PartNames[i] + " installed"; }
@@ -507,28 +571,30 @@ namespace NorasJalopyMods
 
         internal static string Attach(string[] a)
         {
+            if (a.Length == 2 && a[1].ToLowerInvariant() == "list") { return AttachList(); }
+            if (a.Length > 1 && Array.IndexOf(ExtraKeys, a[1].ToLowerInvariant()) >= 0) { return AttachExtra(a[1].ToLowerInvariant(), a.Length > 2 ? a[2] : ""); }
             CarPerformance perf;
             int i;
-            string error = PartArgument(a, "attach", out perf, out i);
+            string error = PartArgument(a, "car attach", out perf, out i);
             if (error != null) { return error; }
             GameObject[] catalogue = Catalogue(perf, i);
             string arg = a.Length > 2 ? a[2].ToLowerInvariant() : "";
             if (arg == "list") { return CatalogueList(perf, i, catalogue); }
-            if (Parts(perf)[i] != null) { return "a " + PartNames[i] + " is installed (" + Installed(perf, i) + "); detach it first"; }
+            if (Parts(perf)[i] != null) { return "a " + PartNames[i] + " is installed (" + Installed(perf, i) + "); car detach it first"; }
             GameObject holder = Holder(perf, i);
             if (holder == null) { return "no free holder for the " + PartNames[i] + " found"; }
             GameObject part;
             if (arg == "")
             {
                 part = detached[i];
-                if (part == null) { return "no " + PartNames[i] + " was detached; attach " + PartKeys[i] + " <id> (attach " + PartKeys[i] + " list)"; }
+                if (part == null) { return "no " + PartNames[i] + " was detached; car attach " + PartKeys[i] + " <id> (car attach " + PartKeys[i] + " list)"; }
             }
             else
             {
                 int id;
                 if (!int.TryParse(arg, NumberStyles.Integer, CultureInfo.InvariantCulture, out id) || catalogue == null || id < 0 || id >= catalogue.Length || catalogue[id] == null)
                 {
-                    return "id 0.." + (catalogue == null ? -1 : catalogue.Length - 1) + " (attach " + PartKeys[i] + " list)";
+                    return "id 0.." + (catalogue == null ? -1 : catalogue.Length - 1) + " (car attach " + PartKeys[i] + " list)";
                 }
                 part = (GameObject)UnityEngine.Object.Instantiate(catalogue[id], holder.transform.position, holder.transform.rotation);
                 part.name = catalogue[id].name;
@@ -552,6 +618,124 @@ namespace NorasJalopyMods
             part.SendMessage("SendStatsToCarPerf");
             detached[i] = null;
             return PartNames[i] + " " + part.name + " attached at " + holder.name;
+        }
+
+        // The Laika shop's extras by ExtraComponent.componentID: 0 roof rack, 1 bull bar, 2 mud
+        // guards, 3 digital dash, 4 light rack, 5 to 7 the tool rack's three levels.
+        static readonly string[] ExtraKeys = { "roofrack", "bullbar", "mudguards", "dash", "lightrack", "toolrack" };
+
+        // Fitting does what ExtraComponent.ActionPart2 does once the bought extra's box is opened:
+        // ExtraUpgrades.RoofRackFitted (and the others) with the item's weight (EngineComponent.weight
+        // of the extra's prefab), which shows the extra on the car (ExtraReceiver.Action), adds the
+        // weight to CarPerformance, and sets the installed flag the save keeps. The tool rack takes a
+        // level 1 to 3 (ToolRackFitted; a higher level upgrades a fitted rack).
+        static string AttachExtra(string key, string arg)
+        {
+            ExtraUpgrades up;
+            CarPerformance perf;
+            string error = Extras(out up, out perf);
+            if (error != null) { return error; }
+            int level = 1;
+            if (key == "toolrack" && arg != "" && (!int.TryParse(arg, NumberStyles.Integer, CultureInfo.InvariantCulture, out level) || level < 1 || level > 3)) { return "tool rack level 1 to 3"; }
+            if (key != "toolrack" && arg != "") { return DevHelp.Usage("car attach"); }
+            int id = key == "toolrack" ? 4 + level : Array.IndexOf(ExtraKeys, key);
+            if (key == "toolrack" ? up.toolRackLevel >= level : ExtraInstalled(up, key)) { return key + " is fitted already" + (key == "toolrack" ? " (level " + up.toolRackLevel + ")" : ""); }
+            int weight = ExtraWeight(id);
+            switch (key)
+            {
+                case "roofrack": up.RoofRackFitted(weight); break;
+                case "bullbar": up.BullBarFitted(weight); break;
+                case "mudguards": up.MudGuardsFitted(weight); break;
+                case "dash": up.DigitalDashFitted(weight); break;
+                case "lightrack": up.LightRackFitted(weight); break;
+                default: up.ToolRackFitted(weight, level); break;
+            }
+            return key + " fitted" + (key == "toolrack" ? " at level " + level : "") + ", weight " + weight + "; extras weight " + perf.carExtrasWeight + ", car " + perf.totalCarWeight;
+        }
+
+        // The game has no removal of a fitted extra. Taking one off undoes what fitting did where
+        // that can be undone: the extra's object hidden (ExtraReceiver.extraComponent), the weight
+        // taken off, the installed flag cleared. The glow meshes fitting destroyed stay gone (a later
+        // fit in the game shows no glow). Not for the mud guards: fitting swaps the wheels' mud meshes
+        // and keeps no originals. The roof rack only when nothing lies on it. No item is put down.
+        static string DetachExtra(string key)
+        {
+            ExtraUpgrades up;
+            CarPerformance perf;
+            string error = Extras(out up, out perf);
+            if (error != null) { return error; }
+            if (key == "mudguards") { return "the mud guards cannot be taken off: fitting swaps the wheels' mud meshes and keeps no originals"; }
+            if (!ExtraInstalled(up, key)) { return "no " + key + " fitted"; }
+            CarLogic car = perf.GetComponent(typeof(CarLogic)) as CarLogic;
+            if (key == "roofrack" && car != null && car.roofInventory != null && car.roofInventory.GetComponentsInChildren<ObjectPickup>().Length > 0) { return "items lie on the roof rack; take them off first (item remove roof ...)"; }
+            GameObject receiver = key == "roofrack" ? up.roofRack : key == "bullbar" ? up.bullBar : key == "dash" ? up.dashUI : key == "lightrack" ? up.lightRack : up.toolRack;
+            ExtraReceiver r = receiver == null ? null : receiver.GetComponent(typeof(ExtraReceiver)) as ExtraReceiver;
+            if (r == null || r.extraComponent == null) { return "no ExtraReceiver with an extra for " + key; }
+            r.extraComponent.SetActive(false);
+            int weight;
+            switch (key)
+            {
+                case "roofrack": weight = up.roofRackWeight; up.roofRackInstalled = false; up.roofRackWeight = 0; break;
+                case "bullbar": weight = up.bullBarWeight; up.bullBarInstalled = false; up.bullBarWeight = 0; break;
+                case "dash": weight = up.dashUIWeight; up.dashUIInstalled = false; up.dashUIWeight = 0; break;
+                case "lightrack": weight = up.lightRackWeight; up.lightRackInstalled = false; up.lightRackWeight = 0; break;
+                default: weight = up.toolRackWeight; up.toolRackInstalled = false; up.toolRackLevel = 0; up.toolRackWeight = 0; break;
+            }
+            perf.carExtrasWeight -= weight;
+            perf.totalCarWeight -= weight;
+            return key + " taken off, weight " + weight + "; extras weight " + perf.carExtrasWeight + ", car " + perf.totalCarWeight;
+        }
+
+        static string Extras(out ExtraUpgrades up, out CarPerformance perf)
+        {
+            CarLogic car = Scene.LogicOf(Scene.CarObject());
+            up = car == null ? null : car.GetComponent(typeof(ExtraUpgrades)) as ExtraUpgrades;
+            perf = car == null ? null : car.GetComponent(typeof(CarPerformance)) as CarPerformance;
+            return car == null ? "no car" : up == null || perf == null ? "no ExtraUpgrades or CarPerformance on the car" : null;
+        }
+
+        static bool ExtraInstalled(ExtraUpgrades up, string key)
+        {
+            switch (key)
+            {
+                case "roofrack": return up.roofRackInstalled;
+                case "bullbar": return up.bullBarInstalled;
+                case "mudguards": return up.mudGuardsInstalled;
+                case "dash": return up.dashUIInstalled;
+                case "lightrack": return up.lightRackInstalled;
+                default: return up.toolRackInstalled;
+            }
+        }
+
+        // The weight of the extra item with that componentID (a loaded prefab or item), else 0.
+        static int ExtraWeight(int id)
+        {
+            foreach (UnityEngine.Object o in Resources.FindObjectsOfTypeAll(typeof(ExtraComponent)))
+            {
+                ExtraComponent ec = (ExtraComponent)o;
+                if (ec.isCustomDecal || ec.componentID != id) { continue; }
+                EngineComponent c = ec.GetComponent(typeof(EngineComponent)) as EngineComponent;
+                if (c != null) { return (int)c.weight; }
+            }
+            return 0;
+        }
+
+        // "car attach list": the parts with what is installed, and the extras with fitted or not.
+        static string AttachList()
+        {
+            ExtraUpgrades up;
+            CarPerformance perf;
+            string error = Extras(out up, out perf);
+            if (error != null) { return error; }
+            var sb = new StringBuilder("parts (car attach <part> list for the ids):");
+            for (int i = 0; i < PartKeys.Length; i++) { sb.Append(i == 0 ? " " : ", ").Append(PartKeys[i]).Append(' ').Append(Parts(perf)[i] == null ? "none" : Installed(perf, i)); }
+            sb.Append("\nextras:");
+            for (int i = 0; i < ExtraKeys.Length; i++)
+            {
+                sb.Append(i == 0 ? " " : ", ").Append(ExtraKeys[i]).Append(' ').Append(ExtraInstalled(up, ExtraKeys[i]) ? "fitted" : "-");
+                if (ExtraKeys[i] == "toolrack" && up.toolRackInstalled) { sb.Append(" level ").Append(up.toolRackLevel); }
+            }
+            return sb.ToString();
         }
 
         static string PartArgument(string[] a, string command, out CarPerformance perf, out int i)

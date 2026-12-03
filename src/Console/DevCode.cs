@@ -6,7 +6,7 @@ using System.Text;
 
 namespace NorasJalopyMods
 {
-    // code <type> <method> <offset> [before] [after]: the machine code around a call site of a
+    // jit code <type> <method> <offset> [before] [after]: the machine code around a call site of a
     // compiled method, for the crash analysis of the 64-bit Mono JIT (docs/mono-runtime.md). Crash dumps
     // name a managed method and the offset of the return address; this reads the bytes before it,
     // decodes the call that ends there (E8 rel32 = direct call with a 32-bit displacement;
@@ -23,7 +23,7 @@ namespace NorasJalopyMods
 
         internal static string Run(string[] a)
         {
-            if (a.Length < 4) { return DevHelp.Usage("code"); }
+            if (a.Length < 4) { return DevHelp.Usage("jit code"); }
             MethodBase method = FindMethod(a[1], a[2]);
             if (method == null) { return "no method " + a[2] + " in a type named like " + a[1]; }
             if (a[3].ToLowerInvariant() == "scan") { return Scan(method, a.Length > 4 ? a[4] : "0x1800"); }

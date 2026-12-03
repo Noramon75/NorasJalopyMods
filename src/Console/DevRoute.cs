@@ -36,11 +36,11 @@ namespace NorasJalopyMods
 
         internal static string Create(string[] a)
         {
-            if (a.Length != 7) { return DevHelp.Usage("route"); }
+            if (a.Length != 7) { return DevHelp.Usage("route create"); }
             int[] v = new int[5];
             for (int i = 0; i < 5; i++)
             {
-                if (!int.TryParse(a[i + 2], NumberStyles.Integer, CultureInfo.InvariantCulture, out v[i])) { return "not a number: " + a[i + 2] + "; " + DevHelp.Usage("route"); }
+                if (!int.TryParse(a[i + 2], NumberStyles.Integer, CultureInfo.InvariantCulture, out v[i])) { return "not a number: " + a[i + 2] + "; " + DevHelp.Usage("route create"); }
             }
             int direction = v[0], length = v[1], stop = v[2], weather = v[3], road = v[4];
             if (direction < 0 || direction > 1) { return "direction 0 (onwards) or 1 (back)"; }

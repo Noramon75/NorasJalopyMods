@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // track <ground> <length> <angle> [radius]: an oval test track (or with "area" a flat square, Area) built at run time, for driving tests
+    // world track <ground> <length> <angle> [radius]: an oval test track (or with "area" a flat square, Area) built at run time, for driving tests
     // on one ground over a long distance, level or on a slope, and through curves: two straights of
     // the given length joined by two half circles of the given radius (DevTrackRules, which also
     // holds the slope: the first straight climbs, the second descends, the curves are level). An even
@@ -45,11 +45,11 @@ namespace NorasJalopyMods
 
         internal static string Run(string[] a)
         {
-            if (a.Length < 3 || a.Length > 5) { return DevHelp.Usage("track"); }
+            if (a.Length < 3 || a.Length > 5) { return DevHelp.Usage("world track"); }
             string ground = a[1].ToLowerInvariant();
             if (ground != "asphalt" && ground != "dirt" && ground != "grass") { return "ground: asphalt, dirt, or grass"; }
             if (a[2].ToLowerInvariant() == "area") { return Area(ground, a); }
-            if (a.Length < 4) { return DevHelp.Usage("track"); }
+            if (a.Length < 4) { return DevHelp.Usage("world track"); }
             float length, angle, radius = DevTrackRules.DefaultRadius;
             if (!Number(a[2], out length)) { length = float.NaN; }
             if (!Number(a[3], out angle)) { angle = float.NaN; }
@@ -78,7 +78,7 @@ namespace NorasJalopyMods
         // inside the near edge, facing across.
         static string Area(string ground, string[] a)
         {
-            if (a.Length > 4) { return DevHelp.Usage("track"); }
+            if (a.Length > 4) { return DevHelp.Usage("world track"); }
             float size = DefaultArea;
             if (a.Length == 4 && (!Number(a[3], out size) || size < 50f || size > MaxArea)) { return "size: 50 to " + Num(MaxArea) + " units"; }
             int roadLayer;

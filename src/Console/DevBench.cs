@@ -45,7 +45,7 @@ namespace NorasJalopyMods
             if (running) { return "bench: a measurement is running"; }
             if (a.Length > 1 && a[1].ToLowerInvariant() == "mods") { return Mods(a); }
             float seconds;
-            if (!TrySeconds(a.Length > 1 ? a[1] : null, out seconds)) { return DevHelp.Usage("bench"); }
+            if (!TrySeconds(a.Length > 1 ? a[1] : null, out seconds)) { return DevHelp.Usage("perf bench"); }
             running = true;
             DevConsole.Instance.StartCoroutine(Single(seconds));
             return "bench: " + Num(seconds) + " s, starting " + Num(SettleSeconds) + " s after the console is closed";
@@ -54,7 +54,7 @@ namespace NorasJalopyMods
         static string Mods(string[] a)
         {
             float seconds;
-            if (!TrySeconds(a.Length > 2 ? a[2] : null, out seconds)) { return DevHelp.Usage("bench"); }
+            if (!TrySeconds(a.Length > 2 ? a[2] : null, out seconds)) { return DevHelp.Usage("perf bench"); }
             var names = new List<string>();
             for (int i = 3; i < a.Length; i++) { names.Add(a[i]); }
             if (names.Count == 0) { names.AddRange(DefaultMods); }

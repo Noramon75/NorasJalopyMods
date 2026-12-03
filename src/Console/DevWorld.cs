@@ -8,8 +8,9 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // Debug console: lists of the world and its shops ("map", "route reroll", "goods", "laika",
-    // "scrapyard", "wrecks", "crates", "doors", "notepad"). One line per object, at most MaxLines
+    // Debug console: lists of the world and its shops ("route", "route reroll", "shop", "shop
+    // store", "shop laika", "route stop", "route wrecks", "route crates", "world doors", "item
+    // notepad"). One line per object, at most MaxLines
     // lines. Positions are world coordinates as "state" prints them; distances are game units (about
     // 2.5 per metre).
     //
@@ -27,7 +28,7 @@ namespace NorasJalopyMods
     internal static class DevWorld
     {
         const int MaxLines = 15;
-        // How far "goods" looks for a shop and "doors" for doors, in game units.
+        // How far "shop store" looks for a shop and "world doors" for doors, in game units.
         const float ShopRange = 40f;
         const float DoorRange = 30f;
         static readonly string[] CrateGoods = { "alcohol", "pharmaceuticals", "machine parts", "textiles", "tobacco", "munitions" };
@@ -99,12 +100,15 @@ namespace NorasJalopyMods
             if (store == null) { store = Nearest(typeof(Store), from, ShopRange, out distance) as Store; }
             if (store == null) { return "no shop within " + ShopRange + " units"; }
             Shop shop = store.shop == null ? null : store.shop.GetComponent(typeof(Shop)) as Shop;
-            // "shop cash <n>": the till the shop pays the player's sales from (Shop.shopCash, 200 to 600 in the game).
+            // "shop store cash [n]": the till the shop pays the player's sales from (Shop.shopCash, 200
+            // to 600 in the game); read alone, or set before the list.
             if (a.Length > 1)
             {
-                float cash;
-                if (a.Length != 3 || a[1].ToLowerInvariant() != "cash" || !float.TryParse(a[2], NumberStyles.Float, CultureInfo.InvariantCulture, out cash)) { return DevHelp.Usage("shop"); }
+                if (a[1].ToLowerInvariant() != "cash" || a.Length > 3) { return DevHelp.Usage("shop store"); }
                 if (shop == null) { return "the shop has no Shop script"; }
+                if (a.Length == 2) { return store.name + " cash " + Num(shop.shopCash) + ", in the counter " + Num(shop.totalPrice); }
+                float cash;
+                if (!float.TryParse(a[2], NumberStyles.Float, CultureInfo.InvariantCulture, out cash)) { return "not a number: " + a[2]; }
                 shop.shopCash = cash;
             }
             var groups = new Dictionary<string, Good>();
@@ -178,6 +182,31 @@ namespace NorasJalopyMods
         }
 
         // The nearest Laika shop's catalogue: extras, paints and decals offered, with their prices.
+        // "shop": which shops are near, nearest first: the goods shops and petrol stations (Shop) and
+        // the Laika shop (LaikaPlayerTrigger), each with its distance.
+        internal static string Shops()
+        {
+            Vector3 from = PlayerPosition();
+            var rows = new List<KeyValuePair<float, string>>();
+            foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsOfType(typeof(Shop)))
+            {
+                Shop s = (Shop)o;
+                float d = (s.transform.position - from).magnitude;
+                rows.Add(new KeyValuePair<float, string>(d, (IsPetrol(s) ? "petrol station " : "store ") + s.transform.root.name + ", " + d.ToString("0", CultureInfo.InvariantCulture) + " units" + (d <= ShopRange ? " (shop store)" : "")));
+            }
+            foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsOfType(typeof(LaikaPlayerTrigger)))
+            {
+                Component t = (Component)o;
+                float d = (t.transform.position - from).magnitude;
+                rows.Add(new KeyValuePair<float, string>(d, "laika " + (t.transform.parent != null ? t.transform.parent.name : t.name) + ", " + d.ToString("0", CultureInfo.InvariantCulture) + " units (shop laika)"));
+            }
+            if (rows.Count == 0) { return "no shop in the scene"; }
+            rows.Sort((x, y) => x.Key.CompareTo(y.Key));
+            var sb = new StringBuilder(rows.Count + " shops:");
+            foreach (KeyValuePair<float, string> r in rows) { sb.Append('\n').Append(r.Value); }
+            return sb.ToString();
+        }
+
         internal static string Catalogue()
         {
             Vector3 from = PlayerPosition();
@@ -439,7 +468,7 @@ namespace NorasJalopyMods
             return list;
         }
 
-        // A crate's number as "crates" numbers them, from the number or from "free" or "locked" (the
+        // A crate's number as "route crates" numbers them, from the number or from "free" or "locked" (the
         // first crate of that kind not opened yet); 0 when there is none.
         internal static int CrateNumber(List<Crate> list, string text)
         {
@@ -553,7 +582,7 @@ namespace NorasJalopyMods
             {
                 DragRigidbody hands = PlayerHands.Get();
                 p = hands == null || hands.isHolding1 == null ? null : hands.isHolding1.GetComponent(typeof(ObjectPickup)) as ObjectPickup;
-                if (p == null) { return DevHelp.Usage("notepad"); }
+                if (p == null) { return DevHelp.Usage("item notepad"); }
             }
             else
             {

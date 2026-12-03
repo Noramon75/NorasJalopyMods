@@ -27,7 +27,7 @@ namespace NorasJalopyMods
             object owner;
             if (which == "title") { owner = UnityEngine.Object.FindObjectOfType(typeof(MainMenuBook)); }
             else if (which == "pause") { owner = Camera.main == null ? null : Camera.main.GetComponent(typeof(mainMenu)); }
-            else { return DevHelp.Usage("uidump"); }
+            else { return DevHelp.Usage("ui dump"); }
             if (owner == null) { return sb.Append("\nno ").Append(which == "title" ? "MainMenuBook" : "mainMenu").Append(" in this scene").ToString(); }
             if (which == "pause")
             {
@@ -73,7 +73,7 @@ namespace NorasJalopyMods
         // name, else the first whose label text contains it, as NGUI sends it (OnClick).
         internal static string Click(string[] a)
         {
-            if (a.Length < 2) { return DevHelp.Usage("uiclick"); }
+            if (a.Length < 2) { return DevHelp.Usage("ui click"); }
             string what = string.Join(" ", a, 1, a.Length - 1);
             UIWidget hit = null;
             foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsOfType(typeof(UIWidget)))
@@ -158,7 +158,7 @@ namespace NorasJalopyMods
         // scene objects and assets in memory alike (Resources.FindObjectsOfTypeAll), at most 40.
         internal static string Assets(string[] a)
         {
-            if (a.Length < 3) { return DevHelp.Usage("assets"); }
+            if (a.Length < 3) { return DevHelp.Usage("obj assets"); }
             Type type = typeof(UnityEngine.Object).Assembly.GetType("UnityEngine." + a[1], false, true);
             if (type == null || !typeof(UnityEngine.Object).IsAssignableFrom(type)) { return "unknown Unity type " + a[1]; }
             string text = a[2].ToLowerInvariant();

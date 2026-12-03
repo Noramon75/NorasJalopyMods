@@ -6,10 +6,11 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // Debug console: the gates (ShopGate) and the crate test commands. "gates" lists the gates,
-    // "gate <n> open|close|hit" moves one the way its owner does or drops a ball on it,
-    // "crate <n> empty|open" makes a crate of "crates" empty as if spawned so and opens it as
-    // holding the mouse button does.
+    // Debug console: the gates (ShopGate) and the crate test commands. "world gates" lists the
+    // gates, "world gate <n> open|close|hit" moves one the way its owner does or drops a ball on
+    // it, "route crate <n> empty|open" makes a crate of "route crates" empty as if spawned so and
+    // opens it as holding the mouse button does. The handlers get the words from the action on
+    // (a[0] is "gate" or "crate").
     internal static class DevGates
     {
         sealed class Found
@@ -62,7 +63,7 @@ namespace NorasJalopyMods
         {
             var list = List();
             int n;
-            if (a.Length < 3 || !int.TryParse(a[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out n)) { return DevHelp.Usage("gate"); }
+            if (a.Length < 3 || !int.TryParse(a[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out n)) { return DevHelp.Usage("world gate"); }
             if (n < 1 || n > list.Count) { return list.Count == 0 ? "no gates in the scene" : "gate 1.." + list.Count; }
             Found g = list[n - 1];
             string what = a[2].ToLowerInvariant();
@@ -84,7 +85,7 @@ namespace NorasJalopyMods
                 case "hit":
                     return Hit(n, g);
                 default:
-                    return DevHelp.Usage("gate");
+                    return DevHelp.Usage("world gate");
             }
         }
 
@@ -116,12 +117,12 @@ namespace NorasJalopyMods
             }
         }
 
-        // crate <n> empty|open: n as "crates" numbers them.
+        // route crate <n> empty|open: n as "route crates" numbers them.
         internal static string Crate(string[] a)
         {
             var list = DevWorld.CrateList();
             int n;
-            if (a.Length < 3 || (n = DevWorld.CrateNumber(list, a[1])) < 0) { return DevHelp.Usage("crate"); }
+            if (a.Length < 3 || (n = DevWorld.CrateNumber(list, a[1])) < 0) { return DevHelp.Usage("route crate"); }
             if (n < 1 || n > list.Count) { return list.Count == 0 ? "no crates in the scene" : "crate 1.." + list.Count; }
             DevWorld.Crate c = list[n - 1];
             switch (a[2].ToLowerInvariant())
@@ -148,7 +149,7 @@ namespace NorasJalopyMods
                     DevConsole.Instance.StartCoroutine(Hold(box));
                     return "crate " + n + ": Trigger sent (readyToOpen " + box.readyToOpen + "), holding the button for 0.7 s";
                 default:
-                    return DevHelp.Usage("crate");
+                    return DevHelp.Usage("route crate");
             }
         }
     }
