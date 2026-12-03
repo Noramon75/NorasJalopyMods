@@ -113,6 +113,20 @@ namespace NorasJalopyMods
 
         // The index of a three-way mod's "on" option (its right position), -1 when it has none.
         public static int OnIndex(ModInfo mod) => mod.Options.ToList().FindIndex(o => o.Tone == SwitchTone.On);
+
+        // The index of a three-way mod's option at a position (0 left, 1 middle, 2 right), -1 when
+        // it has none.
+        public static int PositionIndex(ModInfo mod, int position) => mod.Options.ToList().FindIndex(o => o.Position == position);
+
+        // The position a three-way "Select all" shows for the positions of its mods: left when all
+        // are left, right when all are right, else the middle (all in the middle, or mixed).
+        public static int SelectAllPosition(IEnumerable<int> positions)
+        {
+            var list = positions.ToList();
+            if (list.Count > 0 && list.All(p => p == 0)) { return 0; }
+            if (list.Count > 0 && list.All(p => p == 2)) { return 2; }
+            return 1;
+        }
     }
 
     public sealed class ModViewTab
@@ -145,5 +159,8 @@ namespace NorasJalopyMods
         public IList<ModInfo> Mods { get; }
         // The keys a "Select all" switches; empty when the category has none.
         public IList<string> SelectAllKeys { get; }
+        // Every mod of the category is a three-way switch (Shop stock): its "Select all" has the
+        // same three positions.
+        public bool ThreeWayAll => SelectAllKeys.Count > 0 && Mods.All(m => m.ThreeWay);
     }
 }

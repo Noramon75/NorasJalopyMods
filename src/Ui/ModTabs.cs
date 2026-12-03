@@ -38,6 +38,14 @@ namespace NorasJalopyMods.App
         internal readonly Dictionary<string, ToggleSwitch> Boxes = new Dictionary<string, ToggleSwitch>(StringComparer.OrdinalIgnoreCase);
         // "Select all" switches of categories with several mods, with the keys they switch.
         internal readonly Dictionary<ToggleSwitch, List<string>> AllBoxes = new Dictionary<ToggleSwitch, List<string>>();
+        // "Select all" of categories whose mods are all three-way switches (ModViewCategory.ThreeWayAll):
+        // a three-way switch itself, with the keys it sets.
+        internal readonly Dictionary<ThreeWaySwitch, List<string>> AllSwitches = new Dictionary<ThreeWaySwitch, List<string>>();
+        // The three positions of such a "Select all": the game's, at least some, full.
+        static readonly ModOption[] AllPositions =
+        {
+            new ModOption("0", "", 0, SwitchTone.Off), new ModOption("1", "", 1, SwitchTone.Partial), new ModOption("2", "", 2, SwitchTone.On),
+        };
         // Mods with options: a drop-down list, first entry = the game's default (mod off).
         internal readonly Dictionary<string, Choice> Choices = new Dictionary<string, Choice>(StringComparer.OrdinalIgnoreCase);
 
@@ -46,15 +54,18 @@ namespace NorasJalopyMods.App
         readonly ToolTip tips;
         readonly Action changed;
         readonly Action<List<string>> toggleAll;
+        readonly Action<List<string>, int> setAll;
 
-        // changed: a mod's control changed; toggleAll: a "Select all" was clicked (with its keys).
-        internal ModTabs(Form owner, ModCatalog catalog, ToolTip tips, Action changed, Action<List<string>> toggleAll)
+        // changed: a mod's control changed; toggleAll: a "Select all" was clicked (with its keys);
+        // setAll: a three-way "Select all" was set to a position (with its keys).
+        internal ModTabs(Form owner, ModCatalog catalog, ToolTip tips, Action changed, Action<List<string>> toggleAll, Action<List<string>, int> setAll)
         {
             this.owner = owner;
             this.catalog = catalog;
             this.tips = tips;
             this.changed = changed;
             this.toggleAll = toggleAll;
+            this.setAll = setAll;
         }
 
         Font Font => owner.Font;
@@ -94,7 +105,15 @@ namespace NorasJalopyMods.App
                         flow.Controls.Add(group);
                         continue;
                     }
-                    if (viewCategory.SelectAllKeys.Count > 0)
+                    if (viewCategory.ThreeWayAll)
+                    {
+                        var keys = viewCategory.SelectAllKeys.ToList();
+                        var all3 = new ThreeWaySwitch("Select all", AllPositions, true) { Margin = new Padding(3, 3, 3, 6), Font = new Font(NameFont, FontStyle.Bold) };
+                        all3.Picked += (s, e) => setAll(keys, all3.SelectedIndex);
+                        AllSwitches[all3] = keys;
+                        inner.Controls.Add(all3);
+                    }
+                    else if (viewCategory.SelectAllKeys.Count > 0)
                     {
                         var keys = viewCategory.SelectAllKeys.ToList();
                         // Bold, so it stands out from the mods.

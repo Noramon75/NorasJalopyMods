@@ -21,6 +21,32 @@ namespace NorasJalopyMods.Core.Tests
             Assert.Equal(new[] { "Stability & Fix", "QoL", "Economy", "Cheat", "Graphics", "Sound" }, View.Tabs.Select(t => t.Title));
         }
 
+        [Theory]
+        [InlineData(new[] { 0, 0, 0 }, 0)]
+        [InlineData(new[] { 2, 2, 2 }, 2)]
+        [InlineData(new[] { 1, 1, 1 }, 1)]
+        [InlineData(new[] { 0, 2, 2 }, 1)]
+        [InlineData(new[] { 0, 1, 0 }, 1)]
+        [InlineData(new int[0], 1)]
+        public void Three_way_select_all_shows_left_or_right_only_when_all_agree(int[] positions, int shown)
+        {
+            Assert.Equal(shown, ModView.SelectAllPosition(positions));
+        }
+
+        [Fact]
+        public void Shop_stock_has_a_three_way_select_all()
+        {
+            var categories = View.Tabs.SelectMany(t => t.Categories).ToList();
+            ModViewCategory shops = categories.Single(c => c.Mods.Any(m => m.Key == ModKeys.ShopTyres));
+            Assert.True(shops.ThreeWayAll);
+            foreach (ModInfo mod in shops.Mods)
+            {
+                Assert.Equal(new[] { 0, 1, 2 }, new[] { 0, 1, 2 }.Select(p => mod.Options[ModView.PositionIndex(mod, p)].Position));
+            }
+            // A category with plain switches keeps its two-state "Select all".
+            Assert.All(categories.Where(c => c.SelectAllKeys.Count > 0 && c.Mods.Any(m => !m.HasOptions)), c => Assert.False(c.ThreeWayAll));
+        }
+
         [Fact]
         public void Pre_compile_comes_first_in_its_tab()
         {

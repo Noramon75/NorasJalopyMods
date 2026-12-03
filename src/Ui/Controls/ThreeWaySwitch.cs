@@ -8,20 +8,23 @@ namespace NorasJalopyMods.App
 {
     // A switch with three positions (left, middle, right), each one an option of a mod, drawn like
     // ToggleSwitch with the colour of the chosen option. The text shows the mod's name and the
-    // chosen option. A click on the track picks the position under the mouse, a click on the text
-    // moves to the next position; Space does the same, Left and Right move one position.
+    // chosen option (only the name with nameOnly, for "Select all"). A click on the track picks the
+    // position under the mouse, a click on the text moves to the next position; Space does the same,
+    // Left and Right move one position.
     internal sealed class ThreeWaySwitch : Control
     {
         static readonly Color RedColor = Color.FromArgb(200, 70, 60);
         readonly IList<ModOption> options;
         readonly string name;
+        readonly bool nameOnly;
         int selected;
         bool blocked;
 
-        public ThreeWaySwitch(string name, IList<ModOption> options)
+        public ThreeWaySwitch(string name, IList<ModOption> options, bool nameOnly = false)
         {
             this.name = name;
             this.options = options;
+            this.nameOnly = nameOnly;
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer |
                 ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor | ControlStyles.Selectable, true);
             BackColor = Color.Transparent;
@@ -32,6 +35,9 @@ namespace NorasJalopyMods.App
         }
 
         public event EventHandler SelectedIndexChanged;
+        // A position picked by mouse or keyboard, also the one already shown (a "Select all" in the
+        // middle for mixed mods sets them all to the middle when the middle is picked).
+        public event EventHandler Picked;
 
         // Index into the options (0 = the game's behavior).
         public int SelectedIndex
@@ -62,7 +68,7 @@ namespace NorasJalopyMods.App
 
         void UpdateText()
         {
-            Text = name + ": " + options[selected].Label;
+            Text = nameOnly ? name : name + ": " + options[selected].Label;
             if (AutoSize) { Size = GetPreferredSize(Size.Empty); }
         }
 
@@ -121,11 +127,17 @@ namespace NorasJalopyMods.App
             Focus();
             if (blocked || e.Button != MouseButtons.Left) { return; }
             int width = ToggleSwitch.TrackSize(Font).Width;
-            if (e.X < width) { SelectedIndex = IndexAt(Math.Min(2, e.X * 3 / width)); }
+            if (e.X < width) { Pick(IndexAt(Math.Min(2, e.X * 3 / width))); }
             else { Next(); }
         }
 
-        void Next() => SelectedIndex = IndexAt((options[selected].Position + 1) % 3);
+        void Next() => Pick(IndexAt((options[selected].Position + 1) % 3));
+
+        void Pick(int index)
+        {
+            SelectedIndex = index;
+            Picked?.Invoke(this, EventArgs.Empty);
+        }
 
         protected override bool IsInputKey(Keys keyData) => keyData == Keys.Left || keyData == Keys.Right || base.IsInputKey(keyData);
 
@@ -135,8 +147,8 @@ namespace NorasJalopyMods.App
             if (blocked) { return; }
             int position = options[selected].Position;
             if (e.KeyCode == Keys.Space) { Next(); }
-            else if (e.KeyCode == Keys.Left && position > 0) { SelectedIndex = IndexAt(position - 1); }
-            else if (e.KeyCode == Keys.Right && position < 2) { SelectedIndex = IndexAt(position + 1); }
+            else if (e.KeyCode == Keys.Left && position > 0) { Pick(IndexAt(position - 1)); }
+            else if (e.KeyCode == Keys.Right && position < 2) { Pick(IndexAt(position + 1)); }
         }
 
         protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); }

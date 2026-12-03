@@ -174,7 +174,7 @@ try {
   $bugDialog.Hide()
   # The town list of Port to city is not a mod: it carries no mod tag.
   $choices = @(All $main | Where-Object { $_ -is [Windows.Forms.ComboBox] -and $_.Tag -ne $null })
-  $threeWays = @(All $main | Where-Object { $_.GetType().Name -eq 'ThreeWaySwitch' })
+  $threeWays = @(All $main | Where-Object { $_.GetType().Name -eq 'ThreeWaySwitch' -and $_.Tag -ne $null })
   $threeWayMods = @($catalogMods | Where-Object { $_.ThreeWay })
   Check ($threeWays.Count -eq $threeWayMods.Count -and $threeWays.Count -gt 0) "one three-way switch per three-way mod ($($threeWays.Count))"
   Check ($choices.Count -eq $catalogMods.Count - $switchMods.Count - $threeWayMods.Count) "one drop-down list per other mod with options ($($choices.Count))"
@@ -188,7 +188,10 @@ try {
   $allMods = @($catalogMods | Where-Object { (-not $_.HasOptions -or @($_.Options | Where-Object { "$($_.Tone)" -eq 'On' }).Count -gt 0) -and -not $_.Inverted -and -not $_.KeepOne -and $fixKeys -notcontains $_.Key })
   $multi = @($allMods | Group-Object { "$($_.Tab)/$($_.Category)" } | Where-Object { $_.Count -gt 1 })
   $allSwitches = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Text -eq 'Select all' })
-  Check ($allSwitches.Count -eq $multi.Count) "one Select all per category with several mods ($($allSwitches.Count))"
+  # A category whose mods are all three-way switches (Shop stock) has a three-way Select all.
+  $allThreeWays = @(All $main | Where-Object { $_.GetType().Name -eq 'ThreeWaySwitch' -and $_.Text -eq 'Select all' })
+  $multiThreeWay = @($multi | Where-Object { $name = $_.Name; @($catalogMods | Where-Object { "$($_.Tab)/$($_.Category)" -eq $name -and -not $_.ThreeWay }).Count -eq 0 })
+  Check ($allSwitches.Count + $allThreeWays.Count -eq $multi.Count -and $allThreeWays.Count -eq $multiThreeWay.Count -and $allThreeWays.Count -gt 0) "one Select all per category with several mods ($($allSwitches.Count) + $($allThreeWays.Count) three-way)"
   # The category Car of the tab Cheat: Car never dirty and the five no-wear switches.
   function GroupOf($c) { while ($c -ne $null -and -not ($c -is [Windows.Forms.GroupBox])) { $c = $c.Parent }; $c }
   $noWear = @($modChecks | Where-Object { "$($_.Tag.Tab)" -eq 'Cheats' -and $_.Tag.Category -eq 'Car' })
@@ -208,6 +211,23 @@ try {
   Check ($scrapyard.SelectedIndex -eq 2 -and $partsAll.CheckState -eq 'Checked') "Select all puts a three-way switch on its 'on' option ($($scrapyard.Text))"
   $onClick.Invoke($partsAll, @([EventArgs]::Empty)) | Out-Null
   Check ($scrapyard.SelectedIndex -eq 0 -and $partsAll.CheckState -eq 'Unchecked') 'a second click puts it back to the game'
+  # Shop stock: the three-way Select all shows left or right only when all agree, else the middle;
+  # a picked position sets every shop, the middle too while it is shown for a mix.
+  $shops = @($threeWays | Where-Object { $_.Tag.Key -like 'Shop*' -and "$($_.Tag.Tab)" -eq 'QualityOfLife' })
+  $shopsAll = @($allThreeWays | Where-Object { (GroupOf $_) -eq (GroupOf $shops[0]) })[0]
+  $pick = $shopsAll.GetType().GetMethod('Pick', [Reflection.BindingFlags]'NonPublic,Instance')
+  function ShopPositions { ($shops | ForEach-Object { $_.Tag.Options[$_.SelectedIndex].Position }) -join ',' }
+  Check ($shopsAll -ne $null -and $shopsAll.Font.Bold -and $shopsAll.SelectedIndex -eq 0 -and $shops.Count -gt 1) "QoL > Shops has a bold three-way Select all, at the left while all shops are ($($shops.Count) shops)"
+  $shops[0].SelectedIndex = [NorasJalopyMods.ModView]::PositionIndex($shops[0].Tag, 2)
+  Check ($shopsAll.SelectedIndex -eq 1) 'one shop on puts the three-way Select all in the middle'
+  $pick.Invoke($shopsAll, @(2)) | Out-Null
+  Check ((ShopPositions) -eq ((@(2) * $shops.Count) -join ',') -and $shopsAll.SelectedIndex -eq 2) "the right position puts every shop on ($(ShopPositions))"
+  $shops[0].SelectedIndex = 0
+  Check ($shopsAll.SelectedIndex -eq 1) 'a mix shows the middle'
+  $pick.Invoke($shopsAll, @(1)) | Out-Null
+  Check ((ShopPositions) -eq ((@(1) * $shops.Count) -join ',') -and $shopsAll.SelectedIndex -eq 1) "the middle picked during a mix puts every shop in the middle ($(ShopPositions))"
+  $pick.Invoke($shopsAll, @(0)) | Out-Null
+  Check ((ShopPositions) -eq ((@(0) * $shops.Count) -join ',') -and $shopsAll.SelectedIndex -eq 0) "the left position puts every shop back to the game ($(ShopPositions))"
   $weather = @($modChecks | Where-Object { $_.Tag.KeepOne })
   Check ($weather.Count -eq 4 -and @($weather | Where-Object { $_.Checked }).Count -eq 4) 'all four weathers are on by default'
   for ($i = 0; $i -lt 3; $i++) { $weather[$i].Checked = $false }

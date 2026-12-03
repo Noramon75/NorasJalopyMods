@@ -64,7 +64,7 @@ namespace NorasJalopyMods.App
             MaximizeBox = false;
             DoubleBuffered = true;
 
-            modTabs = new ModTabs(this, Catalog, tips, SelectionChanged, ToggleAll);
+            modTabs = new ModTabs(this, Catalog, tips, SelectionChanged, ToggleAll, SetAll);
             BuildLayout();
             LoadSelection();
             ShowGame(game);
@@ -505,6 +505,24 @@ namespace NorasJalopyMods.App
             UpdateControls();
         }
 
+        // A three-way "Select all" set to a position: every mod of its category to the option at that
+        // position. A mod that a selected one blocks stays at the game's option (as ToggleAll).
+        void SetAll(List<string> keys, int position)
+        {
+            updating = true;
+            foreach (string k in keys)
+            {
+                ModTabs.Choice choice;
+                if (!choiceBoxes.TryGetValue(k, out choice)) { continue; }
+                int index = ModView.PositionIndex(choice.Mod, position);
+                if (index < 0) { continue; }
+                if (index > 0 && choice.SelectedIndex == 0 && Catalog.BlockReason(k, Current().Selected) != null) { continue; }
+                choice.SelectedIndex = index;
+            }
+            updating = false;
+            UpdateControls();
+        }
+
         // A switch that is on, or a three-way mod at its "on" option.
         bool IsFullyOn(string key)
         {
@@ -571,6 +589,10 @@ namespace NorasJalopyMods.App
                 bool full = e.Value.All(IsFullyOn);
                 bool none = !e.Value.Any(IsAnyOn);
                 e.Key.CheckState = none ? CheckState.Unchecked : full ? CheckState.Checked : CheckState.Indeterminate;
+            }
+            foreach (var e in modTabs.AllSwitches)
+            {
+                e.Key.SelectedIndex = ModView.SelectAllPosition(e.Value.Select(k => choiceBoxes[k].Mod.Options[choiceBoxes[k].SelectedIndex].Position));
             }
             string pending = PendingText(current);
             pendingLabel.Text = pending ?? "";
