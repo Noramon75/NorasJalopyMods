@@ -85,7 +85,15 @@ namespace NorasJalopyMods
                 white.alignment = TextAnchor.UpperLeft;
                 whiteShadow.alignment = TextAnchor.UpperLeft;
                 top = info.Length;
-                for (int i = 0; i < top; i++) { Draw(new Rect(12f, 10f + LineHeight * i, Screen.width - 24f, LineHeight), info[i], white, whiteShadow); }
+                // The counts are coloured with rich text; the shadow draws the text without tags.
+                white.richText = true;
+                for (int i = 0; i < top; i++)
+                {
+                    var r = new Rect(12f, 10f + LineHeight * i, Screen.width - 24f, LineHeight);
+                    GUI.Label(new Rect(r.x + 1f, r.y + 1f, r.width, r.height), InfoStrings.Plain(info[i]), whiteShadow);
+                    GUI.Label(r, info[i], white);
+                }
+                white.richText = false;
             }
             // Debug messages: top left, below the World info lines when that mod is on.
             int first = Math.Max(0, lines.Count - MaxLines);

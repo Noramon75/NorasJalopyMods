@@ -1,3 +1,4 @@
+using System.Linq;
 namespace NorasJalopyMods.Core.Tests
 {
     public class InfoStringsTests
@@ -69,6 +70,24 @@ namespace NorasJalopyMods.Core.Tests
             Assert.Equal(
                 new[] { "Route: 280 km, good road", "Fuel stations: 1", "Scrapyards: 0", "Crates: 0 + 0", "Wrecks: 0" },
                 InfoStrings.RouteLines(true, 4, 0, 0, 0, 0, 0));
+        }
+
+        [Fact]
+        public void Tinted_route_lines_colour_the_counts_in_the_marker_colours()
+        {
+            string[] lines = InfoStrings.RouteLines(true, 5, 1, 1, 3, 1, 2, true);
+            Assert.Equal("Crates: <color=#ffd133>3</color> + <color=#59bfff>1</color>", lines[3]);
+            Assert.Equal("Wrecks: <color=#ff8026>2</color>", lines[4]);
+            Assert.Equal(InfoStrings.RouteLines(true, 5, 1, 1, 3, 1, 2), lines.Select(InfoStrings.Plain));
+            // Unknown counts stay a plain dash.
+            Assert.Equal("Crates: " + InfoStrings.Unknown, InfoStrings.RouteLines(true, 6, 0, 0, null, null, null, true)[3]);
+        }
+
+        [Fact]
+        public void Plain_keeps_text_that_only_looks_like_a_tag()
+        {
+            Assert.Equal("a < b, <b>", InfoStrings.Plain("a < b, <b>"));
+            Assert.Equal("x", InfoStrings.Plain("<color=red>x</color>"));
         }
 
         [Fact]

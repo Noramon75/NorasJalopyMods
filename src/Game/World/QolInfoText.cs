@@ -88,7 +88,7 @@ namespace NorasJalopyMods
             bool chosen = spawnedAt >= 0f && now - spawnedAt >= RefreshInterval && generator.routeChosen >= 1 && generator.routeChosen <= 3;
             int? crates = null, locked = null, wrecks = null;
             if (chosen && baselineTaken) { crates = crateCount; locked = lockedCount; wrecks = wreckCount; }
-            string[] route = InfoStrings.RouteLines(chosen, generator.routeChosenLength, StopOff(generator), generator.currentRoadCondition, crates, locked, wrecks);
+            string[] route = InfoStrings.RouteLines(chosen, generator.routeChosenLength, StopOff(generator), generator.currentRoadCondition, crates, locked, wrecks, true);
             var lines = new List<string>(2 + route.Length);
             lines.Add(InfoStrings.Region(generator.routeLevel, generator.drivingTowardsHome, BorderCrossed(generator), TownOfPlayer()));
             lines.Add(InfoStrings.Economy(generator.economyState));

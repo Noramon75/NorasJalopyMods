@@ -38,6 +38,7 @@ A leg is the drive from one town (or home) to the next, chosen on the map page o
 
 ### Display
 
+- The counts of the lines Crates and Wrecks are drawn in the colours of Crate and wreck markers ([loot.md](loot.md#crate-and-wreck-markers)), whether that mod is on or not, as they name the kinds: crates yellow (`#ffd133`), locked crates light blue (`#59bfff`), wrecks orange (`#ff8026`); the overlay draws them as rich text (`GUIStyle.richText`) and its black shadow from the text without the colour tags.
 - Debug messages (yellow): at the top left as always; with the mod on they start below these lines. The corner shows the newest 10 messages. The overlay (`MessageOverlay`) exists without any message: `QolInfoText.Attach()` creates it at the start of the game scene, from the prefix on `RouteGenerator.Start` that Longer view distance already uses. The lines are rebuilt once per second from the Director's `RouteGenerator` (found by tag).
 
 ## Door icons

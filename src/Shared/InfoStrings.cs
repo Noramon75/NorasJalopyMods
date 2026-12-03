@@ -73,11 +73,38 @@ namespace NorasJalopyMods
         // Shown by World info for a value that is not known (no route chosen).
         public const string Unknown = "–";
 
+        // Colours of the counts, those of Crate and wreck markers (QolLootMarkers): crates yellow,
+        // locked crates light blue, wrecks orange.
+        public const string CrateColor = "#ffd133";
+        public const string LockedCrateColor = "#59bfff";
+        public const string WreckColor = "#ff8026";
+
+        // Text in a colour, as rich text (Unity's GUIStyle.richText).
+        public static string Tint(string text, string color) => "<color=" + color + ">" + text + "</color>";
+
+        // The text without its colour tags (for the overlay's shadow, drawn in black).
+        public static string Plain(string text)
+        {
+            var sb = new System.Text.StringBuilder(text.Length);
+            for (int i = 0; i < text.Length; i++)
+            {
+                if (text[i] == '<' && (string.CompareOrdinal(text, i, "<color=", 0, 7) == 0 || string.CompareOrdinal(text, i, "</color>", 0, 8) == 0))
+                {
+                    int end = text.IndexOf('>', i);
+                    if (end > i) { i = end; continue; }
+                }
+                sb.Append(text[i]);
+            }
+            return sb.ToString();
+        }
+
         // The route lines of World info below Region and Economy. Without a chosen route every value
         // is Unknown; the counts are null until the leg's objects were counted.
-        // An unknown stop-off kind shows a dash in both stop-off lines.
-        public static string[] RouteLines(bool chosen, int segments, int stopOffKind, int road, int? crates, int? locked, int? wrecks)
+        // An unknown stop-off kind shows a dash in both stop-off lines. tinted: the counts in the
+        // markers' colours (rich text).
+        public static string[] RouteLines(bool chosen, int segments, int stopOffKind, int road, int? crates, int? locked, int? wrecks, bool tinted = false)
         {
+            Func<string, string, string> tint = (text, color) => tinted ? Tint(text, color) : text;
             bool stop = chosen && segments > 3;
             bool stopKnown = !stop || stopOffKind == PetrolStation || stopOffKind == Scrapyard;
             return new[]
@@ -85,8 +112,8 @@ namespace NorasJalopyMods
                 "Route: " + (chosen ? segments * KmPerSegment + " km, " + Road(road) : Unknown),
                 "Fuel stations: " + (chosen && stopKnown ? (stop && stopOffKind == PetrolStation ? "1" : "0") : Unknown),
                 "Scrapyards: " + (chosen && stopKnown ? (stop && stopOffKind == Scrapyard ? "1" : "0") : Unknown),
-                "Crates: " + (chosen && crates != null && locked != null ? crates + " + " + locked : Unknown),
-                "Wrecks: " + (chosen && wrecks != null ? wrecks.ToString() : Unknown),
+                "Crates: " + (chosen && crates != null && locked != null ? tint(crates.ToString(), CrateColor) + " + " + tint(locked.ToString(), LockedCrateColor) : Unknown),
+                "Wrecks: " + (chosen && wrecks != null ? tint(wrecks.ToString(), WreckColor) : Unknown),
             };
         }
     }
