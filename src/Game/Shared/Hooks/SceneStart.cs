@@ -14,6 +14,8 @@ namespace NorasJalopyMods
             Start("world info", () => QolInfoText.Attach());
             Start("fixed time", () => GfxFixedTime.Attach(rg));
             Start("laika berlin", () => CheatLaikaBerlin.Attach(rg));
+            // Before the Mini Laika, which copies the car's lenses as they are then.
+            Start("repaired headlights", () => QolHeadlightRepair.Attach());
             Start("mini laika", () => AutoMiniLaika.Attach(rg));
             Start("boot sticker", () => AutoBootSticker.Attach(rg));
             Start("close map", () => QolCloseMapAfterRoute.Attach(rg));

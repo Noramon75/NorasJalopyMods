@@ -94,6 +94,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | [No battery drain while the engine runs](game/car.md#no-battery-drain-while-the-engine-runs) ⚔ | no drain while the engine runs; not together with Unlimited battery charge |
 | [Paint the whole car](game/car.md#paint-the-whole-car) | spraying a body part paints the whole outside, an interior part the whole interior |
 | [Realistic oil](game/car.md#realistic-oil) | the oil in the fuel as in a two-stroke engine: lean goes farthest, rich is strongest, no oil is weakest |
+| [Repaired headlights](game/car.md#repaired-headlights) | both headlights light up alike: no glass cap dims the left one, and the right one no longer flickers when switched on |
 | [Wing mirror position](game/car.md#wing-mirror-position) | after loading, the wing mirror is in its second position |
 
 ### Controls

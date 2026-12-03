@@ -1,6 +1,6 @@
 # Car
 
-Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the wing mirror, paint, the Laika driver, the camera views, Fix: Removed tyres in the save, Fix: Flickering lights option for the headlight, Fix: Original carburettor in the save, Fix: Water tank wear warning, Fix: Error with a flat battery, Fix: Error when pulling the running engine, Fix: Error when closing the bonnet without an engine, Fix: Fuel taken while pushing or with the engine off, Fix: Grip of the parked car, and Fix: Fuel leak of a broken tank. Facts are derived from the code and the scene data of game 1.0.
+Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the wing mirror, paint, the Laika driver, the camera views, the headlights, Fix: Removed tyres in the save, Fix: Flickering lights option for the headlight, Fix: Original carburettor in the save, Fix: Water tank wear warning, Fix: Error with a flat battery, Fix: Error when pulling the running engine, Fix: Error when closing the bonnet without an engine, Fix: Fuel taken while pushing or with the engine off, Fix: Grip of the parked car, and Fix: Fuel leak of a broken tank. Facts are derived from the code and the scene data of game 1.0.
 
 ## No engine wear or window cracks, No tyre wear, Unlimited fuel and oil, Unlimited water, Unlimited battery charge
 
@@ -36,6 +36,15 @@ Source: `src/Game/Car/QolHornNeverBreaks.cs`, `src/Game/Car/QolHornNeverBreaks.I
 
 - Game 1.0: `CarHorn.Update` adds the frame time to `timeOn` while the horn sounds; at 15 seconds it calls `BreakHorn`, which sets `isDead` (from then on `Trigger` plays only `hornDeadAudio`) and sends `HornDead` to the Steam object, which unlocks the achievement "Hear me Roar" ("Use the horn till it burns out"). `isDead` is not saved: a broken horn works again after the next load.
 - The mod: the constant 15 of that check goes through `QolHornNeverBreaks.BreakSeconds`, which returns infinity while the mod is on, so `BreakHorn` is never called and the horn sounds as long as it is held. Off, it returns the 15 unchanged. The horn's battery drain stays (No battery drain while the engine runs and Unlimited battery charge cover it). Red trophy: the mod prevents "Hear me Roar".
+
+## Repaired headlights
+
+Source: `src/Game/Car/QolHeadlightRepair.cs`, `src/Game/Car/QolHeadlightRepair.Rules.cs`, `src/Game/Car/QolHeadlightRepair.Info.cs`, `src/Game/Car/QolHeadlightRepair.Patch.cs`.
+
+- Game 1.0: both headlight lenses (`CarLogic.frontLHeadlight` and `frontRHeadlight`, mesh `FR_HeadLight_001`) get the glowing material `Glass_LightOn` when the headlights, the hazard lights, or an indicator switch them on. The object that holds the four light sources (`FR_LightCap`, the parent of `LFlight`, `RFLight`, `LRLight`, `RRLight`) also has a mesh of its own: a half-transparent glass cap (`TestMat_Glass_Diamond`) in front of the left lens only, so the left headlight looks grey while the right one glows.
+- Each switch-on (`CarLogic.HeadLightOn`) also flickers the right front light for a random 0 to 4 s ([Fix: Flickering lights option for the headlight](#fix-flickering-lights-option-for-the-headlight)).
+- The mod: a component on the car (`HeadlightRepairer`, started from `SceneStart`, before the Mini Laika copies the car) hides the cap's renderer while the mod is on and shows it again when it is switched off; the light sources below it stay. Both lenses then look alike, and the game's lights as well as the indicators of [Extra key bindings](controls.md#indicators) still light each lens on its own side.
+- The flicker: in `CarLogic.FlickerLight`, the value of `randomizer` (0 switches the light off) goes through `QolHeadlightRepair.Flicker`, which returns 1 while the mod is on, so the light comes on once and stays on, whatever the game's option against flickering lights says. The game still draws its random numbers.
 
 ## Fix: Heavier car uses more fuel
 
@@ -217,7 +226,7 @@ Game behavior behind the mod Fix: Flickering lights option for the headlight (`F
 
 - The game's option to prevent flickering lights (options book, `MainMenuBook.preventFlickeringLights`) is saved as `preventFlickeringLights`; the street lights (`StreetLight.FlickerLight`) read that key.
 - Each time the headlights are switched on (`CarLogic.HeadLightOn`), the right front headlight (`lightFrontRHeadlight`) flickers for a random 0 to 4 s (`CarLogic.FlickerLight`, a random on or off every `flickerSpeed` 0.07 s). That coroutine reads the key `preventFlickerLight`, which is never saved, so the headlight flickers with the option on as with it off (debug console `obj watch RFLight Light enabled` counts the changes).
-- With the fix the coroutine reads `preventFlickeringLights` (`FixFlickerOption.Key` after both strings), so with the option on the headlight comes on once and stays on (one change).
+- With the fix the coroutine reads `preventFlickeringLights` (`FixFlickerOption.Key` after both strings), so with the option on the headlight comes on once and stays on (one change). [Repaired headlights](#repaired-headlights) stops the flicker without the option.
 
 ## Fix: Original carburettor in the save
 
