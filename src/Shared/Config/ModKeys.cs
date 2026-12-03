@@ -73,6 +73,8 @@ namespace NorasJalopyMods
         public const string FuelLeakFix = "FuelLeakFix";
         public const string PadItemSwitchFix = "PadItemSwitchFix";
         public const string PadClickFix = "PadClickFix";
+        public const string EmptyCrateFix = "EmptyCrateFix";
+        public const string GateOpeningFix = "GateOpeningFix";
         public const string BootleggerRoofFix = "BootleggerRoofFix";
         public const string AutoDialogs = "AutoDialogs";
         public const string NoDialogsUncle = "NoDialogs.Uncle";

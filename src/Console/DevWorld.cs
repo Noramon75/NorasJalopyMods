@@ -439,6 +439,21 @@ namespace NorasJalopyMods
             return list;
         }
 
+        // A crate's number as "crates" numbers them, from the number or from "free" or "locked" (the
+        // first crate of that kind not opened yet); 0 when there is none.
+        internal static int CrateNumber(List<Crate> list, string text)
+        {
+            int n;
+            if (int.TryParse(text, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out n)) { return n; }
+            string kind = text.ToLowerInvariant();
+            if (kind != "free" && kind != "locked") { return -1; }
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (!list[i].Opened && list[i].Locked == (kind == "locked")) { return i + 1; }
+            }
+            return 0;
+        }
+
         internal static string Crates()
         {
             var list = CrateList();
@@ -453,6 +468,9 @@ namespace NorasJalopyMods
                     sb.Append(", ").Append(c.Contents.rndContents >= 0 && c.Contents.rndContents < CrateGoods.Length ? CrateGoods[c.Contents.rndContents] : "?")
                         .Append(" x").Append(c.Contents.spawnedItems);
                 }
+                // The crate's animator: Open is set when the opening starts, Die when it unfolds.
+                Animator anim = c.Transform.GetComponent(typeof(Animator)) as Animator;
+                if (anim != null) { sb.Append(", animator Open ").Append(anim.GetBool("Open")).Append(" Die ").Append(anim.GetBool("Die")); }
             }
             if (list.Count > MaxLines - 1) { sb.Append("\n... ").Append(list.Count - (MaxLines - 1)).Append(" more"); }
             return sb.ToString();

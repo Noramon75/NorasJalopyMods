@@ -134,6 +134,8 @@ namespace NorasJalopyMods.Core
             FixFuelLeakPatch.Patch,
             FixPadItemSwitchPatch.Patch,
             FixPadClickPatch.Patch,
+            FixEmptyCratePatch.Patch,
+            FixGateOpeningPatch.Patch,
         };
 
         // Expected number of sites per count key in game 1.0; any other count aborts the patch.
@@ -234,7 +236,9 @@ namespace NorasJalopyMods.Core
             FixParkedGripPatch.Counts,
             FixBorderBasketUnpaidPatch.Counts,
             FixPadItemSwitchPatch.Counts,
-            FixPadClickPatch.Counts);
+            FixPadClickPatch.Counts,
+            FixEmptyCratePatch.Counts,
+            FixGateOpeningPatch.Counts);
 
         static Dictionary<string, int> Collect(params Dictionary<string, int>[] parts)
         {

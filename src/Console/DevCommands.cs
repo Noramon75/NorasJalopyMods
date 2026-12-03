@@ -96,6 +96,9 @@ namespace NorasJalopyMods
                 case "scrapyard": return DevWorld.Scrapyard();
                 case "wrecks": return DevWorld.Wrecks();
                 case "crates": return DevWorld.Crates();
+                case "crate": return DevGates.Crate(a);
+                case "gates": return DevGates.Gates();
+                case "gate": return DevGates.Gate(a);
                 case "doors": return DevWorld.Doors();
                 case "notepad": return DevWorld.Notepad(a);
                 case "give": return DevItems.Give(a);

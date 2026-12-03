@@ -1,6 +1,6 @@
 # World
 
-Mods of the world around the car (`src/Game/World`): World info, Door icons, Open all doors, Scrapyard gate always works, No illegal goods, Stolen goods stay, Weather, Fixed time of day, Longer view distance, "???", and Fix: Home storage after a theft. Facts are derived from the code and the scene data of game 1.0.
+Mods of the world around the car (`src/Game/World`): World info, Door icons, Open all doors, Scrapyard gate always works, No illegal goods, Stolen goods stay, Weather, Fixed time of day, Longer view distance, "???", Fix: Home storage after a theft, and Fix: Gate stops opening when hit. Facts are derived from the code and the scene data of game 1.0.
 
 ## World info
 
@@ -166,3 +166,13 @@ Game behavior behind the mod Fix: Home storage after a theft (`StolenGoodsSaveFi
 - `mainMenu.SaveInventory` writes the boot, the roof rack, and the home storage shelves to the save file `inventorySave.txt`, then runs the karma roll (`SavingStolenGoods`, see [Stolen goods stay](#stolen-goods-stay)). On a hit the method empties the boot and the roof rack in the scene (`ClearBootInventory`, `ClearRoofInventory`, which also empty the save lists), puts the junk there, and deletes the keys `savedStolenGoods` and the whole file `inventorySave.txt`.
 - The home storage shelves are in that file and the theft does not touch them in the scene. Until the next save (the next night, or Save & Quit) a load finds no inventory at all: boot, roof rack, and home storage load empty, and the items of the shelves are lost with it.
 - With the fix, `FixStolenGoodsSave.KeepHome` runs right after the delete: for each shelf that is installed it clears the shelf's save lists and writes it again (`ClearHomeNInventory`, `SaveHomeNInventory`, the calls `SaveInventory` makes), so the new file holds the home storage and, as in the game, an empty boot and roof rack.
+
+## Fix: Gate stops opening when hit
+
+Source: `src/Game/World/FixGateOpening.cs`, `src/Game/World/FixGateOpening.Rules.cs`, `src/Game/World/FixGateOpening.Patch.cs`.
+
+Game behavior behind the mod Fix: Gate stops opening when hit (`GateOpeningFix`), from the code of game 1.0.
+
+- The gates slide with `iTween.MoveTo` on the gate object (local position, 2 to 8 s): the goods shops' and the market's gate (`Store.GateOpen`, `GateClose`, `Store.gateClosed`), the town's gate (`Hub_CitySpawn.GateOpen`, `GateClose`), the home gate (`HomeLogic`, `UncleLogic.OpenHomeGate`), the scrapyard's gate (`ScrapYard.GateOpen`, which only opens), and the border gate (`BorderLogic.OpenGate`, `CloseGate`). The script `ShopGate` sits on some of these gate objects (which ones is scene data; the debug console's `gates` lists them); it has only `OnCollisionEnter`.
+- `ShopGate.OnCollisionEnter` calls `iTween.Stop` on the gate for every hit by an object that is not tagged `Player`, such as the car or a thrown item, whichever way the gate moves. A gate that is opening stops where it is and stays half open; the game does not start the movement again.
+- With the fix `FixGateOpening.Keep` skips the method for every hit except one on a shop gate that is closing (`Store.gateObj` is the gate and `gateClosed` is set), where the stop keeps the gate from shutting on the hit object. A gate that is opening runs to its end. The town and home gates have no state that says whether they open or close; they are closed out of sight and opened for the player, so they never stop.

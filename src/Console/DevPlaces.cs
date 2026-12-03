@@ -249,11 +249,13 @@ namespace NorasJalopyMods
         static bool Spot(string kind, string who, string[] a, Vector3 from, ref Vector3 target, ref Vector3? face, ref string note, ref string error)
         {
             int n;
-            if (a.Length < 4 || !int.TryParse(a[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out n)) { error = "tp " + who + " " + kind + " <n>"; return false; }
+            bool crate = kind != "wreck";
+            if (a.Length < 4 || (crate ? DevWorld.CrateNumber(DevWorld.CrateList(), a[3]) < 0 : !int.TryParse(a[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out n))) { error = "tp " + who + " " + kind + (crate ? " <n>|free|locked" : " <n>"); return false; }
             Vector3 position;
             if (kind == "wreck")
             {
                 var list = DevWorld.WreckList();
+                n = int.Parse(a[3], CultureInfo.InvariantCulture);
                 if (n < 1 || n > list.Count) { error = list.Count == 0 ? "no wrecks in the scene" : "wreck 1.." + list.Count; return false; }
                 position = list[n - 1].transform.position;
                 note = ", " + list[n - 1].name;
@@ -261,6 +263,7 @@ namespace NorasJalopyMods
             else
             {
                 var list = DevWorld.CrateList();
+                n = DevWorld.CrateNumber(list, a[3]);
                 if (n < 1 || n > list.Count) { error = list.Count == 0 ? "no crates in the scene" : "crate 1.." + list.Count; return false; }
                 position = list[n - 1].Transform.position;
                 note = ", " + list[n - 1].Transform.name;

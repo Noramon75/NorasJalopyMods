@@ -8,8 +8,8 @@ One document per entity folder of `src/Game`: the game behavior the entity's mod
 | [driving.md](driving.md) | `src/Game/Driving` | Less slope braking, Minimum uphill speed, Less tipping in fast bends, High acceleration, No tilt in mid-air |
 | [border.md](border.md) | `src/Game/Border` | No border search, No border fines, Ignore stolen goods, Automatic passport handover, Automatic fine payment, Drive on after border control |
 | [route.md](route.md) | `src/Game/Route` | Automatic route selection, Close map after route selection, Route info, Reroll routes |
-| [world.md](world.md) | `src/Game/World` | World info, Door icons, Open all doors, Scrapyard gate always works, No illegal goods, Stolen goods stay, Weather, Fixed time of day, Longer view distance, ??? |
-| [loot.md](loot.md) | `src/Game/Loot` | Crate and wreck markers, Scrapyard parts, Fully stocked wrecks, Fix: Error in wreck generation |
+| [world.md](world.md) | `src/Game/World` | World info, Door icons, Open all doors, Scrapyard gate always works, No illegal goods, Stolen goods stay, Weather, Fixed time of day, Longer view distance, ???, Fix: Home storage after a theft, Fix: Gate stops opening when hit |
+| [loot.md](loot.md) | `src/Game/Loot` | Crate and wreck markers, Scrapyard parts, Fully stocked wrecks, Fix: Error in wreck generation, Fix: Empty crate does not unfold when opened |
 | [motel.md](motel.md) | `src/Game/Motel` | Motel room, Motel guests give money |
 | [home.md](home.md) | `src/Game/Home` | Silent alarm clock, Laika shop in Berlin |
 | [shops.md](shops.md) | `src/Game/Shops` | Shop stock switches (tyres, petrol cans, repair kits, water, oil, trade goods), Shops buy every good, Fix: Goods falling behind the shop counter |

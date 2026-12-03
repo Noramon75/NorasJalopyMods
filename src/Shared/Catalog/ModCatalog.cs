@@ -188,6 +188,8 @@ namespace NorasJalopyMods
             FixFuelLeakInfo.Info,
             FixPadItemSwitchInfo.Info,
             FixPadClickInfo.Info,
+            FixEmptyCrateInfo.Info,
+            FixGateOpeningInfo.Info,
             QolAutoDialogsInfo.Info,
             QolNoDialogsInfo.Infos[0],
             QolNoDialogsInfo.Infos[1],
