@@ -105,6 +105,7 @@ namespace NorasJalopyMods
         // Three-way: "game" (default), "half", "all".
         public const string ScrapyardParts = "ScrapyardParts";
         public const string WreckParts = "WreckParts";
+        public const string FullCrates = "FullCrates";
         public const string ScrapyardGate = "ScrapyardGate";
         public const string SlopeAssist = "SlopeAssist";
         public const string MinUphillSpeed = "MinUphillSpeed";

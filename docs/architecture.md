@@ -150,6 +150,7 @@ Counts are those of game 1.0; any other count aborts the patch.
 | Paint the whole car (`PaintWholeCar`) | `QolPaintWholeCar.Apply(this)` is called right after the only `stfld PaintCan::ammo` in `PaintCan.Update`, i.e. only on frames that paint ([game/car.md](game/car.md#paint-the-whole-car)) | 1 |
 | Scrapyard parts (`ScrapyardParts` = `game`, `half`, `all`) | in `ScrapYard.SpawnJunk`, `Random.Range(2, 4)` becomes `CheatScrapyardParts.ScrapCount(2, 4, this)` | 1 |
 | Scrapyard gate always works (`ScrapyardGate`) | in `ScrapYard.DefineLockSystem`, `Random.Range(0, 8)` becomes `CheatScrapyardGate.GateLock(0, 8, this)` | 1 |
+| Fully stocked crates (`FullCrates`) | in `BoxContents.SpawnContents`, `Random.Range(0, slots.Length)` becomes `CheatFullCrates.ItemCount` ([game/loot.md](game/loot.md#fully-stocked-crates)) | 1 |
 | Fully stocked wrecks (`WreckParts`) | in the seven `abandonCar.Spawn<Part>`, `Random.Range(0, 101)` becomes `CheatWreckParts.WreckRoll`; in `abandonCar.SpawnTyre`, the roll read for the first compare goes through `CheatWreckParts.WreckTyres` and is stored back | 7 + 1 |
 | Fix: Error in wreck generation (`WreckBootFix`) | in `abandonCar.SpawnBoot`, `call FixWreckBoot.BootLength` after each `ldfld bootSpawns; ldlen; conv.i4` that is followed by `ble` ([game/loot.md](game/loot.md#wrecks-fully-stocked-wrecks-fix-error-in-wreck-generation)) | 9 |
 | Fix: Item states in the save (`ItemStateSaveFix`) | prefix `FixItemStateSave.BeforeSave(this)` in `mainMenu.SaveInventory` ([game/items.md](game/items.md#fix-item-states-in-the-save)) | 1 |

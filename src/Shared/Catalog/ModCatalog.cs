@@ -242,6 +242,7 @@ namespace NorasJalopyMods
             CheatCarNeverDirtyInfo.Info,
             CheatScrapyardPartsInfo.Info,
             CheatWreckPartsInfo.Info,
+            CheatFullCratesInfo.Info,
             CheatOpenDoorsInfo.Info,
             CheatScrapyardGateInfo.Info,
             CheatLaikaBerlinInfo.Info,

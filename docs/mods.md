@@ -245,6 +245,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 
 | Mod | What it does |
 |---|---|
+| [Fully stocked crates](game/loot.md#fully-stocked-crates) | boxes and crates along the road are filled with goods to the top |
 | [Fully stocked wrecks](game/loot.md#wrecks-fully-stocked-wrecks-fix-error-in-wreck-generation) | wrecks have every engine part and four tyres |
 | [Scrapyard parts](game/loot.md#scrapyard-parts): game, half, all | how many shelf slots of the scrapyard hold a part |
 

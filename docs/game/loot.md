@@ -1,6 +1,6 @@
 # Loot
 
-Mods of what lies along the road (`src/Game/Loot`): Crate and wreck markers, Scrapyard parts, Fully stocked wrecks, Fix: Error in wreck generation, and Fix: Empty crate does not unfold when opened. Facts are derived from the code and the scene data of game 1.0. The scrapyard's gate is in [world.md](world.md#scrapyard-gate-always-works).
+Mods of what lies along the road (`src/Game/Loot`): Crate and wreck markers, Scrapyard parts, Fully stocked crates, Fully stocked wrecks, Fix: Error in wreck generation, and Fix: Empty crate does not unfold when opened. Facts are derived from the code and the scene data of game 1.0. The scrapyard's gate is in [world.md](world.md#scrapyard-gate-always-works).
 
 ## Crate and wreck markers
 
@@ -35,6 +35,16 @@ Source: `src/Game/Loot/CheatScrapyardParts.cs`, `src/Game/Loot/CheatScrapyardPar
 - Scene data: 60 slots (two per shelf place, at least 1.73 m apart) and 148 catalogue entries (air filters, batteries, carburettors, engine blocks, fuel tanks, ignition coils, water tanks).
 - Slot heights: 52 slots lie on two shelf-board heights (26 each); 4 sit 0.19 m below the boards and 4 are off the shelves. The game spawns every part as a dynamic body at the slot's position and rotation (`isTrigger = false`, `isKinematic = false`), all in one frame; with 2 or 3 parts they hardly ever touch.
 - Scrapyard parts: all fills the shelf slots, half half of them; game is the game's 2 or 3. The count goes through `CheatScrapyardParts.ScrapCount` (the call `Random.Range(2, 4)`), which first removes the 8 slots that are not on a board height (a slot needs 10 others within 0.1 m height). Without that filter parts lay on the aisle floor and in mid-air. Putting the parts to sleep at their spawn point does not help: the slots lie above the boards and turn the parts on their side, so the parts stay in mid-air; they need the physics to settle.
+
+## Fully stocked crates
+
+Source: `src/Game/Loot/CheatFullCrates.cs`, `src/Game/Loot/CheatFullCrates.Rules.cs`, `src/Game/Loot/CheatFullCrates.Patch.cs`.
+
+Behavior of the mod Fully stocked crates (`FullCrates`, Cheat > Loot) and the game code it relies on, from the code of game 1.0.
+
+- Every box and crate along the road (cardboard and wooden, free and locked) carries `BoxContents`, which picks one kind of goods in `Start` (`rndContents`, 0 alcohol to 5 munitions) and then rolls the number in `SpawnContents`: `itemsInBox = Random.Range(0, slots.Length)`; if that is 0, a roll of 0..99 adds one when it is at most 75; if it is below the number of slots, another roll adds one when it is at most 50. So a crate holds from 0 to all of its slots. The goods are spawned into the slots in order, alcohol at most 6, 3, or 1 by the box size (`boxSize` 2, 1, 0), the other goods up to the number of slots.
+- With the mod the first roll goes through `CheatFullCrates.ItemCount`, which returns the number of slots, so the crate is filled to the top (alcohol to its 6, 3, or 1). The game's roll and the two extra rolls are still drawn (`CheatFullCratesRules.Full` draws the extra rolls exactly when the game would), so the random sequence of the rest of the route, and with it the world, stays as without the mod. The kind of goods stays random.
+- The count is rolled when a crate spawns, with the road segment it lies on; a switch takes effect for the crates of segments built after it.
 
 ## Wrecks: Fully stocked wrecks, Fix: Error in wreck generation
 
