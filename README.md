@@ -38,7 +38,7 @@ Build the app (output in `src/Ui/bin/Release/net48`):
 dotnet build NorasJalopyMods.slnx -c Release -p:GameManaged="<path to the copy of Jalopy_Data/Managed>"
 ```
 
-Gate (build in Release and all tests; run it before every commit that changes code):
+Gate (the debug console build, then the build in Release and all tests; run it before every commit that changes code):
 
 ```bash
 scripts/gate.sh
@@ -55,7 +55,7 @@ scripts/package.sh
 - Both scripts pass their arguments to `dotnet`, for example `scripts/gate.sh -p:GameManaged=<path>`.
 - The version is `VersionPrefix`/`VersionSuffix` in `Directory.Build.props`; the window title shows it (`v2.0`, a preview `v2.0-prev`). A package build adds its build number (`v2.0 (Build: 84)`), counted up by every run of `scripts/package.sh` in the untracked file `.local/data/build-number`.
 - The patched game DLL must have a known hash (`src/Core/Patching/PatchInfo.cs`); when the hooks change, the tests print the new hash.
-- Debug console for local test builds only: `dotnet build src/Ui/NorasJalopyMods.csproj -c Release -p:DevConsole=true` builds the mod assembly with it and the app as `NorasJalopyMods-dev.exe` with `NorasJalopyMods.Game.dev.dll` (`src/Console`, [docs/dev-console.md](docs/dev-console.md)). Such a build must never be published; the gate checks that the normal Release build has no console.
+- Debug console for local test builds only: `dotnet build src/Ui/NorasJalopyMods.csproj -c Release -p:DevConsole=true` builds the mod assembly with it and the app as `NorasJalopyMods-dev.exe` with `NorasJalopyMods.Game.dev.dll` (`src/Console`, [docs/dev-console.md](docs/dev-console.md)). Such a build must never be published; the gate compiles it first and then checks that the normal Release build has no console.
 - The rebuilt Mono runtime is built outside this repository from Unity's Mono source and the patches in `third-party/unity-mono` ([docs/mono-runtime.md](docs/mono-runtime.md)); the build copies it from the MSBuild property `MonoRuntime` (default `.local/data/mono-runtime/mono.dll`) to `Mono/mono.dll` next to the app, and the package needs it. The installer tests also use a copy of the game's original `Jalopy_Data/Mono/mono.dll` (`GameMono`, default `.local/data/Mono/mono.dll`) and skip without the two files.
 - The app icon is made from the game's Steam artwork and is not in the repository; the build embeds the file in the MSBuild property `AppIcon` (default `.local/data/app.ico`) when it exists, otherwise the app has the default icon.
 

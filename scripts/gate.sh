@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Gate: builds everything in Release and runs the tests.
+#   - First the debug console build (-p:DevConsole=true, docs/dev-console.md), which only has to
+#     compile; the Release build after it replaces its output, so the tests see the Release build.
 #   - .NET 10 tests (tests/Core.Tests); the tests that need the original game DLL skip
 #     without a copy of Jalopy_Data/Managed (GameManaged, default .local/data/Managed).
 #   - On WSL with Windows PowerShell and the game copy: tests/Windows/Test-Windows.ps1
@@ -7,6 +9,7 @@
 # Usage: scripts/gate.sh [-p:GameManaged=<path>]
 set -euo pipefail
 cd "$(dirname "$0")/.."
+dotnet build src/Ui/NorasJalopyMods.csproj -c Release -p:DevConsole=true "$@"
 dotnet build NorasJalopyMods.slnx -c Release "$@"
 dotnet test --solution NorasJalopyMods.slnx -c Release --no-build "$@"
 
