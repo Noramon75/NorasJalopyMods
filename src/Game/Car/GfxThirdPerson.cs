@@ -25,6 +25,7 @@ namespace NorasJalopyMods
     // one of them. So every frame after the game (LateUpdate) the cursor gets a transparent
     // texture; when the view returns to the seat the active cursor object sets its own again
     // (its OnEnable), and the game's switching was never touched.
+    // Held items are not drawn in the outside views (ShowHeldItems).
     public static class GfxThirdPerson
     {
         public const string Key = "v";
@@ -160,6 +161,33 @@ namespace NorasJalopyMods
             bool hide = GfxThirdPerson.View != GfxThirdPerson.Seat && seated && !QolExtraButtons.GamePaused() && Screen.lockCursor;
             if (hide != cursorsHidden) { HideCursors(hide); }
             HoldLook(GfxThirdPerson.View == GfxThirdPerson.Bumper && seated);
+            Transform car = GfxThirdPerson.View != GfxThirdPerson.Seat ? ViewCar() : null;
+            bool reading = (!Screen.lockCursor && !QolExtraButtons.GamePaused()) || QolExtraButtons.BookOpen();
+            ShowHeldItems(car == null || !HasPose(car) || reading);
+        }
+
+        // Held items are drawn by a second camera below this one (PickUpCamera, layer "PickUp",
+        // which ObjectPickup gives an item in the hand), on top of the picture; it stays at the
+        // seat, so in the outside views the items floated in a corner of the screen. It is off
+        // while an outside view is shown and on again in the seat view. The travel book and the
+        // Laika manual are drawn by it too while they are read (MagazineLogic puts its pages on
+        // the layer), so it stays on while one is open and while the game has unlocked the
+        // cursor for something to click with the pointer (book, manual, letters).
+        Camera itemCamera;
+        bool itemsHidden;
+
+        void ShowHeldItems(bool show)
+        {
+            if (show != itemsHidden) { return; }
+            if (itemCamera == null)
+            {
+                Transform t = transform.Find("PickUpCamera");
+                itemCamera = t == null ? null : t.camera;
+                if (itemCamera == null) { return; }
+            }
+            itemCamera.enabled = show;
+            itemsHidden = !show;
+            Log(Level.Debug, "Camera views: held items " + (show ? "shown" : "hidden"));
         }
 
         // The look from the seat is what the outside views follow (yaw and pitch of mouse look).
@@ -321,6 +349,7 @@ namespace NorasJalopyMods
             if (cursorsHidden) { HideCursors(false); }
             HoldLook(false);
             HearSeat();
+            ShowHeldItems(true);
         }
 
         void OnPreCull()
