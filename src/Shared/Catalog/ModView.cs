@@ -7,10 +7,10 @@ namespace NorasJalopyMods
     // How the catalog is grouped for display: tabs in a fixed order (a tab without mods is left
     // out), in each tab one category per game entity, and per category its note and the keys a
     // "Select all" switches; the fixes switched together (ModCatalog.FixKeys) are one category
-    // "Fixes" whose "Select all" is their only switch. Categories and the mods in them are in
-    // alphabetical order, except the
-    // pinned mods, which come first with their category (Pre-compile: a setting for the whole
-    // game's code). The app's mod tabs are built from it; the game's menus use the same.
+    // "Bugs" whose one switch is "S.C.R.E.W. Bugs" and which lists them by area of the game
+    // (FixGroups). Categories and the mods in them are in alphabetical order, except the pinned
+    // mods, which come first with their category (Pre-compile: a setting for the whole game's
+    // code). The app's mod tabs are built from it; the game's menus use the same.
     public sealed class ModView
     {
         public static readonly ModTab[] Order = { ModTab.Fix, ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats, ModTab.Graphics, ModTab.Sound };
@@ -18,8 +18,42 @@ namespace NorasJalopyMods
         static readonly string[] Pinned = { ModKeys.PreCompile };
 
         // The fixes switched together (ModCatalog.FixKeys) form one category of their own, whatever
-        // game entity each fixes.
-        public const string FixesCategory = "Fixes";
+        // game entity each fixes. Switching a fix shows nothing in the game, so the category has a
+        // single switch (BugsName) and lists the fixes by area (FixGroups, the app's bug list).
+        public const string FixesCategory = "Bugs";
+
+        // The fixes' one switch: the initials of the five areas in their order (FixGroup).
+        public const string BugsName = "S.C.R.E.W. Bugs";
+
+        public const string BugsDescription = "Fixes bugs of the game, all together. The bug symbol lists them by area: Save, Car, Remaining, Economy, World.";
+
+        // The heading of an area in the bug list.
+        public static string GroupTitle(FixGroup group)
+        {
+            switch (group)
+            {
+                case FixGroup.Save: return "Save, menus, and story";
+                case FixGroup.Car: return "Car, driving, and parts";
+                case FixGroup.Remaining: return "Remaining";
+                case FixGroup.Economy: return "Economy, items, and motel";
+                case FixGroup.World: return "World, routes, and borders";
+                default: return group.ToString();
+            }
+        }
+
+        // The fixes by area in the order S, C, R, E, W, each area's fixes alphabetical; an area
+        // without a fix is left out.
+        public static List<KeyValuePair<FixGroup, List<ModInfo>>> FixGroups(IEnumerable<ModInfo> fixes)
+        {
+            var list = fixes.ToList();
+            var groups = new List<KeyValuePair<FixGroup, List<ModInfo>>>();
+            foreach (FixGroup group in new[] { FixGroup.Save, FixGroup.Car, FixGroup.Remaining, FixGroup.Economy, FixGroup.World })
+            {
+                var inGroup = list.Where(m => m.Group == group).OrderBy(m => m.Name, Alphabetical).ToList();
+                if (inGroup.Count > 0) { groups.Add(new KeyValuePair<FixGroup, List<ModInfo>>(group, inGroup)); }
+            }
+            return groups;
+        }
 
         // Notes shown at the top of a category, by tab and category.
         static readonly Dictionary<string, string> CategoryNotes = new Dictionary<string, string>

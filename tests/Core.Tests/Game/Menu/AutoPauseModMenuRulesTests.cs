@@ -16,7 +16,7 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
-        public void Every_mod_of_an_area_is_on_its_pages_once_and_no_column_is_too_long()
+        public void Every_mod_of_an_area_but_the_fixes_is_on_its_pages_once_and_no_column_is_too_long()
         {
             foreach (ModViewTab tab in View.Tabs)
             {
@@ -24,7 +24,7 @@ namespace NorasJalopyMods.Core.Tests
                 Assert.All(pages, p => Assert.InRange(p.Count, 1, 2));
                 Assert.All(pages.SelectMany(p => p), c => Assert.InRange(c[c.Count - 1].Row + 1, 1f, 19f));
                 var mods = pages.SelectMany(p => p).SelectMany(c => c).Where(i => i.Kind == ModMenuItemKind.Mod).Select(i => i.Mod.Key).ToList();
-                Assert.Equal(tab.Categories.SelectMany(c => c.Mods).Select(m => m.Key), mods);
+                Assert.Equal(tab.Categories.SelectMany(c => c.Mods).Where(m => !tab.IsSwitchless(m)).Select(m => m.Key), mods);
             }
         }
 
@@ -43,7 +43,7 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
-        public void The_fixes_are_one_category_with_select_all_below_its_header()
+        public void The_fixes_are_one_category_with_only_their_switch_below_its_header()
         {
             ModViewTab fixes = View.Tabs.Single(t => t.Tab == ModTab.Fix);
             Assert.Equal(Catalog.FixKeys.OrderBy(k => k), fixes.SelectAllKeys.OrderBy(k => k));
@@ -53,19 +53,21 @@ namespace NorasJalopyMods.Core.Tests
             Assert.DoesNotContain(fixes.Categories.Where(c => c != group).SelectMany(c => c.Mods), m => Catalog.IsBundledFix(m.Key));
             var items = AutoPauseModMenuRules.Pages(fixes, 19, 2).SelectMany(p => p).SelectMany(c => c).ToList();
             int row = items.FindIndex(i => i.Kind == ModMenuItemKind.SelectAll);
-            Assert.Equal("FIXES", items[row - 1].Header);
+            Assert.Equal("BUGS", items[row - 1].Header);
             Assert.Single(items, i => i.Kind == ModMenuItemKind.SelectAll);
+            // No row per fix: switching one shows nothing in the game; the app lists them.
+            Assert.DoesNotContain(items, i => i.Mod != null && Catalog.IsBundledFix(i.Mod.Key));
             Assert.All(View.Tabs.Where(t => t.Tab != ModTab.Fix), t => Assert.Empty(t.SelectAllKeys));
 
             ModSettings none = With();
-            Assert.Equal("Select all: Off", AutoPauseModMenuRules.SelectAllText(fixes, none));
+            Assert.Equal("S.C.R.E.W. Bugs: Off", AutoPauseModMenuRules.SelectAllText(fixes, none));
             Assert.Equal("1", AutoPauseModMenuRules.SelectAllNext(fixes, none));
             ModSettings all;
             Assert.Null(none.With(Catalog, fixes.SelectAllKeys[0], "1", out all));
-            Assert.Equal("Select all: On", AutoPauseModMenuRules.SelectAllText(fixes, all));
+            Assert.Equal("S.C.R.E.W. Bugs: On", AutoPauseModMenuRules.SelectAllText(fixes, all));
             Assert.Equal("0", AutoPauseModMenuRules.SelectAllNext(fixes, all));
             var partly = new ModSettings(new[] { fixes.SelectAllKeys[0] }, false);
-            Assert.Equal("Select all: Partly", AutoPauseModMenuRules.SelectAllText(fixes, partly));
+            Assert.Equal("S.C.R.E.W. Bugs: Partly", AutoPauseModMenuRules.SelectAllText(fixes, partly));
         }
 
         [Fact]
@@ -165,7 +167,7 @@ namespace NorasJalopyMods.Core.Tests
             {
                 var items = AutoPauseModMenuRules.Pages(tab, 22, 2, false).SelectMany(p => p).SelectMany(c => c).ToList();
                 Assert.DoesNotContain(items, i => i.Kind == ModMenuItemKind.Slider);
-                Assert.Equal(tab.Categories.SelectMany(c => c.Mods).Select(m => m.Key), items.Where(i => i.Kind == ModMenuItemKind.Mod).Select(i => i.Mod.Key));
+                Assert.Equal(tab.Categories.SelectMany(c => c.Mods).Where(m => !tab.IsSwitchless(m)).Select(m => m.Key), items.Where(i => i.Kind == ModMenuItemKind.Mod).Select(i => i.Mod.Key));
             }
         }
 

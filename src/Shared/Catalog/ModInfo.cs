@@ -16,6 +16,11 @@ namespace NorasJalopyMods
         public string Reason { get; }
     }
 
+    // The areas of the game the fixes are grouped by, in the order the app lists them (S.C.R.E.W.):
+    // save game, menus, and story; car, driving, and parts; the remaining scripts; economy, items,
+    // and the motel; world, routes, and borders. None for every mod that is not a bundled fix.
+    public enum FixGroup { None, Save, Car, Remaining, Economy, World }
+
     // Colour of a three-way switch position: grey (the game's behavior), amber, green, red.
     public enum SwitchTone { Off, Partial, On, Red }
 
@@ -93,5 +98,7 @@ namespace NorasJalopyMods
         // When a change made in the running game takes effect (the in-game menu and the debug console
         // show it); the app's changes always take effect at the next game start.
         public ModApplies Applies { get; set; }
+        // The area a fix switched with the others is listed under (ModView.FixGroups).
+        public FixGroup Group { get; set; }
     }
 }

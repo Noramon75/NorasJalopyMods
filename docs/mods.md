@@ -10,26 +10,43 @@ The mods of Noras Jalopy Mods for Jalopy 1.0, by tab of the app and, inside a ta
 |---|---|
 | [Pre-compile game code](game/menu.md#pre-compile-game-code) | can make the game faster overall; the game start takes about 5 seconds longer |
 
-### Fixes
+### Bugs
 
-The fixes are switched together: one "Select all" switches all of them on or off, in the app and in the mod menus of the game.
+The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of them on or off, in the app and in the mod menus of the game. The app lists them behind the bug symbol next to that switch, by area of the game in the order of the initials: Save, Car, Remaining, Economy, World; the mod menus of the game show only the switch, since a fix shows nothing in the game.
+
+#### Save, menus, and story
+
+| Mod | What it does |
+|---|---|
+| [Fix: Flickering lights option for the headlight](game/car.md#fix-flickering-lights-option-for-the-headlight) | the game's option to prevent flickering lights also stops the right headlight flickering when the headlights are switched on |
+| [Fix: Item states in the save](game/items.md#fix-item-states-in-the-save) | items in the boot, on the roof rack, and in the home storage load with the condition, fill level, and charge of the last save; the game gives them those of the session's first save |
+| [Fix: Oil mix when skipping the tutorial](game/menu.md#fix-oil-mix-when-skipping-the-tutorial) | a new game started with Skip Tutorial gets the optimal oil mix in the tank, not the rich one |
+| [Fix: Original carburettor in the save](game/car.md#fix-original-carburettor-in-the-save) | the carburettor keeps whether it is the car's original part after loading, as the other parts do (counts for the Purist achievement) |
+| [Fix: Removed tyres in the save](game/car.md#fix-removed-tyres-in-the-save) | a tyre taken off the car stays off after loading (the car stands on bricks there); the game puts a new one back |
+
+#### Car, driving, and parts
+
+| Mod | What it does |
+|---|---|
+| [Fix: Error with a flat battery](game/car.md#fix-error-with-a-flat-battery) | a flat battery with the engine off no longer causes an error in the battery's check |
+| [Fix: Heavier car uses more fuel](game/car.md#fix-heavier-car-uses-more-fuel) | fixes the game making a heavier car use less fuel: weight now costs range |
+| [Fix: Odometer](game/car.md#fix-odometer) 🏆 | fixes the odometer at high total distances (green trophy: It's a Classic) |
+| [Fix: Water tank wear warning](game/car.md#fix-water-tank-wear-warning) | a worn water tank shows the orange warning on the digital dash and keeps it; the game turns it back to green |
+
+#### Economy, items, and motel
+
+| Mod | What it does |
+|---|---|
+| [Fix: Basket full after selling](game/items.md#fix-basket-full-after-selling) | a shop basket whose contents were sold at a shop counter takes items again; the game keeps counting it as full until the next load |
+| [Fix: Goods falling behind the shop counter](game/shops.md#fix-goods-falling-behind-the-shop-counter) | an invisible wall along the back of the market counter keeps traded goods on it; the game lets them fall behind it, out of reach |
+
+#### World, routes, and borders
 
 | Mod | What it does |
 |---|---|
 | [Fix: Error in wreck generation](game/loot.md#wrecks-fully-stocked-wrecks-fix-error-in-wreck-generation) | about one wreck in 16 no longer loses its tyres and licence plate to a game error |
-| [Fix: Error with a flat battery](game/car.md#fix-error-with-a-flat-battery) | a flat battery with the engine off no longer causes an error in the battery's check |
-| [Fix: Flickering lights option for the headlight](game/car.md#fix-flickering-lights-option-for-the-headlight) | the game's option to prevent flickering lights also stops the right headlight flickering when the headlights are switched on |
-| [Fix: Heavier car uses more fuel](game/car.md#fix-heavier-car-uses-more-fuel) | fixes the game making a heavier car use less fuel: weight now costs range |
-| [Fix: Item states in the save](game/items.md#fix-item-states-in-the-save) | items in the boot, on the roof rack, and in the home storage load with the condition, fill level, and charge of the last save; the game gives them those of the session's first save |
-| [Fix: Basket full after selling](game/items.md#fix-basket-full-after-selling) | a shop basket whose contents were sold at a shop counter takes items again; the game keeps counting it as full until the next load |
-| [Fix: Goods falling behind the shop counter](game/shops.md#fix-goods-falling-behind-the-shop-counter) | an invisible wall along the back of the market counter keeps traded goods on it; the game lets them fall behind it, out of reach |
-| [Fix: Odometer](game/car.md#fix-odometer) 🏆 | fixes the odometer at high total distances (green trophy: It's a Classic) |
-| [Fix: Oil mix when skipping the tutorial](game/menu.md#fix-oil-mix-when-skipping-the-tutorial) | a new game started with Skip Tutorial gets the optimal oil mix in the tank, not the rich one |
-| [Fix: Original carburettor in the save](game/car.md#fix-original-carburettor-in-the-save) | the carburettor keeps whether it is the car's original part after loading, as the other parts do (counts for the Purist achievement) |
-| [Fix: Removed tyres in the save](game/car.md#fix-removed-tyres-in-the-save) | a tyre taken off the car stays off after loading (the car stands on bricks there); the game puts a new one back |
 | [Fix: Roof rack baskets for the Bootlegger achievement](game/border.md#fix-roof-rack-baskets-for-the-bootlegger-achievement) 🏆 | wine in baskets on the roof rack counts for the Bootlegger achievement, and wine in the boot's baskets counts once; the game counts the boot's baskets twice and never the roof's (green trophy: Bootlegger) |
 | [Fix: Roof rack baskets in the border search](game/border.md#fix-roof-rack-baskets-in-the-border-search) | the border search looks into the baskets on the roof rack and counts the baskets in the boot once; the game searches the boot's baskets twice (twice the fine) and never the roof's |
-| [Fix: Water tank wear warning](game/car.md#fix-water-tank-wear-warning) | a worn water tank shows the orange warning on the digital dash and keeps it; the game turns it back to green |
 
 ## QoL
 

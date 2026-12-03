@@ -7,7 +7,8 @@ namespace NorasJalopyMods
 {
     // What a row of the in-game mod menu holds: a category header, a mod's switch, the hour
     // slider of a switch with a list (Fixed time of day), which takes the row below its switch, or
-    // the "Select all" of the fixes (ModViewTab.SelectAllKeys), right below their header.
+    // the one switch of the fixes ("S.C.R.E.W. Bugs", ModViewTab.SelectAllKeys), right below their
+    // header and instead of a row per fix.
     public enum ModMenuItemKind { Header, Mod, Slider, SelectAll }
 
     public sealed class ModMenuItem
@@ -66,13 +67,14 @@ namespace NorasJalopyMods
             next();
             foreach (ModViewCategory category in tab.Categories)
             {
-                var units = category.Mods.Select(m => Unit(m, sliders)).ToList();
-                // The fixes' category: its "Select all" row right below its header.
+                // The fixes' category: only its one switch below its header. Switching a fix shows
+                // nothing in the game, so the menu does not list them (the app does).
                 int all = category.Mods.All(tab.IsSwitchless) ? 1 : 0;
+                var units = all == 1 ? new List<List<ModMenuItem>>() : category.Mods.Select(m => Unit(m, sliders)).ToList();
                 int need = 1 + all + units.Sum(u => u.Count);
                 string header = category.Name.ToUpperInvariant();
                 if (column.Count > 0 && used + HeaderGap + need > rows && need <= rows) { next(); }
-                if (column.Count > 0 && used + HeaderGap + 1 + all + units[0].Count > rows) { next(); }
+                if (column.Count > 0 && used + HeaderGap + 1 + all + (units.Count > 0 ? units[0].Count : 0) > rows) { next(); }
                 add(new ModMenuItem(ModMenuItemKind.Header, header, null));
                 if (all == 1) { add(new ModMenuItem(ModMenuItemKind.SelectAll, null, null)); }
                 foreach (var unit in units)
@@ -211,20 +213,18 @@ namespace NorasJalopyMods
             return text;
         }
 
-        public const string SelectAll = "Select all";
+        // Shown while the pointer is on the fixes' switch.
+        public const string SelectAllDescription = "Switches all bug fixes on or off together; the app lists them.";
 
-        // Shown when a fix's row is clicked: the fixes have no switch of their own.
-        public const string SwitchlessText = "The fixes are switched together: Select all above them.";
+        // Shown after the fixes' switch was clicked: they take effect at different times.
+        public const string BugsAppliesText = "Most fixes act at once, some at the next load or for new places.";
 
-        // Shown while the pointer is on the "Select all" row.
-        public const string SelectAllDescription = "Switches all fixes on or off together.";
-
-        // The "Select all" row: On when all its mods are on, Off when none is, Partly otherwise
-        // (only from a mods.ini edited by hand: the app and the menus switch them together).
+        // The fixes' switch: On when all of them are on, Off when none is, Partly otherwise (only
+        // from a mods.ini edited by hand: the app and the menus switch them together).
         public static string SelectAllText(ModViewTab tab, ModSettings settings)
         {
             int on = tab.SelectAllKeys.Count(settings.Selected.Contains);
-            return SelectAll + ": " + (on == tab.SelectAllKeys.Count ? On : on == 0 ? Off : "Partly");
+            return ModView.BugsName + ": " + (on == tab.SelectAllKeys.Count ? On : on == 0 ? Off : "Partly");
         }
 
         // The mods.ini value a click on "Select all" applies to its mods (ModSettings.With switches

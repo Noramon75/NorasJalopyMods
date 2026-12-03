@@ -141,13 +141,33 @@ try {
   $modChecks = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Tag -is [NorasJalopyMods.ModInfo] })
   $catalogMods = @([NorasJalopyMods.ModCatalog]::Current.Mods)
   $switchMods = @($catalogMods | Where-Object { -not $_.HasOptions })
-  # The fixes have no switch of their own (one Select all at the top of their tab): their names
-  # are labels.
+  # The fixes have no switch of their own: one switch "S.C.R.E.W. Bugs" in the group Bugs, and a
+  # bug symbol whose dialog lists them by area, names as labels.
   $fixKeys = @([NorasJalopyMods.ModCatalog]::Current.FixKeys)
   $fixNames = @($catalogMods | Where-Object { $fixKeys -contains $_.Key } | ForEach-Object { $_.Name })
-  $fixLabels = @(All $main | Where-Object { $_ -is [Windows.Forms.Label] -and $fixNames -contains $_.Text })
   Check ($modChecks.Count -eq $switchMods.Count - $fixKeys.Count -and $fixKeys.Count -gt 0) "main window has one switch per on/off mod except the fixes ($($modChecks.Count))"
-  Check ($fixLabels.Count -eq $fixKeys.Count) "each fix is listed by name without a switch ($($fixLabels.Count))"
+  $mainFixLabels = @(All $main | Where-Object { $_ -is [Windows.Forms.Label] -and $fixNames -contains $_.Text })
+  Check ($mainFixLabels.Count -eq 0) "the main window does not list the fixes ($($mainFixLabels.Count))"
+  $bugButtons = @(All $main | Where-Object { $_ -is [Windows.Forms.Button] -and $_.AccessibleName -eq 'List of the bug fixes' })
+  Check ($bugButtons.Count -eq 1 -and $bugButtons[0].Tag -is [Windows.Forms.Form]) 'the group Bugs has one bug symbol with its dialog'
+  $bugDialog = $bugButtons[0].Tag
+  $areas = @(All $bugDialog | Where-Object { $_ -is [Windows.Forms.GroupBox] } | ForEach-Object { $_.Text })
+  $fixLabels = @(All $bugDialog | Where-Object { $_ -is [Windows.Forms.Label] -and $fixNames -contains $_.Text })
+  $areaOrder = @('Save, menus, and story', 'Car, driving, and parts', 'Remaining', 'Economy, items, and motel', 'World, routes, and borders')
+  Check (($areas -join '|') -eq (@($areaOrder | Where-Object { $areas -contains $_ }) -join '|') -and $areas.Count -ge 3) "the bug list has its areas in the order S, C, R, E, W ($($areas -join ', '))"
+  Check ($fixLabels.Count -eq $fixKeys.Count) "the bug list names each fix once without a switch ($($fixLabels.Count))"
+  Check (@(All $bugDialog | Where-Object { $_ -is [Windows.Forms.CheckBox] }).Count -eq 0) 'the bug list has no switches'
+  # Opened, the list stands at its start (the focus is on the anchor at the top, not on the first
+  # "?" further down), and scrolled to its end the last box shows its bottom line.
+  $bugDialog.StartPosition = 'Manual'; $bugDialog.Location = New-Object Drawing.Point -5000, -5000
+  $bugDialog.Show(); [Windows.Forms.Application]::DoEvents()
+  $bugFlow = @(All $bugDialog | Where-Object { $_ -is [Windows.Forms.FlowLayoutPanel] -and $_.AutoScroll })[0]
+  Check ($bugFlow.VerticalScroll.Value -eq 0) "the bug list opens at its start (scrolled $($bugFlow.VerticalScroll.Value))"
+  $bugFlow.AutoScrollPosition = New-Object Drawing.Point 0, $bugFlow.DisplayRectangle.Height
+  [Windows.Forms.Application]::DoEvents()
+  $lastBox = @($bugFlow.Controls | Where-Object { $_ -is [Windows.Forms.GroupBox] })[-1]
+  Check ($lastBox.Bottom -lt $bugFlow.ClientSize.Height) "the bug list's last box ends inside the list ($($lastBox.Bottom) of $($bugFlow.ClientSize.Height))"
+  $bugDialog.Hide()
   # The town list of Port to city is not a mod: it carries no mod tag.
   $choices = @(All $main | Where-Object { $_ -is [Windows.Forms.ComboBox] -and $_.Tag -ne $null })
   $threeWays = @(All $main | Where-Object { $_.GetType().Name -eq 'ThreeWaySwitch' })
@@ -164,7 +184,7 @@ try {
   $allMods = @($catalogMods | Where-Object { (-not $_.HasOptions -or @($_.Options | Where-Object { "$($_.Tone)" -eq 'On' }).Count -gt 0) -and -not $_.Inverted -and -not $_.KeepOne -and $fixKeys -notcontains $_.Key })
   $multi = @($allMods | Group-Object { "$($_.Tab)/$($_.Category)" } | Where-Object { $_.Count -gt 1 })
   $allSwitches = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Text -eq 'Select all' })
-  Check ($allSwitches.Count -eq $multi.Count + 1) "one Select all per category with several mods, and one for the fixes ($($allSwitches.Count))"
+  Check ($allSwitches.Count -eq $multi.Count) "one Select all per category with several mods ($($allSwitches.Count))"
   # The category Car of the tab Cheat: Car never dirty and the five no-wear switches.
   function GroupOf($c) { while ($c -ne $null -and -not ($c -is [Windows.Forms.GroupBox])) { $c = $c.Parent }; $c }
   $noWear = @($modChecks | Where-Object { "$($_.Tag.Tab)" -eq 'Cheats' -and $_.Tag.Category -eq 'Car' })
@@ -197,13 +217,14 @@ try {
   Check ($fixedCombo -ne $null -and $fixedSwitch -ne $null -and $fixedCombo.Items.Count -eq 24 -and -not $fixedCombo.Enabled) "Fixed time of day: switch plus a list of 24 hours, the list off while the switch is off ($($fixedCombo.Text))"
   $fixedSwitch.Checked = $true
   Check ($fixedCombo.Enabled -and $fixedCombo.Text -eq '12:00') "switching Fixed time of day on enables the hour list ($($fixedCombo.Text))"
-  # The fixes' Select all: the one in the group Fixes.
-  $fixesAll = @($allSwitches | Where-Object { (GroupOf $_).Text -eq 'Fixes' })[0]
+  # The fixes' one switch, in the group Bugs.
+  $fixesAll = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Text -eq 'S.C.R.E.W. Bugs' })[0]
+  Check ($fixesAll -ne $null -and (GroupOf $fixesAll).Text -eq 'Bugs' -and $fixesAll.Font.Bold) 'the group Bugs has the bold switch S.C.R.E.W. Bugs' 
   # Cheat > Loot's Select all above switched Fully stocked wrecks on and off: it requires the
   # wreck fix, which brought all fixes, and they stay on.
   Check ($fixesAll -ne $null -and $fixesAll.CheckState -eq 'Checked') 'a required fix brought all fixes on'
   $onClick.Invoke($fixesAll, @([EventArgs]::Empty)) | Out-Null
-  Check ($fixesAll.CheckState -eq 'Unchecked') 'Select all switches all fixes off'
+  Check ($fixesAll.CheckState -eq 'Unchecked') 'S.C.R.E.W. Bugs switches all fixes off'
   $onClick.Invoke($fixesAll, @([EventArgs]::Empty)) | Out-Null
   Check ($fixesAll.CheckState -eq 'Checked') 'a second click switches all fixes on'
   $onClick.Invoke($fixesAll, @([EventArgs]::Empty)) | Out-Null
@@ -252,13 +273,19 @@ try {
         $bmp.Dispose()
       }
     }
+    $bugDialog.Show(); [Windows.Forms.Application]::DoEvents()
+    $bmp = New-Object Drawing.Bitmap $bugDialog.Width, $bugDialog.Height
+    $bugDialog.DrawToBitmap($bmp, (New-Object Drawing.Rectangle 0, 0, $bugDialog.Width, $bugDialog.Height))
+    $bmp.Save((Join-Path $PictureDir 'bug-list.png'))
+    $bmp.Dispose()
+    $bugDialog.Hide()
     $bmp = New-Object Drawing.Bitmap $pathForm.Width, $pathForm.Height
     $pathForm.DrawToBitmap($bmp, (New-Object Drawing.Rectangle 0, 0, $pathForm.Width, $pathForm.Height))
     $bmp.Save((Join-Path $PictureDir 'game-path.png'))
     $bmp.Dispose()
     Write-Output "pictures in $PictureDir"
   }
-  $main.Close(); $pathForm.Close(); $main.Dispose(); $pathForm.Dispose()
+  $bugDialog.Dispose(); $main.Close(); $pathForm.Close(); $main.Dispose(); $pathForm.Dispose()
 } finally {
   Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
 }

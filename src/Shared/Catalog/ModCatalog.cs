@@ -32,6 +32,13 @@ namespace NorasJalopyMods
                     throw new ArgumentException($"{m.Key}: a three-way switch needs exactly the positions 0, 1, and 2");
                 }
             }
+            // Every bundled fix is listed under one area of the game; no other mod has one.
+            foreach (var m in Mods)
+            {
+                bool bundled = IsBundledFix(m.Key);
+                if (bundled && m.Group == FixGroup.None) { throw new ArgumentException($"{m.Key}: a fix needs its group"); }
+                if (!bundled && m.Group != FixGroup.None) { throw new ArgumentException($"{m.Key}: only the bundled fixes have a group"); }
+            }
         }
 
         public IList<ModInfo> Mods { get; }

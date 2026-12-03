@@ -81,7 +81,7 @@ namespace NorasJalopyMods
         {
             public int Page;
             public ModInfo Mod;
-            // The "Select all" row of this area (Mod null).
+            // The fixes' one switch ("S.C.R.E.W. Bugs") of this area (Mod null).
             public ModViewTab All;
             public MenuRow Row;
             public MenuSlider Slider;
@@ -328,7 +328,6 @@ namespace NorasJalopyMods
 
         void Clicked(ModInfo mod)
         {
-            if (ModCatalog.Current.IsBundledFix(mod.Key)) { SetStatus(message = AutoPauseModMenuRules.SwitchlessText); return; }
             ModSettings settings = Settings.Current();
             string blocked = AutoPauseModMenuRules.Blocked(ModCatalog.Current, mod, settings);
             if (blocked != null) { SetStatus(message = blocked); return; }
@@ -336,12 +335,12 @@ namespace NorasJalopyMods
             Change(mod, value);
         }
 
-        // "Select all": every fix on or off (ModSettings.With switches them all through one key).
+        // "S.C.R.E.W. Bugs": every fix on or off (ModSettings.With switches them all through one key).
         void SelectAllClicked(ModViewTab tab)
         {
             string value = AutoPauseModMenuRules.SelectAllNext(tab, Settings.Current());
             string refused = Settings.Apply(tab.SelectAllKeys[0], value);
-            message = refused != null ? "Not changed: " + refused : AutoPauseModMenuRules.SelectAllText(tab, Settings.Current()) + ". Each fix takes effect as its row says.";
+            message = refused != null ? "Not changed: " + refused : AutoPauseModMenuRules.SelectAllText(tab, Settings.Current()) + ". " + AutoPauseModMenuRules.BugsAppliesText;
             Log(Level.Info, "mod menu: fixes=" + value + (refused != null ? " refused: " + refused : ""));
             SetStatus(message);
             Refresh();

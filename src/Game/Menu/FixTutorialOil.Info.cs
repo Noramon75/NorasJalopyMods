@@ -5,7 +5,7 @@ namespace NorasJalopyMods
     {
         internal static readonly ModInfo Info = new ModInfo
         {
-            Key = ModKeys.TutorialOilFix, Name = "Fix: Oil mix when skipping the tutorial", Tab = ModTab.Fix, Category = "Menu",
+            Key = ModKeys.TutorialOilFix, Name = "Fix: Oil mix when skipping the tutorial", Tab = ModTab.Fix, Category = "Menu", Group = FixGroup.Save,
             Description = "A new game started with Skip Tutorial gets the optimal oil mix in the tank instead of the rich one.",
             // Acts when Skip Tutorial is clicked on the title screen.
             Applies = ModApplies.Now,

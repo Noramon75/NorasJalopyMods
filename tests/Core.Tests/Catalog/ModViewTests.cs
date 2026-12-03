@@ -44,6 +44,38 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
+        public void The_bug_list_groups_every_fix_by_area_in_the_order_s_c_r_e_w()
+        {
+            var fixes = ModCatalog.Current.FixKeys.Select(ModCatalog.Current.Find).ToList();
+            var groups = ModView.FixGroups(fixes);
+            Assert.Equal(fixes.Count, groups.Sum(g => g.Value.Count));
+            var order = new[] { FixGroup.Save, FixGroup.Car, FixGroup.Remaining, FixGroup.Economy, FixGroup.World };
+            var shown = groups.Select(g => g.Key).ToList();
+            Assert.Equal(order.Where(shown.Contains), shown);
+            Assert.All(groups, g => Assert.Equal(g.Value.Select(m => m.Name).OrderBy(n => n, StringComparer.OrdinalIgnoreCase), g.Value.Select(m => m.Name)));
+            Assert.Equal("S.C.R.E.W. Bugs", ModView.BugsName);
+            Assert.Equal("SCREW", new string(order.Select(g => ModView.GroupTitle(g)[0]).ToArray()));
+        }
+
+        [Fact]
+        public void An_area_without_a_fix_is_left_out_of_the_bug_list()
+        {
+            var save = new ModInfo { Key = "A", Name = "Fix: A", Group = FixGroup.Save };
+            var world = new ModInfo { Key = "B", Name = "Fix: B", Group = FixGroup.World };
+            Assert.Equal(new[] { FixGroup.Save, FixGroup.World }, ModView.FixGroups(new[] { world, save }).Select(g => g.Key));
+        }
+
+        [Fact]
+        public void Every_fix_has_a_group_and_no_other_mod_has_one()
+        {
+            Assert.All(ModCatalog.Current.Mods, m => Assert.Equal(ModCatalog.Current.IsBundledFix(m.Key), m.Group != FixGroup.None));
+            var fix = new ModInfo { Key = "F", Name = "Fix: F", Tab = ModTab.Fix };
+            Assert.Throws<ArgumentException>(() => new ModCatalog(new[] { fix }));
+            var qol = new ModInfo { Key = "Q", Name = "Q", Tab = ModTab.QualityOfLife, Group = FixGroup.Car };
+            Assert.Throws<ArgumentException>(() => new ModCatalog(new[] { qol }));
+        }
+
+        [Fact]
         public void Weather_sits_in_world_with_its_note_and_outside_select_all()
         {
             ModViewCategory world = View.Tabs.Single(t => t.Tab == ModTab.Cheats).Categories.Single(c => c.Name == "World");

@@ -9,7 +9,8 @@ namespace NorasJalopyMods.App
 {
     // The mod tabs of the main window, built from the catalog: one tab per ModTab with mods (a tab
     // without mods is not shown), a group per category with its note and "Select all" (the group
-    // Fixes: its "Select all" is the only switch, ModViewTab.IsSwitchless), and per mod
+    // Bugs: one switch "S.C.R.E.W. Bugs" for all fixes and a bug symbol that opens the list of
+    // them by area, BugsDialog), and per mod
     // its control (switch, three-way switch, drop-down list, or switch with list) with warning
     // sign, trophy, "?", and description. The form keeps the selection logic and reads the state
     // of the controls through Boxes, AllBoxes, and Choices.
@@ -85,6 +86,13 @@ namespace NorasJalopyMods.App
                     {
                         inner.Controls.Add(new Label { Text = viewCategory.Note, AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(3, 3, 3, 6) });
                     }
+                    if (viewCategory.SelectAllKeys.Count > 0 && viewCategory.Mods.All(viewTab.IsSwitchless))
+                    {
+                        AddBugs(inner, viewCategory);
+                        group.Controls.Add(inner);
+                        flow.Controls.Add(group);
+                        continue;
+                    }
                     if (viewCategory.SelectAllKeys.Count > 0)
                     {
                         var keys = viewCategory.SelectAllKeys.ToList();
@@ -110,15 +118,7 @@ namespace NorasJalopyMods.App
                         };
                         box.CheckedChanged += (s, e) => changed();
                         Boxes[mod.Key] = box;
-                        if (viewTab.IsSwitchless(mod))
-                        {
-                            // A fix: its switch holds the state for the form's logic but is not
-                            // shown; the group's "Select all" sets it. The name stands where the
-                            // switch's text would.
-                            var name = new Label { Text = mod.Name, Font = NameFont, AutoSize = true, Margin = new Padding(3 + ToggleSwitch.TextIndent(NameFont), 3, 3, described ? 0 : 6) };
-                            inner.Controls.Add(WithHelp(name, mod));
-                        }
-                        else { inner.Controls.Add(WithHelp(box, mod)); }
+                        inner.Controls.Add(WithHelp(box, mod));
                         if (described)
                         {
                             // The warning text is in the tooltip only.
@@ -141,9 +141,92 @@ namespace NorasJalopyMods.App
             }
         }
 
+        // The category Bugs: the one switch for all fixes (it is a "Select all" for the form's logic),
+        // the bug symbol, and the description. Each fix keeps a switch that holds its state for the
+        // form's logic but is not shown; the bug symbol opens the list of the fixes (BugsDialog).
+        void AddBugs(FlowLayoutPanel inner, ModViewCategory category)
+        {
+            var keys = category.SelectAllKeys.ToList();
+            var all = new ToggleSwitch { Text = ModView.BugsName, AutoCheck = false, ThreeState = true, Margin = Padding.Empty, Font = new Font(NameFont, FontStyle.Bold) };
+            all.Click += (s, e) => toggleAll(keys);
+            AllBoxes[all] = keys;
+            foreach (var mod in category.Mods)
+            {
+                var box = new ToggleSwitch { Text = mod.Name, Font = NameFont, Tag = mod };
+                box.CheckedChanged += (s, e) => changed();
+                Boxes[mod.Key] = box;
+            }
+            var line = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, Margin = new Padding(3, 3, 3, 0) };
+            line.Controls.Add(all);
+            var bugs = new BugButton { AccessibleName = "List of the bug fixes", Height = all.GetPreferredSize(Size.Empty).Height, Margin = new Padding(0, 0, 3, 0), TabStop = true };
+            tips.SetToolTip(bugs, "List of the bug fixes");
+            // Built once with the tab: the list only shows the catalog, its state is the switch's.
+            var dialog = BugsDialog(category.Mods);
+            bugs.Tag = dialog;
+            bugs.Click += (s, e) => dialog.ShowDialog(owner);
+            line.Controls.Add(bugs);
+            inner.Controls.Add(line);
+            inner.Controls.Add(new Label
+            {
+                Text = ModView.BugsDescription,
+                AutoSize = true, ForeColor = SystemColors.GrayText,
+                Margin = new Padding(3 + ToggleSwitch.TextIndent(NameFont), 0, 3, 6),
+            });
+        }
+
+        // The list of the fixes, one box per area of the game (ModView.FixGroups) as the tabs show
+        // their categories: each fix with its name, signs, "?", and description, without a switch.
+        Form BugsDialog(IEnumerable<ModInfo> fixes)
+        {
+            var dialog = new Form
+            {
+                Text = ModView.BugsName, Font = Font, StartPosition = FormStartPosition.CenterParent, ShowInTaskbar = false,
+                MinimizeBox = false, MaximizeBox = false, FormBorderStyle = FormBorderStyle.Sizable, Icon = owner.Icon,
+                Size = new Size(owner.Width * 9 / 10, owner.Height * 9 / 10), MinimumSize = new Size(400, 300),
+            };
+            // The list looks like the tabs: their light background, and the margin outside the
+            // scrolling panel, since AutoScroll leaves a panel's bottom padding out of the scroll range
+            // and so cut off the last box's bottom line.
+            var pane = new Panel { Dock = DockStyle.Fill, Padding = new Padding(6), BackColor = SystemColors.Window };
+            var flow = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true };
+            // A form gives the focus to its first selectable control, here the first "?" (in the box
+            // Car, since no Save fix has help), and the panel scrolled to it; the anchor at the top
+            // takes the focus instead, so the list opens at its start.
+            var anchor = new FocusAnchor();
+            flow.Controls.Add(anchor);
+            dialog.Shown += (s, e) => { dialog.ActiveControl = anchor; flow.AutoScrollPosition = Point.Empty; };
+            foreach (var area in ModView.FixGroups(fixes))
+            {
+                var group = new GroupBox { Text = ModView.GroupTitle(area.Key), AutoSize = true, AutoSizeMode = AutoSizeMode.GrowOnly, Padding = new Padding(8, 4, 8, 4) };
+                var inner = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Dock = DockStyle.Fill };
+                foreach (var mod in area.Value)
+                {
+                    bool described = !string.IsNullOrEmpty(mod.Description);
+                    var name = new Label { Text = mod.Name, Font = NameFont, AutoSize = true, Margin = new Padding(3, 3, 3, described ? 0 : 6) };
+                    inner.Controls.Add(WithHelp(name, mod, dialog));
+                    if (described)
+                    {
+                        inner.Controls.Add(new Label { Text = mod.Description, AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(3, 0, 3, 6) });
+                    }
+                }
+                group.Controls.Add(inner);
+                flow.Controls.Add(group);
+            }
+            var close = new Button { Text = "Close", DialogResult = DialogResult.OK, AutoSize = true, Anchor = AnchorStyles.Right };
+            var bottom = new FlowLayoutPanel { Dock = DockStyle.Bottom, FlowDirection = FlowDirection.RightToLeft, AutoSize = true, Padding = new Padding(6) };
+            bottom.Controls.Add(close);
+            dialog.AcceptButton = close;
+            dialog.CancelButton = close;
+            flow.SizeChanged += (s, e) => FillWidth(flow);
+            pane.Controls.Add(flow);
+            dialog.Controls.Add(pane);
+            dialog.Controls.Add(bottom);
+            return dialog;
+        }
+
         // The switch, followed by the warning sign (its text in the sign's own
         // tooltip) and a "?" that shows the mod's help text (for example the default keys).
-        Control WithHelp(Control box, ModInfo mod)
+        Control WithHelp(Control box, ModInfo mod, IWin32Window helpOwner = null)
         {
             if (!mod.Warning && string.IsNullOrEmpty(mod.Help) && string.IsNullOrEmpty(mod.Achievements)) { return box; }
             var line = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, Margin = box.Margin };
@@ -172,7 +255,7 @@ namespace NorasJalopyMods.App
             }
             if (!string.IsNullOrEmpty(mod.Help))
             {
-                Button help = HelpButton(mod.Name, mod.Help);
+                Button help = HelpButton(mod.Name, mod.Help, helpOwner);
                 help.Height = height;
                 line.Controls.Add(help);
             }
@@ -192,7 +275,7 @@ namespace NorasJalopyMods.App
 
         // A flat, transparent button with blue text instead of a link: the bare "?" was hard to hit;
         // the button's whole area reacts.
-        internal Button HelpButton(string name, string text)
+        internal Button HelpButton(string name, string text, IWin32Window helpOwner = null)
         {
             var help = new Button
             {
@@ -204,7 +287,7 @@ namespace NorasJalopyMods.App
             help.FlatAppearance.MouseOverBackColor = Color.FromArgb(40, 0, 102, 204);
             help.FlatAppearance.MouseDownBackColor = Color.FromArgb(80, 0, 102, 204);
             tips.SetToolTip(help, "Help");
-            help.Click += (s, e) => MessageBox.Show(owner, text, name, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            help.Click += (s, e) => MessageBox.Show(helpOwner ?? owner, text, name, MessageBoxButtons.OK, MessageBoxIcon.Information);
             return help;
         }
 
@@ -313,6 +396,19 @@ namespace NorasJalopyMods.App
                 }
             }
             flow.ResumeLayout();
+        }
+
+        // An invisible 1 x 1 control that can hold the focus, at the top of a scrolling list
+        // (BugsDialog). Not a button, so Enter still goes to the form's accept button.
+        internal sealed class FocusAnchor : Control
+        {
+            internal FocusAnchor()
+            {
+                SetStyle(ControlStyles.Selectable, true);
+                TabStop = true;
+                Size = new Size(1, 1);
+                Margin = Padding.Empty;
+            }
         }
     }
 }

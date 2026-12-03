@@ -71,7 +71,7 @@ The pause menu's list has the entry "Nora's Mods" below "Optionen" (the entries 
 - A click changes the mod at once through `Settings.Apply`: the app's rules (conflicts and keep-one groups refuse, requirements are switched on, a required mod stays on) and the same `mods.ini` the app writes. The line below the rows says what happened ("Not changed: <reason>" for a refusal) and when the change takes effect.
 - Blocked rows are faded, as the app greys them; hovering or clicking one shows the app's reason ("Not possible because ...", "Cannot be switched off: ..."). Hovering any other row shows its description.
 - Markers after the name: "(!)" in amber for a mod with a warning in the app, "(achievement)" in red (prevents or endangers), orange (may prevent), or green (helps to get it) for the trophy; after the value "(next load)" or "(new places)" for a mod whose change takes effect at the next load or for what the game generates from now on (`ModInfo.Applies`).
-- The fixes are one category FIXES whose first row is "Select all: On/Off": a click switches every fix on or off (`ModSettings.With` switches all of them through one key). A fix's own row shows its state and description but does not switch it; a click says that the fixes go together.
+- The fixes are one category BUGS with a single row "S.C.R.E.W. Bugs: On/Off": a click switches every fix on or off (`ModSettings.With` switches all of them through one key). The fixes are not listed, since switching one shows nothing in the game; the app lists them.
 - Not in the menu: the one-time actions (Reset story, Port to city), the debug switches, and the "Select all" of the other categories.
 
 ### Game behavior it relies on
