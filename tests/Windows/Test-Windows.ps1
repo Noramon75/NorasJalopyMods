@@ -228,7 +228,7 @@ try {
   Check ((ShopPositions) -eq ((@(1) * $shops.Count) -join ',') -and $shopsAll.SelectedIndex -eq 1) "the middle picked during a mix puts every shop in the middle ($(ShopPositions))"
   $pick.Invoke($shopsAll, @(0)) | Out-Null
   Check ((ShopPositions) -eq ((@(0) * $shops.Count) -join ',') -and $shopsAll.SelectedIndex -eq 0) "the left position puts every shop back to the game ($(ShopPositions))"
-  $weather = @($modChecks | Where-Object { $_.Tag.KeepOne })
+  $weather = @($modChecks | Where-Object { $_.Tag.KeepOne -and $_.Tag.Key -like 'Weather.*' })
   Check ($weather.Count -eq 4 -and @($weather | Where-Object { $_.Checked }).Count -eq 4) 'all four weathers are on by default'
   for ($i = 0; $i -lt 3; $i++) { $weather[$i].Checked = $false }
   $onClick.Invoke($weather[3], @([EventArgs]::Empty)) | Out-Null
@@ -236,6 +236,13 @@ try {
   $weather[0].Checked = $true
   Check (-not $weather[3].Blocked) 'with two weathers on both can be switched off again'
   for ($i = 1; $i -lt 3; $i++) { $weather[$i].Checked = $true }
+  # Road is a keep-one group of its own in the same category: the last road quality is blocked, the weathers are not.
+  $road = @($modChecks | Where-Object { $_.Tag.KeepOne -and $_.Tag.Key -like 'Road.*' })
+  Check ($road.Count -eq 3 -and @($road | Where-Object { $_.Checked }).Count -eq 3) 'all three road qualities are on by default'
+  for ($i = 0; $i -lt 2; $i++) { $road[$i].Checked = $false }
+  $onClick.Invoke($road[2], @([EventArgs]::Empty)) | Out-Null
+  Check ($road[2].Blocked -and $road[2].Checked -and -not $weather[3].Blocked) 'the last road quality that is on is blocked, the weathers stay free'
+  for ($i = 0; $i -lt 2; $i++) { $road[$i].Checked = $true }
   $fixedCombo = @($choices | Where-Object { $_.Tag.Key -eq 'FixedTime' })[0]
   $fixedSwitch = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Text -eq 'Fixed time of day' })[0]
   Check ($fixedCombo -ne $null -and $fixedSwitch -ne $null -and $fixedCombo.Items.Count -eq 24 -and -not $fixedCombo.Enabled) "Fixed time of day: switch plus a list of 24 hours, the list off while the switch is off ($($fixedCombo.Text))"

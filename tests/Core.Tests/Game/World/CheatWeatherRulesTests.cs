@@ -40,5 +40,16 @@ namespace NorasJalopyMods.Core.Tests
             Assert.Equal(new[] { -1, -1, -1, 100 }, CheatWeatherRules.Thresholds(noHeavy, Allowed(false, false, false, true)));
             Assert.Equal(new[] { 100, 100, 100, 100 }, CheatWeatherRules.Thresholds(noHeavy, Allowed(true, false, false, true)));
         }
+
+        // Road (CheatRoad): good 0..49, poor 50..79, bad 80..100 (the bad band ends at 100).
+        [Theory]
+        [InlineData(true, false, false, new[] { 100, 100, 100 })]
+        [InlineData(false, false, true, new[] { -1, -1, 100 })]
+        [InlineData(true, false, true, new[] { 70, 70, 100 })]
+        [InlineData(false, true, true, new[] { -1, 58, 100 })]
+        public void Three_bands_as_the_road_uses_them(bool good, bool poor, bool bad, int[] expected)
+        {
+            Assert.Equal(expected, CheatWeatherRules.Thresholds(new[] { 49, 79, 100 }, new[] { good, poor, bad }));
+        }
     }
 }

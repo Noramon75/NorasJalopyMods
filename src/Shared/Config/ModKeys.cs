@@ -32,6 +32,10 @@ namespace NorasJalopyMods
         public const string WeatherNoLightRain = "Weather.NoLightRain";
         public const string WeatherNoHeavyRain = "Weather.NoHeavyRain";
         public const string WeatherNoFog = "Weather.NoFog";
+        // Road: each key leaves one road quality out ("1"); none set = the game's roads.
+        public const string RoadNoGood = "Road.NoGood";
+        public const string RoadNoPoor = "Road.NoPoor";
+        public const string RoadNoBad = "Road.NoBad";
         public const string CarNeverDirty = "CarNeverDirty";
         public const string NoBorderFines = "NoBorderFines";
         public const string NoIllegalGoods = "NoIllegalGoods";

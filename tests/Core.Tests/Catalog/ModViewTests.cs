@@ -105,12 +105,22 @@ namespace NorasJalopyMods.Core.Tests
         public void Weather_sits_in_world_with_its_note_and_outside_select_all()
         {
             ModViewCategory world = View.Tabs.Single(t => t.Tab == ModTab.Cheats).Categories.Single(c => c.Name == "World");
-            var weather = world.Mods.Where(m => m.KeepOne != null).ToList();
+            var weather = world.Mods.Where(m => m.Key.StartsWith("Weather.")).ToList();
             Assert.Equal(4, weather.Count);
             Assert.All(weather, m => Assert.StartsWith("Weather: ", m.Name));
             Assert.NotNull(world.Note);
             Assert.NotEmpty(world.SelectAllKeys);
             Assert.DoesNotContain(world.SelectAllKeys, k => weather.Any(m => m.Key == k));
+        }
+
+        [Fact]
+        public void Road_sits_in_world_outside_select_all()
+        {
+            ModViewCategory world = View.Tabs.Single(t => t.Tab == ModTab.Cheats).Categories.Single(c => c.Name == "World");
+            var road = world.Mods.Where(m => m.Key.StartsWith("Road.")).ToList();
+            Assert.Equal(3, road.Count);
+            Assert.All(road, m => Assert.StartsWith("Road: ", m.Name));
+            Assert.DoesNotContain(world.SelectAllKeys, k => road.Any(m => m.Key == k));
         }
 
         [Fact]

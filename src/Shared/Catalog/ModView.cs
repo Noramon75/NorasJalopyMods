@@ -58,7 +58,7 @@ namespace NorasJalopyMods
         // Notes shown at the top of a category, by tab and category.
         static readonly Dictionary<string, string> CategoryNotes = new Dictionary<string, string>
         {
-            [NoteKey(ModTab.Cheats, "World")] = "The Weather switches choose which weather can occur when the game rolls the weather.",
+            [NoteKey(ModTab.Cheats, "World")] = "The Weather and Road switches choose which weather and road quality can occur when the game rolls the routes.",
         };
 
         static string NoteKey(ModTab tab, string category) => tab + "/" + category;
@@ -85,7 +85,7 @@ namespace NorasJalopyMods
                     CategoryNotes.TryGetValue(NoteKey(tab, name), out note);
                     // On/off mods and three-way mods with an "on" option (Scrapyard parts: all slots), so a
                     // category with one of each gets a "Select all" too. Inverted switches and keep-one
-                    // groups (Weather) are left out: "all on" means something else for them.
+                    // groups (Weather, Road) are left out: "all on" means something else for them.
                     var keys = inCategory.Where(m => (!m.HasOptions || OnIndex(m) > 0) && !m.Inverted && m.KeepOne == null).Select(m => m.Key).ToList();
                     if (keys.Count <= 1) { keys = new List<string>(); }
                     categories.Add(new ModViewCategory(name, note, inCategory, keys));

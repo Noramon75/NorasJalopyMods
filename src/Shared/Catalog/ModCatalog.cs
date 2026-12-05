@@ -98,7 +98,7 @@ namespace NorasJalopyMods
             return null;
         }
 
-        IEnumerable<ModInfo> KeepOneGroup(ModInfo mod) => Mods.Where(m => m.KeepOne != null && m.Category == mod.Category);
+        IEnumerable<ModInfo> KeepOneGroup(ModInfo mod) => Mods.Where(m => m.KeepOne != null && m.Category == mod.Category && m.KeepOne == mod.KeepOne);
 
         // Why the mod has to stay on with the current settings ("required by <name>."), or null.
         public string RequiredBy(string key, ModSettings settings)
@@ -116,7 +116,7 @@ namespace NorasJalopyMods
         public IList<string> Violations(ICollection<string> selected)
         {
             var result = new List<string>();
-            foreach (var first in Mods.Where(m => m.KeepOne != null).GroupBy(m => m.Category).Select(g => g.First()))
+            foreach (var first in Mods.Where(m => m.KeepOne != null).GroupBy(m => m.Category + "\n" + m.KeepOne).Select(g => g.First()))
             {
                 if (KeepOneGroup(first).All(m => selected.Contains(m.Key))) { result.Add(first.Category + ": " + first.KeepOne); }
             }
@@ -261,6 +261,9 @@ namespace NorasJalopyMods
             CheatWeatherInfo.Infos[1],
             CheatWeatherInfo.Infos[2],
             CheatWeatherInfo.Infos[3],
+            CheatRoadInfo.Infos[0],
+            CheatRoadInfo.Infos[1],
+            CheatRoadInfo.Infos[2],
             GfxThirdPersonInfo.Info,
             GfxCameraHudInfo.Info,
             GfxViewDistanceInfo.Info,

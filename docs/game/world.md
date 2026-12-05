@@ -1,6 +1,6 @@
 # World
 
-Mods of the world around the car (`src/Game/World`): World info, Door icons, Open all doors, Scrapyard gate always works, No illegal goods, Stolen goods stay, Weather, Fixed time of day, Longer view distance, "???", Fix: Home storage after a theft, and Fix: Gate stops opening when hit. Facts are derived from the code and the scene data of game 1.0.
+Mods of the world around the car (`src/Game/World`): World info, Door icons, Open all doors, Scrapyard gate always works, No illegal goods, Stolen goods stay, Weather, Road, Fixed time of day, Longer view distance, "???", Fix: Home storage after a theft, and Fix: Gate stops opening when hit. Facts are derived from the code and the scene data of game 1.0.
 
 ## World info
 
@@ -116,6 +116,23 @@ Game behavior behind the mod Weather, derived from the code of game 1.0.
 - One switch per weather (sun, light rain, heavy rain, fog), all on by default; all on is the game's weather. At least one stays on. A switched-off weather is stored as `Weather.NoSun`, `Weather.NoLightRain`, `Weather.NoHeavyRain`, `Weather.NoFog` = 1 in `mods.ini`.
 - `CheatWeather.Roll` sets new thresholds before the roll (`CheatWeatherRules`, `src/Game/World/CheatWeather.Rules.cs`): left-out weathers get an empty band, the allowed ones share the 101 rolls in the proportion the game gives them on this level, and the last allowed band ends at 100, so every roll matches. If no allowed weather has a share on this level (for example only heavy rain on the first level), they share the rolls equally.
 - Map icons, codes, and visuals agree because `SetWeather` compares with the same thresholds. Grip and tyre wear follow the weather as in the game.
+
+## Road
+
+Source: `src/Game/World/CheatRoad.cs`, `src/Game/World/CheatRoad.Patch.cs`; the band split is the one of Weather (`CheatWeatherRules`).
+
+Game behavior behind the mod Road, derived from the code of game 1.0.
+
+### How the game picks the road quality
+
+- `RouteGenerator.GetRoadCondition` sets two thresholds `goodRoadConditionChance` and `poorRoadConditionChance` from the route level and the direction and ends with `GetPrecipitation`, whose `GetRoute1` → `GetRoute2` → `GetRoute3` roll each route's road with the weather: a roll 0..100; good if roll ≤ good, poor up to poor, bad above. The result sets the map icon and a road code (0 good, 1 poor, 2 bad).
+- Outbound the thresholds fall with the route level, from 70/90 (70 % good, 20 % poor, 10 % bad) at level 0 to 20/40 at level 5.
+- `SetRoadConditions` copies the chosen route's code into `currentRoadCondition` when the drive starts, without a new roll; the road pieces (`SpawnContinue`) read it.
+
+### The mod
+
+- One switch per road quality (good, poor, bad), all on by default; all on is the game's roads. At least one stays on; Road and Weather are separate keep-one groups in the category World. A switched-off quality is stored as `Road.NoGood`, `Road.NoPoor`, `Road.NoBad` = 1 in `mods.ini`.
+- `CheatRoad.Roll` sets new thresholds before the roll with `CheatWeatherRules.Thresholds` (bands good, poor, bad, the last ending at 100): left-out qualities get an empty band, the allowed ones share the 101 rolls in the proportion the game gives them on this level. Map icon, Route info, and the road agree, because the code of the roll is what the drive uses.
 
 ## Fixed time of day
 

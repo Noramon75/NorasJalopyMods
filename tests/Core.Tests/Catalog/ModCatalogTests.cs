@@ -108,10 +108,22 @@ namespace NorasJalopyMods.Core.Tests
         [Fact]
         public void Weather_switches_keep_one_weather()
         {
-            var weather = ModCatalog.Current.Mods.Where(m => m.KeepOne != null).Select(m => m.Key).ToList();
+            var weather = ModCatalog.Current.Mods.Where(m => m.Key.StartsWith("Weather.")).Select(m => m.Key).ToList();
             Assert.Equal(4, weather.Count);
             Assert.NotNull(ModCatalog.Current.BlockReason(weather[0], weather.Skip(1).ToList()));
             Assert.NotEmpty(ModCatalog.Current.Violations(weather));
+        }
+
+        [Fact]
+        public void Road_switches_keep_one_road_quality_apart_from_the_weather()
+        {
+            var road = new[] { ModKeys.RoadNoGood, ModKeys.RoadNoPoor, ModKeys.RoadNoBad };
+            var weather = ModCatalog.Current.Mods.Where(m => m.Key.StartsWith("Weather.")).Select(m => m.Key).ToList();
+            Assert.Equal("at least one road quality has to stay possible.", ModCatalog.Current.BlockReason(road[2], new[] { road[0], road[1] }));
+            // Weather and Road share the category World but are separate groups.
+            Assert.Null(ModCatalog.Current.BlockReason(road[2], weather.Concat(new[] { road[0] }).ToList()));
+            Assert.Equal("at least one weather has to stay possible.", ModCatalog.Current.BlockReason(weather[3], weather.Take(3).Concat(new[] { road[0] }).ToList()));
+            Assert.Equal(new[] { "World: at least one road quality has to stay possible." }, ModCatalog.Current.Violations(road));
         }
 
         [Fact]

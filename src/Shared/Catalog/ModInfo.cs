@@ -92,8 +92,9 @@ namespace NorasJalopyMods
         // The switch shows the opposite of the mods.ini key: on = the game's behavior (key not
         // set), off = key set. Used where "on" is the natural default (Weather: "can occur").
         public bool Inverted { get; set; }
-        // Mods of the same category with this set must not all be selected (with Inverted: at
-        // least one switch stays on); the text is the reason shown.
+        // Mods of the same category with the same text here must not all be selected (with
+        // Inverted: at least one switch stays on); the text is the reason shown and names the
+        // group, so one category can hold several groups (Weather and Road in World).
         public string KeepOne { get; set; }
         // When a change made in the running game takes effect (the in-game menu and the debug console
         // show it); the app's changes always take effect at the next game start.
