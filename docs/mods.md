@@ -66,6 +66,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | [Fix: Error in wreck generation](game/loot.md#wrecks-fully-stocked-wrecks-fix-error-in-wreck-generation) | about one wreck in 16 no longer loses its tyres and licence plate to a game error |
 | [Fix: Gate stops opening when hit](game/world.md#fix-gate-stops-opening-when-hit) | a gate that is opening keeps opening to the end when the car or an object hits it; the game stops it where it is |
 | [Fix: Heavy rain on route 2 and in Turkey](game/route.md#fix-heavy-rain-on-route-2-and-in-turkey) | heavy rain on the second route is real weather and not only the map icon, and the last legs in Turkey no longer leave rolls 96 to 100 without weather |
+| [Fix: No traffic at density Low](game/route.md#fix-no-traffic-at-density-low) | at the AI traffic density Low a road piece in Germany and Hungary gets none or one AI car instead of always none |
 | [Fix: Roof rack baskets for the Bootlegger achievement](game/border.md#fix-roof-rack-baskets-for-the-bootlegger-achievement) 🏆 | wine in baskets on the roof rack counts for the Bootlegger achievement, and wine in the boot's baskets counts once; the game counts the boot's baskets twice and never the roof's (green trophy: Bootlegger) |
 | [Fix: Roof rack baskets in the border search](game/border.md#fix-roof-rack-baskets-in-the-border-search) | the border search looks into the baskets on the roof rack and counts the baskets in the boot once; the game searches the boot's baskets twice (twice the fine) and never the roof's |
 | [Fix: Unpaid items in baskets in the border search](game/border.md#fix-unpaid-items-in-baskets-in-the-border-search) | the border search takes unpaid items such as oil out of baskets in the boot and on the roof rack, as it does when they lie in the boot; the game checks only trade goods there |
@@ -161,6 +162,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 |---|---|
 | [Automatic route selection](game/route.md#automatic-route-selection) ⚠ | without a selected route the border, the home gate, and the town gates pick the first one; only on the way out, or both ways |
 | [Close map after route selection](game/route.md#close-map-after-route-selection) | the travel book closes a moment after you choose a route in it |
+| [More traffic on the German Autobahn](game/route.md#more-traffic-on-the-german-autobahn) | on the roads through Germany the AI traffic density gives more cars per road piece: low 1-3, medium 2-6, high 3-9, max 4-12 |
 | [Reroll routes](game/route.md#reroll-routes) | a die in the travel book rolls the three routes anew while none is chosen, also in Berlin and Istanbul |
 | [Route info](game/route.md#route-info) | a white text for 6 seconds names the automatically chosen route: length, stop, weather, road |
 

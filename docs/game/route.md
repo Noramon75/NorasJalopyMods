@@ -1,6 +1,6 @@
 # Route
 
-Mods of the route choice in the travel book (`src/Game/Route`): Automatic route selection, Close map after route selection, Route info, and Reroll routes, Fix: Crate pick-up after a route change, and Fix: Heavy rain on route 2 and in Turkey. Facts are derived from the code and the scene data of game 1.0. The border control itself is in [border.md](border.md).
+Mods of the route choice in the travel book (`src/Game/Route`): Automatic route selection, Close map after route selection, Route info, Reroll routes, More traffic on the German Autobahn, Fix: Crate pick-up after a route change, Fix: Heavy rain on route 2 and in Turkey, and Fix: No traffic at density Low. Facts are derived from the code and the scene data of game 1.0. The border control itself is in [border.md](border.md).
 
 ## Automatic route selection
 
@@ -56,3 +56,31 @@ Game behavior behind the mod Fix: Heavy rain on route 2 and in Turkey (`RouteWea
 - In `GetRoute2` the heavy rain branch sets the map icon of route 2 but writes the code 3 into `route3WeatherCode` (route 3's own roll normally overwrites it right after). Route 2's code keeps its value from an earlier roll, so the weather on that route differs from the icon the map showed.
 - On the last legs in Turkey (route level 5 outbound, 6 homebound) `GetPrecipitation` sets `heavyRainChance` to 10, below `lightRainChance` 95: heavy rain is then impossible and the rolls 96 to 100 match no branch, so icon and code keep their earlier values. The other legs use 100 or 101.
 - With the fix `GetRoute2` writes the heavy rain code into `route2WeatherCode` (`FixRouteWeather.Route2Own` selects the branch), and the two assignments of 10 go through `FixRouteWeather.HeavyRain`, which gives 100: rolls 96 to 100 are heavy rain on those legs. Weather (the cheat) replaces the thresholds after this and is not affected.
+
+## AI traffic
+
+Source: `src/Game/Shared/Hooks/AICarSpawn.cs`, `src/Game/Shared/Hooks/AICarSpawn.Patch.cs`, `src/Game/Shared/Hooks/AICarSpawn.Rules.cs`; the switches in `src/Game/Route/FixLowTraffic.cs` and `src/Game/Route/QolAutobahnTraffic.cs`.
+
+Game behavior, derived from the code and the scene data of game 1.0:
+
+- `SpawnContinue.Start` calls `SpawnAICars` on every road piece when `RouteGenerator.aiCarPrefabs` has a prefab. It reads the title menu's AI traffic density (`MainMenuBook.aiTrafficDensitySetting`, saved as ES2 `aiCount`, 0 off to 4 max; the graphics quality presets set it to 2, 1, or 0) and rolls a count by route level and direction. `Random.Range(int, int)` leaves out its upper bound:
+
+  | Density | Germany, Czechoslovakia, Hungary | Turkey |
+  |---|---|---|
+  | 0 | 0 | 0 |
+  | 1 | `Range(0, 1)`: always 0 | `Range(1, 2)`: 1 |
+  | 2 | `Range(0, 3)`: 0 to 2 | `Range(2, 4)`: 2 to 3 |
+  | 3 | `Range(2, 4)`: 2 to 3 | `Range(3, 4)`: 3 |
+  | 4 | 4 | 4 |
+  | not saved | `Range(2, 4)`: 2 to 3 | `Range(2, 4)`: 2 to 3 |
+
+  Germany is outbound route level 0 and homebound 1, Czechoslovakia 1 and 2, Hungary 2 and 3, Turkey 5 and 6. Yugoslavia and Bulgaria have no branch: no AI cars at any density.
+- Each car takes a random prefab and a random free node of `SpawnContinue.trafficAINodes`, becomes the node's child 2 units above it, faces along it, and the node leaves the list; so a piece gets at most as many cars as nodes. The German pieces have 8 nodes, the Hungarian `HUN_2` pieces and the Turkish ones 4, the other pieces none (so Czechoslovakia gets no AI cars either). The AI cars steer by raycasts (`AICar_Script.FixedRaycasts`); their waypoint code is never called.
+
+### Fix: No traffic at density Low
+
+- Fix: No traffic at density Low (`LowTrafficFix`, Stability & Fix > World): at density 1 on the legs where the game rolls `Range(0, 1)`, `AICarSpawn` rolls `Range(0, 2)`: none or one car per piece. Turkey and the other densities stay as the game rolls them.
+
+### More traffic on the German Autobahn
+
+- More traffic on the German Autobahn (`AutobahnTraffic`, QoL > Route): on the German legs density d gives d to 3 × d cars per piece (`Random.Range(d, 3d + 1)`; 0, 1-3, 2-6, 3-9, 4-12; no saved density counts as 2). Beyond the 8 nodes, further rounds put one more car on each node, 30 units behind the previous one in the node's lane (the node's local −z). It takes precedence over the fix on the German legs.

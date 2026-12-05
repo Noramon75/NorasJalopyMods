@@ -76,6 +76,7 @@ namespace NorasJalopyMods
         public const string TradeTrackerFix = "TradeTrackerFix";
         public const string NewGameSaveFix = "NewGameSaveFix";
         public const string RouteWeatherFix = "RouteWeatherFix";
+        public const string LowTrafficFix = "LowTrafficFix";
         public const string FuelLeakFix = "FuelLeakFix";
         public const string PadItemSwitchFix = "PadItemSwitchFix";
         public const string PadClickFix = "PadClickFix";
@@ -127,6 +128,7 @@ namespace NorasJalopyMods
         public const string AutoPassport = "AutoPassport";
         public const string AutoPayFines = "AutoPayFines";
         public const string AutoRoute = "AutoRoute";
+        public const string AutobahnTraffic = "AutobahnTraffic";
         public const string RouteInfo = "RouteInfo";
         public const string RerollRoutes = "RerollRoutes";
         // World info; the key keeps the mod's former name "Info text", so existing settings stay valid.
