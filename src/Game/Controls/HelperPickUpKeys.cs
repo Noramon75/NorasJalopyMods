@@ -183,7 +183,8 @@ namespace NorasJalopyMods
             menu.restrictPause = false;
         }
 
-        // The body of MapLogic.Update's closing branch (game 1.0), in the same order. Also used by
+        // The body of MapLogic.Update's closing branch (game 1.0), in the same order, except for the
+        // tween back to the door pocket (below). Also used by
         // the gate route choice (BorderAuto) to close an open book after choosing.
         internal static void CloseMap(MapLogic map, mainMenu menu)
         {
@@ -222,8 +223,24 @@ namespace NorasJalopyMods
             map.destinations[level].SetActive(false);
             if (level - 1 >= 0) { map.destinations[level - 1].SetActive(false); }
             map.audio.PlayOneShot(map.audioPageTurn, 1f);
-            iTween.MoveTo(map.gameObject, iTween.Hash("position", map.doorLoc, "delay", 0.5f, "time", 1f, "easetype", "easeinquad", "oncomplete", "ResumeCamera", "oncompletetarget", map.gameObject));
-            iTween.RotateTo(map.gameObject, iTween.Hash("rotation", map.doorLoc, "delay", 0.5f, "time", 1f, "easetype", "easeinquad"));
+            // The game tweens the book in world space to where the door pocket (doorLoc) is when the
+            // tween starts, 0.5 s after the close; if the door opens or the car moves within the
+            // next second, the book ends at that old point and keeps the offset as doorLoc's child
+            // (ResumeCamera does not reset it). The callers close while that happens (the door key
+            // right after the book key, the route choice at a gate while the car rolls), so the
+            // book, which stays doorLoc's child from PickUp on, is tweened to the pocket's own
+            // local pose (0, 0, 0), which follows the door; an offset left by an earlier close
+            // goes as well. Not doorLoc's child: the game's tween.
+            if (map.transform.parent == map.doorLoc)
+            {
+                iTween.MoveTo(map.gameObject, iTween.Hash("position", Vector3.zero, "islocal", true, "delay", 0.5f, "time", 1f, "easetype", "easeinquad", "oncomplete", "ResumeCamera", "oncompletetarget", map.gameObject));
+                iTween.RotateTo(map.gameObject, iTween.Hash("rotation", Vector3.zero, "islocal", true, "delay", 0.5f, "time", 1f, "easetype", "easeinquad"));
+            }
+            else
+            {
+                iTween.MoveTo(map.gameObject, iTween.Hash("position", map.doorLoc, "delay", 0.5f, "time", 1f, "easetype", "easeinquad", "oncomplete", "ResumeCamera", "oncompletetarget", map.gameObject));
+                iTween.RotateTo(map.gameObject, iTween.Hash("rotation", map.doorLoc, "delay", 0.5f, "time", 1f, "easetype", "easeinquad"));
+            }
             map.gameObject.collider.enabled = true;
             ((BoxCollider)map.inputBlocker.GetComponent(typeof(BoxCollider))).enabled = false;
         }
@@ -246,13 +263,19 @@ namespace NorasJalopyMods
                 case "TravelBook": return Object.FindObjectOfType(typeof(MapLogic)) as Component;
                 case "Passport": return Object.FindObjectOfType(typeof(PassportLogic)) as Component;
                 case "Wallet": return Object.FindObjectOfType(typeof(Wallet)) as Component;
-                case "Manual":
-                    foreach (Object o in Object.FindObjectsOfType(typeof(MagazineLogic)))
-                    {
-                        var m = o as MagazineLogic;
-                        if (m != null && m.name == ManualName) { return m; }
-                    }
-                    return null;
+                case "Manual": return Manual();
+            }
+            return null;
+        }
+
+        // The Laika manual of the car: MagazineLogic also runs the Laika dealer's catalogues and the
+        // home storage clipboard, so the first MagazineLogic found is not necessarily the manual.
+        internal static MagazineLogic Manual()
+        {
+            foreach (Object o in Object.FindObjectsOfType(typeof(MagazineLogic)))
+            {
+                var m = o as MagazineLogic;
+                if (m != null && m.name == ManualName) { return m; }
             }
             return null;
         }

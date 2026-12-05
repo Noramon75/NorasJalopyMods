@@ -53,18 +53,33 @@ namespace NorasJalopyMods
         static MagazineLogic manual;
         static float nextBookSearch;
 
-        // The travel book or the Laika manual is open (MapLogic / MagazineLogic.isBookOpen). Both are
-        // inactive in the uncle's hand until he hands them over, so FindObjectOfType misses them
-        // then; a missing one is looked for again at most once per second.
-        internal static bool BookOpen()
+        // The travel book or the Laika manual is in use: open (isBookOpen), or on its way out or back.
+        // isBookOpen is cleared at the close key already (drop, get-out, Escape, or a mod's close),
+        // while the book still flies back for about 1.5 s; the game gives the player's controls
+        // back only at the end (ResumeCamera), so a key that acted earlier (handbrake, ignition)
+        // let the car move under the book's world-space tween and the book stayed behind. So a
+        // book also counts while it has a tween (iTween, from the opening until ResumeCamera is
+        // sent) or its collider is off (PickUp disables it; the manual enables it again in
+        // ResumeCamera). Both are inactive in the uncle's hand until he hands them over, so the
+        // lookups miss them then; a missing one is looked for again at most once per second. The
+        // manual is looked up by name (HelperPickUpKeys.Manual): the dealer's catalogues run
+        // MagazineLogic as well.
+        internal static bool BookInUse()
         {
             if ((map == null || manual == null) && Time.realtimeSinceStartup >= nextBookSearch)
             {
                 nextBookSearch = Time.realtimeSinceStartup + 1f;
                 if (map == null) { map = Object.FindObjectOfType(typeof(MapLogic)) as MapLogic; }
-                if (manual == null) { manual = Object.FindObjectOfType(typeof(MagazineLogic)) as MagazineLogic; }
+                if (manual == null) { manual = HelperPickUpKeys.Manual(); }
             }
-            return (map != null && map.isBookOpen) || (manual != null && manual.isBookOpen);
+            return (map != null && InUse(map, map.isBookOpen)) || (manual != null && InUse(manual, manual.isBookOpen));
+        }
+
+        static bool InUse(Component book, bool open)
+        {
+            if (open) { return true; }
+            if (!book.gameObject.activeInHierarchy) { return false; }
+            return (book.collider != null && !book.collider.enabled) || book.GetComponent(typeof(iTween)) != null;
         }
 
         // The action's mode is active now (never while paused: on foot would otherwise count, as
@@ -74,8 +89,9 @@ namespace NorasJalopyMods
         {
             KeyAction a = KeyBindingsFormat.Find(action);
             if (a == null || GamePaused()) { return false; }
-            // While the travel book or the manual is open, only their own keys act (to close them).
-            if (action != "TravelBook" && action != "Manual" && BookOpen()) { return false; }
+            // While the travel book or the manual is open or flying back, only their own keys act
+            // (to close them).
+            if (action != "TravelBook" && action != "Manual" && BookInUse()) { return false; }
             // The title screen's Laika has a working radio; its key acts there too (no player then).
             if (action == "Radio" && OnTitleScreen()) { return true; }
             if (a.Mode == KeyMode.OnFoot) { return !InDriverSeat(); }

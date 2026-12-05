@@ -1463,11 +1463,7 @@ namespace NorasJalopyMods
             if (map == null) { sb.Append("travel book: none"); }
             else { BookLine(sb, "travel book", map.transform, map.doorLoc, map.isBookOpen, body); }
             sb.Append('\n');
-            MagazineLogic manual = null;
-            foreach (MagazineLogic m in UnityEngine.Object.FindObjectsOfType(typeof(MagazineLogic)))
-            {
-                if (m.name == "LaikaUserManual_2") { manual = m; break; }
-            }
+            MagazineLogic manual = HelperPickUpKeys.Manual();
             if (manual == null) { sb.Append("manual: none (not handed over yet, or not loaded)"); }
             else { BookLine(sb, "manual", manual.transform, manual.dropOffPoint, manual.isBookOpen, body); }
             return sb.ToString();

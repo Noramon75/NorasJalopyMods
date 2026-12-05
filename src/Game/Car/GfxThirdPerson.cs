@@ -162,7 +162,7 @@ namespace NorasJalopyMods
             if (hide != cursorsHidden) { HideCursors(hide); }
             HoldLook(GfxThirdPerson.View == GfxThirdPerson.Bumper && seated);
             Transform car = GfxThirdPerson.View != GfxThirdPerson.Seat ? ViewCar() : null;
-            bool reading = (!Screen.lockCursor && !QolExtraButtons.GamePaused()) || QolExtraButtons.BookOpen();
+            bool reading = (!Screen.lockCursor && !QolExtraButtons.GamePaused()) || QolExtraButtons.BookInUse();
             ShowHeldItems(car == null || !HasPose(car) || reading);
         }
 
@@ -171,7 +171,7 @@ namespace NorasJalopyMods
         // seat, so in the outside views the items floated in a corner of the screen. It is off
         // while an outside view is shown and on again in the seat view. The travel book and the
         // Laika manual are drawn by it too while they are read (MagazineLogic puts its pages on
-        // the layer), so it stays on while one is open and while the game has unlocked the
+        // the layer), so it stays on while one is open or flying back and while the game has unlocked the
         // cursor for something to click with the pointer (book, manual, letters).
         Camera itemCamera;
         bool itemsHidden;
