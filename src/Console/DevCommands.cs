@@ -93,6 +93,7 @@ namespace NorasJalopyMods
                 case "detach": return DevCar.Detach(Shift(a));
                 case "attach": return DevCar.Attach(Shift(a));
                 case "book": return Book(Shift(a));
+                case "books": return Books();
                 case "drive": return Drive();
                 case "view": return View(a.Length > 2 ? a[2].ToLowerInvariant() : "");
                 case "speed": return DevCar.Speed(Shift(a));
@@ -1446,6 +1447,52 @@ namespace NorasJalopyMods
                 return "route " + n + " clicked in the book (" + relay.distance + ")";
             }
             return DevHelp.Usage("car book");
+        }
+
+        // Where the travel book and the Laika manual are: open or closed, the parent, the offset from
+        // the place the game puts each back to at the end of its closing tween (MapLogic.doorLoc, the
+        // door pocket; MagazineLogic.dropOffPoint, Frame/LaikaDropOff), and item and place in the
+        // axes of the car's rigidbody (FrameHolder). An item left behind its place shows as an offset
+        // from it; a place that moves in the car shows in its car position.
+        static string Books()
+        {
+            GameObject carObject = Scene.CarObject();
+            Rigidbody body = carObject == null ? null : Scene.Body(carObject.transform);
+            var sb = new StringBuilder();
+            MapLogic map = UnityEngine.Object.FindObjectOfType(typeof(MapLogic)) as MapLogic;
+            if (map == null) { sb.Append("travel book: none"); }
+            else { BookLine(sb, "travel book", map.transform, map.doorLoc, map.isBookOpen, body); }
+            sb.Append('\n');
+            MagazineLogic manual = null;
+            foreach (MagazineLogic m in UnityEngine.Object.FindObjectsOfType(typeof(MagazineLogic)))
+            {
+                if (m.name == "LaikaUserManual_2") { manual = m; break; }
+            }
+            if (manual == null) { sb.Append("manual: none (not handed over yet, or not loaded)"); }
+            else { BookLine(sb, "manual", manual.transform, manual.dropOffPoint, manual.isBookOpen, body); }
+            return sb.ToString();
+        }
+
+        static void BookLine(StringBuilder sb, string label, Transform item, Transform place, bool open, Rigidbody body)
+        {
+            sb.Append(label).Append(open ? ": open" : ": closed").Append(", parent ").Append(item.parent == null ? "-" : FullPath(item.parent));
+            if (place == null) { sb.Append(", no place"); }
+            else
+            {
+                sb.Append(", from its place ").Append(place.InverseTransformPoint(item.position).ToString("F2"))
+                  .Append(" (").Append(Vector3.Distance(place.position, item.position).ToString("0.00", CultureInfo.InvariantCulture))
+                  .Append(" units, ").Append(Quaternion.Angle(place.rotation, item.rotation).ToString("0", CultureInfo.InvariantCulture)).Append(" deg)");
+            }
+            if (body == null) { sb.Append(", no car"); return; }
+            sb.Append(", in the car ").Append(body.transform.InverseTransformPoint(item.position).ToString("F2"));
+            if (place != null) { sb.Append(", place in the car ").Append(body.transform.InverseTransformPoint(place.position).ToString("F2")); }
+        }
+
+        static string FullPath(Transform t)
+        {
+            string path = t.name;
+            for (Transform p = t.parent; p != null; p = p.parent) { path = p.name + "/" + path; }
+            return path;
         }
 
         // The first segment of the leg that is a piece of the dirt road with ruts (prefab name with
