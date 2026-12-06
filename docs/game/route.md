@@ -75,7 +75,7 @@ Game behavior, derived from the code and the scene data of game 1.0:
   | not saved | `Range(2, 4)`: 2 to 3 | `Range(2, 4)`: 2 to 3 |
 
   Germany is outbound route level 0 and homebound 1, Czechoslovakia 1 and 2, Hungary 2 and 3, Turkey 5 and 6. Yugoslavia and Bulgaria have no branch: no AI cars at any density.
-- Each car takes a random prefab and a random free node of `SpawnContinue.trafficAINodes`, becomes the node's child 2 units above it, faces along it, and the node leaves the list; so a piece gets at most as many cars as nodes. The German pieces have 8 nodes, the Hungarian `HUN_2` pieces and the Turkish ones 4, the other pieces none (so Czechoslovakia gets no AI cars either). The AI cars steer by raycasts (`AICar_Script.FixedRaycasts`); their waypoint code is never called.
+- Each car takes a random prefab and a random free node of `SpawnContinue.trafficAINodes`, becomes the node's child 2 units above it, faces along it, and the node leaves the list; so a piece gets at most as many cars as nodes. The German pieces have 8 nodes, the Hungarian `HUN_2` pieces, the transition piece `HUN_0-2_02`, and the Turkish pieces 4, the other pieces none (so Czechoslovakia gets no AI cars either). How the cars drive: [traffic.md](traffic.md).
 
 ### Fix: No traffic at density Low
 
