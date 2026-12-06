@@ -70,7 +70,7 @@ scripts/package.sh
 | `tests/Windows` | checks on .NET Framework 4.8 |
 | `scripts` | gate and package |
 | `third-party/unity-mono` | the patches to Unity's Mono source for the rebuilt runtime, and the runtime's license text |
-| `docs` | architecture ([docs/architecture.md](docs/architecture.md), with the folders, the naming of the mod files, and how to add a mod), the mods by tab and by game entity, the Mono runtime, the debug console, the one-time actions, and trade prices |
+| `docs` | architecture ([docs/architecture.md](docs/architecture.md), with the folders, the naming of the mod files, and how to add a mod), the mods by tab and by game entity, the Mono runtime, the debug console, the one-time actions, and trade prices and economy states |
 
 ## License
 

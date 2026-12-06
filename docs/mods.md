@@ -354,3 +354,5 @@ Known limitations:
 - Extra key bindings: running up the stairs at the beach does not work (running down does).
 
 [Trade good prices](trade-prices.md): price ranges of the six trade goods per country and economy state, derived from the game code.
+
+[Economy states](economy-states.md): the tier of every trade good per country and economy state, and where each good is cheap and where it sells.
