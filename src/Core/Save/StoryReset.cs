@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 
 namespace NorasJalopyMods.Core
 {
@@ -14,22 +13,47 @@ namespace NorasJalopyMods.Core
     public static class StoryReset
     {
         public const string Entry = "uncleStoryCompleted";
-        public const string RouteLevel = SaveEntries.RouteLevel;
-        public const string TownLayout = SaveEntries.TownLayout;
+        public const string RouteLevel = "routeLevel";
+        public const string TownLayout = "hubSpawn.txt";
 
         public enum Result { Reset, ResetNotHome, NotFinished }
 
-        // Copies the entries into a new backup folder below backupRoot (named by the time) first, so
-        // the reset can be undone by copying them back. routeLevel is changed only when it is an
-        // Int32 record of the exact shape the game writes; otherwise it stays, and so does the
-        // town layout.
+        // Writes through SaveWriter: refused while Jalopy runs, a full backup of the save folder
+        // below backupRoot (named by the time) first.
         public static Result Run(string saveDir, string backupRoot, DateTime now)
         {
-            string entry = Path.Combine(saveDir, Entry);
-            if (!File.Exists(entry)) { return Result.NotFinished; }
-            SaveEntries.Backup(saveDir, backupRoot, now, Entry, RouteLevel, TownLayout);
-            File.Delete(entry);
-            return SaveEntries.SetRouteLevel(saveDir, 0) ? Result.Reset : Result.ResetNotHome;
+            SaveGame save = SaveGame.Load(saveDir);
+            Result result = Apply(save);
+            SaveWriter.Write(save, backupRoot, now, Installer.GameRunning);
+            return result;
+        }
+
+        // The reset on the save in memory. routeLevel is changed only when it is a single Int32
+        // record as the game writes it; otherwise it stays, and so does the town layout.
+        public static Result Apply(SaveGame save)
+        {
+            if (!save.FileExists(Entry)) { return Result.NotFinished; }
+            save.DeleteFile(Entry);
+            return SetRouteLevel(save, 0) ? Result.Reset : Result.ResetNotHome;
+        }
+
+        // Whether routeLevel is a file holding one Int32 record with the empty tag.
+        internal static bool RouteLevelWritable(SaveGame save)
+        {
+            Es2File file = save.GetFile(RouteLevel);
+            return file != null && file.Records.Count == 1 && file.Records[0].Tag == "" && file.Records[0].IsSingle && file.Records[0].Type == Es2ValueType.Int32;
+        }
+
+        // Puts the save in the town of the route level (0 home .. 6 Istanbul) as the game's own
+        // "save and return home" does for 0: routeLevel is written, and hubSpawn.txt (the saved town
+        // layouts and the motel room, which belong to the town left) is deleted, so the game builds
+        // the town afresh. False, with nothing changed, when routeLevel is missing or of another shape.
+        internal static bool SetRouteLevel(SaveGame save, int level)
+        {
+            if (!RouteLevelWritable(save)) { return false; }
+            save.Set(RouteLevel, save.Get(RouteLevel).With(level));
+            if (save.FileExists(TownLayout)) { save.DeleteFile(TownLayout); }
+            return true;
         }
     }
 }

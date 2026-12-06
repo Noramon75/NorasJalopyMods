@@ -137,7 +137,7 @@ namespace NorasJalopyMods.App
             var reset = IconButton(GlyphRewind, "Reset story");
             reset.Click += (s, e) => ResetStory();
             AddOneTimeAction(inner, reset, storyName, null,
-                "The button marks the reset; Apply does it. Then the uncle is back when the game is loaded next, and his story can be played again from home: the save is also put at home in Berlin, as the pause menu's \"save and return home\" does. The diary keeps its stamps. With Port to city the reset comes first, and the story starts again in the chosen town.\n\nThe changed save entries are backed up in the settings folder (save-backups).",
+                "The button marks the reset; Apply does it. Then the uncle is back when the game is loaded next, and his story can be played again from home: the save is also put at home in Berlin, as the pause menu's \"save and return home\" does. The diary keeps its stamps. With Port to city the reset comes first, and the story starts again in the chosen town.\n\nThe whole save is backed up in the settings folder (save-backups) before it changes.",
                 "Lets you play the uncle's story again from home: he is back and the game starts in Berlin. The diary keeps its stamps.");
 
             foreach (var town in CityPort.Towns) { portTown.Items.Add(town); }
@@ -145,7 +145,7 @@ namespace NorasJalopyMods.App
             var port = IconButton(GlyphLocation, "Port to city");
             port.Click += (s, e) => PortToCity();
             AddOneTimeAction(inner, port, portName, portTown,
-                "The button marks the port to the town in the list; Apply does it. When the game is loaded next, you wake up in that town's motel with the car in front, as after a night there, and the trip goes on away from home. Car, money, inventory, and diary stay; the uncle is there unless his story is over. Needs a save past the uncle's tutorial at home.\n\nThe letters of the towns skipped are not shown on this trip. The uncle's farewell comes in the night in Istanbul after a drive from Malko Tarnovo.\n\nAchievements: the story letters, the shop achievements of a country, and Purist can be earned without the whole trip.\n\nThe changed save entries are backed up in the settings folder (save-backups).",
+                "The button marks the port to the town in the list; Apply does it. When the game is loaded next, you wake up in that town's motel with the car in front, as after a night there, and the trip goes on away from home. Car, money, inventory, and diary stay; the uncle is there unless his story is over. Needs a save past the uncle's tutorial at home.\n\nThe letters of the towns skipped are not shown on this trip. The uncle's farewell comes in the night in Istanbul after a drive from Malko Tarnovo.\n\nAchievements: the story letters, the shop achievements of a country, and Purist can be earned without the whole trip.\n\nThe whole save is backed up in the settings folder (save-backups) before it changes.",
                 "Moves the save once to the town chosen: the game starts in its motel, with the car in front.");
 
             group.Controls.Add(inner);
@@ -159,7 +159,7 @@ namespace NorasJalopyMods.App
             button.Margin = new Padding(0, 0, 6, 0);
             tips.SetToolTip(button, button.AccessibleName);
             var warning = new Label { Text = ModTabs.WarningSign, AutoSize = true, Margin = new Padding(0, 7, 3, 0), ForeColor = Color.DarkGoldenrod, Cursor = Cursors.Help };
-            tips.SetToolTip(warning, "Changes your save game. The changed entries are backed up in the settings folder (save-backups).");
+            tips.SetToolTip(warning, "Changes your save game. The whole save is backed up in the settings folder (save-backups) first.");
             row.Controls.Add(button);
             // The action's name in the mods' name font, a little higher for its taller line.
             name.Font = modTabs.NameFont;
@@ -263,7 +263,9 @@ namespace NorasJalopyMods.App
                 }
                 return ported ? "Applied. The game starts in " + town + " when it is loaded next." : "Nothing was changed.";
             }
-            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            // SaveWriter refuses while Jalopy runs or when the save changed since it was read
+            // (InvalidOperationException); a failed write puts the files back (IOException).
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is InvalidOperationException)
             {
                 AppLog.Log(Level.Error, "one-time actions: the save could not be changed: " + e.Message);
                 MessageBox.Show(this, "The save could not be changed:\n" + e.Message, "One time actions", MessageBoxButtons.OK, MessageBoxIcon.Error);

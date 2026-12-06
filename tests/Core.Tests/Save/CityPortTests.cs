@@ -3,7 +3,7 @@ using System.IO;
 
 namespace NorasJalopyMods.Core.Tests
 {
-    // Port to city: writes routeLevel, deletes the town layout, keeps a backup; combined with Reset
+    // Port to city: writes routeLevel, deletes the town layout, keeps a full backup; combined with Reset
     // story the reset runs first and the chosen town wins.
     public class CityPortTests
     {
@@ -51,7 +51,9 @@ namespace NorasJalopyMods.Core.Tests
             string backup = Path.Combine(backups, BackupName);
             Assert.Equal(Level(from), File.ReadAllBytes(Path.Combine(backup, StoryReset.RouteLevel)));
             Assert.Equal(new byte[] { 9 }, File.ReadAllBytes(Path.Combine(backup, StoryReset.TownLayout)));
-            Assert.Equal(2, Directory.GetFiles(backup).Length);
+            // A full copy of the save folder (four files) with its manifest.
+            Assert.True(SaveBackup.Verify(backup));
+            Assert.Equal(5, Directory.GetFiles(backup).Length);
         }
 
         [Fact]
@@ -136,7 +138,7 @@ namespace NorasJalopyMods.Core.Tests
             Assert.Equal(new byte[] { 0x7E, 1 }, File.ReadAllBytes(Path.Combine(backup, StoryReset.Entry)));
             Assert.Equal(Level(6), File.ReadAllBytes(Path.Combine(backup, StoryReset.RouteLevel)));
             Assert.Equal(new byte[] { 9 }, File.ReadAllBytes(Path.Combine(backup, StoryReset.TownLayout)));
-            Assert.Single(Directory.GetDirectories(backups));
+            Assert.Equal(new[] { backup, Path.Combine(backups, SaveBackup.FirstName) }, SaveBackup.List(backups));
         }
 
         [Fact]

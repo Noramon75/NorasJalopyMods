@@ -23,16 +23,22 @@ namespace NorasJalopyMods.Core
 
         public enum Result { Ported, TutorialNotDone, UnknownRouteLevel }
 
-        // Copies routeLevel and hubSpawn.txt into the backup folder below backupRoot (named by the
-        // time) before the change, so the port can be undone by copying them back.
+        // Writes through SaveWriter: refused while Jalopy runs, a full backup of the save folder
+        // below backupRoot (named by the time) first.
         public static Result Run(string saveDir, string backupRoot, DateTime now, int routeLevel)
         {
+            SaveGame save = SaveGame.Load(saveDir);
+            Result result = Apply(save, routeLevel);
+            SaveWriter.Write(save, backupRoot, now, Installer.GameRunning);
+            return result;
+        }
+
+        public static Result Apply(SaveGame save, int routeLevel)
+        {
             if (routeLevel < 0 || routeLevel >= Towns.Length) { throw new ArgumentOutOfRangeException(nameof(routeLevel)); }
-            if (!SaveEntries.IsTrue(saveDir, TutorialEntry)) { return Result.TutorialNotDone; }
-            if (!SaveEntries.RouteLevelWritable(saveDir)) { return Result.UnknownRouteLevel; }
-            SaveEntries.Backup(saveDir, backupRoot, now, SaveEntries.RouteLevel, SaveEntries.TownLayout);
-            SaveEntries.SetRouteLevel(saveDir, routeLevel);
-            return Result.Ported;
+            Es2Record tutorial = save.Get(TutorialEntry);
+            if (tutorial == null || !tutorial.IsSingle || tutorial.Type != Es2ValueType.Boolean || !tutorial.AsBool()) { return Result.TutorialNotDone; }
+            return StoryReset.SetRouteLevel(save, routeLevel) ? Result.Ported : Result.UnknownRouteLevel;
         }
     }
 }

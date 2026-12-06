@@ -48,7 +48,7 @@ namespace NorasJalopyMods.Core
         // Backups are kept per game folder, so a backup of one installation is never used for another.
         public string BackupDir(string gameDir) => Path.Combine(Root, "backups", FolderId(gameDir));
 
-        // Save entries the app changed (Reset story), one folder per change.
+        // Full copies of the save folder made before the app changes it (SaveBackup).
         public string SaveBackupDir => Path.Combine(Root, "save-backups");
 
         // The game's own save folder (Unity's persistentDataPath of MinskWorks/Jalopy): the

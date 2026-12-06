@@ -16,6 +16,11 @@
     <!-- Pure rules of the debug console (no Unity calls); the console itself is built only into dev builds. -->
     <Compile Include="../../src/Console/**/*.Rules.cs" Link="Console/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
+  <PropertyGroup>
+    <!-- Optional local copies of save folders (one folder per save); the save format tests read them
+         when present and never write to them. -->
+    <SaveSamples Condition="'$(SaveSamples)' == ''">$(MSBuildThisFileDirectory)../../.local/data/saves</SaveSamples>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Core/NorasJalopyMods.Core.csproj" />
     <!-- Built first; the game-data tests patch against its output. Not referenced (net35, Unity). -->
@@ -33,6 +38,10 @@
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
       <_Parameter1>MonoRuntime</_Parameter1>
       <_Parameter2>$(MonoRuntime)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>SaveSamples</_Parameter1>
+      <_Parameter2>$(SaveSamples)</_Parameter2>
     </AssemblyAttribute>
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
       <_Parameter1>ModAssembly</_Parameter1>

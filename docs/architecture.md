@@ -21,7 +21,8 @@ src/
   Core/           NorasJalopyMods.Core.dll
     GameFolder/   GameFolder, SteamLocator, Installer, Hashes, AppPaths
     Patching/     GamePatcher (order of the steps, counts), GamePatcher.IL (IL helpers), PatchInfo
-    Save/         SaveEntries, StoryReset, CityPort, OneTimeActions
+    Save/         StoryReset, CityPort, OneTimeActions; the save format (Es2File, Es2Record, Es2Hash),
+                  SaveGame (the folder in memory), SaveWriter and SaveBackup (writing with a backup)
     Radio/        PlaylistReader, RadioSource, RadioMusic: the track list of Own radio music
     Logging/      AppLog
   Ui/             NorasJalopyMods.exe: Program, MainForm, ModTabs, GamePathForm, Controls/
