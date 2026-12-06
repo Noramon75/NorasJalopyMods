@@ -65,12 +65,14 @@ namespace NorasJalopyMods
 
         static readonly StringComparer Alphabetical = StringComparer.OrdinalIgnoreCase;
 
-        public ModView(ModCatalog catalog)
+        // inGame: the view of the in-game mod menus, without the mods set in the app only
+        // (ModInfo.AppOnly).
+        public ModView(ModCatalog catalog, bool inGame = false)
         {
             Tabs = new List<ModViewTab>();
             foreach (ModTab tab in Order)
             {
-                var mods = catalog.Mods.Where(m => m.Tab == tab).ToList();
+                var mods = catalog.Mods.Where(m => m.Tab == tab && !(inGame && m.AppOnly)).ToList();
                 if (mods.Count == 0) { continue; }
                 var categories = new List<ModViewCategory>();
                 Func<ModInfo, string> categoryOf = m => catalog.IsBundledFix(m.Key) ? FixesCategory : m.Category;

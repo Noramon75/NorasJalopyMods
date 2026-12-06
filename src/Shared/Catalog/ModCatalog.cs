@@ -274,6 +274,7 @@ namespace NorasJalopyMods
             SfxSilentAlarmClockInfo.Info,
             SfxMotelNeighboursInfo.Info,
             SfxMenuRevvingInfo.Info,
+            SfxRadioMusicInfo.Info,
             GfxFixedTimeInfo.Info,
         });
     }

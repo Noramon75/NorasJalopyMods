@@ -175,9 +175,11 @@ try {
   # The town list of Port to city is not a mod: it carries no mod tag.
   $choices = @(All $main | Where-Object { $_ -is [Windows.Forms.ComboBox] -and $_.Tag -ne $null })
   $threeWays = @(All $main | Where-Object { $_.GetType().Name -eq 'ThreeWaySwitch' -and $_.Tag -ne $null })
-  $threeWayMods = @($catalogMods | Where-Object { $_.ThreeWay })
+  # Own radio music (MusicSource) has three options but shows as two switches, checked below.
+  $threeWayMods = @($catalogMods | Where-Object { $_.ThreeWay -and -not $_.MusicSource })
+  $musicMods = @($catalogMods | Where-Object { $_.MusicSource })
   Check ($threeWays.Count -eq $threeWayMods.Count -and $threeWays.Count -gt 0) "one three-way switch per three-way mod ($($threeWays.Count))"
-  Check ($choices.Count -eq $catalogMods.Count - $switchMods.Count - $threeWayMods.Count) "one drop-down list per other mod with options ($($choices.Count))"
+  Check ($choices.Count -eq $catalogMods.Count - $switchMods.Count - $threeWayMods.Count - $musicMods.Count) "one drop-down list per other mod with options ($($choices.Count))"
   $guests = @($threeWays | Where-Object { $_.Tag.Key -eq 'MotelGuestMoney' })[0]
   Check ($guests.Text -eq 'Motel guests give money: at random') "a three-way switch starts at the game's option ($($guests.Text))"
   $guests.SelectedIndex = 2
@@ -243,6 +245,19 @@ try {
   $onClick.Invoke($road[2], @([EventArgs]::Empty)) | Out-Null
   Check ($road[2].Blocked -and $road[2].Checked -and -not $weather[3].Blocked) 'the last road quality that is on is blocked, the weathers stay free'
   for ($i = 0; $i -lt 2; $i++) { $road[$i].Checked = $true }
+  # Own radio music: a switch with a Shuffle switch and the source panel below it, alone in Sound >
+  # Radio; the two switches give the values game, shuffle, and list.
+  $radio = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Text -eq 'Own radio music' })[0]
+  $shuffle = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Text -eq 'Shuffle' })[0]
+  $sourcePanel = @(All $main | Where-Object { $_.GetType().Name -eq 'MusicSourcePanel' })[0]
+  Check ($radio -ne $null -and $shuffle -ne $null -and $sourcePanel -ne $null -and (GroupOf $radio).Text -eq 'Radio' -and (GroupOf $sourcePanel) -eq (GroupOf $radio) -and -not $radio.Checked -and -not $shuffle.Enabled) 'Own radio music: switch, Shuffle below it (off while the mod is off), music source in Sound > Radio'
+  $radio.Checked = $true
+  $radioMod = $catalogMods | Where-Object { $_.Key -eq 'RadioMusic' }
+  Check ($shuffle.Enabled -and $shuffle.Checked -and $main.GetType().GetMethod('Current', [Reflection.BindingFlags]'NonPublic,Instance').Invoke($main, @()).Choice($radioMod) -eq 'shuffle') 'switched on, Own radio music shuffles by default'
+  $shuffle.Checked = $false
+  Check ($main.GetType().GetMethod('Current', [Reflection.BindingFlags]'NonPublic,Instance').Invoke($main, @()).Choice($radioMod) -eq 'list') 'Shuffle off plays in the list order'
+  $shuffle.Checked = $true
+  $radio.Checked = $false
   $fixedCombo = @($choices | Where-Object { $_.Tag.Key -eq 'FixedTime' })[0]
   $fixedSwitch = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Text -eq 'Fixed time of day' })[0]
   Check ($fixedCombo -ne $null -and $fixedSwitch -ne $null -and $fixedCombo.Items.Count -eq 24 -and -not $fixedCombo.Enabled) "Fixed time of day: switch plus a list of 24 hours, the list off while the switch is off ($($fixedCombo.Text))"

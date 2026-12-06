@@ -29,6 +29,7 @@ namespace NorasJalopyMods
             Start("view distance", () => GfxViewDistance.Attach());
             Start("pause layout", () => AutoPauseLayout.Attach());
             Start("mod menu", () => AutoPauseModMenu.Attach());
+            Start("own radio music", () => SfxRadioMusic.Attach());
 #if DEV_CONSOLE
             Start("dev console", () => DevConsole.Attach());
 #endif

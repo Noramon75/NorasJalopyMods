@@ -220,7 +220,7 @@ namespace NorasJalopyMods
             // The option page's container (the parent of its rows), so the clones share their panel.
             root = MenuKit.Group("NJM_ModMenu", invert.parent);
             Transform r = root.transform;
-            view = new ModView(ModCatalog.Current);
+            view = new ModView(ModCatalog.Current, true);
             float width = MenuKit.ScreenWidth(root);
 
             title = MenuRow.Text(ui[0].transform, r, "NJM_ModMenuTitle");

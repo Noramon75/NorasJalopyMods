@@ -79,6 +79,7 @@ namespace NorasJalopyMods.App
             var tabs = new TabControl { Dock = DockStyle.Fill };
             tabs.TabPages.Add(BuildGameTab());
             foreach (var page in modTabs.Build(tab => tab == ModTab.Cheats ? BuildOneTimeGroup() : null)) { tabs.TabPages.Add(page); }
+            SetUpMusicSource();
 
             tabs.TabPages.Add(BuildAboutTab());
 
@@ -278,10 +279,13 @@ namespace NorasJalopyMods.App
         const string GlyphDelete = "\uE74D";    // Delete
         const string GlyphRewind = "\uEB9E";    // Rewind
         const string GlyphLocation = "\uE81D";  // Location
+        internal const string GlyphPlaylist = "\uE90B";  // MusicInfo (Own radio music: choose a playlist)
+        internal const string GlyphFolder = GlyphOpen;
+        internal const string GlyphSearch = "\uE721";    // Search (Own radio music: read the source again)
 
         // Flat and transparent like the "?" buttons, black glyph; high enough that
         // the glyph is not cut off at the bottom.
-        static Button IconButton(string glyph, string name)
+        internal static Button IconButton(string glyph, string name)
         {
             var button = new Button
             {
@@ -580,7 +584,7 @@ namespace NorasJalopyMods.App
             foreach (var e in choiceBoxes)
             {
                 var mod = e.Value.Mod;
-                string reason = e.Value.SelectedIndex > 0 ? null : Catalog.BlockReason(e.Key, current.Selected);
+                string reason = e.Value.SelectedIndex > 0 ? null : mod.MusicSource && decoderMissing != null ? decoderMissing : Catalog.BlockReason(e.Key, current.Selected);
                 e.Value.Block(reason != null);
                 tips.SetToolTip(e.Value.Control, Tip(mod, reason));
             }
@@ -600,6 +604,68 @@ namespace NorasJalopyMods.App
             applyButton.Enabled = pending != null;
             restoreButton.Enabled = game.State != DllState.Original || game.ModAssemblyPresent;
             resetButton.Enabled = current.AnyMod || saved.AnyMod;
+        }
+
+        // Own radio music (ModInfo.MusicSource): null when Windows can decode MP3, else why the mod
+        // cannot be switched on. Asked once at the start.
+        readonly string decoderMissing = RadioMusic.DecoderMissing();
+        bool readingSource;
+
+        // The music source below Own radio music: the saved source and the tracks of the list written
+        // for the game.
+        void SetUpMusicSource()
+        {
+            var panel = modTabs.MusicSource;
+            if (panel == null) { return; }
+            string source = RadioMusic.LoadSource(paths);
+            int tracks = RadioMusic.ListedTracks(paths);
+            if (decoderMissing != null) { panel.Show(source, decoderMissing, true); }
+            else if (source == null) { panel.Show(null, "No source chosen yet.", false); }
+            else { panel.Show(source, tracks == 1 ? "1 track in the list." : tracks + " tracks in the list.", tracks == 0); }
+            panel.Read += (s, chosen) => ReadMusicSource(chosen);
+        }
+
+        // Reads a playlist or folder in the background (a network drive can take a while), then
+        // writes the track list for the game and saves the source in app.ini.
+        void ReadMusicSource(string source)
+        {
+            var panel = modTabs.MusicSource;
+            readingSource = true;
+            panel.Busy(true);
+            UpdateControls();
+            AppLog.Log(Level.Info, "radio source: reading " + source);
+            System.Threading.Tasks.Task.Factory.StartNew(() => RadioMusic.Read(paths, source)).ContinueWith(t =>
+            {
+                readingSource = false;
+                panel.Busy(false);
+                if (t.Exception != null)
+                {
+                    string message = t.Exception.GetBaseException().Message;
+                    AppLog.Log(Level.Warn, "radio source could not be read: " + message);
+                    panel.Show(panel.Source, "Could not be read: " + message, true);
+                }
+                else
+                {
+                    try { RadioMusic.SaveSource(paths, source); }
+                    catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { AppLog.Log(Level.Warn, "app.ini could not be written: " + e.Message); }
+                    string summary = RadioMusic.Summary(t.Result);
+                    string formats = RadioMusic.FormatsLeftOut(t.Result);
+                    AppLog.Log(Level.Info, "radio source: " + summary + (formats.Length > 0 ? " Formats left out: " + formats : ""));
+                    panel.Show(source, summary, t.Result.Tracks.Count == 0);
+                }
+                UpdateControls();
+            }, System.Threading.Tasks.TaskScheduler.FromCurrentSynchronizationContext());
+        }
+
+        // Why Apply cannot install the selection because of Own radio music, or null.
+        string RadioProblem(ModSettings current)
+        {
+            var mod = Catalog.Mods.FirstOrDefault(m => m.MusicSource);
+            if (mod == null || !current.IsActive(mod)) { return null; }
+            if (decoderMissing != null) { return mod.Name + ": " + decoderMissing; }
+            if (readingSource) { return mod.Name + ": the source is still being read."; }
+            if (RadioMusic.ListedTracks(paths) == 0) { return mod.Name + " has no tracks: choose a playlist or a folder with MP3, WAV, or OGG files."; }
+            return null;
         }
 
         // A switch's tooltip only says why it is blocked; the warning text is
@@ -727,6 +793,13 @@ namespace NorasJalopyMods.App
             {
                 AppLog.Log(Level.Warn, "Apply refused, mods cannot be combined: " + string.Join("; ", violations));
                 MessageBox.Show(this, "These mods cannot be combined:\n\n" + string.Join("\n", violations), Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+            string radio = RadioProblem(current);
+            if (radio != null)
+            {
+                AppLog.Log(Level.Warn, "Apply refused: " + radio);
+                MessageBox.Show(this, radio, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
             if (!File.Exists(modAssemblySource))

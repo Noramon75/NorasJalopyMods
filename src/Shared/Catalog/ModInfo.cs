@@ -101,5 +101,11 @@ namespace NorasJalopyMods
         public ModApplies Applies { get; set; }
         // The area a fix switched with the others is listed under (ModView.FixGroups).
         public FixGroup Group { get; set; }
+        // Set in the app only: the in-game mod menus leave it out (Own radio music, whose track list
+        // the app builds at Apply).
+        public bool AppOnly { get; set; }
+        // The app shows a music source below the mod: a playlist file or a folder, from which it
+        // writes the track list at Apply (Own radio music).
+        public bool MusicSource { get; set; }
     }
 }

@@ -21,5 +21,6 @@ One document per entity folder of `src/Game`: the game behavior the entity's mod
 | [dialogs.md](dialogs.md) | `src/Game/Dialogs` | Auto dialogs, No dialogs |
 | [uncle.md](uncle.md) | `src/Game/Uncle` | Uncle rides along |
 | [economy.md](economy.md) | `src/Game/Economy` | Infinite money |
+| [radio.md](radio.md) | `src/Game/Radio` | Own radio music |
 | [menu.md](menu.md) | `src/Game/Menu` | Pre-compile game code, Fix: Oil mix when skipping the tutorial, Revving in the main menu, Pause menu layout and Mod menu in the pause menu (no switch) |
 

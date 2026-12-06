@@ -88,21 +88,31 @@ namespace NorasJalopyMods.Core
         }
     }
 
-    // app.ini: "GamePath=<folder>".
+    // app.ini: "GamePath=<folder>", "RadioSource=<playlist or folder>" (Own radio music). Settings of
+    // the app only; the game never reads them.
     public static class AppSettings
     {
-        public static string LoadGamePath(AppPaths paths)
+        public static string LoadGamePath(AppPaths paths) => Load(paths, "GamePath");
+
+        public static void SaveGamePath(AppPaths paths, string gamePath) => Save(paths, "GamePath", gamePath);
+
+        internal static string Load(AppPaths paths, string key)
         {
             if (!File.Exists(paths.AppSettingsFile)) { return null; }
             var values = SettingsFormat.Parse(File.ReadAllLines(paths.AppSettingsFile));
-            string path;
-            return values.TryGetValue("GamePath", out path) && path.Length > 0 ? path : null;
+            string value;
+            return values.TryGetValue(key, out value) && value.Length > 0 ? value : null;
         }
 
-        public static void SaveGamePath(AppPaths paths, string gamePath)
+        // Sets one key and keeps the others.
+        internal static void Save(AppPaths paths, string key, string value)
         {
+            var values = File.Exists(paths.AppSettingsFile) ? SettingsFormat.Parse(File.ReadAllLines(paths.AppSettingsFile)) : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            values[key] = value ?? "";
+            var sb = new StringBuilder("# Noras Jalopy Mods app settings\r\n");
+            foreach (var kv in values.Where(kv => kv.Value.Length > 0)) { sb.Append(kv.Key).Append('=').Append(kv.Value).Append("\r\n"); }
             Directory.CreateDirectory(paths.Root);
-            FileUtil.WriteAtomic(paths.AppSettingsFile, Encoding.UTF8.GetBytes("# Noras Jalopy Mods app settings\r\nGamePath=" + gamePath + "\r\n"));
+            FileUtil.WriteAtomic(paths.AppSettingsFile, Encoding.UTF8.GetBytes(sb.ToString()));
         }
     }
 }

@@ -323,6 +323,12 @@ Buttons at the end of the tab, not mods: they change the save once.
 |---|---|
 | [Revving in the main menu](game/menu.md#revving-in-the-main-menu) | the Laika in the main menu starts its engine and revs it now and then, without driving off |
 
+### Radio
+
+| Mod | What it does |
+|---|---|
+| [Own radio music](game/radio.md#own-radio-music) | the car radio and the one in the main menu play your own MP3, WAV, and OGG files from a playlist or a folder, shuffled or in order (set in the app only) |
+
 ### World
 
 | Mod | What it does |

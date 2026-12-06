@@ -22,12 +22,14 @@ src/
     GameFolder/   GameFolder, SteamLocator, Installer, Hashes, AppPaths
     Patching/     GamePatcher (order of the steps, counts), GamePatcher.IL (IL helpers), PatchInfo
     Save/         SaveEntries, StoryReset, CityPort, OneTimeActions
+    Radio/        PlaylistReader, RadioSource, RadioMusic: the track list of Own radio music
     Logging/      AppLog
   Ui/             NorasJalopyMods.exe: Program, MainForm, ModTabs, GamePathForm, Controls/
   Shared/         compiled into Core and Game
     Catalog/      ModInfo, ModCatalog (the mods' entries in display order, their rules), ModView (tabs and categories)
     Config/       ModKeys, SettingsFormat, SettingsMigration, ModSettings, KeyBindingsFormat
     Logging/      Level, LogNoise
+    Audio/        Mp3Frames, Mp3Decoder (Windows' MP3 codec), RadioList (the radio's track list)
     VersionText.cs, InfoStrings.cs, FileUtil.cs
   Game/           NorasJalopyMods.Game.dll
     Shared/       code several mods share
@@ -37,7 +39,7 @@ src/
       Menu/       MenuKit, MenuControls: building blocks of pages in the game's menus
       Hooks/      hook targets that serve several mods, each with its .Patch.cs
     Car/ Driving/ Border/ Route/ World/ Loot/ Motel/ Home/ Shops/ LaikaDealer/
-    Decorations/ Items/ Player/ Controls/ Uncle/ Economy/ Menu/
+    Decorations/ Items/ Player/ Controls/ Uncle/ Economy/ Menu/ Radio/
                   one folder per game entity, one file per mod
   Console/        debug console (only with -p:DevConsole=true)
 tests/
@@ -219,7 +221,7 @@ Extra key bindings reads its keys from `%APPDATA%\NorasJalopyMods\keys.ini` (def
 
 ## The app
 
-- Settings and backups live in `%APPDATA%\NorasJalopyMods`: `mods.ini` (mod selection, read by the game), `keys.ini` (keys of Extra key bindings, read by the game, written by the game's key page; the app leaves it alone), `app.ini` (game folder), `backups\<id>\Assembly-UnityScript.dll` and `backups\<id>\mono.dll` (the originals, per game folder; `<id>` is derived from the folder path, `game-path.txt` names it).
+- Settings and backups live in `%APPDATA%\NorasJalopyMods`: `mods.ini` (mod selection, read by the game), `keys.ini` (keys of Extra key bindings, read by the game, written by the game's key page; the app leaves it alone), `app.ini` (game folder, source of Own radio music), `radio.m3u8` (the track list of Own radio music, written by the app, read by the game) and `radio-position.txt` (the track it started last in list order, written by the game) ([game/radio.md](game/radio.md#own-radio-music)), `backups\<id>\Assembly-UnityScript.dll` and `backups\<id>\mono.dll` (the originals, per game folder; `<id>` is derived from the folder path, `game-path.txt` names it).
 - A mod key that was renamed keeps working: `SettingsMigration` (`src/Shared/Config`, used by the app and the game when they read `mods.ini`) moves the old key's value to the current key, and the app writes only the current key with the next Apply (so far `NoDustClouds` → `NoCarParticles`); for a switch that became a mod with options it maps the old values to the current ones (so far `AutoRoute`: `1` → `both`, `0` → `game`).
 - The game folder is valid when it contains `Jalopy_Data/Managed/Assembly-UnityScript.dll`; the app accepts the folder itself, `Jalopy_Data`, `Managed`, or a file in them. Steam libraries (registry `SteamPath`, `libraryfolders.vdf`) are offered; the Steam build id and branch from `appmanifest_446020.acf` are shown as information.
 - The game version is identified only by the SHA-256 of `Assembly-UnityScript.dll`. States: original; patched by this version; changed by an older version or another tool, with the original recoverable; unsupported. The original is recovered from the app's backup, the DLL itself, or a backup of an older tool next to it (`Assembly-UnityScript.dll.*`, e.g. `.jalopymod-original` of 1.x or `.before-prototype`); the 1.1 byte No Wear patch is undone with the file offsets of the No Wear sites.
@@ -234,4 +236,5 @@ Extra key bindings reads its keys from `%APPDATA%\NorasJalopyMods\keys.ini` (def
 - A mod with three settings (Scrapyard parts, Motel guests give money, Automatic route selection) is a three-way switch: left, middle, and right position, each with its own colour (grey for the game's behavior where it is a position at the end, amber, green, red); the text names the chosen setting. A click on the track picks the position under the mouse, a click on the text the next one. `mods.ini` stores the setting's value; the first option of the catalog entry is the game's behavior.
 - The tab Cheat ends with the group One time actions: the buttons Reset story (rewind glyph) and Port to city (location glyph, followed by its town list), each with a warning sign, a "?", and a question before it marks the action. They change the save rather than the game, so they are not mods: no `mods.ini` key, not counted under Mods active. A click marks the action (the status line says it waits for Apply; a second click drops the mark); Apply runs the marked actions before the game files, Reset story first (`src/Core/Save/OneTimeActions.cs`), and refuses while Jalopy runs ([one-time-actions.md](one-time-actions.md)).
 - A mod can require others (`ModInfo.Requires`; Fully stocked wrecks requires Fix: Error in wreck generation): while it is set differently from the game, the app switches the required mods on and blocks them with the tooltip "Cannot be switched off: required by <name>."; `ModCatalog.Violations` reports a missing requirement.
+- A mod marked `AppOnly` is left out of the in-game mod menus (`new ModView(catalog, inGame: true)`). A mod with `MusicSource` (options `game`, `shuffle`, `list`) is shown as a switch with a Shuffle switch below it and the source panel below them (`src/Ui/Controls/MusicSourcePanel.cs`): the chosen playlist or folder, icon buttons to choose a playlist (MusicInfo glyph) or a folder and to read the source again (magnifier), and a status line.
 - A mod with a switch plus a list (Fixed time of day) shows a switch with the name and a drop-down list after it: off stores the first option (the game's behavior), on stores the option chosen in the list; the list is usable only while the switch is on.

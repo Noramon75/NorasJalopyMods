@@ -13,6 +13,7 @@ namespace NorasJalopyMods
         {
             Start("pre-compile", () => FixPreCompile.Menu(menu));
             Start("menu revving", () => SfxMenuRevving.Attach(menu));
+            Start("own radio music", () => SfxRadioMusic.Attach());
             Start("mod menu", () => AutoTitleModMenu.Attach(menu));
 #if DEV_CONSOLE
             Start("dev console", () => DevConsole.Attach());

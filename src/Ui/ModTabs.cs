@@ -48,6 +48,8 @@ namespace NorasJalopyMods.App
         };
         // Mods with options: a drop-down list, first entry = the game's default (mod off).
         internal readonly Dictionary<string, Choice> Choices = new Dictionary<string, Choice>(StringComparer.OrdinalIgnoreCase);
+        // The music source of Own radio music (ModInfo.MusicSource), or null.
+        internal MusicSourcePanel MusicSource;
 
         readonly Form owner;
         readonly ModCatalog catalog;
@@ -129,26 +131,7 @@ namespace NorasJalopyMods.App
                             AddChoice(inner, mod);
                             continue;
                         }
-                        bool described = !string.IsNullOrEmpty(mod.Description);
-                        var box = new ToggleSwitch
-                        {
-                            Text = mod.Name, Font = NameFont,
-                            // Without a description line the switch keeps the gap below itself.
-                            Tag = mod, Margin = new Padding(3, 3, 3, described ? 0 : 6),
-                        };
-                        box.CheckedChanged += (s, e) => changed();
-                        Boxes[mod.Key] = box;
-                        inner.Controls.Add(WithHelp(box, mod));
-                        if (described)
-                        {
-                            // The warning text is in the tooltip only.
-                            inner.Controls.Add(new Label
-                            {
-                                Text = mod.Description,
-                                AutoSize = true, ForeColor = SystemColors.GrayText,
-                                Margin = new Padding(3 + ToggleSwitch.TextIndent(NameFont), 0, 3, 6),
-                            });
-                        }
+                        AddSwitch(inner, mod);
                     }
                     group.Controls.Add(inner);
                     flow.Controls.Add(group);
@@ -321,8 +304,41 @@ namespace NorasJalopyMods.App
             return help;
         }
 
+        // An on/off mod: the switch, its signs and "?", and its description below.
+        void AddSwitch(FlowLayoutPanel inner, ModInfo mod)
+        {
+            bool described = !string.IsNullOrEmpty(mod.Description);
+            var box = new ToggleSwitch
+            {
+                Text = mod.Name, Font = NameFont,
+                // Without a description line the switch keeps the gap below itself.
+                Tag = mod, Margin = new Padding(3, 3, 3, described ? 0 : 6),
+            };
+            box.CheckedChanged += (s, e) => changed();
+            Boxes[mod.Key] = box;
+            inner.Controls.Add(WithHelp(box, mod));
+            if (described)
+            {
+                // The warning text is in the tooltip only.
+                inner.Controls.Add(Description(mod.Description));
+            }
+        }
+
+        // The grey line below a switch, aligned with its text.
+        Label Description(string text) => new Label
+        {
+            Text = text,
+            AutoSize = true, ForeColor = SystemColors.GrayText,
+            Margin = new Padding(3 + ToggleSwitch.TextIndent(NameFont), 0, 3, 6),
+        };
+
         void AddChoice(FlowLayoutPanel inner, ModInfo mod)
         {
+            if (mod.MusicSource)
+            {
+                AddMusic(inner, mod);
+                return;
+            }
             if (mod.SwitchWithList)
             {
                 AddSwitchWithList(inner, mod);
@@ -362,6 +378,36 @@ namespace NorasJalopyMods.App
             Choices[mod.Key] = new Choice { Mod = mod, Control = combo, Get = () => combo.SelectedIndex, Set = i => combo.SelectedIndex = i, Block = b => combo.Enabled = !b };
             inner.Controls.Add(row);
             inner.Controls.Add(description);
+        }
+
+        // Own radio music (ModInfo.MusicSource): its options are game music, own music shuffled, and own
+        // music in order, shown as two switches like on/off mods: the mod (game or own music) and
+        // Shuffle below it, usable while the first is on and keeping its state while it is off; then
+        // the music source.
+        void AddMusic(FlowLayoutPanel inner, ModInfo mod)
+        {
+            int indent = ToggleSwitch.TextIndent(NameFont);
+            int shuffleIndex = mod.Options.ToList().FindIndex(o => o.Value == "shuffle");
+            int listIndex = mod.Options.ToList().FindIndex(o => o.Value == "list");
+            // The switches carry no ModInfo tag: they are not on/off mods of their own.
+            var sw = new ToggleSwitch { Text = mod.Name, Font = NameFont, Margin = new Padding(3, 3, 3, 0) };
+            var shuffle = new ToggleSwitch { Text = "Shuffle", Font = NameFont, Checked = true, Enabled = false, Margin = new Padding(3, 3, 3, 0) };
+            bool blocked = false;
+            sw.CheckedChanged += (s, e) => { shuffle.Enabled = sw.Checked && !blocked; changed(); };
+            shuffle.CheckedChanged += (s, e) => { if (sw.Checked) { changed(); } };
+            Choices[mod.Key] = new Choice
+            {
+                Mod = mod, Control = sw,
+                Get = () => !sw.Checked ? 0 : shuffle.Checked ? shuffleIndex : listIndex,
+                Set = i => { if (i > 0) { shuffle.Checked = i == shuffleIndex; } sw.Checked = i > 0; },
+                Block = b => { blocked = b; sw.Blocked = b; shuffle.Enabled = sw.Checked && !b; },
+            };
+            inner.Controls.Add(WithHelp(sw, mod));
+            inner.Controls.Add(Description(mod.Description));
+            inner.Controls.Add(shuffle);
+            inner.Controls.Add(Description("On: a new random order; off: the order of the playlist or folder, going on where it stopped."));
+            MusicSource = new MusicSourcePanel(tips, indent);
+            inner.Controls.Add(MusicSource);
         }
 
         // A switch plus a drop-down list (Fixed time of day): off = the game (option
