@@ -1,6 +1,6 @@
 # One time actions
 
-The group One time actions at the end of the tab Cheats holds actions that change the save once instead of the game: Reset story and Port to city. Game behavior behind them, derived from the code of game 1.0.
+The group One time actions at the end of the tab Cheat holds actions that change the save once instead of the game: Reset story and Port to city. Game behavior behind them, derived from the code of game 1.0.
 
 ## How the game keeps the story
 
@@ -11,13 +11,12 @@ The group One time actions at the end of the tab Cheats holds actions that chang
 
 ## Reset story
 
-- A button with the rewind glyph in the group One time actions of the tab Cheats, with a warning sign. It is a one-time action, so it is not a mod: no `mods.ini` key, and not counted under Mods active.
-- A "?" next to it explains the effect. A click asks a short "Are you sure?" with the warning that the move home cannot be undone after Apply, and then only marks the reset ("Reset story (on Apply)", the status line says it waits for Apply; a second click drops the mark). Apply does it, refusing while Jalopy runs (`src/Core/StoryReset.cs`):
+- A button with the rewind glyph in the group One time actions of the tab Cheat, with a warning sign. It is a one-time action, so it is not a mod: no `mods.ini` key, and not counted under Mods active.
+- A "?" next to it explains the effect. A click asks a short "Are you sure?" with the warning that the move home cannot be undone after Apply, and then only marks the reset ("Reset story (on Apply)", the status line says it waits for Apply; a second click drops the mark). Apply does it, refusing while Jalopy runs (`src/Core/Save/StoryReset.cs`):
   - backs up `uncleStoryCompleted`, `routeLevel`, and `hubSpawn.txt` into `%APPDATA%\NorasJalopyMods\save-backups\<date>_<time>\` (copying them back undoes it);
   - deletes `uncleStoryCompleted`;
   - puts the save at home as "save and return home" does (`SaveData(3)`: `routeLevel` 0, `hubSpawn.txt` deleted), so the story starts again from Berlin. `routeLevel` is changed only when it has the exact shape of an Easy Save 2 Int32 record (16 bytes: `0x7E`, empty tag, length 10, `0xFF`, the type hash `0xE2A80856`, the value, `0x7B`); otherwise it and the town layout stay, and the app says so.
-- Checked in game: after a reset in Bulgaria the uncle stood at the hotel; after "save and return home" and a reset at home the story started again and ran to Dresden.
-- The diary stamps stay. The reset takes effect when the game is loaded next, at home. Without the move home (first version) the uncle was back where the player was (checked in Bulgaria). Checked in game: after turning back at the hotel in Czechoslovakia the uncle vanished, and after the night in Dresden he was not there in the morning; after saving and loading he was in Dresden for the trip on. So the uncle's place is kept only in memory during a session (no save entry for it), and a load puts him where the save is.
+- The diary stamps stay. The reset takes effect when the game is loaded next, at home. Without the move home the uncle would be back where the player was. The uncle's place is kept only in memory during a session (no save entry for it), and a load puts him where the save is.
 
 ## Where the player wakes after a load
 
@@ -33,6 +32,6 @@ The group One time actions at the end of the tab Cheats holds actions that chang
   - writes `routeLevel` = the town and deletes `hubSpawn.txt`. When the game is loaded next, the player wakes in that town's motel with the car in front, as after a night there; for home this is what "save and return home" does.
 - Car, money, inventory, day, diary stamps, and `uncleStoryCompleted` stay.
 - Story: with the story finished the uncle stays gone. Otherwise he is at the motel and the story goes on from that town: the briefcase letter follows `routeLevel`, so the letters of the towns skipped are not shown on this trip. The uncle's farewell is set only in a motel night at `routeLevel` 5 on the way out, which is the night in Istanbul after a drive from Malko Tarnovo (`UncleLogic.SuitCaseOutOfBed`); a port to Istanbul with the story not finished skips it on this trip.
-- Reset story and Port to city in one Apply: the reset runs first, then the port (`src/Core/OneTimeActions.cs`), so the chosen town wins over the reset's move home and the story starts again in that town. Both share one backup folder, which holds the save as it was before the reset.
+- Reset story and Port to city in one Apply: the reset runs first, then the port (`src/Core/Save/OneTimeActions.cs`), so the chosen town wins over the reset's move home and the story starts again in that town. Both share one backup folder, which holds the save as it was before the reset.
 - Achievements (`SteamStatsAndAchievements`): the port changes no achievement logic and prevents none. It makes some reachable without the whole trip: the story letters ("State Denial, August 1989" … "Goodbye", read the uncle's letter in each country), the shop achievements of a country (GDR … Turkey, one sale of 300 to 550 Marks there), and Purist (a motel night in Istanbul with the starting parts and no extras). "There, and back again" needs Germany, Turkey, and Germany again in one session, which a port (done with the game closed) cannot shorten. The "?" names them; there is no red trophy, which marks only mods that prevent or endanger an achievement.
-- Not checked in game.
+-

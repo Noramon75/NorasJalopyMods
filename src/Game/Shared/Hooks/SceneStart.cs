@@ -1,0 +1,45 @@
+using System;
+using static NorasJalopyMods.ModLog;
+
+namespace NorasJalopyMods
+{
+    // Prefix of RouteGenerator.Start (the game scene): the start point of the mods that begin with
+    // the scene and need no patch site of their own. They start in a fixed order, each on its own,
+    // so an exception in one is logged and neither stops the others nor reaches the game's own
+    // RouteGenerator.Start (which builds the world). A new mod of this kind is added here.
+    public static class SceneStart
+    {
+        public static void Attach(RouteGenerator rg)
+        {
+            Start("world info", () => QolInfoText.Attach());
+            Start("fixed time", () => GfxFixedTime.Attach(rg));
+            Start("laika berlin", () => CheatLaikaBerlin.Attach(rg));
+            // Before the Mini Laika, which copies the car's lenses as they are then.
+            Start("repaired headlights", () => QolHeadlightRepair.Attach());
+            Start("mini laika", () => AutoMiniLaika.Attach(rg));
+            Start("boot sticker", () => AutoBootSticker.Attach(rg));
+            Start("close map", () => QolCloseMapAfterRoute.Attach(rg));
+            Start("reroll routes", () => QolRerollRoutes.Attach(rg));
+            Start("no tilt in mid-air", () => CheatNoAirTilt.Attach());
+            Start("less tipping", () => QolLessTipping.Attach());
+            Start("no handbrake stoppie", () => QolNoHandbrakeStoppie.Attach());
+            Start("laika driver", () => QolLaikaDriver.Attach());
+            Start("uncle rides along", () => QolUncleRidesAlong.Attach());
+            Start("no particles from the car", () => GfxNoCarParticles.Attach());
+            Start("view distance", () => GfxViewDistance.Attach());
+            Start("pause layout", () => AutoPauseLayout.Attach());
+            Start("mod menu", () => AutoPauseModMenu.Attach());
+            Start("own radio music", () => SfxRadioMusic.Attach());
+#if DEV_CONSOLE
+            Start("dev console", () => DevConsole.Attach());
+#endif
+        }
+
+        static void Start(string name, Action attach)
+        {
+            Log(Level.Trace, "scene start: " + name);
+            try { attach(); }
+            catch (Exception e) { Log(Level.Error, name + ": attach failed: " + e.Message); }
+        }
+    }
+}

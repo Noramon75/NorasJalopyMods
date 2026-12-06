@@ -1,0 +1,31 @@
+using System;
+using static NorasJalopyMods.ModLog;
+
+namespace NorasJalopyMods
+{
+    // Prefix of MainMenuBook.Start (the title screen): the start point of the mods that begin with
+    // the main menu. They start in a fixed order, each on its own, so an exception in one is logged
+    // and neither stops the others nor reaches the game's own MainMenuBook.Start. A new mod of this
+    // kind is added here.
+    public static class MenuStart
+    {
+        public static void Attach(MainMenuBook menu)
+        {
+            Start("pre-compile", () => FixPreCompile.Menu(menu));
+            Start("menu revving", () => SfxMenuRevving.Attach(menu));
+            Start("own radio music", () => SfxRadioMusic.Attach());
+            Start("mod menu", () => AutoTitleModMenu.Attach(menu));
+#if DEV_CONSOLE
+            Start("dev console", () => DevConsole.Attach());
+            Start("dev auto start", () => DevAutoStart.Menu(menu));
+#endif
+        }
+
+        static void Start(string name, Action attach)
+        {
+            Log(Level.Trace, "title screen start: " + name);
+            try { attach(); }
+            catch (Exception e) { Log(Level.Error, name + ": attach failed: " + e.Message); }
+        }
+    }
+}

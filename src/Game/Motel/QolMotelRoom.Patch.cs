@@ -1,0 +1,36 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Mono.Cecil;
+using Mono.Cecil.Cil;
+using static NorasJalopyMods.Core.GamePatcher;
+
+namespace NorasJalopyMods.Core
+{
+    // App side of QolMotelRoom: patch sites (game side: Motel/QolMotelRoom.cs).
+    internal static class QolMotelRoomPatch
+    {
+        // Expected number of sites per count key in game 1.0.
+        internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
+        {
+            ["MotelRoom"] = 2,
+        };
+
+        internal static void Patch(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
+        {
+            // Motel: roomNumber = Random.Range(0, roomKey.Length) in the start coroutine, and the
+            // fallback Random.Range(0, roomBeds.Length) in WakeUpInTown -> QolMotelRoom.Room.
+            var room = refs.Get("QolMotelRoom", "Room");
+            int rooms = 0;
+            foreach (var ins in CoroutineMoveNext(module, "MotelLogic", "Start").Body.Instructions)
+            {
+                if (IsCall(ins, IntRange) && IsField(ins.Next, OpCodes.Stfld, "MotelLogic", "roomNumber")) { ins.Operand = room; rooms++; }
+            }
+            foreach (var ins in FindMethod(module, "MotelLogic", "WakeUpInTown").Body.Instructions)
+            {
+                if (IsCall(ins, IntRange) && ins.Previous.Previous != null && IsField(ins.Previous.Previous, OpCodes.Ldfld, "MotelLogic", "roomBeds")) { ins.Operand = room; rooms++; }
+            }
+            counts["MotelRoom"] = rooms;
+        }
+    }
+}

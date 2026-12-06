@@ -1,5 +1,45 @@
 # Changelog
 
+## [2.3.0] - 2026-12-06
+
+### Added
+
+- The app ships a rebuilt Mono runtime for the game (`Jalopy_Data/Mono/mono.dll`) that fixes the random "Oops! The game crashed" of the game's 64-bit runtime.
+- A mod menu in the game: "Nora's Mods" in the pause menu and in the title screen's options book switches the mods while playing, with the app's rules; some changes take effect at the next load.
+- New tabs: Stability & Fix, Economy, and Sound. The fixes are switched together with one switch, "S.C.R.E.W. Bugs"; the bug symbol next to it lists them by area of the game. A green trophy marks fixes that help to get an achievement, crossed swords mark mods that cannot be on together.
+- Fixes: Basket full after selling, Bootlegger achievement after a border fine, Car key kept when getting into the car, Country trade statistics counted twice, Crate pick-up after a route change, D-pad left with a gamepad, Empty crate does not unfold when opened, Error at the border window with empty hands, Error on a gamepad click with empty hands, Error when closing the bonnet without an engine, Error when pulling the running engine, Error with a flat battery, Flickering lights option for the headlight, Fuel leak of a broken tank, Fuel taken while pushing or with the engine off, Gate stops opening when hit, Goods falling behind the shop counter, Grip of the parked car, Heavier car uses more fuel, Heavy rain on route 2 and in Turkey, Home storage after a theft, Item states in the save, Money after quick purchases, No traffic at density Low, Oil mix of a refilled petrol can, Oil mix when skipping the tutorial, Original carburettor in the save, Removed tyres in the save, Roof rack baskets for the Bootlegger achievement, Roof rack baskets in the border search, Shop cash for bulk sales, Shop gate after paying or returning goods, Statistics and parts kept by a new game, Unpaid items in baskets in the border search, and Water tank wear warning.
+- Quality of Life: Auto dialogs (a finished line continues after 5 seconds), No dialogs (one switch each for the uncle, the motel reception, motel guests, the border guard, shopkeepers, and the Laika dealer), Laika driver, Uncle rides along (after the story), Horn never breaks, Realistic oil (the oil mix works as in a two-stroke engine), Repaired headlights, Wiper never sticks, Less tipping in fast bends, No handbrake stoppie, Reroll routes (a die in the travel book), More traffic on the German Autobahn, and shop stock switches for tyres, petrol cans, engine repair kits, tyre repair kits, water, oil, and trade goods (as the game rolls, at least one, or every place full).
+- Economy: Money with cents (the wallet keeps the cents of every payment).
+- Cheats: Fully stocked crates, and Road (which road qualities can occur: good, poor, bad).
+- Graphics: Camera views: instruments (the car's speedometer, fuel gauge, clock, and digital dash in the screen's corners of the views from outside the car).
+- Sound: Revving in the main menu, Own radio music (the car radio and the main menu's radio play your own MP3, WAV, and OGG files from a playlist or a folder, shuffled or in order; set in the app only), and Uncle knows it all (with your own music the uncle names artist and title of each track).
+
+### Changed
+
+- The mods are grouped by game entity within their tab; the Game tab scrolls when its rows do not fit.
+- Third-person view is now Camera views: V steps through the driver's view, a view from behind the car, and a bumper view at the front number plate; the chosen view stays while the game is paused and in the save, getting in is shown from the seat, and the engine sounds as heard from each view.
+- No dust clouds is now No particles from the car and also hides tyre smoke and exhaust.
+- Always room 1A is now Motel room: choose 1A, 1B, 2A, 2B, or 2C. Four tyres per kind is now Tyres in shops. The selection of `mods.ini` is carried over.
+- Automatic route selection is a three-way switch: off, only on the way out, or both ways.
+- High acceleration takes a factor from 1.5 to 5.
+- Pre-compile game code also covers the engine calls, the plugins, and the .NET libraries, and is offered as a speed option; the crash hint at Start game is gone.
+- The Mini Laika hangs from the mirror whenever the mods are installed; the "Powered By Nora's Mods" oval ("Cheater Edition" with a cheat) is now a sticker on the boot lid.
+- World info names the town in the region line and shows the crate and wreck counts in the markers' colours.
+- The notepad shows Buy in the left column and Sell in the right.
+- Extra key bindings: the radio key also works on the title screen; the travel book and the Laika manual go back to their place when put away, and the keys wait until they are there.
+- The pause menu's pages are laid out inside its black bars.
+- Every fix is named "Fix: …"; Odometer fix is now Fix: Odometer.
+
+### Fixed
+
+- The crosshair and cursors are hidden in the views outside the car.
+- World info and Route info tell petrol stations and scrapyards apart reliably, count the leg when a route is locked, and show a route locked right after another one without a stop-off.
+- The Mini Laika's sticker no longer shows through the door.
+
+### Upgrade notes
+
+- The app now also replaces the game's `Jalopy_Data/Mono/mono.dll` and keeps a backup of it; Restore original puts both game files back.
+
 ## [2.2.0] - 2026-11-29
 
 ### Added

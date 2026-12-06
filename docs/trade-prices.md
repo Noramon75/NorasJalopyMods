@@ -1,13 +1,13 @@
 # Trade good prices
 
-Derived from the code of `Assembly-UnityScript.dll` (game version 1.0, original SHA-256 `806b95c9…7ec9f`) and the serialized `Store` and `ObjectPickup` data in `sharedassets3.assets`. Not observed in game.
+Derived from the code of `Assembly-UnityScript.dll` (game version 1.0, original SHA-256 `806b95c9…7ec9f`) and the serialized `Store` and `ObjectPickup` data in `sharedassets3.assets`.
 
 "Buy" is what the player pays (`ObjectPickup.buyValue`), "sell" is what the player receives (`ObjectPickup.sellValue`); the event log uses them that way.
 
 ## How a price comes about
 
 1. Each market or petrol station (`Store`) draws a base price per good once, uniformly from the base range (`Store.RandomizeBasePrices`).
-2. The country and its economy state choose a tier per good (`Store.Set<Country>Values`). The economy state is one value for the whole trip, `Random.Range(1, 6)`, so 1 to 5 (`RouteGenerator.GenerateMarketEconomies`), rolled at every start of the game scene at home and kept from the save on the road ([information.md](information.md)); each country maps it to its own table. The code also has a sixth table per country that this roll never selects.
+2. The country and its economy state choose a tier per good (`Store.Set<Country>Values`). The economy state is one value for the whole trip, `Random.Range(1, 6)`, so 1 to 5 (`RouteGenerator.GenerateMarketEconomies`), rolled at every start of the game scene at home and kept from the save on the road ([game/world.md](game/world.md#world-info)); each country maps it to its own table. The code also has a sixth table per country that this roll never selects.
 3. Buy and sell prices are the base price times the tier factors, rounded to 0.1 (`Store.PriceRounding`).
 
 | Tier (`supplyCatalogueState`) | Stock | Buy factor | Sell factor |

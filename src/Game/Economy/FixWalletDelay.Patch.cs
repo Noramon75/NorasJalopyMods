@@ -1,0 +1,22 @@
+using System.Collections.Generic;
+using Mono.Cecil;
+using static NorasJalopyMods.Core.GamePatcher;
+
+namespace NorasJalopyMods.Core
+{
+    // App side of FixWalletDelay: patch sites (game side: Economy/FixWalletDelay.cs).
+    internal static class FixWalletDelayPatch
+    {
+        // Expected number of sites per count key in game 1.0.
+        internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
+        {
+            ["WalletDelayFix"] = 1,
+        };
+
+        internal static void Patch(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
+        {
+            // Prefix FixWalletDelay.Settle(this) in Wallet.ChangeMoney.
+            counts["WalletDelayFix"] = Prefix(module, "Wallet", "ChangeMoney", refs.Get("FixWalletDelay", "Settle"));
+        }
+    }
+}

@@ -13,6 +13,10 @@
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Pure rules of the debug console (no Unity calls); the console itself is built only into dev builds. -->
+    <Compile Include="../../src/Console/**/*.Rules.cs" Link="Console/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../../src/Core/NorasJalopyMods.Core.csproj" />
     <!-- Built first; the game-data tests patch against its output. Not referenced (net35, Unity). -->
     <ProjectReference Include="../../src/Game/NorasJalopyMods.Game.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
@@ -21,6 +25,14 @@
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
       <_Parameter1>GameManaged</_Parameter1>
       <_Parameter2>$(GameManaged)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>GameMono</_Parameter1>
+      <_Parameter2>$(GameMono)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>MonoRuntime</_Parameter1>
+      <_Parameter2>$(MonoRuntime)</_Parameter2>
     </AssemblyAttribute>
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
       <_Parameter1>ModAssembly</_Parameter1>

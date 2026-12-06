@@ -1,0 +1,54 @@
+Noras Jalopy Mods
+=================
+
+A mod collection for Jalopy, game version 1.0 (Steam: Properties > Betas > original_jalopy).
+
+Requirements: Windows 10 or 11 with .NET Framework 4.8 (part of Windows).
+
+Use at your own risk. The mods change the game's code; back up your saves
+(AppData\LocalLow\MinskWorks\Jalopy in your user folder) before you use them.
+The software comes without any warranty (see LICENSE.txt).
+
+Use
+---
+
+1. Unpack this folder anywhere and start NorasJalopyMods.exe.
+2. Choose the folder of Jalopy (the one with Jalopy.exe). Installations in your Steam
+   libraries are offered. Only game version 1.0 is supported.
+3. Select mods in the tabs Stability & Fix, QoL, Economy, Cheat, Graphics, and Sound and click
+   Apply. The fixes of the game's bugs are switched together with "S.C.R.E.W. Bugs"; the bug
+   symbol next to it lists them. Mods that cannot be combined are greyed out; the tooltip says why.
+4. Click Start game. Changes made in the app take effect at the next game start.
+
+In the game, "Nora's Mods" (in the pause menu below Options, and in the title screen's
+options below Credits) switches the mods while you play, with the same rules as the app.
+Most changes act at once; some act at the next load or for places the game creates
+later, as the menu says. The menu is there while the mods are installed.
+
+"Debug messages & logs" shows a short line on the screen whenever a mod acts, for
+testing; the same lines go to Jalopy_Data\output_log.txt, and everything the game logs
+goes to a new file per game start in the folder logs of the settings folder. The icon
+button next to the switch deletes these files.
+
+Mods marked with a warning sign can cause bugs or break a game; save before using them.
+Mods marked with crossed swords cannot be on together with another mod; the sign's
+tooltip names it and the reason.
+
+While mods are installed, a Mini Laika hangs from the rear-view mirror.
+While any mod is on, a "Powered By Nora's Mods" oval sits on the boot lid;
+it says "Cheater Edition" while a cheat is on.
+
+Files
+-----
+
+- The app changes Jalopy_Data\Managed\Assembly-UnityScript.dll once and puts
+  NorasJalopyMods.Game.dll next to it. It also replaces Jalopy_Data\Mono\mono.dll with a
+  rebuild of the game's Mono runtime that fixes the game's random crashes. Which mods act is read at game start from
+  %APPDATA%\NorasJalopyMods\mods.ini; the in-game menu writes it too.
+- The original game files are backed up in %APPDATA%\NorasJalopyMods\backups.
+- "Reset" switches all mods off at once; the game stays prepared for them.
+- "Restore original" (tab Game, the arrow button next to the backup) puts the original game files back and
+  removes the mods from the game. Applying with no mod selected does the same.
+- Your save games are in AppData\LocalLow\MinskWorks\Jalopy (folder button on the tab Game).
+
+Uninstall: click Restore original, then delete this folder and %APPDATA%\NorasJalopyMods.

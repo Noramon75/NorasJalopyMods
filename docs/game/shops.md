@@ -1,0 +1,63 @@
+# Shops
+
+Mods of the markets and petrol stations (`src/Game/Shops`): the shop stock switches (Tyres, Petrol cans, Engine repair kits, Tyre repair kits, Water, Oil, and Trade goods in shops), Shops buy every good, Fix: Goods falling behind the shop counter, Fix: Shop gate after paying or returning goods, and Fix: Shop cash for bulk sales. Derived from the code and the scene data of game 1.0. The Laika dealer is in [laika-dealer.md](laika-dealer.md).
+
+## Shop stock
+
+Source: `src/Game/Shops/QolShopPetrolCans.cs`, `QolShopRepairKits.cs`, `QolShopTyreRepairKits.cs`, `QolShopWater.cs`, `QolShopOil.cs`, `QolShopTradeGoods.cs` with their `.Patch.cs`, the shared patch sites in `src/Game/Shops/HelperShopStock.Patch.cs`, and the count rule in `src/Game/Shops/HelperShop.Rules.cs`; the tyres in [Tyres in shops](#tyres-in-shops).
+
+- A shop (`Store`, markets and petrol stations) stocks itself once at its start. Each kind has its own method, a prefab array, and a list of places: `SpawnGasCans` (`gasCanSpawnLocs`), `SpawnRepairKits` (`repairKitSpawnLocs`), `SpawnTyreRepairKits` (`tyreRepairKitSpawnLocs`), `SpawnWater` (`waterSpawnLocs`), `SpawnOils` (`oilSpawnLocs`). Each method rolls the count once before its loop, then for every item a prefab and a free place. The count roll is `Random.Range(0, places + 1)` for petrol cans and both repair kits, `Random.Range(waterMin, waterMax)` for water, and `Random.Range(oilMin, oilMax)` for oil (limits set per shop).
+- The trade goods (`SpawnSupplies`): six goods (alcohol, coffee, tobacco, textiles, meat, pharmaceuticals), each with its list of places `supplySpawnLocs1..6` and a tier `supplyCatalogueState` set by the country and the economy. Tier 0 is the good without stock (the banned good, marked by the "(X)" card, see below): it gets no roll and no goods. Tiers 1 to 5 roll `(int)Random.Range(0f, places * share)` with a share of 25 %, 50 %, 75 %, 75 %, and 100 %; so the roll never reaches every place.
+- Each switch has three positions (`HelperShopRules.Stock`): game keeps the roll; at least 1 keeps it but makes it at least one where the shop has a place for that kind, and never more than the places; full fills every place of that kind. The roll is replaced by the mod's `Count`, which makes the game's roll in every position (so the random numbers drawn stay the game's) and then applies the position. Trade goods in shops is one switch for all six goods; the good without stock stays empty in every position, and the tier's prices and shelf cards stay as they are. The game sets each good's prices through `supplyNumbers` but its count through the shelf's own tier, so a good can be put out with buy price 0, which the till charges as 0; such a good keeps the game's count in every position.
+- A kind without places in a shop gets nothing in every position.
+
+## Tyres in shops
+
+Source: `src/Game/Shops/QolShopTyres.cs`, `src/Game/Shops/QolShopTyres.Patch.cs`, `src/Game/Shops/HelperShop.Rules.cs`.
+
+- A shop (`Store`, markets and petrol stations) has three prefab arrays and three lists of places: `onRoadTyre`, `wetTyre`, `offRoadTyre` with `...SpawnLocs`. The prefabs are named `Road_Tyre_1..3`, `Wet_Tyre_1..3`, `off_Tyre_1..3`; the suffix is the hardness: 1 has the most grip (road 450, wet 350, off-road 350) and costs 20, 2 costs 25, 3 has the least grip and costs 30; durability is 3 for all. The array order is not always 1, 2, 3 (Market_BUL's wet tyres are 1, 3, 2), and the CSFR petrol station has a single road tyre model.
+- `Store.SpawnOffRoadTyres`, `SpawnOnRoadTyres`, and `SpawnWetTyres` (once per shop at its start) copy the arrays into lists and roll `Random.Range` three times: the count (`Random.Range(0, places + 1)` per kind), a prefab index for every tyre, and a free place. Nothing else reads the prefab arrays.
+- The count roll goes through `QolShopTyres.TyreCount` with the positions of the [shop stock](#shop-stock): game, at least 1 per kind the shop has places for, or full (every place). At game and at least 1 every tyre keeps the game's random prefab, so the hardness differs from tyre to tyre.
+- Full also gives all tyres of a shop one hardness: a prefix on the three methods picks one hardness per shop (random 1 to 3, once per shop, the same for all three kinds) and sets the array to that one prefab; the index roll then always finds it. The prefab comes from the shop's own array or, when the shop lacks it, from a table of all hardnesses seen in any shop (`Resources.FindObjectsOfTypeAll(typeof(Store))` plus the shop itself), so CSFR gets all three road models. A hardness no shop has leaves that shop's own array.
+- Key `ShopTyres`. The former key `FourTyresPerKind` (the mod was called Four tyres per kind) is still read (`src/Shared/Config/SettingsMigration.cs`), on as full and off as game, and the app writes the new one.
+
+## Shops buy every good
+
+Source: `src/Game/Shops/CheatShopsBuyEverything.cs`, `src/Game/Shops/CheatShopsBuyEverything.Patch.cs`, `src/Game/Shops/HelperShop.Rules.cs`; the shelf cards through the shared hook `src/Game/Shared/Hooks/StoreSpawnSupplies.cs`.
+
+- A shop refuses a good when `ObjectPickup.sellValue == 0` (`Shop.Trigger` and `BulkTransaction`: it answers "we don't buy that", `NoneSellable`); the batch sale skips such goods and ends in `NoneSellable` when none is left. The player is paid `totalPrice`, which `PlaceObjectIntoShoppingBagConvertToMoney` reduces by each good's `sellValue`.
+- The game sets the value to 0 for engine parts at condition 0 (`ObjectPickup.SetPriceTag`: condition 0 gives 0, below 34 % of the durability 34 % of `originalSellValue`, below 67 % 67 %, else 100 %) and for an empty water bottle (`WaterBottleLogic`); fuel cans (`PortableFuel`) range from 1 to 10. Trade goods get their value from the shop's catalogue and are not 0.
+- Shops buy every good: every read of `sellValue` in `Shop`, in the notepad (`DragRigidbody`), and in the Director's log of sold goods goes through `CheatShopsBuyEverything.SellValue`, so the check, the liquidity check, the payout, and the notepad's sell line agree. A value above 0 stays the game's. At 0 the value is 34 % of `originalSellValue` (the game's lowest tier, rounded, at least 1) if that is above 0, else half the buy value. An item without any price (key, passport, wallet, map) stays at 0, so a shop still refuses it and nothing the game needs can be sold. The field itself is not changed, so the game's tiers, Repaired parts gain value, and the other readers of the field stay as they are. The notepad's sell line is red only at 0 and therefore not red for these goods.
+- The shelf cards: `Store.SpawnSupplies` hangs one of four cards (`Store.saleSigns`) on a good's shelf sign by its tier (`supplyCatalogueState`): tier 0 (no stock) gets `saleSigns[0]`, named `BannedCard` in the scene data, the "(X)" shown to the player; tiers 3, 4, and 5 get `miniSaleCard`, `miniSaleCard`, and `SaleCard` (the "25 %" and "50 %" cards). With Shops buy every good or No illegal goods a postfix (`StoreSpawnSupplies.AfterSupplies`) hides the "(X)" card. The notepad's sell line is red only at 0.
+
+## Fix: Goods falling behind the shop counter
+
+Source: `src/Game/Shops/FixShopCounter.cs`, `src/Game/Shops/FixShopCounter.Patch.cs`.
+
+Game behavior behind the mod Fix: Goods falling behind the shop counter (`ShopCounterFix`), from the code and the scene data of game 1.0.
+
+- A trade at the market's till (`Shop`) moves each good of the held basket, and the good in hand, along the path `Shop/path1` to `path3` onto the counter and gives it a rigidbody there (`PlaceObjectIntoShoppingBag`, `PlaceObjectIntoShoppingBagConvertToMoney`); the goods lie loose on the counter top in a pile. Cancelling with the lever returns unpaid goods to their shelves and drops the player's own goods in front of the counter.
+- The counter (`HUB_Market/Cube_1111`, 10.8 × 2.8 units) is open towards the shop lady (`Shop.shopCharacter`). A good that rolls or is pushed off its back edge falls behind the counter, where the player cannot go.
+- Every market prefab (one per country: `Market_CSFR`, `Market_HUN`, `Market_YUGO`, `Market_BUL`, `Market_TURK`) holds the same `HUB_Market` with this counter, turned with the building.
+- With the fix, `FixShopCounter.Build` (prefix of `Shop.Start`, so once per market when the town spawns) adds an invisible box collider as a child of the counter: in the counter's own frame from its mesh bounds, on the side towards the shop lady, along the whole counter, 1.5 units high above the top and 0.1 units thick, on the counter's layer. It has no renderer and is named `NorasJalopyMods.CounterWall`. The log names each wall with its position (`Shop counter: wall behind the counter of …`).
+
+## Fix: Shop gate after paying or returning goods
+
+Source: `src/Game/Shops/FixUnpaidGoods.cs`, `src/Game/Shops/FixUnpaidGoods.Patch.cs`.
+
+Game behavior behind the mod Fix: Shop gate after paying or returning goods (`UnpaidGoodsFix`), from the code of game 1.0.
+
+- A goods shop (`Store`) closes its gate (`GateClose`) when a customer takes a good from a shelf and enters the good in `Store.unPaidCatalogue` (`ObjectPickup.PickUp`, only while the third hand is free). `Store.GateCheck` opens the gate again only when every listed good is paid and in the cart and the cart and the total price are empty.
+- Putting a good on the counter to pay (`Shop.Trigger`) or putting the goods of a basket there (`Shop.BulkTransaction`), and returning a good to its shelf (`ObjectPickup.ReturnToShelf`) remove the list's first entry (`RemoveAt(0)`), whichever good it is: the order of the list is the order of taking the goods, the order of paying is the player's.
+- With two goods taken (list: first, second), paying or returning the second one removes the first one's entry. The list then holds the second good, which is paid or back on its shelf, and not the first one, which the player still carries unpaid: the gate opens once the second good is paid although the first is not, or stays shut over a good that is back on the shelf.
+- With the fix, `FixUnpaidGoods.Remove` replaces the `RemoveAt(0)` in those seven places and removes the entry of the good being paid or returned (a good that is not in the list removes nothing).
+
+## Fix: Shop cash for bulk sales
+
+Source: `src/Game/Shops/FixBulkSellCash.cs`, `src/Game/Shops/FixBulkSellCash.Patch.cs`.
+
+Game behavior behind the mod Fix: Shop cash for bulk sales (`BulkSellCashFix`), from the code of game 1.0.
+
+- A shop pays the player's sales from its cash (`Shop.shopCash`, 200 to 600, reduced by what it pays). Selling the contents of a basket at the counter (`Shop.BulkTransaction`, started by the click on the shopkeeper with a shop basket in the first hand) goes through the basket's slots in five groups by size: single slots (1x1x1), 2x2x1, 2x1x2, 2x2x2, and 2x2x3.
+- Only the first group checks that the shop can pay the good (the good's sell value less the sum in the counter against `shopCash`) and answers with the shop's "insufficient funds" line when it cannot. The four groups of larger goods put the good on the counter without the check, so a basket of petrol cans, repair kits, or batteries is paid out whatever the shop has, and the shop's cash goes below zero.
+- With the fix, `FixBulkSellCash.Short` runs in front of the selling code of each of those four groups with the same test; when the shop cannot pay, it does what the first group does (the "insufficient funds" dialog, the shop ready again), the good stays in the basket and the transaction ends.

@@ -1,0 +1,53 @@
+using System;
+using static NorasJalopyMods.ModLog;
+
+namespace NorasJalopyMods
+{
+    // Hooks of the Laika catalogue (EngineComponentsCataloguePage) shared by All extras in every
+    // Laika shop, More paints and decals, and Can't buy extras twice (LaikaDealer/HelperLaikaCatalogue).
+    public static class CataloguePage
+    {
+        // End of SelectExtras: remove extras the car already has (Can't buy extras twice), add
+        // picks up to 7 (all extras) and apply the tool rack substitution to every entry.
+        public static void AfterSelectExtras(EngineComponentsCataloguePage page)
+        {
+            bool all = QolLaikaAllExtras.AllExtras;
+            bool once = QolNoDoubleExtras.NoTwice;
+            if (!all && !once) { return; }
+            try { HelperLaikaCatalogue.SelectExtras(page, all, once); }
+            catch (Exception e) { Log(Level.Error, "Laika extras: " + e.Message); }
+        }
+
+        // End of ExtrasGo: fills the slots 4..n the game hides.
+        public static void AfterExtrasGo(EngineComponentsCataloguePage page)
+        {
+            if (!QolLaikaAllExtras.AllExtras && !QolNoDoubleExtras.NoTwice) { return; }
+            try { HelperLaikaCatalogue.GoExtras(page); }
+            catch (Exception e) { Log(Level.Error, "Laika extras page: " + e.Message); }
+        }
+
+        // Start of ComponentGo (every category of the catalogue, also the engine parts): shows the
+        // first slots again that AfterExtrasGo hid on an extras page with fewer than three offers;
+        // the extras page hides them again at its end. Every category has to show them again,
+        // otherwise after an empty extras page the next other category would lack its first
+        // three entries.
+        public static void BeforeComponentGo(EngineComponentsCataloguePage page)
+        {
+            if (!QolLaikaAllExtras.AllExtras && !QolNoDoubleExtras.NoTwice) { return; }
+            try { HelperLaikaCatalogue.ShowHiddenSlots(page); }
+            catch (Exception e) { Log(Level.Error, "Laika category: " + e.Message); }
+        }
+
+        // End of PaintDecalsGo: shows the first slots again that AfterExtrasGo hid, and fills the
+        // slots 5..n the game hides.
+        public static void AfterPaintDecalsGo(EngineComponentsCataloguePage page)
+        {
+            try
+            {
+                if (QolLaikaAllExtras.AllExtras || QolNoDoubleExtras.NoTwice) { HelperLaikaCatalogue.ShowHiddenSlots(page); }
+                if (QolLaikaMorePaints.MorePaints) { QolLaikaMorePaints.GoPaints(page); }
+            }
+            catch (Exception e) { Log(Level.Error, "Laika paints page: " + e.Message); }
+        }
+    }
+}

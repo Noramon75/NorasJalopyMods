@@ -1,0 +1,38 @@
+# Laika dealer
+
+Mods of the Laika shop catalogue (`src/Game/LaikaDealer`): All extras in every Laika shop, More paints and decals, and Can't buy extras twice. They share `src/Game/LaikaDealer/HelperLaikaCatalogue.cs` and the hook `src/Game/Shared/Hooks/CataloguePage.cs`. Derived from the code and the scene data of game 1.0. The closed shop next to the player's home is opened by Laika shop in Berlin ([home.md](home.md#laika-shop-in-berlin)).
+
+## The game
+
+- The catalogue pages are `EngineComponentsCataloguePage`: 17 full pages in the town shops (`LaikaBuilding`, one per language plus a default; 7 extras and 33 paints and decals), 16 stub pages with 1 extra and no paints, and the page of the Laika shop in the start area (`StartingArea/LaikaStartBuilding`) with only 3 extras (roof rack, bull bar, mud guards) and no paints (scene data). The clipboard at home is not a Laika catalogue; it sells only storage (`HomeStorageClipboard`). At its start a page picks 3 extras (`prefabExtras`) and 4 paints and decals (`prefabPaintDecals`) at random, so the stock changes with every scene load.
+- `ExtrasGo` and `PaintDecalsGo` fill the first slots and hide the slots 4 to 7 (extras) or 5 to 7 (paints). The page has exactly seven slots (`componentTarget1..7`), so seven is the maximum for both lists; an eighth slot would need a new object. The shopping cart holds six items, so at most six can be bought per order.
+- The tool rack is replaced by its next level when the car has level 1 or 2 (`ExtraUpgrades.toolRackLevel`); at level 3 the base tool rack is offered again.
+
+## All extras in every Laika shop
+
+Source: `src/Game/LaikaDealer/QolLaikaAllExtras.cs`, `src/Game/LaikaDealer/QolLaikaAllExtras.Info.cs`.
+
+- All extras in every Laika shop (`LaikaAllExtras`): all 7 extras are offered. The start-area page lacks four of them; they are taken (prefab and sprite, by name) from the other catalogue pages in memory (`Resources.FindObjectsOfTypeAll`), whose own lists stay unchanged.
+
+## More paints and decals
+
+Source: `src/Game/LaikaDealer/QolLaikaMorePaints.cs`, `src/Game/LaikaDealer/QolLaikaMorePaints.Patch.cs`.
+
+- More paints and decals (`LaikaMorePaints`): 7 instead of 4, the page's maximum: always 2 paints (slots 1 and 2, `PaintCan` without `isMetalic`), 2 pearl paints (slots 3 and 4, `PaintCan.isMetalic`, which change only the specular colour) and 3 decals (slots 5 to 7). The game's 4 picks go back into the pool and the 7 are drawn from all 33 again (6 paints, 6 pearl paints, 21 decals); when one kind runs short the others fill up. The "?" of the switch explains the order.
+
+## Can't buy extras twice
+
+Source: `src/Game/LaikaDealer/QolNoDoubleExtras.cs`, `src/Game/LaikaDealer/QolNoDoubleExtras.Info.cs`.
+
+- Can't buy extras twice (`NoDoubleExtras`): extras the car already has are not offered; works with and without All extras in every Laika shop (without it the three picks are made from the extras that are left). Detected by the game's own flags: roof rack, bull bar, mud guards, digital dash, and light rack by `ExtraUpgrades.roofRackInstalled`, `bullBarInstalled`, `mudGuardsInstalled`, `dashUIInstalled`, `lightRackInstalled` (the prefab is identified by `ExtraComponent.componentID` 0 to 4, the number the game's fitting code uses); the replacement door (`R_Door`, a `FixDoorScript` prefab with `isReplacementDoor`) by `CarPerformance.carDoorRepaired`, which the game sets when the door is delivered and saves; the tool rack stays on offer until level 3 (the game already offers the next level), and at level 3 it is not offered. An extra that is bought but not yet fitted still counts as not installed. The game's `ExtrasGo` always fills three slots, so when fewer than three extras are left, installed ones pad the list and their slots are hidden again after `ExtrasGo`. The paints and decals page uses the same slots, and `PaintDecalsGo` only sets the sprites of the first three, expecting them visible; the hidden slots are shown again after it (with every extra installed, the three offers at 40 could not be bought before; works). The other categories of the catalogue (the engine parts) use the same three slots through `ComponentGo`, which also starts the extras and paints pages; so a prefix `CataloguePage.BeforeComponentGo(this)` shows the hidden slots at the start of every category, and the extras page hides them again at its end (after an empty extras page the next category lacked its first three entries until one more switch; confirmed with every extra installed).
+
+## Hooks
+
+Postfix on the only `ret` of `SelectExtras`, `SelectPaintDecals`, `ExtrasGo`, and `PaintDecalsGo`: the picks are added with the same list moves as the game (the extra and its sprite from the library lists), the tool rack substitution is applied again to every pick, and the extra slots are filled as the game fills the visible ones (sprite, colour, header, description, price; the slot, its text, and its price are shown). Stub pages are left alone; every hook catches its exceptions and writes them to `output_log.txt`. Nothing changes prices, achievements, or the cart rules.
+
+## Open
+
+- With debug messages on, the mod logs each extras page it handles (path, scene, counts) and the extras it finds installed. In a new game (nothing installed) all 7 extras were offered.
+
+- The car's extra flags must already be loaded when the page starts; if the save loads later, the mod finds nothing installed and offers everything as the game does.
+- The seven slots keep the positions of the engine pages; slots 5 to 7 of the paint page are the decals and look right in game.
