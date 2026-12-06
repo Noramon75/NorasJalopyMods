@@ -55,7 +55,7 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
-        public void Categories_and_mods_are_alphabetical_apart_from_the_pinned_one()
+        public void Categories_and_mods_are_alphabetical_apart_from_the_pinned_one_and_the_groups()
         {
             foreach (ModViewTab tab in View.Tabs)
             {
@@ -63,10 +63,21 @@ namespace NorasJalopyMods.Core.Tests
                 Assert.Equal(categories.OrderBy(c => c, StringComparer.OrdinalIgnoreCase), categories);
                 foreach (ModViewCategory category in tab.Categories)
                 {
-                    var names = category.Mods.Where(m => m.Key != ModKeys.PreCompile).Select(m => m.Name).ToList();
+                    var names = category.Mods.Where(m => m.Key != ModKeys.PreCompile && m.KeepOne == null).Select(m => m.Name).ToList();
                     Assert.Equal(names.OrderBy(n => n, StringComparer.OrdinalIgnoreCase), names);
                 }
             }
+        }
+
+        [Fact]
+        public void Road_and_weather_come_last_in_world_each_after_a_line()
+        {
+            ModViewCategory world = View.Tabs.Single(t => t.Tab == ModTab.Cheats).Categories.Single(c => c.Name == "World");
+            var keys = world.Mods.Select(m => m.Key).ToList();
+            int road = keys.IndexOf(ModKeys.RoadNoBad), weather = keys.IndexOf(ModKeys.WeatherNoFog);
+            Assert.Equal(keys.Count - 7, road);
+            Assert.Equal(keys.Count - 4, weather);
+            Assert.Equal(new[] { road, weather }, world.Mods.Where(world.StartsBlock).Select(m => keys.IndexOf(m.Key)));
         }
 
         [Fact]
