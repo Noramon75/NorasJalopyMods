@@ -15,8 +15,9 @@ Use
 1. Unpack this folder anywhere and start NorasJalopyMods.exe.
 2. Choose the folder of Jalopy (the one with Jalopy.exe). Installations in your Steam
    libraries are offered. Only game version 1.0 is supported.
-3. Select mods in the tabs Stability & Fix, QoL, Cheat, Graphics, and Sound and click Apply.
-   Mods that cannot be combined are greyed out; the tooltip says why.
+3. Select mods in the tabs Stability & Fix, QoL, Economy, Cheat, Graphics, and Sound and click
+   Apply. The fixes of the game's bugs are switched together with "S.C.R.E.W. Bugs"; the bug
+   symbol next to it lists them. Mods that cannot be combined are greyed out; the tooltip says why.
 4. Click Start game. Changes made in the app take effect at the next game start.
 
 In the game, "Nora's Mods" (in the pause menu below Options, and in the title screen's
@@ -41,11 +42,12 @@ Files
 -----
 
 - The app changes Jalopy_Data\Managed\Assembly-UnityScript.dll once and puts
-  NorasJalopyMods.Game.dll next to it. Which mods act is read at game start from
+  NorasJalopyMods.Game.dll next to it. It also replaces Jalopy_Data\Mono\mono.dll with a
+  rebuild of the game's Mono runtime that fixes the game's random crashes. Which mods act is read at game start from
   %APPDATA%\NorasJalopyMods\mods.ini; the in-game menu writes it too.
-- The original game file is backed up in %APPDATA%\NorasJalopyMods\backups.
+- The original game files are backed up in %APPDATA%\NorasJalopyMods\backups.
 - "Reset" switches all mods off at once; the game stays prepared for them.
-- "Restore original" (tab Game, the arrow button next to the backup) puts the original game file back and
+- "Restore original" (tab Game, the arrow button next to the backup) puts the original game files back and
   removes the mods from the game. Applying with no mod selected does the same.
 - Your save games are in AppData\LocalLow\MinskWorks\Jalopy (folder button on the tab Game).
 
