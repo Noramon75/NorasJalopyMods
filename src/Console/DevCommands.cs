@@ -52,6 +52,7 @@ namespace NorasJalopyMods
                     return DevHelp.Usage("perf");
                 case "jit": return act == "code" ? DevCode.Run(Shift(a)) : DevJit.Run(a);
                 case "pad": return DevPad.Run(a);
+                case "radio": return DevRadio.Run(a);
                 default: return "unknown command " + a[0] + "; type help";
             }
         }

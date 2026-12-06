@@ -442,6 +442,13 @@ namespace NorasJalopyMods
                 "the call, from the startup code, and from the root domain. scan: every mov r11, imm64; call r11 in the first",
                 "length bytes (default 0x1800) with its target and how that starts. Reads memory only."),
 
+            new Entry("radio", "radio | radio time | radio next | radio clips | radio load <file> [auto|mpeg|ogg|wav] [stream] | radio game", "the car radio's audio, and a test load of an own music file",
+                "radio (or radio time): the radio's clip, playing, time, volume, pitch, panLevel, and whether RadioFreqLogic drives it.",
+                "load: reads the file through WWW (file:// URI) and makes a clip of the given type (auto: by the file), reports error,",
+                "length, samples, channels, frequency and the loudest sample of the first 5 s (0: silence), then plays it on the radio",
+                "with RadioFreqLogic off. game: RadioFreqLogic back on, it plays its next song. next: the next track",
+                "(Own radio music: its next entry, or the jingle when one is due; else the game's next song); radio also shows the own music's order and what comes next.",
+                "clips: the radio's clip lists (country jingles by route level, songs, intermissions)."),
             new Entry("pad", "pad dpad left|right | pad click | pad mode [n]", "stands in for a gamepad at the pad fixes' reads",
                 "dpad: holds the D-pad axis for 0.1 s (one item switch); click: the next read of the pad's click button within 2 s is a press;",
                 "mode: shows or sets mainMenu.padInput (0 keyboard and mouse, 1 gamepad). Only the reads that go through PadInput see it."),

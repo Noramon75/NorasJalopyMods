@@ -172,6 +172,33 @@ namespace NorasJalopyMods
 
         void OnApplicationQuit() { quitting = true; }
 
+        // Skips to the next entry (debug console: radio next): stops the source, so the next Update
+        // starts the next entry as at the end of a track. Returns what comes.
+        internal string Next()
+        {
+            if (!tookOver) { return "own music not playing yet (first file loading)"; }
+            source.Stop();
+            return ready != null ? "next " + ready.Clip.name : loading != null ? "next file still loading" : "nothing prepared";
+        }
+
+        // For the debug console: mode, position in the order, and what comes next.
+        internal string Describe()
+        {
+            var sb = new System.Text.StringBuilder(orderMode ?? "?");
+            sb.Append(", entry ").Append(pendingIndex >= 0 ? pendingIndex + 1 : next + 1).Append(" of ").Append(order != null ? order.Count : 0).Append(" next");
+            sb.Append(ready != null ? " (ready: " + ready.Clip.name + ")" : loading != null ? " (loading)" : "");
+            sb.Append(tookOver ? ", playing" : ", waiting for the first file");
+            if (order != null)
+            {
+                // The whole order while it is short, else the next ten entries.
+                int from = order.Count <= 30 ? 0 : Math.Max(0, pendingIndex >= 0 ? pendingIndex : next);
+                int to = order.Count <= 30 ? order.Count : Math.Min(order.Count, from + 10);
+                sb.Append(order.Count <= 30 ? ", order:" : ", next entries:");
+                for (int i = from; i < to; i++) { sb.Append(' ').Append(System.IO.Path.GetFileNameWithoutExtension(order[i])).Append(';'); }
+            }
+            return sb.ToString();
+        }
+
         // The game's raycast sends these to every component of the knob's object (RadioFreqLogic
         // swaps the material itself, also while disabled).
         void RaycastEnter() { glowing = true; }
