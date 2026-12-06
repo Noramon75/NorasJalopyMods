@@ -29,6 +29,9 @@ namespace NorasJalopyMods
     // Started from SceneStart and MenuStart; one object for the whole game session.
     public class DevConsole : MonoBehaviour
     {
+        // Real time (Time.realtimeSinceStartup) of the dev wake-up after a load, or -1; time session.
+        internal static float WokeAt = -1f;
+
         const float PollInterval = 0.25f;
         const string GameScene = "Scn2_CheckpointBravo";
         const float WakeWindow = 12f;
@@ -146,6 +149,7 @@ namespace NorasJalopyMods
                 // after the load it turns the player to the wake-up heading wherever he is by then.
                 menu.StopCoroutine("DelayedEnabledLookAndWalk");
                 menu.StartCoroutine("EnabledLookAndWalk");
+                WokeAt = Time.realtimeSinceStartup;
                 Output("woke the player up without the start animations (dev)");
             }
             // After a town change the player may be awake already; the tweens below still follow.

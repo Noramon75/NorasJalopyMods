@@ -107,9 +107,31 @@ namespace NorasJalopyMods
         {
             if (act == "") { return TimeState(); }
             if (act == "speed") { return TimeSpeed(a); }
+            if (act == "session") { return Session(); }
             float hour;
             if (a.Length != 2 || !float.TryParse(a[1].Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out hour)) { return DevHelp.Usage("time"); }
             return SetTime(hour);
+        }
+
+        // How long the game has run (real time, pauses included), since the dev wake-up of the last
+        // load, and since the previous time session: for test runs, whose length is otherwise only
+        // guessed (a bundle of cases times each section with it).
+        static float lastSession = -1f;
+
+        static string Session()
+        {
+            float now = Time.realtimeSinceStartup;
+            string text = "session " + Clock(now) + " since the game start";
+            if (DevConsole.WokeAt >= 0f) { text += ", " + Clock(now - DevConsole.WokeAt) + " since the wake-up (" + Clock(DevConsole.WokeAt) + " start to wake-up)"; }
+            if (lastSession >= 0f) { text += "; " + Clock(now - lastSession) + " since the last time session"; }
+            lastSession = now;
+            return text;
+        }
+
+        static string Clock(float seconds)
+        {
+            int s = (int)seconds;
+            return (s / 60) + ":" + (s % 60).ToString("00", CultureInfo.InvariantCulture);
         }
 
         static DNC_DayNight DayCycle() { return UnityEngine.Object.FindObjectOfType(typeof(DNC_DayNight)) as DNC_DayNight; }
