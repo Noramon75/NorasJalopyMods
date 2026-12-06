@@ -18,8 +18,10 @@
   </ItemGroup>
   <PropertyGroup>
     <!-- Optional local copies of save folders (one folder per save); the save format tests read them
-         when present and never write to them. -->
+         when present and never write to them. GameFolder: a game folder of game 1.0, whose data files
+         the game data tests read (also never written). -->
     <SaveSamples Condition="'$(SaveSamples)' == ''">$(MSBuildThisFileDirectory)../../.local/data/saves</SaveSamples>
+    <GameFolder Condition="'$(GameFolder)' == ''">$(MSBuildThisFileDirectory)../../.local/data/game</GameFolder>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Core/NorasJalopyMods.Core.csproj" />
@@ -42,6 +44,10 @@
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
       <_Parameter1>SaveSamples</_Parameter1>
       <_Parameter2>$(SaveSamples)</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>GameFolder</_Parameter1>
+      <_Parameter2>$(GameFolder)</_Parameter2>
     </AssemblyAttribute>
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
       <_Parameter1>ModAssembly</_Parameter1>

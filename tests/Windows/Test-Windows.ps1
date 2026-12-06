@@ -303,6 +303,59 @@ try {
   $modTitles = @(All $tabControl.TabPages[1] | Where-Object { $_ -is [Windows.Forms.Label] } | ForEach-Object { $_.Text })
   Check (($gameTitles -contains 'Save folder') -and ($gameTitles -contains 'Game file') -and -not ($gameTitles -contains 'Mods active')) 'the tab Game holds the game and the save'
   Check (($modTitles -contains 'Mod file') -and ($modTitles -contains 'Backup') -and ($modTitles -contains 'Mods active') -and -not ($modTitles -contains 'Save folder')) 'the tab Mod holds the mod file, the backup, the settings, and Mods active'
+  # The save editor on a synthetic save folder (never the user's save).
+  $saveDir = Join-Path $work 'save'
+  New-Item -ItemType Directory -Force $saveDir | Out-Null
+  $rec = [NorasJalopyMods.Core.Es2Record]
+  [IO.File]::WriteAllBytes((Join-Path $saveDir 'moneyAmount'), $rec::Create('', [int]923).ToBytes())
+  [IO.File]::WriteAllBytes((Join-Path $saveDir 'carEngineCondition'), $rec::Create('', [single]2.5).ToBytes())
+  [IO.File]::WriteAllBytes((Join-Path $saveDir 'routeLevel'), $rec::Create('', [int]3).ToBytes())
+  [IO.File]::WriteAllBytes((Join-Path $saveDir 'norasMoneyInCents'), $rec::Create('', [int]92345).ToBytes())
+  $saveBackups = Join-Path $work 'save-backups'
+  $editorArgs = New-Object object[] 5
+  $editorArgs[0] = $saveDir; $editorArgs[1] = $saveBackups; $editorArgs[2] = $null; $editorArgs[3] = $true; $editorArgs[4] = [Func[bool]]{ $false }
+  $editor = New-Internal 'NorasJalopyMods.App.SaveEditorForm' $editorArgs
+  $editorTabs = @(All $editor | Where-Object { $_ -is [Windows.Forms.TabControl] })[0]
+  Check ($editorTabs.TabPages.Count -eq 2 -and $editorTabs.TabPages[0].Text -eq 'Original values' -and $editorTabs.TabPages[1].Text -eq 'Mod values') 'the save editor has the tabs Original values and Mod values'
+  Check (@(All $editor | Where-Object { $_ -is [Windows.Forms.Label] -and $_.Text -like '*unlock achievements*' }).Count -eq 1) 'the save editor warns about broken saves and achievements'
+  $numbers = @(All $editorTabs.TabPages[0] | Where-Object { $_ -is [Windows.Forms.NumericUpDown] })
+  $money = @($numbers | Where-Object { $_.Value -eq 923 })
+  Check ($money.Count -eq 1) 'the money is an editable number'
+  Check (@(All $editorTabs.TabPages[0] | Where-Object { $_ -is [Windows.Forms.Label] -and $_.Text -eq 'Letenye' }).Count -eq 1) 'the route position is shown read only by its town before the tutorial'
+  Check (@(All $editorTabs.TabPages[0] | Where-Object { $_ -is [Windows.Forms.ComboBox] }).Count -eq 0 -and @(All $editorTabs.TabPages[0] | Where-Object { $_ -is [Windows.Forms.Label] -and $_.Text -eq 'Roof rack: fitted' }).Count -eq 1) 'without the game data the extras are listed but the car is not changed'
+  $cents = @(All $editorTabs.TabPages[1] | Where-Object { $_ -is [Windows.Forms.NumericUpDown] })
+  Check ($cents.Count -eq 1 -and $cents[0].Value -eq 45) "the cents of Money with cents are on the tab Mod values ($($cents[0].Value))"
+  # The part lists' tier headings: not chosen by a click, stepped over by the arrow keys.
+  $tiers = New-Internal 'NorasJalopyMods.App.HeadingComboBox' @()
+  $tierForm = New-Object Windows.Forms.Form; $tierForm.Controls.Add($tiers)
+  $tiers.AddEntry('None (0)'); $tiers.AddHeading('Tier 1'); $tiers.AddEntry('Stock (1)'); $tiers.AddHeading('Tier 2'); $tiers.AddEntry('Naked (8)')
+  $tierChanges = New-Object Collections.ArrayList
+  $tiers.SelectedIndex = 2
+  $tiers.add_SelectedIndexChanged({ [void]$tierChanges.Add($tiers.SelectedIndex) })
+  $tiers.SelectedIndex = 3
+  Check ($tiers.SelectedIndex -eq 2 -and $tierChanges.Count -eq 0) "a click on a tier heading keeps the part ($($tiers.SelectedIndex))"
+  $keyDown = $tiers.GetType().GetMethod('OnKeyDown', [Reflection.BindingFlags]'NonPublic,Instance')
+  $keyDown.Invoke($tiers, [object[]]@([Windows.Forms.KeyEventArgs]::new([Windows.Forms.Keys]::Down))) | Out-Null
+  $tiers.SelectedIndex = 3
+  Check ($tiers.SelectedIndex -eq 4 -and ($tierChanges -join ',') -eq '4') "the arrow key steps over a tier heading ($($tiers.SelectedIndex), $($tierChanges -join ','))"
+  $keyDown.Invoke($tiers, [object[]]@([Windows.Forms.KeyEventArgs]::new([Windows.Forms.Keys]::Up))) | Out-Null
+  $tiers.SelectedIndex = 3
+  Check ($tiers.SelectedIndex -eq 2) "the arrow key steps back over a tier heading ($($tiers.SelectedIndex))"
+  $tierForm.Dispose()
+  $saveChanges = @(All $editor | Where-Object { $_ -is [Windows.Forms.Button] -and $_.Text -like 'Save changes*' })[0]
+  Check (-not $saveChanges.Enabled) 'Save changes is off without a change'
+  # A button clicks only on a shown form; shown off the screen.
+  $editor.StartPosition = 'Manual'; $editor.Location = New-Object Drawing.Point -5000, -5000; $editor.ShowInTaskbar = $false
+  $editor.Show(); [Windows.Forms.Application]::DoEvents()
+  $money[0].Value = 5000
+  # The money keeps its cents, so the value of Money with cents changes with it: two values.
+  Check ($saveChanges.Enabled -and $saveChanges.Text -eq 'Save changes (2)') "a change enables Save changes and counts the values it changes ($($saveChanges.Text))"
+  $saveChanges.PerformClick()
+  $written = [NorasJalopyMods.Core.Es2File]::Parse([IO.File]::ReadAllBytes((Join-Path $saveDir 'moneyAmount'))).Records[0].AsInt()
+  $centsNow = [NorasJalopyMods.Core.Es2File]::Parse([IO.File]::ReadAllBytes((Join-Path $saveDir 'norasMoneyInCents'))).Records[0].AsInt()
+  Check ($written -eq 5000 -and $centsNow -eq 500045) "Save changes writes the money and keeps its cents ($written, $centsNow)"
+  Check ([NorasJalopyMods.Core.SaveBackup]::List($saveBackups).Count -eq 2) 'Save changes made a backup first (and the permanent first one)'
+  $editor.Hide()
   Check ($main.Text -match '^Noras Jalopy Mods v\d+\.\d+') "title: $($main.Text)"
   if ($PictureDir) {
     New-Item -ItemType Directory -Force $PictureDir | Out-Null
@@ -330,6 +383,17 @@ try {
         $bmp.Dispose()
       }
     }
+    $editor.StartPosition = 'Manual'; $editor.Location = New-Object Drawing.Point -5000, -5000; $editor.ShowInTaskbar = $false
+    $editor.Show(); [Windows.Forms.Application]::DoEvents()
+    for ($i = 0; $i -lt $editorTabs.TabPages.Count; $i++) {
+      $editorTabs.SelectedIndex = $i
+      [Windows.Forms.Application]::DoEvents()
+      $bmp = New-Object Drawing.Bitmap $editor.Width, $editor.Height
+      $editor.DrawToBitmap($bmp, (New-Object Drawing.Rectangle 0, 0, $editor.Width, $editor.Height))
+      $bmp.Save((Join-Path $PictureDir "save-editor-tab$i.png"))
+      $bmp.Dispose()
+    }
+    $editor.Hide()
     $bugDialog.Show(); [Windows.Forms.Application]::DoEvents()
     $bmp = New-Object Drawing.Bitmap $bugDialog.Width, $bugDialog.Height
     $bugDialog.DrawToBitmap($bmp, (New-Object Drawing.Rectangle 0, 0, $bugDialog.Width, $bugDialog.Height))

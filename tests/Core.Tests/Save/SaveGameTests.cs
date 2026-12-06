@@ -93,6 +93,25 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
+        public void Changed_keys_are_the_records_that_differ_from_the_loaded_save()
+        {
+            using var dir = new TempDir();
+            SaveGame save = SaveGame.Load(MakeSave(dir));
+            Assert.Empty(save.ChangedKeys());
+
+            save.Set("moneyAmount", save.Get("moneyAmount").With(5));
+            save.Delete("carDoorRepaired");
+            save.Set("trabbiPaint.txt?tag=customDecalColor", Es2Record.Create("customDecalColor", new Es2Color(1, 1, 1, 1)));
+            save.Set("daysPassed", Es2Record.Create("", 3));
+            save.DeleteFile("broken");
+            Assert.Equal(new[] { "broken", "carDoorRepaired", "daysPassed", "moneyAmount", "trabbiPaint.txt?tag=customDecalColor" }, save.ChangedKeys());
+
+            // Back to the loaded value: no longer changed.
+            save.Set("moneyAmount", save.Get("moneyAmount").With(923));
+            Assert.DoesNotContain("moneyAmount", save.ChangedKeys());
+        }
+
+        [Fact]
         public void A_missing_folder_loads_as_an_empty_save()
         {
             using var dir = new TempDir();

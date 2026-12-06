@@ -276,12 +276,13 @@ namespace NorasJalopyMods.App
 
         // Small icon buttons on the tab Game keep its rows the height of one text line;
         // the glyphs are from Segoe MDL2 Assets (Windows 10 and 11), the tooltip names the action.
-        const string GlyphSelect = "\uE70F";    // Edit
+        const string GlyphSelect = "\uE838";    // FolderOpen (choose another game folder)
         const string GlyphRestore = "\uE7A7";   // Undo
         const string GlyphOpen = "\uE8B7";      // Folder
         const string GlyphDelete = "\uE74D";    // Delete
         const string GlyphRewind = "\uEB9E";    // Rewind
         const string GlyphLocation = "\uE81D";  // Location
+        const string GlyphEditSave = "\uE70F";  // Edit (the save editor)
         internal const string GlyphPlaylist = "\uE90B";  // MusicInfo (Own radio music: choose a playlist)
         internal const string GlyphFolder = GlyphOpen;
         internal const string GlyphSearch = "\uE721";    // Search (Own radio music: read the source again)
@@ -353,14 +354,30 @@ namespace NorasJalopyMods.App
             var openSaves = IconButton(GlyphOpen, "Open the save folder");
             tips.SetToolTip(openSaves, "Opens the folder with your save games in Explorer.");
             openSaves.Click += (s, e) => OpenFolder(AppPaths.SaveGameDir);
-            return InfoTab("Game", new (string, Control, string, Button)?[]
+            var editSave = IconButton(GlyphEditSave, "Open the save editor");
+            tips.SetToolTip(editSave, "Shows the values of your save game and lets you change them.");
+            editSave.Click += (s, e) => OpenSaveEditor();
+            var saveActions = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
+            saveActions.Controls.Add(editSave);
+            saveActions.Controls.Add(openSaves);
+            return InfoTab("Game", new (string, Control, string, Control)?[]
             {
                 ("Game version", versionValue, "Identified by the SHA-256 of Assembly-UnityScript.dll; only game version 1.0 is supported.", null),
                 ("Steam", steamValue, "Build and branch from Steam's app manifest, for information.", null),
                 ("Game folder", folderValue, "The Jalopy folder the app works on (the one with Jalopy.exe).", select),
-                ("Save folder", savesValue, "The game's own save folder.", openSaves),
+                ("Save folder", savesValue, "The game's own save folder; the save editor shows and changes its values.", saveActions),
                 ("Game file", gameFileValue, "State of Jalopy_Data\\Managed\\Assembly-UnityScript.dll: original or patched for the mods.", null),
             });
+        }
+
+        // The save editor works on the game's save folder; editing needs a game folder identified
+        // as game 1.0 (its save values are the ones the editor knows).
+        void OpenSaveEditor()
+        {
+            using (var editor = new SaveEditorForm(AppPaths.SaveGameDir, paths.SaveBackupDir, game.Dir, game.State != DllState.Unsupported, Installer.GameRunning))
+            {
+                editor.ShowDialog(this);
+            }
         }
 
         // The tab Mod: what the mod collection installs and keeps. Restore original sits at the
@@ -370,7 +387,7 @@ namespace NorasJalopyMods.App
             var openSettings = IconButton(GlyphOpen, "Open the settings folder");
             tips.SetToolTip(openSettings, "Opens the folder with mods.ini and the backups in Explorer.");
             openSettings.Click += (s, e) => OpenFolder(paths.Root);
-            return InfoTab("Mod", new (string, Control, string, Button)?[]
+            return InfoTab("Mod", new (string, Control, string, Control)?[]
             {
                 ("Mod file", modFileValue, "NorasJalopyMods.Game.dll next to the game file, compared with the one that came with this app.", null),
                 ("Backup", backupValue, "The app's copies of the original game files, used by Restore original.", restoreButton),
@@ -381,7 +398,7 @@ namespace NorasJalopyMods.App
 
         // A tab of rows: each title in bold with its value below and an optional icon button on the
         // right; null marks a separator line.
-        TabPage InfoTab(string text, (string Title, Control Value, string Tip, Button Action)?[] rows)
+        TabPage InfoTab(string text, (string Title, Control Value, string Tip, Control Action)?[] rows)
         {
             // AutoScroll: a scroll bar when the rows are taller than the page (larger Windows scaling,
             // more tabs under Mods active), as the mod tabs have.

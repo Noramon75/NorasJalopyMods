@@ -24,8 +24,8 @@ namespace NorasJalopyMods.Core
 
         public static SaveGame Load(string dir)
         {
-            var save = new SaveGame(dir);
-            if (!Directory.Exists(dir)) { return save; }
+            var save = new SaveGame(dir) { Exists = Directory.Exists(dir) };
+            if (!save.Exists) { return save; }
             foreach (string path in Directory.GetFiles(dir).OrderBy(p => p, StringComparer.OrdinalIgnoreCase))
             {
                 string name = Path.GetFileName(path);
@@ -37,7 +37,11 @@ namespace NorasJalopyMods.Core
             return save;
         }
 
-        public bool Exists => Directory.Exists(Dir);
+        // Whether the folder existed when loaded.
+        public bool Exists { get; private set; }
+
+        // A save with nothing in it, for a folder that could not be read.
+        public static SaveGame Empty(string dir) => new SaveGame(dir);
 
         // The readable files, sorted by name.
         public IList<string> FileNames => files.Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase).ToList();
@@ -108,6 +112,30 @@ namespace NorasJalopyMods.Core
         }
 
         public bool HasChanges => Changes().Count > 0;
+
+        // The keys whose record differs from the save as loaded: added, changed, or deleted. A
+        // deleted file that was not readable counts as its file name.
+        public IList<string> ChangedKeys()
+        {
+            var keys = new SortedSet<string>(StringComparer.Ordinal);
+            foreach (string file in Changes().Keys)
+            {
+                Es2File before = Es2File.Empty;
+                byte[] data = LoadedBytes(file);
+                if (data != null)
+                {
+                    try { before = Es2File.Parse(data); }
+                    catch (InvalidDataException) { keys.Add(file); continue; }
+                }
+                Es2File now = GetFile(file) ?? Es2File.Empty;
+                foreach (string tag in before.Records.Concat(now.Records).Select(r => r.Tag).Distinct())
+                {
+                    Es2Record a = before.Find(tag), b = now.Find(tag);
+                    if (a == null ? b != null : !a.SameBytes(b)) { keys.Add(tag.Length == 0 ? file : file + "?tag=" + tag); }
+                }
+            }
+            return keys.ToList();
+        }
 
         // The bytes of a file as loaded (null when it did not exist).
         public byte[] LoadedBytes(string name) => loaded.TryGetValue(name, out byte[] data) ? data : null;
