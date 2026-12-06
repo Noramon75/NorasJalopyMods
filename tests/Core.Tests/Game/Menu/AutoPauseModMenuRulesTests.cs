@@ -202,5 +202,24 @@ namespace NorasJalopyMods.Core.Tests
             int count = qol.Categories.Sum(c => c.Mods.Count);
             Assert.Equal("QoL: 1 of " + count + " active", AutoPauseModMenuRules.AreaText(qol, With(ModKeys.InsertKey, "1")));
         }
+
+        [Fact]
+        public void Switching_time_trial_on_asks_only_while_a_locked_mod_is_on()
+        {
+            var trial = Catalog.Find(ModKeys.TimeTrial);
+            Assert.Empty(AutoPauseModMenuRules.TurnedOff(Catalog, trial, With(), "1"));
+            var settings = With(ModKeys.NoWearTyres, "1", ModKeys.PriceInfo, "1");
+            var off = AutoPauseModMenuRules.TurnedOff(Catalog, trial, settings, "1");
+            Assert.Equal(new[] { ModKeys.NoWearTyres }, off.Select(m => m.Key));
+            Assert.EndsWith("Click it again for yes.", AutoPauseModMenuRules.LockQuestion(trial, off));
+        }
+
+        [Fact]
+        public void A_locked_mod_shows_why_while_time_trial_is_on()
+        {
+            var tyres = Catalog.Find(ModKeys.NoWearTyres);
+            Assert.Equal("Not possible because Time trial is on.", AutoPauseModMenuRules.Blocked(Catalog, tyres, With(ModKeys.TimeTrial, "1")));
+            Assert.Null(AutoPauseModMenuRules.Blocked(Catalog, tyres, With()));
+        }
     }
 }

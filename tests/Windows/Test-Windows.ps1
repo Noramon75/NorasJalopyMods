@@ -245,6 +245,13 @@ try {
   $onClick.Invoke($road[2], @([EventArgs]::Empty)) | Out-Null
   Check ($road[2].Blocked -and $road[2].Checked -and -not $weather[3].Blocked) 'the last road quality that is on is blocked, the weathers stay free'
   for ($i = 0; $i -lt 2; $i++) { $road[$i].Checked = $true }
+  # Time trial locks the mods that block a record: with none of them on it switches on without a
+  # question, and they stay blocked (and off) until it is off again.
+  $trial = @($modChecks | Where-Object { $_.Tag.Key -eq 'TimeTrial' })[0]
+  $trial.Checked = $true
+  Check ($trial.Checked -and $noWear[1].Blocked -and -not $noWear[1].Checked) 'Time trial on locks No wear and drain'
+  $trial.Checked = $false
+  Check (-not $noWear[1].Blocked -and -not $noWear[1].Checked) 'Time trial off unlocks them, they stay off'
   # Own radio music: a switch with a Shuffle switch, Uncle knows it all, and the source panel below
   # it in Sound > Radio; the two switches give the values game, shuffle, and list.
   $radio = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Text -eq 'Own radio music' })[0]

@@ -119,6 +119,7 @@ namespace NorasJalopyMods
                 case "crate": return DevGates.Crate(Shift(a));
                 case "stop": return RouteStop();
                 case "cleanup": return DevCleanup.Run();
+                case "trial": return DevTrial.Run(Shift(a));
                 default: return DevHelp.Usage("route");
             }
         }
@@ -301,6 +302,18 @@ namespace NorasJalopyMods
             return "screenshot " + file;
         }
 
+        // A town by its route level (0..6) or the start of its name ("malko").
+        static int TownCode(string text)
+        {
+            int n;
+            if (int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out n)) { return n >= 0 && n <= 6 ? n : -1; }
+            for (int i = 0; i <= 6; i++)
+            {
+                if (InfoStrings.Town(i).Replace(" ", "").StartsWith(text, StringComparison.OrdinalIgnoreCase)) { return i; }
+            }
+            return -1;
+        }
+
         // "tp <who> <place>" (a[0] is "tp" or "set"). dry: only where the place is, for "pos get" and
         // "pos list"; nothing is moved.
         static string Teleport(string[] a, bool dry)
@@ -449,6 +462,19 @@ namespace NorasJalopyMods
                 Quaternion along;
                 if (!DevTrack.Start(who == "player", out target, out along)) { return "no test track; build one with world track <ground> <length> <angle>"; }
                 heading = along;
+            }
+            else if ((to == "start" || to == "finish") && a.Length >= 4)
+            {
+                // Time trial's lines (QolTimeTrial.TestPlace): a few metres before a town's start or
+                // finish line, facing it; "home" for the homebound direction.
+                int town = TownCode(a[3]);
+                if (town < 0) { return "town: berlin, dresden, sturovo, letenye, dubrovnik, malko, istanbul, or 0..6"; }
+                bool home = a.Length >= 5 && a[4].ToLowerInvariant() == "home";
+                Quaternion along;
+                string error;
+                if (!QolTimeTrial.TestPlace(to == "start", town, home, out target, out along, out error)) { return error; }
+                heading = along;
+                note = ", " + to + " " + InfoStrings.Town(town) + (home ? " homebound" : " outbound");
             }
             else if (Array.IndexOf(DevPlaces.Names, to) >= 0)
             {

@@ -515,15 +515,45 @@ namespace NorasJalopyMods.App
         void SelectionChanged()
         {
             if (updating) { return; }
+            ConfirmLocks();
             UpdateControls();
+        }
+
+        // A mod with ModInfo.Locks (Time trial) switched on, or Debug messages & logs switched off
+        // under it, while some of the mods it locks are on:
+        // Yes turns those off, No switches the mod off again. While it is on, UpdateControls keeps
+        // the locked ones blocked (ModCatalog.BlockReason).
+        void ConfirmLocks()
+        {
+            var current = Current();
+            foreach (var mod in Catalog.Mods.Where(m => m.Locks.Count > 0).ToList())
+            {
+                if (!current.IsActive(mod)) { continue; }
+                var on = Catalog.LockedOn(mod.Key, current.Selected, current.DebugMessages);
+                if (on.Count == 0) { continue; }
+                bool yes = MessageBox.Show(this, ModCatalog.LockQuestion(mod, on, 8), mod.Name, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
+                AppLog.Log(Level.Info, mod.Key + " switched on with " + string.Join(", ", on.Select(m => m.Key)) + ": " + (yes ? "those turned off" : "switched off again"));
+                updating = true;
+                if (yes) { foreach (var m in on) { SetOff(m); } } else { SetOff(mod); }
+                updating = false;
+                current = Current();
+            }
+        }
+
+        // A mod back to the game's behavior: the mods.ini key not set, or the first option.
+        void SetOff(ModInfo mod)
+        {
+            ModTabs.Choice choice;
+            if (choiceBoxes.TryGetValue(mod.Key, out choice)) { choice.SelectedIndex = 0; }
+            else if (boxes.ContainsKey(mod.Key)) { boxes[mod.Key].Checked = mod.Inverted; }
         }
 
         // All on unless all selectable ones are on already, then all off. Mods are switched one by
         // one, so a mod blocked by one switched on before stays off.
         void ToggleAll(List<string> keys)
         {
-            var current = Current().Selected;
-            bool allOn = keys.All(k => IsFullyOn(k) || Catalog.BlockReason(k, current) != null);
+            var current = Current();
+            bool allOn = keys.All(k => IsFullyOn(k) || Catalog.BlockReason(k, current.Selected, current.DebugMessages) != null);
             updating = true;
             foreach (string k in keys)
             {
@@ -535,11 +565,12 @@ namespace NorasJalopyMods.App
                     continue;
                 }
                 if (IsFullyOn(k)) { continue; }
-                bool free = (isChoice && choice.SelectedIndex > 0) || Catalog.BlockReason(k, Current().Selected) == null;
+                bool free = (isChoice && choice.SelectedIndex > 0) || Catalog.BlockReason(k, Current().Selected, debugBox.Checked) == null;
                 if (!free) { continue; }
                 if (isChoice) { choice.SelectedIndex = ModView.OnIndex(choice.Mod); } else { boxes[k].Checked = true; }
             }
             updating = false;
+            ConfirmLocks();
             UpdateControls();
         }
 
@@ -554,7 +585,7 @@ namespace NorasJalopyMods.App
                 if (!choiceBoxes.TryGetValue(k, out choice)) { continue; }
                 int index = ModView.PositionIndex(choice.Mod, position);
                 if (index < 0) { continue; }
-                if (index > 0 && choice.SelectedIndex == 0 && Catalog.BlockReason(k, Current().Selected) != null) { continue; }
+                if (index > 0 && choice.SelectedIndex == 0 && Catalog.BlockReason(k, Current().Selected, debugBox.Checked) != null) { continue; }
                 choice.SelectedIndex = index;
             }
             updating = false;
@@ -619,14 +650,14 @@ namespace NorasJalopyMods.App
                     tips.SetToolTip(e.Value, "Cannot be switched off: " + required);
                     continue;
                 }
-                string reason = KeySet(e.Value) ? null : Catalog.BlockReason(e.Key, current.Selected);
+                string reason = KeySet(e.Value) ? null : Catalog.BlockReason(e.Key, current.Selected, current.DebugMessages);
                 e.Value.Blocked = reason != null;
                 tips.SetToolTip(e.Value, Tip(mod, reason));
             }
             foreach (var e in choiceBoxes)
             {
                 var mod = e.Value.Mod;
-                string reason = e.Value.SelectedIndex > 0 ? null : mod.MusicSource && decoderMissing != null ? decoderMissing : Catalog.BlockReason(e.Key, current.Selected);
+                string reason = e.Value.SelectedIndex > 0 ? null : mod.MusicSource && decoderMissing != null ? decoderMissing : Catalog.BlockReason(e.Key, current.Selected, current.DebugMessages);
                 e.Value.Block(reason != null);
                 tips.SetToolTip(e.Value.Control, Tip(mod, reason));
             }
@@ -830,7 +861,7 @@ namespace NorasJalopyMods.App
             if (!GameNotRunning() || !Reinspect()) { return false; }
             var current = Current();
             // Checked again here in case the check boxes were changed by other means.
-            var violations = Catalog.Violations(current.Selected);
+            var violations = Catalog.Violations(current.Selected, current.DebugMessages);
             if (violations.Count > 0)
             {
                 AppLog.Log(Level.Warn, "Apply refused, mods cannot be combined: " + string.Join("; ", violations));

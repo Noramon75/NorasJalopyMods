@@ -113,7 +113,7 @@ Game behavior behind the mod Weather, derived from the code of game 1.0.
 
 ### The mod
 
-- One switch per weather (sun, light rain, heavy rain, fog), all on by default; all on is the game's weather. At least one stays on. A switched-off weather is stored as `Weather.NoSun`, `Weather.NoLightRain`, `Weather.NoHeavyRain`, `Weather.NoFog` = 1 in `mods.ini`.
+- One switch per weather (sun, light rain, heavy rain, fog), all on by default; all on is the game's weather. At least one stays on. A switched-off weather is stored as `Weather.NoSun`, `Weather.NoLightRain`, `Weather.NoHeavyRain`, `Weather.NoFog` = 1 in `mods.ini`. While Time trial is on, all four stay on and cannot be switched off ([route.md](route.md#time-trial)).
 - `CheatWeather.Roll` sets new thresholds before the roll (`CheatWeatherRules`, `src/Game/World/CheatWeather.Rules.cs`): left-out weathers get an empty band, the allowed ones share the 101 rolls in the proportion the game gives them on this level, and the last allowed band ends at 100, so every roll matches. If no allowed weather has a share on this level (for example only heavy rain on the first level), they share the rolls equally.
 - Map icons, codes, and visuals agree because `SetWeather` compares with the same thresholds. Grip and tyre wear follow the weather as in the game.
 
@@ -131,7 +131,7 @@ Game behavior behind the mod Road, derived from the code of game 1.0.
 
 ### The mod
 
-- One switch per road quality (good, poor, bad), all on by default; all on is the game's roads. At least one stays on; Road and Weather are separate keep-one groups in the category World. A switched-off quality is stored as `Road.NoGood`, `Road.NoPoor`, `Road.NoBad` = 1 in `mods.ini`.
+- One switch per road quality (good, poor, bad), all on by default; all on is the game's roads. At least one stays on; Road and Weather are separate keep-one groups in the category World. A switched-off quality is stored as `Road.NoGood`, `Road.NoPoor`, `Road.NoBad` = 1 in `mods.ini`. While Time trial is on, all three stay on and cannot be switched off ([route.md](route.md#time-trial)).
 - `CheatRoad.Roll` sets new thresholds before the roll with `CheatWeatherRules.Thresholds` (bands good, poor, bad, the last ending at 100): left-out qualities get an empty band, the allowed ones share the 101 rolls in the proportion the game gives them on this level. Map icon, Route info, and the road agree, because the code of the roll is what the drive uses.
 
 ## Fixed time of day

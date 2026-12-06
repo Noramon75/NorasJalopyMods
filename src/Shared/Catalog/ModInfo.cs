@@ -60,6 +60,11 @@ namespace NorasJalopyMods
         public bool Warning { get; set; }
         public string WarningText { get; set; }
         public IList<ModConflict> Conflicts { get; set; } = new List<ModConflict>();
+        // Mods that have to be off while this one is on (Time trial): switching this one on turns
+        // them off after a confirmation, and they cannot be switched on while it is on. One
+        // direction only, unlike Conflicts: the locked mods never block this one. "Debug messages &
+        // logs" lifts the lock (ModCatalog's debug parameter).
+        public IList<string> Locks { get; set; } = new List<string>();
         // Mods that must be on while this one is set differently from the game
         // (Fully stocked wrecks needs the wreck fix); the app switches them on and keeps them on.
         public IList<string> Requires { get; set; } = new List<string>();

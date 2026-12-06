@@ -64,10 +64,22 @@ namespace NorasJalopyMods
         // takes the new values over. Returns null, or why the change is refused (nothing written).
         public static string Apply(string key, string value)
         {
+            return Apply(key, value, false);
+        }
+
+        // As Apply, but first turns off the mods the changed one locks (ModSettings.WithLockedOff).
+        public static string ApplyWithLockedOff(string key, string value)
+        {
+            return Apply(key, value, true);
+        }
+
+        static string Apply(string key, string value, bool lockedOff)
+        {
             Load();
             ModCatalog catalog = ModCatalog.Current;
             ModSettings changed;
-            string refused = ModSettings.FromValues(values, catalog).With(catalog, key, value, out changed);
+            ModSettings current = ModSettings.FromValues(values, catalog);
+            string refused = lockedOff ? current.WithLockedOff(catalog, key, value, out changed) : current.With(catalog, key, value, out changed);
             if (refused != null) { return refused; }
             string text = changed.Format(catalog);
             try { changed.Save(FilePath, catalog); }

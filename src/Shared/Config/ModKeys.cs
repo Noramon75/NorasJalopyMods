@@ -154,6 +154,7 @@ namespace NorasJalopyMods
         public const string AutoIgnition = "AutoIgnition";
         public const string CloseMapAfterRoute = "CloseMapAfterRoute";
         public const string BorderDriveOn = "BorderDriveOn";
+        public const string TimeTrial = "TimeTrial";
 
         // Not a mod: log level Debug, in the log file and on screen (for testing).
         public const string DebugMessages = "DebugMessages";

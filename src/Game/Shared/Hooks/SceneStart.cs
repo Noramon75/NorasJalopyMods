@@ -20,6 +20,7 @@ namespace NorasJalopyMods
             Start("boot sticker", () => AutoBootSticker.Attach(rg));
             Start("close map", () => QolCloseMapAfterRoute.Attach(rg));
             Start("reroll routes", () => QolRerollRoutes.Attach(rg));
+            Start("time trial", () => QolTimeTrial.Attach(rg));
             Start("no tilt in mid-air", () => CheatNoAirTilt.Attach());
             Start("less tipping", () => QolLessTipping.Attach());
             Start("no handbrake stoppie", () => QolNoHandbrakeStoppie.Attach());
