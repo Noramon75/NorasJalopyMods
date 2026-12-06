@@ -31,12 +31,16 @@ namespace NorasJalopyMods
         static string lastPath;   // the own file started last
         static readonly System.Random random = new System.Random();
         const int MaxFailuresInARow = 20;
+        // Uncle knows it all names the track this far into it.
+        const float AnnounceAt = 5f;
 
         RadioFreqLogic radio;
         AudioSource source;
         bool tookOver;
         bool glowing;
         AudioClip playing;        // own clip on the source (destroyed when replaced)
+        string playingLine;       // its artist and title (TrackTags), null once announced
+        SfxRadioUncle uncle;
         Prepared ready;           // the next item, ready to play
         Loader loading;
         int failures;
@@ -53,6 +57,7 @@ namespace NorasJalopyMods
             if (radio == null) { Log(Level.Debug, "Own radio music: no radio in this scene"); return; }
             if (!BuildOrder(m)) { return; }
             if (radio.GetComponent<SfxRadioMusic>() == null) { radio.gameObject.AddComponent<SfxRadioMusic>(); }
+            if (radio.GetComponent<SfxRadioUncle>() == null) { radio.gameObject.AddComponent<SfxRadioUncle>(); }
         }
 
         // The play order, built once per game session (or when the mode changed): the files of
@@ -77,6 +82,7 @@ namespace NorasJalopyMods
         {
             radio = GetComponent<RadioFreqLogic>();
             source = GetComponent<AudioSource>();
+            uncle = GetComponent<SfxRadioUncle>();
             PrepareNext();
         }
 
@@ -99,6 +105,12 @@ namespace NorasJalopyMods
             if (glowing && radio.handle != null) { radio.handle.GetComponent<Renderer>().material.SetFloat("_RimPower", Mathf.PingPong(Time.time, 0.75f) + 1.25f); }
             // The Extra buttons prefix in RadioFreqLogic.Update does not run while it is disabled.
             if (QolExtraButtons.Down("Radio")) { gameObject.SendMessage("Trigger"); }
+            if (playingLine != null && source.isPlaying && source.time >= AnnounceAt)
+            {
+                string line = playingLine;
+                playingLine = null;
+                if (uncle != null) { uncle.Say(line); }
+            }
             if (Finished())
             {
                 if (ready != null) { Play(ready); ready = null; pendingIndex = -1; PrepareNext(); }
@@ -115,6 +127,7 @@ namespace NorasJalopyMods
         void Play(Prepared p)
         {
             SetClip(p.Clip);
+            playingLine = p.Line;
             lastPath = p.Path;
             if (orderMode == "list") { WritePosition(p.Path); }
             Log(Level.Debug, "Own radio music: playing " + p.Clip.name + " (" + p.Clip.length.ToString("0") + " s)");
@@ -223,6 +236,7 @@ namespace NorasJalopyMods
         {
             public AudioClip Clip;
             public string Path;
+            public string Line;   // "<artist> - <title>" (TrackTags)
         }
 
         // Loads one file into a clip over several frames: MP3 decoded on a worker thread, then copied
@@ -239,6 +253,7 @@ namespace NorasJalopyMods
             short[] pcm;
             int channels, rate, written;
             string error;
+            string line;
             AudioClip clip;
             float[] buffer;
 
@@ -266,6 +281,7 @@ namespace NorasJalopyMods
                     if (!File.Exists(path)) { error = "file not found"; return; }
                     byte[] data = File.ReadAllBytes(path);
                     if (abandoned) { return; }
+                    line = TrackTags.Line(data, path);
                     pcm = Mp3Decoder.Decode(data, out channels, out rate, out error);
                 }
                 catch (Exception e) { error = e.Message; }
@@ -289,7 +305,7 @@ namespace NorasJalopyMods
                 written += count;
                 if (written < pcm.Length) { return false; }
                 pcm = null; buffer = null;
-                Result = new Prepared { Clip = clip, Path = path };
+                Result = new Prepared { Clip = clip, Path = path, Line = line };
                 return true;
             }
 
@@ -305,8 +321,9 @@ namespace NorasJalopyMods
                 }
                 if (!clip.isReadyToPlay) { return false; }
                 clip.name = System.IO.Path.GetFileNameWithoutExtension(path);
+                line = TrackTags.Line(www.bytes, path);
                 www.Dispose();
-                Result = new Prepared { Clip = clip, Path = path };
+                Result = new Prepared { Clip = clip, Path = path, Line = line };
                 return true;
             }
 

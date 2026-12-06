@@ -104,6 +104,7 @@ namespace NorasJalopyMods
         public const string MenuRevving = "MenuRevving";
         // Three-way: "game" (default), "shuffle", "list" (the track list's order).
         public const string RadioMusic = "RadioMusic";
+        public const string RadioUncle = "RadioUncle";
         public const string PreCompile = "PreCompile";
         public const string WreckBootFix = "WreckBootFix";
         public const string SuperRepairKit = "SuperRepairKit";

@@ -186,8 +186,8 @@ try {
   Check ($guests.Text -eq 'Motel guests give money: never') "a three-way switch shows the chosen option ($($guests.Text))"
   $guests.SelectedIndex = 0
   # Select all covers on/off mods and three-way mods with an "on" option, without inverted and
-  # keep-one switches (Weather).
-  $allMods = @($catalogMods | Where-Object { (-not $_.HasOptions -or @($_.Options | Where-Object { "$($_.Tone)" -eq 'On' }).Count -gt 0) -and -not $_.Inverted -and -not $_.KeepOne -and $fixKeys -notcontains $_.Key })
+  # keep-one switches (Weather), and without mods usable only with another one (Uncle knows it all).
+  $allMods = @($catalogMods | Where-Object { (-not $_.HasOptions -or @($_.Options | Where-Object { "$($_.Tone)" -eq 'On' }).Count -gt 0) -and -not $_.Inverted -and -not $_.KeepOne -and -not $_.OnlyWith -and $fixKeys -notcontains $_.Key })
   $multi = @($allMods | Group-Object { "$($_.Tab)/$($_.Category)" } | Where-Object { $_.Count -gt 1 })
   $allSwitches = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Text -eq 'Select all' })
   # A category whose mods are all three-way switches (Shop stock) has a three-way Select all.
@@ -245,8 +245,8 @@ try {
   $onClick.Invoke($road[2], @([EventArgs]::Empty)) | Out-Null
   Check ($road[2].Blocked -and $road[2].Checked -and -not $weather[3].Blocked) 'the last road quality that is on is blocked, the weathers stay free'
   for ($i = 0; $i -lt 2; $i++) { $road[$i].Checked = $true }
-  # Own radio music: a switch with a Shuffle switch and the source panel below it, alone in Sound >
-  # Radio; the two switches give the values game, shuffle, and list.
+  # Own radio music: a switch with a Shuffle switch, Uncle knows it all, and the source panel below
+  # it in Sound > Radio; the two switches give the values game, shuffle, and list.
   $radio = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Text -eq 'Own radio music' })[0]
   $shuffle = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Text -eq 'Shuffle' })[0]
   $sourcePanel = @(All $main | Where-Object { $_.GetType().Name -eq 'MusicSourcePanel' })[0]
@@ -256,8 +256,13 @@ try {
   Check ($shuffle.Enabled -and $shuffle.Checked -and $main.GetType().GetMethod('Current', [Reflection.BindingFlags]'NonPublic,Instance').Invoke($main, @()).Choice($radioMod) -eq 'shuffle') 'switched on, Own radio music shuffles by default'
   $shuffle.Checked = $false
   Check ($main.GetType().GetMethod('Current', [Reflection.BindingFlags]'NonPublic,Instance').Invoke($main, @()).Choice($radioMod) -eq 'list') 'Shuffle off plays in the list order'
+  # Uncle knows it all: below Shuffle, usable only with own music, and off again with it.
+  $uncle = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Text -eq 'Uncle knows it all' })[0]
+  Check ($uncle -ne $null -and (GroupOf $uncle) -eq (GroupOf $radio) -and -not $uncle.Blocked) 'Uncle knows it all is free while own music plays'
+  $uncle.Checked = $true
   $shuffle.Checked = $true
   $radio.Checked = $false
+  Check (-not $uncle.Checked -and $uncle.Blocked) 'switching Own radio music off switches Uncle knows it all off and blocks it'
   $fixedCombo = @($choices | Where-Object { $_.Tag.Key -eq 'FixedTime' })[0]
   $fixedSwitch = @(All $main | Where-Object { $_ -is [Windows.Forms.CheckBox] -and $_.Text -eq 'Fixed time of day' })[0]
   Check ($fixedCombo -ne $null -and $fixedSwitch -ne $null -and $fixedCombo.Items.Count -eq 24 -and -not $fixedCombo.Enabled) "Fixed time of day: switch plus a list of 24 hours, the list off while the switch is off ($($fixedCombo.Text))"

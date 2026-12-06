@@ -26,6 +26,7 @@ namespace NorasJalopyMods
                 {
                     if (!keys.Contains(r)) { throw new ArgumentException($"{m.Key}: unknown requirement {r}"); }
                 }
+                if (m.OnlyWith != null && !keys.Contains(m.OnlyWith)) { throw new ArgumentException($"{m.Key}: unknown mod {m.OnlyWith}"); }
                 if (m.Options.Count == 1) { throw new ArgumentException($"{m.Key}: a mod with options needs at least two"); }
                 if (m.Options.Any(o => o.Position >= 0) && !(m.Options.Count == 3 && m.Options.Select(o => o.Position).OrderBy(p => p).SequenceEqual(new[] { 0, 1, 2 })))
                 {
@@ -82,6 +83,7 @@ namespace NorasJalopyMods
         {
             var mod = Find(key);
             if (mod == null) { return null; }
+            if (mod.OnlyWith != null && !selected.Contains(mod.OnlyWith)) { return "only with " + Find(mod.OnlyWith).Name + "."; }
             foreach (var c in mod.Conflicts)
             {
                 if (selected.Contains(c.OtherKey)) { return c.Reason; }
@@ -275,6 +277,7 @@ namespace NorasJalopyMods
             SfxMotelNeighboursInfo.Info,
             SfxMenuRevvingInfo.Info,
             SfxRadioMusicInfo.Info,
+            SfxRadioUncleInfo.Info,
             GfxFixedTimeInfo.Info,
         });
     }

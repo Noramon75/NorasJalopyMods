@@ -126,9 +126,11 @@ namespace NorasJalopyMods.App
                     }
                     foreach (var mod in inCategory)
                     {
+                        // Shown below the mod it goes with (AddMusic).
+                        if (mod.OnlyWith != null) { continue; }
                         if (mod.HasOptions)
                         {
-                            AddChoice(inner, mod);
+                            AddChoice(inner, mod, inCategory);
                             continue;
                         }
                         AddSwitch(inner, mod);
@@ -332,11 +334,11 @@ namespace NorasJalopyMods.App
             Margin = new Padding(3 + ToggleSwitch.TextIndent(NameFont), 0, 3, 6),
         };
 
-        void AddChoice(FlowLayoutPanel inner, ModInfo mod)
+        void AddChoice(FlowLayoutPanel inner, ModInfo mod, IList<ModInfo> inCategory)
         {
             if (mod.MusicSource)
             {
-                AddMusic(inner, mod);
+                AddMusic(inner, mod, inCategory);
                 return;
             }
             if (mod.SwitchWithList)
@@ -382,9 +384,9 @@ namespace NorasJalopyMods.App
 
         // Own radio music (ModInfo.MusicSource): its options are game music, own music shuffled, and own
         // music in order, shown as two switches like on/off mods: the mod (game or own music) and
-        // Shuffle below it, usable while the first is on and keeping its state while it is off; then
-        // the music source.
-        void AddMusic(FlowLayoutPanel inner, ModInfo mod)
+        // Shuffle below it, usable while the first is on and keeping its state while it is off. Then
+        // the mods usable only with it (ModInfo.OnlyWith, Uncle knows it all) and the music source.
+        void AddMusic(FlowLayoutPanel inner, ModInfo mod, IList<ModInfo> inCategory)
         {
             int indent = ToggleSwitch.TextIndent(NameFont);
             int shuffleIndex = mod.Options.ToList().FindIndex(o => o.Value == "shuffle");
@@ -406,6 +408,7 @@ namespace NorasJalopyMods.App
             inner.Controls.Add(Description(mod.Description));
             inner.Controls.Add(shuffle);
             inner.Controls.Add(Description("On: a new random order; off: the order of the playlist or folder, going on where it stopped."));
+            foreach (var with in inCategory.Where(m => m.OnlyWith == mod.Key)) { AddSwitch(inner, with); }
             MusicSource = new MusicSourcePanel(tips, indent);
             inner.Controls.Add(MusicSource);
         }

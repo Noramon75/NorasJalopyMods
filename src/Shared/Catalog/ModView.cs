@@ -87,8 +87,9 @@ namespace NorasJalopyMods
                     CategoryNotes.TryGetValue(NoteKey(tab, name), out note);
                     // On/off mods and three-way mods with an "on" option (Scrapyard parts: all slots), so a
                     // category with one of each gets a "Select all" too. Inverted switches and keep-one
-                    // groups (Weather, Road) are left out: "all on" means something else for them.
-                    var keys = inCategory.Where(m => (!m.HasOptions || OnIndex(m) > 0) && !m.Inverted && m.KeepOne == null).Select(m => m.Key).ToList();
+                    // groups (Weather, Road) are left out: "all on" means something else for them, and so
+                    // are mods usable only with another one (ModInfo.OnlyWith).
+                    var keys = inCategory.Where(m => (!m.HasOptions || OnIndex(m) > 0) && !m.Inverted && m.KeepOne == null && m.OnlyWith == null).Select(m => m.Key).ToList();
                     if (keys.Count <= 1) { keys = new List<string>(); }
                     categories.Add(new ModViewCategory(name, note, inCategory, keys));
                 }

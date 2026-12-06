@@ -556,6 +556,14 @@ namespace NorasJalopyMods.App
                 e.Value.Checked = !((ModInfo)e.Value.Tag).Inverted;
                 forced = true;
             }
+            // A mod usable only with another one (ModInfo.OnlyWith) goes off with it.
+            foreach (var e in boxes)
+            {
+                string with = ((ModInfo)e.Value.Tag).OnlyWith;
+                if (with == null || !e.Value.Checked || current.Selected.Contains(with)) { continue; }
+                e.Value.Checked = false;
+                forced = true;
+            }
             // The fixes go together (ModCatalog.FixKeys): one switched on as a requirement switches
             // them all on.
             var fixBoxes = Catalog.FixKeys.Where(boxes.ContainsKey).Select(k => boxes[k]).ToList();

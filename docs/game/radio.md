@@ -36,3 +36,14 @@ Sound > Radio, key `RadioMusic`: `game` (the game's music), `shuffle` (own music
 - MP3 files are read and decoded on a worker thread by Windows' own MP3 codec through the Audio Compression Manager (`msacm32.dll`, codec `l3codecp.acm`) into 16-bit PCM, then copied into an `AudioClip` (`AudioClip.Create`, 3D like the radio's source) five seconds of audio per frame, so no frame stalls. WAV and OGG are loaded through `WWW` (`file://` URI). A finished own clip is destroyed.
 - A file that cannot be read or decoded is skipped with a warning in the log. After 20 failures in a row (or as many as there are entries) the mod gives the radio back to the game: `RadioFreqLogic` is enabled again and plays the game's music, as it also does when no file loads at all (a network drive that is not connected).
 - The log names the number of tracks and the order at the scene start (Info); with debug messages each track it starts.
+
+## Uncle knows it all
+
+Source: `src/Game/Radio/SfxRadioUncle.cs`, `src/Game/Radio/SfxRadioUncle.Info.cs`; tags `src/Shared/Audio/TrackTags.cs`.
+
+Sound > Radio, switch `RadioUncle`, usable only with Own radio music (`OnlyWith`): the app shows it below Shuffle and switches it off with Own radio music. Also in the in-game mod menus; it acts at once.
+
+- While a file is loaded the mod reads its artist and title: ID3v2 (2.2, 2.3, 2.4; text in Latin-1, UTF-16, or UTF-8; the first of several values) and ID3v1 in MP3 files, the Vorbis comments `ARTIST` and `TITLE` of an OGG file, `IART` and `INAM` of a WAV file's `LIST`/`INFO` chunk. The line is "<artist> - <title>", the title alone without an artist, else the file name without its extension.
+- Once an own track has played five seconds (`AudioSource.time`), and only then, the uncle says the line if the radio is on (`CarLogic.radioOn`) and the player sits in the car's seat or drives; otherwise that track stays unnamed.
+- During the story he speaks as when the radio is turned up (`UncleLogic.RadioTurnedLoud2`): `InterruptCheck` under a name of the mod's own decides whether he may (he sits in the car, `isSat`; not while `restrictTalk` or `uncleAtHome`; not while the same line still runs) and puts a running story conversation back at the start of his queue, `InterruptSpeech` types the line with his voice and animation, waits for the click, and resumes the queue. Like his other lines it holds the player's input (`DragRigidbody.inputRestrict`) until the click; Auto dialogs continues it, No dialogs for the uncle hides it.
+- After the story (`uncleGoneForever`) the uncle cannot speak; with Uncle rides along ([uncle.md](uncle.md)) the mod shows the same bubble itself in the steps of `InterruptSpeech`, without his voice and without the bubble's tail (which would point at the real uncle below the map), unless another speaker's bubble is open. Without Uncle rides along he stays silent.

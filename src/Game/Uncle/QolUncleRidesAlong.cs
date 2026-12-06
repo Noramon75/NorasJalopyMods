@@ -59,8 +59,12 @@ namespace NorasJalopyMods
         Renderer[] suitcaseRenderers;
         Collider[] suitcaseColliders;
 
+        // The copy sits in the car (Uncle knows it all speaks for him then).
+        internal static bool Riding;
+
         internal void Init(Transform holder, Transform frame)
         {
+            Riding = false;
             this.holder = holder;
             this.frame = frame;
             started = Time.realtimeSinceStartup;
@@ -87,6 +91,7 @@ namespace NorasJalopyMods
             }
             if (uncle == null) { return; }
             if (copy == null && !Build(uncle)) { return; }
+            Riding = true;
             HideSuitcase(uncle);
         }
 
@@ -204,6 +209,7 @@ namespace NorasJalopyMods
 
         void OnDestroy()
         {
+            Riding = false;
             if (copy != null) { Destroy(copy); }
         }
     }

@@ -33,18 +33,19 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
-        public void The_sound_tab_shows_own_radio_music_alone_in_the_radio_category()
+        public void The_sound_tab_shows_own_radio_music_and_uncle_knows_it_all_without_select_all()
         {
             var radio = new ModView(ModCatalog.Current).Tabs.Single(t => t.Tab == ModTab.Sound).Categories.Single(c => c.Name == "Radio");
-            Assert.Equal(new[] { "Own radio music" }, radio.Mods.Select(m => m.Name));
+            Assert.Equal(new[] { "Own radio music", "Uncle knows it all" }, radio.Mods.Select(m => m.Name));
             Assert.Empty(radio.SelectAllKeys);
         }
 
         [Fact]
-        public void The_in_game_view_has_no_radio_category()
+        public void The_in_game_view_shows_only_uncle_knows_it_all_under_radio()
         {
             var view = new ModView(ModCatalog.Current, true);
-            Assert.DoesNotContain(view.Tabs.SelectMany(t => t.Categories), c => c.Name == "Radio");
+            var radio = view.Tabs.SelectMany(t => t.Categories).Single(c => c.Name == "Radio");
+            Assert.Equal(new[] { "Uncle knows it all" }, radio.Mods.Select(m => m.Name));
         }
     }
 }

@@ -328,6 +328,7 @@ Buttons at the end of the tab, not mods: they change the save once.
 | Mod | What it does |
 |---|---|
 | [Own radio music](game/radio.md#own-radio-music) | the car radio and the one in the main menu play your own MP3, WAV, and OGG files from a playlist or a folder, shuffled or in order (set in the app only) |
+| [Uncle knows it all](game/radio.md#uncle-knows-it-all) | with your own music, the uncle names artist and title five seconds into each track, while the radio is on and you sit in the car |
 
 ### World
 

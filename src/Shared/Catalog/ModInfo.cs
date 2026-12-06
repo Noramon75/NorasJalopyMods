@@ -107,5 +107,8 @@ namespace NorasJalopyMods
         // The app shows a music source below the mod: a playlist file or a folder, from which it
         // writes the track list at Apply (Own radio music).
         public bool MusicSource { get; set; }
+        // Usable only while that mod is active, and switched off with it (Uncle knows it all with Own
+        // radio music); the app shows it below that mod.
+        public string OnlyWith { get; set; }
     }
 }
