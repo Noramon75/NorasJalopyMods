@@ -47,7 +47,7 @@ Files
   %APPDATA%\NorasJalopyMods\mods.ini; the in-game menu writes it too.
 - The original game files are backed up in %APPDATA%\NorasJalopyMods\backups.
 - "Reset" switches all mods off at once; the game stays prepared for them.
-- "Restore original" (tab Game, the arrow button next to the backup) puts the original game files back and
+- "Restore original" (tab Mod, the arrow button next to the backup) puts the original game files back and
   removes the mods from the game. Applying with no mod selected does the same.
 - Your save games are in AppData\LocalLow\MinskWorks\Jalopy (folder button on the tab Game).
 

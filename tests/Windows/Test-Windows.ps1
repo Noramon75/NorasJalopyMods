@@ -297,6 +297,12 @@ try {
   $helps = @(All $main | Where-Object { $_ -is [Windows.Forms.Button] -and ($_.AccessibleName -eq 'Help for Reset story' -or $_.AccessibleName -eq 'Help for Port to city') })
   Check ($helps.Count -eq 2) 'Reset story and Port to city each have a "?"'
   $noWear[1].Checked = $true   # one selected for the picture
+  $tabControl = @(All $main | Where-Object { $_ -is [Windows.Forms.TabControl] })[0]
+  Check ($tabControl.TabPages[0].Text -eq 'Game' -and $tabControl.TabPages[1].Text -eq 'Mod') "the first tabs are Game and Mod ($($tabControl.TabPages[0].Text), $($tabControl.TabPages[1].Text))"
+  $gameTitles = @(All $tabControl.TabPages[0] | Where-Object { $_ -is [Windows.Forms.Label] } | ForEach-Object { $_.Text })
+  $modTitles = @(All $tabControl.TabPages[1] | Where-Object { $_ -is [Windows.Forms.Label] } | ForEach-Object { $_.Text })
+  Check (($gameTitles -contains 'Save folder') -and ($gameTitles -contains 'Game file') -and -not ($gameTitles -contains 'Mods active')) 'the tab Game holds the game and the save'
+  Check (($modTitles -contains 'Mod file') -and ($modTitles -contains 'Backup') -and ($modTitles -contains 'Mods active') -and -not ($modTitles -contains 'Save folder')) 'the tab Mod holds the mod file, the backup, the settings, and Mods active'
   Check ($main.Text -match '^Noras Jalopy Mods v\d+\.\d+') "title: $($main.Text)"
   if ($PictureDir) {
     New-Item -ItemType Directory -Force $PictureDir | Out-Null

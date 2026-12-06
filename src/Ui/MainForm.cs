@@ -78,6 +78,7 @@ namespace NorasJalopyMods.App
             // is not shown.
             var tabs = new TabControl { Dock = DockStyle.Fill };
             tabs.TabPages.Add(BuildGameTab());
+            tabs.TabPages.Add(BuildModTab());
             foreach (var page in modTabs.Build(tab => tab == ModTab.Cheats ? BuildOneTimeGroup() : null)) { tabs.TabPages.Add(page); }
             SetUpMusicSource();
 
@@ -342,38 +343,52 @@ namespace NorasJalopyMods.App
             return page;
         }
 
+        // The tab Game: the game, its files, and the save. The mod collection's own state is on the
+        // tab Mod.
         TabPage BuildGameTab()
         {
-            // AutoScroll: a scroll bar when the rows are taller than the page (larger Windows scaling,
-            // more tabs under Mods active), as the mod tabs have.
-            var page = new TabPage("Game") { Padding = new Padding(12), UseVisualStyleBackColor = true, AutoScroll = true };
-            var table = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 2 };
-            table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             var select = IconButton(GlyphSelect, "Select another game folder");
             select.Click += (s, e) => ChangeFolder();
             tips.SetToolTip(select, "Choose another Jalopy folder.");
             var openSaves = IconButton(GlyphOpen, "Open the save folder");
             tips.SetToolTip(openSaves, "Opens the folder with your save games in Explorer.");
             openSaves.Click += (s, e) => OpenFolder(AppPaths.SaveGameDir);
-            var openSettings = IconButton(GlyphOpen, "Open the settings folder");
-            tips.SetToolTip(openSettings, "Opens the folder with mods.ini and the backups in Explorer.");
-            openSettings.Click += (s, e) => OpenFolder(paths.Root);
-            // Order: the game and its files first, then what the app keeps;
-            // null marks the separator. Restore original sits at the backup it uses.
-            var rows = new (string Title, Control Value, string Tip, Button Action)?[]
+            return InfoTab("Game", new (string, Control, string, Button)?[]
             {
                 ("Game version", versionValue, "Identified by the SHA-256 of Assembly-UnityScript.dll; only game version 1.0 is supported.", null),
                 ("Steam", steamValue, "Build and branch from Steam's app manifest, for information.", null),
                 ("Game folder", folderValue, "The Jalopy folder the app works on (the one with Jalopy.exe).", select),
                 ("Save folder", savesValue, "The game's own save folder.", openSaves),
                 ("Game file", gameFileValue, "State of Jalopy_Data\\Managed\\Assembly-UnityScript.dll: original or patched for the mods.", null),
-                null,
+            });
+        }
+
+        // The tab Mod: what the mod collection installs and keeps. Restore original sits at the
+        // backup it uses.
+        TabPage BuildModTab()
+        {
+            var openSettings = IconButton(GlyphOpen, "Open the settings folder");
+            tips.SetToolTip(openSettings, "Opens the folder with mods.ini and the backups in Explorer.");
+            openSettings.Click += (s, e) => OpenFolder(paths.Root);
+            return InfoTab("Mod", new (string, Control, string, Button)?[]
+            {
                 ("Mod file", modFileValue, "NorasJalopyMods.Game.dll next to the game file, compared with the one that came with this app.", null),
                 ("Backup", backupValue, "The app's copies of the original game files, used by Restore original.", restoreButton),
                 ("Settings", settingsValue, "Folder with mods.ini (the mod selection the game reads at its start), app.ini, and the backups.", openSettings),
                 ("Mods active", modsValue, "Mods set differently from the game, per tab, as selected in the app now (Apply installs them). A mod with several settings counts once.", null),
-            };
+            });
+        }
+
+        // A tab of rows: each title in bold with its value below and an optional icon button on the
+        // right; null marks a separator line.
+        TabPage InfoTab(string text, (string Title, Control Value, string Tip, Button Action)?[] rows)
+        {
+            // AutoScroll: a scroll bar when the rows are taller than the page (larger Windows scaling,
+            // more tabs under Mods active), as the mod tabs have.
+            var page = new TabPage(text) { Padding = new Padding(12), UseVisualStyleBackColor = true, AutoScroll = true };
+            var table = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 2 };
+            table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             int r = 0;
             foreach (var entry in rows)
             {
