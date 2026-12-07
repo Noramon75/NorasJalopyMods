@@ -191,6 +191,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 |---|---|
 | [Door icons](game/world.md#door-icons) | an exit sign marks every door that can be opened |
 | [World info](game/world.md#world-info) | region (and the town you are in), economy level, and the current route (length, road, petrol stations, scrapyards, crates, wrecks) at the top left, above the debug messages |
+| [Weekdays](game/world.md#weekdays) | the weekday with the day, such as "Monday (Day 1)", at the top right and in the travel book; day 1 is a Monday |
 
 ## Economy
 

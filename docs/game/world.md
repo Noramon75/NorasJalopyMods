@@ -1,6 +1,6 @@
 # World
 
-Mods of the world around the car (`src/Game/World`): World info, Door icons, Open all doors, Scrapyard gate always works, No illegal goods, Stolen goods stay, Weather, Road, Fixed time of day, Longer view distance, "???", Fix: Home storage after a theft, and Fix: Gate stops opening when hit. Facts are derived from the code and the scene data of game 1.0.
+Mods of the world around the car (`src/Game/World`): World info, Weekdays, Door icons, Open all doors, Scrapyard gate always works, No illegal goods, Stolen goods stay, Weather, Road, Fixed time of day, Longer view distance, "???", Fix: Home storage after a theft, and Fix: Gate stops opening when hit. Facts are derived from the code and the scene data of game 1.0.
 
 ## World info
 
@@ -40,6 +40,16 @@ A leg is the drive from one town (or home) to the next, chosen on the map page o
 
 - The counts of the lines Crates and Wrecks are drawn in the colours of Crate and wreck markers ([loot.md](loot.md#crate-and-wreck-markers)), whether that mod is on or not, as they name the kinds: crates yellow (`#ffd133`), locked crates light blue (`#59bfff`), wrecks orange (`#ff8026`); the overlay draws them as rich text (`GUIStyle.richText`) and its black shadow from the text without the colour tags.
 - Debug messages (yellow): at the top left as always; with the mod on they start below these lines. The corner shows the newest 10 messages. The overlay (`MessageOverlay`) exists without any message: `QolInfoText.Attach()` creates it at the start of the game scene, from the prefix on `RouteGenerator.Start` that Longer view distance already uses. The lines are rebuilt once per second from the Director's `RouteGenerator` (found by tag).
+
+## Weekdays
+
+Source: `src/Game/World/QolWeekdays.cs`, the weekday rule in `src/Game/World/QolWeekdays.Rules.cs`.
+
+- The game counts days, not weekdays: `Director.daysPassed` (saved as `daysPassed`) goes up by one with every sleep (`BedLogic`). `Director.UpdateDayUIText` writes it as "Day N" in the game's language (`ui_daydate_00` of the sheet `Inspector_UI`) into the label shown after waking (`dayUI1`) and into the travel book's day line (`RouteGenerator.mapDayText`, a `TextMesh`), after loading and after each sleep (again 2.5 s later). The language files have no weekday names; the game can also show day 0.
+- The mod (`Weekdays`, QoL > World) shows "Monday (Day 1)": day 1 is a Monday, the week repeats every 7 days, and day 0 is the Sunday before day 1. The names are English.
+- Screen: one line at the top right in the game scene, right-aligned, a little larger than the other overlay texts (font 20 against 16), drawn by the overlay of [World info](#world-info); in the views from outside the car the clock of [Camera views: instruments](car.md#camera-views-instruments) stands below it. The value is read from the Director at every draw.
+- Travel book: a component on the Director sets the day line to the same text once a second while the mod is on, so it stays after the game rewrites it, at 85 % of the game's character size (at full size a long line such as "Wednesday (Day 157)" reaches the page's right edge and the note symbol there); switched off, the line goes back to the game's text and size (the label `dayUI1`, which the game keeps equal). The text after waking stays the game's.
+- Display only: nothing in the game reads the weekday. The switch acts at once.
 
 ## Door icons
 

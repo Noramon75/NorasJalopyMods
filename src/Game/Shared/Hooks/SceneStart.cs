@@ -12,6 +12,7 @@ namespace NorasJalopyMods
         public static void Attach(RouteGenerator rg)
         {
             Start("world info", () => QolInfoText.Attach());
+            Start("weekdays", () => QolWeekdays.Attach(rg));
             Start("fixed time", () => GfxFixedTime.Attach(rg));
             Start("laika berlin", () => CheatLaikaBerlin.Attach(rg));
             Start("laika fan", () => EcoLaikaFan.Attach(rg));

@@ -108,9 +108,24 @@ namespace NorasJalopyMods
             if (act == "") { return TimeState(); }
             if (act == "speed") { return TimeSpeed(a); }
             if (act == "session") { return Session(); }
+            if (act == "day") { return SetDay(a); }
             float hour;
             if (a.Length != 2 || !float.TryParse(a[1].Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out hour)) { return DevHelp.Usage("time"); }
             return SetTime(hour);
+        }
+
+        // "time day <n>": the game's day counter (Director.daysPassed, saved as daysPassed), which the
+        // travel book and Weekdays show; the book's text follows at once (Director.UpdateDayUIText).
+        static string SetDay(string[] a)
+        {
+            int day;
+            if (a.Length != 3 || !int.TryParse(a[2], NumberStyles.None, CultureInfo.InvariantCulture, out day)) { return DevHelp.Usage("time"); }
+            RouteGenerator rg = Scene.Route();
+            Director d = rg != null ? rg.GetComponent(typeof(Director)) as Director : null;
+            if (d == null) { return "no game scene"; }
+            d.daysPassed = day;
+            d.UpdateDayUIText();
+            return "day " + day + ": " + QolWeekdaysRules.Text(day) + " (saved with the game's next save)";
         }
 
         // How long the game has run (real time, pauses included), since the dev wake-up of the last
@@ -147,7 +162,14 @@ namespace NorasJalopyMods
                 : cycle.isPaused ? "stopped by the game (isPaused)" : "running";
             return "time " + cycle.timeInHours.ToString("0.00", CultureInfo.InvariantCulture) + " h, " + runs + ", a day takes "
                 + cycle.dayCycleInMinutes.ToString("0.##", CultureInfo.InvariantCulture) + " real minutes (speed "
-                + (dayMinutes > 0f ? (dayMinutes / cycle.dayCycleInMinutes).ToString("0.##", CultureInfo.InvariantCulture) : "1") + "), day " + cycle.GetDaysPassed();
+                + (dayMinutes > 0f ? (dayMinutes / cycle.dayCycleInMinutes).ToString("0.##", CultureInfo.InvariantCulture) : "1") + "), day " + cycle.GetDaysPassed() + " of the day cycle" + DayCounter();
+        }
+
+        static string DayCounter()
+        {
+            RouteGenerator rg = Scene.Route();
+            Director d = rg != null ? rg.GetComponent(typeof(Director)) as Director : null;
+            return d == null ? "" : ", day counter " + d.daysPassed + " (" + QolWeekdaysRules.Weekday(d.daysPassed) + ")";
         }
 
         // "time speed [factor]": the day cycle only (DNC_DayNight advances its clock by 1440 /
