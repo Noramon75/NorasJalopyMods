@@ -194,8 +194,10 @@ namespace NorasJalopyMods
         // Sitting down, the game turns the player to the car's front (SeatLogic.Trigger) and keeps
         // the pitch from walking, so the view behind the car jumped back to straight behind and,
         // after looking down at the door, stood steep above the car. While an outside view is
-        // chosen, a player who sits down gets the look of the last time seated back, level ahead
-        // the first time. In the seat view the game's behavior stays.
+        // chosen, a player who sits down gets the look of the last time seated back; the first time
+        // in a scene (after a load) he keeps the game's turn to the front and looks level. The
+        // seat's own forward axis is not the car's front: a yaw of 0 there looks backwards. In the
+        // seat view the game's behavior stays.
         bool settled;
         bool haveLook;
         float keptYaw;
@@ -212,12 +214,12 @@ namespace NorasJalopyMods
             bool now = seat != null && body != null && seat.seatLoc != null && body.parent == seat.seatLoc && pitchLook != null && pitchLook.enabled && PitchField != null;
             if (now && !settled && GfxThirdPerson.View != GfxThirdPerson.Seat)
             {
-                float yaw = haveLook ? keptYaw : 0f;
+                float yaw = haveLook ? keptYaw : body.localEulerAngles.y;
                 float pitch = haveLook ? keptPitch : 0f;
                 body.localRotation = Quaternion.Euler(0f, yaw, 0f);
                 PitchField.SetValue(pitchLook, pitch);
                 transform.localEulerAngles = new Vector3(-pitch, 0f, 0f);
-                Log(Level.Debug, "Camera views: look on sitting down " + (haveLook ? "as when last seated" : "level ahead") + " (yaw " + yaw.ToString("0") + ", pitch " + pitch.ToString("0") + ")");
+                Log(Level.Debug, "Camera views: look on sitting down " + (haveLook ? "as when last seated" : "level, the game's turn to the front") + " (yaw " + yaw.ToString("0") + ", pitch " + pitch.ToString("0") + ")");
             }
             if (now)
             {
