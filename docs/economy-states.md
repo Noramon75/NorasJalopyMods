@@ -5,7 +5,7 @@ How the trip's economy state acts on the shops of each country, derived from the
 ## What the state changes
 
 - The economy state is one value for the whole trip, 1 to 5. Each country maps it to its own table: for every one of the six trade goods a tier from 0 (the store only buys, the player sells for 2.0 × base) to 5 (plentiful, the player buys for 0.5 × base).
-- It acts on the six trade goods only (and on the newspaper's text). The Laika catalogue, fuel, the motel, fines, and every other item have the same price in every country and state.
+- It acts on the six trade goods only (and on the newspaper's text). The Laika catalogue, fuel, the motel, fines, and every other item have the same price in every country and state; the mods Fuel price by economy and Part prices by economy make fuel and the catalogue's parts follow a price step per country and state ([game/economy.md](game/economy.md#price-step-per-country-and-economy-state)).
 - A store's country follows the town or the route (`Store.SetValues`: the town's country code, or the route level and the driving direction).
 - The code has a sixth table per country that the roll never selects; it is left out below.
 

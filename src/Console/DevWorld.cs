@@ -9,7 +9,7 @@ using UnityEngine;
 namespace NorasJalopyMods
 {
     // Debug console: lists of the world and its shops ("route", "route reroll", "shop", "shop
-    // store", "shop laika", "route stop", "route wrecks", "route crates", "world doors", "item
+    // store", "shop laika", "shop pump", "route stop", "route wrecks", "route crates", "world doors", "item
     // notepad"). One line per object, at most MaxLines
     // lines. Positions are world coordinates as "state" prints them; distances are game units (about
     // 2.5 per metre).
@@ -257,6 +257,12 @@ namespace NorasJalopyMods
         static string Offers(EngineComponentsCataloguePage page, Transform root, float distance, int count)
         {
             var sb = new StringBuilder("laika shop at " + DevCommands.At(root.position) + ", " + distance.ToString("0", CultureInfo.InvariantCulture) + " units, page " + page.name + " (one of " + count + ")");
+            RouteGenerator g = Scene.Route();
+            int country = EcoPartPrices.Country(page);
+            sb.Append("\npart prices by economy ").Append(EcoPartPrices.On ? "on" : "off").Append(": country ").Append(country)
+                .Append(", economy ").Append(g == null ? "?" : g.economyState.ToString(CultureInfo.InvariantCulture))
+                .Append(", step ").Append(EcoPartPrices.Step(page)).Append(", factor ").Append(EcoPartPrices.Factor(page).ToString(CultureInfo.InvariantCulture));
+            offerPage = page;
             {
                 sb.Append("\nextras: ").Append(Offers(page.prefabExtrasSelected));
                 var plain = new List<GameObject>();
@@ -273,8 +279,12 @@ namespace NorasJalopyMods
                 sb.Append("\npaints: ").Append(Offers(plain)).Append("\npearl paints: ").Append(Offers(pearl)).Append("\ndecals: ").Append(Offers(decals));
                 sb.Append("\nparts: ").Append(Offers(page.prefabSelected));
             }
+            offerPage = null;
             return sb.ToString();
         }
+
+        // The page whose offers Offers(list) lists, for the price the catalogue charges.
+        static EngineComponentsCataloguePage offerPage;
 
         static string Offers(List<GameObject> items)
         {
@@ -283,7 +293,8 @@ namespace NorasJalopyMods
             for (int i = 0; i < items.Count; i++)
             {
                 ObjectPickup pickup = items[i] == null ? null : items[i].GetComponent(typeof(ObjectPickup)) as ObjectPickup;
-                sb.Append(i == 0 ? "" : ", ").Append(items[i] == null ? "?" : items[i].name).Append(' ').Append(pickup == null ? "?" : Num(pickup.buyValue));
+                sb.Append(i == 0 ? "" : ", ").Append(items[i] == null ? "?" : items[i].name).Append(' ').Append(pickup == null ? "?" : Num(EcoPartPrices.Price(pickup, offerPage)));
+                if (pickup != null && EcoPartPrices.Price(pickup, offerPage) != pickup.buyValue) { sb.Append(" (").Append(Num(pickup.buyValue)).Append(')'); }
             }
             return sb.ToString();
         }
@@ -650,6 +661,75 @@ namespace NorasJalopyMods
         {
             int byName = HelperShopRules.Hardness(name);
             return byName > 0 || c == null ? byName : c.compoundType + 1;
+        }
+
+        // "shop pump": the nearest fuel pump, its price per litre, and its bill (Fuel price by economy).
+        internal static string Pump()
+        {
+            float distance;
+            RefuelLogic pump = Nearest(typeof(RefuelLogic), PlayerPosition(), float.MaxValue, out distance) as RefuelLogic;
+            if (pump == null) { return "no fuel pump in the scene"; }
+            RouteGenerator g = Scene.Route();
+            int price = EcoFuelPrice.PriceCents(pump);
+            Shop shop = pump.shop == null ? null : pump.shop.GetComponent(typeof(Shop)) as Shop;
+            Director director = pump.director == null ? null : pump.director.GetComponent(typeof(Director)) as Director;
+            TextMesh till = shop == null || shop.visualPrice == null ? null : shop.visualPrice.GetComponent(typeof(TextMesh)) as TextMesh;
+            var sb = new StringBuilder("pump " + (pump.store != null ? pump.store.name : pump.name) + " at " + DevCommands.At(pump.transform.position) + ", " + distance.ToString("0", CultureInfo.InvariantCulture) + " units");
+            sb.Append("\nfuel price by economy ").Append(EcoFuelPrice.On ? "on" : "off").Append(": country ").Append(EcoFuelPrice.Country(pump))
+                .Append(", economy ").Append(g == null ? "?" : g.economyState.ToString(CultureInfo.InvariantCulture))
+                .Append(", step ").Append(EcoFuelPrice.Step(pump)).Append(", ").Append(HelperEconomyStepRules.Money(price)).Append(" per litre");
+            int litres = Mathf.RoundToInt(pump.fuelWatcher) - 1;
+            sb.Append("\nlitres billed ").Append(litres).Append(" = ").Append(HelperEconomyStepRules.Money(HelperEconomyStepRules.PumpCents(litres, price)))
+                .Append(", shop total ").Append(shop == null ? "?" : Num(shop.totalPrice)).Append(", till \"").Append(till == null ? "-" : till.text).Append('"')
+                .Append(", wheels ").Append(EcoFuelPrice.ShownDigits(pump));
+            if (director != null)
+            {
+                sb.Append("\nmoney ").Append(director.totalWealth).Append(EcoMoneyCents.Cents > 0 ? "." + EcoMoneyCents.Cents.ToString("00", CultureInfo.InvariantCulture) : "")
+                    .Append(": the pump stops at litre counter ").Append(Num(EcoFuelPrice.Limit(director.totalWealth, pump)));
+            }
+            return sb.ToString();
+        }
+
+        // "shop pump fill": the nearest pump's nozzle into the car's tank, as the game's use of the
+        // nozzle on the fuel lid does (RefuelLogic.Action with ObjectInteractions.target the lid).
+        // The pump then fills while the fire button is held (RefuelLogic.Update reads the real
+        // input) and returns the nozzle to the hand when it is released.
+        internal static string PumpFill()
+        {
+            float distance;
+            RefuelLogic pump = Nearest(typeof(RefuelLogic), PlayerPosition(), float.MaxValue, out distance) as RefuelLogic;
+            if (pump == null) { return "no fuel pump in the scene"; }
+            CarPerformance perf = pump.carLogic == null ? null : pump.carLogic.GetComponent(typeof(CarPerformance)) as CarPerformance;
+            EngineComponent tank = perf == null || perf.installedFuelTank == null ? null : perf.installedFuelTank.GetComponent(typeof(EngineComponent)) as EngineComponent;
+            if (tank == null || tank.fuelLid == null) { return "the car has no fuel tank"; }
+            ObjectInteractions interactions = pump.GetComponent(typeof(ObjectInteractions)) as ObjectInteractions;
+            if (interactions == null) { return "the pump's nozzle has no ObjectInteractions"; }
+            System.Reflection.FieldInfo triggered = typeof(RefuelLogic).GetField("isTriggered", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            if (triggered == null) { return "RefuelLogic.isTriggered not found"; }
+            if ((bool)triggered.GetValue(pump)) { return "the nozzle is in use already"; }
+            pump.fuelLid = tank.fuelLid;
+            pump.fuelTarget = null;
+            interactions.target = tank.fuelLid;
+            pump.Action();
+            return (bool)triggered.GetValue(pump)
+                ? "nozzle in the tank (" + Num(tank.currentFuelAmount) + " of " + Num(tank.totalFuelAmount) + " litres); hold the fire button to fill"
+                : "the pump refused (tank full?)";
+        }
+
+        // "world economy": the price step of every country in the economy state, with its fuel
+        // price and part factor (Fuel price by economy, Part prices by economy).
+        internal static string EconomySteps(int state)
+        {
+            string[] names = { "Germany", "Czechoslovakia", "Hungary", "Yugoslavia", "Bulgaria", "Turkey" };
+            var sb = new StringBuilder();
+            sb.Append("\nfuel price by economy ").Append(EcoFuelPrice.On ? "on" : "off").Append(", part prices by economy ").Append(EcoPartPrices.On ? "on" : "off");
+            for (int c = 0; c < names.Length; c++)
+            {
+                int step = HelperEconomyStepRules.Step(c, state);
+                sb.Append("\n  ").Append(names[c]).Append(": step ").Append(step).Append(", fuel ").Append(HelperEconomyStepRules.Money(HelperEconomyStepRules.FuelPriceCents(step)))
+                    .Append(" per litre, parts x").Append(HelperEconomyStepRules.PartFactor(step).ToString(CultureInfo.InvariantCulture));
+            }
+            return sb.ToString();
         }
 
         // The nearest scene object of a script type within max units of a point, or null.

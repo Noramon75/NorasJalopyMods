@@ -273,7 +273,7 @@ namespace NorasJalopyMods
         {
             RouteGenerator g = Scene.Route();
             if (g == null) { return "no route generator"; }
-            if (a.Length < 3) { return "economy " + g.economyState + " (of 1..5)"; }
+            if (a.Length < 3) { return "economy " + g.economyState + " (of 1..5)" + DevWorld.EconomySteps(g.economyState); }
             int n;
             if (!int.TryParse(a[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out n) || n < 1 || n > 5) { return DevHelp.Usage("world economy"); }
             int old = g.economyState;

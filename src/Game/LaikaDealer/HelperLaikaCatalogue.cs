@@ -192,7 +192,8 @@ namespace NorasJalopyMods
                 relay.priceBackdrop.transform.parent.gameObject.SetActive(true);
                 var pickup = item.GetComponent(typeof(ObjectPickup)) as ObjectPickup;
                 var price = relay.priceBackdrop.transform.parent.GetComponent(typeof(TextMeshPro)) as TextMeshPro;
-                if (price != null && pickup != null) { price.text = pickup.buyValue.ToString(); }
+                // The page's price as the game's slots show it (Part prices by economy).
+                if (price != null && pickup != null) { price.text = EcoPartPrices.Price(pickup, page).ToString(); }
             }
         }
     }

@@ -1,6 +1,6 @@
 # Economy
 
-Mods of the money (`src/Game/Economy`): Money with cents, Infinite money, Fix: Money after quick purchases, and Fix: Country trade statistics counted twice. Facts are derived from the code and the scene data of game 1.0. The other money mods: Shops buy every good ([shops.md](shops.md#shops-buy-every-good)) and Motel guests give money ([motel.md](motel.md#motel-guests-give-money)). The prices of the trade goods per country and economy state: [trade-prices.md](../trade-prices.md).
+Mods of the money and prices (`src/Game/Economy`): Money with cents, Fuel price by economy, Part prices by economy, Infinite money, Fix: Money after quick purchases, and Fix: Country trade statistics counted twice. Facts are derived from the code and the scene data of game 1.0. The other money mods: Shops buy every good ([shops.md](shops.md#shops-buy-every-good)) and Motel guests give money ([motel.md](motel.md#motel-guests-give-money)). The prices of the trade goods per country and economy state: [trade-prices.md](../trade-prices.md).
 
 ## Infinite money
 
@@ -31,6 +31,58 @@ Behavior:
 - Not combinable with Infinite money, which sets the wallet to a fixed whole amount.
 
 Patch sites (game 1.0): the `sub` of the two truncating payments (2); every `(float)wallet.totalWealth` in `Shop`, `EngineComponentsCataloguePage`, and their coroutine types (11); the call of `ReturnMoney` at the end of `Wallet.ChangeMoneyPart2` (1), where `EcoMoneyCents.Show` sets the text and calls it; the `ES2.Save<int>` of `moneyAmount` (1); the call of `Wallet.UpdateWealth` at the end of `LoadPlayerDetails` (1).
+
+## Price step per country and economy state
+
+Source: `src/Game/Economy/HelperEconomyStep.Rules.cs`, shared by Fuel price by economy and Part prices by economy.
+
+- In the game fuel and the Laika catalogue cost the same in every country and economy state ([economy-states.md](../economy-states.md)). The two mods give each country a price step from 1 (cheapest) to 5 (dearest) per state of the trip (`RouteGenerator.economyState`, 1 to 5).
+- Each country orders its five states by its alcohol tier in them: the state in which alcohol is plentiful there (tier 5) is step 1, the state in which the country only buys alcohol (tier 0) is step 5, and the states between follow the tier. Bulgaria has no tier 0 and Turkey no tier 5 for alcohol in the states 1 to 5, so the order fills those ends. Every country has each step in exactly one state.
+
+| Country | State 1 | State 2 | State 3 | State 4 | State 5 |
+|---|---:|---:|---:|---:|---:|
+| Germany | 3 | 2 | 4 | 1 | 5 |
+| Czechoslovakia | 4 | 3 | 5 | 2 | 1 |
+| Hungary | 5 | 4 | 1 | 3 | 2 |
+| Yugoslavia | 1 | 5 | 2 | 4 | 3 |
+| Bulgaria | 2 | 1 | 3 | 5 | 4 |
+| Turkey | 2 | 1 | 3 | 5 | 4 |
+
+| Step | 1 | 2 | 3 | 4 | 5 |
+|---|---:|---:|---:|---:|---:|
+| Fuel per litre | 0.50 | 1.00 | 1.25 | 1.50 | 2.00 |
+| Factor on the catalogue price of parts and extras | 0.8 | 1.0 | 1.25 | 1.5 | 1.75 |
+
+- A country or state outside these (none occurs in the game) counts as the game's price.
+
+## Fuel price by economy
+
+Source: `src/Game/Economy/EcoFuelPrice.cs`, `src/Game/Economy/EcoFuelPrice.Patch.cs`; the step in `src/Game/Economy/HelperEconomyStep.Rules.cs`. How the pump works in the game: [shops.md](shops.md#the-fuel-pump).
+
+- Key `FuelPrice`. Requires Money with cents, which carries the cents of the bill into the wallet.
+- The price per litre is the step's ([table above](#price-step-per-country-and-economy-state)) of the pump's country, `Store.countryCode` of its store (the town's country, or on the road the country the shop's route lies in, `Store.SetValues`), in the trip's economy state.
+- At every litre the pump counts, `Shop.totalPrice` grows by that price instead of 1, and the till shows the total with two decimals (`05.50`, `37.75`, a leading zero below 10 as in the till's own `00.00`).
+- The pump's price wheels show the fuel amount of the bill with cents: the litres billed since the till was last cleared (`fuelWatcher` - 1) times the price, tens, units, tenths, and hundredths; the game's `FuelPriceUpdate` is skipped. Each wheel turns forward to its digit with the game's tween (a tenth of a turn per digit, 0.5 s). The mod keeps the digit of each wheel; at the first litre of a new bill the wheels the till has set back to 0 count as 0, and a market's tens, tenths, and hundredths wheels, which the till leaves, turn on from their digit. The amount goes up to 99.99 and then starts at 0 again. The litre wheels stay the game's.
+- The pump stops when the money would not cover another litre: the test `fuelWatcher == money` compares the litre counter with the litres the money (with its cents) covers at that price, so, as in the game, one litre's price stays spare. With less money than one litre the pump stops at once.
+- The event log's line about the fuel bought uses the price per litre instead of the game's `Shop.fuelPrice` of 0.
+- The price board above every petrol station and market (`PetrolStationSignage_01`, a child of the object with the `Store`) shows the price per litre in the board's own format (`00,50`, `01,25`, `02,00`). In the game its TextMeshPro texts are fixed in the scene data: the country's words ("PREIS MARK LITER", "CIJENA MARK LITRA", "Litre fiyat", …) and the price `01,00`, the same in every country. A component on the `RouteGenerator` object (`FuelPriceBoards`, attached from `SceneStart.Attach`, no patch site of its own) sets the price text of every board in the scene once a second, so a store spawned with the route or a new economy state shows up within a second; with the mod off the board gets its own text back.
+- With the mod off every hook gives the game's value: 1 per litre, the till's `.00` text, the game's wheels, the board's `01,00`, and the game's stop test.
+- When goods are added at the counter after the fuel, the till's text is the game's again (`Shop.PlaceObjectIntoShoppingBag` and `PlaceObjectIntoShoppingBagConvertToMoney`), which writes a `0` after a total with two decimals (`01.250`).
+
+Patch sites (game 1.0): in `RefuelLogic.Update` the `1` added to `Shop.totalPrice` (2), the till's text (2), and the money in the stop test (2), each once for a petrol can and once for the car; a prefix on `RefuelLogic.FuelPriceUpdate` (1); the read of `Shop.fuelPrice` in the `Payed` coroutine (1).
+
+## Part prices by economy
+
+Source: `src/Game/Economy/EcoPartPrices.cs`, `src/Game/Economy/EcoPartPrices.Patch.cs`; the step in `src/Game/Economy/HelperEconomyStep.Rules.cs`. How the catalogue reads its prices: [laika-dealer.md](laika-dealer.md#the-game).
+
+- Key `PartPrices`. Requires Money with cents.
+- Every price the Laika catalogue shows, adds up, checks against the wallet, and charges goes through the mod: for engine parts and extras it is the catalogue price (`ObjectPickup.buyValue` of the offered prefab) times the factor of the step ([table above](#price-step-per-country-and-economy-state)) of the shop's country in the trip's economy state, rounded to a whole number (halves up) and at least 1. Paints, pearl paints, and decals (the page's paint and decal lists, or an item with a `PaintCan`) keep their price.
+- The shop's country: a Laika shop in a town belongs to the town (`Hub_CitySpawn.countryHUBCode`, Dresden 1 to Istanbul 6, town k in country k - 1); the shops in Berlin and in the start area have no town and count as Germany.
+- `buyValue` itself is not changed, so a delivered part keeps the game's values (its sell value, the notepad's price rating). The extra slots that All extras in every Laika shop and Can't buy extras twice fill show the same price.
+- The factor is computed in one place (`EcoPartPrices.Factor`), where any further factor on the catalogue's part prices multiplies before the rounding.
+- With the mod off the factor is 1 and every price is the game's.
+
+Patch sites (game 1.0): every read of `ObjectPickup.buyValue` in `EngineComponentsCataloguePage` (40: the slots of the extras and paints pages, the three methods that add to the shopping list) and in `CataloguePagePurchaseRelay.UpdateState` (1, the price of an engine part's slot).
 
 ## Fix: Money after quick purchases
 

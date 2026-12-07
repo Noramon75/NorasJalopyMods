@@ -163,6 +163,9 @@ namespace NorasJalopyMods
                 case "": return DevWorld.Shops();
                 case "store": return DevWorld.Goods(Shift(a));
                 case "laika": return a.Length == 2 ? DevWorld.Catalogue() : DevHelp.Usage("shop laika");
+                case "pump":
+                    if (a.Length == 2) { return DevWorld.Pump(); }
+                    return a.Length == 3 && a[2].ToLowerInvariant() == "fill" ? DevWorld.PumpFill() : DevHelp.Usage("shop pump");
                 default: return DevHelp.Usage("shop");
             }
         }
