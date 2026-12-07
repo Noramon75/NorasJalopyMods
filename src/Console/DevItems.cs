@@ -245,6 +245,32 @@ namespace NorasJalopyMods
             p.isInGarbageCollection = -1;
         }
 
+        // "item cabinets": the items in the home cabinets of the current start area: the starter set,
+        // with which the player also rebuilds the car after a sale to the Laika fan.
+        internal static string Cabinets()
+        {
+            RouteGenerator rg = Scene.Route();
+            GameObject start = rg != null ? rg.startingEnvironment : null;
+            Transform building = start != null ? start.transform.Find("LaikaStartBuilding") : null;
+            if (building == null) { return "no start area (Berlin) here"; }
+            var sb = new StringBuilder("home cabinets of " + start.name);
+            foreach (string name in new[] { "SparePartsCabinet", "SpareTyresFuelStorage" })
+            {
+                Transform cabinet = building.Find(name);
+                if (cabinet == null) { sb.Append("\n  ").Append(name).Append(": missing"); continue; }
+                Component[] items = cabinet.GetComponentsInChildren(typeof(ObjectPickup), true);
+                sb.Append("\n  ").Append(name).Append(": ").Append(items.Length).Append(" items");
+                foreach (Component c in items)
+                {
+                    ObjectPickup p = (ObjectPickup)c;
+                    EngineComponent ec = p.GetComponent(typeof(EngineComponent)) as EngineComponent;
+                    sb.Append("\n    ").Append(p.name).Append(ec != null ? " (part, load id " + ec.loadID + ", condition " + ec.condition.ToString("0.##", CultureInfo.InvariantCulture) + ")" : "")
+                        .Append(p.gameObject.activeInHierarchy ? "" : " inactive").Append(" at ").Append(DevCommands.At(p.transform.position));
+                }
+            }
+            return sb.ToString();
+        }
+
         // "item illegal": the trade good banned at the next border post (BorderLogic.bannedNumber is a
         // trade good's supplyNumber) with the item names that carry it.
         internal static string IllegalList()

@@ -29,6 +29,9 @@ namespace NorasJalopyMods
             new ModSwitch(ModKeys.NoDialogsLaikaDealer),
         };
 
+        // The speaker's switch of the given kind is on (his lines are left out).
+        internal static bool Off(int kind) { return kind > 0 && kind < off.Length && off[kind].On; }
+
         // The current line is hidden (set at every bubble, kept until the next one).
         internal static bool Hidden;
 

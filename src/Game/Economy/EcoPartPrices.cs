@@ -44,12 +44,14 @@ namespace NorasJalopyMods
         }
 
         // The factor on the catalogue price of parts and extras at this page: the economy step's
-        // factor while the mod is on, else 1. Any further factor on the catalogue's part prices
-        // multiplies here, so the rounding in PartPrice stays the last step.
+        // factor while the mod is on, times the Laika fan's factor of the sales while that mod is
+        // on, else 1. Any further factor on the catalogue's part prices multiplies here, so the
+        // rounding in PartPrice stays the last step.
         internal static decimal Factor(EngineComponentsCataloguePage page)
         {
             decimal factor = 1m;
             if (on.On) { factor *= HelperEconomyStepRules.PartFactor(Step(page)); }
+            if (EcoLaikaFan.On) { factor *= EcoLaikaFan.Factor(); }
             return factor;
         }
 

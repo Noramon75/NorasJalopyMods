@@ -152,6 +152,7 @@ namespace NorasJalopyMods
                 case "illegal": return DevItems.IllegalList();
                 case "notepad": return a.Length > 2 && a[2].ToLowerInvariant() == "ui" ? DevHelp.Usage("item notepad") : DevWorld.Notepad(Shift(a));
                 case "sizes": return Sizes(Shift(a));
+                case "cabinets": return DevItems.Cabinets();
                 default: return DevHelp.Usage("item");
             }
         }
@@ -166,6 +167,7 @@ namespace NorasJalopyMods
                 case "pump":
                     if (a.Length == 2) { return DevWorld.Pump(); }
                     return a.Length == 3 && a[2].ToLowerInvariant() == "fill" ? DevWorld.PumpFill() : DevHelp.Usage("shop pump");
+                case "fan": return DevFan.Run(Shift(a));
                 default: return DevHelp.Usage("shop");
             }
         }

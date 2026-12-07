@@ -1,12 +1,16 @@
 # Home
 
-Mods of the player's home in Berlin (`src/Game/Home`): Silent alarm clock and Laika shop in Berlin. Facts are derived from the code and the scene data of game 1.0.
+Mods of the player's home in Berlin (`src/Game/Home`): Silent alarm clock and Laika shop in Berlin; the home cabinets, which Laika fan ([economy.md](economy.md#laika-fan)) relies on. Facts are derived from the code and the scene data of game 1.0.
 
 ## Silent alarm clock
 
 Source: `src/Game/Home/SfxSilentAlarmClock.cs`, `src/Game/Home/SfxSilentAlarmClock.Patch.cs`.
 
 - Alarm clock: `AlarmClock.Start` starts the alarm (`AlarmGo`) on the clock at home unless the saved `alarmSilent` is set; it rings for 7 seconds or until the button is pressed, which saves `alarmSilent`. Silent alarm clock skips `AlarmGo`; nothing is saved, the button stays in its position.
+
+## The home cabinets
+
+- The garage of `StartingArea/LaikaStartBuilding` holds the tutorial's starter set as scene objects: `SparePartsCabinet` the seven starter parts (engine block, ignition coil, fuel tank, carburettor, air filter, water tank, battery, each in its holder) and `SpareTyresFuelStorage` four road tyres, a petrol can, two-stroke oil, a water bottle, and the car jack. After the tutorial (`Scene1_Logic.hasGivenTutorial`) the cabinets are opened at every scene start (`HomeTriggers.ForceTrigger`); no code removes their contents, so the set is there again at every load of the start area. Laika fan relies on it for the rebuild after a sale ([economy.md](economy.md#laika-fan)).
 
 ## Laika shop in Berlin
 

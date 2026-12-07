@@ -34,8 +34,8 @@ namespace NorasJalopyMods
 
         // The places "pos get" and "pos list" know besides player, car, and camera: the places of
         // "pos set" (the same search, nothing is moved).
-        static readonly string[] PosPlaces = { "gate", "bridge", "border", "segment", "track", "laika", "store", "petrol", "motel", "home", "stop", "wreck", "crate", "destination", "dirt", "grass" };
-        static readonly string[] PosListed = { "gate", "bridge", "border", "track", "laika", "store", "petrol", "motel", "home", "stop", "destination", "dirt", "grass" };
+        static readonly string[] PosPlaces = { "gate", "bridge", "border", "segment", "track", "laika", "store", "petrol", "motel", "home", "fan", "stop", "wreck", "crate", "destination", "dirt", "grass" };
+        static readonly string[] PosListed = { "gate", "bridge", "border", "track", "laika", "store", "petrol", "motel", "home", "fan", "stop", "destination", "dirt", "grass" };
 
         static string Pos(string[] a, string act)
         {

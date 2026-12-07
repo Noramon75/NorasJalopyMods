@@ -44,6 +44,7 @@ namespace NorasJalopyMods
         public const string FuelPrice = "FuelPrice";
         public const string PartPrices = "PartPrices";
         public const string NarrowTrade = "NarrowTrade";
+        public const string LaikaFan = "LaikaFan";
         public const string RepairedPartsValue = "RepairedPartsValue";
         public const string SilentAlarmClock = "SilentAlarmClock";
         public const string RemoveBackSeatBundle = "RemoveBackSeatBundle";
