@@ -252,7 +252,7 @@ namespace NorasJalopyMods
                 "The console build keeps its own file (timetrial-debug.txt).",
                 "book: the travel book's record lines (each route's key for route trial set, its text, positions) and the layout values;",
                 "force on shows them before the story's end; shift, y, icon, x, gap, text set a layout value live (route text units);",
-                "<r> circle and <r> cross place route r's red circle (chosen) or red cross (not chosen) against its title's centre (x right, y up)."),
+                "<r> circle and <r> cross place route r's red circle (chosen) or red cross (not chosen) against its title's centre (x right, y up), also for Route marks on the titles."),
 
             new Entry("world borders", "world borders", "lists the border posts",
                 "Every border post of the scene: onwards (BorderLogic) or home (return), position,",

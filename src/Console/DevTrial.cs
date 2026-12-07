@@ -124,8 +124,8 @@ namespace NorasJalopyMods
         static string Marker(int route, string which, string first, string second)
         {
             bool circle = which == "circle";
-            float[] xs = circle ? QolTimeTrialRules.Book.CircleX : QolTimeTrialRules.Book.CrossX;
-            float[] ys = circle ? QolTimeTrialRules.Book.CircleY : QolTimeTrialRules.Book.CrossY;
+            float[] xs = circle ? HelperRouteMarks.CircleX : HelperRouteMarks.CrossX;
+            float[] ys = circle ? HelperRouteMarks.CircleY : HelperRouteMarks.CrossY;
             float x = xs[route], y = ys[route];
             string axis = first.ToLowerInvariant();
             float v;

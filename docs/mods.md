@@ -307,6 +307,12 @@ Buttons at the end of the tab, not mods: they change the save once.
 |---|---|
 | [Hide back seat bundle](game/decorations.md#hide-back-seat-bundle) | hides the covered bundle on the back seat |
 
+### Route
+
+| Mod | What it does |
+|---|---|
+| [Route marks on the titles](game/route.md#route-marks-on-the-titles) | in the travel book the red circle of the chosen route and the red crosses of the others sit on the route titles instead of beside them |
+
 ### World
 
 | Mod | What it does |

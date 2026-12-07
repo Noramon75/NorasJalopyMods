@@ -159,6 +159,7 @@ namespace NorasJalopyMods
         public const string CloseMapAfterRoute = "CloseMapAfterRoute";
         public const string BorderDriveOn = "BorderDriveOn";
         public const string TimeTrial = "TimeTrial";
+        public const string CentredRouteMarks = "CentredRouteMarks";
 
         // Not a mod: log level Debug, in the log file and on screen (for testing).
         public const string DebugMessages = "DebugMessages";

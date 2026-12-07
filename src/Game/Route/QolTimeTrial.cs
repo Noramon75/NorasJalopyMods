@@ -28,7 +28,8 @@ namespace NorasJalopyMods
     // of home's ground area (QolInfoText.TownArea without the road's end). With "Debug messages &
     // logs" the lines are drawn as translucent panels (TimeTrialLineMarkers). Of the
     // game only the travel book's route texts 2 and 3 and the red markers move, while the record
-    // lines are shown (TimeTrialBook).
+    // lines are shown (TimeTrialBook); the book component also puts the markers on the titles for
+    // Route marks on the titles (GfxCentredRouteMarks), whatever this mod's switch.
     //
     // The clock is a Stopwatch (real time), stopped while the game is paused. A new scene (load)
     // makes a new component, so a run in progress is gone; a route deleted at night or changed, the
@@ -870,7 +871,8 @@ namespace NorasJalopyMods
             public MapRelay Relay;
             public Vector3 Home;
             // The route's red cross and red circle (MapRelay.redCross, redCirc), children of the
-            // route text; moved onto the route's title while the lines are shown.
+            // route text; moved onto the route's title while the lines are shown or Route marks on
+            // the titles is on (HelperRouteMarks).
             public Transform Cross, Circle;
             public Vector3 CrossHome, CircleHome;
             public GameObject Root;
@@ -957,18 +959,20 @@ namespace NorasJalopyMods
             return marker == null ? null : marker.transform;
         }
 
-        // Shows or hides the lines, moves routes 2 and 3, and puts the markers onto the titles; the
-        // values follow QolTimeTrialRules.Book live.
+        // Shows or hides the lines, moves routes 2 and 3, and puts the markers onto the titles
+        // while the lines are shown or Route marks on the titles is on; the values follow
+        // QolTimeTrialRules.Book and HelperRouteMarks live.
         void Apply(bool active)
         {
+            bool centre = active || GfxCentredRouteMarks.On;
             for (int i = 0; i < 3; i++)
             {
                 Line l = lines[i];
                 float units = active ? QolTimeTrialRules.Book.RouteOffset(i + 1) : 0f;
                 Vector3 want = l.Home + l.Text.localRotation * Vector3.up * (units * l.Text.localScale.y);
                 if (l.Text.localPosition != want) { l.Text.localPosition = want; }
-                Mark(l.Cross, l.CrossHome, active, QolTimeTrialRules.Book.CrossX[i], QolTimeTrialRules.Book.CrossY[i]);
-                Mark(l.Circle, l.CircleHome, active, QolTimeTrialRules.Book.CircleX[i], QolTimeTrialRules.Book.CircleY[i]);
+                HelperRouteMarks.Place(l.Cross, l.CrossHome, centre, HelperRouteMarks.CrossX[i], HelperRouteMarks.CrossY[i]);
+                HelperRouteMarks.Place(l.Circle, l.CircleHome, centre, HelperRouteMarks.CircleX[i], HelperRouteMarks.CircleY[i]);
                 if (active && l.Root == null) { Build(l); }
                 if (l.Root != null && l.Root.activeSelf != active) { l.Root.SetActive(active); }
             }
@@ -977,23 +981,6 @@ namespace NorasJalopyMods
                 shifted = active;
                 Log(Level.Debug, "Time trial: travel book record lines " + (active ? "shown" : "hidden"));
             }
-        }
-
-        // The marker's position comes from its parent's rendered text (the route title; a TextMesh
-        // has no MeshFilter, so its renderer's bounds), its depth stays the scene's; back to the
-        // scene position when the lines are hidden or the title is not rendered.
-        static void Mark(Transform marker, Vector3 home, bool active, float dx, float dy)
-        {
-            if (marker == null) { return; }
-            Vector3 at = home;
-            Transform title = marker.parent;
-            Renderer r = active && title != null ? title.renderer : null;
-            if (r != null && r.enabled)
-            {
-                Vector3 c = title.InverseTransformPoint(r.bounds.center);
-                at = new Vector3(c.x + dx, c.y + dy, home.z);
-            }
-            if (marker.localPosition != at) { marker.localPosition = at; }
         }
 
         void Build(Line l)
@@ -1168,8 +1155,8 @@ namespace NorasJalopyMods
             for (int r = 0; r < 3; r++)
             {
                 sb.Append(r == 0 ? " " : "; ").Append("route ").Append(r + 1)
-                    .Append(" circle ").Append(QolTimeTrialRules.Book.CircleX[r]).Append(" ").Append(QolTimeTrialRules.Book.CircleY[r])
-                    .Append(", cross ").Append(QolTimeTrialRules.Book.CrossX[r]).Append(" ").Append(QolTimeTrialRules.Book.CrossY[r]);
+                    .Append(" circle ").Append(HelperRouteMarks.CircleX[r]).Append(" ").Append(HelperRouteMarks.CircleY[r])
+                    .Append(", cross ").Append(HelperRouteMarks.CrossX[r]).Append(" ").Append(HelperRouteMarks.CrossY[r]);
             }
             sb.Append("\n  shift ").Append(QolTimeTrialRules.Book.Shift).Append(", line y ").Append(QolTimeTrialRules.Book.LineY)
                 .Append(", icon ").Append(QolTimeTrialRules.Book.IconSize).Append(", x ").Append(QolTimeTrialRules.Book.StartX)

@@ -318,6 +318,7 @@ namespace NorasJalopyMods
             GfxViewDistanceInfo.Info,
             GfxNoCarParticlesInfo.Info,
             GfxRemoveBackSeatBundleInfo.Info,
+            GfxCentredRouteMarksInfo.Info,
             SfxSilentAlarmClockInfo.Info,
             SfxMotelNeighboursInfo.Info,
             SfxMenuRevvingInfo.Info,

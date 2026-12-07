@@ -413,7 +413,7 @@ namespace NorasJalopyMods
             ModKeys.AutoDialogs, ModKeys.NoDialogsUncle, ModKeys.NoDialogsReception, ModKeys.NoDialogsGuests, ModKeys.NoDialogsBorder,
             ModKeys.NoDialogsShops, ModKeys.NoDialogsLaikaDealer,
             ModKeys.RealisticOil, ModKeys.MirrorPosition, ModKeys.IgnoreStolenGoods, ModKeys.NoKarma, ModKeys.FixedTime, ModKeys.ViewDistance,
-            ModKeys.NoCarParticles, ModKeys.ThirdPerson, ModKeys.CameraHud, ModKeys.LaikaDriver, ModKeys.UncleRidesAlong, ModKeys.MenuRevving,
+            ModKeys.NoCarParticles, ModKeys.CentredRouteMarks, ModKeys.ThirdPerson, ModKeys.CameraHud, ModKeys.LaikaDriver, ModKeys.UncleRidesAlong, ModKeys.MenuRevving,
             ModKeys.RadioMusic, ModKeys.RadioUncle, ModKeys.PreCompile, ModKeys.WreckBootFix,
             ModKeys.MotelRoom, ModKeys.MotelNeighbours, ModKeys.MotelGuestMoney, ModKeys.ScrapyardParts, ModKeys.WreckParts, ModKeys.FullCrates,
             ModKeys.ScrapyardGate, ModKeys.NoHandbrakeStoppie, ModKeys.OdometerFix, ModKeys.OdometerMapKm,
@@ -503,13 +503,6 @@ namespace NorasJalopyMods
             internal static float IconSize = 19f;
             internal static float StartX = 44f;
             internal static float Gap = 2.5f;
-            // The game's red circle and red cross (children of the route text, the circle at x 48.7,
-            // y -10.8, the cross at x 65.6, y -28 to -39, different per route) sit left of and below
-            // the route title. While the lines are shown, both stand at the title's rendered centre
-            // plus these offsets, one per route (towards the "e" and "c" of the German "Strecke";
-            // the markers' meshes are not centred on their pivots and differ per route).
-            internal static readonly float[] CircleX = { 10f, 8f, 7f }, CircleY = { -7f, -3f, 1f };
-            internal static readonly float[] CrossX = { 0f, -5f, -5f }, CrossY = { -2f, -4f, 2f };
             // The traffic icon is drawn larger than the others, so its digit stays readable.
             internal static float TrafficScale = 1.35f;
             // Character size of the line's texts (the distance line has 10).
