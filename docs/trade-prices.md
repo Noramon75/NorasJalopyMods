@@ -45,6 +45,17 @@ Regular ranges over all countries and economy states 1 to 5, after rounding:
 | Tobacco | 5.0 | 22.5 | 2.5 | 30.0 |
 | Meat | 1.5 | 8.2 | 0.8 | 11.0 |
 
+The mod Narrower trade prices narrows each good's base range to its middle 60 % ([game/economy.md](game/economy.md#narrower-trade-prices)); the regular ranges then are, before the rounding to 0.1:
+
+| Good | Buy min | Buy max | Sell min | Sell max |
+|---|---:|---:|---:|---:|
+| Alcohol | 21.5 | 78 | 10.75 | 104 |
+| Pharmaceuticals | 8 | 28.5 | 4 | 38 |
+| Coffee | 0.9 | 4.05 | 0.9 | 4.05 |
+| Textiles | 0.325 | 1.65 | 0.1625 | 2.2 |
+| Tobacco | 5.5 | 21 | 2.75 | 28 |
+| Meat | 1.75 | 7.5 | 0.875 | 10 |
+
 ## Anomalies in the price tables
 
 - **Coffee sell price equals its buy price.** `Store.PriceRounding` writes the rounded buy price into the coffee sell price. Where coffee is in tier 0 (the store only buys), its buy price is 0, so selling coffee there pays 0 (Bulgaria 1, Czechoslovakia 4, Germany 3, Turkey 2, Yugoslavia 5).

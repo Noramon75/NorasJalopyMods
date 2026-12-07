@@ -147,7 +147,7 @@ Car parts and tyres (`EngineComponent`) get both values as well, on two lines in
 
 ### Rating
 
-- The reference is the good's regular price range over all countries and economy states, without the anomalies listed in [trade-prices.md](../trade-prices.md): buy 0.5 × base minimum to 1.5 × base maximum, sell 0.25 × base minimum to 2.0 × base maximum; coffee sell uses the buy range because the game sets the coffee sell price to its buy price. The average is the middle of that range.
+- The reference is the good's regular price range over all countries and economy states, without the anomalies listed in [trade-prices.md](../trade-prices.md): buy 0.5 × base minimum to 1.5 × base maximum, sell 0.25 × base minimum to 2.0 × base maximum; coffee sell uses the buy range because the game sets the coffee sell price to its buy price. The average is the middle of that range. While Narrower trade prices is on, the base range is the narrowed one ([economy.md](economy.md#narrower-trade-prices)), and so are the ranges and averages.
 - The range is split into seven equal bands, from `⋙` over the middle band (no symbol) to `⋘`; buying, cheap is good, selling, dear is good. Prices outside the range fall into the outer bands.
 - Other objects, unknown goods, and a price of 0 get no rating; other objects keep the game's text.
 - The notepad label does not render NGUI's color markup; the rating is therefore plain text.

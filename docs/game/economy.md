@@ -1,6 +1,6 @@
 # Economy
 
-Mods of the money and prices (`src/Game/Economy`): Money with cents, Fuel price by economy, Part prices by economy, Infinite money, Fix: Money after quick purchases, and Fix: Country trade statistics counted twice. Facts are derived from the code and the scene data of game 1.0. The other money mods: Shops buy every good ([shops.md](shops.md#shops-buy-every-good)) and Motel guests give money ([motel.md](motel.md#motel-guests-give-money)). The prices of the trade goods per country and economy state: [trade-prices.md](../trade-prices.md).
+Mods of the money and prices (`src/Game/Economy`): Money with cents, Fuel price by economy, Part prices by economy, Narrower trade prices, Infinite money, Fix: Money after quick purchases, and Fix: Country trade statistics counted twice. Facts are derived from the code and the scene data of game 1.0. The other money mods: Shops buy every good ([shops.md](shops.md#shops-buy-every-good)) and Motel guests give money ([motel.md](motel.md#motel-guests-give-money)). The prices of the trade goods per country and economy state: [trade-prices.md](../trade-prices.md).
 
 ## Infinite money
 
@@ -83,6 +83,36 @@ Source: `src/Game/Economy/EcoPartPrices.cs`, `src/Game/Economy/EcoPartPrices.Pat
 - With the mod off the factor is 1 and every price is the game's.
 
 Patch sites (game 1.0): every read of `ObjectPickup.buyValue` in `EngineComponentsCataloguePage` (40: the slots of the extras and paints pages, the three methods that add to the shopping list) and in `CataloguePagePurchaseRelay.UpdateState` (1, the price of an engine part's slot).
+
+## Narrower trade prices
+
+Source: `src/Game/Economy/EcoNarrowTrade.cs`, `src/Game/Economy/EcoNarrowTrade.Rules.cs` (the range arithmetic), `src/Game/Economy/EcoNarrowTrade.Patch.cs`. How the game prices trade goods: [trade-prices.md](../trade-prices.md).
+
+Game facts:
+
+- Every market and petrol station (`Store`) draws one base price per trade good when it is spawned, `Random.Range(lo, hi)` from the good's base range (`Store.RandomizeBasePrices`). Its buy and sell prices are that base price times the factors of the good's tier in the store's country and economy state (`Store.Set<Country>Values`), rounded to 0.1 (`Store.PriceRounding`). The goods on the shelves, the goods in the car (`ObjectPickup.SetPriceTag`, `CarLogic.UpdateBootPrices`), and what the counter pays for a sold good all take their prices from these arrays.
+- So the buy and sell range of a good in a country, state, and tier is its base range times the tier's factor.
+
+Behavior:
+
+- Key `NarrowTrade`. Requires Money with cents.
+- Each end of the base range moves 20 % of the range towards its middle, so the draw keeps the middle 60 % of the range. Because every buy and sell price is the base price times a factor, every buy and sell range of every good, country, economy state, and tier narrows in the same way around its middle.
+
+| Good | Base range | Narrowed |
+|---|---|---|
+| Alcohol | 40 – 55 | 43 – 52 |
+| Pharmaceuticals | 15 – 20 | 16 – 19 |
+| Coffee | 1.5 – 3 | 1.8 – 2.7 |
+| Textiles | 0.5 – 1.25 | 0.65 – 1.1 |
+| Tobacco | 10 – 15 | 11 – 14 |
+| Meat | 3 – 5.5 | 3.5 – 5 |
+
+- The mod only narrows the draw: the tiers, their factors, the anomalies of the price tables, and the game's rounding to 0.1 stay as they are. The draw is still one `Random.Range` call per good, so the random numbers the game draws afterwards are the same with the mod on or off.
+- A store keeps the prices it drew; a change of the mod acts on stores spawned afterwards.
+- Price ratings ([items.md](items.md#rating)) rate against the narrowed ranges and show their averages while the mod is on.
+- With the mod off the draw is the game's.
+
+Patch sites (game 1.0): the six `Random.Range(float, float)` calls of `Store.RandomizeBasePrices` (6).
 
 ## Fix: Money after quick purchases
 

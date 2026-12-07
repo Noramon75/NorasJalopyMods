@@ -201,6 +201,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | [Money with cents](game/economy.md#money-with-cents) ⚔ | the wallet keeps the cents of every purchase and sale and shows two decimals, instead of rounding each payment to whole units; not together with Infinite money |
 | [Fuel price by economy](game/economy.md#fuel-price-by-economy) | a litre of fuel costs 0.50 to 2.00 by the country and the trip's economy instead of 1.00 everywhere; the price board above the station shows that price, the pump's price wheels and the till show the amount with cents; needs Money with cents |
 | [Part prices by economy](game/economy.md#part-prices-by-economy) | the Laika catalogue's parts and extras cost 0.8 to 1.75 times their price by the shop's country and the trip's economy, rounded to whole numbers; paints and decals keep their price; needs Money with cents |
+| [Narrower trade prices](game/economy.md#narrower-trade-prices) | every buy and sell range of the trade goods keeps its middle 60 % in every country and economy: each end moves a fifth of the range towards the middle; Price ratings rate against the narrowed ranges; needs Money with cents |
 
 ## Cheat
 

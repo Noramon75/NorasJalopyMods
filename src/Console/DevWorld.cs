@@ -9,7 +9,7 @@ using UnityEngine;
 namespace NorasJalopyMods
 {
     // Debug console: lists of the world and its shops ("route", "route reroll", "shop", "shop
-    // store", "shop laika", "shop pump", "route stop", "route wrecks", "route crates", "world doors", "item
+    // store", "shop store prices", "shop laika", "shop pump", "route stop", "route wrecks", "route crates", "world doors", "item
     // notepad"). One line per object, at most MaxLines
     // lines. Positions are world coordinates as "state" prints them; distances are game units (about
     // 2.5 per metre).
@@ -102,6 +102,7 @@ namespace NorasJalopyMods
             Shop shop = store.shop == null ? null : store.shop.GetComponent(typeof(Shop)) as Shop;
             // "shop store cash [n]": the till the shop pays the player's sales from (Shop.shopCash, 200
             // to 600 in the game); read alone, or set before the list.
+            if (a.Length == 2 && a[1].ToLowerInvariant() == "prices") { return TradePrices(store, distance); }
             if (a.Length > 1)
             {
                 if (a[1].ToLowerInvariant() != "cash" || a.Length > 3) { return DevHelp.Usage("shop store"); }
@@ -170,6 +171,52 @@ namespace NorasJalopyMods
             }
             if (list.Count > MaxLines - 1) { sb.Append("\n... ").Append(list.Count - (MaxLines - 1)).Append(" more"); }
             return sb.ToString();
+        }
+
+        // "shop store prices": per trade good the store's base price, tier, buy and sell price, each
+        // with the range it was drawn from (base range) or derived in (the tier's buy and sell range,
+        // before the game's rounding to 0.1), narrowed while Narrower trade prices is on; and the
+        // averages Price ratings shows. The store writes a good's prices at the index
+        // supplyNumbers[good] held when it drew them, and SpawnSupplies shuffles that list right
+        // afterwards; the base ranges do not overlap, so each index's good is found by its base
+        // price instead. The tier stays at supplyCatalogueState[good].
+        static readonly string[] TradeGoods = { "alcohol", "pharmaceuticals", "coffee", "textiles", "tobacco", "meat" };
+
+        static string TradePrices(Store store, float distance)
+        {
+            bool narrow = EcoNarrowTrade.On;
+            RouteGenerator g = Scene.Route();
+            var sb = new StringBuilder("trade prices of " + (store.transform.root == store.transform ? store.name : store.transform.root.name + "/" + store.name)
+                + ", " + distance.ToString("0", CultureInfo.InvariantCulture) + " units, country " + store.countryCode
+                + ", economy " + (g == null ? "?" : g.economyState.ToString(CultureInfo.InvariantCulture))
+                + ", narrower trade prices " + (narrow ? "on" : "off"));
+            int count = store.supplyCatalogueBasePrices == null ? 0 : store.supplyCatalogueBasePrices.Length;
+            for (int index = 0; index < count; index++)
+            {
+                float basePrice = At(store.supplyCatalogueBasePrices, index), buy = At(store.supplyCatalogueBuyPrices, index), sell = At(store.supplyCatalogueSellPrices, index);
+                int good = QolPriceInfoRules.GoodOfBase(basePrice);
+                if (good < 0) { sb.Append("\nindex ").Append(index).Append(": base ").Append(Num(basePrice)).Append(" in no good's range"); continue; }
+                int tier = store.supplyCatalogueState != null && good < store.supplyCatalogueState.Length ? store.supplyCatalogueState[good] : -1;
+                float lo, hi, bLo, bHi, sLo, sHi;
+                QolPriceInfoRules.BaseRange(good, narrow, out lo, out hi);
+                EcoNarrowTradeRules.TierRange(lo, hi, tier, true, out bLo, out bHi);
+                // Coffee sells at its buy price (Store.PriceRounding), so its sell range is the buy range.
+                EcoNarrowTradeRules.TierRange(lo, hi, tier, good == 2, out sLo, out sHi);
+                sb.Append('\n').Append(TradeGoods[good]).Append(" tier ").Append(tier).Append(": base ").Append(Num(basePrice)).Append(' ').Append(Span(lo, hi, basePrice, 0f))
+                    .Append(", buy ").Append(Num(buy)).Append(tier == 0 ? " (none)" : " " + Span(bLo, bHi, buy, 0.051f))
+                    .Append(", sell ").Append(Num(sell)).Append(good == 2 && tier == 0 ? " (pays 0)" : " " + Span(sLo, sHi, sell, 0.051f))
+                    .Append(", rating ").Append(QolPriceInfoRules.Mean(good, true, narrow)).Append('/').Append(QolPriceInfoRules.Mean(good, false, narrow));
+            }
+            return sb.ToString();
+        }
+
+        static float At(float[] values, int index) { return values != null && index >= 0 && index < values.Length ? values[index] : 0f; }
+
+        // "[lo..hi]", with "outside" when the value is not in it; spare: the rounding a price had
+        // (just over 0.05 for the game's rounding to 0.1, 0 for a base price).
+        static string Span(float lo, float hi, float value, float spare)
+        {
+            return "[" + Num(lo) + ".." + Num(hi) + "]" + (value < lo - spare || value > hi + spare ? " outside" : "");
         }
 
         sealed class Good
