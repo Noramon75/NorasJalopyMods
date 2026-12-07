@@ -1,6 +1,6 @@
 # Economy
 
-Mods of the money and prices (`src/Game/Economy`): Money with cents, Fuel price by economy, Part prices by economy, Narrower trade prices, Laika fan, Infinite money, Fix: Money after quick purchases, and Fix: Country trade statistics counted twice. Facts are derived from the code and the scene data of game 1.0. The other money mods: Shops buy every good ([shops.md](shops.md#shops-buy-every-good)) and Motel guests give money ([motel.md](motel.md#motel-guests-give-money)). The prices of the trade goods per country and economy state: [trade-prices.md](../trade-prices.md).
+Mods of the money and prices (`src/Game/Economy`): Money with cents, Fuel price by economy, Part prices by economy, Narrower trade prices, Economy changes on Mondays, Laika fan, Infinite money, Fix: Money after quick purchases, and Fix: Country trade statistics counted twice. Facts are derived from the code and the scene data of game 1.0. The other money mods: Shops buy every good ([shops.md](shops.md#shops-buy-every-good)) and Motel guests give money ([motel.md](motel.md#motel-guests-give-money)). The prices of the trade goods per country and economy state: [trade-prices.md](../trade-prices.md).
 
 ## Infinite money
 
@@ -139,6 +139,26 @@ Behavior:
 - With the mod off the draw is the game's.
 
 Patch sites (game 1.0): the six `Random.Range(float, float)` calls of `Store.RandomizeBasePrices` (6).
+
+## Economy changes on Mondays
+
+Source: `src/Game/Economy/EcoMondayEconomy.cs`, `src/Game/Economy/EcoMondayEconomy.Rules.cs` (the new state), `src/Game/Economy/EcoMondayEconomy.Patch.cs`; the Monday rule is `QolWeekdaysRules.IsMonday` (`src/Game/World/QolWeekdays.Rules.cs`, [Weekdays](world.md#weekdays)).
+
+Game facts:
+
+- The trip's economy state (`RouteGenerator.economyState`, 1 to 5) is rolled by `RouteGenerator.GenerateMarketEconomies`. The start coroutine of `RouteGenerator` (every start of the game scene) loads the saved `economyState` when the save holds it and the route level is not 0, and rolls otherwise: a new game (`MainMenuClickers` deletes the key), coming home from a trip (the scene reloads at home), and loading a save made at home give a new state ([world.md](world.md#region-and-economy)).
+- The game counts a day (`Director.daysPassed + 1`) at two places: the night in a bed (`BedLogic.Trigger`, in a motel and at home), which ends with a save (`mainMenu.SaveData(0)`), and `mainMenu.ReloadLevel1`, which saves at home (`SaveAndReturnHome`, `SaveData(3)`) and reloads the scene there; it is started only by `mainMenu.RestartDemo` (from a travel book entry, `MapRelay` entry 6). The pause menu's "Return home" calls `SaveAndReturnHome` itself: it saves at home and reloads without counting a day. `SaveData` writes `daysPassed` and `economyState` together.
+- Shops take the state when they are spawned (`Store.Set<Country>Values`); a shop that stands keeps its prices.
+
+Behavior:
+
+- Key `MondayEconomy`.
+- A saved state is always loaded, also at home: the route level the start coroutine checks reads as not 0 while the mod is on. A new game has no saved state and rolls as in the game.
+- When a day is counted and the new day is a Monday (day 1, 8, 15, …; day 1 is a Monday as in Weekdays), the mod rolls the state anew: one of the four states other than the old one, each equally likely (`EcoMondayEconomyRules`, `src/Game/Economy/EcoMondayEconomy.Rules.cs`), set as `GenerateMarketEconomies` sets its draw (the number and the state's `EconomyState1..5`). Both places save right afterwards, so the new day and the new state are saved together, and loading that save keeps them; a save from before the night has the old day and the old state, and the next Monday rolls again.
+- Shops spawned after the roll (the next leg, the next town) use the new state; shops that already stand keep their prices.
+- With the mod off the game rolls as described above.
+
+Patch sites (game 1.0): in the start coroutine of `RouteGenerator`, the read of `routeLevel` in `ES2.Exists("economyState") && routeLevel != 0` is followed by `EcoMondayEconomy.LoadLevel` (1); in `BedLogic.Trigger` and `mainMenu.ReloadLevel1`, the new value of `daysPassed + 1` passes `EcoMondayEconomy.NewDay` before it is stored (2).
 
 ## Fix: Money after quick purchases
 

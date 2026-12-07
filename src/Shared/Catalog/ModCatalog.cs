@@ -277,6 +277,7 @@ namespace NorasJalopyMods
             EcoFuelPriceInfo.Info,
             EcoPartPricesInfo.Info,
             EcoNarrowTradeInfo.Info,
+            EcoMondayEconomyInfo.Info,
             EcoLaikaFanInfo.Info,
             CheatInfiniteMoneyInfo.Info,
             CheatShopsBuyEverythingInfo.Info,

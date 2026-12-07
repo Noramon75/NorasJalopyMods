@@ -17,6 +17,7 @@ namespace NorasJalopyMods
             Start("laika berlin", () => CheatLaikaBerlin.Attach(rg));
             Start("laika fan", () => EcoLaikaFan.Attach(rg));
             Start("fuel price boards", () => EcoFuelPrice.Attach(rg));
+            Start("monday economy log", () => EcoMondayEconomy.Attach(rg));
             // Before the Mini Laika, which copies the car's lenses as they are then.
             Start("repaired headlights", () => QolHeadlightRepair.Attach());
             Start("mini laika", () => AutoMiniLaika.Attach(rg));

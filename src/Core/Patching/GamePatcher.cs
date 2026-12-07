@@ -144,6 +144,7 @@ namespace NorasJalopyMods.Core
             EcoFuelPricePatch.Patch,
             EcoPartPricesPatch.Patch,
             EcoNarrowTradePatch.Patch,
+            EcoMondayEconomyPatch.Patch,
         };
 
         // Expected number of sites per count key in game 1.0; any other count aborts the patch.
@@ -254,7 +255,8 @@ namespace NorasJalopyMods.Core
             FixGateOpeningPatch.Counts,
             EcoFuelPricePatch.Counts,
             EcoPartPricesPatch.Counts,
-            EcoNarrowTradePatch.Counts);
+            EcoNarrowTradePatch.Counts,
+            EcoMondayEconomyPatch.Counts);
 
         static Dictionary<string, int> Collect(params Dictionary<string, int>[] parts)
         {

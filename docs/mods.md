@@ -204,6 +204,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | [Part prices by economy](game/economy.md#part-prices-by-economy) | the Laika catalogue's parts and extras cost 0.8 to 1.75 times their price by the shop's country and the trip's economy, rounded to whole numbers; paints and decals keep their price; needs Money with cents |
 | [Laika fan](game/economy.md#laika-fan) | after the story a fan by the bins next to the Laika shop in Berlin offers to buy the Laika for half the value of its parts (original ones count nothing) and extras; a sale saves, empties the car to a fresh Laika (parts and tyres from the home cabinets, extras gone, door dented, paint reset, cargo lost) and wakes you at home; every sale makes the catalogue's parts and extras dearer by half their price |
 | [Narrower trade prices](game/economy.md#narrower-trade-prices) | every buy and sell range of the trade goods keeps its middle 60 % in every country and economy: each end moves a fifth of the range towards the middle; Price ratings rate against the narrowed ranges; needs Money with cents |
+| [Economy changes on Mondays](game/economy.md#economy-changes-on-mondays) | the economy level is rolled for a new game and when a Monday begins (day 1, 8, 15, …; always a different level), not at every start at home; a save keeps its level |
 
 ## Cheat
 

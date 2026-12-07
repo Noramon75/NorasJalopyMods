@@ -15,6 +15,12 @@ namespace NorasJalopyMods
             return Names[((day - 1) % 7 + 7) % 7];
         }
 
+        // Whether the day is a Monday (day 1, 8, 15, ...); Economy changes on Mondays rolls then.
+        public static bool IsMonday(int day)
+        {
+            return ((day - 1) % 7 + 7) % 7 == 0;
+        }
+
         // "Monday (Day 1)".
         public static string Text(int day)
         {
