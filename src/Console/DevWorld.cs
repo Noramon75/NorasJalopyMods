@@ -221,7 +221,10 @@ namespace NorasJalopyMods
             foreach (UnityEngine.Object o in Resources.FindObjectsOfTypeAll(typeof(EngineComponentsCataloguePage)))
             {
                 EngineComponentsCataloguePage page = (EngineComponentsCataloguePage)o;
-                if (page.transform.IsChildOf(root) && page.prefabExtras != null && page.prefabExtras.Count > 1) { pages.Add(page); }
+                // A full page has more than one extra: in its library before Start, among its picks after
+                // it (All extras in every Laika shop moves all of them out of the library).
+                bool full = (page.prefabExtras != null && page.prefabExtras.Count > 1) || (page.prefabExtrasSelected != null && page.prefabExtrasSelected.Count > 1);
+                if (page.transform.IsChildOf(root) && full) { pages.Add(page); }
             }
             if (pages.Count == 0) { return "no full catalogue page below " + root.name; }
             EngineComponentsCataloguePage shown = null;
