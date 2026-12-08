@@ -29,30 +29,37 @@ namespace NorasJalopyMods
         }
     }
 
-    // On the RouteGenerator object. Once a second it looks at the current start area: the scene's
-    // own at the start, a new one when the player drives home (RouteGenerator.startingEnvironment is
-    // replaced then). Each start area is opened once, as soon as the condition holds.
+    // On the RouteGenerator object. Once a second it looks at the start areas in the scene: the
+    // scene's own, and the one spawned when the player drives home (Scene.Homes; the game makes it
+    // RouteGenerator.startingEnvironment only at the next sleep there). Each start area is opened
+    // once, as soon as the condition holds.
     public class LaikaBerlinDriver : MonoBehaviour
     {
         public RouteGenerator Generator;
         public bool Always;
-        int handled;
+        readonly HashSet<int> handled = new HashSet<int>();
         float next;
 
         void Update()
         {
             if (Time.time < next) { return; }
             next = Time.time + 1f;
-            GameObject start = Generator != null ? Generator.startingEnvironment : null;
-            if (start == null || start.GetInstanceID() == handled || !start.name.StartsWith("StartingArea")) { return; }
-            Transform building = start.transform.Find("LaikaStartBuilding");
-            if (building == null) { return; }
             // The flag is loaded at the scene start (mainMenu.LoadUncleDetails), maybe after this
             // component's first look, so it is checked again every second.
             if (!Always && !StoryFinished()) { return; }
-            handled = start.GetInstanceID();
-            try { LaikaShopOpener.Open(building); }
-            catch (Exception e) { Log(Level.Error, "laika berlin: opening failed: " + e); }
+            // A start area exists only at home and on the leg from Dresden (route level 0 or 1).
+            if (Generator != null && Generator.routeLevel > 1) { return; }
+            foreach (HomeLogic home in Scene.Homes())
+            {
+                if (home == null) { continue; }
+                GameObject start = home.transform.root.gameObject;
+                if (handled.Contains(start.GetInstanceID()) || !start.name.StartsWith("StartingArea", StringComparison.Ordinal)) { continue; }
+                Transform building = start.transform.Find("LaikaStartBuilding");
+                if (building == null) { continue; }
+                handled.Add(start.GetInstanceID());
+                try { LaikaShopOpener.Open(building); }
+                catch (Exception e) { Log(Level.Error, "laika berlin: opening failed: " + e); }
+            }
         }
 
         static bool StoryFinished()
