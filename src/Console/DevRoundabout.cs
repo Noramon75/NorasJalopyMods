@@ -46,13 +46,16 @@ namespace NorasJalopyMods
             Remove();
             // A scene root named as the game's clone, so car near lists it as on the road.
             root = UnityEngine.Object.Instantiate(prefab, Origin, Quaternion.identity) as GameObject;
+            // With Fix: Invisible wall before Berlin on, its change comes first, so the paint shows
+            // the median as the fix leaves it (its watcher would otherwise change it half a second later).
+            int fixedBoxes = FixBerlinWall.On ? FixBerlinWall.Apply(root.transform) : -1;
             int painted = ColliderPaint.Paint(root.transform, null, 0f);
             startLocal = new Vector3(middle, surface + 1.5f, StartZ);
             string car = DevCommands.Run("tp car roundabout");
             RigidbodyController player = null;
             Player.Controller(ref player);
             string who = player != null && (player.driving || Player.IsSat(player.seatObj)) ? "player in the car" : DevCommands.Run("tp player roundabout");
-            return "test roundabout " + prefab.name + " at " + Origin.ToString("F0") + ", " + painted + " invisible solid box collider(s) painted red; the car on the ring "
+            return "test roundabout " + prefab.name + " at " + Origin.ToString("F0") + ", " + painted + " invisible solid box collider(s) painted red, " + (fixedBoxes < 0 ? "Fix: Invisible wall before Berlin off" : "Fix: Invisible wall before Berlin shortened " + fixedBoxes + " median box(es)") + "; the car on the ring "
                 + Num(-197f - StartZ) + " units before the exit toward Berlin, in the road's middle (x " + Num(middle) + "), facing the exit\n" + car + "\n" + who;
         }
 

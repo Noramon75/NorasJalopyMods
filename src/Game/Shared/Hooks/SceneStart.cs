@@ -31,6 +31,7 @@ namespace NorasJalopyMods
             Start("laika driver", () => QolLaikaDriver.Attach());
             Start("uncle rides along", () => QolUncleRidesAlong.Attach());
             Start("uncle home fix", () => FixUncleHome.Attach(rg));
+            Start("berlin wall fix", () => FixBerlinWall.Attach(rg));
             Start("no particles from the car", () => GfxNoCarParticles.Attach());
             Start("view distance", () => GfxViewDistance.Attach());
             Start("pause layout", () => AutoPauseLayout.Attach());

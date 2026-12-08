@@ -106,6 +106,18 @@ Game behavior behind the mod Fix: Heavy rain on route 2 and in Turkey (`RouteWea
 - On the last legs in Turkey (route level 5 outbound, 6 homebound) `GetPrecipitation` sets `heavyRainChance` to 10, below `lightRainChance` 95: heavy rain is then impossible and the rolls 96 to 100 match no branch, so icon and code keep their earlier values. The other legs use 100 or 101.
 - With the fix `GetRoute2` writes the heavy rain code into `route2WeatherCode` (`FixRouteWeather.Route2Own` selects the branch), and the two assignments of 10 go through `FixRouteWeather.HeavyRain`, which gives 100: rolls 96 to 100 are heavy rain on those legs. Weather (the cheat) replaces the thresholds after this and is not affected.
 
+## Fix: Invisible wall before Berlin
+
+Source: `src/Game/Route/FixBerlinWall.cs`, `src/Game/Route/FixBerlinWall.Info.cs`.
+
+Game behavior behind the mod Fix: Invisible wall before Berlin (`BerlinWallFix`), from the code and the scene data of game 1.0.
+
+- On the leg from Dresden home `SpawnContinue` spawns the last roundabout before Berlin from `RouteGenerator.roundaboutGer2_2` or `roundaboutGer2_3` (prefabs `Road_Hills_Roundabout_2-2` and `Road_Hills_Roundabout_2-3`), then the start area with the tunnels. The way out of Berlin passes the scene's own roundabout, a different object.
+- In both prefabs the road toward Berlin leaves the ring at z -197 (prefab space; the ring's centre at z -297) and has a median. Its box collider (layer Obstacles, no renderer; 2-2: x 0 to 2.7 from z -198.3, 2-3: x 6.9 to 9.6 from z -200.2, both to the road's end) starts right at the exit, but the rail drawn on it (`Cube_727`, `Cube_1171`) only at z -177.4. About 20 units of the median stand there invisible where the exit's lanes meet: a car that leaves the ring in the road's middle hits them, and one that passes them on the left stays on the oncoming side, as the median runs on into the tunnels. 2-2 holds a second median box that starts at z -180.6, 3 units before the rail.
+- The diagonal boxes along the exit's edges follow the road's edge within a unit outside the asphalt and block nothing on the road.
+
+Implementation: `FixBerlinWall.Attach` (called from `SceneStart.Attach`, no patch site of its own) adds a component to the `RouteGenerator` object. Twice a second at route level 0 or 1 it looks for `Road_Hills_Roundabout_2-2(Clone)` and `Road_Hills_Roundabout_2-3(Clone)` and changes each new one once: every solid box without a renderer that runs along the road (at most 4 units wide, at least 150 long, starting between z -230 and -181) gets its near end moved to z -180.5, 3 units before the drawn rail, by shortening the box along its own axis. These figures are in the prefab's space; the roundabout's root scales its content by 2 (and shifts it by about 2.8 along z), so the code works with half of them in the root's own space. The log names the roundabout and how many boxes changed. The debug console's `world roundabout 2-2|2-3` builds either roundabout for a test ([../dev-console.md](../dev-console.md)).
+
 ## AI traffic
 
 Source: `src/Game/Shared/Hooks/AICarSpawn.cs`, `src/Game/Shared/Hooks/AICarSpawn.Patch.cs`, `src/Game/Shared/Hooks/AICarSpawn.Rules.cs`; the switches in `src/Game/Route/FixLowTraffic.cs` and `src/Game/Route/QolAutobahnTraffic.cs`.

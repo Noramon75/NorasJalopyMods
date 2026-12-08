@@ -237,6 +237,7 @@ namespace NorasJalopyMods
             FixEmptyCrateInfo.Info,
             FixGateOpeningInfo.Info,
             FixUncleHomeInfo.Info,
+            FixBerlinWallInfo.Info,
             QolAutoDialogsInfo.Info,
             QolNoDialogsInfo.Infos[0],
             QolNoDialogsInfo.Infos[1],
