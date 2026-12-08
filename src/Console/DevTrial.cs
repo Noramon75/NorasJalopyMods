@@ -116,6 +116,7 @@ namespace NorasJalopyMods
                 case "x": QolTimeTrialRules.Book.StartX = value; break;
                 case "gap": QolTimeTrialRules.Book.Gap = value; break;
                 case "text": QolTimeTrialRules.Book.TextSize = value; break;
+                case "column": QolTimeTrialRules.Book.TimeColumn = value; break;
                 default: return DevHelp.Usage("route trial");
             }
             return "time trial book: " + what + " " + a[3];

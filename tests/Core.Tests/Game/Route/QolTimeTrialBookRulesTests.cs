@@ -11,7 +11,7 @@ namespace NorasJalopyMods.Core.Tests
         [Fact]
         public void The_time_text_shows_the_record_or_a_dash()
         {
-            Assert.Equal("2:03.45 (", Book.TimeText(new Record { Ms = 123456 }));
+            Assert.Equal("2:03.45", Book.TimeText(new Record { Ms = 123456 }));
             Assert.Equal("--:--.--", Book.TimeText(null));
         }
 
@@ -45,12 +45,13 @@ namespace NorasJalopyMods.Core.Tests
         [Fact]
         public void The_parts_follow_each_other_without_overlap()
         {
-            var p = Book.Place(-1f, 49f, -6f, 0f, -6f, true);
+            var p = Book.Place(-1f, -6f, 0f, 3f, -6f, 0f, -6f, true);
             float half = Book.IconSize / 2f, trafficHalf = half * Book.TrafficScale;
             Assert.Equal(Book.StartX, p.Watch);
-            float timeLeft = p.TimeX - 1f, timeRight = p.TimeX + 49f;
+            float timeLeft = p.TimeX - 1f, timeRight = timeLeft + Book.TimeColumn;
             Assert.True(timeLeft >= p.Watch + half);
-            Assert.True(p.Weather - half >= timeRight);
+            Assert.True(p.OpenX >= timeRight);
+            Assert.True(p.Weather - half >= p.OpenX + 3f);
             Assert.True(p.Road - half >= p.Weather + half);
             Assert.True(p.Traffic - trafficHalf >= p.Road + half);
             Assert.True(p.CloseX >= p.Traffic + trafficHalf);
@@ -59,16 +60,21 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
-        public void A_longer_time_moves_the_icons_right()
+        public void The_parenthesis_and_icons_stand_at_a_fixed_place_whatever_the_time()
         {
-            Assert.True(Book.Place(0f, 80f, 0f, 0f, 0f, true).Weather > Book.Place(0f, 50f, 0f, 0f, 0f, true).Weather);
+            // Only the time's left edge moves the time; nothing behind it moves with the time's width.
+            var a = Book.Place(0f, 0f, 0f, 3f, 0f, 0f, 0f, true);
+            var b = Book.Place(-2f, 0f, 0f, 3f, 0f, 0f, 0f, true);
+            Assert.Equal(a.OpenX, b.OpenX, 3);
+            Assert.Equal(a.Weather, b.Weather, 3);
+            Assert.Equal(a.TimeX + 2f, b.TimeX, 3);
         }
 
         [Fact]
         public void Without_a_road_icon_the_traffic_icon_follows_the_weather_icon()
         {
-            var with = Book.Place(0f, 50f, 0f, 0f, 0f, true);
-            var without = Book.Place(0f, 50f, 0f, 0f, 0f, false);
+            var with = Book.Place(0f, 0f, 0f, 3f, 0f, 0f, 0f, true);
+            var without = Book.Place(0f, 0f, 0f, 3f, 0f, 0f, 0f, false);
             Assert.Equal(with.Traffic - Book.IconSize - Book.Gap, without.Traffic, 3);
             Assert.True(without.Traffic - Book.IconSize / 2f * Book.TrafficScale >= without.Weather + Book.IconSize / 2f);
         }
@@ -86,7 +92,7 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
-        public void Each_traffic_digit_is_cut_out_of_the_disc()
+        public void Each_traffic_digit_stands_in_its_ring()
         {
             float[][] icons = Enumerable.Range(0, 10).Select(Icons.Traffic).ToArray();
             for (int i = 0; i < 10; i++)
@@ -94,9 +100,11 @@ namespace NorasJalopyMods.Core.Tests
                 for (int j = i + 1; j < 10; j++) { Assert.False(icons[i].SequenceEqual(icons[j]), i + " and " + j + " look alike"); }
             }
             int n = Icons.Size;
-            // The disc's rim is ink, the cars are ink, the corner is paper.
-            Assert.Equal(1f, icons[4][14 * n + 49 - 11]);
-            Assert.Equal(1f, icons[4][38 * n + 35]);
+            // The ring (centre 52, 25, radius 10.5, 2 wide) is ink, inside it beside the digit is
+            // paper, the cars are ink, the corner is paper.
+            Assert.Equal(1f, icons[4][25 * n + 52 - 10]);
+            Assert.Equal(0f, icons[4][25 * n + 52 - 6]);
+            Assert.Equal(1f, icons[4][40 * n + 34]);
             Assert.Equal(0f, icons[4][(n - 1) * n + n - 1]);
         }
 
@@ -105,9 +113,9 @@ namespace NorasJalopyMods.Core.Tests
         {
             float[] a = Icons.Traffic(2);
             int n = Icons.Size;
-            // On the rear car's body, 2 px left of the front car's body (its left edge at x 20): the margin.
-            Assert.Equal(0f, a[38 * n + 18]);
-            Assert.Equal(1f, a[38 * n + 14]);
+            // On the rear car's body, 2 px left of the front car's body (its left edge at x 19): the margin.
+            Assert.Equal(0f, a[40 * n + 17]);
+            Assert.Equal(1f, a[40 * n + 13]);
         }
     }
 }

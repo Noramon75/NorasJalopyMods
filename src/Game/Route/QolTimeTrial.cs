@@ -902,8 +902,7 @@ namespace NorasJalopyMods
             public Transform Cross, Circle;
             public Vector3 CrossHome, CircleHome;
             public GameObject Root;
-            public TextMesh Time, Close;
-            public MeshFilter TimeMesh, CloseMesh;
+            public TextMesh Time, Open, Close;
             public SpriteRenderer Watch, Weather, Road, Traffic;
             public int Digit = -1;
             public int Signature = int.MinValue;
@@ -1018,8 +1017,10 @@ namespace NorasJalopyMods
             root.transform.localRotation = Quaternion.identity;
             root.transform.localScale = Vector3.one;
             l.Root = root;
-            l.Time = TextClone(l, "Time", out l.TimeMesh);
-            l.Close = TextClone(l, "Close", out l.CloseMesh);
+            l.Time = TextClone(l, "Time");
+            l.Open = TextClone(l, "Open");
+            l.Open.text = QolTimeTrialRules.Book.OpenText;
+            l.Close = TextClone(l, "Close");
             l.Close.text = QolTimeTrialRules.Book.CloseText;
             l.Watch = IconClone(l, "Stopwatch", true);
             l.Weather = IconClone(l, "Weather", false);
@@ -1029,7 +1030,7 @@ namespace NorasJalopyMods
             root.SetActive(false);
         }
 
-        TextMesh TextClone(Line l, string name, out MeshFilter filter)
+        TextMesh TextClone(Line l, string name)
         {
             var go = UnityEngine.Object.Instantiate(l.Relay.distanceObj) as GameObject;
             go.name = name;
@@ -1038,7 +1039,6 @@ namespace NorasJalopyMods
             go.transform.localRotation = Quaternion.identity;
             go.transform.localScale = Vector3.one;
             go.SetActive(true);
-            filter = go.GetComponent(typeof(MeshFilter)) as MeshFilter;
             var text = go.GetComponent(typeof(TextMesh)) as TextMesh;
             text.anchor = TextAnchor.UpperLeft;
             return text;
@@ -1116,27 +1116,30 @@ namespace NorasJalopyMods
             return sprites != null && index >= 0 && index < sprites.Length ? sprites[index] : null;
         }
 
-        // Every frame while shown, so the console's tunables and the texts' meshes (built by the
-        // TextMesh after a text change) apply at once.
+        // Every frame while shown, so the console's tunables and the texts' sizes (measured from
+        // what is drawn, a frame after a text change) apply at once.
         void Place(Line l)
         {
             float size = QolTimeTrialRules.Book.TextSize;
             l.Time.characterSize = size;
+            l.Open.characterSize = size;
             l.Close.characterSize = size;
-            float tMin, tMax, tMid, cMin, cMid, unused;
-            Extent(l.TimeMesh, l.Time.text, size, out tMin, out tMax, out tMid);
-            Extent(l.CloseMesh, l.Close.text, size, out cMin, out unused, out cMid);
+            float tMin, tMid, oMin, oMax, oMid, cMin, cMid, unused;
+            Extent(l.Time, size, out tMin, out unused, out tMid);
+            Extent(l.Open, size, out oMin, out oMax, out oMid);
+            Extent(l.Close, size, out cMin, out unused, out cMid);
             // roadConditionIcons[0] (good road) is blank in the game's book: no room is kept for it.
             bool road = l.HasRecord && l.Road.sprite != null && l.Road.sprite != generator.roadConditionIcons[0];
             if (l.Road.enabled != road) { l.Road.enabled = road; }
             if (l.Weather.enabled != l.HasRecord) { l.Weather.enabled = l.HasRecord; }
             if (l.Traffic.enabled != l.HasRecord) { l.Traffic.enabled = l.HasRecord; }
-            Renderer close = l.Close.renderer;
-            if (close != null && close.enabled != l.HasRecord) { close.enabled = l.HasRecord; }
-            QolTimeTrialRules.Book.Layout p = QolTimeTrialRules.Book.Place(tMin, tMax, tMid, cMin, cMid, road);
+            Shown(l.Open, l.HasRecord);
+            Shown(l.Close, l.HasRecord);
+            QolTimeTrialRules.Book.Layout p = QolTimeTrialRules.Book.Place(tMin, tMid, oMin, oMax, oMid, cMin, cMid, road);
             float z = l.Relay.distanceObj.transform.localPosition.z;
             float iconZ = l.Relay.weatherIcon.transform.localPosition.z;
             Set(l.Time.transform, new Vector3(p.TimeX, p.TimeY, z));
+            Set(l.Open.transform, new Vector3(p.OpenX, p.OpenY, z));
             Set(l.Close.transform, new Vector3(p.CloseX, p.CloseY, z));
             Icon(l.Watch, p.Watch, p.Y, iconZ);
             Icon(l.Weather, p.Weather, p.Y, iconZ);
@@ -1159,22 +1162,45 @@ namespace NorasJalopyMods
             if (s != want) { icon.transform.localScale = want; }
         }
 
-        // The text's extent against its pivot from its mesh; an estimate while the mesh is empty.
-        internal static void Extent(MeshFilter filter, string text, float size, out float min, out float max, out float mid)
+        // The parentheses show only with a record (Extent measures a text only while it is shown).
+        internal static void Shown(TextMesh text, bool on)
         {
-            Mesh mesh = filter == null ? null : filter.sharedMesh;
-            if (mesh != null && mesh.vertexCount > 0)
+            Renderer r = text.renderer;
+            if (r != null && r.enabled != on) { r.enabled = on; }
+        }
+
+        // The text's extent against its pivot, in its own units (min x, max x, centre y), from the
+        // renderer's bounds: the TextMesh in the book keeps its mesh to itself (its MeshFilter has
+        // none). The bounds are the world box around the flat text, so the half sizes along the
+        // text's x and y axes follow from them by least squares. An estimate while nothing is drawn.
+        internal static void Extent(TextMesh text, float size, out float min, out float max, out float mid)
+        {
+            Renderer r = text.renderer;
+            if (r != null && r.enabled && !string.IsNullOrEmpty(text.text))
             {
-                Bounds b = mesh.bounds;
-                min = b.min.x;
-                max = b.max.x;
-                mid = b.center.y;
-                return;
+                Bounds b = r.bounds;
+                Matrix4x4 m = text.transform.localToWorldMatrix;
+                Vector3 ax = Abs(m.MultiplyVector(Vector3.right)), ay = Abs(m.MultiplyVector(Vector3.up));
+                float a11 = Vector3.Dot(ax, ax), a12 = Vector3.Dot(ax, ay), a22 = Vector3.Dot(ay, ay);
+                float det = a11 * a22 - a12 * a12;
+                // Relative test: the book's texts stand at scale 0.0005, so the terms are tiny.
+                if (b.size.sqrMagnitude > 0f && det > 1e-6f * a11 * a22)
+                {
+                    float b1 = Vector3.Dot(ax, b.extents), b2 = Vector3.Dot(ay, b.extents);
+                    float hx = (a22 * b1 - a12 * b2) / det;
+                    Vector3 c = text.transform.InverseTransformPoint(b.center);
+                    min = c.x - hx;
+                    max = c.x + hx;
+                    mid = c.y;
+                    return;
+                }
             }
             min = 0f;
-            max = QolTimeTrialRules.Book.EstimateWidth(text, size);
+            max = QolTimeTrialRules.Book.EstimateWidth(text.text, size);
             mid = -size;
         }
+
+        static Vector3 Abs(Vector3 v) { return new Vector3(Mathf.Abs(v.x), Mathf.Abs(v.y), Mathf.Abs(v.z)); }
 
         internal string Describe()
         {
@@ -1191,14 +1217,23 @@ namespace NorasJalopyMods
             }
             sb.Append("\n  shift ").Append(QolTimeTrialRules.Book.Shift).Append(", line y ").Append(QolTimeTrialRules.Book.LineY)
                 .Append(", icon ").Append(QolTimeTrialRules.Book.IconSize).Append(", x ").Append(QolTimeTrialRules.Book.StartX)
-                .Append(", gap ").Append(QolTimeTrialRules.Book.Gap).Append(", text ").Append(QolTimeTrialRules.Book.TextSize);
+                .Append(", gap ").Append(QolTimeTrialRules.Book.Gap).Append(", text ").Append(QolTimeTrialRules.Book.TextSize)
+                .Append(", time column ").Append(QolTimeTrialRules.Book.TimeColumn);
             for (int i = 0; i < 3; i++)
             {
                 Line l = lines[i];
                 if (l == null) { continue; }
                 sb.Append("\n  route ").Append(i + 1).Append(": key ").Append(l.Key).Append(", \"").Append(l.Shown).Append("\"");
                 sb.Append(", text at ").Append(l.Text.localPosition.ToString("F4")).Append(" (scene ").Append(l.Home.ToString("F4")).Append(")");
-                if (l.Time != null) { sb.Append(", time at ").Append(l.Time.transform.localPosition.ToString("F1")); }
+                if (l.Time != null)
+                {
+                    float mn, mx, md;
+                    Extent(l.Time, QolTimeTrialRules.Book.TextSize, out mn, out mx, out md);
+                    MeshFilter f = l.Time.GetComponent(typeof(MeshFilter)) as MeshFilter;
+                    int vertices = f == null || f.sharedMesh == null ? -1 : f.sharedMesh.vertexCount;
+                    sb.Append(", time at ").Append(l.Time.transform.localPosition.ToString("F1")).Append(" width ").Append((mx - mn).ToString("F1"))
+                        .Append(" (mesh filter vertices ").Append(vertices).Append(")");
+                }
                 if (l.Traffic != null) { sb.Append(", traffic icon at ").Append(l.Traffic.transform.localPosition.ToString("F1")); }
                 if (l.Cross != null) { sb.Append(", cross ").Append(l.Cross.parent == l.Text ? "" : "under " + l.Cross.parent.name + " ").Append("at ").Append(l.Cross.localPosition.ToString("F1")); }
                 if (l.Circle != null) { sb.Append(", circle ").Append(l.Circle.parent == l.Text ? "" : "under " + l.Circle.parent.name + " ").Append("at ").Append(l.Circle.localPosition.ToString("F1")); }
@@ -1227,8 +1262,7 @@ namespace NorasJalopyMods
         sealed class Row
         {
             public GameObject Root;
-            public TextMesh Length, Time, Close;
-            public MeshFilter LengthMesh, TimeMesh, CloseMesh;
+            public TextMesh Length, Time, Open, Close;
             public SpriteRenderer Watch, Weather, Road, Traffic;
             public bool HasRecord;
             public int Digit = -1;
@@ -1465,15 +1499,14 @@ namespace NorasJalopyMods
             root.transform.localScale = stats.localScale;
             for (int i = 0; i < 2; i++)
             {
-                MeshFilter unused;
                 var p = new Page { Right = i == 1 };
-                p.Title = TextClone(root.transform, "Title" + i, out unused);
+                p.Title = TextClone(root.transform, "Title" + i);
                 pages[i] = p;
             }
             root.SetActive(false);
         }
 
-        TextMesh TextClone(Transform parent, string name, out MeshFilter filter)
+        TextMesh TextClone(Transform parent, string name)
         {
             var go = UnityEngine.Object.Instantiate(map.statsHeader) as GameObject;
             go.name = name;
@@ -1482,7 +1515,6 @@ namespace NorasJalopyMods
             go.transform.localRotation = Quaternion.identity;
             go.transform.localScale = Vector3.one;
             go.SetActive(true);
-            filter = go.GetComponent(typeof(MeshFilter)) as MeshFilter;
             var text = go.GetComponent(typeof(TextMesh)) as TextMesh;
             text.anchor = TextAnchor.UpperLeft;
             text.alignment = TextAlignment.Left;
@@ -1509,9 +1541,11 @@ namespace NorasJalopyMods
             r.Root.transform.localRotation = Quaternion.identity;
             r.Root.transform.localScale = Vector3.one;
             Transform t = r.Root.transform;
-            r.Length = TextClone(t, "Length", out r.LengthMesh);
-            r.Time = TextClone(t, "Time", out r.TimeMesh);
-            r.Close = TextClone(t, "Close", out r.CloseMesh);
+            r.Length = TextClone(t, "Length");
+            r.Time = TextClone(t, "Time");
+            r.Open = TextClone(t, "Open");
+            r.Open.text = QolTimeTrialRules.Book.OpenText;
+            r.Close = TextClone(t, "Close");
             r.Close.text = QolTimeTrialRules.Book.CloseText;
             r.Watch = IconClone(t, "Stopwatch");
             r.Weather = IconClone(t, "Weather");
@@ -1576,7 +1610,7 @@ namespace NorasJalopyMods
                 Row r = p.Rows[i];
                 r.Length.characterSize = size;
                 float min, max, mid;
-                TimeTrialBook.Extent(r.LengthMesh, r.Length.text, size, out min, out max, out mid);
+                TimeTrialBook.Extent(r.Length, size, out min, out max, out mid);
                 if (max - min > widest) { widest = max - min; }
             }
             float watch = start + widest + QolTimeTrialRules.Pages.LengthGap + QolTimeTrialRules.Book.IconSize / 2f;
@@ -1585,21 +1619,24 @@ namespace NorasJalopyMods
                 Row r = p.Rows[i];
                 float y = QolTimeTrialRules.Pages.FirstRowY - i * QolTimeTrialRules.Pages.RowPitch;
                 r.Time.characterSize = size;
+                r.Open.characterSize = size;
                 r.Close.characterSize = size;
-                float lMin, lMax, lMid, tMin, tMax, tMid, cMin, cMid, unused;
-                TimeTrialBook.Extent(r.LengthMesh, r.Length.text, size, out lMin, out lMax, out lMid);
-                TimeTrialBook.Extent(r.TimeMesh, r.Time.text, size, out tMin, out tMax, out tMid);
-                TimeTrialBook.Extent(r.CloseMesh, r.Close.text, size, out cMin, out unused, out cMid);
+                float lMin, lMid, tMin, tMid, oMin, oMax, oMid, cMin, cMid, unused;
+                TimeTrialBook.Extent(r.Length, size, out lMin, out unused, out lMid);
+                TimeTrialBook.Extent(r.Time, size, out tMin, out unused, out tMid);
+                TimeTrialBook.Extent(r.Open, size, out oMin, out oMax, out oMid);
+                TimeTrialBook.Extent(r.Close, size, out cMin, out unused, out cMid);
                 // roadConditionIcons[0] (good road) is blank in the game's book: no room is kept for it.
                 bool road = r.HasRecord && r.Road.sprite != null && r.Road.sprite != generator.roadConditionIcons[0];
                 if (r.Road.enabled != road) { r.Road.enabled = road; }
                 if (r.Weather.enabled != r.HasRecord) { r.Weather.enabled = r.HasRecord; }
                 if (r.Traffic.enabled != r.HasRecord) { r.Traffic.enabled = r.HasRecord; }
-                Renderer close = r.Close.renderer;
-                if (close != null && close.enabled != r.HasRecord) { close.enabled = r.HasRecord; }
-                QolTimeTrialRules.Book.Layout l = QolTimeTrialRules.Book.Place(watch, y, tMin, tMax, tMid, cMin, cMid, road);
+                TimeTrialBook.Shown(r.Open, r.HasRecord);
+                TimeTrialBook.Shown(r.Close, r.HasRecord);
+                QolTimeTrialRules.Book.Layout l = QolTimeTrialRules.Book.Place(watch, y, tMin, tMid, oMin, oMax, oMid, cMin, cMid, road);
                 Put(r.Length.transform, xs, zs, start - lMin, y - lMid, Quaternion.identity);
                 Put(r.Time.transform, xs, zs, l.TimeX, l.TimeY, Quaternion.identity);
+                Put(r.Open.transform, xs, zs, l.OpenX, l.OpenY, Quaternion.identity);
                 Put(r.Close.transform, xs, zs, l.CloseX, l.CloseY, Quaternion.identity);
                 PutIcon(r.Watch, xs, zs, l.Watch, l.Y, Quaternion.identity, 1f);
                 PutIcon(r.Weather, xs, zs, l.Weather, l.Y, half, 1f);
@@ -1642,7 +1679,12 @@ namespace NorasJalopyMods
                 Page p = pages[i];
                 if (p == null || shown == 0) { continue; }
                 sb.Append("\n  ").Append(p.Right ? "right" : "left").Append(" \"").Append(p.Title.text).Append("\":");
-                for (int j = 0; j < p.Used; j++) { sb.Append(j == 0 ? " " : "; ").Append(p.Rows[j].Length.text).Append(" ").Append(p.Rows[j].Time.text); }
+                for (int j = 0; j < p.Used; j++)
+                {
+                    float mn, mx, md;
+                    TimeTrialBook.Extent(p.Rows[j].Time, QolTimeTrialRules.Book.TextSize, out mn, out mx, out md);
+                    sb.Append(j == 0 ? " " : "; ").Append(p.Rows[j].Length.text).Append(" ").Append(p.Rows[j].Time.text).Append(" (width ").Append((mx - mn).ToString("F1")).Append(")");
+                }
             }
             return sb.ToString();
         }

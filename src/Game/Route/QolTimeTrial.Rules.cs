@@ -507,16 +507,19 @@ namespace NorasJalopyMods
             internal static float TrafficScale = 1.35f;
             // Character size of the line's texts (the distance line has 10).
             internal static float TextSize = 8f;
+            // The time's column at TextSize, as wide as "999:99.99": the opening parenthesis and the
+            // icons stand at a fixed place behind it, whatever the time.
+            internal static float TimeColumn = 46f;
 
             internal const string NoRecord = "--:--.--";
 
-            // "2:03.45 (", the part between the stopwatch and the weather icon; without a record only
-            // "--:--.--", since the line then shows no icons.
+            // The time, or "--:--.--" without a record (the line then shows no parentheses and no icons).
             internal static string TimeText(Record best)
             {
-                return best == null ? NoRecord : FormatTime(best.Ms) + " (";
+                return best == null ? NoRecord : FormatTime(best.Ms);
             }
 
+            internal const string OpenText = "(";
             internal const string CloseText = ")";
 
             // The density shown in the traffic icon: never saved counts as 2, as the options show it.
@@ -537,29 +540,33 @@ namespace NorasJalopyMods
                 return route == 2 ? -Shift : route == 3 ? -2f * Shift : 0f;
             }
 
-            // Where the line's parts go, from left to right: stopwatch, time text, weather, road,
-            // traffic, closing text. Icons by their centre; texts by their pivot, from their mesh's
-            // extent against the pivot (min x, max x, centre y). Without a road icon (the game shows
+            // Where the line's parts go, from left to right: stopwatch, time text, opening text,
+            // weather, road, traffic, closing text. Icons by their centre; texts by their pivot, from
+            // their extent against the pivot (min x, max x, centre y). The opening text stands at a
+            // fixed place behind the time's column (TimeColumn). Without a road icon (the game shows
             // none for a good road) the traffic icon follows the weather icon directly.
             internal sealed class Layout
             {
-                public float Watch, TimeX, TimeY, Weather, Road, Traffic, CloseX, CloseY, Y;
+                public float Watch, TimeX, TimeY, OpenX, OpenY, Weather, Road, Traffic, CloseX, CloseY, Y;
             }
 
-            internal static Layout Place(float timeMin, float timeMax, float timeMidY, float closeMin, float closeMidY, bool road)
+            internal static Layout Place(float timeMin, float timeMidY, float openMin, float openMax, float openMidY, float closeMin, float closeMidY, bool road)
             {
-                return Place(StartX, LineY, timeMin, timeMax, timeMidY, closeMin, closeMidY, road);
+                return Place(StartX, LineY, timeMin, timeMidY, openMin, openMax, openMidY, closeMin, closeMidY, road);
             }
 
             // The same line with the stopwatch's centre at (startX, y): the records pages' rows.
-            internal static Layout Place(float startX, float y, float timeMin, float timeMax, float timeMidY, float closeMin, float closeMidY, bool road)
+            internal static Layout Place(float startX, float y, float timeMin, float timeMidY, float openMin, float openMax, float openMidY, float closeMin, float closeMidY, bool road)
             {
                 var l = new Layout { Y = y, Watch = startX };
                 float half = IconSize / 2f, trafficHalf = half * TrafficScale;
                 float left = startX + half + Gap;
                 l.TimeX = left - timeMin;
                 l.TimeY = y - timeMidY;
-                l.Weather = left + (timeMax - timeMin) + Gap + half;
+                float open = left + TimeColumn * TextSize / 8f + Gap;
+                l.OpenX = open - openMin;
+                l.OpenY = y - openMidY;
+                l.Weather = open + (openMax - openMin) + Gap + half;
                 l.Road = road ? l.Weather + IconSize + Gap : l.Weather;
                 l.Traffic = l.Road + half + Gap + trafficHalf;
                 l.CloseX = l.Traffic + trafficHalf + Gap - closeMin;
@@ -803,32 +810,32 @@ namespace NorasJalopyMods
             }
 
             // Two cars side by side as seen from the side, straight and level, the front one covering
-            // the rear one's front with a paper-coloured margin; the density as a digit cut out of an
-            // ink disc at the bottom right.
+            // the rear one's front with a paper-coloured margin; below the front car's nose the
+            // density as a digit in a ring, which a paper-coloured margin sets off from the cars.
             internal static float[] Traffic(int digit)
             {
                 string glyph = Digits[digit < 0 || digit > 9 ? 2 : digit];
-                const float rearX = 18f, rearY = 38f, frontX = 35f, frontY = 38f;
-                const float discX = 49f, discY = 14f, disc = 12f, margin = 2.5f, cell = 3f;
+                const float rearX = 17f, frontX = 34f, carY = 40f;
+                const float ringX = 52f, ringY = 25f, ring = 10.5f, stroke = 2f, margin = 2.5f, cell = 2.4f;
                 return Raster(Size, (x, y) =>
                 {
-                    float d = Len(x - discX, y - discY);
-                    if (d <= disc)
+                    float d = Len(x - ringX, y - ringY);
+                    if (d <= ring)
                     {
-                        int col = (int)Math.Floor((x - (discX - 1.5f * cell)) / cell);
-                        int row = (int)Math.Floor((discY + 2.5f * cell - y) / cell);
-                        bool cut = col >= 0 && col < 3 && row >= 0 && row < 5 && glyph[row * 3 + col] == '1';
-                        return !cut;
+                        if (d >= ring - stroke) { return true; }
+                        int col = (int)Math.Floor((x - (ringX - 1.5f * cell)) / cell);
+                        int row = (int)Math.Floor((ringY + 2.5f * cell - y) / cell);
+                        return col >= 0 && col < 3 && row >= 0 && row < 5 && glyph[row * 3 + col] == '1';
                     }
-                    if (d <= disc + margin) { return false; }
-                    if (Car(x, y, frontX, frontY)) { return true; }
+                    if (d <= ring + margin) { return false; }
+                    if (Car(x, y, frontX, carY)) { return true; }
                     bool nearFront = false;
                     for (int k = 0; k < 8 && !nearFront; k++)
                     {
                         double a = k * Math.PI / 4.0;
-                        nearFront = Car(x + margin * (float)Math.Cos(a), y + margin * (float)Math.Sin(a), frontX, frontY);
+                        nearFront = Car(x + margin * (float)Math.Cos(a), y + margin * (float)Math.Sin(a), frontX, carY);
                     }
-                    return !nearFront && Car(x, y, rearX, rearY);
+                    return !nearFront && Car(x, y, rearX, carY);
                 });
             }
         }
