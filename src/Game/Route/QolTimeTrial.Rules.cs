@@ -548,17 +548,172 @@ namespace NorasJalopyMods
 
             internal static Layout Place(float timeMin, float timeMax, float timeMidY, float closeMin, float closeMidY, bool road)
             {
-                var l = new Layout { Y = LineY, Watch = StartX };
+                return Place(StartX, LineY, timeMin, timeMax, timeMidY, closeMin, closeMidY, road);
+            }
+
+            // The same line with the stopwatch's centre at (startX, y): the records pages' rows.
+            internal static Layout Place(float startX, float y, float timeMin, float timeMax, float timeMidY, float closeMin, float closeMidY, bool road)
+            {
+                var l = new Layout { Y = y, Watch = startX };
                 float half = IconSize / 2f, trafficHalf = half * TrafficScale;
-                float left = StartX + half + Gap;
+                float left = startX + half + Gap;
                 l.TimeX = left - timeMin;
-                l.TimeY = LineY - timeMidY;
+                l.TimeY = y - timeMidY;
                 l.Weather = left + (timeMax - timeMin) + Gap + half;
                 l.Road = road ? l.Weather + IconSize + Gap : l.Weather;
                 l.Traffic = l.Road + half + Gap + trafficHalf;
                 l.CloseX = l.Traffic + trafficHalf + Gap - closeMin;
-                l.CloseY = LineY - closeMidY;
+                l.CloseY = y - closeMidY;
                 return l;
+            }
+        }
+
+        // The records pages of the travel book: one spread per leg between the stats spread and the
+        // stamps spread, the outbound direction on the left page and the homebound one on the
+        // right; on each page one row per length with the best time.
+        internal static class Pages
+        {
+            // Spread 1 is Berlin - Dresden, spread 6 Malko Tarnovo - Istanbul.
+            internal const int Spreads = LastTown;
+            // The lengths the game rolls (RouteGenerator.RouteDistances: 3 to 6 segments); every
+            // page lists all of them, and any other length that has a record.
+            internal const int MinSegments = 3;
+            internal const int MaxSegments = 6;
+            internal const int KmPerSegment = 70;
+
+            // The leg of a page: spread n joins town n - 1 and town n; the left page goes out,
+            // the right page comes home.
+            internal static void Leg(int spread, bool right, out int from, out int to)
+            {
+                from = right ? spread : spread - 1;
+                to = right ? spread - 1 : spread;
+            }
+
+            internal static string Title(int from, int to)
+            {
+                return InfoStrings.Town(from) + " > " + InfoStrings.Town(to);
+            }
+
+            internal static int Km(int segments) { return segments * KmPerSegment; }
+
+            // The layout, in the units of the book's stats texts (the pages copy the transform of
+            // their parent under MapHolder; x to the right, y up, z away from the reader). Each page
+            // is curved: its profile is z over x through the points below (the stats texts' and the
+            // stamps' places), and every text and icon stands Lift in front of it, turned along it.
+            internal static float[] LeftX = { 20f, 175f, 330f };
+            internal static float[] LeftZ = { -19f, -22f, -26f };
+            internal static float[] RightX = { 438f, 522f, 715f };
+            internal static float[] RightZ = { 26.7f, 0f, -32.8f };
+            internal static float Lift = 2f;
+            // The left edge of the title and of the length column.
+            internal static float LeftStart = 27f;
+            internal static float RightStart = 438f;
+            internal static float TitleY = -17f;
+            internal static float TitleSize = 14f;
+            // The centre of the first row and the distance between rows (the stats' rows are 27 to 29 apart).
+            internal static float FirstRowY = -70f;
+            internal static float RowPitch = 28f;
+            // Between the widest length text and the stopwatch.
+            internal static float LengthGap = 8f;
+
+            // z of the page at x: straight between the points, continued beyond the outer ones.
+            internal static float Z(float[] xs, float[] zs, float x)
+            {
+                int i = Segment(xs, x);
+                return zs[i] + (zs[i + 1] - zs[i]) * (x - xs[i]) / (xs[i + 1] - xs[i]);
+            }
+
+            // The turn about the up axis (degrees) that lays a text's x axis along the page at x:
+            // a turn by a points x to (cos a, 0, -sin a).
+            internal static float Angle(float[] xs, float[] zs, float x)
+            {
+                int i = Segment(xs, x);
+                double slope = (zs[i + 1] - zs[i]) / (xs[i + 1] - xs[i]);
+                return (float)(-Math.Atan(slope) * 180.0 / Math.PI);
+            }
+
+            static int Segment(float[] xs, float x)
+            {
+                int i = 0;
+                while (i < xs.Length - 2 && x > xs[i + 1]) { i++; }
+                return i;
+            }
+
+            internal sealed class Row
+            {
+                public int Segments;
+                // The best time of the length, or null.
+                public Record Best;
+            }
+
+            // The rows of one direction, shortest first.
+            internal static List<Row> Rows(IList<Record> records, int from, int to)
+            {
+                var bySegments = new SortedDictionary<int, Row>();
+                for (int s = MinSegments; s <= MaxSegments; s++) { bySegments[s] = new Row { Segments = s }; }
+                if (records != null)
+                {
+                    foreach (Record r in records)
+                    {
+                        if (r == null || r.Group.From != from || r.Group.To != to) { continue; }
+                        Row row;
+                        if (!bySegments.TryGetValue(r.Group.Segments, out row)) { row = bySegments[r.Group.Segments] = new Row { Segments = r.Group.Segments }; }
+                        if (row.Best == null || r.Ms < row.Best.Ms) { row.Best = r; }
+                    }
+                }
+                return new List<Row>(bySegments.Values);
+            }
+
+            // What a click on a page corner does. The book's own spreads are pageNumber 0 (routes),
+            // 1 (stats), and 2 (stamps); the records spreads keep pageNumber 2 (the leaf lies as on
+            // the stamps spread) and are counted in spread: 0 outside them, 1 to Spreads on them,
+            // Spreads + 1 on the stamps spread reached through them.
+            internal enum Turn
+            {
+                // The game's own turn runs.
+                Game,
+                // Nothing happens (no spread further right).
+                None,
+                // Stats to the first records spread.
+                FromStats,
+                // One records spread further.
+                Next,
+                // The last records spread to the stamps.
+                ToStamps,
+                // The stamps back to the last records spread.
+                FromStamps,
+                // One records spread back.
+                Previous,
+                // The first records spread back to the stats: the game's own turn back from the
+                // stamps spread, after the records are hidden.
+                ToStats,
+            }
+
+            internal static Turn Decide(int pageNumber, int spread, bool right, out int next)
+            {
+                next = 0;
+                if (pageNumber <= 0) { return Turn.Game; }
+                if (pageNumber == 1)
+                {
+                    if (!right) { return Turn.Game; }
+                    next = 1;
+                    return Turn.FromStats;
+                }
+                if (spread <= 0 || spread > Spreads + 1) { return Turn.Game; }
+                if (spread == Spreads + 1)
+                {
+                    if (right) { next = spread; return Turn.None; }
+                    next = Spreads;
+                    return Turn.FromStamps;
+                }
+                if (right)
+                {
+                    next = spread + 1;
+                    return spread == Spreads ? Turn.ToStamps : Turn.Next;
+                }
+                if (spread == 1) { return Turn.ToStats; }
+                next = spread - 1;
+                return Turn.Previous;
             }
         }
 

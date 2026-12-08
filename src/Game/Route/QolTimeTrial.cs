@@ -89,6 +89,7 @@ namespace NorasJalopyMods
         float bannerUntil;
         string lastResult = "none";
         TimeTrialBook book;
+        TimeTrialPages pages;
         readonly TimeTrialLineMarkers markers = new TimeTrialLineMarkers();
         GUIStyle white;
         GUIStyle shadow;
@@ -100,6 +101,24 @@ namespace NorasJalopyMods
             if ((object)c == null) { throw new InvalidOperationException("the time trial component could not be added"); }
             c.generator = rg;
             instance = c;
+        }
+
+        // Prefix of mapPageTurner.Trigger: a click on a page corner of the travel book; true when
+        // the records pages turned the page instead of the game.
+        public static bool PageTurn(mapPageTurner turner)
+        {
+            try { return instance != null && instance.pages != null && instance.pages.Turn(turner); }
+            catch (Exception e)
+            {
+                Log(Level.Error, "Time trial pages: " + e.Message);
+                if (instance != null && instance.pages != null) { instance.pages.Fail(); }
+                return false;
+            }
+        }
+
+        internal static string DescribePages()
+        {
+            return instance == null || instance.pages == null ? "time trial pages: not started" : instance.pages.Describe();
         }
 
         void OnDestroy()
@@ -122,6 +141,13 @@ namespace NorasJalopyMods
             {
                 Log(Level.Error, "Time trial book: " + e.Message);
                 book.Fail();
+            }
+            if (pages == null) { pages = new TimeTrialPages(generator); }
+            try { pages.Tick(on.On); }
+            catch (Exception e)
+            {
+                Log(Level.Error, "Time trial pages: " + e.Message);
+                pages.Fail();
             }
             try { markers.Tick(on.On && ModLog.On(Level.Debug), generator != null && generator.drivingTowardsHome); }
             catch (Exception e)
@@ -999,8 +1025,7 @@ namespace NorasJalopyMods
             l.Weather = IconClone(l, "Weather", false);
             l.Road = IconClone(l, "Road", false);
             l.Traffic = IconClone(l, "Traffic", true);
-            if (watchSprite == null) { watchSprite = Drawn(QolTimeTrialRules.Icons.Stopwatch(), "NJM_Stopwatch"); }
-            l.Watch.sprite = watchSprite;
+            l.Watch.sprite = WatchSprite();
             root.SetActive(false);
         }
 
@@ -1032,7 +1057,7 @@ namespace NorasJalopyMods
             return go.GetComponent(typeof(SpriteRenderer)) as SpriteRenderer;
         }
 
-        static Sprite Drawn(float[] ink, string name)
+        internal static Sprite Drawn(float[] ink, string name)
         {
             int n = QolTimeTrialRules.Icons.Size;
             var tex = new Texture2D(n, n, TextureFormat.ARGB32, false);
@@ -1048,7 +1073,13 @@ namespace NorasJalopyMods
             return s;
         }
 
-        static Sprite TrafficSprite(int digit)
+        internal static Sprite WatchSprite()
+        {
+            if (watchSprite == null) { watchSprite = Drawn(QolTimeTrialRules.Icons.Stopwatch(), "NJM_Stopwatch"); }
+            return watchSprite;
+        }
+
+        internal static Sprite TrafficSprite(int digit)
         {
             if (trafficSprites[digit] == null) { trafficSprites[digit] = Drawn(QolTimeTrialRules.Icons.Traffic(digit), "NJM_Traffic" + digit); }
             return trafficSprites[digit];
@@ -1080,7 +1111,7 @@ namespace NorasJalopyMods
             Place(l);
         }
 
-        static Sprite Indexed(Sprite[] sprites, int index)
+        internal static Sprite Indexed(Sprite[] sprites, int index)
         {
             return sprites != null && index >= 0 && index < sprites.Length ? sprites[index] : null;
         }
@@ -1113,13 +1144,13 @@ namespace NorasJalopyMods
             Icon(l.Traffic, p.Traffic, p.Y, iconZ, QolTimeTrialRules.Book.TrafficScale);
         }
 
-        static void Set(Transform t, Vector3 at)
+        internal static void Set(Transform t, Vector3 at)
         {
             if (t.localPosition != at) { t.localPosition = at; }
         }
 
         // A 64 px sprite at 100 px per unit is 0.64 units across; the clone keeps its sign of scale.
-        static void Icon(SpriteRenderer icon, float x, float y, float z, float factor = 1f)
+        internal static void Icon(SpriteRenderer icon, float x, float y, float z, float factor = 1f)
         {
             Set(icon.transform, new Vector3(x, y, z));
             float scale = QolTimeTrialRules.Book.IconSize * factor / 0.64f;
@@ -1129,7 +1160,7 @@ namespace NorasJalopyMods
         }
 
         // The text's extent against its pivot from its mesh; an estimate while the mesh is empty.
-        static void Extent(MeshFilter filter, string text, float size, out float min, out float max, out float mid)
+        internal static void Extent(MeshFilter filter, string text, float size, out float min, out float max, out float mid)
         {
             Mesh mesh = filter == null ? null : filter.sharedMesh;
             if (mesh != null && mesh.vertexCount > 0)
@@ -1173,6 +1204,453 @@ namespace NorasJalopyMods
                 if (l.Circle != null) { sb.Append(", circle ").Append(l.Circle.parent == l.Text ? "" : "under " + l.Circle.parent.name + " ").Append("at ").Append(l.Circle.localPosition.ToString("F1")); }
                 if (l.Text.renderer != null) { sb.Append(", title centre ").Append(l.Text.InverseTransformPoint(l.Text.renderer.bounds.center).ToString("F1")); }
             }
+            return sb.ToString();
+        }
+    }
+
+    // The records pages (QolTimeTrialRules.Pages): six spreads between the stats and the stamps,
+    // one per leg. The leaf turns with the book's own animations, since the book has no clips for
+    // more spreads: forward the stamps turn (Page2Turn) is played again from its start, back the
+    // stamps turn back (Page2TurnBack) and then the stamps spread's rest pose (Page2Static). The
+    // leaf jumps between poses for one frame there, which cannot be seen: both of its sides are
+    // blank. The game's MapLogic.pageNumber stays 2 on the records spreads; the content of the
+    // pages is not part of the leaf, so it is hidden and shown at the game's own times of a turn.
+    sealed class TimeTrialPages
+    {
+        internal const string RootName = "NJM_TimeTrialPages";
+        // Seconds after the click: the old content goes, the new one comes, the leaf rests (after
+        // Page2TurnBack's 0.38 s), the turn is over (the game's own times, mapPageTurner and
+        // MapLogic.Page1Go).
+        const float HideAt = 0.1f, ShowAt = 0.3f, RestAt = 0.45f, DoneAt = 1f;
+        const string KmKey = "ui_kilomet_01";
+
+        sealed class Row
+        {
+            public GameObject Root;
+            public TextMesh Length, Time, Close;
+            public MeshFilter LengthMesh, TimeMesh, CloseMesh;
+            public SpriteRenderer Watch, Weather, Road, Traffic;
+            public bool HasRecord;
+            public int Digit = -1;
+        }
+
+        sealed class Page
+        {
+            public bool Right;
+            public TextMesh Title;
+            public readonly List<Row> Rows = new List<Row>();
+            public int Used;
+        }
+
+        readonly RouteGenerator generator;
+        MapLogic map;
+        Animator anim;
+        SphereCollider rightCorner;
+        MapRelay iconSource;
+        GameObject root;
+        readonly Page[] pages = new Page[2];
+        bool failed;
+        bool active;
+        // 0 outside the records spreads, 1 to Spreads on them, Spreads + 1 on the stamps reached
+        // through them (QolTimeTrialRules.Pages.Decide).
+        int spread;
+        // The spread whose content is shown, 0 for none.
+        int shown;
+        int filled;
+        int version = -1;
+        QolTimeTrialRules.RecordFile records;
+
+        // The running turn.
+        QolTimeTrialRules.Pages.Turn turn;
+        bool turning;
+        float started;
+        int target;
+        bool hid, showed, rested;
+
+        internal TimeTrialPages(RouteGenerator rg) { generator = rg; }
+
+        internal void Fail()
+        {
+            failed = true;
+            try { shown = 0; if (root != null) { root.SetActive(false); } } catch (Exception) { }
+        }
+
+        bool Found()
+        {
+            if (map != null) { return true; }
+            MapLogic m = generator == null || generator.mapObject == null ? null : generator.mapObject.GetComponent(typeof(MapLogic)) as MapLogic;
+            MapRelay relay = generator == null || generator.mapText1 == null ? null : generator.mapText1.GetComponent(typeof(MapRelay)) as MapRelay;
+            if (m == null || m.animatedBook == null || m.pageTurnerR == null || m.statsHeader == null || m.statsHeader.transform.parent == null || relay == null || relay.weatherIcon == null)
+            {
+                Log(Level.Warn, "Time trial: the travel book's pages are missing, no records pages");
+                failed = true;
+                return false;
+            }
+            anim = m.animatedBook.GetComponent(typeof(Animator)) as Animator;
+            rightCorner = m.pageTurnerR.GetComponent(typeof(SphereCollider)) as SphereCollider;
+            if (anim == null || rightCorner == null)
+            {
+                Log(Level.Warn, "Time trial: the travel book's animator or page corner is missing, no records pages");
+                failed = true;
+                return false;
+            }
+            iconSource = relay;
+            map = m;
+            return true;
+        }
+
+        // The prefix of mapPageTurner.Trigger: true when the click is handled here.
+        internal bool Turn(mapPageTurner turner)
+        {
+            if (failed || !active || turner == null || !Found() || map.isTurningPage || turning) { return false; }
+            int next;
+            var t = QolTimeTrialRules.Pages.Decide(map.pageNumber, spread, turner.rightPage, out next);
+            switch (t)
+            {
+                case QolTimeTrialRules.Pages.Turn.Game:
+                    return false;
+                case QolTimeTrialRules.Pages.Turn.None:
+                    return true;
+                case QolTimeTrialRules.Pages.Turn.ToStats:
+                    // The game's own turn back from the stamps spread to the stats.
+                    spread = 0;
+                    Show(0);
+                    return false;
+            }
+            Begin(t, next);
+            return true;
+        }
+
+        void Begin(QolTimeTrialRules.Pages.Turn t, int next)
+        {
+            turn = t;
+            target = next;
+            turning = true;
+            started = UnityEngine.Time.time;
+            hid = showed = rested = false;
+            map.isTurningPage = true;
+            switch (t)
+            {
+                case QolTimeTrialRules.Pages.Turn.FromStats:
+                    anim.SetBool("page2FoldHover", false);
+                    anim.Play("Page2Turn", 0, 0f);
+                    map.pageNumber = 2;
+                    break;
+                case QolTimeTrialRules.Pages.Turn.Next:
+                    anim.SetBool("page3FoldHover", false);
+                    anim.Play("Page2Turn", 0, 0f);
+                    break;
+                case QolTimeTrialRules.Pages.Turn.ToStamps:
+                    anim.SetBool("page3FoldHover", false);
+                    anim.Play("Page2Turn", 0, 0f);
+                    // As the game's turn to the stamps: no corner on the right, and the stamps
+                    // come with the game's own coroutine.
+                    rightCorner.enabled = false;
+                    map.StartCoroutine(map.LastPageGo(2));
+                    break;
+                case QolTimeTrialRules.Pages.Turn.FromStamps:
+                case QolTimeTrialRules.Pages.Turn.Previous:
+                    anim.SetBool("page3FoldBackHover", false);
+                    anim.Play("Page2TurnBack", 0, 0f);
+                    rightCorner.enabled = true;
+                    break;
+            }
+            spread = next;
+            Log(Level.Debug, "Time trial: travel book turn " + t + " to records spread " + next);
+        }
+
+        internal void Tick(bool on)
+        {
+            if (failed || generator == null) { return; }
+            active = on;
+            if (!Found()) { return; }
+            if (turning) { Step(); }
+            if (!map.isBookOpen)
+            {
+                // Closing the book shows the routes again next time (MapLogic.Update sets pageNumber 0).
+                spread = 0;
+                Show(0);
+                return;
+            }
+            if (!turning && map.pageNumber < 2) { spread = 0; }
+            if (!on && spread != 0 && !turning)
+            {
+                // Switched off on a records spread: the stamps, as the game has them there.
+                if (spread <= QolTimeTrialRules.Pages.Spreads && map.pageNumber == 2)
+                {
+                    rightCorner.enabled = false;
+                    map.StartCoroutine(map.LastPageGo(2));
+                }
+                spread = 0;
+                Show(0);
+                return;
+            }
+            if (shown != 0)
+            {
+                if (version != QolTimeTrial.RecordsVersion) { filled = 0; }
+                if (filled != shown) { Fill(shown); }
+                for (int i = 0; i < 2; i++) { Place(pages[i]); }
+            }
+        }
+
+        void Step()
+        {
+            float t = UnityEngine.Time.time - started;
+            bool back = turn == QolTimeTrialRules.Pages.Turn.FromStamps || turn == QolTimeTrialRules.Pages.Turn.Previous;
+            if (!hid && t >= HideAt)
+            {
+                hid = true;
+                if (turn == QolTimeTrialRules.Pages.Turn.FromStats) { HideStats(); }
+                else if (turn == QolTimeTrialRules.Pages.Turn.FromStamps) { HideStamps(); }
+                else { Show(0); }
+            }
+            if (!showed && t >= ShowAt)
+            {
+                showed = true;
+                if (map.isBookOpen && target >= 1 && target <= QolTimeTrialRules.Pages.Spreads) { Show(target); }
+            }
+            if (back && !rested && t >= RestAt)
+            {
+                rested = true;
+                if (map.isBookOpen) { anim.Play("Page2Static", 0, 0f); }
+            }
+            if (t >= DoneAt)
+            {
+                turning = false;
+                map.isTurningPage = false;
+            }
+        }
+
+        // What MapLogic.LastPageGo hides of the stats spread.
+        void HideStats()
+        {
+            Off(map.eventHeader);
+            Off(map.eventBody);
+            Off(map.statsHeader);
+            if (map.stats != null) { foreach (GameObject g in map.stats) { Off(g); } }
+        }
+
+        // What MapLogic.Page1Go hides of the stamps spread.
+        void HideStamps()
+        {
+            Off(map.unlockHeader);
+            Off(map.unlockIconTitle);
+            Off(map.unlockIconDescription);
+            Off(map.unlockBigIcon);
+            if (map.unlockIcons != null) { foreach (GameObject g in map.unlockIcons) { Off(g); } }
+        }
+
+        static void Off(GameObject g)
+        {
+            if (g != null && g.activeSelf) { g.SetActive(false); }
+        }
+
+        void Show(int s)
+        {
+            if (shown == s) { return; }
+            shown = s;
+            if (s != 0 && root == null) { Build(); }
+            if (root != null && root.activeSelf != (s != 0)) { root.SetActive(s != 0); }
+            if (s != 0) { Fill(s); for (int i = 0; i < 2; i++) { Place(pages[i]); } }
+        }
+
+        void Build()
+        {
+            Transform stats = map.statsHeader.transform.parent;
+            root = new GameObject(RootName);
+            root.layer = stats.gameObject.layer;
+            root.transform.parent = stats.parent;
+            root.transform.localPosition = stats.localPosition;
+            root.transform.localRotation = stats.localRotation;
+            root.transform.localScale = stats.localScale;
+            for (int i = 0; i < 2; i++)
+            {
+                MeshFilter unused;
+                var p = new Page { Right = i == 1 };
+                p.Title = TextClone(root.transform, "Title" + i, out unused);
+                pages[i] = p;
+            }
+            root.SetActive(false);
+        }
+
+        TextMesh TextClone(Transform parent, string name, out MeshFilter filter)
+        {
+            var go = UnityEngine.Object.Instantiate(map.statsHeader) as GameObject;
+            go.name = name;
+            go.transform.parent = parent;
+            go.transform.localPosition = Vector3.zero;
+            go.transform.localRotation = Quaternion.identity;
+            go.transform.localScale = Vector3.one;
+            go.SetActive(true);
+            filter = go.GetComponent(typeof(MeshFilter)) as MeshFilter;
+            var text = go.GetComponent(typeof(TextMesh)) as TextMesh;
+            text.anchor = TextAnchor.UpperLeft;
+            text.alignment = TextAlignment.Left;
+            return text;
+        }
+
+        // A clone of a route's weather icon, as TimeTrialBook.IconClone: the game's icons stand
+        // turned half round, the own drawings face the reader.
+        SpriteRenderer IconClone(Transform parent, string name)
+        {
+            var go = UnityEngine.Object.Instantiate(iconSource.weatherIcon) as GameObject;
+            go.name = name;
+            go.transform.parent = parent;
+            go.SetActive(true);
+            return go.GetComponent(typeof(SpriteRenderer)) as SpriteRenderer;
+        }
+
+        Row NewRow(Page p, int index)
+        {
+            var r = new Row { Root = new GameObject("Row" + index) };
+            r.Root.layer = root.layer;
+            r.Root.transform.parent = root.transform;
+            r.Root.transform.localPosition = Vector3.zero;
+            r.Root.transform.localRotation = Quaternion.identity;
+            r.Root.transform.localScale = Vector3.one;
+            Transform t = r.Root.transform;
+            r.Length = TextClone(t, "Length", out r.LengthMesh);
+            r.Time = TextClone(t, "Time", out r.TimeMesh);
+            r.Close = TextClone(t, "Close", out r.CloseMesh);
+            r.Close.text = QolTimeTrialRules.Book.CloseText;
+            r.Watch = IconClone(t, "Stopwatch");
+            r.Weather = IconClone(t, "Weather");
+            r.Road = IconClone(t, "Road");
+            r.Traffic = IconClone(t, "Traffic");
+            r.Watch.sprite = TimeTrialBook.WatchSprite();
+            return r;
+        }
+
+        void Fill(int s)
+        {
+            if (version != QolTimeTrial.RecordsVersion || records == null)
+            {
+                version = QolTimeTrial.RecordsVersion;
+                records = QolTimeTrial.ReadRecords();
+            }
+            filled = s;
+            string km = " " + Language.Get(KmKey, "Inspector_UI");
+            IList<QolTimeTrialRules.Record> all = records == null ? null : records.Records;
+            foreach (Page p in pages)
+            {
+                int from, to;
+                QolTimeTrialRules.Pages.Leg(s, p.Right, out from, out to);
+                p.Title.text = QolTimeTrialRules.Pages.Title(from, to);
+                List<QolTimeTrialRules.Pages.Row> rows = QolTimeTrialRules.Pages.Rows(all, from, to);
+                while (p.Rows.Count < rows.Count) { p.Rows.Add(NewRow(p, p.Rows.Count)); }
+                p.Used = rows.Count;
+                for (int i = 0; i < p.Rows.Count; i++)
+                {
+                    Row r = p.Rows[i];
+                    bool used = i < rows.Count;
+                    if (r.Root.activeSelf != used) { r.Root.SetActive(used); }
+                    if (!used) { continue; }
+                    QolTimeTrialRules.Record best = rows[i].Best;
+                    r.Length.text = QolTimeTrialRules.Pages.Km(rows[i].Segments).ToString(System.Globalization.CultureInfo.InvariantCulture) + km;
+                    r.Time.text = QolTimeTrialRules.Book.TimeText(best);
+                    r.HasRecord = best != null;
+                    if (best != null)
+                    {
+                        r.Weather.sprite = TimeTrialBook.Indexed(generator.weatherIcons, best.Group.Weather);
+                        r.Road.sprite = TimeTrialBook.Indexed(generator.roadConditionIcons, best.Group.Road);
+                        int digit = QolTimeTrialRules.Book.TrafficDigit(best.Group.Traffic);
+                        if (digit != r.Digit) { r.Digit = digit; r.Traffic.sprite = TimeTrialBook.TrafficSprite(digit); }
+                    }
+                }
+            }
+        }
+
+        // Every frame while shown, so the console's tunables and the texts' meshes apply at once.
+        void Place(Page p)
+        {
+            float[] xs = p.Right ? QolTimeTrialRules.Pages.RightX : QolTimeTrialRules.Pages.LeftX;
+            float[] zs = p.Right ? QolTimeTrialRules.Pages.RightZ : QolTimeTrialRules.Pages.LeftZ;
+            float start = p.Right ? QolTimeTrialRules.Pages.RightStart : QolTimeTrialRules.Pages.LeftStart;
+            Quaternion half = iconSource.weatherIcon.transform.localRotation;
+            p.Title.characterSize = QolTimeTrialRules.Pages.TitleSize;
+            Put(p.Title.transform, xs, zs, start, QolTimeTrialRules.Pages.TitleY, Quaternion.identity);
+            float size = QolTimeTrialRules.Book.TextSize;
+            float widest = 0f;
+            for (int i = 0; i < p.Used; i++)
+            {
+                Row r = p.Rows[i];
+                r.Length.characterSize = size;
+                float min, max, mid;
+                TimeTrialBook.Extent(r.LengthMesh, r.Length.text, size, out min, out max, out mid);
+                if (max - min > widest) { widest = max - min; }
+            }
+            float watch = start + widest + QolTimeTrialRules.Pages.LengthGap + QolTimeTrialRules.Book.IconSize / 2f;
+            for (int i = 0; i < p.Used; i++)
+            {
+                Row r = p.Rows[i];
+                float y = QolTimeTrialRules.Pages.FirstRowY - i * QolTimeTrialRules.Pages.RowPitch;
+                r.Time.characterSize = size;
+                r.Close.characterSize = size;
+                float lMin, lMax, lMid, tMin, tMax, tMid, cMin, cMid, unused;
+                TimeTrialBook.Extent(r.LengthMesh, r.Length.text, size, out lMin, out lMax, out lMid);
+                TimeTrialBook.Extent(r.TimeMesh, r.Time.text, size, out tMin, out tMax, out tMid);
+                TimeTrialBook.Extent(r.CloseMesh, r.Close.text, size, out cMin, out unused, out cMid);
+                // roadConditionIcons[0] (good road) is blank in the game's book: no room is kept for it.
+                bool road = r.HasRecord && r.Road.sprite != null && r.Road.sprite != generator.roadConditionIcons[0];
+                if (r.Road.enabled != road) { r.Road.enabled = road; }
+                if (r.Weather.enabled != r.HasRecord) { r.Weather.enabled = r.HasRecord; }
+                if (r.Traffic.enabled != r.HasRecord) { r.Traffic.enabled = r.HasRecord; }
+                Renderer close = r.Close.renderer;
+                if (close != null && close.enabled != r.HasRecord) { close.enabled = r.HasRecord; }
+                QolTimeTrialRules.Book.Layout l = QolTimeTrialRules.Book.Place(watch, y, tMin, tMax, tMid, cMin, cMid, road);
+                Put(r.Length.transform, xs, zs, start - lMin, y - lMid, Quaternion.identity);
+                Put(r.Time.transform, xs, zs, l.TimeX, l.TimeY, Quaternion.identity);
+                Put(r.Close.transform, xs, zs, l.CloseX, l.CloseY, Quaternion.identity);
+                PutIcon(r.Watch, xs, zs, l.Watch, l.Y, Quaternion.identity, 1f);
+                PutIcon(r.Weather, xs, zs, l.Weather, l.Y, half, 1f);
+                PutIcon(r.Road, xs, zs, l.Road, l.Y, half, 1f);
+                PutIcon(r.Traffic, xs, zs, l.Traffic, l.Y, Quaternion.identity, QolTimeTrialRules.Book.TrafficScale);
+            }
+        }
+
+        // At (x, y) on the page: Lift in front of its profile, turned along it.
+        static void Put(Transform t, float[] xs, float[] zs, float x, float y, Quaternion own)
+        {
+            float z = QolTimeTrialRules.Pages.Z(xs, zs, x) - QolTimeTrialRules.Pages.Lift;
+            TimeTrialBook.Set(t, new Vector3(x, y, z));
+            Quaternion want = Quaternion.Euler(0f, QolTimeTrialRules.Pages.Angle(xs, zs, x), 0f) * own;
+            if (t.localRotation != want) { t.localRotation = want; }
+        }
+
+        static void PutIcon(SpriteRenderer icon, float[] xs, float[] zs, float x, float y, Quaternion own, float factor)
+        {
+            Put(icon.transform, xs, zs, x, y, own);
+            TimeTrialBook.Icon(icon, x, y, icon.transform.localPosition.z, factor);
+        }
+
+        internal string Describe()
+        {
+            var sb = new StringBuilder("time trial pages: ");
+            sb.Append(failed ? "failed" : active ? "on" : "off");
+            if (map != null) { sb.Append(", book ").Append(map.isBookOpen ? "open" : "closed").Append(", page ").Append(map.pageNumber); }
+            sb.Append(", records spread ").Append(spread).Append(", shown ").Append(shown);
+            if (turning) { sb.Append(", turning ").Append(turn).Append(" to ").Append(target); }
+            if (rightCorner != null) { sb.Append(", right corner ").Append(rightCorner.enabled ? "on" : "off"); }
+            sb.Append("\n  left x ").Append(Join(QolTimeTrialRules.Pages.LeftX)).Append(" z ").Append(Join(QolTimeTrialRules.Pages.LeftZ))
+                .Append("; right x ").Append(Join(QolTimeTrialRules.Pages.RightX)).Append(" z ").Append(Join(QolTimeTrialRules.Pages.RightZ));
+            sb.Append("\n  lift ").Append(QolTimeTrialRules.Pages.Lift).Append(", start ").Append(QolTimeTrialRules.Pages.LeftStart).Append(" / ").Append(QolTimeTrialRules.Pages.RightStart)
+                .Append(", title y ").Append(QolTimeTrialRules.Pages.TitleY).Append(" size ").Append(QolTimeTrialRules.Pages.TitleSize)
+                .Append(", rows from ").Append(QolTimeTrialRules.Pages.FirstRowY).Append(" every ").Append(QolTimeTrialRules.Pages.RowPitch)
+                .Append(", length gap ").Append(QolTimeTrialRules.Pages.LengthGap);
+            for (int i = 0; i < 2; i++)
+            {
+                Page p = pages[i];
+                if (p == null || shown == 0) { continue; }
+                sb.Append("\n  ").Append(p.Right ? "right" : "left").Append(" \"").Append(p.Title.text).Append("\":");
+                for (int j = 0; j < p.Used; j++) { sb.Append(j == 0 ? " " : "; ").Append(p.Rows[j].Length.text).Append(" ").Append(p.Rows[j].Time.text); }
+            }
+            return sb.ToString();
+        }
+
+        static string Join(float[] v)
+        {
+            var sb = new StringBuilder();
+            for (int i = 0; i < v.Length; i++) { sb.Append(i == 0 ? "" : ",").Append(v[i]); }
             return sb.ToString();
         }
     }

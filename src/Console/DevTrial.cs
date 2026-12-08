@@ -32,6 +32,7 @@ namespace NorasJalopyMods
                 case "set": return a.Length == 4 ? Set(a[2], a[3]) : DevHelp.Usage("route trial");
                 case "clear": return Clear();
                 case "book": return Book(a);
+                case "pages": return Pages(a);
                 default: return DevHelp.Usage("route trial");
             }
         }
@@ -118,6 +119,47 @@ namespace NorasJalopyMods
                 default: return DevHelp.Usage("route trial");
             }
             return "time trial book: " + what + " " + a[3];
+        }
+
+        // "pages", "pages <tunable> <n>", or "pages left|right x|z <a,b,c>" (the page profile).
+        static string Pages(string[] a)
+        {
+            if (a.Length == 2) { return QolTimeTrial.DescribePages(); }
+            string what = a.Length > 3 ? a[3].ToLowerInvariant() : "";
+            string name = a.Length > 2 ? a[2].ToLowerInvariant() : "";
+            if (name == "left" || name == "right")
+            {
+                if (a.Length != 5 || (what != "x" && what != "z")) { return DevHelp.Usage("route trial"); }
+                string[] parts = a[4].Split(',');
+                var v = new float[parts.Length];
+                for (int i = 0; i < parts.Length; i++)
+                {
+                    if (!float.TryParse(parts[i], NumberStyles.Float, CultureInfo.InvariantCulture, out v[i])) { return "not a number: " + parts[i]; }
+                }
+                float[] other = name == "left" ? (what == "x" ? QolTimeTrialRules.Pages.LeftZ : QolTimeTrialRules.Pages.LeftX) : (what == "x" ? QolTimeTrialRules.Pages.RightZ : QolTimeTrialRules.Pages.RightX);
+                if (v.Length != other.Length) { return "give " + other.Length + " values, as many as the other axis has"; }
+                if (name == "left" && what == "x") { QolTimeTrialRules.Pages.LeftX = v; }
+                else if (name == "left") { QolTimeTrialRules.Pages.LeftZ = v; }
+                else if (what == "x") { QolTimeTrialRules.Pages.RightX = v; }
+                else { QolTimeTrialRules.Pages.RightZ = v; }
+                return "time trial pages: " + name + " " + what + " " + a[4];
+            }
+            if (a.Length != 4) { return DevHelp.Usage("route trial"); }
+            float value;
+            if (!float.TryParse(a[3], NumberStyles.Float, CultureInfo.InvariantCulture, out value)) { return "not a number: " + a[3]; }
+            switch (name)
+            {
+                case "lift": QolTimeTrialRules.Pages.Lift = value; break;
+                case "leftstart": QolTimeTrialRules.Pages.LeftStart = value; break;
+                case "rightstart": QolTimeTrialRules.Pages.RightStart = value; break;
+                case "titley": QolTimeTrialRules.Pages.TitleY = value; break;
+                case "title": QolTimeTrialRules.Pages.TitleSize = value; break;
+                case "row": QolTimeTrialRules.Pages.FirstRowY = value; break;
+                case "pitch": QolTimeTrialRules.Pages.RowPitch = value; break;
+                case "gap": QolTimeTrialRules.Pages.LengthGap = value; break;
+                default: return DevHelp.Usage("route trial");
+            }
+            return "time trial pages: " + name + " " + a[3];
         }
 
         // "<r> circle x <n>", "<r> circle y <n>", or "<r> circle <x> <y>"; the same for "cross".
