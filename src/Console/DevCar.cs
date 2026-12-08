@@ -165,6 +165,8 @@ namespace NorasJalopyMods
             if (a.Length == 4 && a[1].ToLowerInvariant() == "drop") { return Drop(car, a[2], a[3]); }
             if (a.Length == 3 && a[1].ToLowerInvariant() == "xray") { return Xray(car, a[2].ToLowerInvariant() == "on"); }
             if (a.Length == 2 && a[1].ToLowerInvariant() == "physics") { return PhysicsReport(car); }
+            if (a.Length >= 3 && a[1].ToLowerInvariant() == "near" && a[2].ToLowerInvariant() == "show") { return NearShow(car, a.Length == 4 ? a[3] : null); }
+            if (a.Length == 3 && a[1].ToLowerInvariant() == "near" && a[2].ToLowerInvariant() == "hide") { return ColliderPaint.Clear() + " painted collider(s) cleared"; }
             if (a.Length >= 2 && a.Length <= 3 && a[1].ToLowerInvariant() == "near") { return Near(car, a.Length == 3 ? a[2] : null); }
             if (a.Length == 3 && a[1].ToLowerInvariant() == "roll") { return Roll(car, a[2]); }
             if (a.Length == 4 && a[1].ToLowerInvariant() == "tyres") { return OneTyre(perf, a[2], a[3]); }
@@ -484,6 +486,21 @@ namespace NorasJalopyMods
             }
             if (found.Count > NearLimit) { sb.Append("\n... ").Append(found.Count - NearLimit).Append(" more"); }
             return sb.ToString();
+        }
+
+        // "car near show [radius]": the invisible solid box colliders within radius (default 40)
+        // painted translucent red (ColliderPaint); "car near hide" removes the paint.
+        static string NearShow(CarLogic car, string arg)
+        {
+            float radius = 40f;
+            if (arg != null && (!float.TryParse(arg, NumberStyles.Float, CultureInfo.InvariantCulture, out radius) || radius <= 0f || radius > NearMax))
+            {
+                return "car near show [radius]: radius above 0 and at most " + Num(NearMax);
+            }
+            Rigidbody body = Scene.Body(car.transform);
+            if (body == null) { return "no car body"; }
+            int n = ColliderPaint.Paint(null, body.worldCenterOfMass, radius);
+            return n + " invisible solid box collider(s) within " + Num(radius) + " painted red (car near hide removes the paint)";
         }
 
         static string Path(Transform t)

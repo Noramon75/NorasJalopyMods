@@ -136,6 +136,7 @@ namespace NorasJalopyMods
                 case "weather": return Weather(a);
                 case "economy": return Economy(a);
                 case "track": return DevTrack.Run(Shift(a));
+                case "roundabout": return DevRoundabout.Run(Shift(a));
                 default: return DevHelp.Usage("world");
             }
         }
@@ -466,6 +467,12 @@ namespace NorasJalopyMods
             {
                 Quaternion along;
                 if (!DevTrack.Start(who == "player", out target, out along)) { return "no test track; build one with world track <ground> <length> <angle>"; }
+                heading = along;
+            }
+            else if (to == "roundabout")
+            {
+                Quaternion along;
+                if (!DevRoundabout.Start(who == "player", out target, out along)) { return "no test roundabout; build one with world roundabout 2-2|2-3"; }
                 heading = along;
             }
             else if ((to == "start" || to == "finish") && a.Length >= 4)
