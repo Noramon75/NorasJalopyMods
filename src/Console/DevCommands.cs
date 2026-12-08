@@ -1459,13 +1459,45 @@ namespace NorasJalopyMods
         // The travel book as the player uses it: "book open" is the click on the book
         // (MapLogic.PickUp; it opens with a tween and sets isBookOpen at its end), "book route <n>"
         // the click on route n of the open page (MapRelay.LockMap, which the click runs when the
-        // route text is highlighted), "book" whether it is open.
+        // route text is highlighted), "book turn right|left" the click on a page corner
+        // (mapPageTurner.Trigger), "book" whether it is open and which spread it shows.
+        // "book anim [<state> [t]]" and "book speed <f>" drive the book's Animator directly (its
+        // states below), for looking at the page turns frame by frame.
         static string Book(string[] a)
         {
             MapLogic map = UnityEngine.Object.FindObjectOfType(typeof(MapLogic)) as MapLogic;
             if (map == null) { return "no travel book"; }
             string what = a.Length > 1 ? a[1].ToLowerInvariant() : "";
-            if (what == "") { return "travel book " + (map.isBookOpen ? "open" : "closed"); }
+            if (what == "") { return "travel book " + (map.isBookOpen ? "open" : "closed") + ", spread " + map.pageNumber + (map.isTurningPage ? ", turning" : "") + ", " + BookState(map); }
+            if (what == "turn" && a.Length > 2)
+            {
+                bool right = a[2].ToLowerInvariant() == "right";
+                if (!right && a[2].ToLowerInvariant() != "left") { return DevHelp.Usage("car book"); }
+                foreach (mapPageTurner t in map.GetComponentsInChildren<mapPageTurner>(true))
+                {
+                    if (t.rightPage != right) { continue; }
+                    if (!t.gameObject.activeInHierarchy) { return "the " + a[2] + " page corner is not shown (spread " + map.pageNumber + ")"; }
+                    t.Trigger();
+                    return "page corner " + a[2] + " clicked (spread " + map.pageNumber + " after the click)";
+                }
+                return "no " + a[2] + " page corner";
+            }
+            if (what == "anim" || what == "speed")
+            {
+                Animator anim = map.animatedBook == null ? null : map.animatedBook.GetComponent(typeof(Animator)) as Animator;
+                if (anim == null) { return "the travel book has no animator"; }
+                if (what == "speed")
+                {
+                    if (a.Length > 2) { anim.speed = Number(a[2]); }
+                    return "book animator speed " + anim.speed.ToString("0.###", CultureInfo.InvariantCulture);
+                }
+                if (a.Length == 2) { return BookState(map); }
+                string state = a[2];
+                if (Array.IndexOf(BookStates, state) < 0) { return "no state " + state + "; states: " + string.Join(", ", BookStates); }
+                float t = a.Length > 3 ? Number(a[3]) : 0f;
+                anim.Play(state, 0, t);
+                return "book animator playing " + state + " from " + t.ToString("0.###", CultureInfo.InvariantCulture);
+            }
             if (what == "open")
             {
                 if (map.isBookOpen) { return "the travel book is open already"; }
@@ -1486,6 +1518,27 @@ namespace NorasJalopyMods
                 return "route " + n + " clicked in the book (" + relay.distance + ")";
             }
             return DevHelp.Usage("car book");
+        }
+
+        // The states of the travel book's Animator (controller "Map" on Map_Diary_New). Page1Turn and
+        // Page2Turn turn the two leaves the game uses (to the stats and to the stamps), each with its
+        // TurnBack; Page3Turn and Page3FoldGo turn a third leaf, but no transition leads to them
+        // and Page3Turn falls back to Page2Static.
+        static readonly string[] BookStates =
+        {
+            "BookClosed", "BookOpen", "BookOpenStatic", "Page1FoldGo", "Page1Turn", "Page1TurnBack", "Page1Static",
+            "Page2FoldGo", "Page2FoldBack", "Page2FoldBack 0", "Page2Turn", "Page2TurnBack", "Page2Static", "Page3FoldGo", "Page3Turn",
+        };
+
+        static string BookState(MapLogic map)
+        {
+            Animator anim = map.animatedBook == null ? null : map.animatedBook.GetComponent(typeof(Animator)) as Animator;
+            if (anim == null) { return "no animator"; }
+            AnimatorStateInfo info = anim.GetCurrentAnimatorStateInfo(0);
+            string name = "?";
+            foreach (string s in BookStates) { if (info.IsName(s)) { name = s; break; } }
+            return "animator " + name + " at " + info.normalizedTime.ToString("0.00", CultureInfo.InvariantCulture) + " of " + info.length.ToString("0.00", CultureInfo.InvariantCulture)
+                + " s" + (anim.IsInTransition(0) ? ", in a transition" : "") + ", speed " + anim.speed.ToString("0.###", CultureInfo.InvariantCulture);
         }
 
         // Where the travel book and the Laika manual are: open or closed, the parent, the offset from
