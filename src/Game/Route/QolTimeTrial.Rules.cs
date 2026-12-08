@@ -409,7 +409,7 @@ namespace NorasJalopyMods
             ModKeys.UnpaidGoodsFix, ModKeys.EngineRemovedFix, ModKeys.BonnetNoEngineFix, ModKeys.CanOilMixFix, ModKeys.ThrottleFuelFix,
             ModKeys.BulkSellCashFix, ModKeys.WalletDelayFix, ModKeys.ParkedGripFix, ModKeys.BorderBasketUnpaidFix, ModKeys.BootleggerFineFix,
             ModKeys.TradeTrackerFix, ModKeys.NewGameSaveFix, ModKeys.RouteWeatherFix, ModKeys.LowTrafficFix, ModKeys.FuelLeakFix,
-            ModKeys.PadItemSwitchFix, ModKeys.PadClickFix, ModKeys.EmptyCrateFix, ModKeys.GateOpeningFix, ModKeys.BootleggerRoofFix,
+            ModKeys.PadItemSwitchFix, ModKeys.PadClickFix, ModKeys.EmptyCrateFix, ModKeys.GateOpeningFix, ModKeys.BootleggerRoofFix, ModKeys.UncleHomeFix,
             ModKeys.AutoDialogs, ModKeys.NoDialogsUncle, ModKeys.NoDialogsReception, ModKeys.NoDialogsGuests, ModKeys.NoDialogsBorder,
             ModKeys.NoDialogsShops, ModKeys.NoDialogsLaikaDealer,
             ModKeys.RealisticOil, ModKeys.MirrorPosition, ModKeys.IgnoreStolenGoods, ModKeys.NoKarma, ModKeys.FixedTime, ModKeys.ViewDistance,

@@ -30,6 +30,7 @@ namespace NorasJalopyMods
             Start("no handbrake stoppie", () => QolNoHandbrakeStoppie.Attach());
             Start("laika driver", () => QolLaikaDriver.Attach());
             Start("uncle rides along", () => QolUncleRidesAlong.Attach());
+            Start("uncle home fix", () => FixUncleHome.Attach(rg));
             Start("no particles from the car", () => GfxNoCarParticles.Attach());
             Start("view distance", () => GfxViewDistance.Attach());
             Start("pause layout", () => AutoPauseLayout.Attach());
