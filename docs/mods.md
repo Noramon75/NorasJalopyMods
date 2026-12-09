@@ -92,6 +92,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | [Close doors when driving off](game/car.md#close-boot-and-bonnet-when-driving-off-close-doors-when-driving-off) | releasing the handbrake closes the driver's and passenger's door |
 | [Horn never breaks](game/car.md#horn-never-breaks) 🏆 | the horn sounds as long as it is held and never burns out (red trophy: Hear me Roar) |
 | [Insert the key when getting in](game/car.md#insert-the-key-when-getting-in) | sitting down in the driver's seat puts the key into the ignition, without starting the engine |
+| [Keep cockpit settings](game/car.md#keep-cockpit-settings) | the windows, the wing mirror, the rear-view mirror, and both sun visors stay as you left them over night |
 | [Laika driver](game/car.md#laika-driver) | a Laika driver sits in the driver's seat while you sit in the car (or only in the view from behind the car), hands in his lap and on the steering wheel while driving |
 | [Map distance on odometer](game/car.md#map-distance-on-odometer) | a route adds about its map distance to the odometer |
 | [No battery drain while the engine runs](game/car.md#no-battery-drain-while-the-engine-runs) ⚔ | no drain while the engine runs; not together with Unlimited battery charge |

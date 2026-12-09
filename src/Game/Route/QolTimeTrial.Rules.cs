@@ -412,7 +412,7 @@ namespace NorasJalopyMods
             ModKeys.PadItemSwitchFix, ModKeys.PadClickFix, ModKeys.EmptyCrateFix, ModKeys.GateOpeningFix, ModKeys.BootleggerRoofFix, ModKeys.UncleHomeFix, ModKeys.BerlinWallFix,
             ModKeys.AutoDialogs, ModKeys.NoDialogsUncle, ModKeys.NoDialogsReception, ModKeys.NoDialogsGuests, ModKeys.NoDialogsBorder,
             ModKeys.NoDialogsShops, ModKeys.NoDialogsLaikaDealer,
-            ModKeys.RealisticOil, ModKeys.MirrorPosition, ModKeys.IgnoreStolenGoods, ModKeys.NoKarma, ModKeys.FixedTime, ModKeys.ViewDistance,
+            ModKeys.RealisticOil, ModKeys.MirrorPosition, ModKeys.KeepCockpit, ModKeys.IgnoreStolenGoods, ModKeys.NoKarma, ModKeys.FixedTime, ModKeys.ViewDistance,
             ModKeys.NoCarParticles, ModKeys.CentredRouteMarks, ModKeys.ThirdPerson, ModKeys.CameraHud, ModKeys.LaikaDriver, ModKeys.UncleRidesAlong, ModKeys.MenuRevving,
             ModKeys.RadioMusic, ModKeys.RadioUncle, ModKeys.PreCompile, ModKeys.WreckBootFix,
             ModKeys.MotelRoom, ModKeys.MotelNeighbours, ModKeys.MotelGuestMoney, ModKeys.ScrapyardParts, ModKeys.WreckParts, ModKeys.FullCrates,
