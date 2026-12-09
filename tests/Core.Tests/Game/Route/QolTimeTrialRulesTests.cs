@@ -302,7 +302,7 @@ namespace NorasJalopyMods.Core.Tests
         {
             Assert.Equal(new[]
             {
-                "High acceleration", "Less slope braking", "Minimum uphill speed", "Less tipping in fast bends", "No tilt in mid-air",
+                "High acceleration", "Less slope braking", "Minimum uphill speed", "Less tipping in fast bends", "No tipping", "No tilt in mid-air",
                 "Weightless items", "No engine wear or window cracks", "No tyre wear", "Unlimited fuel and oil", "Unlimited water",
                 "Unlimited battery charge", "No battery drain while the engine runs", "Super repair kit", "Unlimited repair kit",
                 "Unlimited tyre repair kit", "Tyre repair kit always repairs", "Car never dirty",

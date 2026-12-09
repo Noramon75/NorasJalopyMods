@@ -3,8 +3,9 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Less tipping in fast bends (docs/game/driving.md#less-tipping-in-fast-bends): a component on the
-    // car's rigidbody (FrameHolder, as for No tilt in mid-air) that holds back the car's roll against
+    // Less tipping in fast bends (docs/game/driving.md#less-tipping-in-fast-bends), and No tipping with
+    // QolNoTipping.Hold: a component on the car's rigidbody (FrameHolder, as for No tilt in mid-air)
+    // that holds back the car's roll against
     // the road once it is beyond a few degrees (QolLessTippingRules). It acts only about the car's long
     // axis, so speed, acceleration, and steering stay the game's.
     //
@@ -47,7 +48,9 @@ namespace NorasJalopyMods
 
         void FixedUpdate()
         {
-            if (body == null || !on.On) { return; }
+            // The same component runs No tipping, the firm variant (QolNoTipping).
+            bool firm = QolNoTipping.On.On;
+            if (body == null || (!on.On && !firm)) { return; }
             if (wheels == null || wheels.Length == 0) { wheels = body.GetComponentsInChildren<WheelCollider>(); }
             Vector3 road = Vector3.zero;
             int grounded = 0;
@@ -70,13 +73,20 @@ namespace NorasJalopyMods
             if (carUp.sqrMagnitude < 1e-6f || roadUp.sqrMagnitude < 1e-6f) { return; }
             float roll = Mathf.Atan2(Vector3.Dot(Vector3.Cross(roadUp, carUp), forward), Vector3.Dot(roadUp, carUp)) * Mathf.Rad2Deg;
             float rate = Vector3.Dot(body.angularVelocity, forward);
-            float a = QolLessTippingRules.Correction(roll, rate, rollLimit, rollStiffness, rollDamping, rollMaxAcceleration);
-            if (a == 0f) { return; }
-            body.AddTorque(forward * a, ForceMode.Acceleration);
+            if (firm)
+            {
+                if (!QolNoTipping.Hold(body, forward, roll, rate, rollLimit)) { return; }
+            }
+            else
+            {
+                float a = QolLessTippingRules.Correction(roll, rate, rollLimit, rollStiffness, rollDamping, rollMaxAcceleration);
+                if (a == 0f) { return; }
+                body.AddTorque(forward * a, ForceMode.Acceleration);
+            }
             if (!reported)
             {
                 reported = true;
-                Log(Level.Info, "Less tipping: holding back a roll of " + roll.ToString("0.0") + " degrees");
+                Log(Level.Info, (firm ? "No tipping" : "Less tipping") + ": holding back a roll of " + roll.ToString("0.0") + " degrees");
             }
         }
     }

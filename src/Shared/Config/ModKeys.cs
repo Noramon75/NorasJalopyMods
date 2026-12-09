@@ -128,6 +128,7 @@ namespace NorasJalopyMods
         public const string SlopeAssist = "SlopeAssist";
         public const string MinUphillSpeed = "MinUphillSpeed";
         public const string LessTipping = "LessTipping";
+        public const string NoTipping = "NoTipping";
         public const string NoHandbrakeStoppie = "NoHandbrakeStoppie";
         public const string HighAcceleration = "HighAcceleration";
         public const string NoAirTilt = "NoAirTilt";

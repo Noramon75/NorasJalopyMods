@@ -383,7 +383,7 @@ namespace NorasJalopyMods
         internal static readonly string[] BlockingKeys =
         {
             ModKeys.HighAcceleration, ModKeys.SlopeAssist, ModKeys.MinUphillSpeed,
-            ModKeys.LessTipping, ModKeys.NoAirTilt,
+            ModKeys.LessTipping, ModKeys.NoTipping, ModKeys.NoAirTilt,
             ModKeys.WeightlessItems,
             ModKeys.NoWearParts, ModKeys.NoWearTyres, ModKeys.NoDrainFuelAndOil, ModKeys.NoDrainWater, ModKeys.NoDrainBattery, ModKeys.BatteryWhileEngineRuns,
             ModKeys.SuperRepairKit, ModKeys.RepairKitUnlimited, ModKeys.TyreKitUnlimited, ModKeys.TyreKitAlwaysRepairs,
