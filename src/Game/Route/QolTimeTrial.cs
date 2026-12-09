@@ -25,9 +25,8 @@ namespace NorasJalopyMods
     // Hub_CitySpawn with the destination's countryHUBCode, or the HomeLogic of Berlin): in towns 1
     // to 6 at a line across the road, crossed in the leg's direction of travel (QolTimeTrialRules
     // StartEdge, EndEdge, Crossing; the line's ends from the hub's transform), in Berlin at the edge
-    // of home's ground area (QolInfoText.TownArea without the road's end). With "Debug messages &
-    // logs" the lines are drawn as translucent panels (TimeTrialLineMarkers). Of the
-    // game only the travel book's route texts 2 and 3 and the red markers move, while the record
+    // of home's ground area (QolInfoText.TownArea without the road's end). The leg's start and
+    // finish lines get walls (TimeTrialGates) once a route is chosen. Of the game only the travel book's route texts 2 and 3 and the red markers move, while the record
     // lines are shown (TimeTrialBook); the book component also puts the markers on the titles for
     // Route marks on the titles (GfxCentredRouteMarks), whatever this mod's switch.
     //
@@ -90,7 +89,7 @@ namespace NorasJalopyMods
         string lastResult = "none";
         TimeTrialBook book;
         TimeTrialPages pages;
-        readonly TimeTrialLineMarkers markers = new TimeTrialLineMarkers();
+        readonly TimeTrialGates gates = new TimeTrialGates();
         GUIStyle white;
         GUIStyle shadow;
 
@@ -149,12 +148,23 @@ namespace NorasJalopyMods
                 Log(Level.Error, "Time trial pages: " + e.Message);
                 pages.Fail();
             }
-            try { markers.Tick(on.On && ModLog.On(Level.Debug), generator != null && generator.drivingTowardsHome); }
+            try { TickGates(); }
             catch (Exception e)
             {
-                Log(Level.Error, "Time trial lines: " + e.Message);
-                markers.Fail();
+                Log(Level.Error, "Time trial walls: " + e.Message);
+                gates.Fail();
             }
+        }
+
+        // The walls of the leg's start and finish (TimeTrialGates): once a route with a trial is
+        // chosen, the start wall until the run starts and the finish wall until it ends; none while
+        // a blocking mod is on (the run would be refused).
+        void TickGates()
+        {
+            bool live = on.On && group != null && phase != Phase.Idle && Blocking() == null;
+            bool before = live && phase == Phase.Armed && !legDone;
+            bool running = live && phase == Phase.Running;
+            gates.Tick(group, before, before || running);
         }
 
         void Tick()
@@ -1697,90 +1707,71 @@ namespace NorasJalopyMods
         }
     }
 
-    // Time trial's lines as translucent panels across the road, while the mod and "Debug messages &
-    // logs" are on, so their places can be seen and checked in the game: every town hub in the
-    // scene (towns 1 to 5 both lines, Istanbul its arrival line) and Berlin's area edge on the
-    // road (BerlinLine). Blue where a leg in the
-    // current direction starts, green where one ends: on the way out the departure lines start
-    // and the arrival lines end, on the way home the other way round. Each panel is a child of its hub, so it goes with the hub; the
-    // hubs are looked for, and the colours set, every RefreshSeconds.
-    sealed class TimeTrialLineMarkers
+    // The walls a player sees on a leg with a time trial: a translucent green wall across the road
+    // at the start line and a translucent chequered one at the finish line, each a child of its town's
+    // hub, so it goes with the hub. They stand on the lines the clock uses (SceneLines: the
+    // towns' lines, Berlin's place on the road), have no collider, and are looked for every
+    // RefreshSeconds while one is missing (the destination spawns some frames after the route is
+    // chosen). QolTimeTrial.TickGates decides which are wanted.
+    sealed class TimeTrialGates
     {
         const float RefreshSeconds = 2f;
         const float Height = 6f;
-        const float Thickness = 0.4f;
-        static readonly Color Finish = new Color(0.2f, 1f, 0.3f, 0.35f);
-        static readonly Color Start = new Color(0.2f, 0.6f, 1f, 0.35f);
+        const float Thickness = 0.2f;
+        // Side of one square of the finish pattern (world units).
+        const float Square = 1f;
+        static readonly Color StartColour = new Color(0.2f, 1f, 0.3f, 0.4f);
+        const float PatternAlpha = 0.6f;
 
-        readonly Dictionary<int, List<GameObject>> shown = new Dictionary<int, List<GameObject>>();
-        readonly Dictionary<GameObject, TownEdge> edges = new Dictionary<GameObject, TownEdge>();
-        Material finish, start;
-        float nextRefresh;
+        GameObject startWall, finishWall;
+        string startKey, finishKey;
+        Material startMaterial, finishMaterial;
+        float nextSearch;
         bool failed;
 
         internal void Fail()
         {
             failed = true;
-            Clear();
+            Remove(ref startWall, ref startKey);
+            Remove(ref finishWall, ref finishKey);
         }
 
-        internal void Tick(bool active, bool home)
+        internal void Tick(QolTimeTrialRules.Group group, bool showStart, bool showFinish)
         {
             if (failed) { return; }
-            if (!active) { Clear(); return; }
-            if (Time.realtimeSinceStartup < nextRefresh) { return; }
-            nextRefresh = Time.realtimeSinceStartup + RefreshSeconds;
-            var lines = QolTimeTrial.SceneLines();
-            var hubs = new HashSet<int>();
-            foreach (QolTimeTrial.TownLine l in lines) { hubs.Add(l.Hub.GetInstanceID()); }
-            var gone = new List<int>();
-            foreach (KeyValuePair<int, List<GameObject>> kv in shown) { if (!hubs.Contains(kv.Key) || kv.Value.Exists(g => g == null)) { gone.Add(kv.Key); } }
-            foreach (int id in gone) { Destroy(shown[id]); shown.Remove(id); }
-            foreach (QolTimeTrial.TownLine l in lines)
+            string sk = showStart && group != null ? group.From + "/" + QolTimeTrialRules.StartEdge(group) : null;
+            string fk = showFinish && group != null ? group.To + "/" + QolTimeTrialRules.EndEdge(group) : null;
+            if (sk != startKey || startWall == null) { Remove(ref startWall, ref startKey); }
+            if (fk != finishKey || finishWall == null) { Remove(ref finishWall, ref finishKey); }
+            bool needStart = sk != null && startWall == null, needFinish = fk != null && finishWall == null;
+            if (!needStart && !needFinish) { return; }
+            if (Time.realtimeSinceStartup < nextSearch) { return; }
+            nextSearch = Time.realtimeSinceStartup + RefreshSeconds;
+            List<QolTimeTrial.TownLine> lines = QolTimeTrial.SceneLines();
+            if (needStart)
             {
-                int id = l.Hub.GetInstanceID();
-                List<GameObject> panels;
-                if (!shown.TryGetValue(id, out panels)) { panels = new List<GameObject>(); shown[id] = panels; }
-                else if (panels.Count >= lines.FindAll(x => x.Hub == l.Hub).Count) { continue; }
-                GameObject panel = Panel(l);
-                panels.Add(panel);
-                edges[panel] = l.Edge;
-                Log(Level.Debug, "Time trial: line marker " + l.Name);
+                QolTimeTrial.TownLine l = lines.Find(x => x.Town == group.From && x.Edge == QolTimeTrialRules.StartEdge(group));
+                if (l != null) { startWall = Wall(l, false); startKey = sk; }
             }
-            foreach (List<GameObject> panels in shown.Values)
+            if (needFinish)
             {
-                foreach (GameObject g in panels)
-                {
-                    var r = g.GetComponent(typeof(Renderer)) as Renderer;
-                    if (r != null) { r.sharedMaterial = Starts(edges[g], home) ? start : finish; }
-                }
+                QolTimeTrial.TownLine l = lines.Find(x => x.Town == group.To && x.Edge == QolTimeTrialRules.EndEdge(group));
+                if (l != null) { finishWall = Wall(l, true); finishKey = fk; }
             }
         }
 
-        static bool Starts(TownEdge edge, bool home)
-        {
-            // Berlin's area edge: where the way out starts and the way home ends.
-            if (edge == TownEdge.Area) { return !home; }
-            return (edge == TownEdge.Departure) != home;
-        }
-
-        GameObject Panel(QolTimeTrial.TownLine l)
+        GameObject Wall(QolTimeTrial.TownLine l, bool finish)
         {
             GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = "NorasJalopyMods TimeTrialLine " + l.Name;
+            go.name = "NorasJalopyMods TimeTrial" + (finish ? "Finish " : "Start ") + l.Name;
             var collider = go.GetComponent(typeof(Collider)) as Collider;
             if (collider != null) { UnityEngine.Object.Destroy(collider); }
-            if (finish == null)
-            {
-                Shader shader = Shader.Find("Transparent/Diffuse");
-                finish = new Material(shader) { color = Finish };
-                start = new Material(shader) { color = Start };
-            }
             var r = go.GetComponent(typeof(Renderer)) as Renderer;
             if (r != null)
             {
                 r.castShadows = false;
                 r.receiveShadows = false;
+                r.material = finish ? FinishMaterial(l.Line.Length) : StartMaterial();
             }
             float x, z, fx, fz;
             l.Line.Middle(out x, out z);
@@ -1790,18 +1781,44 @@ namespace NorasJalopyMods
             go.transform.localScale = new Vector3(l.Line.Length, Height, Thickness);
             // Keeps its world place and size under the hub's scale.
             go.transform.parent = l.Hub;
+            Log(Level.Info, "Time trial: " + (finish ? "finish" : "start") + " wall at " + l.Name);
             return go;
         }
 
-        void Clear()
+        Material StartMaterial()
         {
-            foreach (List<GameObject> panels in shown.Values) { Destroy(panels); }
-            shown.Clear();
+            if (startMaterial == null) { startMaterial = new Material(Shader.Find("Transparent/Diffuse")) { color = StartColour }; }
+            return startMaterial;
         }
 
-        void Destroy(List<GameObject> panels)
+        // A two-by-two black and white texture, repeated so each square is Square units wide on the
+        // cube's long faces; one material per wall, as the repeat follows the wall's length.
+        Material FinishMaterial(float length)
         {
-            foreach (GameObject g in panels) { edges.Remove(g); if (g != null) { UnityEngine.Object.Destroy(g); } }
+            if (finishMaterial == null)
+            {
+                var tex = new Texture2D(2, 2, TextureFormat.ARGB32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat };
+                Color black = new Color(0f, 0f, 0f, PatternAlpha), white = new Color(1f, 1f, 1f, PatternAlpha);
+                tex.SetPixels(new[] { black, white, white, black });
+                tex.Apply();
+                finishMaterial = new Material(Shader.Find("Transparent/Diffuse")) { color = Color.white, mainTexture = tex };
+            }
+            var m = new Material(finishMaterial);
+            m.mainTextureScale = new Vector2(Mathf.Max(1f, length / (2f * Square)), Height / (2f * Square));
+            return m;
+        }
+
+        static void Remove(ref GameObject wall, ref string key)
+        {
+            if (wall != null)
+            {
+                var r = wall.GetComponent(typeof(Renderer)) as Renderer;
+                // The finish walls own their material copy.
+                if (r != null && r.sharedMaterial != null && r.sharedMaterial.mainTexture != null) { UnityEngine.Object.Destroy(r.sharedMaterial); }
+                UnityEngine.Object.Destroy(wall);
+            }
+            wall = null;
+            key = null;
         }
     }
 }
