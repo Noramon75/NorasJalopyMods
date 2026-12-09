@@ -133,7 +133,8 @@ namespace NorasJalopyMods
                 "result a moment later)."),
             new Entry("player sleep", "player sleep", "goes to bed and sleeps through the night",
                 "The click on the nearest bed of the scene, however far (BedLogic.Trigger; player click",
-                "BedLogic does it within 30 units): the game's night with its save."),
+                "BedLogic does it within 30 units): the game's night with its save. Only beds with their collider,",
+                "as the click needs it (none after a bed's night, none on the home bed at route level 0)."),
             new Entry("player drop", "player drop", "drops every held item",
                 "The game's own dropping of all three hand slots (DragRigidbody.DropAllItems)."),
 

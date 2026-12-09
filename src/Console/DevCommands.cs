@@ -702,19 +702,29 @@ namespace NorasJalopyMods
         }
 
         // The click on the nearest bed (BedLogic.Trigger), wherever it stands: the motel room's bed
-        // is usually farther than the 30 units of "player click".
+        // is usually farther than the 30 units of "player click". Only a bed the player could click:
+        // the game removes a bed's collider after its night and the home bed's at route level 0
+        // (BedLogic's start). A night in such a bed destroys the area the player stands in, the
+        // camera with it (BedLogic.Trigger destroys RouteGenerator.startingEnvironment, which is
+        // then the bed's own area).
         static string Sleep()
         {
             RigidbodyController player = null;
             Player.Controller(ref player);
             Vector3 from = player != null ? player.transform.position : Vector3.zero;
             BedLogic best = null;
+            int closed = 0;
             foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsOfType(typeof(BedLogic)))
             {
                 BedLogic bed = (BedLogic)o;
+                if (bed.GetComponent(typeof(BoxCollider)) == null) { closed++; continue; }
                 if (best == null || (bed.transform.position - from).sqrMagnitude < (best.transform.position - from).sqrMagnitude) { best = bed; }
             }
-            if (best == null) { return "no bed (BedLogic) in the scene"; }
+            if (best == null)
+            {
+                return closed == 0 ? "no bed (BedLogic) in the scene"
+                    : "no bed the player could use: " + closed + " bed(s) without a collider (slept in, or the home bed at route level 0)";
+            }
             best.SendMessage("Trigger", SendMessageOptions.DontRequireReceiver);
             return "Trigger sent to the bed " + best.name + " at " + At(best.transform.position) + " (" + (best.transform.position - from).magnitude.ToString("0", CultureInfo.InvariantCulture) + " units)";
         }
