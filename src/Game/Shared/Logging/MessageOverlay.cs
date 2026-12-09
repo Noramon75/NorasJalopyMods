@@ -4,10 +4,10 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // Draws the World info lines and below them the recent messages in the top left corner, and white
-    // notes (Route info) in the upper centre.
-    // Created on the first message or note, or by World info at the start of the game scene, and
-    // kept across scene loads.
+    // Draws the World info lines and below them the recent messages in the top left corner, the
+    // Weekdays line in the top right corner, and white notes (Route info) in the upper centre.
+    // Created on the first message or note, or by World info or Weekdays in the game scene, and kept
+    // across scene loads.
     public class MessageOverlay : MonoBehaviour
     {
         const float Duration = 6f;
@@ -16,6 +16,9 @@ namespace NorasJalopyMods
         const int MaxLines = 10;
         const int MaxNotes = 8;
         const float LineHeight = 22f;
+        // The Weekdays line is a little larger than the other texts (font 16).
+        const int WeekdaySize = 20;
+        const float WeekdayHeight = 28f;
         static MessageOverlay instance;
         static readonly List<KeyValuePair<string, float>> lines = new List<KeyValuePair<string, float>>();
         static readonly List<KeyValuePair<string, float>> notes = new List<KeyValuePair<string, float>>();
@@ -23,6 +26,8 @@ namespace NorasJalopyMods
         GUIStyle shadow;
         GUIStyle white;
         GUIStyle whiteShadow;
+        GUIStyle weekday;
+        GUIStyle weekdayShadow;
 
         public static void Ensure()
         {
@@ -67,7 +72,8 @@ namespace NorasJalopyMods
             lines.RemoveAll(l => now - l.Value > Duration);
             notes.RemoveAll(l => now - l.Value > Duration);
             string[] info = QolInfoText.Lines();
-            if (lines.Count == 0 && notes.Count == 0 && info == null) { return; }
+            string day = QolWeekdays.Line();
+            if (lines.Count == 0 && notes.Count == 0 && info == null && day == null) { return; }
             if (style == null)
             {
                 style = new GUIStyle(GUI.skin.label) { fontSize = 16 };
@@ -77,6 +83,8 @@ namespace NorasJalopyMods
                 white = new GUIStyle(style);
                 white.normal.textColor = Color.white;
                 whiteShadow = new GUIStyle(shadow);
+                weekday = new GUIStyle(white) { fontSize = WeekdaySize, alignment = TextAnchor.UpperRight };
+                weekdayShadow = new GUIStyle(shadow) { fontSize = WeekdaySize, alignment = TextAnchor.UpperRight };
             }
             // World info: top left, one line each.
             int top = 0;
@@ -95,6 +103,9 @@ namespace NorasJalopyMods
                 }
                 white.richText = false;
             }
+            // Weekdays: one larger line in the top right corner, above the clock of Camera views:
+            // instruments in the views from outside the car.
+            if (day != null) { Draw(new Rect(12f, 10f, Screen.width - 24f, WeekdayHeight), day, weekday, weekdayShadow); }
             // Debug messages: top left, below the World info lines when that mod is on.
             int first = Math.Max(0, lines.Count - MaxLines);
             for (int i = first; i < lines.Count; i++)

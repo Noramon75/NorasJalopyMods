@@ -10,7 +10,8 @@ namespace NorasJalopyMods
     // "Bugs" whose one switch is "S.C.R.E.W. Bugs" and which lists them by area of the game
     // (FixGroups). Categories and the mods in them are in alphabetical order, except the pinned
     // mods, which come first with their category (Pre-compile: a setting for the whole game's
-    // code). The app's mod tabs are built from it; the game's menus use the same.
+    // code), and the keep-one groups (Road, Weather), which come last in their category, each as
+    // a block of its own. The app's mod tabs are built from it; the game's menus use the same.
     public sealed class ModView
     {
         public static readonly ModTab[] Order = { ModTab.Fix, ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats, ModTab.Graphics, ModTab.Sound };
@@ -82,7 +83,8 @@ namespace NorasJalopyMods
                 foreach (var name in names)
                 {
                     var inCategory = mods.Where(m => categoryOf(m) == name)
-                        .OrderBy(m => IsPinned(m) ? 0 : 1).ThenBy(m => m.Name, Alphabetical).ToList();
+                        .OrderBy(m => IsPinned(m) ? 0 : 1).ThenBy(m => m.KeepOne == null ? "" : GroupName(m), Alphabetical)
+                        .ThenBy(m => m.Name, Alphabetical).ToList();
                     string note;
                     CategoryNotes.TryGetValue(NoteKey(tab, name), out note);
                     // On/off mods and three-way mods with an "on" option (Scrapyard parts: all slots), so a
@@ -100,6 +102,13 @@ namespace NorasJalopyMods
         }
 
         static bool IsPinned(ModInfo mod) => Pinned.Contains(mod.Key, StringComparer.OrdinalIgnoreCase);
+
+        // A keep-one group's name: its switches' common name prefix ("Road: Good" gives "Road").
+        static string GroupName(ModInfo mod)
+        {
+            int colon = mod.Name.IndexOf(':');
+            return colon > 0 ? mod.Name.Substring(0, colon) : mod.Name;
+        }
 
         public IList<ModViewTab> Tabs { get; }
 
@@ -162,6 +171,13 @@ namespace NorasJalopyMods
         public IList<ModInfo> Mods { get; }
         // The keys a "Select all" switches; empty when the category has none.
         public IList<string> SelectAllKeys { get; }
+        // Whether a separator line goes before the mod: it starts a keep-one group (Road, Weather)
+        // and is not the category's first mod.
+        public bool StartsBlock(ModInfo mod)
+        {
+            int i = Mods.IndexOf(mod);
+            return i > 0 && mod.KeepOne != null && Mods[i - 1].KeepOne != mod.KeepOne;
+        }
         // Every mod of the category is a three-way switch (Shop stock): its "Select all" has the
         // same three positions.
         public bool ThreeWayAll => SelectAllKeys.Count > 0 && Mods.All(m => m.ThreeWay);

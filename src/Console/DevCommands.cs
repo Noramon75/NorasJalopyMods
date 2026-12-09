@@ -95,6 +95,7 @@ namespace NorasJalopyMods
                 case "attach": return DevCar.Attach(Shift(a));
                 case "book": return Book(Shift(a));
                 case "books": return Books();
+                case "cockpit": return Cockpit(a.Length > 2 ? a[2].ToLowerInvariant() : "");
                 case "drive": return Drive();
                 case "view": return View(a.Length > 2 ? a[2].ToLowerInvariant() : "");
                 case "speed": return DevCar.Speed(Shift(a));
@@ -119,6 +120,7 @@ namespace NorasJalopyMods
                 case "crate": return DevGates.Crate(Shift(a));
                 case "stop": return RouteStop();
                 case "cleanup": return DevCleanup.Run();
+                case "trial": return DevTrial.Run(Shift(a));
                 default: return DevHelp.Usage("route");
             }
         }
@@ -135,6 +137,7 @@ namespace NorasJalopyMods
                 case "weather": return Weather(a);
                 case "economy": return Economy(a);
                 case "track": return DevTrack.Run(Shift(a));
+                case "roundabout": return DevRoundabout.Run(Shift(a));
                 default: return DevHelp.Usage("world");
             }
         }
@@ -151,6 +154,7 @@ namespace NorasJalopyMods
                 case "illegal": return DevItems.IllegalList();
                 case "notepad": return a.Length > 2 && a[2].ToLowerInvariant() == "ui" ? DevHelp.Usage("item notepad") : DevWorld.Notepad(Shift(a));
                 case "sizes": return Sizes(Shift(a));
+                case "cabinets": return DevItems.Cabinets();
                 default: return DevHelp.Usage("item");
             }
         }
@@ -162,6 +166,10 @@ namespace NorasJalopyMods
                 case "": return DevWorld.Shops();
                 case "store": return DevWorld.Goods(Shift(a));
                 case "laika": return a.Length == 2 ? DevWorld.Catalogue() : DevHelp.Usage("shop laika");
+                case "pump":
+                    if (a.Length == 2) { return DevWorld.Pump(); }
+                    return a.Length == 3 && a[2].ToLowerInvariant() == "fill" ? DevWorld.PumpFill() : DevHelp.Usage("shop pump");
+                case "fan": return DevFan.Run(Shift(a));
                 default: return DevHelp.Usage("shop");
             }
         }
@@ -299,6 +307,18 @@ namespace NorasJalopyMods
             // Written at the end of the frame.
             Application.CaptureScreenshot(file);
             return "screenshot " + file;
+        }
+
+        // A town by its route level (0..6) or the start of its name ("malko").
+        static int TownCode(string text)
+        {
+            int n;
+            if (int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out n)) { return n >= 0 && n <= 6 ? n : -1; }
+            for (int i = 0; i <= 6; i++)
+            {
+                if (InfoStrings.Town(i).Replace(" ", "").StartsWith(text, StringComparison.OrdinalIgnoreCase)) { return i; }
+            }
+            return -1;
         }
 
         // "tp <who> <place>" (a[0] is "tp" or "set"). dry: only where the place is, for "pos get" and
@@ -449,6 +469,25 @@ namespace NorasJalopyMods
                 Quaternion along;
                 if (!DevTrack.Start(who == "player", out target, out along)) { return "no test track; build one with world track <ground> <length> <angle>"; }
                 heading = along;
+            }
+            else if (to == "roundabout")
+            {
+                Quaternion along;
+                if (!DevRoundabout.Start(who == "player", out target, out along)) { return "no test roundabout; build one with world roundabout 2-2|2-3"; }
+                heading = along;
+            }
+            else if ((to == "start" || to == "finish") && a.Length >= 4)
+            {
+                // Time trial's lines (QolTimeTrial.TestPlace): a few metres before a town's start or
+                // finish line, facing it; "home" for the homebound direction.
+                int town = TownCode(a[3]);
+                if (town < 0) { return "town: berlin, dresden, sturovo, letenye, dubrovnik, malko, istanbul, or 0..6"; }
+                bool home = a.Length >= 5 && a[4].ToLowerInvariant() == "home";
+                Quaternion along;
+                string error;
+                if (!QolTimeTrial.TestPlace(to == "start", town, home, out target, out along, out error)) { return error; }
+                heading = along;
+                note = ", " + to + " " + InfoStrings.Town(town) + (home ? " homebound" : " outbound");
             }
             else if (Array.IndexOf(DevPlaces.Names, to) >= 0)
             {
@@ -1421,13 +1460,45 @@ namespace NorasJalopyMods
         // The travel book as the player uses it: "book open" is the click on the book
         // (MapLogic.PickUp; it opens with a tween and sets isBookOpen at its end), "book route <n>"
         // the click on route n of the open page (MapRelay.LockMap, which the click runs when the
-        // route text is highlighted), "book" whether it is open.
+        // route text is highlighted), "book turn right|left" the click on a page corner
+        // (mapPageTurner.Trigger), "book" whether it is open and which spread it shows.
+        // "book anim [<state> [t]]" and "book speed <f>" drive the book's Animator directly (its
+        // states below), for looking at the page turns frame by frame.
         static string Book(string[] a)
         {
             MapLogic map = UnityEngine.Object.FindObjectOfType(typeof(MapLogic)) as MapLogic;
             if (map == null) { return "no travel book"; }
             string what = a.Length > 1 ? a[1].ToLowerInvariant() : "";
-            if (what == "") { return "travel book " + (map.isBookOpen ? "open" : "closed"); }
+            if (what == "") { return "travel book " + (map.isBookOpen ? "open" : "closed") + ", spread " + map.pageNumber + (map.isTurningPage ? ", turning" : "") + ", " + BookState(map); }
+            if (what == "turn" && a.Length > 2)
+            {
+                bool right = a[2].ToLowerInvariant() == "right";
+                if (!right && a[2].ToLowerInvariant() != "left") { return DevHelp.Usage("car book"); }
+                foreach (mapPageTurner t in map.GetComponentsInChildren<mapPageTurner>(true))
+                {
+                    if (t.rightPage != right) { continue; }
+                    if (!t.gameObject.activeInHierarchy) { return "the " + a[2] + " page corner is not shown (spread " + map.pageNumber + ")"; }
+                    t.Trigger();
+                    return "page corner " + a[2] + " clicked (spread " + map.pageNumber + " after the click)";
+                }
+                return "no " + a[2] + " page corner";
+            }
+            if (what == "anim" || what == "speed")
+            {
+                Animator anim = map.animatedBook == null ? null : map.animatedBook.GetComponent(typeof(Animator)) as Animator;
+                if (anim == null) { return "the travel book has no animator"; }
+                if (what == "speed")
+                {
+                    if (a.Length > 2) { anim.speed = Number(a[2]); }
+                    return "book animator speed " + anim.speed.ToString("0.###", CultureInfo.InvariantCulture);
+                }
+                if (a.Length == 2) { return BookState(map); }
+                string state = a[2];
+                if (Array.IndexOf(BookStates, state) < 0) { return "no state " + state + "; states: " + string.Join(", ", BookStates); }
+                float t = a.Length > 3 ? Number(a[3]) : 0f;
+                anim.Play(state, 0, t);
+                return "book animator playing " + state + " from " + t.ToString("0.###", CultureInfo.InvariantCulture);
+            }
             if (what == "open")
             {
                 if (map.isBookOpen) { return "the travel book is open already"; }
@@ -1450,11 +1521,63 @@ namespace NorasJalopyMods
             return DevHelp.Usage("car book");
         }
 
+        // The states of the travel book's Animator (controller "Map" on Map_Diary_New). Page1Turn and
+        // Page2Turn turn the two leaves the game uses (to the stats and to the stamps), each with its
+        // TurnBack; Page3Turn and Page3FoldGo turn a third leaf, but no transition leads to them
+        // and Page3Turn falls back to Page2Static.
+        static readonly string[] BookStates =
+        {
+            "BookClosed", "BookOpen", "BookOpenStatic", "Page1FoldGo", "Page1Turn", "Page1TurnBack", "Page1Static",
+            "Page2FoldGo", "Page2FoldBack", "Page2FoldBack 0", "Page2Turn", "Page2TurnBack", "Page2Static", "Page3FoldGo", "Page3Turn",
+        };
+
+        static string BookState(MapLogic map)
+        {
+            Animator anim = map.animatedBook == null ? null : map.animatedBook.GetComponent(typeof(Animator)) as Animator;
+            if (anim == null) { return "no animator"; }
+            AnimatorStateInfo info = anim.GetCurrentAnimatorStateInfo(0);
+            string name = "?";
+            foreach (string s in BookStates) { if (info.IsName(s)) { name = s; break; } }
+            return "animator " + name + " at " + info.normalizedTime.ToString("0.00", CultureInfo.InvariantCulture) + " of " + info.length.ToString("0.00", CultureInfo.InvariantCulture)
+                + " s" + (anim.IsInTransition(0) ? ", in a transition" : "") + ", speed " + anim.speed.ToString("0.###", CultureInfo.InvariantCulture);
+        }
+
         // Where the travel book and the Laika manual are: open or closed, the parent, the offset from
         // the place the game puts each back to at the end of its closing tween (MapLogic.doorLoc, the
         // door pocket; MagazineLogic.dropOffPoint, Frame/LaikaDropOff), and item and place in the
         // axes of the car's rigidbody (FrameHolder). An item left behind its place shows as an offset
         // from it; a place that moves in the car shows in its car position.
+        // Keep cockpit settings: the windows and flaps now and in the save; "toggle" clicks each once
+        // through the game's own methods (WindowLogic.Trigger, the MirrorLogic.Trigger coroutine).
+        static string Cockpit(string act)
+        {
+            CarLogic car = Scene.LogicOf(Scene.CarObject());
+            if (car == null) { return "no car"; }
+            if (act == "toggle")
+            {
+                var sb = new StringBuilder("clicked:");
+                foreach (bool passenger in new[] { false, true })
+                {
+                    WindowLogic w = QolKeepCockpit.Window(car, passenger);
+                    if (w == null) { continue; }
+                    w.Trigger();
+                    sb.Append(passenger ? " passenger window" : " driver window").Append(" (openChance ").Append(w.openChance).Append(')');
+                }
+                foreach (MirrorLogic m in QolKeepCockpit.Flaps(car))
+                {
+                    m.StartCoroutine(m.Trigger());
+                    sb.Append("; ").Append(m.transform.parent.name);
+                }
+                return sb.ToString();
+            }
+            if (act != "") { return DevHelp.Usage("car cockpit"); }
+            var states = QolKeepCockpit.Current();
+            var now = new StringBuilder("now: ");
+            foreach (var s in states) { now.Append(s.Key).Append('=').Append(s.Value ? 1 : 0).Append("; "); }
+            string saved = QolKeepCockpit.SavedValue();
+            return now.ToString().TrimEnd(' ', ';') + "\nsaved: " + (saved ?? "(none)");
+        }
+
         static string Books()
         {
             GameObject carObject = Scene.CarObject();

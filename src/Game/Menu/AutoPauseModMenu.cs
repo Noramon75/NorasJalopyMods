@@ -73,6 +73,8 @@ namespace NorasJalopyMods
         bool open;
         bool backRequested;
         string message = "";
+        // The key of the mod whose switch-on question the status line shows (Clicked), or null.
+        string confirming;
         // Per switch with a list: the option its slider stands at, applied at the next switch-on
         // (the mod's DefaultIndex until the player picks one).
         readonly Dictionary<string, int> listIndexes = new Dictionary<string, int>();
@@ -178,6 +180,7 @@ namespace NorasJalopyMods
         void ShowOverview()
         {
             area = -1;
+            confirming = null;
             pages.Show(0);
             title.SetText(MenuTitle);
             pageButton.Show(false);
@@ -189,6 +192,7 @@ namespace NorasJalopyMods
         {
             area = a;
             areaPage = page;
+            confirming = null;
             List<int> list = areaPages[a];
             pages.Show(list[page]);
             title.SetText(MenuTitle + ": " + view.Tabs[a].Title);
@@ -329,15 +333,32 @@ namespace NorasJalopyMods
         void Clicked(ModInfo mod)
         {
             ModSettings settings = Settings.Current();
+            string asked = confirming;
+            confirming = null;
             string blocked = AutoPauseModMenuRules.Blocked(ModCatalog.Current, mod, settings);
             if (blocked != null) { SetStatus(message = blocked); return; }
             string value = AutoPauseModMenuRules.NextValue(mod, settings, Remembered(mod));
+            // A mod that locks others (ModInfo.Locks) asks first while some of them are on; a
+            // second click on it is the yes, anything else leaves it off.
+            List<ModInfo> turnedOff = AutoPauseModMenuRules.TurnedOff(ModCatalog.Current, mod, settings, value);
+            if (turnedOff.Count > 0)
+            {
+                if (asked != mod.Key)
+                {
+                    confirming = mod.Key;
+                    SetStatus(message = AutoPauseModMenuRules.LockQuestion(mod, turnedOff));
+                    return;
+                }
+                Change(mod, value, true);
+                return;
+            }
             Change(mod, value);
         }
 
         // "S.C.R.E.W. Bugs": every fix on or off (ModSettings.With switches them all through one key).
         void SelectAllClicked(ModViewTab tab)
         {
+            confirming = null;
             string value = AutoPauseModMenuRules.SelectAllNext(tab, Settings.Current());
             string refused = Settings.Apply(tab.SelectAllKeys[0], value);
             message = refused != null ? "Not changed: " + refused : AutoPauseModMenuRules.SelectAllText(tab, Settings.Current()) + ". " + AutoPauseModMenuRules.BugsAppliesText;
@@ -364,9 +385,9 @@ namespace NorasJalopyMods
             Change(mod, mod.Options[index].Value);
         }
 
-        void Change(ModInfo mod, string value)
+        void Change(ModInfo mod, string value, bool lockedOff = false)
         {
-            string refused = Settings.Apply(mod.Key, value);
+            string refused = lockedOff ? Settings.ApplyWithLockedOff(mod.Key, value) : Settings.Apply(mod.Key, value);
             if (refused != null)
             {
                 message = "Not changed: " + refused;

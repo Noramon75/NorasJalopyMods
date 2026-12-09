@@ -8,7 +8,7 @@ An unofficial fan project, not connected to the makers of Jalopy. The game and i
 
 ## The app
 
-`NorasJalopyMods.exe` (version 2.3.0) installs the mods into the game and switches them on and off. It patches the game DLL once, puts the mod assembly `NorasJalopyMods.Game.dll` next to it, and replaces the game's Mono runtime `Jalopy_Data/Mono/mono.dll` with a rebuild that fixes the random crashes of the game's 64-bit runtime ([docs/mono-runtime.md](docs/mono-runtime.md)); which mods act is read at game start from `%APPDATA%\NorasJalopyMods\mods.ini`, the keys of Extra key bindings from `keys.ini` next to it. Before it changes anything, the app checks that the game files are the originals of version 1.0 and keeps backups of them. How it works: [docs/architecture.md](docs/architecture.md).
+`NorasJalopyMods.exe` (version 2.4.0) installs the mods into the game and switches them on and off. It patches the game DLL once, puts the mod assembly `NorasJalopyMods.Game.dll` next to it, and replaces the game's Mono runtime `Jalopy_Data/Mono/mono.dll` with a rebuild that fixes the random crashes of the game's 64-bit runtime ([docs/mono-runtime.md](docs/mono-runtime.md)); which mods act is read at game start from `%APPDATA%\NorasJalopyMods\mods.ini`, the keys of Extra key bindings from `keys.ini` next to it. Before it changes anything, the app checks that the game files are the originals of version 1.0 and keeps backups of them. How it works: [docs/architecture.md](docs/architecture.md).
 
 Requirements: Windows 10 or 11 with .NET Framework 4.8; Jalopy 1.0 (in Steam: Properties, Betas, `original_jalopy`).
 
@@ -16,7 +16,8 @@ Use:
 
 1. Unpack the package (a release package or your own build, see [Building from source](#building-from-source)) and start `NorasJalopyMods.exe`.
 2. Choose the Jalopy folder, select mods in the tabs, click Apply, then Start game. Changes in the app take effect at the next game start; while playing, "Nora's Mods" in the pause menu switches the mods with the same rules ([docs/game/menu.md](docs/game/menu.md#mod-menu-in-the-pause-menu)).
-3. Reset switches all mods off and leaves the game prepared for them. Restore original on the tab Game (or Apply with no mod selected) puts the original game files back byte for byte; the backups are in `%APPDATA%\NorasJalopyMods\backups`.
+3. The pencil button next to the save folder on the tab Game opens the save editor: it shows the values of your save and changes the ones it knows, with a backup of the whole save first ([docs/save-editor.md](docs/save-editor.md)).
+4. Reset switches all mods off and leaves the game prepared for them. Restore original on the tab Mod (or Apply with no mod selected) puts the original game files back byte for byte; the backups are in `%APPDATA%\NorasJalopyMods\backups`.
 
 The mods, by tab: [docs/mods.md](docs/mods.md); the game behavior behind them, by game entity: [docs/game/README.md](docs/game/README.md). Mods with a warning sign (⚠) can cause bugs; save before trying them. Mods with crossed swords (⚔) cannot be on together with the mod named in their row. Saves stay loadable without the mods. The package's `README.txt` has the details for players.
 
@@ -70,7 +71,7 @@ scripts/package.sh
 | `tests/Windows` | checks on .NET Framework 4.8 |
 | `scripts` | gate and package |
 | `third-party/unity-mono` | the patches to Unity's Mono source for the rebuilt runtime, and the runtime's license text |
-| `docs` | architecture ([docs/architecture.md](docs/architecture.md), with the folders, the naming of the mod files, and how to add a mod), the mods by tab and by game entity, the Mono runtime, the debug console, the one-time actions, and trade prices |
+| `docs` | architecture ([docs/architecture.md](docs/architecture.md), with the folders, the naming of the mod files, and how to add a mod), the mods by tab and by game entity, the Mono runtime, the debug console, the one-time actions, trade prices and economy states, the save editor, and the save format ([docs/save-format.md](docs/save-format.md)) |
 
 ## License
 

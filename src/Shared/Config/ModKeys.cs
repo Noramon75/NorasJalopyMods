@@ -41,6 +41,11 @@ namespace NorasJalopyMods
         public const string NoIllegalGoods = "NoIllegalGoods";
         public const string InfiniteMoney = "InfiniteMoney";
         public const string MoneyCents = "MoneyCents";
+        public const string FuelPrice = "FuelPrice";
+        public const string PartPrices = "PartPrices";
+        public const string NarrowTrade = "NarrowTrade";
+        public const string MondayEconomy = "MondayEconomy";
+        public const string LaikaFan = "LaikaFan";
         public const string RepairedPartsValue = "RepairedPartsValue";
         public const string SilentAlarmClock = "SilentAlarmClock";
         public const string RemoveBackSeatBundle = "RemoveBackSeatBundle";
@@ -82,6 +87,8 @@ namespace NorasJalopyMods
         public const string PadClickFix = "PadClickFix";
         public const string EmptyCrateFix = "EmptyCrateFix";
         public const string GateOpeningFix = "GateOpeningFix";
+        public const string UncleHomeFix = "UncleHomeFix";
+        public const string BerlinWallFix = "BerlinWallFix";
         public const string BootleggerRoofFix = "BootleggerRoofFix";
         public const string AutoDialogs = "AutoDialogs";
         public const string NoDialogsUncle = "NoDialogs.Uncle";
@@ -92,6 +99,7 @@ namespace NorasJalopyMods
         public const string NoDialogsLaikaDealer = "NoDialogs.LaikaDealer";
         public const string RealisticOil = "RealisticOil";
         public const string MirrorPosition = "MirrorPosition";
+        public const string KeepCockpit = "KeepCockpit";
         public const string IgnoreStolenGoods = "IgnoreStolenGoods";
         public const string NoKarma = "NoKarma";
         public const string FixedTime = "FixedTime";
@@ -120,6 +128,7 @@ namespace NorasJalopyMods
         public const string SlopeAssist = "SlopeAssist";
         public const string MinUphillSpeed = "MinUphillSpeed";
         public const string LessTipping = "LessTipping";
+        public const string NoTipping = "NoTipping";
         public const string NoHandbrakeStoppie = "NoHandbrakeStoppie";
         public const string HighAcceleration = "HighAcceleration";
         public const string NoAirTilt = "NoAirTilt";
@@ -154,6 +163,9 @@ namespace NorasJalopyMods
         public const string AutoIgnition = "AutoIgnition";
         public const string CloseMapAfterRoute = "CloseMapAfterRoute";
         public const string BorderDriveOn = "BorderDriveOn";
+        public const string TimeTrial = "TimeTrial";
+        public const string CentredRouteMarks = "CentredRouteMarks";
+        public const string Weekdays = "Weekdays";
 
         // Not a mod: log level Debug, in the log file and on screen (for testing).
         public const string DebugMessages = "DebugMessages";

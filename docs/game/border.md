@@ -9,6 +9,8 @@ Mods of the border control (`src/Game/Border`): No border search, No border fine
 - What the boot search sees: `PerformBootSearch` looks only at the items lying directly in the boot's single slots (`InventoryLogic.inventorySlots`) and, in the large slots (`slot3x2x3`), only into baskets (object ID 210). An item that takes a larger slot is never checked, whether stolen or banned.
 - With a roof rack fitted (`ExtraUpgrades.roofRackInstalled`) it checks the roof's single slots the same way; its loop over the roof's baskets reads the boot's large slots instead ([Fix: Roof rack baskets in the border search](#fix-roof-rack-baskets-in-the-border-search)).
 
+- The check begins when the car drives into the border's trigger (`BorderLogic.OnTriggerEnter`, on the way home `DrivingBackTrigger` for a return border): with the border open `PapersPlease` sets `Director.isSatAtBorder` in its first step and `RestrictCarControl` puts the car into the border state (`CarLogic.BorderControlState`: handbrake, locked driver's door, no ignition); with a fine still owed `RepayFine` runs instead. It ends in `OpenGate`, which clears `isSatAtBorder`, lifts the border state, and sets `borderCrossed`. Without the money for a fine (`FinePaidInsufficiantFunds`) the car is released without `OpenGate`, so `isSatAtBorder` stays set. Time trial takes its start and end from these two flags ([route.md](route.md#time-trial)).
+
 Karma, the overnight swap of stolen goods, is separate from the border: [world.md](world.md#stolen-goods-stay).
 
 ## No border search

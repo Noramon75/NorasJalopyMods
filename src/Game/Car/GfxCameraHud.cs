@@ -58,7 +58,9 @@ namespace NorasJalopyMods
             { Speed, new Tune(new Vector3(0.63f, -0.31f, 0.5f), new Vector3(-5f, 20f, 20f), 2.5f) },
             // The fuel needle's pivot sits a little left of and above the middle of its face built anew.
             { Fuel, new Tune(new Vector3(0.49f, -0.35f, 0.5f), new Vector3(-8f, 20f, 25f), 2f, new Vector2(0.002f, -0.003f)) },
-            { Clock, new Tune(new Vector3(0.4f, 0.22f, 0.3f), new Vector3(-25.5f, 0f, 45f), 1.75f) },
+            // The clock stands whole on the screen, a little below its top right corner, where
+            // Weekdays draws its line.
+            { Clock, new Tune(new Vector3(0.4f, 0.21f, 0.3f), new Vector3(-23f, 0f, 45f), 1.75f) },
             { Dash, new Tune(new Vector3(-0.64f, -0.32f, 0.5f), new Vector3(-1f, 25f, 0f), 1.75f) },
         };
 

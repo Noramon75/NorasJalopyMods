@@ -86,6 +86,42 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
+        public void Narrower_trade_prices_rate_against_the_narrowed_range()
+        {
+            // Alcohol buy: 20 - 82.5 regularly, 21.5 - 78 narrowed (base 43 - 52).
+            Assert.Equal(-2, QolPriceInfoRules.Goodness(0, 72f, true));
+            Assert.Equal(-3, QolPriceInfoRules.Goodness(0, 72f, true, true));
+            Assert.Equal("\u00D851.25", QolPriceInfoRules.Mean(0, true));
+            Assert.Equal("\u00D849.75", QolPriceInfoRules.Mean(0, true, true));
+            // Pharmaceuticals buy: average 18.75 regularly, 18.25 narrowed.
+            Assert.Equal("Buy:\n18.25 |   \u00D818.25  ", QolPriceInfoRules.Left("Buy", 18.25f, 1, false, true, false, true));
+            Assert.Equal("Buy:\n18.25 |   \u00D818.75  ", QolPriceInfoRules.Left("Buy", 18.25f, 1, false, true, false));
+        }
+
+        [Theory]
+        [InlineData(47.3f, 0)]
+        [InlineData(15.5f, 1)]
+        [InlineData(2.2f, 2)]
+        [InlineData(0.9f, 3)]
+        [InlineData(12f, 4)]
+        [InlineData(4.4f, 5)]
+        [InlineData(30f, -1)]
+        [InlineData(0f, -1)]
+        public void A_base_price_tells_its_good(float basePrice, int good)
+        {
+            Assert.Equal(good, QolPriceInfoRules.GoodOfBase(basePrice));
+        }
+
+        [Fact]
+        public void The_base_range_is_narrowed_only_on_request()
+        {
+            QolPriceInfoRules.BaseRange(3, false, out float lo, out float hi);
+            Assert.Equal((0.5f, 1.25f), (lo, hi));
+            QolPriceInfoRules.BaseRange(3, true, out lo, out hi);
+            Assert.Equal((0.65f, 1.1f), (lo, hi));
+        }
+
+        [Fact]
         public void The_longest_rated_line_is_twenty_characters()
         {
             Assert.Equal(20, "999.99 | ⋘ Ø999.99  ".Length);

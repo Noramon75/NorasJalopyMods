@@ -165,6 +165,9 @@ namespace NorasJalopyMods
             if (a.Length == 4 && a[1].ToLowerInvariant() == "drop") { return Drop(car, a[2], a[3]); }
             if (a.Length == 3 && a[1].ToLowerInvariant() == "xray") { return Xray(car, a[2].ToLowerInvariant() == "on"); }
             if (a.Length == 2 && a[1].ToLowerInvariant() == "physics") { return PhysicsReport(car); }
+            if (a.Length >= 3 && a[1].ToLowerInvariant() == "near" && a[2].ToLowerInvariant() == "show") { return NearShow(car, a.Length == 4 ? a[3] : null); }
+            if (a.Length == 3 && a[1].ToLowerInvariant() == "near" && a[2].ToLowerInvariant() == "hide") { return ColliderPaint.Clear() + " painted collider(s) cleared"; }
+            if (a.Length >= 2 && a.Length <= 3 && a[1].ToLowerInvariant() == "near") { return Near(car, a.Length == 3 ? a[2] : null); }
             if (a.Length == 3 && a[1].ToLowerInvariant() == "roll") { return Roll(car, a[2]); }
             if (a.Length == 4 && a[1].ToLowerInvariant() == "tyres") { return OneTyre(perf, a[2], a[3]); }
             if (a.Length >= 2 && a[1].ToLowerInvariant() == "sticker") { return Sticker(car, a.Length > 2 ? a[2] : ""); }
@@ -436,6 +439,75 @@ namespace NorasJalopyMods
             }
             if (bars.Length == 0) { sb.Append("\nno anti-roll bar"); }
             return sb.ToString();
+        }
+
+        // "car near [radius]": the solid colliders (no triggers) within radius units (default 15, at
+        // most 100) of the car's body, nearest first, at most NearLimit: the distance from the
+        // body's centre to the collider's bounds, its type and size, whether its object draws
+        // anything (an enabled renderer on the same object; "invisible" otherwise), a rigidbody
+        // (AI cars, items), its layer, and its path below the scene root. The car's own colliders
+        // and the mods' own objects are left out. For walls that stop the car without being seen.
+        const float NearDefault = 15f, NearMax = 100f;
+        const int NearLimit = 30;
+
+        static string Near(CarLogic car, string arg)
+        {
+            float radius = NearDefault;
+            if (arg != null && (!float.TryParse(arg, NumberStyles.Float, CultureInfo.InvariantCulture, out radius) || radius <= 0f || radius > NearMax))
+            {
+                return "car near [radius]: radius above 0 and at most " + Num(NearMax);
+            }
+            Rigidbody body = Scene.Body(car.transform);
+            if (body == null) { return "no car body"; }
+            Transform carRoot = body.transform.root;
+            Vector3 at = body.worldCenterOfMass;
+            var found = new List<KeyValuePair<float, Collider>>();
+            foreach (Collider c in Physics.OverlapSphere(at, radius))
+            {
+                if (c == null || c.isTrigger || c.transform.root == carRoot) { continue; }
+                if (c.transform.root.name.StartsWith("NorasJalopyMods", StringComparison.Ordinal)) { continue; }
+                found.Add(new KeyValuePair<float, Collider>(Vector3.Distance(at, c.ClosestPointOnBounds(at)), c));
+            }
+            found.Sort((x, y) => x.Key.CompareTo(y.Key));
+            var sb = new StringBuilder();
+            sb.Append(found.Count).Append(" solid collider(s) within ").Append(Num(radius)).Append(" of the car at ").Append(at.ToString("F1"));
+            for (int i = 0; i < found.Count && i < NearLimit; i++)
+            {
+                Collider c = found[i].Value;
+                Renderer r = c.GetComponent(typeof(Renderer)) as Renderer;
+                bool drawn = r != null && r.enabled;
+                Vector3 size = c.bounds.size;
+                sb.Append("\n").Append(Num(found[i].Key)).Append(": ").Append(c.GetType().Name)
+                  .Append(" ").Append(size.ToString("F1"))
+                  .Append(drawn ? ", drawn" : ", invisible")
+                  .Append(c.attachedRigidbody != null ? ", rigidbody " + c.attachedRigidbody.name : "")
+                  .Append(", layer ").Append(LayerMask.LayerToName(c.gameObject.layer))
+                  .Append(", ").Append(Path(c.transform));
+            }
+            if (found.Count > NearLimit) { sb.Append("\n... ").Append(found.Count - NearLimit).Append(" more"); }
+            return sb.ToString();
+        }
+
+        // "car near show [radius]": the invisible solid box colliders within radius (default 40)
+        // painted translucent red (ColliderPaint); "car near hide" removes the paint.
+        static string NearShow(CarLogic car, string arg)
+        {
+            float radius = 40f;
+            if (arg != null && (!float.TryParse(arg, NumberStyles.Float, CultureInfo.InvariantCulture, out radius) || radius <= 0f || radius > NearMax))
+            {
+                return "car near show [radius]: radius above 0 and at most " + Num(NearMax);
+            }
+            Rigidbody body = Scene.Body(car.transform);
+            if (body == null) { return "no car body"; }
+            int n = ColliderPaint.Paint(null, body.worldCenterOfMass, radius);
+            return n + " invisible solid box collider(s) within " + Num(radius) + " painted red (car near hide removes the paint)";
+        }
+
+        static string Path(Transform t)
+        {
+            string path = t.name;
+            for (Transform p = t.parent; p != null; p = p.parent) { path = p.name + "/" + path; }
+            return path;
         }
 
         // "car roll <seconds>": every 0.1 s the car's speed, its roll (degrees about its forward axis,

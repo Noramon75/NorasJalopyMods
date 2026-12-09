@@ -1,6 +1,6 @@
 # World
 
-Mods of the world around the car (`src/Game/World`): World info, Door icons, Open all doors, Scrapyard gate always works, No illegal goods, Stolen goods stay, Weather, Road, Fixed time of day, Longer view distance, "???", Fix: Home storage after a theft, and Fix: Gate stops opening when hit. Facts are derived from the code and the scene data of game 1.0.
+Mods of the world around the car (`src/Game/World`): World info, Weekdays, Door icons, Open all doors, Scrapyard gate always works, No illegal goods, Stolen goods stay, Weather, Road, Fixed time of day, Longer view distance, "???", Fix: Home storage after a theft, and Fix: Gate stops opening when hit. Facts are derived from the code and the scene data of game 1.0.
 
 ## World info
 
@@ -22,7 +22,7 @@ Wrecks: 1
 
 - Town: while the player is in a town, Region also names it and takes the country from it: `Region: Hungary, Letenye`, at home `Region: Germany, Berlin`. A town is a `Hub_CitySpawn` whose `countryHUBCode` is 1 (Dresden) to 6 (Istanbul); home is the part of Berlin with the `HomeLogic` (code 0 for the mod). The mod knows the town of the night (`RouteGenerator.startingEnvironment`, which `BedLogic` sets to the town slept in; `spawnedHub`, which the town sets when the game is loaded there), home (searched once per scene start), and the leg's destination (searched with the leg's crates and wrecks, see below). Each town's area is the rectangle around its origin, streets (`Hub_CitySpawn.roadTargets`), gate, and motel, widened by 30 units; home's around the origin of its part of Berlin, the bed, the car's and the uncle's start, the storage, the gate, and the start of the road (`HomeLogic.continueTarget`), since the way home ends at that origin, about 300 units from the courtyard. Outside every area Region shows the country only.
 - Region: the game counts `RouteGenerator.routeLevel` up when the player sleeps in a town on the way out (`BedLogic`), so it names the destination of the next leg, and that leg starts with the border at the town's exit. The mod therefore shows country `routeLevel - 1` until the border of the leg is crossed and `routeLevel` afterwards; the crossing is noted when a border gate opens with a route chosen (`BorderLogic.OpenGate`, the prefix of Automatic route selection, `QolInfoText.Crossed`), and a new level or direction resets it. On the way home it shows `routeLevel - 1`, as `Store.SetValues` prices the shops After loading a save the crossing is not known, so on a leg loaded after its border the previous country shows until the next border. Codes: 0 Germany, 1 Czechoslovakia, 2 Hungary, 3 Yugoslavia, 4 Bulgaria, 5 Turkey.
-- Economy: `RouteGenerator.economyState`, one value for the whole trip, `Random.Range(1, 6)`, so 1 to 5 (`GenerateMarketEconomies`). `RouteGenerator.Start` (every start of the game scene) loads the saved value when there is one and the route level is above 0, otherwise it rolls: so a new game (`MainMenuClickers` deletes the key) and every start at home (route level 0, including loading a save made at home) give a new value, while on the road it stays, also across loading and borders. It is saved with the game (`mainMenu.SaveData`, for example when sleeping). It selects the table of tiers per trade good in `Store.Set<Country>Values`: which good is not stocked, scarce and dear, or plentiful and cheap in the shops and petrol stations of the country ([trade-prices.md](../trade-prices.md)). The code gives no ranking of the levels, so the app's "?" help makes no claim about better or worse.
+- Economy: `RouteGenerator.economyState`, one value for the whole trip, `Random.Range(1, 6)`, so 1 to 5 (`GenerateMarketEconomies`). `RouteGenerator.Start` (every start of the game scene) loads the saved value when there is one and the route level is above 0, otherwise it rolls: so a new game (`MainMenuClickers` deletes the key) and every start at home (route level 0, including loading a save made at home) give a new value, while on the road it stays, also across loading and borders. It is saved with the game (`mainMenu.SaveData`, for example when sleeping). [Economy changes on Mondays](economy.md#economy-changes-on-mondays) keeps the saved value at home too and rolls it only when a Monday begins. It selects the table of tiers per trade good in `Store.Set<Country>Values`: which good is not stocked, scarce and dear, or plentiful and cheap in the shops and petrol stations of the country ([trade-prices.md](../trade-prices.md), tiers per country and state in [economy-states.md](../economy-states.md)). The code gives no ranking of the levels, so the app's "?" help makes no claim about better or worse.
 
 ### Route lines
 
@@ -40,6 +40,16 @@ A leg is the drive from one town (or home) to the next, chosen on the map page o
 
 - The counts of the lines Crates and Wrecks are drawn in the colours of Crate and wreck markers ([loot.md](loot.md#crate-and-wreck-markers)), whether that mod is on or not, as they name the kinds: crates yellow (`#ffd133`), locked crates light blue (`#59bfff`), wrecks orange (`#ff8026`); the overlay draws them as rich text (`GUIStyle.richText`) and its black shadow from the text without the colour tags.
 - Debug messages (yellow): at the top left as always; with the mod on they start below these lines. The corner shows the newest 10 messages. The overlay (`MessageOverlay`) exists without any message: `QolInfoText.Attach()` creates it at the start of the game scene, from the prefix on `RouteGenerator.Start` that Longer view distance already uses. The lines are rebuilt once per second from the Director's `RouteGenerator` (found by tag).
+
+## Weekdays
+
+Source: `src/Game/World/QolWeekdays.cs`, the weekday rule in `src/Game/World/QolWeekdays.Rules.cs`.
+
+- The game counts days, not weekdays: `Director.daysPassed` (saved as `daysPassed`) goes up by one with every sleep (`BedLogic`). `Director.UpdateDayUIText` writes it as "Day N" in the game's language (`ui_daydate_00` of the sheet `Inspector_UI`) into the label shown after waking (`dayUI1`) and into the travel book's day line (`RouteGenerator.mapDayText`, a `TextMesh`), after loading and after each sleep (again 2.5 s later). The language files have no weekday names; the game can also show day 0.
+- The mod (`Weekdays`, QoL > World) shows "Monday (Day 1)": day 1 is a Monday, the week repeats every 7 days, and day 0 is the Sunday before day 1. The names are English.
+- Screen: one line at the top right in the game scene, right-aligned, a little larger than the other overlay texts (font 20 against 16), drawn by the overlay of [World info](#world-info); in the views from outside the car the clock of [Camera views: instruments](car.md#camera-views-instruments) stands below it. The value is read from the Director at every draw.
+- Travel book: a component on the Director sets the day line to the same text once a second while the mod is on, so it stays after the game rewrites it, at 85 % of the game's character size (at full size a long line such as "Wednesday (Day 157)" reaches the page's right edge and the note symbol there); switched off, the line goes back to the game's text and size (the label `dayUI1`, which the game keeps equal). The text after waking stays the game's.
+- Display only: nothing in the game reads the weekday. The switch acts at once.
 
 ## Door icons
 
@@ -113,7 +123,7 @@ Game behavior behind the mod Weather, derived from the code of game 1.0.
 
 ### The mod
 
-- One switch per weather (sun, light rain, heavy rain, fog), all on by default; all on is the game's weather. At least one stays on. A switched-off weather is stored as `Weather.NoSun`, `Weather.NoLightRain`, `Weather.NoHeavyRain`, `Weather.NoFog` = 1 in `mods.ini`.
+- One switch per weather (sun, light rain, heavy rain, fog), all on by default; all on is the game's weather. At least one stays on. A switched-off weather is stored as `Weather.NoSun`, `Weather.NoLightRain`, `Weather.NoHeavyRain`, `Weather.NoFog` = 1 in `mods.ini`. While Time trial is on, all four stay on and cannot be switched off ([route.md](route.md#time-trial)).
 - `CheatWeather.Roll` sets new thresholds before the roll (`CheatWeatherRules`, `src/Game/World/CheatWeather.Rules.cs`): left-out weathers get an empty band, the allowed ones share the 101 rolls in the proportion the game gives them on this level, and the last allowed band ends at 100, so every roll matches. If no allowed weather has a share on this level (for example only heavy rain on the first level), they share the rolls equally.
 - Map icons, codes, and visuals agree because `SetWeather` compares with the same thresholds. Grip and tyre wear follow the weather as in the game.
 
@@ -131,7 +141,7 @@ Game behavior behind the mod Road, derived from the code of game 1.0.
 
 ### The mod
 
-- One switch per road quality (good, poor, bad), all on by default; all on is the game's roads. At least one stays on; Road and Weather are separate keep-one groups in the category World. A switched-off quality is stored as `Road.NoGood`, `Road.NoPoor`, `Road.NoBad` = 1 in `mods.ini`.
+- One switch per road quality (good, poor, bad), all on by default; all on is the game's roads. At least one stays on; Road and Weather are separate keep-one groups in the category World. A switched-off quality is stored as `Road.NoGood`, `Road.NoPoor`, `Road.NoBad` = 1 in `mods.ini`. While Time trial is on, all three stay on and cannot be switched off ([route.md](route.md#time-trial)).
 - `CheatRoad.Roll` sets new thresholds before the roll with `CheatWeatherRules.Thresholds` (bands good, poor, bad, the last ending at 100): left-out qualities get an empty band, the allowed ones share the 101 rolls in the proportion the game gives them on this level. Map icon, Route info, and the road agree, because the code of the roll is what the drive uses.
 
 ## Fixed time of day

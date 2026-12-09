@@ -250,7 +250,7 @@ namespace NorasJalopyMods
         // driving on), interact 16/17, drop 18/19, zoom 20/21, items 22-27 (item 1 to 3), crouch 28/29
         // (on foot). Interact, drop, zoom and the items work in every mode. Jump is not in the array
         // and stays at its default. Mouse names are not keyboard keys and are skipped.
-        static readonly string[] SlotNames =
+        internal static readonly string[] SlotNames =
         {
             "Walk forward", "Walk backward", "Strafe left", "Strafe right",
             "Accelerate", "Brake / reverse", "Steer left", "Steer right",

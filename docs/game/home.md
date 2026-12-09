@@ -1,12 +1,16 @@
 # Home
 
-Mods of the player's home in Berlin (`src/Game/Home`): Silent alarm clock and Laika shop in Berlin. Facts are derived from the code and the scene data of game 1.0.
+Mods of the player's home in Berlin (`src/Game/Home`): Silent alarm clock and Laika shop in Berlin; the home cabinets, which Laika fan ([economy.md](economy.md#laika-fan)) relies on. Facts are derived from the code and the scene data of game 1.0.
 
 ## Silent alarm clock
 
 Source: `src/Game/Home/SfxSilentAlarmClock.cs`, `src/Game/Home/SfxSilentAlarmClock.Patch.cs`.
 
 - Alarm clock: `AlarmClock.Start` starts the alarm (`AlarmGo`) on the clock at home unless the saved `alarmSilent` is set; it rings for 7 seconds or until the button is pressed, which saves `alarmSilent`. Silent alarm clock skips `AlarmGo`; nothing is saved, the button stays in its position.
+
+## The home cabinets
+
+- The garage of `StartingArea/LaikaStartBuilding` holds the tutorial's starter set as scene objects: `SparePartsCabinet` the seven starter parts (engine block, ignition coil, fuel tank, carburettor, air filter, water tank, battery, each in its holder) and `SpareTyresFuelStorage` four road tyres, a petrol can, two-stroke oil, a water bottle, and the car jack. After the tutorial (`Scene1_Logic.hasGivenTutorial`) the cabinets are opened at every scene start (`HomeTriggers.ForceTrigger`); no code removes their contents, so the set is there again at every load of the start area. Laika fan relies on it for the rebuild after a sale ([economy.md](economy.md#laika-fan)).
 
 ## Laika shop in Berlin
 
@@ -22,7 +26,7 @@ Game behavior and the mod Laika shop in Berlin (`LaikaBerlin`), derived from the
   The game never opens it. There is a second instance: the start area prefab that `SpawnContinue` spawns when the player drives home.
 - Buying in a Laika shop (`EngineComponentsCataloguePage.PurchaseGo`) takes the money through `Wallet` and spawns the goods at once at `Spawner_Parts/PartSpawner1..6` on the pallet in front of the shop; there is no van or delay. In Berlin that spot hangs 0.2 higher above the same pallet than in the town (1.14 against 0.94 above the building's origin).
 - Story flag: `UncleLogic.uncleGoneForever`, set in the night in Istanbul on the way out (`routeLevel` 5 until the wake-up there) and saved as `uncleStoryCompleted` on that wake-up (see [one-time-actions.md](../one-time-actions.md)). So the flag is proof of having been in Turkey. The game keeps no count of nights per town. The diary stamps (`stampSave0..5`, saved by `mainMenu.UnlockLetter` with the Steam achievements) need the player to click the letter in the uncle's briefcase, so the farewell letter in Istanbul is optional. The game therefore keeps no saved proof of having been in Turkey.
-- The mod is a three-way switch: closed (the game), after Turkey (`uncleGoneForever`), open (at once). `CheatLaikaBerlin.Attach` (called from `SceneStart.Attach`, no patch site of its own) adds `LaikaBerlinDriver` to the `RouteGenerator` object. Once a second it looks at `RouteGenerator.startingEnvironment`, and opens each new start area once when the condition holds:
+- The mod is a three-way switch: closed (the game), after Turkey (`uncleGoneForever`), open (at once). `CheatLaikaBerlin.Attach` (called from `SceneStart.Attach`, no patch site of its own) adds `LaikaBerlinDriver` to the `RouteGenerator` object. Once a second, at route level 0 or 1, it looks at every start area in the scene (roots with `HomeLogic`: the scene's own and the one `SpawnContinue` spawns when the player drives home; the game makes the spawned one `RouteGenerator.startingEnvironment` only at the next sleep there, so that field alone missed a home just arrived at by car), and opens each one once when the condition holds:
   - it unlocks the two front door leaves (the inner doors stay locked) and hides the plasterboard panels of the shop part (building z below 2);
   - it adds `LaikaBuilding` to the building with the shopkeeper, his mouth anchor, the speakers, and the town prefab's talking sounds, and activates the shopkeeper, so he greets and thanks as in town. The component's string fields that its constructor leaves null are set to "" as in a scene object: `DialogueCheck` takes a non-empty `dialogueConvoItem` for a running conversation, so the shopkeeper stayed silent before;
   - it clones the town catalogue (`LaikaBuilding/MagazineHolder/LaikaCatalogue`, found through `Resources.FindObjectsOfTypeAll`; full pages, so the other Laika shop mods apply) into the holder. Every public reference of the clone that still points into the prefab (the pages' `shop` and `spawnLocations`, `MagazineLogic.dropOffPoint`) is pointed at the object with the same path in Berlin, and the rest is logged;

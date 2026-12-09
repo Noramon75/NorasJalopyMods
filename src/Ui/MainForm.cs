@@ -78,6 +78,7 @@ namespace NorasJalopyMods.App
             // is not shown.
             var tabs = new TabControl { Dock = DockStyle.Fill };
             tabs.TabPages.Add(BuildGameTab());
+            tabs.TabPages.Add(BuildModTab());
             foreach (var page in modTabs.Build(tab => tab == ModTab.Cheats ? BuildOneTimeGroup() : null)) { tabs.TabPages.Add(page); }
             SetUpMusicSource();
 
@@ -137,7 +138,7 @@ namespace NorasJalopyMods.App
             var reset = IconButton(GlyphRewind, "Reset story");
             reset.Click += (s, e) => ResetStory();
             AddOneTimeAction(inner, reset, storyName, null,
-                "The button marks the reset; Apply does it. Then the uncle is back when the game is loaded next, and his story can be played again from home: the save is also put at home in Berlin, as the pause menu's \"save and return home\" does. The diary keeps its stamps. With Port to city the reset comes first, and the story starts again in the chosen town.\n\nThe changed save entries are backed up in the settings folder (save-backups).",
+                "The button marks the reset; Apply does it. Then the uncle is back when the game is loaded next, and his story can be played again from home: the save is also put at home in Berlin, as the pause menu's \"save and return home\" does. The diary keeps its stamps. With Port to city the reset comes first, and the story starts again in the chosen town.\n\nThe whole save is backed up in the settings folder (save-backups) before it changes.",
                 "Lets you play the uncle's story again from home: he is back and the game starts in Berlin. The diary keeps its stamps.");
 
             foreach (var town in CityPort.Towns) { portTown.Items.Add(town); }
@@ -145,7 +146,7 @@ namespace NorasJalopyMods.App
             var port = IconButton(GlyphLocation, "Port to city");
             port.Click += (s, e) => PortToCity();
             AddOneTimeAction(inner, port, portName, portTown,
-                "The button marks the port to the town in the list; Apply does it. When the game is loaded next, you wake up in that town's motel with the car in front, as after a night there, and the trip goes on away from home. Car, money, inventory, and diary stay; the uncle is there unless his story is over. Needs a save past the uncle's tutorial at home.\n\nThe letters of the towns skipped are not shown on this trip. The uncle's farewell comes in the night in Istanbul after a drive from Malko Tarnovo.\n\nAchievements: the story letters, the shop achievements of a country, and Purist can be earned without the whole trip.\n\nThe changed save entries are backed up in the settings folder (save-backups).",
+                "The button marks the port to the town in the list; Apply does it. When the game is loaded next, you wake up in that town's motel with the car in front, as after a night there, and the trip goes on away from home. Car, money, inventory, and diary stay; the uncle is there unless his story is over. Needs a save past the uncle's tutorial at home.\n\nThe letters of the towns skipped are not shown on this trip. The uncle's farewell comes in the night in Istanbul after a drive from Malko Tarnovo.\n\nAchievements: the story letters, the shop achievements of a country, and Purist can be earned without the whole trip.\n\nThe whole save is backed up in the settings folder (save-backups) before it changes.",
                 "Moves the save once to the town chosen: the game starts in its motel, with the car in front.");
 
             group.Controls.Add(inner);
@@ -159,7 +160,7 @@ namespace NorasJalopyMods.App
             button.Margin = new Padding(0, 0, 6, 0);
             tips.SetToolTip(button, button.AccessibleName);
             var warning = new Label { Text = ModTabs.WarningSign, AutoSize = true, Margin = new Padding(0, 7, 3, 0), ForeColor = Color.DarkGoldenrod, Cursor = Cursors.Help };
-            tips.SetToolTip(warning, "Changes your save game. The changed entries are backed up in the settings folder (save-backups).");
+            tips.SetToolTip(warning, "Changes your save game. The whole save is backed up in the settings folder (save-backups) first.");
             row.Controls.Add(button);
             // The action's name in the mods' name font, a little higher for its taller line.
             name.Font = modTabs.NameFont;
@@ -263,7 +264,9 @@ namespace NorasJalopyMods.App
                 }
                 return ported ? "Applied. The game starts in " + town + " when it is loaded next." : "Nothing was changed.";
             }
-            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            // SaveWriter refuses while Jalopy runs or when the save changed since it was read
+            // (InvalidOperationException); a failed write puts the files back (IOException).
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is InvalidOperationException)
             {
                 AppLog.Log(Level.Error, "one-time actions: the save could not be changed: " + e.Message);
                 MessageBox.Show(this, "The save could not be changed:\n" + e.Message, "One time actions", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -273,12 +276,13 @@ namespace NorasJalopyMods.App
 
         // Small icon buttons on the tab Game keep its rows the height of one text line;
         // the glyphs are from Segoe MDL2 Assets (Windows 10 and 11), the tooltip names the action.
-        const string GlyphSelect = "\uE70F";    // Edit
+        const string GlyphSelect = "\uE838";    // FolderOpen (choose another game folder)
         const string GlyphRestore = "\uE7A7";   // Undo
         const string GlyphOpen = "\uE8B7";      // Folder
         const string GlyphDelete = "\uE74D";    // Delete
         const string GlyphRewind = "\uEB9E";    // Rewind
         const string GlyphLocation = "\uE81D";  // Location
+        const string GlyphEditSave = "\uE70F";  // Edit (the save editor)
         internal const string GlyphPlaylist = "\uE90B";  // MusicInfo (Own radio music: choose a playlist)
         internal const string GlyphFolder = GlyphOpen;
         internal const string GlyphSearch = "\uE721";    // Search (Own radio music: read the source again)
@@ -340,38 +344,68 @@ namespace NorasJalopyMods.App
             return page;
         }
 
+        // The tab Game: the game, its files, and the save. The mod collection's own state is on the
+        // tab Mod.
         TabPage BuildGameTab()
         {
-            // AutoScroll: a scroll bar when the rows are taller than the page (larger Windows scaling,
-            // more tabs under Mods active), as the mod tabs have.
-            var page = new TabPage("Game") { Padding = new Padding(12), UseVisualStyleBackColor = true, AutoScroll = true };
-            var table = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 2 };
-            table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             var select = IconButton(GlyphSelect, "Select another game folder");
             select.Click += (s, e) => ChangeFolder();
             tips.SetToolTip(select, "Choose another Jalopy folder.");
             var openSaves = IconButton(GlyphOpen, "Open the save folder");
             tips.SetToolTip(openSaves, "Opens the folder with your save games in Explorer.");
             openSaves.Click += (s, e) => OpenFolder(AppPaths.SaveGameDir);
-            var openSettings = IconButton(GlyphOpen, "Open the settings folder");
-            tips.SetToolTip(openSettings, "Opens the folder with mods.ini and the backups in Explorer.");
-            openSettings.Click += (s, e) => OpenFolder(paths.Root);
-            // Order: the game and its files first, then what the app keeps;
-            // null marks the separator. Restore original sits at the backup it uses.
-            var rows = new (string Title, Control Value, string Tip, Button Action)?[]
+            var editSave = IconButton(GlyphEditSave, "Open the save editor");
+            tips.SetToolTip(editSave, "Shows the values of your save game and lets you change them.");
+            editSave.Click += (s, e) => OpenSaveEditor();
+            var saveActions = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
+            saveActions.Controls.Add(editSave);
+            saveActions.Controls.Add(openSaves);
+            return InfoTab("Game", new (string, Control, string, Control)?[]
             {
                 ("Game version", versionValue, "Identified by the SHA-256 of Assembly-UnityScript.dll; only game version 1.0 is supported.", null),
                 ("Steam", steamValue, "Build and branch from Steam's app manifest, for information.", null),
                 ("Game folder", folderValue, "The Jalopy folder the app works on (the one with Jalopy.exe).", select),
-                ("Save folder", savesValue, "The game's own save folder.", openSaves),
+                ("Save folder", savesValue, "The game's own save folder; the save editor shows and changes its values.", saveActions),
                 ("Game file", gameFileValue, "State of Jalopy_Data\\Managed\\Assembly-UnityScript.dll: original or patched for the mods.", null),
-                null,
+            });
+        }
+
+        // The save editor works on the game's save folder; editing needs a game folder identified
+        // as game 1.0 (its save values are the ones the editor knows).
+        void OpenSaveEditor()
+        {
+            using (var editor = new SaveEditorForm(AppPaths.SaveGameDir, paths.SaveBackupDir, game.Dir, game.State != DllState.Unsupported, Installer.GameRunning))
+            {
+                editor.ShowDialog(this);
+            }
+        }
+
+        // The tab Mod: what the mod collection installs and keeps. Restore original sits at the
+        // backup it uses.
+        TabPage BuildModTab()
+        {
+            var openSettings = IconButton(GlyphOpen, "Open the settings folder");
+            tips.SetToolTip(openSettings, "Opens the folder with mods.ini and the backups in Explorer.");
+            openSettings.Click += (s, e) => OpenFolder(paths.Root);
+            return InfoTab("Mod", new (string, Control, string, Control)?[]
+            {
                 ("Mod file", modFileValue, "NorasJalopyMods.Game.dll next to the game file, compared with the one that came with this app.", null),
                 ("Backup", backupValue, "The app's copies of the original game files, used by Restore original.", restoreButton),
                 ("Settings", settingsValue, "Folder with mods.ini (the mod selection the game reads at its start), app.ini, and the backups.", openSettings),
                 ("Mods active", modsValue, "Mods set differently from the game, per tab, as selected in the app now (Apply installs them). A mod with several settings counts once.", null),
-            };
+            });
+        }
+
+        // A tab of rows: each title in bold with its value below and an optional icon button on the
+        // right; null marks a separator line.
+        TabPage InfoTab(string text, (string Title, Control Value, string Tip, Control Action)?[] rows)
+        {
+            // AutoScroll: a scroll bar when the rows are taller than the page (larger Windows scaling,
+            // more tabs under Mods active), as the mod tabs have.
+            var page = new TabPage(text) { Padding = new Padding(12), UseVisualStyleBackColor = true, AutoScroll = true };
+            var table = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 2 };
+            table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             int r = 0;
             foreach (var entry in rows)
             {
@@ -481,15 +515,45 @@ namespace NorasJalopyMods.App
         void SelectionChanged()
         {
             if (updating) { return; }
+            ConfirmLocks();
             UpdateControls();
+        }
+
+        // A mod with ModInfo.Locks (Time trial) switched on, or Debug messages & logs switched off
+        // under it, while some of the mods it locks are on:
+        // Yes turns those off, No switches the mod off again. While it is on, UpdateControls keeps
+        // the locked ones blocked (ModCatalog.BlockReason).
+        void ConfirmLocks()
+        {
+            var current = Current();
+            foreach (var mod in Catalog.Mods.Where(m => m.Locks.Count > 0).ToList())
+            {
+                if (!current.IsActive(mod)) { continue; }
+                var on = Catalog.LockedOn(mod.Key, current.Selected, current.DebugMessages);
+                if (on.Count == 0) { continue; }
+                bool yes = MessageBox.Show(this, ModCatalog.LockQuestion(mod, on, 8), mod.Name, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
+                AppLog.Log(Level.Info, mod.Key + " switched on with " + string.Join(", ", on.Select(m => m.Key)) + ": " + (yes ? "those turned off" : "switched off again"));
+                updating = true;
+                if (yes) { foreach (var m in on) { SetOff(m); } } else { SetOff(mod); }
+                updating = false;
+                current = Current();
+            }
+        }
+
+        // A mod back to the game's behavior: the mods.ini key not set, or the first option.
+        void SetOff(ModInfo mod)
+        {
+            ModTabs.Choice choice;
+            if (choiceBoxes.TryGetValue(mod.Key, out choice)) { choice.SelectedIndex = 0; }
+            else if (boxes.ContainsKey(mod.Key)) { boxes[mod.Key].Checked = mod.Inverted; }
         }
 
         // All on unless all selectable ones are on already, then all off. Mods are switched one by
         // one, so a mod blocked by one switched on before stays off.
         void ToggleAll(List<string> keys)
         {
-            var current = Current().Selected;
-            bool allOn = keys.All(k => IsFullyOn(k) || Catalog.BlockReason(k, current) != null);
+            var current = Current();
+            bool allOn = keys.All(k => IsFullyOn(k) || Catalog.BlockReason(k, current.Selected, current.DebugMessages) != null);
             updating = true;
             foreach (string k in keys)
             {
@@ -501,11 +565,12 @@ namespace NorasJalopyMods.App
                     continue;
                 }
                 if (IsFullyOn(k)) { continue; }
-                bool free = (isChoice && choice.SelectedIndex > 0) || Catalog.BlockReason(k, Current().Selected) == null;
+                bool free = (isChoice && choice.SelectedIndex > 0) || Catalog.BlockReason(k, Current().Selected, debugBox.Checked) == null;
                 if (!free) { continue; }
                 if (isChoice) { choice.SelectedIndex = ModView.OnIndex(choice.Mod); } else { boxes[k].Checked = true; }
             }
             updating = false;
+            ConfirmLocks();
             UpdateControls();
         }
 
@@ -520,7 +585,7 @@ namespace NorasJalopyMods.App
                 if (!choiceBoxes.TryGetValue(k, out choice)) { continue; }
                 int index = ModView.PositionIndex(choice.Mod, position);
                 if (index < 0) { continue; }
-                if (index > 0 && choice.SelectedIndex == 0 && Catalog.BlockReason(k, Current().Selected) != null) { continue; }
+                if (index > 0 && choice.SelectedIndex == 0 && Catalog.BlockReason(k, Current().Selected, debugBox.Checked) != null) { continue; }
                 choice.SelectedIndex = index;
             }
             updating = false;
@@ -585,14 +650,14 @@ namespace NorasJalopyMods.App
                     tips.SetToolTip(e.Value, "Cannot be switched off: " + required);
                     continue;
                 }
-                string reason = KeySet(e.Value) ? null : Catalog.BlockReason(e.Key, current.Selected);
+                string reason = KeySet(e.Value) ? null : Catalog.BlockReason(e.Key, current.Selected, current.DebugMessages);
                 e.Value.Blocked = reason != null;
                 tips.SetToolTip(e.Value, Tip(mod, reason));
             }
             foreach (var e in choiceBoxes)
             {
                 var mod = e.Value.Mod;
-                string reason = e.Value.SelectedIndex > 0 ? null : mod.MusicSource && decoderMissing != null ? decoderMissing : Catalog.BlockReason(e.Key, current.Selected);
+                string reason = e.Value.SelectedIndex > 0 ? null : mod.MusicSource && decoderMissing != null ? decoderMissing : Catalog.BlockReason(e.Key, current.Selected, current.DebugMessages);
                 e.Value.Block(reason != null);
                 tips.SetToolTip(e.Value.Control, Tip(mod, reason));
             }
@@ -796,7 +861,7 @@ namespace NorasJalopyMods.App
             if (!GameNotRunning() || !Reinspect()) { return false; }
             var current = Current();
             // Checked again here in case the check boxes were changed by other means.
-            var violations = Catalog.Violations(current.Selected);
+            var violations = Catalog.Violations(current.Selected, current.DebugMessages);
             if (violations.Count > 0)
             {
                 AppLog.Log(Level.Warn, "Apply refused, mods cannot be combined: " + string.Join("; ", violations));

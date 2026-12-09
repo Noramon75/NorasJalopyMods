@@ -6,6 +6,7 @@ Mods of the Laika shop catalogue (`src/Game/LaikaDealer`): All extras in every L
 
 - The catalogue pages are `EngineComponentsCataloguePage`: 17 full pages in the town shops (`LaikaBuilding`, one per language plus a default; 7 extras and 33 paints and decals), 16 stub pages with 1 extra and no paints, and the page of the Laika shop in the start area (`StartingArea/LaikaStartBuilding`) with only 3 extras (roof rack, bull bar, mud guards) and no paints (scene data). The clipboard at home is not a Laika catalogue; it sells only storage (`HomeStorageClipboard`). At its start a page picks 3 extras (`prefabExtras`) and 4 paints and decals (`prefabPaintDecals`) at random, so the stock changes with every scene load.
 - `ExtrasGo` and `PaintDecalsGo` fill the first slots and hide the slots 4 to 7 (extras) or 5 to 7 (paints). The page has exactly seven slots (`componentTarget1..7`), so seven is the maximum for both lists; an eighth slot would need a new object. The shopping cart holds six items, so at most six can be bought per order.
+- Every price the page shows, adds up, checks against the wallet, and charges is `ObjectPickup.buyValue` of the offered prefab: the slots' prices (`ExtrasGo`, `PaintDecalsGo`, and `CataloguePagePurchaseRelay.UpdateState` for the engine parts), the receipt lines and the total (`AddToShoppingListExtras`, `AddToShoppingListPaintDecals`, `AddToShoppingList`, which sum `numTotalPrice` over the whole shopping list), and the order (`PurchaseGo` charges `numTotalPrice`). The prices are the same in every country and economy state; Part prices by economy ([economy.md](economy.md#part-prices-by-economy)) and the sales to the Laika fan ([economy.md](economy.md#laika-fan)) change that.
 - The tool rack is replaced by its next level when the car has level 1 or 2 (`ExtraUpgrades.toolRackLevel`); at level 3 the base tool rack is offered again.
 
 ## All extras in every Laika shop
@@ -28,7 +29,7 @@ Source: `src/Game/LaikaDealer/QolNoDoubleExtras.cs`, `src/Game/LaikaDealer/QolNo
 
 ## Hooks
 
-Postfix on the only `ret` of `SelectExtras`, `SelectPaintDecals`, `ExtrasGo`, and `PaintDecalsGo`: the picks are added with the same list moves as the game (the extra and its sprite from the library lists), the tool rack substitution is applied again to every pick, and the extra slots are filled as the game fills the visible ones (sprite, colour, header, description, price; the slot, its text, and its price are shown). Stub pages are left alone; every hook catches its exceptions and writes them to `output_log.txt`. Nothing changes prices, achievements, or the cart rules.
+Postfix on the only `ret` of `SelectExtras`, `SelectPaintDecals`, `ExtrasGo`, and `PaintDecalsGo`: the picks are added with the same list moves as the game (the extra and its sprite from the library lists), the tool rack substitution is applied again to every pick, and the extra slots are filled as the game fills the visible ones (sprite, colour, header, description, price; the slot, its text, and its price are shown). The price of an added slot is the one the catalogue charges, so with Part prices by economy ([economy.md](economy.md#part-prices-by-economy)) it is the changed price. Stub pages are left alone; every hook catches its exceptions and writes them to `output_log.txt`. These mods change no prices, achievements, or cart rules.
 
 ## Open
 

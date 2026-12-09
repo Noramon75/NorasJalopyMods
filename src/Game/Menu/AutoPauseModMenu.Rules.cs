@@ -158,9 +158,24 @@ namespace NorasJalopyMods
             if (required != null) { return "Cannot be switched off: " + required; }
             bool keySet = mod.HasOptions ? settings.IsActive(mod) : settings.Selected.Contains(mod.Key);
             if (keySet) { return null; }
-            string reason = catalog.BlockReason(mod.Key, settings.Selected);
+            string reason = catalog.BlockReason(mod.Key, settings.Selected, settings.DebugMessages);
             if (reason == null) { return null; }
             return (mod.Inverted ? "Cannot be switched off: " : "Not possible because ") + reason;
+        }
+
+        // The mods that a click setting this value turns off (ModInfo.Locks): the locked mods that are
+        // on, when the click switches the mod on; empty otherwise.
+        public static List<ModInfo> TurnedOff(ModCatalog catalog, ModInfo mod, ModSettings settings, string value)
+        {
+            if (mod.Locks.Count == 0 || settings.IsActive(mod)) { return new List<ModInfo>(); }
+            bool on = mod.HasOptions ? !string.Equals(value, mod.Options[0].Value, StringComparison.OrdinalIgnoreCase) : value == "1";
+            return on ? catalog.LockedOn(mod.Key, settings.Selected, settings.DebugMessages) : new List<ModInfo>();
+        }
+
+        // The status line's question before such a click: a second click on the mod is the yes.
+        public static string LockQuestion(ModInfo mod, IList<ModInfo> turnedOff)
+        {
+            return ModCatalog.LockQuestion(mod, turnedOff, 3) + " Click it again for yes.";
         }
 
         // Shown after the value when a change in the running game takes effect later than at once.

@@ -22,6 +22,10 @@ namespace NorasJalopyMods
                 {
                     if (!keys.Contains(c.OtherKey)) { throw new ArgumentException($"{m.Key}: unknown conflict {c.OtherKey}"); }
                 }
+                foreach (var l in m.Locks)
+                {
+                    if (!keys.Contains(l)) { throw new ArgumentException($"{m.Key}: unknown locked mod {l}"); }
+                }
                 foreach (var r in m.Requires)
                 {
                     if (!keys.Contains(r)) { throw new ArgumentException($"{m.Key}: unknown requirement {r}"); }
@@ -78,8 +82,10 @@ namespace NorasJalopyMods
             return result;
         }
 
-        // Why the mod cannot be selected together with the current selection, or null.
-        public string BlockReason(string key, ICollection<string> selected)
+        // Why the mod cannot be selected together with the current selection, or null. debug:
+        // "Debug messages & logs" is on, which lifts every ModInfo.Locks (so a locking mod can be
+        // tested together with the mods it locks); the same for LockedBy, LockedOn, and Violations.
+        public string BlockReason(string key, ICollection<string> selected, bool debug = false)
         {
             var mod = Find(key);
             if (mod == null) { return null; }
@@ -97,7 +103,36 @@ namespace NorasJalopyMods
                     if (string.Equals(c.OtherKey, key, StringComparison.OrdinalIgnoreCase)) { return c.Reason; }
                 }
             }
+            var locker = LockedBy(key, selected, debug);
+            if (locker != null) { return LockReason(locker); }
             return null;
+        }
+
+        // The selected mod that locks this one (ModInfo.Locks), or null.
+        public ModInfo LockedBy(string key, ICollection<string> selected, bool debug = false) =>
+            debug ? null : Mods.FirstOrDefault(m => selected.Contains(m.Key) && m.Locks.Contains(key, StringComparer.OrdinalIgnoreCase));
+
+        static string LockReason(ModInfo locker) => locker.Name + " is on.";
+
+        // The selected mods that switching this one on turns off (its ModInfo.Locks), in the
+        // catalog's order.
+        public List<ModInfo> LockedOn(string key, ICollection<string> selected, bool debug = false)
+        {
+            var mod = Find(key);
+            if (mod == null || debug) { return new List<ModInfo>(); }
+            return Mods.Where(m => selected.Contains(m.Key) && mod.Locks.Contains(m.Key, StringComparer.OrdinalIgnoreCase)).ToList();
+        }
+
+        // The question before a mod with ModInfo.Locks is switched on while some of them are set
+        // (the app's dialog and the in-game menu's status line; names listed up to maxNames). An
+        // inverted switch is set when it shows off (Weather: Sun off), so the question speaks of
+        // the default, not of on and off.
+        public static string LockQuestion(ModInfo mod, IList<ModInfo> turnedOff, int maxNames)
+        {
+            string names = turnedOff.Count <= maxNames
+                ? string.Join(", ", turnedOff.Select(m => m.Inverted ? m.Name + " off" : m.Name).ToArray())
+                : turnedOff.Count + " mods";
+            return "Some mods have to be at their default for " + mod.Name + " (changed now: " + names + "). Turn on " + mod.Name + " and reset those mods?";
         }
 
         IEnumerable<ModInfo> KeepOneGroup(ModInfo mod) => Mods.Where(m => m.KeepOne != null && m.Category == mod.Category && m.KeepOne == mod.KeepOne);
@@ -113,9 +148,10 @@ namespace NorasJalopyMods
             return null;
         }
 
-        // Every pair of selected mods that conflict, as "<name> + <name>: <reason>", and every
+        // Every pair of selected mods that conflict or of which one locks the other, as
+        // "<name> + <name>: <reason>", and every
         // keep-one group that is selected completely, as "<category>: <reason>".
-        public IList<string> Violations(ICollection<string> selected)
+        public IList<string> Violations(ICollection<string> selected, bool debug = false)
         {
             var result = new List<string>();
             foreach (var first in Mods.Where(m => m.KeepOne != null).GroupBy(m => m.Category + "\n" + m.KeepOne).Select(g => g.First()))
@@ -128,6 +164,10 @@ namespace NorasJalopyMods
                 foreach (var c in m.Conflicts)
                 {
                     if (selected.Contains(c.OtherKey)) { result.Add($"{m.Name} + {Find(c.OtherKey).Name}: {c.Reason}"); }
+                }
+                foreach (var l in debug ? new List<string>() : m.Locks)
+                {
+                    if (selected.Contains(l)) { result.Add($"{m.Name} + {Find(l).Name}: {Find(l).Name} has to be off while {m.Name} is on."); }
                 }
                 foreach (var r in m.Requires)
                 {
@@ -147,8 +187,10 @@ namespace NorasJalopyMods
             QolDoorIconsInfo.Info,
             QolLootMarkersInfo.Info,
             QolInfoTextInfo.Info,
+            QolWeekdaysInfo.Info,
             QolExtraButtonsInfo.Info,
             QolMirrorPositionInfo.Info,
+            QolKeepCockpitInfo.Info,
             QolCloseBootAndBonnetInfo.Info,
             QolCloseDoorsInfo.Info,
             QolLaikaDriverInfo.Info,
@@ -195,6 +237,8 @@ namespace NorasJalopyMods
             FixPadClickInfo.Info,
             FixEmptyCrateInfo.Info,
             FixGateOpeningInfo.Info,
+            FixUncleHomeInfo.Info,
+            FixBerlinWallInfo.Info,
             QolAutoDialogsInfo.Info,
             QolNoDialogsInfo.Infos[0],
             QolNoDialogsInfo.Infos[1],
@@ -207,6 +251,7 @@ namespace NorasJalopyMods
             QolSlopeAssistInfo.Info,
             QolMinUphillSpeedInfo.Info,
             QolLessTippingInfo.Info,
+            QolNoTippingInfo.Info,
             QolNoHandbrakeStoppieInfo.Info,
             QolAutoIgnitionInfo.Info,
             QolUncleRidesAlongInfo.Info,
@@ -229,9 +274,15 @@ namespace NorasJalopyMods
             QolAutoRouteInfo.Info,
             QolRouteInfoInfo.Info,
             QolRerollRoutesInfo.Info,
+            QolTimeTrialInfo.Info,
             QolAutobahnTrafficInfo.Info,
             QolBorderDriveOnInfo.Info,
             EcoMoneyCentsInfo.Info,
+            EcoFuelPriceInfo.Info,
+            EcoPartPricesInfo.Info,
+            EcoNarrowTradeInfo.Info,
+            EcoMondayEconomyInfo.Info,
+            EcoLaikaFanInfo.Info,
             CheatInfiniteMoneyInfo.Info,
             CheatShopsBuyEverythingInfo.Info,
             CheatMotelGuestMoneyInfo.Info,
@@ -273,6 +324,7 @@ namespace NorasJalopyMods
             GfxViewDistanceInfo.Info,
             GfxNoCarParticlesInfo.Info,
             GfxRemoveBackSeatBundleInfo.Info,
+            GfxCentredRouteMarksInfo.Info,
             SfxSilentAlarmClockInfo.Info,
             SfxMotelNeighboursInfo.Info,
             SfxMenuRevvingInfo.Info,

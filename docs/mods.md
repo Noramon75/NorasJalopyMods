@@ -24,6 +24,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | [Fix: Oil mix when skipping the tutorial](game/menu.md#fix-oil-mix-when-skipping-the-tutorial) | a new game started with Skip Tutorial gets the optimal oil mix in the tank, not the rich one |
 | [Fix: Original carburettor in the save](game/car.md#fix-original-carburettor-in-the-save) | the carburettor keeps whether it is the car's original part after loading, as the other parts do (counts for the Purist achievement) |
 | [Fix: Removed tyres in the save](game/car.md#fix-removed-tyres-in-the-save) | a tyre taken off the car stays off after loading (the car stands on bricks there); the game puts a new one back |
+| [Fix: Uncle back at home after the story](game/uncle.md#fix-uncle-back-at-home-after-the-story) | after the story the uncle stays gone when the player drives home or sleeps at home; the game puts him back in front of the garage, where he stands without a word |
 | [Fix: Statistics and parts kept by a new game](game/menu.md#fix-statistics-and-parts-kept-by-a-new-game) 🏆 | a new game starts with empty statistics, a cleaning counter of zero, no original-part flags, and a new licence plate; the game keeps those of the old game (green trophy: Proud Owner, Purist) |
 
 #### Car, driving, and parts
@@ -66,6 +67,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | [Fix: Error in wreck generation](game/loot.md#wrecks-fully-stocked-wrecks-fix-error-in-wreck-generation) | about one wreck in 16 no longer loses its tyres and licence plate to a game error |
 | [Fix: Gate stops opening when hit](game/world.md#fix-gate-stops-opening-when-hit) | a gate that is opening keeps opening to the end when the car or an object hits it; the game stops it where it is |
 | [Fix: Heavy rain on route 2 and in Turkey](game/route.md#fix-heavy-rain-on-route-2-and-in-turkey) | heavy rain on the second route is real weather and not only the map icon, and the last legs in Turkey no longer leave rolls 96 to 100 without weather |
+| [Fix: Invisible wall before Berlin](game/route.md#fix-invisible-wall-before-berlin) | the median at the last roundabout before Berlin on the way home starts where its rail can be seen; the game lets it start about 20 units earlier, invisible, right at the roundabout's exit, where it stops the car or forces it onto the oncoming side |
 | [Fix: No traffic at density Low](game/route.md#fix-no-traffic-at-density-low) | at the AI traffic density Low a road piece in Germany and Hungary gets none or one AI car instead of always none |
 | [Fix: Roof rack baskets for the Bootlegger achievement](game/border.md#fix-roof-rack-baskets-for-the-bootlegger-achievement) 🏆 | wine in baskets on the roof rack counts for the Bootlegger achievement, and wine in the boot's baskets counts once; the game counts the boot's baskets twice and never the roof's (green trophy: Bootlegger) |
 | [Fix: Roof rack baskets in the border search](game/border.md#fix-roof-rack-baskets-in-the-border-search) | the border search looks into the baskets on the roof rack and counts the baskets in the boot once; the game searches the boot's baskets twice (twice the fine) and never the roof's |
@@ -90,6 +92,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | [Close doors when driving off](game/car.md#close-boot-and-bonnet-when-driving-off-close-doors-when-driving-off) | releasing the handbrake closes the driver's and passenger's door |
 | [Horn never breaks](game/car.md#horn-never-breaks) 🏆 | the horn sounds as long as it is held and never burns out (red trophy: Hear me Roar) |
 | [Insert the key when getting in](game/car.md#insert-the-key-when-getting-in) | sitting down in the driver's seat puts the key into the ignition, without starting the engine |
+| [Keep cockpit settings](game/car.md#keep-cockpit-settings) | the windows, the wing mirror, the rear-view mirror, and both sun visors stay as you left them over night |
 | [Laika driver](game/car.md#laika-driver) | a Laika driver sits in the driver's seat while you sit in the car (or only in the view from behind the car), hands in his lap and on the steering wheel while driving |
 | [Map distance on odometer](game/car.md#map-distance-on-odometer) | a route adds about its map distance to the odometer |
 | [No battery drain while the engine runs](game/car.md#no-battery-drain-while-the-engine-runs) ⚔ | no drain while the engine runs; not together with Unlimited battery charge |
@@ -119,6 +122,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | [Less slope braking](game/driving.md#less-slope-braking) ⚠ ⚔ | uphill up to half again as much power; flat top speed unchanged; not together with High acceleration |
 | [Minimum uphill speed](game/driving.md#minimum-uphill-speed) ⚠ ⚔ | below 30 km/h up to twice the power uphill; not together with High acceleration |
 | [Less tipping in fast bends](game/driving.md#less-tipping-in-fast-bends) | the car rolls over less easily: beyond a lean of 5 degrees against the road it is held back about its long axis; speed, acceleration, and steering unchanged |
+| [No tipping](game/driving.md#no-tipping) | the car never rolls over in a bend: beyond a lean of 5 degrees against the road it leans no further; not together with Less tipping in fast bends |
 | [No handbrake stoppie](game/driving.md#no-handbrake-stoppie) | pulling the handbrake at speed no longer tips the car onto its nose: while it stops, it is held level with the road; the stop itself unchanged |
 
 ### Items
@@ -165,6 +169,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | [More traffic on the German Autobahn](game/route.md#more-traffic-on-the-german-autobahn) | on the roads through Germany the AI traffic density gives more cars per road piece: low 1-3, medium 2-6, high 3-9, max 4-12 |
 | [Reroll routes](game/route.md#reroll-routes) | a die in the travel book rolls the three routes anew while none is chosen, also in Berlin and Istanbul |
 | [Route info](game/route.md#route-info) | a white text for 6 seconds names the automatically chosen route: length, stop, weather, road |
+| [Time trial](game/route.md#time-trial) | after the story every leg is timed: the running time at the top, the best time per leg and length (from, to, length; with the weather, road, and traffic of the run that set it) kept for all saves and shown under each route in the travel book and on six records spreads of the book, one per leg, between the stats and the stamps; the mods that make the car faster are turned off and locked while it is on, and Weather and Road stay at the game's own |
 
 ### Shops
 
@@ -190,6 +195,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 |---|---|
 | [Door icons](game/world.md#door-icons) | an exit sign marks every door that can be opened |
 | [World info](game/world.md#world-info) | region (and the town you are in), economy level, and the current route (length, road, petrol stations, scrapyards, crates, wrecks) at the top left, above the debug messages |
+| [Weekdays](game/world.md#weekdays) | the weekday with the day, such as "Monday (Day 1)", at the top right and in the travel book; day 1 is a Monday |
 
 ## Economy
 
@@ -198,6 +204,11 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | Mod | What it does |
 |---|---|
 | [Money with cents](game/economy.md#money-with-cents) ⚔ | the wallet keeps the cents of every purchase and sale and shows two decimals, instead of rounding each payment to whole units; not together with Infinite money |
+| [Fuel price by economy](game/economy.md#fuel-price-by-economy) | a litre of fuel costs 0.50 to 2.00 by the country and the trip's economy instead of 1.00 everywhere; the price board above the station shows that price, the pump's price wheels and the till show the amount with cents; needs Money with cents |
+| [Part prices by economy](game/economy.md#part-prices-by-economy) | the Laika catalogue's parts and extras cost 0.8 to 1.75 times their price by the shop's country and the trip's economy, rounded to whole numbers; paints and decals keep their price; needs Money with cents |
+| [Laika fan](game/economy.md#laika-fan) | after the story a fan by the bins next to the Laika shop in Berlin offers to buy the Laika for half the value of its parts (original ones count nothing) and extras; a sale saves, empties the car to a fresh Laika (parts and tyres from the home cabinets, extras gone, door dented, paint reset, cargo lost) and wakes you at home; every sale makes the catalogue's parts and extras dearer by half their price |
+| [Narrower trade prices](game/economy.md#narrower-trade-prices) | every buy and sell range of the trade goods keeps its middle 60 % in every country and economy: each end moves a fifth of the range towards the middle; Price ratings rate against the narrowed ranges; needs Money with cents |
+| [Economy changes on Mondays](game/economy.md#economy-changes-on-mondays) | the economy level is rolled for a new game and when a Monday begins (day 1, 8, 15, …; always a different level), not at every start at home; a save keeps its level |
 
 ## Cheat
 
@@ -302,6 +313,12 @@ Buttons at the end of the tab, not mods: they change the save once.
 |---|---|
 | [Hide back seat bundle](game/decorations.md#hide-back-seat-bundle) | hides the covered bundle on the back seat |
 
+### Route
+
+| Mod | What it does |
+|---|---|
+| [Route marks on the titles](game/route.md#route-marks-on-the-titles) | in the travel book the red circle of the chosen route and the red crosses of the others sit on the route titles instead of beside them |
+
 ### World
 
 | Mod | What it does |
@@ -354,3 +371,5 @@ Known limitations:
 - Extra key bindings: running up the stairs at the beach does not work (running down does).
 
 [Trade good prices](trade-prices.md): price ranges of the six trade goods per country and economy state, derived from the game code.
+
+[Economy states](economy-states.md): the tier of every trade good per country and economy state, and where each good is cheap and where it sells.

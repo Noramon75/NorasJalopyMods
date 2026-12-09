@@ -6,7 +6,7 @@ using UnityEngine;
 namespace NorasJalopyMods
 {
     // Debug console: the named places of "pos set" (tp) "player|car <place>" beyond the ones DevCommands knows
-    // (gate, bridge, border, segment, track): the shops and the motel in the town, the home door in Berlin,
+    // (gate, bridge, border, segment, track): the shops and the motel in the town, the home door and the Laika fan in Berlin,
     // the leg's stop-off, a wreck or a crate of the leg, and the town ahead. Every place is found
     // by its scripts in the spawned scene, not by the prefab fields of Hub_CitySpawn (those are
     // prefabs; the spawned buildings are their clones).
@@ -22,7 +22,7 @@ namespace NorasJalopyMods
     // StopOffs). Distances are game units (about 2.5 per metre).
     internal static class DevPlaces
     {
-        internal static readonly string[] Names = { "laika", "store", "petrol", "motel", "music", "home", "stop", "wreck", "crate", "destination", "dirt", "grass" };
+        internal static readonly string[] Names = { "laika", "store", "petrol", "motel", "music", "home", "stop", "wreck", "crate", "destination", "dirt", "grass", "fan" };
         // A dirt or grass surface for the dust test must give this much straight room (units).
         const float SurfaceLength = 40f;
         // The player's distance from a wreck or crate, and the car's from a wreck, beyond its own size.
@@ -68,6 +68,8 @@ namespace NorasJalopyMods
                 case "dirt":
                 case "grass":
                     return Surface(place == "dirt", from, ref target, ref heading, ref note, ref error);
+                case "fan":
+                    return DevFan.Place(who, out target, out face, out note, out error);
             }
             error = "no place " + place;
             return false;

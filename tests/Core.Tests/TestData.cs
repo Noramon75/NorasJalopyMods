@@ -14,6 +14,11 @@ namespace NorasJalopyMods.Core.Tests
         public static string GameManaged => Path.GetFullPath(Metadata("GameManaged"));
         public static string OriginalDll => Path.Combine(GameManaged, PatchInfo.GameDllName);
         public static string ModAssembly => Path.GetFullPath(Metadata("ModAssembly"));
+        // Local copies of save folders (SaveSamples), read only.
+        public static string SaveSamples => Path.GetFullPath(Metadata("SaveSamples"));
+
+        // A game folder of game 1.0 (GameFolder), for the reads of its data files; read only.
+        public static string GameFolder => Path.GetFullPath(Metadata("GameFolder"));
         // The game's original Jalopy_Data/Mono/mono.dll and the rebuilt runtime (GameMono, MonoRuntime).
         public static string OriginalMono => Path.GetFullPath(Metadata("GameMono"));
         public static string MonoRuntime => Path.GetFullPath(Metadata("MonoRuntime"));

@@ -92,7 +92,7 @@ namespace NorasJalopyMods
             others.Remove(mod.Key);
             if (active)
             {
-                string blocked = catalog.BlockReason(mod.Key, others);
+                string blocked = catalog.BlockReason(mod.Key, others, DebugMessages);
                 if (blocked != null) { return blocked; }
                 foreach (var r in mod.Requires) { selected.Add(r); }
                 // A required fix brings all fixes (ModCatalog.FixKeys).
@@ -104,10 +104,26 @@ namespace NorasJalopyMods
                 string required = catalog.RequiredBy(mod.Key, changed);
                 if (required != null) { return required; }
             }
-            var violations = catalog.Violations(changed.Selected);
+            var violations = catalog.Violations(changed.Selected, DebugMessages);
             if (violations.Count > 0) { return violations[0]; }
             result = changed;
             return null;
+        }
+
+        // As With, but a mod with ModInfo.Locks switched on first turns off the locked mods that are
+        // on (the answer Yes to ModCatalog.LockQuestion).
+        public string WithLockedOff(ModCatalog catalog, string key, string value, out ModSettings result)
+        {
+            result = null;
+            ModSettings current = this;
+            foreach (var locked in catalog.LockedOn(key, Selected, DebugMessages))
+            {
+                ModSettings next;
+                string refused = current.With(catalog, locked.Key, "0", out next);
+                if (refused != null) { return refused; }
+                current = next;
+            }
+            return current.With(catalog, key, value, out result);
         }
 
         // Every fix on or off ("1"/"0" as for an on/off mod), checked by the catalog's rules.
@@ -126,7 +142,7 @@ namespace NorasJalopyMods
                 var others = new HashSet<string>(selected.Concat(Choices.Keys), StringComparer.OrdinalIgnoreCase);
                 foreach (string k in catalog.FixKeys)
                 {
-                    string blocked = catalog.BlockReason(k, others);
+                    string blocked = catalog.BlockReason(k, others, DebugMessages);
                     if (blocked != null) { return blocked; }
                 }
                 foreach (string k in catalog.FixKeys) { selected.Add(k); foreach (var r in catalog.Find(k).Requires) { selected.Add(r); } }
@@ -140,7 +156,7 @@ namespace NorasJalopyMods
                     if (required != null) { return required; }
                 }
             }
-            var violations = catalog.Violations(changed.Selected);
+            var violations = catalog.Violations(changed.Selected, DebugMessages);
             if (violations.Count > 0) { return violations[0]; }
             result = changed;
             return null;

@@ -12,19 +12,26 @@ namespace NorasJalopyMods
         public static void Attach(RouteGenerator rg)
         {
             Start("world info", () => QolInfoText.Attach());
+            Start("weekdays", () => QolWeekdays.Attach(rg));
             Start("fixed time", () => GfxFixedTime.Attach(rg));
             Start("laika berlin", () => CheatLaikaBerlin.Attach(rg));
+            Start("laika fan", () => EcoLaikaFan.Attach(rg));
+            Start("fuel price boards", () => EcoFuelPrice.Attach(rg));
+            Start("monday economy log", () => EcoMondayEconomy.Attach(rg));
             // Before the Mini Laika, which copies the car's lenses as they are then.
             Start("repaired headlights", () => QolHeadlightRepair.Attach());
             Start("mini laika", () => AutoMiniLaika.Attach(rg));
             Start("boot sticker", () => AutoBootSticker.Attach(rg));
             Start("close map", () => QolCloseMapAfterRoute.Attach(rg));
             Start("reroll routes", () => QolRerollRoutes.Attach(rg));
+            Start("time trial", () => QolTimeTrial.Attach(rg));
             Start("no tilt in mid-air", () => CheatNoAirTilt.Attach());
             Start("less tipping", () => QolLessTipping.Attach());
             Start("no handbrake stoppie", () => QolNoHandbrakeStoppie.Attach());
             Start("laika driver", () => QolLaikaDriver.Attach());
             Start("uncle rides along", () => QolUncleRidesAlong.Attach());
+            Start("uncle home fix", () => FixUncleHome.Attach(rg));
+            Start("berlin wall fix", () => FixBerlinWall.Attach(rg));
             Start("no particles from the car", () => GfxNoCarParticles.Attach());
             Start("view distance", () => GfxViewDistance.Attach());
             Start("pause layout", () => AutoPauseLayout.Attach());

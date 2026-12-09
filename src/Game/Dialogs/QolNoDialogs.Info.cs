@@ -42,7 +42,7 @@ namespace NorasJalopyMods
             new ModInfo
             {
                 Key = ModKeys.NoDialogsLaikaDealer, Name = "No dialogs: Laika dealer", Tab = ModTab.QualityOfLife, Category = "Dialogs",
-                Description = "The Laika dealer's lines are not shown or heard.",
+                Description = "The Laika dealer's lines are not shown or heard, nor the Laika fan's offer line.",
                 Applies = ModApplies.Now,
             },
         };

@@ -1,6 +1,6 @@
 # Driving
 
-Mods of the car's driving physics (`src/Game/Driving`): Less slope braking, Minimum uphill speed, Less tipping in fast bends, No handbrake stoppie, High acceleration, and No tilt in mid-air. Facts are derived from the code and the scene data of game 1.0. These are mods made for driving, as the project rules require; with them off, the game drives as before. The odometer and the ignition are in [car.md](car.md).
+Mods of the car's driving physics (`src/Game/Driving`): Less slope braking, Minimum uphill speed, Less tipping in fast bends, No tipping, No handbrake stoppie, High acceleration, and No tilt in mid-air. Facts are derived from the code and the scene data of game 1.0. These are mods made for driving, as the project rules require; with them off, the game drives as before. The odometer and the ignition are in [car.md](car.md).
 
 ## Slopes in the game
 
@@ -38,6 +38,12 @@ Source: `src/Game/Driving/QolLessTipping.cs`, `src/Game/Driving/QolLessTipping.I
 
 - The car's body (`FrameHolder`, mass 2400) has its centre of mass at about (0, -1.52, 1.25) in its own space, below the wheels' centres (-1.11, radius 0.55); there is no anti-roll bar (`Antiroll_Bar` is not on the car), and the springs (9000, damper 100, travel 0.18) rest on their stops under the body's weight. The wheels' sideways friction curve keeps rising past its extremum (extremum 450 at the front and 150 at the rear at slip 5, asymptote 1000 at slip 10, stiffness 1.65), so the harder the car slides sideways, the harder the wheels pull. Steering with the throttle held near top speed (above about 140 km/h with High acceleration) lifts the inner wheels and rolls the car over; steering alone, without throttle, leans it by about 5 degrees.
 - Less tipping in fast bends (`LessTipping`): a component on the car's rigidbody, attached from `SceneStart.Attach` for every game scene (no patch site of its own) and active while the switch is on, so it applies at once. Each physics step it takes the road's up as the mean ground normal of the wheels that touch it (`WheelCollider.GetGroundHit`), and the car's roll as the angle from it to the car's up about the car's long axis. Up to 5 degrees nothing happens. Beyond, an angular acceleration about the long axis holds the roll back: 60 rad/s² per radian beyond the limit, plus 8 times the roll speed while the car rolls further out, at most 25 rad/s² (`QolLessTippingRules`). A banked road or a slope is not taken for roll. Without ground contact nothing is done, so a car on its side is not turned back up. Speed, acceleration, and steering stay the game's; the car still slides when it is steered too hard.
+
+## No tipping
+
+Source: `src/Game/Driving/QolNoTipping.cs`, `src/Game/Driving/QolNoTipping.Info.cs`, `src/Game/Driving/QolNoTipping.Rules.cs`.
+
+- No tipping (`NoTipping`): the firm variant of Less tipping in fast bends, run by the same component on the car's rigidbody (`QolLessTipping`, attached for every game scene), so it also applies at once; the two cannot be on together. The road's up and the roll are found as there, with the same limit of 5 degrees. Beyond it, each physics step takes out the whole roll speed about the long axis that rolls the car further out (`QolNoTippingRules.OutwardRate`), so the roll cannot grow, and pulls it back towards the limit with 60 rad/s² per radian beyond it, at most 60 rad/s², without Less tipping's damping. Without ground contact nothing is done, so a car already on its side or in the air is left alone. Speed, acceleration, and steering stay the game's; the car still slides when it is steered too hard.
 
 ## No handbrake stoppie
 

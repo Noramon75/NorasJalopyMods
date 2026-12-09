@@ -317,11 +317,28 @@ namespace NorasJalopyMods
             if (go == null) { return; }
             GameObject root = go.transform.root.gameObject;
             foreach (Town known in towns) { if (known.Root == root) { return; } }
-            var points = new List<float[]>();
-            Add(points, root.transform);
             int code;
+            QolInfoTextRules.Area area = TownArea(root, out code);
+            if (area == null) { return; }
+            towns.Add(new Town { Root = root, Code = code, Area = area });
+            Log(Level.Debug, "world info: town " + InfoStrings.Town(code) + " at " + area);
+        }
+
+        // The ground area of the town or home that go belongs to (the rule above Note), with its
+        // code (InfoStrings.Town: 0 home, 1 Dresden .. 6 Istanbul); null for anything else. Time
+        // trial takes the start and end of its legs from it.
+        // homeOnly: Berlin's area without the origin of home's part and its continue target (the
+        // end of the road from Dresden), so it covers only the house, the garage, and the gate
+        // (Time trial's line there lies just before the garage, not at the road's end).
+        internal static QolInfoTextRules.Area TownArea(GameObject go, out int code, bool homeOnly = false)
+        {
+            code = InfoStrings.NoTown;
+            if (go == null) { return null; }
+            GameObject root = go.transform.root.gameObject;
+            var points = new List<float[]>();
             var hub = root.GetComponentInChildren(typeof(Hub_CitySpawn)) as Hub_CitySpawn;
             var home = hub == null ? root.GetComponentInChildren(typeof(HomeLogic)) as HomeLogic : null;
+            if (!(homeOnly && home != null)) { Add(points, root.transform); }
             if (hub != null)
             {
                 code = hub.countryHUBCode;
@@ -337,13 +354,10 @@ namespace NorasJalopyMods
                 Add(points, home.uncleStartLoc);
                 Add(points, home.homeStorageLoc);
                 Add(points, home.gateObj);
-                Add(points, home.continueTarget);
+                if (!homeOnly) { Add(points, home.continueTarget); }
             }
-            else { return; }
-            QolInfoTextRules.Area area = QolInfoTextRules.Around(points, QolInfoTextRules.TownMargin);
-            if (area == null) { return; }
-            towns.Add(new Town { Root = root, Code = code, Area = area });
-            Log(Level.Debug, "world info: town " + InfoStrings.Town(code) + " at " + area);
+            else { return null; }
+            return QolInfoTextRules.Around(points, QolInfoTextRules.TownMargin);
         }
 
         static void Add(List<float[]> points, GameObject go) { if (go != null) { Add(points, go.transform); } }

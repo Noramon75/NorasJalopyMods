@@ -44,5 +44,33 @@ namespace NorasJalopyMods
             GameObject uncle = GameObject.FindWithTag("Uncle");
             return uncle == null ? null : uncle.GetComponent(typeof(UncleLogic)) as UncleLogic;
         }
+
+        // The start areas (Berlin's home, roots with HomeLogic): the scene's own, plus the one
+        // SpawnContinue spawns when the player drives home. RouteGenerator.startingEnvironment
+        // moves to the spawned one only at the next sleep there (BedLogic), so it does not show
+        // a home just arrived at.
+        internal static HomeLogic[] Homes()
+        {
+            Object[] found = Object.FindObjectsOfType(typeof(HomeLogic));
+            var homes = new HomeLogic[found.Length];
+            for (int i = 0; i < found.Length; i++) { homes[i] = found[i] as HomeLogic; }
+            return homes;
+        }
+
+        // The start area nearest the player (else the car), the one the player is at or drives to
+        // on the way home; null without any.
+        internal static HomeLogic NearestHome()
+        {
+            GameObject who = GameObject.FindWithTag("Player") ?? CarObject();
+            HomeLogic best = null;
+            float bestDistance = float.MaxValue;
+            foreach (HomeLogic h in Homes())
+            {
+                if (h == null) { continue; }
+                float d = who == null ? 0f : (h.transform.position - who.transform.position).sqrMagnitude;
+                if (best == null || d < bestDistance) { best = h; bestDistance = d; }
+            }
+            return best;
+        }
     }
 }

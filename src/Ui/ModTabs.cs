@@ -128,6 +128,12 @@ namespace NorasJalopyMods.App
                     {
                         // Shown below the mod it goes with (AddMusic).
                         if (mod.OnlyWith != null) { continue; }
+                        // A line before each keep-one group (Road, Weather); it stretches to the
+                        // column's widest switch.
+                        if (viewCategory.StartsBlock(mod))
+                        {
+                            inner.Controls.Add(new Label { AutoSize = false, Height = 1, Anchor = AnchorStyles.Left | AnchorStyles.Right, BackColor = SystemColors.ControlDark, Margin = new Padding(3, 6, 3, 6) });
+                        }
                         if (mod.HasOptions)
                         {
                             AddChoice(inner, mod, inCategory);
