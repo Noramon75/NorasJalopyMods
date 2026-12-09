@@ -23,17 +23,8 @@ namespace NorasJalopyMods
             if (!on.On) { return; }
             try
             {
-                CarLogic car = Scene.LogicOf(Scene.CarObject());
-                if (car == null) { return; }
-                var states = new List<KeyValuePair<string, bool>>();
-                AddWindow(states, QolKeepCockpitRules.DriverWindow, car.leftWindowHandle);
-                AddWindow(states, QolKeepCockpitRules.PassengerWindow, car.rightWindowHandle);
-                foreach (Component c in car.transform.root.GetComponentsInChildren(typeof(MirrorLogic), true))
-                {
-                    MirrorLogic m = (MirrorLogic)c;
-                    if (m.transform.parent == null) { continue; }
-                    states.Add(new KeyValuePair<string, bool>(QolKeepCockpitRules.MirrorPrefix + m.transform.parent.name, m.currentPos == 1));
-                }
+                List<KeyValuePair<string, bool>> states = Current();
+                if (states == null) { return; }
                 string value = QolKeepCockpitRules.Format(states);
                 ES2.Save(value, QolKeepCockpitRules.SaveKey);
                 Log(Level.Debug, "Keep cockpit settings: saved " + value);
@@ -100,10 +91,45 @@ namespace NorasJalopyMods
             }
         }
 
-        static void AddWindow(List<KeyValuePair<string, bool>> states, string name, GameObject handle)
+        // The states as they are now (null without the car); also for the debug console's "car cockpit".
+        internal static List<KeyValuePair<string, bool>> Current()
         {
-            WindowLogic w = handle == null ? null : handle.GetComponent(typeof(WindowLogic)) as WindowLogic;
-            if (w != null) { states.Add(new KeyValuePair<string, bool>(name, w.isOpen)); }
+            CarLogic car = Scene.LogicOf(Scene.CarObject());
+            if (car == null) { return null; }
+            var states = new List<KeyValuePair<string, bool>>();
+            WindowLogic w = Window(car, false);
+            if (w != null) { states.Add(new KeyValuePair<string, bool>(QolKeepCockpitRules.DriverWindow, w.isOpen)); }
+            w = Window(car, true);
+            if (w != null) { states.Add(new KeyValuePair<string, bool>(QolKeepCockpitRules.PassengerWindow, w.isOpen)); }
+            foreach (MirrorLogic m in Flaps(car))
+            {
+                states.Add(new KeyValuePair<string, bool>(QolKeepCockpitRules.MirrorPrefix + m.transform.parent.name, m.currentPos == 1));
+            }
+            return states;
+        }
+
+        // The saved value, or null when the save has none.
+        internal static string SavedValue()
+        {
+            return ES2.Exists(QolKeepCockpitRules.SaveKey) ? ES2.Load<string>(QolKeepCockpitRules.SaveKey) : null;
+        }
+
+        internal static WindowLogic Window(CarLogic car, bool passenger)
+        {
+            GameObject handle = passenger ? car.rightWindowHandle : car.leftWindowHandle;
+            return handle == null ? null : handle.GetComponent(typeof(WindowLogic)) as WindowLogic;
+        }
+
+        // Every MirrorLogic of the car (wing mirror, rear-view mirror, sun visors).
+        internal static List<MirrorLogic> Flaps(CarLogic car)
+        {
+            var list = new List<MirrorLogic>();
+            foreach (Component c in car.transform.root.GetComponentsInChildren(typeof(MirrorLogic), true))
+            {
+                MirrorLogic m = (MirrorLogic)c;
+                if (m.transform.parent != null) { list.Add(m); }
+            }
+            return list;
         }
     }
 }

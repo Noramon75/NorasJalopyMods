@@ -95,6 +95,7 @@ namespace NorasJalopyMods
                 case "attach": return DevCar.Attach(Shift(a));
                 case "book": return Book(Shift(a));
                 case "books": return Books();
+                case "cockpit": return Cockpit(a.Length > 2 ? a[2].ToLowerInvariant() : "");
                 case "drive": return Drive();
                 case "view": return View(a.Length > 2 ? a[2].ToLowerInvariant() : "");
                 case "speed": return DevCar.Speed(Shift(a));
@@ -1546,6 +1547,37 @@ namespace NorasJalopyMods
         // door pocket; MagazineLogic.dropOffPoint, Frame/LaikaDropOff), and item and place in the
         // axes of the car's rigidbody (FrameHolder). An item left behind its place shows as an offset
         // from it; a place that moves in the car shows in its car position.
+        // Keep cockpit settings: the windows and flaps now and in the save; "toggle" clicks each once
+        // through the game's own methods (WindowLogic.Trigger, the MirrorLogic.Trigger coroutine).
+        static string Cockpit(string act)
+        {
+            CarLogic car = Scene.LogicOf(Scene.CarObject());
+            if (car == null) { return "no car"; }
+            if (act == "toggle")
+            {
+                var sb = new StringBuilder("clicked:");
+                foreach (bool passenger in new[] { false, true })
+                {
+                    WindowLogic w = QolKeepCockpit.Window(car, passenger);
+                    if (w == null) { continue; }
+                    w.Trigger();
+                    sb.Append(passenger ? " passenger window" : " driver window").Append(" (openChance ").Append(w.openChance).Append(')');
+                }
+                foreach (MirrorLogic m in QolKeepCockpit.Flaps(car))
+                {
+                    m.StartCoroutine(m.Trigger());
+                    sb.Append("; ").Append(m.transform.parent.name);
+                }
+                return sb.ToString();
+            }
+            if (act != "") { return DevHelp.Usage("car cockpit"); }
+            var states = QolKeepCockpit.Current();
+            var now = new StringBuilder("now: ");
+            foreach (var s in states) { now.Append(s.Key).Append('=').Append(s.Value ? 1 : 0).Append("; "); }
+            string saved = QolKeepCockpit.SavedValue();
+            return now.ToString().TrimEnd(' ', ';') + "\nsaved: " + (saved ?? "(none)");
+        }
+
         static string Books()
         {
             GameObject carObject = Scene.CarObject();
