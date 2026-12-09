@@ -1,5 +1,27 @@
 # Changelog
 
+## [2.4.0] - 2026-12-09
+
+### Added
+
+- The save editor: the pencil button next to the save folder on the tab Game shows the values of your save and changes the ones it knows, such as money, the car's parts, tyres, extras, sticker, and fluids, within each value's range. It needs a closed game and backs up the whole save before every change.
+- Quality of Life: Time trial (after the story every leg is timed from the line where the car leaves the town to the line where it reaches the next one, so towns and border checks are not timed; the running time shows at the top, and the best time per leg, length, weather, road, and traffic is kept and shown under each route in the travel book and on six records pages; green and chequered walls mark the leg's start and finish; mods that make the car faster or remove breakdowns are locked while it is on), Keep cockpit settings (the windows, mirrors, and sun visors stay as you left them over night), No tipping (the car never rolls over in a bend; the firm variant of Less tipping in fast bends), and Weekdays (the weekday with the day, such as "Monday (Day 1)", on screen and in the travel book).
+- Economy: Fuel price by economy and Part prices by economy (fuel and Laika parts and extras cost more or less by country and the trip's economy; both with Money with cents), Narrower trade prices, Economy changes on Mondays (the economy level is rolled anew only for a new game and on Mondays), and Laika fan (after the story a fan by the Laika shop in Berlin buys your Laika; every sale makes the catalogue dearer).
+- Graphics: Route marks on the titles (the travel book's red circle and crosses sit on the route titles).
+- Fixes: Invisible wall before Berlin, and Uncle back at home after the story.
+
+### Changed
+
+- The tab Game is split into Game (the game, its files, and the save folder) and Mod (the mod file, the backup with Restore original, the settings folder, and Mods active).
+- Reset story and Port to city back up the whole save folder first, as the save editor does.
+- In Cheat > World the Road switches stand above the Weather switches, each block after a separator line.
+- Camera views: instruments: the clock sits a little lower and no longer runs over the screen's top edge.
+
+### Fixed
+
+- Camera views: after a load, sitting down with the view behind the car no longer puts the camera in front of the car.
+- Laika shop in Berlin: the shop is also open when you reach home by car, not only after sleeping there.
+
 ## [2.3.0] - 2026-12-06
 
 ### Added
