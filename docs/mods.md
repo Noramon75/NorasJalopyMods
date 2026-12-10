@@ -4,7 +4,7 @@ The mods of Noras Jalopy Mods for Jalopy 1.0, by tab of the app and, inside a ta
 
 ## Stability & Fix
 
-### Menu
+### Stability
 
 | Mod | What it does |
 |---|---|

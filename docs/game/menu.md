@@ -4,7 +4,7 @@ Mods of the game's menus (`src/Game/Menu`): Pre-compile game code, Fix: Oil mix 
 
 ## Pre-compile game code
 
-Source: `src/Game/Menu/FixPreCompile.cs`, `src/Game/Menu/FixPreCompile.Info.cs`.
+Source: `src/Game/Stability/FixPreCompile.cs`, `src/Game/Stability/FixPreCompile.Info.cs` (category Stability of the tab Stability & Fix).
 
 An option, off by default: it can make the game faster overall, but the game start takes longer.
 
