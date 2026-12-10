@@ -527,8 +527,10 @@ namespace NorasJalopyMods
             {
                 if (carBody == null) { return "no car"; }
                 // The car's origin sits well above its wheels: lift it by that height plus a little,
-                // so that no wheel starts below the road (it fell through otherwise).
-                float lift = carBody.position.y - CarBounds(carBody).min.y + 0.3f;
+                // so that no wheel starts below the road (it fell through otherwise). Measured along
+                // the car's own up axis, as it is put upright: a car on its side or roof would
+                // otherwise give the height of its roof and start inside the ground.
+                float lift = LowestBelowOrigin(carBody) + 0.3f;
                 string ground;
                 target = OnGround(target, carBody.transform, lift, player == null ? null : player.transform, out ground);
                 if (ground == "none") { return "no ground below " + At(target) + note; }
@@ -1853,6 +1855,27 @@ namespace NorasJalopyMods
         {
             Bounds b = CarBounds(body);
             return new Vector2(b.extents.x, b.extents.z).magnitude;
+        }
+
+        // How far the lowest corner of the car's solid colliders lies below its origin, along the
+        // car's own up axis (the corners of each collider's world box, taken into the car's space;
+        // for a tilted car the boxes are a little larger, which only lifts it a little more).
+        static float LowestBelowOrigin(Rigidbody body)
+        {
+            Transform t = body.transform;
+            float lowest = 0f;
+            foreach (Collider c in body.GetComponentsInChildren<Collider>(true))
+            {
+                if (c.isTrigger || !c.enabled) { continue; }
+                Bounds b = c.bounds;
+                for (int i = 0; i < 8; i++)
+                {
+                    Vector3 corner = new Vector3((i & 1) == 0 ? b.min.x : b.max.x, (i & 2) == 0 ? b.min.y : b.max.y, (i & 4) == 0 ? b.min.z : b.max.z);
+                    float y = Vector3.Dot(corner - t.position, t.up);
+                    if (y < lowest) { lowest = y; }
+                }
+            }
+            return -lowest;
         }
 
         static Bounds CarBounds(Rigidbody body)
