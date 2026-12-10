@@ -21,7 +21,8 @@ namespace NorasJalopyMods.App
 #endif
 
         public static string Title => GameChoice.Title(DevMark);
-        // "v2.5-prev (Build: 68)", shown at the row App Version of the tab App.
-        public static string Version => GameChoice.VersionLabel(typeof(AppInfo).Assembly);
+        // "v2.5-prev (Build: 68)", shown at the row App Version of the tab App (the build only for a
+        // -prev version or the debug console build).
+        public static string Version => GameChoice.VersionLabel(typeof(AppInfo).Assembly, DevBuild);
     }
 }

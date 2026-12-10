@@ -15,13 +15,21 @@ namespace NorasJalopyMods.Core
         public static string Title(string mark) => "Noras Jalopy Mods" + mark;
 
         // "v2.0-prev (Build: 68)": major.minor (patch if not 0), the suffix until the release, and the
-        // build number of a package build (scripts/package.sh).
-        public static string VersionLabel(Assembly app)
+        // build number of a package build (scripts/package.sh). The build number is shown only for a
+        // version with a suffix (2.5-prev) or the debug console build (devBuild), where several builds
+        // share one version; a release shows its version alone.
+        public static string VersionLabel(Assembly app, bool devBuild = false)
         {
             string info = app.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
             string number = VersionText.Short(info) ?? app.GetName().Version.ToString(2);
             string build = app.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "BuildNumber")?.Value;
-            return "v" + number + (string.IsNullOrEmpty(build) ? "" : " (Build: " + build + ")");
+            return VersionLabel(number, build, devBuild);
+        }
+
+        public static string VersionLabel(string number, string build, bool devBuild)
+        {
+            bool showBuild = !string.IsNullOrEmpty(build) && (number.Contains('-') || devBuild);
+            return "v" + number + (showBuild ? " (Build: " + build + ")" : "");
         }
 
         // The game folder saved by the last run, or null when there is none or it is not usable.
