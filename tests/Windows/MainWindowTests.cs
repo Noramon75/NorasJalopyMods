@@ -79,6 +79,20 @@ namespace NorasJalopyMods.Windows.Tests
             WithMain((main, all) => Assert.True(Switches(all, AllowAll).Single().Checked), devOptions: true, settingsText: "TimeTrialAllowAll=1\r\n");
         }
 
+        const string HardAllowAll = "Allow all mods in Hard mode";
+
+        [Fact]
+        public void The_release_window_has_no_option_to_allow_all_mods_in_Hard_mode()
+        {
+            WithMain((main, all) => Assert.Empty(Switches(all, HardAllowAll)), devOptions: false, settingsText: "HardModeAllowAll=1\r\n");
+        }
+
+        [Fact]
+        public void The_dev_window_reads_the_Hard_mode_option_on_the_tab_Debug()
+        {
+            WithMain((main, all) => Assert.True(Switches(All(main.Pages[main.Pages.Count - 2].Value), HardAllowAll).Single().Checked), devOptions: true, settingsText: "HardModeAllowAll=1\r\n");
+        }
+
         [Fact]
         public void The_window_has_the_title_and_the_pages_in_order()
         {
@@ -363,6 +377,65 @@ namespace NorasJalopyMods.Windows.Tests
                 wpf.Dialogs.Clear();
                 Assert.Equal(System.Windows.Visibility.Collapsed, noWearSign.Visibility);
                 Assert.Equal(System.Windows.Visibility.Collapsed, oilSign.Visibility);
+            });
+        }
+
+        [Fact]
+        public void Hard_mode_asks_once_when_switched_on_and_locks_the_other_mods()
+        {
+            WithMain((main, all) =>
+            {
+                ShowOffScreen(main);
+                var boxes = main.Tabs.Boxes;
+                var hard = main.Tabs.Choices["HardMode"];
+                var kitSign = main.Tabs.TrialSigns["SuperRepairKit"];
+                boxes["SuperRepairKit"].Checked = true;
+                // Without an answer the question counts as No: Hard mode stays off, nothing changes.
+                hard.SelectedIndex = 1;
+                Assert.Single(wpf.Dialogs);
+                Assert.Contains("Hard mode resets the Laika, its cargo, your money and home storage, and the story, takes you to Berlin, and may turn off some mods. The save is not backed up. Turn it on?", wpf.Dialogs[0]);
+                wpf.Dialogs.Clear();
+                Assert.Equal(0, hard.SelectedIndex);
+                Assert.True(boxes["SuperRepairKit"].Checked);
+                // Yes: the locked mod goes off and is blocked, the required ones go on.
+                wpf.AnswerWith = title => title == "Hard mode" ? MsgResult.Yes : null;
+                hard.SelectedIndex = 1;
+                wpf.AnswerWith = null;
+                Assert.Single(wpf.Dialogs);
+                wpf.Dialogs.Clear();
+                Assert.Equal(1, hard.SelectedIndex);
+                Assert.False(boxes["SuperRepairKit"].Checked);
+                Assert.True(boxes["SuperRepairKit"].Blocked);
+                Assert.Equal(System.Windows.Visibility.Visible, kitSign.Visibility);
+                Assert.Same(Visuals.Red, kitSign.Foreground);
+                Assert.Equal(Visuals.HardSign, kitSign.Text);
+                Assert.True(boxes["MoneyCents"].Checked);
+                Assert.True(boxes["MoneyCents"].Blocked);
+                Assert.Same(Visuals.ForestGreen, main.Tabs.TrialSigns["MoneyCents"].Foreground);
+                // S.C.R.E.W. Bugs is required: every fix on, its switch blocked, with the green sign.
+                string fix = ModCatalog.Current.FixKeys[0];
+                Assert.All(ModCatalog.Current.FixKeys, k => Assert.True(main.Tabs.Boxes[k].Checked));
+                var bugs = main.Tabs.AllBoxes.First(e => e.Value.Contains(fix));
+                Assert.True(bugs.Key.Blocked);
+                var bugsSign = main.Tabs.TrialSigns[bugs.Value[0]];
+                Assert.Equal(System.Windows.Visibility.Visible, bugsSign.Visibility);
+                Assert.Same(Visuals.ForestGreen, bugsSign.Foreground);
+                // Hard to Hard+ asks nothing; Hard+ turns off the Hard-only mods and needs Automatic route selection.
+                boxes["HeadlightRepair"].Checked = true;
+                Assert.True(boxes["HeadlightRepair"].Checked);
+                hard.SelectedIndex = 2;
+                Assert.Empty(wpf.Dialogs);
+                Assert.Equal(Visuals.HardPlusSign, kitSign.Text);
+                Assert.False(boxes["HeadlightRepair"].Checked);
+                Assert.True(main.Tabs.Choices["AutoRoute"].SelectedIndex > 0);
+                // Off and on again asks again.
+                hard.SelectedIndex = 0;
+                Assert.False(boxes["SuperRepairKit"].Blocked);
+                Assert.Equal(System.Windows.Visibility.Collapsed, kitSign.Visibility);
+                hard.SelectedIndex = 1;
+                Assert.Single(wpf.Dialogs);
+                wpf.Dialogs.Clear();
+                Assert.Equal(0, hard.SelectedIndex);
             });
         }
 

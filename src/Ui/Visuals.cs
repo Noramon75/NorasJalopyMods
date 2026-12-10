@@ -58,6 +58,9 @@ namespace NorasJalopyMods.App
         internal const string TrophySign = "\U0001F3C6";
         internal const string ConflictSign = "⚔";
         internal const string TrialSign = "\u23F1";
+        // Hard mode's locks, by its level: fire for Hard, a collision (explosion) for Hard+.
+        internal const string HardSign = "\U0001F525";
+        internal const string HardPlusSign = "\U0001F4A5";
 
         // The window stays resizable by its edges, but has no maximize button.
         internal static void WithoutMaximize(Window window)

@@ -93,7 +93,9 @@ namespace NorasJalopyMods
             lines.Add(InfoStrings.Region(generator.routeLevel, generator.drivingTowardsHome, BorderCrossed(generator), TownOfPlayer()));
             lines.Add(InfoStrings.Economy(generator.economyState));
             lines.AddRange(route);
-            return lines.ToArray();
+            // Hard mode hides the stop-off lines (Hard) or all but Region and Route (Hard+); the
+            // overlay draws as many lines as it gets.
+            return BigHardMode.On ? BigHardModeRules.InfoLines(BigHardMode.HardLevel, lines.ToArray()) : lines.ToArray();
         }
 
         // The kind of the leg's stop-off: once the leg is spawned, the stop-off the game built

@@ -11,12 +11,13 @@ namespace NorasJalopyMods.Core
         public static bool GameRunning() => Process.GetProcessesByName("Jalopy").Length > 0;
 
         // With at least one mod selected: back up the originals, install the patched DLL, the mod
-        // assembly, and the rebuilt Mono runtime. With none: restore the originals. Then write mods.ini.
+        // assembly, and the rebuilt Mono runtime. With none: restore the originals. Then write mods.ini
+        // (and Hard mode's reset marker, HardModeMarker).
         // modAssemblySource: NorasJalopyMods.Game.dll shipped with the app; runtimeSource: the rebuilt
         // mono.dll shipped with the app (PatchInfo.RuntimePackageFile, docs/mono-runtime.md).
         public static void Apply(GameFolder game, ModSettings settings, ModCatalog catalog, AppPaths paths, string modAssemblySource, string runtimeSource)
         {
-            var violations = catalog.Violations(settings.Selected, settings.LocksLifted);
+            var violations = catalog.Violations(settings);
             if (violations.Count > 0) { throw new InvalidOperationException("These mods cannot be combined:\n" + string.Join("\n", violations)); }
             if (game.State == DllState.Unsupported) { throw new InvalidOperationException("This game version is not supported."); }
 
@@ -45,7 +46,7 @@ namespace NorasJalopyMods.Core
             {
                 Restore(game, paths);
             }
-            settings.Save(paths.ModSettingsFile, catalog);
+            HardModeMarker.SaveSettings(settings, catalog, paths);
         }
 
         // The runtime to write, or null when the game already has it. Refuses a game whose mono.dll

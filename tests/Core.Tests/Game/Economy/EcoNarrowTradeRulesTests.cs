@@ -40,5 +40,16 @@ namespace NorasJalopyMods.Core.Tests
             Assert.Equal(lo, l, 4);
             Assert.Equal(hi, h, 4);
         }
+
+        [Theory]
+        [InlineData(40f, 55f, 0.25f, 43.75f, 51.25f)]
+        [InlineData(40f, 55f, 0.2f, 43f, 52f)]
+        [InlineData(0.5f, 1.25f, 0.2f, 0.65f, 1.1f)]
+        [InlineData(3f, 5.5f, 0f, 3f, 5.5f)]
+        public void Narrow_with_a_share(float lo, float hi, float share, float narrowLo, float narrowHi)
+        {
+            EcoNarrowTradeRules.Narrow(lo, hi, share, out float l, out float h);
+            Assert.Equal((narrowLo, narrowHi), (l, h));
+        }
     }
 }

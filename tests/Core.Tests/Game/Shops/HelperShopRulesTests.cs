@@ -36,6 +36,20 @@ namespace NorasJalopyMods.Core.Tests
             Assert.Equal(expected, HelperShopRules.Stock(value, roll, places));
         }
 
+        [Theory]
+        [InlineData(1, 2, 1, 6, 1)]
+        [InlineData(1, 2, 2, 6, 2)]
+        [InlineData(1, 2, 2, 1, 1)]        // never more than the places
+        [InlineData(1, 3, 3, 0, 0)]        // a kind without places stays empty
+        [InlineData(0, 1, 0, 4, 0)]        // Hard+: none possible
+        [InlineData(0, 2, 5, 4, 2)]        // a draw outside the range is kept inside it
+        [InlineData(1, 2, -1, 4, 1)]
+        [InlineData(1, 2, 2, -1, 0)]
+        public void Hard_stock_stays_in_the_range_and_the_places(int min, int max, int draw, int places, int expected)
+        {
+            Assert.Equal(expected, HelperShopRules.HardStock(min, max, draw, places));
+        }
+
         [Fact]
         public void Every_shop_stock_switch_has_the_three_positions()
         {

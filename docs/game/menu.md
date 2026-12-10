@@ -69,7 +69,7 @@ The pause menu's list has the entry "Nora's Mods" below "Optionen" (the entries 
 
 - Rows look and act like the game's "Invertierte Sicht": the text is "Name: value" and changes on click. On/off mods show On or Off (an inverted switch, Weather, shows On while its key is not set), three-way switches cycle their positions left, middle, right and show the chosen option, a switch with a list (Fixed time of day, Motel room, High acceleration) shows Off or the chosen option and has a slider like "Mausempfindlichkeit" below it, one step per option (usable while the switch is on; a switch-on takes the slider's option, at first the mod's default: 12:00, 1A, 3x).
 - A click changes the mod at once through `Settings.Apply`: the app's rules (conflicts and keep-one groups refuse, requirements are switched on, a required mod stays on) and the same `mods.ini` the app writes. The line below the rows says what happened ("Not changed: <reason>" for a refusal) and when the change takes effect.
-- Blocked rows are faded, as the app greys them; hovering or clicking one shows the app's reason ("Not possible because ...", "Cannot be switched off: ..."). Hovering any other row shows its description. Switching on a mod that locks others (Time trial) while some of them are on puts the question on the status line; a second click on the mod turns them off and it on, any other click leaves it off.
+- Blocked rows are faded, as the app greys them; hovering or clicking one shows the app's reason ("Not possible because ...", "Cannot be switched off: ..."). Hovering any other row shows its description. Switching on a mod that locks others (Time trial) while some of them are on puts the question on the status line; a second click on the mod turns them off and it on, any other click leaves it off. Hard mode is set in the app only: its row is greyed and says "Change it in the app."
 - Markers after the name: "(!)" in amber for a mod with a warning in the app, "(achievement)" in red (prevents or endangers), orange (may prevent), or green (helps to get it) for the trophy; after the value "(next load)" or "(new places)" for a mod whose change takes effect at the next load or for what the game generates from now on (`ModInfo.Applies`).
 - The fixes are one category BUGS with a single row "S.C.R.E.W. Bugs: On/Off": a click switches every fix on or off (`ModSettings.With` switches all of them through one key). The fixes are not listed, since switching one shows nothing in the game; the app lists them.
 - Not in the menu: the one-time actions (Reset story, Port to city), the debug switches, and the "Select all" of the other categories.
@@ -115,6 +115,14 @@ From the code of game 1.0 (`MainMenuBook`, `MainMenuClickers`, `EscChecker`) and
 - Escape is handled in `LateUpdate`: the main page's `EscChecker` is inactive while the mod's page shows and becomes active only through Back, after every `Update` of that frame, so one press never closes two levels. A press while a drop-down is open only closes the list.
 - The drop-down (`MenuPopup`) is a clone of `aiTrafficDensityTextObj` with the mod's entries (font size at most 24), its `onChange` replaced and the popup's old `textLabel` link cleared (it would overwrite the row's text with the entry); after `Show` it moves the list into the panel above the button strip (y 440 to -425).
 - Debug messages log the build ("title mod menu built: ...") and every change or refusal.
+
+## AI traffic density in Hard mode
+
+Source: `src/Game/World/BigHardMode.cs` (`LockTraffic` and the component `HardModeTrafficLock`), started from `MenuStart`. Only while [Hard mode](world.md#hard-mode) is on.
+
+- The title book's "Verkehrsdichte" (video page) is held at its maximum (`opt_video_18`): at the title screen's start the save's `aiCount` is set to 4 before the book reads it, and a component on the book sets `MainMenuBook.aiTrafficDensitySetting` back to 4 (with `UpdateAITrafficDensity` for the label) whenever it differs, in `LateUpdate`. The graphics quality presets (`ChangeQuality`) set it to 2, 1, or 0, and `SetGameplayValues` writes the book's value to `aiCount` whenever the gameplay page opens or closes, so the saved value stays 4.
+- The game's own drop-down (`aiTrafficDensityTextObj`, the current language's) takes no clicks (its collider is off), an open list is closed, and its label is dimmed to 40 % alpha like the blocked rows of the mod menus. The mod menu's drop-downs are clones of it whose collider and alpha `MenuRow` sets again, so they are not affected.
+- The pause menu has no traffic option. With Hard mode off nothing is added; `aiCount` stays at 4 until the player changes it.
 
 ## Fix: Statistics and parts kept by a new game
 

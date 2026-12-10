@@ -31,6 +31,14 @@ namespace NorasJalopyMods
             return roll;
         }
 
+        // Hard mode's count of one kind: draw is its own roll, kept inside [min, max] and never more
+        // than the shop's places, so a kind without places stays empty.
+        public static int HardStock(int min, int max, int draw, int places)
+        {
+            int count = System.Math.Max(min, System.Math.Min(draw, max));
+            return System.Math.Max(0, System.Math.Min(count, places));
+        }
+
         // The hardness of a tyre prefab from its name suffix: Road_Tyre_1, Wet_Tyre_2, off_Tyre_3 give
         // 1..3 (1 = most grip, cheapest). The array order of a shop is not reliable (Market_BUL's wet
         // tyres are 1, 3, 2), so the name decides. 0 when the name has no such suffix.

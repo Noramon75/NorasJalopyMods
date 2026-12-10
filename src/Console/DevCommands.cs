@@ -45,6 +45,7 @@ namespace NorasJalopyMods
                     if (a.Length == 1) { return DevSettings.Mods(new[] { "mods" }); }
                     if (act == "reload") { return DevSettings.Mods(new[] { "mods", "reload" }); }
                     if (act == "list") { return a.Length > 2 ? DevSettings.Mods(new[] { "mods", a[2] }) : DevSettings.Mods(new[] { "mods" }); }
+                    if (act == "hardreset") { return DevSettings.HardReset(a); }
                     return DevSettings.Mod(a);
                 case "perf":
                     if (act == "stats") { return a.Length > 2 && a[2].ToLowerInvariant() == "print" ? StatsPrint() : Stats(); }

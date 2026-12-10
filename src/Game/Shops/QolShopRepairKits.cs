@@ -13,7 +13,11 @@ namespace NorasJalopyMods
         {
             int roll = Random.Range(min, max);
             Transform[] places = (object)store == null ? null : store.repairKitSpawnLocs;
-            return HelperShopRules.Stock(stock.Value, roll, places == null ? 0 : places.Length);
+            int count = places == null ? 0 : places.Length;
+            // Hard mode's own count wins over the switch (the shop mods are locked in Hard mode).
+            int hard;
+            if (BigHardMode.ShopStock(BigHardModeRules.StockKind.Item, count, out hard)) { return hard; }
+            return HelperShopRules.Stock(stock.Value, roll, count);
         }
     }
 }

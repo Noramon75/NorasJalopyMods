@@ -55,6 +55,11 @@ namespace NorasJalopyMods.App
         readonly ToggleSwitch moreDetailsBox = new ToggleSwitch { Text = "More details", FontSize = Visuals.BaseFontSize, VerticalAlignment = VerticalAlignment.Center };
         // The debug console build's option (ModSettings.TimeTrialAllowAll); on the tab Debug only when devOptions is set.
         readonly ToggleSwitch allowAllBox = new ToggleSwitch { Text = "Allow all mods in Time trial", FontSize = Visuals.BaseFontSize, VerticalAlignment = VerticalAlignment.Center };
+        // The same for Hard mode (ModSettings.HardModeAllowAll).
+        readonly ToggleSwitch hardAllowAllBox = new ToggleSwitch { Text = "Allow all mods in Hard mode", FontSize = Visuals.BaseFontSize, VerticalAlignment = VerticalAlignment.Center };
+        // The level of each mod with a lock rule at the last ConfirmLocks while it was on and not
+        // lifted: a change from one level to another turns mods off without the question.
+        readonly Dictionary<string, string> lockLevels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         // Whether the options that exist only in the debug console build are offered, read, and written.
         readonly bool devOptions;
         readonly Button applyButton = FooterButton("Apply");
@@ -145,6 +150,8 @@ namespace NorasJalopyMods.App
             debugBox.CheckedChanged += (s, e) => { moreDetailsBox.IsEnabled = debugBox.Checked; SelectionChanged(); };
             moreDetailsBox.CheckedChanged += (s, e) => SelectionChanged();
             allowAllBox.CheckedChanged += (s, e) => SelectionChanged();
+            hardAllowAllBox.CheckedChanged += (s, e) => SelectionChanged();
+            Visuals.Tip(hardAllowAllBox, "Hard mode locks and requires nothing, so its rules can be tested with any mods. Only in this build; it is stored in its own mods.ini.");
             Visuals.Tip(allowAllBox, "Time trial locks nothing and its wear check does not end a run, so the clock and the lines can be tested with the cheats on. " +
                 "Only in this build; it is stored in its own mods.ini.");
             Visuals.Tip(moreDetailsBox, "Also logs what repeats while playing, such as the wear and drain of No Wear and No Drain, to the log file and the screen.");
@@ -276,6 +283,9 @@ namespace NorasJalopyMods.App
                 allowAllBox.Margin = new Thickness(0, 14, 0, 0);
                 allowAllBox.HorizontalAlignment = HorizontalAlignment.Left;
                 flow.Children.Add(allowAllBox);
+                hardAllowAllBox.Margin = new Thickness(0, 6, 0, 0);
+                hardAllowAllBox.HorizontalAlignment = HorizontalAlignment.Left;
+                flow.Children.Add(hardAllowAllBox);
             }
             flow.Children.Add(Visuals.Text("Every game start writes a log file to the folder logs of the settings folder (tab App). " +
                 "\"Debug messages & logs\" logs more and also shows the lines on the screen, handy to see that a mod works; " +
@@ -433,6 +443,8 @@ namespace NorasJalopyMods.App
             }
             debugBox.Checked = saved.DebugMessages;
             allowAllBox.Checked = saved.TimeTrialAllowAll;
+            hardAllowAllBox.Checked = saved.HardModeAllowAll;
+            RememberLockLevels(saved);
             moreDetailsBox.Checked = saved.MoreDetails;
             moreDetailsBox.IsEnabled = saved.DebugMessages;
             updating = false;
@@ -445,7 +457,7 @@ namespace NorasJalopyMods.App
 
         ModSettings Current() => new ModSettings(boxes.Where(b => KeySet(b.Value)).Select(b => b.Key), debugBox.Checked,
             choiceBoxes.Where(c => c.Value.SelectedIndex > 0).ToDictionary(c => c.Key, c => c.Value.Mod.Options[c.Value.SelectedIndex].Value),
-            moreDetailsBox.Checked, devOptions && allowAllBox.Checked);
+            moreDetailsBox.Checked, devOptions && allowAllBox.Checked, devOptions && hardAllowAllBox.Checked);
 
         // One line per tab with mods ("QoL: 3 / 25"), then the total in italics. The
         // "Select all" switches are not mods and do not count.
@@ -481,25 +493,41 @@ namespace NorasJalopyMods.App
             UpdateControls();
         }
 
-        // A mod with ModInfo.Locks (Time trial) switched on, or the option Allow all mods in Time
-        // trial switched off under it, while that turns off mods or turns on required ones: asks
-        // (ModCatalog.LockQuestion, no list). Yes turns the locked mods that are on off, No switches
-        // the mod off again. While it is on, UpdateControls keeps the locked ones blocked
-        // (ModCatalog.BlockReason) and the required ones on (ModCatalog.RequiredBy).
+        // A mod with a lock rule (ModInfo.Rule: Time trial, Hard mode) switched on, or its option
+        // Allow all mods switched off under it, while that turns off mods or turns on required ones,
+        // or while its rule always asks: asks (ModCatalog.LockQuestion, no list). Yes turns the
+        // locked mods that are on off, No switches the mod off again. A change from one level to
+        // another (Hard to Hard+) and a mod set to a value the rule does not allow while it is on
+        // turn the mods off without asking. While it is on, UpdateControls keeps the locked ones
+        // blocked (ModCatalog.BlockReason) and the required ones on (ModCatalog.RequiredBy).
         async Task ConfirmLocks()
         {
             var current = Current();
-            foreach (var mod in Catalog.Mods.Where(m => m.Locks.Count > 0).ToList())
+            foreach (var mod in Catalog.Mods.Where(m => m.Rule != null).ToList())
             {
-                if (!current.IsActive(mod) || !Catalog.ChangesOthers(mod.Key, current.Selected, current.LocksLifted)) { continue; }
-                var on = Catalog.LockedOn(mod.Key, current.Selected, current.LocksLifted);
-                bool yes = await Msg(ModCatalog.LockQuestion(mod), MsgButtons.YesNo, MsgIcon.Question, mod.Name) == MsgResult.Yes;
-                AppLog.Log(Level.Info, mod.Key + " switched on, turning off " + string.Join(", ", on.Select(m => m.Key)) + ": " + (yes ? "yes" : "switched off again"));
+                bool wasOn = lockLevels.ContainsKey(mod.Key);
+                if (!current.IsActive(mod) || current.Lifted(mod)) { lockLevels.Remove(mod.Key); continue; }
+                lockLevels[mod.Key] = LockLevel(mod, current);
+                bool ask = !wasOn && Catalog.AsksOnSwitchOn(mod.Key, current);
+                if (!ask && !Catalog.ChangesOthers(mod.Key, current)) { continue; }
+                var on = Catalog.LockedOn(mod.Key, current);
+                bool yes = !ask || await Msg(ModCatalog.LockQuestion(mod), MsgButtons.YesNo, MsgIcon.Question, mod.Name) == MsgResult.Yes;
+                AppLog.Log(Level.Info, mod.Key + " set to " + LockLevel(mod, current) + ", turning off " + string.Join(", ", on.Select(m => m.Key)) + ": " + (yes ? "yes" : "switched off again"));
                 updating = true;
-                if (yes) { foreach (var m in on) { SetOff(m); } } else { SetOff(mod); }
+                if (yes) { foreach (var m in on) { SetOff(m); } } else { SetOff(mod); lockLevels.Remove(mod.Key); }
                 updating = false;
                 current = Current();
             }
+        }
+
+        static string LockLevel(ModInfo mod, ModSettings settings) => mod.HasOptions ? settings.Choice(mod) : "1";
+
+        // The levels of the mods with a lock rule that are on in the loaded settings: they were
+        // agreed to before, so loading them asks nothing.
+        void RememberLockLevels(ModSettings settings)
+        {
+            lockLevels.Clear();
+            foreach (var mod in Catalog.Mods.Where(m => m.Rule != null && settings.IsActive(m) && !settings.Lifted(m))) { lockLevels[mod.Key] = LockLevel(mod, settings); }
         }
 
         // A mod back to the game's behavior: the mods.ini key not set, or the first option.
@@ -515,7 +543,7 @@ namespace NorasJalopyMods.App
         async void ToggleAll(List<string> keys)
         {
             var current = Current();
-            bool allOn = keys.All(k => IsFullyOn(k) || Catalog.BlockReason(k, current.Selected, current.LocksLifted) != null);
+            bool allOn = keys.All(k => IsFullyOn(k) || Catalog.BlockReason(k, current) != null);
             updating = true;
             foreach (string k in keys)
             {
@@ -527,7 +555,7 @@ namespace NorasJalopyMods.App
                     continue;
                 }
                 if (IsFullyOn(k)) { continue; }
-                bool free = (isChoice && choice.SelectedIndex > 0) || Catalog.BlockReason(k, Current().Selected, Current().LocksLifted) == null;
+                bool free = (isChoice && choice.SelectedIndex > 0) || Catalog.BlockReason(k, Current()) == null;
                 if (!free) { continue; }
                 if (isChoice) { choice.SelectedIndex = ModView.OnIndex(choice.Mod); } else { boxes[k].Checked = true; }
             }
@@ -547,7 +575,7 @@ namespace NorasJalopyMods.App
                 if (!choiceBoxes.TryGetValue(k, out choice)) { continue; }
                 int index = ModView.PositionIndex(choice.Mod, position);
                 if (index < 0) { continue; }
-                if (index > 0 && choice.SelectedIndex == 0 && Catalog.BlockReason(k, Current().Selected, Current().LocksLifted) != null) { continue; }
+                if (index > 0 && choice.SelectedIndex == 0 && Catalog.BlockReason(k, Current()) != null) { continue; }
                 choice.SelectedIndex = index;
             }
             updating = false;
@@ -583,6 +611,14 @@ namespace NorasJalopyMods.App
                 e.Value.Checked = !((ModInfo)e.Value.Tag).Inverted;
                 forced = true;
             }
+            // A mod with options that a lock rule requires (Hard+ needs Automatic route selection)
+            // goes to its default option and is kept on.
+            foreach (var e in choiceBoxes)
+            {
+                if (e.Value.SelectedIndex > 0 || Catalog.RequiredBy(e.Key, current) == null) { continue; }
+                e.Value.SelectedIndex = e.Value.Mod.DefaultIndex;
+                forced = true;
+            }
             // A mod usable only with another one (ModInfo.OnlyWith) goes off with it.
             foreach (var e in boxes)
             {
@@ -613,14 +649,15 @@ namespace NorasJalopyMods.App
                     Visuals.Tip(e.Value, "Cannot be switched off: " + required);
                     continue;
                 }
-                string reason = KeySet(e.Value) ? null : Catalog.BlockReason(e.Key, current.Selected, current.LocksLifted);
+                string reason = KeySet(e.Value) ? null : Catalog.BlockReason(e.Key, current);
                 e.Value.Blocked = reason != null;
                 Visuals.Tip(e.Value, Tip(mod, reason));
             }
             foreach (var e in choiceBoxes)
             {
                 var mod = e.Value.Mod;
-                string reason = e.Value.SelectedIndex > 0 ? null : mod.MusicSource && decoderMissing != null ? decoderMissing : Catalog.BlockReason(e.Key, current.Selected, current.LocksLifted);
+                string required = Catalog.RequiredBy(e.Key, current);
+                string reason = required != null ? required : e.Value.SelectedIndex > 0 ? null : mod.MusicSource && decoderMissing != null ? decoderMissing : Catalog.BlockReason(e.Key, current);
                 e.Value.Block(reason != null);
                 Visuals.Tip(e.Value.Control, Tip(mod, reason));
             }
@@ -629,6 +666,10 @@ namespace NorasJalopyMods.App
                 bool full = e.Value.All(IsFullyOn);
                 bool none = !e.Value.Any(IsAnyOn);
                 e.Key.CheckState = none ? CheckState.Unchecked : full ? CheckState.Checked : CheckState.Indeterminate;
+                // A "Select all" whose mods are all required (S.C.R.E.W. Bugs in Hard mode) cannot switch them off.
+                string required = e.Value.Count > 0 && e.Value.All(k => Catalog.RequiredBy(k, current) != null) ? Catalog.RequiredBy(e.Value[0], current) : null;
+                e.Key.Blocked = required != null;
+                Visuals.Tip(e.Key, required != null ? "Cannot be switched off: " + required : null);
             }
             foreach (var e in modTabs.AllSwitches)
             {
@@ -641,18 +682,26 @@ namespace NorasJalopyMods.App
             resetButton.IsEnabled = current.AnyMod || saved.AnyMod;
         }
 
-        // The stopwatch after the name of a mod Time trial (or another mod with ModInfo.Locks or
-        // LockRequires) locks or keeps on: red while the mod is locked, green while it is kept on;
-        // the tooltip names the reason. Hidden otherwise (the older ModInfo.Requires pairs have no sign).
+        // The sign after the name of a mod that a lock rule (ModInfo.Rule) locks, limits, or keeps
+        // on: a stopwatch for Time trial, the level's sign for Hard mode (fire for Hard, explosion
+        // for Hard+); red while the mod is locked or only
+        // some of its values are allowed, green while it is kept on; the tooltip names the reason.
+        // Hidden otherwise (the older ModInfo.Requires pairs have no sign).
         void UpdateTrialSigns(ModSettings current)
         {
             foreach (var e in modTabs.TrialSigns)
             {
-                ModInfo locker = Catalog.LockedBy(e.Key, current.Selected, current.LocksLifted);
-                string required = current.LocksLifted ? null : Catalog.Mods.Where(m => current.IsActive(m) && m.LockRequires.Contains(e.Key)).Select(m => m.Name).FirstOrDefault();
-                e.Value.Visibility = locker != null || required != null ? Visibility.Visible : Visibility.Collapsed;
+                ModInfo locker = Catalog.LockedBy(e.Key, current);
+                ModInfo limiter = locker == null ? Catalog.LimitedBy(e.Key, current) : null;
+                ModInfo required = Catalog.LockRequiredBy(e.Key, current);
+                ModInfo by = locker ?? limiter ?? required;
+                e.Value.Visibility = by != null ? Visibility.Visible : Visibility.Collapsed;
+                if (by == null) { continue; }
+                e.Value.Text = by.Rule.Sign != ModLockSign.HardLevel ? Visuals.TrialSign
+                    : string.Equals(current.Choice(by), by.Options[by.Options.Count - 1].Value, StringComparison.OrdinalIgnoreCase) ? Visuals.HardPlusSign : Visuals.HardSign;  // the last option is the top level, Hard+
                 if (locker != null) { e.Value.Foreground = Visuals.Red; Visuals.Tip(e.Value, "Not allowed while " + locker.Name + " is on."); }
-                else if (required != null) { e.Value.Foreground = Visuals.ForestGreen; Visuals.Tip(e.Value, "Required by " + required + "."); }
+                else if (limiter != null) { e.Value.Foreground = Visuals.Red; Visuals.Tip(e.Value, "Only some settings are allowed while " + limiter.Name + " is on."); }
+                else { e.Value.Foreground = Visuals.ForestGreen; Visuals.Tip(e.Value, "Required by " + required.Name + "."); }
             }
         }
 
@@ -720,7 +769,7 @@ namespace NorasJalopyMods.App
             if (!await GameNotRunning() || !await Reinspect()) { return false; }
             var current = Current();
             // Checked again here in case the switches were changed by other means.
-            var violations = Catalog.Violations(current.Selected, current.LocksLifted);
+            var violations = Catalog.Violations(current);
             if (violations.Count > 0)
             {
                 AppLog.Log(Level.Warn, "Apply refused, mods cannot be combined: " + string.Join("; ", violations));
@@ -752,8 +801,10 @@ namespace NorasJalopyMods.App
                 }
             }
             AppLog.Log(Level.Info, "Apply: " + Selection(current));
-            return await Run(() => Installer.Apply(game, current, Catalog, paths, modAssemblySource, runtimeSource), () => saved = current,
-                current.AnyMod ? "Applied. The changes take effect at the next game start." : "No mod selected: the original game files are back.");
+            string status = !current.AnyMod ? "No mod selected: the original game files are back."
+                : HardModeMarker.StartsReset(saved, current) ? "Applied. Hard mode resets the game when it is started next."
+                : "Applied. The changes take effect at the next game start.";
+            return await Run(() => Installer.Apply(game, current, Catalog, paths, modAssemblySource, runtimeSource), () => saved = current, status);
         }
 
         // All mods off at once: writes mods.ini, leaves the game files as they
@@ -768,7 +819,7 @@ namespace NorasJalopyMods.App
             updating = false;
             var current = Current();
             AppLog.Log(Level.Info, "Reset: all mods off");
-            await Run(() => current.Save(paths.ModSettingsFile, Catalog), () => saved = current, "All mods are off.");
+            await Run(() => HardModeMarker.SaveSettings(current, Catalog, paths), () => saved = current, "All mods are off.");
         }
 
         async Task RestoreOriginal()

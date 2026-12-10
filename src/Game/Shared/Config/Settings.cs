@@ -30,7 +30,7 @@ namespace NorasJalopyMods
             return (SettingsFormat.Get(values, key) ?? "").ToLowerInvariant();
         }
 
-        // Only the debug console build reads the options that exist only there (ModKeys.TimeTrialAllowAll).
+        // Only the debug console build reads the options that exist only there (ModKeys.TimeTrialAllowAll, ModKeys.HardModeAllowAll).
 #if DEV_CONSOLE
         internal const bool DevBuild = true;
 #else
@@ -105,6 +105,10 @@ namespace NorasJalopyMods
             LogFile.Start(debug);
             if (problem != null) { ModLog.Log(Level.Warn, problem); }
             else { ModLog.Log(Level.Info, "settings loaded from " + file + ", " + values.Count + " entries, game assembly " + typeof(Settings).Assembly.GetName().Version); }
+            // A mod whose lock rule the game enforces (Hard mode): the mods it locks count as off and
+            // the ones it requires as on, also in a hand-edited mods.ini (ModCatalog.Enforce).
+            List<string> enforced = ModCatalog.Current.Enforce(values, DevBuild);
+            if (enforced.Count > 0) { ModLog.Log(Level.Warn, "settings: lock rules applied to " + string.Join(", ", enforced.ToArray())); }
         }
     }
 }

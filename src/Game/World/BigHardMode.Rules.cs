@@ -1,0 +1,401 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace NorasJalopyMods
+{
+    // The mod rules of Hard mode (ModInfo.LockRule of BigHardModeInfo): per level, the mods that
+    // are allowed, the mods it requires, and the values it allows of a mod with options. Every
+    // other mod (Time trial too) is turned off and locked.
+    internal static class BigHardModeRules
+    {
+        // mods.ini values besides "game": the two levels.
+        internal const string Hard = "hard";
+        internal const string HardPlus = "hardplus";
+
+        // Allowed in both levels; the bundled fixes (ModCatalog.FixKeys) are required (Rule). Pre-compile
+        // game code changes nothing in the game, it only loads it faster.
+        internal static readonly string[] AllowedKeys =
+        {
+            ModKeys.PreCompile, ModKeys.LaikaDriver, ModKeys.OdometerMapKm, ModKeys.ExtraButtons,
+            ModKeys.AutoDialogs, ModKeys.NoDialogsUncle, ModKeys.NoDialogsReception, ModKeys.NoDialogsGuests, ModKeys.NoDialogsBorder,
+            ModKeys.NoDialogsShops, ModKeys.NoDialogsLaikaDealer,
+            ModKeys.PriceBothValues, ModKeys.NoDoubleExtras, ModKeys.LaikaMorePaints, ModKeys.MotelRoom, ModKeys.UncleRidesAlong,
+            ModKeys.Weekdays, ModKeys.InfoText,
+            ModKeys.LaikaFan,
+            ModKeys.LaikaBerlin, ModKeys.SuperCleaner, ModKeys.SpongeUnlimited,
+            ModKeys.NoCarParticles, ModKeys.RemoveBackSeatBundle, ModKeys.CentredRouteMarks,
+            ModKeys.SilentAlarmClock, ModKeys.MenuRevving, ModKeys.RadioMusic, ModKeys.RadioUncle, ModKeys.MotelNeighbours,
+        };
+
+        // Allowed in Hard only: helpers that Hard+ takes away.
+        internal static readonly string[] HardOnlyKeys =
+        {
+            ModKeys.HeadlightRepair, ModKeys.WipersNeverStick, ModKeys.PriceInfo, ModKeys.LootMarkers, ModKeys.DoorIcons,
+            ModKeys.ThirdPerson, ModKeys.CameraHud,
+        };
+
+        // Turned on and kept on in both levels.
+        internal static readonly string[] RequiredKeys =
+        {
+            ModKeys.RealisticOil, ModKeys.AutobahnTraffic, ModKeys.MoneyCents, ModKeys.NarrowTrade, ModKeys.PartPrices,
+        };
+
+        // Turned on and kept on in Hard+ only.
+        internal static readonly string[] HardPlusRequiredKeys = { ModKeys.AutoRoute };
+
+        // The values of Laika shop in Berlin allowed in both levels: closed (the game's) or after
+        // Turkey; open from the start is not.
+        internal static readonly string[] LaikaBerlinValues = { "game", "turkey" };
+
+        // Any level but Hard counts as Hard+, also an unknown one: the stricter rules apply.
+        static bool IsHard(string level) => string.Equals(level, Hard, StringComparison.OrdinalIgnoreCase);
+
+        internal static IList<string> Required(string level) =>
+            IsHard(level) ? RequiredKeys : RequiredKeys.Concat(HardPlusRequiredKeys).ToArray();
+
+        // Whether the mod is allowed at all at the level; isBundledFix: the catalog's bundled fixes.
+        internal static bool Allowed(string level, string key, Func<string, bool> isBundledFix)
+        {
+            if (string.Equals(key, ModKeys.HardMode, StringComparison.OrdinalIgnoreCase) || isBundledFix(key)) { return true; }
+            if (AllowedKeys.Contains(key, StringComparer.OrdinalIgnoreCase)) { return true; }
+            if (Required(level).Contains(key, StringComparer.OrdinalIgnoreCase)) { return true; }
+            return IsHard(level) && HardOnlyKeys.Contains(key, StringComparer.OrdinalIgnoreCase);
+        }
+
+        // Whether a value of an allowed mod with options is allowed (Laika shop in Berlin).
+        internal static bool AllowsValue(string level, string key, string value)
+        {
+            if (string.Equals(key, ModKeys.LaikaBerlin, StringComparison.OrdinalIgnoreCase)) { return LaikaBerlinValues.Contains(value, StringComparer.OrdinalIgnoreCase); }
+            return true;
+        }
+
+        // The lock rule; fixKeys: the catalog's bundled fixes (S.C.R.E.W. Bugs), which come from the
+        // catalog built after the entries. They are required in both levels: Hard+ relies on some of
+        // them, and the others keep game bugs from breaking a hard run.
+        internal static ModLockRule Rule(Func<IList<string>> fixKeys) => new ModLockRule
+        {
+            Locks = (level, key) => !Allowed(level, key, k => fixKeys().Contains(k, StringComparer.OrdinalIgnoreCase)),
+            AllowsValue = AllowsValue,
+            Requires = level => Required(level).Concat(fixKeys()).ToList(),
+            Question = "Hard mode resets the Laika, its cargo, your money and home storage, and the story, takes you to Berlin, and may turn off some mods. The save is not backed up. Turn it on?",
+            AlwaysAsks = true,
+            Enforced = true,
+            LiftedBy = ModKeys.HardModeAllowAll,
+            Sign = ModLockSign.HardLevel,
+        };
+
+        // ---- On or off ----
+
+        // Whether a mods.ini value of Hard mode is one of its levels. The off value "game", a missing
+        // value, and an unknown one count as off, as ModSettings reads them.
+        internal static bool IsLevel(string value) =>
+            string.Equals(value, Hard, StringComparison.OrdinalIgnoreCase) || string.Equals(value, HardPlus, StringComparison.OrdinalIgnoreCase);
+
+        // ---- Values per level ----
+        //
+        // The level as a number: 0 off, 1 Hard, 2 Hard+. Every value below takes it and gives the
+        // game's value (or "no change") at 0. Values that the game rolls keep its roll at 0.
+
+        internal const int Off = 0;
+        internal const int LevelHard = 1;
+        internal const int LevelHardPlus = 2;
+
+        // The level of a mods.ini value: off as IsLevel reads it, else Hard or Hard+.
+        internal static int LevelOf(string value) => !IsLevel(value) ? Off : IsHard(value) ? LevelHard : LevelHardPlus;
+
+        static T Pick<T>(int level, T off, T hard, T hardPlus) => level == LevelHard ? hard : level >= LevelHardPlus ? hardPlus : off;
+
+        // Days between changes of the economy state (Economy changes on Mondays' mechanism); 0: no
+        // rotation of Hard mode.
+        internal static int RotationDays(int level) => Pick(level, 0, 5, 3);
+
+        // Route pieces (70 map km each) a route may have, inclusive: the game's 3 to 6, Hard 5 to 6
+        // (at least 350 km), Hard+ 6 (always 420 km).
+        internal static void RouteSegments(int level, out int min, out int max)
+        {
+            min = Pick(level, 3, 5, 6);
+            max = 6;
+        }
+
+        // Share of the trade goods' base range each end moves to the middle (Narrower trade prices);
+        // at 0 the mod's own share.
+        internal static float TradeShare(int level) => Pick(level, EcoNarrowTradeRules.Share, 0.2f, 0.25f);
+
+        // Fuel price per litre in cents; 0: no fixed price.
+        internal static int FuelCents(int level) => Pick(level, 0, 125, 200);
+
+        // The price per litre a pump bills: Hard mode's fixed price, else the price of the economy
+        // step (Fuel price by economy).
+        internal static int FuelPriceCents(int level, int stepCents) => FuelCents(level) > 0 ? FuelCents(level) : stepCents;
+
+        // Factor on every drain and wear of the car.
+        internal static float WearFactor(int level) => Pick(level, 1f, 1.15f, 1.5f);
+
+        // A float wear or drain amount scaled by the factor, only where it lowers the value: a "sub"
+        // with an amount above 0, an "add" with one below 0 (reversing). A change that raises the
+        // value stays as it is.
+        internal static float ScaleWear(float amount, float factor, bool add)
+        {
+            bool lowers = add ? amount < 0f : amount > 0f;
+            return lowers && factor != 1f ? amount * factor : amount;
+        }
+
+        // An int "sub" amount scaled by the factor with a fractional carry kept by the caller per
+        // category, so 1.15 x 1 step gives one extra step about every seventh time instead of being
+        // rounded away. Amounts of 0 or below stay as they are.
+        internal static int ScaleWear(int amount, float factor, ref float carry)
+        {
+            if (amount <= 0 || factor == 1f) { return amount; }
+            // The factor as its decimal value (1.15f as 1.15), so 20 steps at 1.15 give 23.
+            double exact = amount * System.Math.Round(factor, 6) + carry;
+            // The tolerance absorbs the float carry's rounding.
+            int whole = (int)System.Math.Floor(exact + 1e-5);
+            carry = (float)(exact - whole);
+            if (carry < 0f) { carry = 0f; }
+            return whole;
+        }
+
+        // RouteGenerator.abandonCarSpawnChance (the game's roll of 0 to 100 stays) and the wrecks per
+        // route (abandonCarSpawnAmmo); the game's 10 and 2.
+        internal static int WreckChance(int level) => Pick(level, 10, 8, 5);
+        internal static int WreckLimit(int level) => Pick(level, 2, 2, 1);
+
+        // Engine parts a wreck holds at least (of the seven).
+        internal static int WreckMinEngineParts(int level) => Pick(level, 0, 1, 1);
+
+        // Factor on the money a shady motel guest slides under the door.
+        internal static float GuestMoneyFactor(int level) => Pick(level, 1f, 0.5f, 0f);
+
+        // Border fines: per banned or stolen good, and per driving offence (red light, collision);
+        // the game's 10.
+        internal static int FinePerGood(int level) => Pick(level, 10, 15, 20);
+        internal static int FinePerOffence(int level) => Pick(level, 10, 15, 20);
+
+        internal enum StockKind { Item, Tyres }
+
+        // The count of a shop item kind (repair kits, tyre repair kits, petrol cans, water, oil) or
+        // of each tyre kind, inclusive; false: the game's (or the shop mod's) count.
+        internal static bool StockRange(int level, StockKind kind, out int min, out int max)
+        {
+            bool tyres = kind == StockKind.Tyres;
+            min = Pick(level, 0, 1, 0);
+            max = Pick(level, 0, tyres ? 3 : 2, tyres ? 2 : 1);
+            return level != Off;
+        }
+
+        // Whether the Laika dealer offers the tool rack to a car with this tool rack level
+        // (ExtraUpgrades.toolRackLevel; the game offers the next level). Hard+ never offers level 3
+        // (full repair): with level 2 or more fitted it offers no tool rack at all.
+        internal static bool ToolRackOffered(int level, int rackLevel) => level < LevelHardPlus || rackLevel < 2;
+
+        // Share of the trade goods the game rolls for a shop.
+        internal static float TradeGoodsShare(int level) => Pick(level, 1f, 0.75f, 0.5f);
+
+        // A shop's count of one trade good: the level's share of the game's count, rounded down.
+        internal static int TradeGoods(int level, int gameCount)
+        {
+            if (level == Off || gameCount <= 0) { return gameCount; }
+            // The share as its decimal value, so 4 x 0.75 gives 3 and not 2.
+            return (int)System.Math.Floor(gameCount * System.Math.Round(TradeGoodsShare(level), 6) + 1e-9);
+        }
+
+        // Factor on the motel room price.
+        internal static float MotelPriceFactor(int level) => Pick(level, 1f, 1f, 1.5f);
+
+        // Banned goods per border post.
+        internal static int IllegalGoods(int level) => Pick(level, 1, 1, 2);
+
+        // The banned-good table slot of a post (FixBannedGoodsRules): off the slot the game computed
+        // (the route level, minus 1 after continuing a game in a town); in Hard mode always the route
+        // level minus 1, by border, so a load never changes it.
+        internal static int FirstBannedSlot(int level, int gameSlot, int routeLevel) => level == Off ? gameSlot : routeLevel - 1;
+
+        // The slot of Hard+'s second banned good, the route level; -1: none.
+        internal static int SecondBannedSlot(int level, int routeLevel) => IllegalGoods(level) > 1 ? routeLevel : -1;
+
+        // What a shop pays for a tyre or one of the seven engine parts it would buy; 0: the game's
+        // price.
+        internal static float PartSellPrice(int level) => Pick(level, 0f, 0f, 1f);
+
+        // The seven engine parts by ObjectPickup.engineString (the game's part prefabs; the water
+        // tank's is "WaterContainer"). Extras and paints have none.
+        internal static readonly string[] EngineParts = { "EngineBlock", "Carburettor", "AirFilter", "IgnitionCoil", "Battery", "FuelTank", "WaterContainer" };
+
+        internal static bool IsEnginePart(string engineString) => engineString != null && EngineParts.Contains(engineString, StringComparer.Ordinal);
+
+        // What a shop pays for an item: Hard+'s part price for a tyre or engine part the shop would
+        // buy (game value above 0); everything else, and a part the shop refuses (0), as the game.
+        internal static float PartSellValue(int level, float gameValue, string engineString, bool tyre)
+        {
+            float price = PartSellPrice(level);
+            if (price <= 0f || gameValue <= 0f || !(tyre || IsEnginePart(engineString))) { return gameValue; }
+            return price;
+        }
+
+        // Share of the crates along the road that are spawned.
+        internal static float CrateChance(int level) => Pick(level, 1f, 1f, 0.5f);
+
+        // The goods in a crate, inclusive; false: the game's count.
+        internal static bool CrateItems(int level, out int min, out int max)
+        {
+            min = 0;
+            max = Pick(level, 0, 0, 3);
+            return level >= LevelHardPlus;
+        }
+
+        // Share of the game's chance that a crate holds wine.
+        internal static float WineShare(int level) => Pick(level, 1f, 1f, 0.5f);
+
+        // The road conditions a route may roll (RouteGenerator.currentRoadCondition: 0 good, 1 poor,
+        // 2 bad).
+        internal static bool[] RoadAllowed(int level) => Pick(level, new[] { true, true, true }, new[] { false, true, true }, new[] { false, false, true });
+
+        // Factor on the potholes and oil spills of a bad road.
+        internal static float RoadWorse(int level) => Pick(level, 1f, 1f, 1.5f);
+
+        // The stop-off of a route: RouteGenerator.routeNStopOff (0 petrol station, 1 scrapyard), or
+        // NoStopOff for a route without one (routeNStopOffPoint 0). From the game's roll; draw in
+        // [0, 1). Hard: a scrapyard becomes a petrol station (draw below 0.5) or none; Hard+: none.
+        internal const int NoStopOff = -1;
+        internal const int PetrolStationStop = 0;
+        internal const int ScrapyardStop = 1;
+
+        internal static int StopOff(int level, int gameKind, double draw)
+        {
+            if (level == Off || gameKind == NoStopOff) { return gameKind; }
+            if (level >= LevelHardPlus) { return NoStopOff; }
+            if (gameKind != ScrapyardStop) { return gameKind; }
+            return draw < 0.5 ? PetrolStationStop : NoStopOff;
+        }
+
+        // Whether World info leaves out a line: Hard hides the stop-off lines, Hard+ shows Region and
+        // Route only.
+        internal static bool InfoLineHidden(int level, InfoStrings.Line line)
+        {
+            if (level == Off || line == InfoStrings.Line.Region || line == InfoStrings.Line.Route) { return false; }
+            if (line == InfoStrings.Line.FuelStations || line == InfoStrings.Line.Scrapyards) { return true; }
+            return level >= LevelHardPlus;
+        }
+
+        // World info's lines (in the order of InfoStrings.Line) without the ones the level hides.
+        internal static string[] InfoLines(int level, string[] lines)
+        {
+            if (level == Off || lines == null) { return lines; }
+            var kept = new List<string>(lines.Length);
+            for (int i = 0; i < lines.Length; i++)
+            {
+                if (!InfoLineHidden(level, (InfoStrings.Line)i)) { kept.Add(lines[i]); }
+            }
+            return kept.ToArray();
+        }
+
+        // ---- The pending reset ----
+
+        // The marker in the settings folder, next to mods.ini: the app writes it when Apply turns
+        // Hard mode on, the game resets the save at the next title screen and deletes it. A file and
+        // not a mods.ini key, so that the selection, its comparison, and the game's own writes of
+        // mods.ini do not carry it.
+        internal const string MarkerFile = "hardmode-reset.txt";
+        const string PendingKey = "pending";
+
+        internal enum MarkerStep { Keep, Write, Delete }
+
+        // What a change of Hard mode from before to after (mods.ini values) does to the marker:
+        // off to a level writes it, a level to off deletes it, anything else keeps it as it is. A
+        // change between Hard and Hard+ is no reset.
+        internal static MarkerStep MarkerAction(string before, string after)
+        {
+            if (!IsLevel(after)) { return MarkerStep.Delete; }
+            return IsLevel(before) ? MarkerStep.Keep : MarkerStep.Write;
+        }
+
+        // The marker's text: a comment line and the level it was written for (informative only).
+        internal static string FormatMarker(string level)
+        {
+            return "# Noras Jalopy Mods: Hard mode resets the save when the game shows its title screen next.\r\n"
+                + PendingKey + "=" + (level ?? "").ToLowerInvariant() + "\r\n";
+        }
+
+        // Whether the marker's text asks for a reset: any "pending=" line, whatever its value, so a
+        // damaged value still resets.
+        internal static bool ParseMarker(string text)
+        {
+            if (string.IsNullOrEmpty(text)) { return false; }
+            foreach (string raw in text.Split('\n'))
+            {
+                string line = raw.Trim();
+                int eq = line.IndexOf('=');
+                if (line.StartsWith("#", StringComparison.Ordinal) || eq <= 0) { continue; }
+                if (string.Equals(line.Substring(0, eq).Trim(), PendingKey, StringComparison.OrdinalIgnoreCase)) { return true; }
+            }
+            return false;
+        }
+
+        // ---- The reset of the save ----
+
+        // The money after the reset; also a new game's money in Hard+.
+        internal const int HardMoney = 100;
+        internal const int HardPlusMoney = 50;
+
+        internal static int StartMoney(string level) => IsHard(level) ? HardMoney : HardPlusMoney;
+
+        // The money a new game starts with when it is not the game's 100: Hard+ only.
+        internal static bool NewGameMoney(string value, out int money)
+        {
+            money = HardPlusMoney;
+            return string.Equals(value, HardPlus, StringComparison.OrdinalIgnoreCase);
+        }
+
+        // The AI traffic density (ES2 "aiCount") Hard mode holds: the title menu's maximum.
+        internal const int TrafficDensity = 4;
+
+        // The file of the cargo: boot, roof rack, baskets, the home storages, and their shared value
+        // lists. The reset deletes it and writes back the flags of the bought home storages, so the
+        // storages stay but are empty.
+        internal const string InventoryFile = "inventorySave.txt";
+        internal static readonly string[] HomeStorageFlags =
+        {
+            "inventorySave.txt?tag=home1InventoryInstalled", "inventorySave.txt?tag=home2InventoryInstalled", "inventorySave.txt?tag=home3InventoryInstalled",
+            "inventorySave.txt?tag=home4InventoryInstalled", "inventorySave.txt?tag=home5InventoryInstalled",
+        };
+
+        // The dirt of the car and its windows, deleted as a new game does (MainMenuClickers.EraseSaveData).
+        internal static readonly string[] DirtKeys =
+        {
+            "frntDirt", "rearDirt", "frntlsideDirt", "frntrsideDirt", "rearlsideDirt", "rearrsideDirt",
+            "doorlsideDirt", "doorlsideDirt2", "doorrsideDirt", "doorrsideDirt2",
+            "frontWindowDirtRim", "frontWindowDirtWipers", "frontWindowDirtSmudge", "frontLeftWindowDirt", "frontRightWindowDirt",
+            "rearLeftWindowDirt", "rearRightWindowDirt", "rearWindowDirt",
+            "flWheelDirt", "frWheelDirt", "rlWheelDirt", "rrWheelDirt",
+        };
+
+        // The save keys the reset writes after the inventory file: the car as a new game has it
+        // before the tutorial's assembly (Laika fan's reset: no parts, no tyres, no extras, the right
+        // door fitted and dented, no paint, no sticker) and clean; at home in Berlin with the story
+        // not done but the tutorial done (without uncleTutorialCompleted the scene runs the tutorial
+        // and mainMenu.SaveData leaves the car out of the save), so the uncle offers the journey and
+        // the cabinets in the garage hold the starter parts and tyres; the town left behind
+        // (hubSpawn.txt), its economy state, and the stolen goods flag (which would put junk into the
+        // emptied boot) gone; the AI traffic at its maximum; and the level's money, the whole part
+        // and the cents of Money with cents together, so both agree. Not among them: the odometer,
+        // the statistics, the settings and key bindings, the plate, the day counter, the diary stamps,
+        // and the country trade statistics.
+        internal static List<EcoLaikaFanRules.KeyChange> ResetKeys(string level)
+        {
+            var list = EcoLaikaFanRules.ResetKeys();
+            foreach (string key in DirtKeys) { list.Add(new EcoLaikaFanRules.KeyChange(key, EcoLaikaFanRules.KeyOp.Delete, 0)); }
+            list.Add(new EcoLaikaFanRules.KeyChange("uncleStoryCompleted", EcoLaikaFanRules.KeyOp.Delete, 0));
+            list.Add(new EcoLaikaFanRules.KeyChange("uncleTutorialCompleted", EcoLaikaFanRules.KeyOp.Bool, 1));
+            list.Add(new EcoLaikaFanRules.KeyChange("routeLevel", EcoLaikaFanRules.KeyOp.Int, 0));
+            list.Add(new EcoLaikaFanRules.KeyChange("hubSpawn.txt", EcoLaikaFanRules.KeyOp.Delete, 0));
+            list.Add(new EcoLaikaFanRules.KeyChange("economyState", EcoLaikaFanRules.KeyOp.Delete, 0));
+            list.Add(new EcoLaikaFanRules.KeyChange("savedStolenGoods", EcoLaikaFanRules.KeyOp.Delete, 0));
+            list.Add(new EcoLaikaFanRules.KeyChange("aiCount", EcoLaikaFanRules.KeyOp.Int, TrafficDensity));
+            int money = StartMoney(level);
+            list.Add(new EcoLaikaFanRules.KeyChange(EcoMoneyCentsRules.WholeKey, EcoLaikaFanRules.KeyOp.Int, money));
+            list.Add(new EcoLaikaFanRules.KeyChange(EcoMoneyCentsRules.SaveKey, EcoLaikaFanRules.KeyOp.Int, EcoMoneyCentsRules.Encode(money, 0)));
+            return list;
+        }
+    }
+}

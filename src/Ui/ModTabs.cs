@@ -41,7 +41,7 @@ namespace NorasJalopyMods.App
             public int SelectedIndex { get { return Get(); } set { Set(value); } }
         }
 
-        // The stopwatch signs of the mods that Locks or LockRequires name (Time trial), by key.
+        // The lock signs of the mods that a lock rule can lock, limit, or require (ModCatalog.MayLock), by key.
         internal readonly Dictionary<string, TextBlock> TrialSigns = new Dictionary<string, TextBlock>(StringComparer.OrdinalIgnoreCase);
 
         internal readonly Dictionary<string, ToggleSwitch> Boxes = new Dictionary<string, ToggleSwitch>(StringComparer.OrdinalIgnoreCase);
@@ -168,6 +168,15 @@ namespace NorasJalopyMods.App
             }
             var line = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(3, 3, 3, 0) };
             line.Children.Add(all);
+            if (keys.Count > 0 && catalog.MayLock(keys[0]))
+            {
+                // Lock sign of the whole bundle (Hard mode requires it), kept under the first fix's key:
+                // the fixes go together, so one fix stands for all (UpdateTrialSigns).
+                var sign = Visuals.Sign(Visuals.TrialSign, Visuals.Red, null, true);
+                sign.Visibility = Visibility.Collapsed;
+                TrialSigns[keys[0]] = sign;
+                line.Children.Add(sign);
+            }
             var bugs = new Button { Content = new BugGlyph(), Width = 26, Height = 24, Margin = new Thickness(6, 0, 3, 0), VerticalAlignment = VerticalAlignment.Center, Style = (Style)Application.Current.FindResource("BlueFlatButton") };
             AutomationProperties.SetName(bugs, "List of the bug fixes");
             Visuals.Tip(bugs, "List of the bug fixes");
@@ -219,14 +228,14 @@ namespace NorasJalopyMods.App
         FrameworkElement WithHelp(FrameworkElement box, ModInfo mod, Window helpOwner = null)
         {
             var conflicts = catalog.ConflictsWith(mod.Key);
-            bool trial = catalog.Mods.Any(m => m.Locks.Contains(mod.Key) || m.LockRequires.Contains(mod.Key));
+            bool trial = catalog.MayLock(mod.Key);
             if (!mod.Warning && conflicts.Count == 0 && string.IsNullOrEmpty(mod.Help) && string.IsNullOrEmpty(mod.Achievements) && !trial) { return box; }
             var line = new StackPanel { Orientation = Orientation.Horizontal, Margin = box.Margin };
             box.Margin = new Thickness(0);
             line.Children.Add(box);
             if (trial)
             {
-                // Stopwatch: Time trial locks the mod off or keeps it on; shown by UpdateTrialSigns.
+                // Lock sign: a lock rule locks the mod off or keeps it on; set and shown by UpdateTrialSigns.
                 var sign = Visuals.Sign(Visuals.TrialSign, Visuals.Red, null, true);
                 sign.Visibility = Visibility.Collapsed;
                 TrialSigns[mod.Key] = sign;

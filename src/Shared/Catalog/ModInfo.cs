@@ -48,6 +48,36 @@ namespace NorasJalopyMods
     // shops, wrecks, the motel).
     public enum ModApplies { Now, NextScene, NextGeneration }
 
+    // What a mod locks while it is on, per its value ("level": the chosen option, "1" for an on/off
+    // mod, null when an option mod's value is unknown, which counts as the strictest level).
+    // Locked mods are turned off and cannot be switched on; required ones are turned on and kept on.
+    public sealed class ModLockRule
+    {
+        // (level, other key): the other mod has to be off.
+        public Func<string, string, bool> Locks { get; set; } = (level, key) => false;
+        // (level, other key, other value): whether that value of a mod with options is allowed;
+        // null allows every value of a mod Locks leaves free.
+        public Func<string, string, string, bool> AllowsValue { get; set; }
+        // (level): the mods that have to be on.
+        public Func<string, IList<string>> Requires { get; set; } = level => new string[0];
+        // The question before the switch-on (ModCatalog.LockQuestion); null for the default.
+        public string Question { get; set; }
+        // Asks before every switch-on, also when no other mod changes (the switch-on itself does
+        // something the player has to agree to).
+        public bool AlwaysAsks { get; set; }
+        // The game applies the rule to mods.ini as it reads it (ModCatalog.Enforce): a hand-edited
+        // file cannot turn a locked mod on.
+        public bool Enforced { get; set; }
+        // The debug console build's option that lifts the rule (ModKeys.TimeTrialAllowAll when null).
+        public string LiftedBy { get; set; }
+        // The app's sign next to the mods the rule locks or requires.
+        public ModLockSign Sign { get; set; }
+    }
+
+    // Stopwatch: Time trial; HardLevel: Hard mode, the sign of its level (fire for Hard, explosion
+    // for Hard+).
+    public enum ModLockSign { Stopwatch, HardLevel }
+
     public sealed class ModInfo
     {
         public string Key { get; set; }
@@ -69,6 +99,26 @@ namespace NorasJalopyMods
         // but the requirement is lifted with Locks (the debug console build's option), so the
         // required mod can be tested off.
         public IList<string> LockRequires { get; set; } = new List<string>();
+        // Locks that depend on this mod's value (Hard mode and its levels) and can allow only some
+        // values of another mod; null for a mod that locks nothing or only by Locks and
+        // LockRequires (Rule turns those into a fixed rule).
+        public ModLockRule LockRule { get; set; }
+        // The lock rule the catalog applies: LockRule, or the fixed one of Locks and LockRequires.
+        public ModLockRule Rule
+        {
+            get
+            {
+                if (LockRule != null) { return LockRule; }
+                if (Locks.Count == 0 && LockRequires.Count == 0) { return null; }
+                var locks = Locks;
+                var requires = LockRequires;
+                return new ModLockRule
+                {
+                    Locks = (level, key) => locks.Contains(key, StringComparer.OrdinalIgnoreCase),
+                    Requires = level => requires,
+                };
+            }
+        }
         // Mods that must be on while this one is set differently from the game
         // (Fully stocked wrecks needs the wreck fix); the app switches them on and keeps them on.
         public IList<string> Requires { get; set; } = new List<string>();
@@ -116,6 +166,10 @@ namespace NorasJalopyMods
         // Set in the app only: the in-game mod menus leave it out (Own radio music, whose track list
         // the app builds at Apply).
         public bool AppOnly { get; set; }
+        // Changed in the app only: the in-game mod menus show it greyed with "Change it in the app."
+        // (Hard mode, whose switch-on resets the save at the next load and whose levels have
+        // different rules, so a run keeps the level it was started with).
+        public bool AppSetOnly { get; set; }
         // The app shows a music source below the mod: a playlist file or a folder, from which it
         // writes the track list at Apply (Own radio music).
         public bool MusicSource { get; set; }

@@ -163,6 +163,7 @@ namespace NorasJalopyMods
         public const string CloseMapAfterRoute = "CloseMapAfterRoute";
         public const string BorderDriveOn = "BorderDriveOn";
         public const string TimeTrial = "TimeTrial";
+        public const string HardMode = "HardMode";
         public const string CentredRouteMarks = "CentredRouteMarks";
         public const string Weekdays = "Weekdays";
 
@@ -174,6 +175,8 @@ namespace NorasJalopyMods
         // Not a mod, only in the debug console build's mods.ini (the release build ignores and never
         // writes it): Time trial locks nothing and its wear check does not end a run.
         public const string TimeTrialAllowAll = "TimeTrialAllowAll";
+        // The same for Hard mode: its lock rule is lifted (debug console build only).
+        public const string HardModeAllowAll = "HardModeAllowAll";
         // Not a mod: derived by the app on Apply, "1" while at least one mod of the tab Cheats is
         // set differently from the game. The boot sticker prints its "Cheater Edition" line then.
         public const string CheatsActive = "CheatsActive";

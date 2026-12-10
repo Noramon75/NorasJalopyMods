@@ -14,7 +14,8 @@ namespace NorasJalopyMods
     // SelectPaintDecals, ExtrasGo and PaintDecalsGo) add the missing picks and fill the extra
     // slots exactly like the game fills the first ones. The page has seven slots (Icon1..Icon7),
     // so seven is the maximum for both lists. docs/game/laika-dealer.md. Used by All
-    // extras in every Laika shop, More paints and decals, and Can't buy extras twice (hook CataloguePage).
+    // extras in every Laika shop, More paints and decals, Can't buy extras twice, and Hard+'s tool
+    // rack limit (hook CataloguePage).
     public static class HelperLaikaCatalogue
     {
         internal const int Slots = 7;
@@ -25,7 +26,8 @@ namespace NorasJalopyMods
         static readonly Dictionary<int, int> realExtras = new Dictionary<int, int>();
 
         [MethodImpl(MethodImplOptions.NoInlining)]
-        internal static void SelectExtras(EngineComponentsCataloguePage page, bool all, bool once)
+        // once: Can't buy extras twice; rack: Hard+ (BigHardModeRules.ToolRackOffered).
+        internal static void SelectExtras(EngineComponentsCataloguePage page, bool all, bool once, bool rack)
         {
             var sel = page.prefabExtrasSelected;
             var spr = page.prefabExtrasSprites;
@@ -38,7 +40,7 @@ namespace NorasJalopyMods
 
             var spareItems = new List<GameObject>();
             var spareSprites = new List<Sprite>();
-            if (once)
+            if (once || rack)
             {
                 GameObject car = Scene.CarObject();
                 ExtraUpgrades upgrades = car == null ? null : car.GetComponent(typeof(ExtraUpgrades)) as ExtraUpgrades;
@@ -46,15 +48,15 @@ namespace NorasJalopyMods
                 int removed = 0;
                 for (int i = sel.Count - 1; i >= 0; i--)
                 {
-                    if (!QolNoDoubleExtras.Owned(sel[i], upgrades, performance)) { continue; }
+                    if (!Withheld(page, sel[i], upgrades, performance, once, rack)) { continue; }
                     spareItems.Add(sel[i]); spareSprites.Add(spr[i]); sel.RemoveAt(i); spr.RemoveAt(i); removed++;
                 }
                 for (int i = lib.Count - 1; i >= 0; i--)
                 {
-                    if (!QolNoDoubleExtras.Owned(lib[i], upgrades, performance)) { continue; }
+                    if (!Withheld(page, lib[i], upgrades, performance, once, rack)) { continue; }
                     spareItems.Add(lib[i]); spareSprites.Add(libSpr[i]); lib.RemoveAt(i); libSpr.RemoveAt(i); removed++;
                 }
-                if (removed > 0) { Log(Level.Info, "Laika: " + removed + " installed extra(s) not offered"); }
+                if (removed > 0) { Log(Level.Info, "Laika: " + removed + " extra(s) not offered"); }
             }
 
             int target = all ? Slots : GameExtras;
@@ -72,6 +74,18 @@ namespace NorasJalopyMods
 
             ToolRackLevel(page, sel);
             if (all) { Log(Level.Info, "Laika: " + offered + " extras offered"); }
+        }
+
+        // An extra the page does not offer: installed already (Can't buy extras twice), or the tool
+        // rack Hard+ withholds. The game's SelectExtras has already put the next level's prefab
+        // (prefabExtrasUpgradeLvls) in place of the base tool rack, so those count as the tool rack.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static bool Withheld(EngineComponentsCataloguePage page, GameObject prefab, ExtraUpgrades upgrades, CarPerformance performance, bool once, bool rack)
+        {
+            if (once && QolNoDoubleExtras.Owned(prefab, upgrades, performance)) { return true; }
+            if (!rack || prefab == null || upgrades == null) { return false; }
+            bool toolRack = prefab.transform.name == ToolRack || (page.prefabExtrasUpgradeLvls != null && page.prefabExtrasUpgradeLvls.Contains(prefab));
+            return toolRack && !BigHardModeRules.ToolRackOffered(BigHardMode.HardLevel, upgrades.toolRackInstalled ? upgrades.toolRackLevel : 0);
         }
 
         // Same substitution as the game (level 1 -> upgrade to level 2, level 2 -> level 3; at level

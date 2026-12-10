@@ -102,6 +102,9 @@ namespace NorasJalopyMods
         // is Unknown; the counts are null until the leg's objects were counted.
         // An unknown stop-off kind shows a dash in both stop-off lines. tinted: the counts in the
         // markers' colours (rich text).
+        // The lines of World info: Region, Economy, then RouteLines in their order.
+        public enum Line { Region, Economy, Route, FuelStations, Scrapyards, Crates, Wrecks }
+
         public static string[] RouteLines(bool chosen, int segments, int stopOffKind, int road, int? crates, int? locked, int? wrecks, bool tinted = false)
         {
             Func<string, string, string> tint = (text, color) => tinted ? Tint(text, color) : text;

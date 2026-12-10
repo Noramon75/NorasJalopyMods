@@ -4,24 +4,29 @@ using static NorasJalopyMods.ModLog;
 namespace NorasJalopyMods
 {
     // Hooks of the Laika catalogue (EngineComponentsCataloguePage) shared by All extras in every
-    // Laika shop, More paints and decals, and Can't buy extras twice (LaikaDealer/HelperLaikaCatalogue).
+    // Laika shop, More paints and decals, Can't buy extras twice, and Hard+'s tool rack limit
+    // (LaikaDealer/HelperLaikaCatalogue).
     public static class CataloguePage
     {
+        // Whether the extras page is changed: the picks, and the slots of extras taken out.
+        static bool Extras { get { return QolLaikaAllExtras.AllExtras || QolNoDoubleExtras.NoTwice || BigHardMode.IsHardPlus; } }
+
         // End of SelectExtras: remove extras the car already has (Can't buy extras twice), add
         // picks up to 7 (all extras) and apply the tool rack substitution to every entry.
         public static void AfterSelectExtras(EngineComponentsCataloguePage page)
         {
             bool all = QolLaikaAllExtras.AllExtras;
             bool once = QolNoDoubleExtras.NoTwice;
-            if (!all && !once) { return; }
-            try { HelperLaikaCatalogue.SelectExtras(page, all, once); }
+            bool rack = BigHardMode.IsHardPlus;
+            if (!all && !once && !rack) { return; }
+            try { HelperLaikaCatalogue.SelectExtras(page, all, once, rack); }
             catch (Exception e) { Log(Level.Error, "Laika extras: " + e.Message); }
         }
 
         // End of ExtrasGo: fills the slots 4..n the game hides.
         public static void AfterExtrasGo(EngineComponentsCataloguePage page)
         {
-            if (!QolLaikaAllExtras.AllExtras && !QolNoDoubleExtras.NoTwice) { return; }
+            if (!Extras) { return; }
             try { HelperLaikaCatalogue.GoExtras(page); }
             catch (Exception e) { Log(Level.Error, "Laika extras page: " + e.Message); }
         }
@@ -33,7 +38,7 @@ namespace NorasJalopyMods
         // three entries.
         public static void BeforeComponentGo(EngineComponentsCataloguePage page)
         {
-            if (!QolLaikaAllExtras.AllExtras && !QolNoDoubleExtras.NoTwice) { return; }
+            if (!Extras) { return; }
             try { HelperLaikaCatalogue.ShowHiddenSlots(page); }
             catch (Exception e) { Log(Level.Error, "Laika category: " + e.Message); }
         }
@@ -44,7 +49,7 @@ namespace NorasJalopyMods
         {
             try
             {
-                if (QolLaikaAllExtras.AllExtras || QolNoDoubleExtras.NoTwice) { HelperLaikaCatalogue.ShowHiddenSlots(page); }
+                if (Extras) { HelperLaikaCatalogue.ShowHiddenSlots(page); }
                 if (QolLaikaMorePaints.MorePaints) { QolLaikaMorePaints.GoPaints(page); }
             }
             catch (Exception e) { Log(Level.Error, "Laika paints page: " + e.Message); }

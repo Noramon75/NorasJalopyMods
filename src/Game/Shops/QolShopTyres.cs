@@ -60,6 +60,8 @@ namespace NorasJalopyMods
         public static int TyreCount(int min, int max)
         {
             int roll = Random.Range(min, max);
+            int hard;
+            if (BigHardMode.ShopStock(BigHardModeRules.StockKind.Tyres, max - 1, out hard)) { return hard; }
             return HelperShopRules.Stock(stock.Value, roll, max - 1);
         }
 

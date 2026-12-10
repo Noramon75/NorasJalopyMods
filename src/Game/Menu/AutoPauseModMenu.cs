@@ -341,7 +341,7 @@ namespace NorasJalopyMods
             string blocked = AutoPauseModMenuRules.Blocked(ModCatalog.Current, mod, settings);
             if (blocked != null) { SetStatus(message = blocked); return; }
             string value = AutoPauseModMenuRules.NextValue(mod, settings, Remembered(mod));
-            // A mod that locks others (ModInfo.Locks) asks first while that changes other mods; a
+            // A mod with a lock rule (ModInfo.Rule) asks first when it is switched on (ModCatalog.AsksOnSwitchOn); a
             // second click on it is the yes, anything else leaves it off.
             if (AutoPauseModMenuRules.Asks(ModCatalog.Current, mod, settings, value) && asked != mod.Key)
             {

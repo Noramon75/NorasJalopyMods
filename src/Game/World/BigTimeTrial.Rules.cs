@@ -405,7 +405,7 @@ namespace NorasJalopyMods
         // to be classified here.
         internal static readonly string[] AllowedKeys =
         {
-            ModKeys.TimeTrial,
+            ModKeys.TimeTrial, ModKeys.HardMode,
             ModKeys.PriceInfo, ModKeys.PriceBothValues, ModKeys.DoorIcons, ModKeys.LootMarkers, ModKeys.ExtraButtons,
             ModKeys.LaikaBerlin, ModKeys.NoBorderSearch,
             ModKeys.NoBorderFines, ModKeys.MoneyCents, ModKeys.FuelPrice, ModKeys.PartPrices, ModKeys.NarrowTrade, ModKeys.MondayEconomy, ModKeys.LaikaFan, ModKeys.RepairedPartsValue,

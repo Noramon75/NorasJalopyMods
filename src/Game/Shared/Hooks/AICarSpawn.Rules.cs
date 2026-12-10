@@ -25,5 +25,30 @@ namespace NorasJalopyMods
             min = setting;
             max = 3 * setting;
         }
+
+        // The density that applies: the menu's maximum while Hard mode is on (whatever the save
+        // holds), else the saved one (-1: none saved).
+        public static int Density(int saved, bool hardMode) => hardMode ? BigHardModeRules.TrafficDensity : saved;
+
+        // The game's own count of SpawnContinue.SpawnAICars as a range min..max (both included):
+        // only the legs with a branch get cars (outbound levels 0, 1, 2, 5; homebound 1, 2, 3, 6).
+        // Density 0: none; 1: none (Turkey 1); 2: 0 to 2 (Turkey 2 to 3); 3: 2 to 3 (Turkey 3);
+        // 4: 4; none saved (-1): 2 to 3; any other value: none.
+        public static void GameCount(int density, int routeLevel, bool home, out int min, out int max)
+        {
+            min = max = 0;
+            bool leg = home ? routeLevel == 1 || routeLevel == 2 || routeLevel == 3 || routeLevel == 6
+                : routeLevel == 0 || routeLevel == 1 || routeLevel == 2 || routeLevel == 5;
+            if (!leg) { return; }
+            bool turkey = home ? routeLevel == 6 : routeLevel == 5;
+            switch (density)
+            {
+                case -1: min = 2; max = 3; break;
+                case 1: if (turkey) { min = max = 1; } break;
+                case 2: min = turkey ? 2 : 0; max = turkey ? 3 : 2; break;
+                case 3: min = turkey ? 3 : 2; max = 3; break;
+                case 4: min = max = 4; break;
+            }
+        }
     }
 }

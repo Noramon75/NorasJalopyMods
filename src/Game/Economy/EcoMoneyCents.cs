@@ -17,10 +17,8 @@ namespace NorasJalopyMods
     // so nothing stale is added when the mod is switched on again after other payments.
     public static class EcoMoneyCents
     {
-        // The save key of the cents: the whole amount in cents (whole * 100 + cents), so that a value
-        // left from a save made while the mod was off is recognised by its whole part and ignored.
-        const string SaveKey = "norasMoneyInCents";
-        const string WholeKey = "moneyAmount";
+        const string SaveKey = EcoMoneyCentsRules.SaveKey;
+        const string WholeKey = EcoMoneyCentsRules.WholeKey;
 
         static readonly ModSwitch on = new ModSwitch(ModKeys.MoneyCents);
         static int cents;

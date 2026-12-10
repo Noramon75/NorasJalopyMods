@@ -146,6 +146,7 @@ namespace NorasJalopyMods.Core
             EcoMondayEconomyPatch.Patch,
             BigTimeTrialPatch.Patch,
             QolKeepCockpitPatch.Patch,
+            BigHardModePatch.Patch,
         };
 
         // Expected number of sites per count key in game 1.0; any other count aborts the patch.
@@ -258,7 +259,8 @@ namespace NorasJalopyMods.Core
             EcoNarrowTradePatch.Counts,
             EcoMondayEconomyPatch.Counts,
             BigTimeTrialPatch.Counts,
-            QolKeepCockpitPatch.Counts);
+            QolKeepCockpitPatch.Counts,
+            BigHardModePatch.Counts);
 
         static Dictionary<string, int> Collect(params Dictionary<string, int>[] parts)
         {
