@@ -95,9 +95,9 @@ namespace NorasJalopyMods
                 Log(Level.Warn, "Reroll routes: shader Unlit/Transparent Colored not found");
                 return;
             }
-            // The scene's spacing of the route texts (QolTimeTrialRules.Book.RouteSpacing local units),
+            // The scene's spacing of the route texts (BigTimeTrialRules.Book.RouteSpacing local units),
             // not their current distance: Time trial moves route 1 up while its record line is shown.
-            float line = QolTimeTrialRules.Book.RouteSpacing * t2.lossyScale.y;
+            float line = BigTimeTrialRules.Book.RouteSpacing * t2.lossyScale.y;
             if (line <= 0f) { return; }
             float size = line * SizeOfLine;
             GameObject go = new GameObject(DiceName);

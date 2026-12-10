@@ -1,13 +1,13 @@
 namespace NorasJalopyMods
 {
-    // Catalog entry of QolTimeTrial, compiled into the app and the game (game side: Route/QolTimeTrial.cs).
-    internal static class QolTimeTrialInfo
+    // Catalog entry of BigTimeTrial, compiled into the app and the game (game side: World/BigTimeTrial.cs).
+    internal static class BigTimeTrialInfo
     {
         internal static readonly ModInfo Info = new ModInfo
         {
-            Key = ModKeys.TimeTrial, Name = "Time trial", Tab = ModTab.QualityOfLife, Category = "Route",
-            // The mods that block a record (QolTimeTrialRules.BlockingKeys) are turned off and locked while Time trial is on.
-            Locks = QolTimeTrialRules.BlockingKeys,
+            Key = ModKeys.TimeTrial, Name = "Time trial", Tab = ModTab.BigMods, Category = "World",
+            // The mods that block a record (BigTimeTrialRules.BlockingKeys) are turned off and locked while Time trial is on.
+            Locks = BigTimeTrialRules.BlockingKeys,
             Description = "After the story, every leg is a time trial: the running time shows at the top, the best time per kind of leg is kept and shown in the travel book.",
             Help = "Only once the uncle's story is finished.\n\n"
                 + "The clock runs from town to town: every town has a line at each end of its road, one at its gate where the road from the previous town arrives and one behind its border toward the next town. On the way out it starts at the line behind the border and stops at the next town's gate; on the way home it starts at the gate and stops at the line before the next town's border check, so towns and border checks are never timed. From and into Berlin the line is on the road just before the house; at Istanbul it is on the motorway just before the exit to the town. Once a route is chosen, a green wall marks the start line until the run starts and a chequered wall the finish line until it ends. It is real time; only the pause menu stops it. Loading a game, sleeping, or another route on the way ends the run without a time.\n\n"

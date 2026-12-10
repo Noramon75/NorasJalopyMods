@@ -1,12 +1,12 @@
 using System.Linq;
-using Group = NorasJalopyMods.QolTimeTrialRules.Group;
-using Pages = NorasJalopyMods.QolTimeTrialRules.Pages;
-using Record = NorasJalopyMods.QolTimeTrialRules.Record;
+using Group = NorasJalopyMods.BigTimeTrialRules.Group;
+using Pages = NorasJalopyMods.BigTimeTrialRules.Pages;
+using Record = NorasJalopyMods.BigTimeTrialRules.Record;
 
 namespace NorasJalopyMods.Core.Tests
 {
     // The records pages of Time trial in the travel book: legs, rows, and the page turns.
-    public class QolTimeTrialPagesRulesTests
+    public class BigTimeTrialPagesRulesTests
     {
         static Record R(int from, int to, int segments, long ms, int weather = 0)
         {
@@ -100,8 +100,8 @@ namespace NorasJalopyMods.Core.Tests
         [Fact]
         public void A_row_is_placed_like_the_route_line_from_its_own_start()
         {
-            var a = QolTimeTrialRules.Book.Place(10f, -50f, 0f, -4f, 0f, 3f, -4f, 0f, -4f, true);
-            var b = QolTimeTrialRules.Book.Place(20f, -80f, 0f, -4f, 0f, 3f, -4f, 0f, -4f, true);
+            var a = BigTimeTrialRules.Book.Place(10f, -50f, 0f, -4f, 0f, 3f, -4f, 0f, -4f, true);
+            var b = BigTimeTrialRules.Book.Place(20f, -80f, 0f, -4f, 0f, 3f, -4f, 0f, -4f, true);
             Assert.Equal(10f, b.Watch - a.Watch, 3);
             Assert.Equal(10f, b.Traffic - a.Traffic, 3);
             Assert.Equal(-30f, b.Y - a.Y, 3);

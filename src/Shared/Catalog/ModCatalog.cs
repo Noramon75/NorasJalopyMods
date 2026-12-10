@@ -273,7 +273,7 @@ namespace NorasJalopyMods
             QolAutoRouteInfo.Info,
             QolRouteInfoInfo.Info,
             QolRerollRoutesInfo.Info,
-            QolTimeTrialInfo.Info,
+            BigTimeTrialInfo.Info,
             QolAutobahnTrafficInfo.Info,
             QolBorderDriveOnInfo.Info,
             EcoMoneyCentsInfo.Info,

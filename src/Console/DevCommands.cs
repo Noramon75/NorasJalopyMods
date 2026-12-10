@@ -478,14 +478,14 @@ namespace NorasJalopyMods
             }
             else if ((to == "start" || to == "finish") && a.Length >= 4)
             {
-                // Time trial's lines (QolTimeTrial.TestPlace): a few metres before a town's start or
+                // Time trial's lines (BigTimeTrial.TestPlace): a few metres before a town's start or
                 // finish line, facing it; "home" for the homebound direction.
                 int town = TownCode(a[3]);
                 if (town < 0) { return "town: berlin, dresden, sturovo, letenye, dubrovnik, malko, istanbul, or 0..6"; }
                 bool home = a.Length >= 5 && a[4].ToLowerInvariant() == "home";
                 Quaternion along;
                 string error;
-                if (!QolTimeTrial.TestPlace(to == "start", town, home, out target, out along, out error)) { return error; }
+                if (!BigTimeTrial.TestPlace(to == "start", town, home, out target, out along, out error)) { return error; }
                 heading = along;
                 note = ", " + to + " " + InfoStrings.Town(town) + (home ? " homebound" : " outbound");
             }

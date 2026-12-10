@@ -1,12 +1,12 @@
 using System.Linq;
-using Book = NorasJalopyMods.QolTimeTrialRules.Book;
-using Icons = NorasJalopyMods.QolTimeTrialRules.Icons;
-using Record = NorasJalopyMods.QolTimeTrialRules.Record;
+using Book = NorasJalopyMods.BigTimeTrialRules.Book;
+using Icons = NorasJalopyMods.BigTimeTrialRules.Icons;
+using Record = NorasJalopyMods.BigTimeTrialRules.Record;
 
 namespace NorasJalopyMods.Core.Tests
 {
     // The travel book's record line of Time trial: text, layout, and the icons drawn in code.
-    public class QolTimeTrialBookRulesTests
+    public class BigTimeTrialBookRulesTests
     {
         [Fact]
         public void The_time_text_shows_the_record_or_a_dash()

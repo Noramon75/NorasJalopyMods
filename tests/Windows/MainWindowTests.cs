@@ -58,7 +58,7 @@ namespace NorasJalopyMods.Windows.Tests
                 // The title is the app name only; the version is a row of the tab App.
                 Assert.Matches(new Regex(@"^Noras Jalopy Mods( \[debug console\])?$"), main.Title);
                 var titles = main.Pages.Select(p => p.Key).ToList();
-                Assert.Equal(new[] { "App", "Game", "Stability & Fix", "QoL", "Economy", "Cheat", "Graphics", "Sound", "Save Editor", "Debug", "About" }, titles);
+                Assert.Equal(new[] { "App", "Game", "Big Mods", "Stability & Fix", "QoL", "Economy", "Cheat", "Graphics", "Sound", "Save Editor", "Debug", "About" }, titles);
                 var mod = Texts(main.Pages[0].Value).ToList();
                 var game = Texts(main.Pages[1].Value).ToList();
                 // The tab Game holds the game and the save, the tab App the mod file, the backup, the
@@ -98,7 +98,7 @@ namespace NorasJalopyMods.Windows.Tests
                 double Top(ListBoxItem i) => i.TransformToAncestor(main).Transform(new Point(0, 0)).Y;
                 // Half a line between App/Game and the mod tabs, and before Save Editor.
                 var gaps = Enumerable.Range(1, items.Count - 1).Where(i => Top(items[i]) - (Top(items[i - 1]) + items[i - 1].ActualHeight) > 1).Select(i => TitleOf(items[i])).ToList();
-                Assert.Contains("Stability & Fix", gaps);
+                Assert.Contains("Big Mods", gaps);
                 Assert.Contains("Save Editor", gaps);
                 Assert.DoesNotContain("QoL", gaps);
                 // Debug directly above About, at the bottom of the column.

@@ -14,7 +14,7 @@ namespace NorasJalopyMods
     // a block of its own. The app's mod tabs are built from it; the game's menus use the same.
     public sealed class ModView
     {
-        public static readonly ModTab[] Order = { ModTab.Fix, ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats, ModTab.Graphics, ModTab.Sound };
+        public static readonly ModTab[] Order = { ModTab.BigMods, ModTab.Fix, ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats, ModTab.Graphics, ModTab.Sound };
 
         static readonly string[] Pinned = { ModKeys.PreCompile };
 
@@ -122,6 +122,7 @@ namespace NorasJalopyMods
         {
             switch (tab)
             {
+                case ModTab.BigMods: return "Big Mods";
                 case ModTab.Fix: return "Stability & Fix";
                 case ModTab.QualityOfLife: return "QoL";
                 case ModTab.Cheats: return "Cheat";

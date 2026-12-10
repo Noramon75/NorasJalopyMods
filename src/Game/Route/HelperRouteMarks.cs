@@ -9,7 +9,7 @@ namespace NorasJalopyMods
     // they stand at its rendered centre plus an offset per marker and route, towards the "e" and
     // "c" of the German "Strecke" (the markers' meshes are not centred on their pivots and differ
     // per route). Used by Route marks on the titles (GfxCentredRouteMarks) and by Time trial's
-    // record lines (QolTimeTrial), both through the time trial's travel book component, which
+    // record lines (BigTimeTrial), both through the time trial's travel book component, which
     // places the markers every frame.
     internal static class HelperRouteMarks
     {

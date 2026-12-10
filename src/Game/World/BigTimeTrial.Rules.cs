@@ -5,10 +5,10 @@ using System.Text;
 
 namespace NorasJalopyMods
 {
-    // Rules of QolTimeTrial, shared by the game side and the tests: the group of comparable legs,
+    // Rules of BigTimeTrial, shared by the game side and the tests: the group of comparable legs,
     // the records file, the best-time update, the time format, the mods that block a record, the
     // start and end events per direction, and the wear and drain plausibility check.
-    internal static class QolTimeTrialRules
+    internal static class BigTimeTrialRules
     {
         internal const string FileName = "timetrial.txt";
 

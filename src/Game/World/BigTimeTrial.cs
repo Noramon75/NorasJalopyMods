@@ -5,11 +5,11 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 using static NorasJalopyMods.ModLog;
-using Group = NorasJalopyMods.QolTimeTrialRules.Group;
-using Line = NorasJalopyMods.QolTimeTrialRules.Line;
-using TownEdge = NorasJalopyMods.QolTimeTrialRules.TownEdge;
-using TrialEvent = NorasJalopyMods.QolTimeTrialRules.TrialEvent;
-using WearSample = NorasJalopyMods.QolTimeTrialRules.WearSample;
+using Group = NorasJalopyMods.BigTimeTrialRules.Group;
+using Line = NorasJalopyMods.BigTimeTrialRules.Line;
+using TownEdge = NorasJalopyMods.BigTimeTrialRules.TownEdge;
+using TrialEvent = NorasJalopyMods.BigTimeTrialRules.TrialEvent;
+using WearSample = NorasJalopyMods.BigTimeTrialRules.WearSample;
 
 namespace NorasJalopyMods
 {
@@ -23,7 +23,7 @@ namespace NorasJalopyMods
     // "aiCount", -1 when never saved). The clock starts when the car leaves the town of the night
     // (spawnedHub, else startingEnvironment) and stops when it reaches the destination (the
     // Hub_CitySpawn with the destination's countryHUBCode, or the HomeLogic of Berlin): in towns 1
-    // to 6 at a line across the road, crossed in the leg's direction of travel (QolTimeTrialRules
+    // to 6 at a line across the road, crossed in the leg's direction of travel (BigTimeTrialRules
     // StartEdge, EndEdge, Crossing; the line's ends from the hub's transform), in Berlin at the edge
     // of home's ground area (QolInfoText.TownArea without the road's end). The leg's start and
     // finish lines get walls (TimeTrialGates) once a route is chosen. Of the game only the travel book's route texts 2 and 3 and the red markers move, while the record
@@ -34,11 +34,11 @@ namespace NorasJalopyMods
     // makes a new component, so a run in progress is gone; a route deleted at night or changed, the
     // switch turned off, a blocking mod turned on, or a failed plausibility check end it
     // without a time. One run per leg.
-    public class QolTimeTrial : MonoBehaviour
+    public class BigTimeTrial : MonoBehaviour
     {
         static readonly ModSwitch on = new ModSwitch(ModKeys.TimeTrial);
         static ModSwitch[] blockers;
-        static QolTimeTrial instance;
+        static BigTimeTrial instance;
 
         // Seconds the final time, a refusal, or an abort stays on screen.
         const float BannerSeconds = 6f;
@@ -95,8 +95,8 @@ namespace NorasJalopyMods
 
         public static void Attach(RouteGenerator rg)
         {
-            if (rg == null || rg.GetComponent(typeof(QolTimeTrial)) != null) { return; }
-            QolTimeTrial c = rg.gameObject.AddComponent(typeof(QolTimeTrial)) as QolTimeTrial;
+            if (rg == null || rg.GetComponent(typeof(BigTimeTrial)) != null) { return; }
+            BigTimeTrial c = rg.gameObject.AddComponent(typeof(BigTimeTrial)) as BigTimeTrial;
             if ((object)c == null) { throw new InvalidOperationException("the time trial component could not be added"); }
             c.generator = rg;
             instance = c;
@@ -192,10 +192,10 @@ namespace NorasJalopyMods
 
             FindDestination();
             Vector3 at = CarPosition();
-            int direction = QolTimeTrialRules.TravelDirection(group);
+            int direction = BigTimeTrialRules.TravelDirection(group);
             if (startLine != null)
             {
-                if (hasLastAt && QolTimeTrialRules.Crossing(startLine, lastAt.x, lastAt.z, at.x, at.z) == direction) { Event(TrialEvent.LeftTown); }
+                if (hasLastAt && BigTimeTrialRules.Crossing(startLine, lastAt.x, lastAt.z, at.x, at.z) == direction) { Event(TrialEvent.LeftTown); }
             }
             else if (nightArea != null)
             {
@@ -205,7 +205,7 @@ namespace NorasJalopyMods
             }
             if (endLine != null)
             {
-                if (hasLastAt && QolTimeTrialRules.Crossing(endLine, lastAt.x, lastAt.z, at.x, at.z) == direction) { Event(TrialEvent.EnteredTown); }
+                if (hasLastAt && BigTimeTrialRules.Crossing(endLine, lastAt.x, lastAt.z, at.x, at.z) == direction) { Event(TrialEvent.EnteredTown); }
             }
             else if (destinationArea != null && destinationArea.Contains(at.x, at.z)) { Event(TrialEvent.EnteredTown); }
             lastAt = at;
@@ -261,9 +261,9 @@ namespace NorasJalopyMods
                 nightRoot = FindTown(group.From, null);
                 nightArea = QolInfoText.TownArea(nightRoot, out code, true);
             }
-            TownEdge edge = QolTimeTrialRules.StartEdge(group);
+            TownEdge edge = BigTimeTrialRules.StartEdge(group);
             startLine = edge == TownEdge.Area ? null : LineOf(nightRoot, group.From, edge);
-            Log(Level.Info, "Time trial: leg armed, group " + group.Key + ", conditions " + group.Conditions + ", starts at " + Where(group.From, edge, startLine) + ", ends at " + Where(group.To, QolTimeTrialRules.EndEdge(group), null) + ", town of the night " + (nightArea == null ? "not found" : nightArea.ToString()));
+            Log(Level.Info, "Time trial: leg armed, group " + group.Key + ", conditions " + group.Conditions + ", starts at " + Where(group.From, edge, startLine) + ", ends at " + Where(group.To, BigTimeTrialRules.EndEdge(group), null) + ", town of the night " + (nightArea == null ? "not found" : nightArea.ToString()));
         }
 
         MapRelay Chosen()
@@ -315,7 +315,7 @@ namespace NorasJalopyMods
             int code;
             destinationArea = QolInfoText.TownArea(destinationRoot, out code, true);
             if (destinationArea == null) { return; }
-            TownEdge edge = QolTimeTrialRules.EndEdge(group);
+            TownEdge edge = BigTimeTrialRules.EndEdge(group);
             endLine = edge == TownEdge.Area ? null : LineOf(destinationRoot, group.To, edge);
             Log(Level.Debug, "Time trial: destination " + InfoStrings.Town(group.To) + " at " + destinationArea + ", finish " + Where(group.To, edge, endLine));
         }
@@ -325,15 +325,15 @@ namespace NorasJalopyMods
         internal static Line LineOf(GameObject root, int town, TownEdge edge)
         {
             Hub_CitySpawn hub = root == null ? null : root.GetComponentInChildren(typeof(Hub_CitySpawn)) as Hub_CitySpawn;
-            return hub == null ? null : LineOf(hub.transform, QolTimeTrialRules.Spec(town, edge));
+            return hub == null ? null : LineOf(hub.transform, BigTimeTrialRules.Spec(town, edge));
         }
 
-        internal static Line LineOf(Transform hub, QolTimeTrialRules.LineSpec spec)
+        internal static Line LineOf(Transform hub, BigTimeTrialRules.LineSpec spec)
         {
             float x, z;
-            QolTimeTrialRules.HubLocal(spec.RMin, spec.F, out x, out z);
+            BigTimeTrialRules.HubLocal(spec.RMin, spec.F, out x, out z);
             Vector3 a = hub.TransformPoint(new Vector3(x, 0f, z));
-            QolTimeTrialRules.HubLocal(spec.RMax, spec.F, out x, out z);
+            BigTimeTrialRules.HubLocal(spec.RMax, spec.F, out x, out z);
             Vector3 b = hub.TransformPoint(new Vector3(x, 0f, z));
             return new Line(a.x, a.z, b.x, b.z);
         }
@@ -383,8 +383,8 @@ namespace NorasJalopyMods
             if (LocksLifted) { return null; }
             if (blockers == null)
             {
-                blockers = new ModSwitch[QolTimeTrialRules.BlockingKeys.Length];
-                for (int i = 0; i < blockers.Length; i++) { blockers[i] = new ModSwitch(QolTimeTrialRules.BlockingKeys[i]); }
+                blockers = new ModSwitch[BigTimeTrialRules.BlockingKeys.Length];
+                for (int i = 0; i < blockers.Length; i++) { blockers[i] = new ModSwitch(BigTimeTrialRules.BlockingKeys[i]); }
             }
             foreach (ModSwitch s in blockers)
             {
@@ -401,8 +401,8 @@ namespace NorasJalopyMods
         {
             // Only Tick calls this, after it armed the leg.
             if (group == null) { return; }
-            if (phase == Phase.Armed && !legDone && e == QolTimeTrialRules.StartsAt(group)) { Begin(); }
-            else if (phase == Phase.Running && e == QolTimeTrialRules.EndsAt(group)) { Finish(); }
+            if (phase == Phase.Armed && !legDone && e == BigTimeTrialRules.StartsAt(group)) { Begin(); }
+            else if (phase == Phase.Running && e == BigTimeTrialRules.EndsAt(group)) { Finish(); }
         }
 
         void Begin()
@@ -433,7 +433,7 @@ namespace NorasJalopyMods
             string error = null;
             try { best = Offer(group, ms); }
             catch (Exception e) { error = e.Message; }
-            string time = QolTimeTrialRules.FormatTime(ms);
+            string time = BigTimeTrialRules.FormatTime(ms);
             lastResult = time + (best ? ", new record" : "") + (error != null ? ", not saved: " + error : "");
             Log(error == null ? Level.Info : Level.Error, "Time trial: run finished, group " + group.Key + ", conditions " + group.Conditions + ", " + lastResult);
             Show(time, best ? "New record!" : null);
@@ -473,19 +473,19 @@ namespace NorasJalopyMods
             }
             wasDriving = driving;
             if (!driving || !checkPending || paused || Time.time < nextSample) { return; }
-            nextSample = Time.time + QolTimeTrialRules.SampleSeconds;
+            nextSample = Time.time + BigTimeTrialRules.SampleSeconds;
             CarPerformance perf = car == null ? null : car.GetComponent(typeof(CarPerformance)) as CarPerformance;
             if (perf == null) { return; }
             WearSample s = Sample(perf);
-            if (QolTimeTrialRules.Rose(previous, s)) { WearFailed("a value rose while driving"); return; }
+            if (BigTimeTrialRules.Rose(previous, s)) { WearFailed("a value rose while driving"); return; }
             previous = s;
             var control = car.transform.root.GetComponent(typeof(CarControleScript)) as CarControleScript;
-            bool counts = control != null && control.currentSpeed >= QolTimeTrialRules.MinSpeed && !car.ridingThroughDirt && !car.ridingThroughGrass;
+            bool counts = control != null && control.currentSpeed >= BigTimeTrialRules.MinSpeed && !car.ridingThroughDirt && !car.ridingThroughGrass;
             if (!counts) { window.Clear(); return; }
             window.Add(s);
-            if (window.Count < QolTimeTrialRules.WindowSamples) { return; }
+            if (window.Count < BigTimeTrialRules.WindowSamples) { return; }
             checkPending = false;
-            if (QolTimeTrialRules.NoDrop(window[0], window[window.Count - 1])) { WearFailed("nothing wore down in 10 s"); return; }
+            if (BigTimeTrialRules.NoDrop(window[0], window[window.Count - 1])) { WearFailed("nothing wore down in 10 s"); return; }
             Log(Level.Debug, "Time trial: wear check passed (fuel " + Diff(window, w => w.Fuel) + ", parts " + Diff(window, w => w.Parts) + ", tyres " + Diff(window, w => w.Tyres) + ")");
         }
 
@@ -497,7 +497,7 @@ namespace NorasJalopyMods
                 Log(Level.Debug, "Time trial: wear check failed (" + reason + "), ignored with Debug messages & logs");
                 return;
             }
-            End(reason, QolTimeTrialRules.WearMessage);
+            End(reason, BigTimeTrialRules.WearMessage);
         }
 
         static string Diff(List<WearSample> w, Func<WearSample, float> value)
@@ -556,7 +556,7 @@ namespace NorasJalopyMods
         // The records file in the settings folder.
         internal static string RecordsPath
         {
-            get { return SettingsFolder.File(QolTimeTrialRules.FileName); }
+            get { return SettingsFolder.File(BigTimeTrialRules.FileName); }
         }
 
         // Counts writes and deletions of the records file, so the travel book reads it again.
@@ -567,18 +567,18 @@ namespace NorasJalopyMods
         // The travel book's record lines for the debug console's "route trial book".
         internal static string DescribeBook()
         {
-            QolTimeTrial t = instance;
+            BigTimeTrial t = instance;
             if (t == null) { return "time trial book: no game scene"; }
             return t.book == null ? "time trial book: not started" : t.book.Describe();
         }
 
-        internal static QolTimeTrialRules.RecordFile ReadRecords()
+        internal static BigTimeTrialRules.RecordFile ReadRecords()
         {
             string path = RecordsPath;
-            return QolTimeTrialRules.RecordFile.Parse(File.Exists(path) ? File.ReadAllText(path, Encoding.UTF8) : null);
+            return BigTimeTrialRules.RecordFile.Parse(File.Exists(path) ? File.ReadAllText(path, Encoding.UTF8) : null);
         }
 
-        internal static void WriteRecords(QolTimeTrialRules.RecordFile file)
+        internal static void WriteRecords(BigTimeTrialRules.RecordFile file)
         {
             string path = RecordsPath;
             Directory.CreateDirectory(Path.GetDirectoryName(path));
@@ -589,7 +589,7 @@ namespace NorasJalopyMods
         // Takes the time into the file when it beats the group's record.
         static bool Offer(Group g, long ms)
         {
-            QolTimeTrialRules.RecordFile file = ReadRecords();
+            BigTimeTrialRules.RecordFile file = ReadRecords();
             if (!file.Writable) { throw new InvalidOperationException("the records file has a newer format"); }
             if (!file.Offer(g, ms)) { return false; }
             WriteRecords(file);
@@ -628,9 +628,9 @@ namespace NorasJalopyMods
                 var hub = o as Hub_CitySpawn;
                 if (hub == null) { continue; }
                 int town = hub.countryHUBCode;
-                if (!QolTimeTrialRules.HasLines(town)) { continue; }
-                list.Add(Make(town, TownEdge.Arrival, hub.transform, LineOf(hub.transform, QolTimeTrialRules.Spec(town, TownEdge.Arrival))));
-                if (QolTimeTrialRules.HasDeparture(town)) { list.Add(Make(town, TownEdge.Departure, hub.transform, LineOf(hub.transform, QolTimeTrialRules.Spec(town, TownEdge.Departure)))); }
+                if (!BigTimeTrialRules.HasLines(town)) { continue; }
+                list.Add(Make(town, TownEdge.Arrival, hub.transform, LineOf(hub.transform, BigTimeTrialRules.Spec(town, TownEdge.Arrival))));
+                if (BigTimeTrialRules.HasDeparture(town)) { list.Add(Make(town, TownEdge.Departure, hub.transform, LineOf(hub.transform, BigTimeTrialRules.Spec(town, TownEdge.Departure)))); }
             }
             return list;
         }
@@ -759,7 +759,7 @@ namespace NorasJalopyMods
             heading = Quaternion.identity;
             error = null;
             if (town == 0) { return HomePlace(start, home, out target, out heading, out error); }
-            if (start != home && !QolTimeTrialRules.HasDeparture(town)) { error = "Istanbul has no line toward a next town"; return false; }
+            if (start != home && !BigTimeTrialRules.HasDeparture(town)) { error = "Istanbul has no line toward a next town"; return false; }
             TownEdge edge = start != home ? TownEdge.Departure : TownEdge.Arrival;
             TownLine line = null;
             foreach (TownLine l in SceneLines()) { if (l.Town == town && l.Edge == edge) { line = l; } }
@@ -807,7 +807,7 @@ namespace NorasJalopyMods
         {
             var sb = new StringBuilder("time trial: ");
             sb.Append(on.On ? "on" : "off");
-            QolTimeTrial t = instance;
+            BigTimeTrial t = instance;
             if (t == null) { return sb.Append(", no game scene").ToString(); }
             sb.Append(", story ").Append(t.StoryDone() ? "finished" : "not finished");
             sb.Append(", ").Append(t.phase.ToString().ToLowerInvariant());
@@ -817,18 +817,18 @@ namespace NorasJalopyMods
                     .Append(", ").Append(t.group.Segments).Append(" segments), run ").Append(InfoStrings.Weather(t.group.Weather)).Append(", ").Append(InfoStrings.Road(t.group.Road))
                     .Append(", traffic ").Append(t.group.Traffic);
                 Vector3 at = t.CarPosition();
-                sb.Append("\n  starts at ").Append(LineText(t.group.From, QolTimeTrialRules.StartEdge(t.group), t.startLine, at))
-                    .Append(", ends at ").Append(LineText(t.group.To, QolTimeTrialRules.EndEdge(t.group), t.endLine, at)).Append(t.legDone ? ", leg done" : "");
+                sb.Append("\n  starts at ").Append(LineText(t.group.From, BigTimeTrialRules.StartEdge(t.group), t.startLine, at))
+                    .Append(", ends at ").Append(LineText(t.group.To, BigTimeTrialRules.EndEdge(t.group), t.endLine, at)).Append(t.legDone ? ", leg done" : "");
                 sb.Append("\n  town of the night ").Append(t.nightArea == null ? "not found" : t.nightArea + (t.nightArea.Contains(at.x, at.z) ? ", car inside" : ", car outside")).Append(t.seenInNight ? ", car was inside" : "");
                 sb.Append("\n  destination ").Append(t.destinationArea == null ? "not found" : t.destinationArea + (t.destinationArea.Contains(at.x, at.z) ? ", car inside" : ", car outside"));
-                QolTimeTrialRules.Record best = null;
+                BigTimeTrialRules.Record best = null;
                 try { best = ReadRecords().Best(t.group); } catch (Exception e) { sb.Append("\n  records: ").Append(e.Message); }
-                sb.Append("\n  record ").Append(best == null ? "none" : QolTimeTrialRules.FormatTime(best.Ms) + " (run " + InfoStrings.Weather(best.Group.Weather) + ", " + InfoStrings.Road(best.Group.Road) + ", traffic " + best.Group.Traffic + ")");
+                sb.Append("\n  record ").Append(best == null ? "none" : BigTimeTrialRules.FormatTime(best.Ms) + " (run " + InfoStrings.Weather(best.Group.Weather) + ", " + InfoStrings.Road(best.Group.Road) + ", traffic " + best.Group.Traffic + ")");
             }
             if (t.phase == Phase.Running)
             {
-                sb.Append("\n  running ").Append(QolTimeTrialRules.FormatTime(t.clock.ElapsedMilliseconds)).Append(t.clock.IsRunning ? "" : " (paused)");
-                sb.Append(", wear check ").Append(t.checkPending ? "running (" + t.window.Count + " of " + QolTimeTrialRules.WindowSamples + " samples)" : "idle");
+                sb.Append("\n  running ").Append(BigTimeTrialRules.FormatTime(t.clock.ElapsedMilliseconds)).Append(t.clock.IsRunning ? "" : " (paused)");
+                sb.Append(", wear check ").Append(t.checkPending ? "running (" + t.window.Count + " of " + BigTimeTrialRules.WindowSamples + " samples)" : "idle");
             }
             string blocking = t.Blocking();
             if (blocking != null) { sb.Append("\n  blocked by ").Append(blocking); }
@@ -861,7 +861,7 @@ namespace NorasJalopyMods
                 shadow.normal.textColor = Color.black;
             }
             float y = 10f;
-            if (running) { Draw(y, QolTimeTrialRules.FormatTime(clock.ElapsedMilliseconds)); y += LineHeight; }
+            if (running) { Draw(y, BigTimeTrialRules.FormatTime(clock.ElapsedMilliseconds)); y += LineHeight; }
             if (showBanner)
             {
                 Draw(y, banner);
@@ -876,13 +876,13 @@ namespace NorasJalopyMods
             GUI.Label(r, text, white);
         }
     }
-    // The record line under each route of the travel book (QolTimeTrialRules.Book for the layout):
+    // The record line under each route of the travel book (BigTimeTrialRules.Book for the layout):
     // stopwatch, ": time (", the route's weather and road icons, the traffic icon, ")". Built once
     // per route as a child of its route text, so it moves, shows, and hides with it: the texts are
     // clones of the route's distance text (font, material, layer), the icons clones of its weather
     // icon (a SpriteRenderer tinted black; layer and material kept), the weather and road ones with
     // the sprites the route shows, the stopwatch and traffic ones with sprites drawn in code
-    // (QolTimeTrialRules.Icons). Its time is the record of the route's group (QolTimeTrial.GroupOf,
+    // (BigTimeTrialRules.Icons). Its time is the record of the route's group (BigTimeTrial.GroupOf,
     // as a run arms it), read again when the book opens, a route's length, weather, or road changes
     // (route roll, Reroll routes, direction switch), the leg changes, or the records file is written.
     // While the line is on, route 1 stands Book.Shift higher and route 3 as much lower; the game
@@ -923,7 +923,7 @@ namespace NorasJalopyMods
         bool shifted;
         int traffic = -1;
         int version = -1;
-        QolTimeTrialRules.RecordFile records;
+        BigTimeTrialRules.RecordFile records;
         static Sprite watchSprite;
         static readonly Sprite[] trafficSprites = new Sprite[10];
 
@@ -944,13 +944,13 @@ namespace NorasJalopyMods
             if (map == null) { map = generator.mapObject == null ? null : generator.mapObject.GetComponent(typeof(MapLogic)) as MapLogic; }
             bool open = map != null && map.isBookOpen && lines[0].Text.gameObject.activeInHierarchy;
             if (!open) { wasOpen = false; return; }
-            bool reread = !wasOpen || version != QolTimeTrial.RecordsVersion;
-            if (!wasOpen) { traffic = QolTimeTrial.SavedTraffic(); }
+            bool reread = !wasOpen || version != BigTimeTrial.RecordsVersion;
+            if (!wasOpen) { traffic = BigTimeTrial.SavedTraffic(); }
             wasOpen = true;
             if (reread)
             {
-                version = QolTimeTrial.RecordsVersion;
-                records = QolTimeTrial.ReadRecords();
+                version = BigTimeTrial.RecordsVersion;
+                records = BigTimeTrial.ReadRecords();
             }
             for (int i = 0; i < 3; i++) { Refresh(lines[i], reread); }
         }
@@ -988,14 +988,14 @@ namespace NorasJalopyMods
 
         // Shows or hides the lines, moves routes 2 and 3, and puts the markers onto the titles
         // while the lines are shown or Route marks on the titles is on; the values follow
-        // QolTimeTrialRules.Book and HelperRouteMarks live.
+        // BigTimeTrialRules.Book and HelperRouteMarks live.
         void Apply(bool active)
         {
             bool centre = active || GfxCentredRouteMarks.On;
             for (int i = 0; i < 3; i++)
             {
                 Line l = lines[i];
-                float units = active ? QolTimeTrialRules.Book.RouteOffset(i + 1) : 0f;
+                float units = active ? BigTimeTrialRules.Book.RouteOffset(i + 1) : 0f;
                 Vector3 want = l.Home + l.Text.localRotation * Vector3.up * (units * l.Text.localScale.y);
                 if (l.Text.localPosition != want) { l.Text.localPosition = want; }
                 HelperRouteMarks.Place(l.Cross, l.CrossHome, centre, HelperRouteMarks.CrossX[i], HelperRouteMarks.CrossY[i]);
@@ -1021,9 +1021,9 @@ namespace NorasJalopyMods
             l.Root = root;
             l.Time = TextClone(l, "Time");
             l.Open = TextClone(l, "Open");
-            l.Open.text = QolTimeTrialRules.Book.OpenText;
+            l.Open.text = BigTimeTrialRules.Book.OpenText;
             l.Close = TextClone(l, "Close");
-            l.Close.text = QolTimeTrialRules.Book.CloseText;
+            l.Close.text = BigTimeTrialRules.Book.CloseText;
             l.Watch = IconClone(l, "Stopwatch", true);
             l.Weather = IconClone(l, "Weather", false);
             l.Road = IconClone(l, "Road", false);
@@ -1061,7 +1061,7 @@ namespace NorasJalopyMods
 
         internal static Sprite Drawn(float[] ink, string name)
         {
-            int n = QolTimeTrialRules.Icons.Size;
+            int n = BigTimeTrialRules.Icons.Size;
             var tex = new Texture2D(n, n, TextureFormat.ARGB32, false);
             tex.name = name;
             tex.wrapMode = TextureWrapMode.Clamp;
@@ -1077,13 +1077,13 @@ namespace NorasJalopyMods
 
         internal static Sprite WatchSprite()
         {
-            if (watchSprite == null) { watchSprite = Drawn(QolTimeTrialRules.Icons.Stopwatch(), "NJM_Stopwatch"); }
+            if (watchSprite == null) { watchSprite = Drawn(BigTimeTrialRules.Icons.Stopwatch(), "NJM_Stopwatch"); }
             return watchSprite;
         }
 
         internal static Sprite TrafficSprite(int digit)
         {
-            if (trafficSprites[digit] == null) { trafficSprites[digit] = Drawn(QolTimeTrialRules.Icons.Traffic(digit), "NJM_Traffic" + digit); }
+            if (trafficSprites[digit] == null) { trafficSprites[digit] = Drawn(BigTimeTrialRules.Icons.Traffic(digit), "NJM_Traffic" + digit); }
             return trafficSprites[digit];
         }
 
@@ -1096,17 +1096,17 @@ namespace NorasJalopyMods
             if (reread || signature != l.Signature)
             {
                 l.Signature = signature;
-                Group g = QolTimeTrial.GroupOf(generator, l.Relay, traffic);
-                QolTimeTrialRules.Record best = g.Valid && records != null ? records.Best(g) : null;
+                Group g = BigTimeTrial.GroupOf(generator, l.Relay, traffic);
+                BigTimeTrialRules.Record best = g.Valid && records != null ? records.Best(g) : null;
                 l.Key = g.Key;
-                l.Shown = QolTimeTrialRules.Book.TimeText(best);
+                l.Shown = BigTimeTrialRules.Book.TimeText(best);
                 l.HasRecord = best != null;
                 l.Time.text = l.Shown;
                 if (best != null)
                 {
                     l.Weather.sprite = Indexed(generator.weatherIcons, best.Group.Weather);
                     l.Road.sprite = Indexed(generator.roadConditionIcons, best.Group.Road);
-                    int digit = QolTimeTrialRules.Book.TrafficDigit(best.Group.Traffic);
+                    int digit = BigTimeTrialRules.Book.TrafficDigit(best.Group.Traffic);
                     if (digit != l.Digit) { l.Digit = digit; l.Traffic.sprite = TrafficSprite(digit); }
                 }
             }
@@ -1122,7 +1122,7 @@ namespace NorasJalopyMods
         // what is drawn, a frame after a text change) apply at once.
         void Place(Line l)
         {
-            float size = QolTimeTrialRules.Book.TextSize;
+            float size = BigTimeTrialRules.Book.TextSize;
             l.Time.characterSize = size;
             l.Open.characterSize = size;
             l.Close.characterSize = size;
@@ -1137,7 +1137,7 @@ namespace NorasJalopyMods
             if (l.Traffic.enabled != l.HasRecord) { l.Traffic.enabled = l.HasRecord; }
             Shown(l.Open, l.HasRecord);
             Shown(l.Close, l.HasRecord);
-            QolTimeTrialRules.Book.Layout p = QolTimeTrialRules.Book.Place(tMin, tMid, oMin, oMax, oMid, cMin, cMid, road);
+            BigTimeTrialRules.Book.Layout p = BigTimeTrialRules.Book.Place(tMin, tMid, oMin, oMax, oMid, cMin, cMid, road);
             float z = l.Relay.distanceObj.transform.localPosition.z;
             float iconZ = l.Relay.weatherIcon.transform.localPosition.z;
             Set(l.Time.transform, new Vector3(p.TimeX, p.TimeY, z));
@@ -1146,7 +1146,7 @@ namespace NorasJalopyMods
             Icon(l.Watch, p.Watch, p.Y, iconZ);
             Icon(l.Weather, p.Weather, p.Y, iconZ);
             Icon(l.Road, p.Road, p.Y, iconZ);
-            Icon(l.Traffic, p.Traffic, p.Y, iconZ, QolTimeTrialRules.Book.TrafficScale);
+            Icon(l.Traffic, p.Traffic, p.Y, iconZ, BigTimeTrialRules.Book.TrafficScale);
         }
 
         internal static void Set(Transform t, Vector3 at)
@@ -1158,7 +1158,7 @@ namespace NorasJalopyMods
         internal static void Icon(SpriteRenderer icon, float x, float y, float z, float factor = 1f)
         {
             Set(icon.transform, new Vector3(x, y, z));
-            float scale = QolTimeTrialRules.Book.IconSize * factor / 0.64f;
+            float scale = BigTimeTrialRules.Book.IconSize * factor / 0.64f;
             Vector3 s = icon.transform.localScale;
             var want = new Vector3(Mathf.Sign(s.x) * scale, Mathf.Sign(s.y) * scale, Mathf.Sign(s.z) * scale);
             if (s != want) { icon.transform.localScale = want; }
@@ -1198,7 +1198,7 @@ namespace NorasJalopyMods
                 }
             }
             min = 0f;
-            max = QolTimeTrialRules.Book.EstimateWidth(text.text, size);
+            max = BigTimeTrialRules.Book.EstimateWidth(text.text, size);
             mid = -size;
         }
 
@@ -1217,10 +1217,10 @@ namespace NorasJalopyMods
                     .Append(" circle ").Append(HelperRouteMarks.CircleX[r]).Append(" ").Append(HelperRouteMarks.CircleY[r])
                     .Append(", cross ").Append(HelperRouteMarks.CrossX[r]).Append(" ").Append(HelperRouteMarks.CrossY[r]);
             }
-            sb.Append("\n  shift ").Append(QolTimeTrialRules.Book.Shift).Append(", line y ").Append(QolTimeTrialRules.Book.LineY)
-                .Append(", icon ").Append(QolTimeTrialRules.Book.IconSize).Append(", x ").Append(QolTimeTrialRules.Book.StartX)
-                .Append(", gap ").Append(QolTimeTrialRules.Book.Gap).Append(", text ").Append(QolTimeTrialRules.Book.TextSize)
-                .Append(", time column ").Append(QolTimeTrialRules.Book.TimeColumn);
+            sb.Append("\n  shift ").Append(BigTimeTrialRules.Book.Shift).Append(", line y ").Append(BigTimeTrialRules.Book.LineY)
+                .Append(", icon ").Append(BigTimeTrialRules.Book.IconSize).Append(", x ").Append(BigTimeTrialRules.Book.StartX)
+                .Append(", gap ").Append(BigTimeTrialRules.Book.Gap).Append(", text ").Append(BigTimeTrialRules.Book.TextSize)
+                .Append(", time column ").Append(BigTimeTrialRules.Book.TimeColumn);
             for (int i = 0; i < 3; i++)
             {
                 Line l = lines[i];
@@ -1230,7 +1230,7 @@ namespace NorasJalopyMods
                 if (l.Time != null)
                 {
                     float mn, mx, md;
-                    Extent(l.Time, QolTimeTrialRules.Book.TextSize, out mn, out mx, out md);
+                    Extent(l.Time, BigTimeTrialRules.Book.TextSize, out mn, out mx, out md);
                     MeshFilter f = l.Time.GetComponent(typeof(MeshFilter)) as MeshFilter;
                     int vertices = f == null || f.sharedMesh == null ? -1 : f.sharedMesh.vertexCount;
                     sb.Append(", time at ").Append(l.Time.transform.localPosition.ToString("F1")).Append(" width ").Append((mx - mn).ToString("F1"))
@@ -1245,7 +1245,7 @@ namespace NorasJalopyMods
         }
     }
 
-    // The records pages (QolTimeTrialRules.Pages): six spreads between the stats and the stamps,
+    // The records pages (BigTimeTrialRules.Pages): six spreads between the stats and the stamps,
     // one per leg. The leaf turns with the book's own animations, since the book has no clips for
     // more spreads: forward the stamps turn (Page2Turn) is played again from its start, back the
     // stamps turn back (Page2TurnBack) and then the stamps spread's rest pose (Page2Static). The
@@ -1288,16 +1288,16 @@ namespace NorasJalopyMods
         bool failed;
         bool active;
         // 0 outside the records spreads, 1 to Spreads on them, Spreads + 1 on the stamps reached
-        // through them (QolTimeTrialRules.Pages.Decide).
+        // through them (BigTimeTrialRules.Pages.Decide).
         int spread;
         // The spread whose content is shown, 0 for none.
         int shown;
         int filled;
         int version = -1;
-        QolTimeTrialRules.RecordFile records;
+        BigTimeTrialRules.RecordFile records;
 
         // The running turn.
-        QolTimeTrialRules.Pages.Turn turn;
+        BigTimeTrialRules.Pages.Turn turn;
         bool turning;
         float started;
         int target;
@@ -1340,14 +1340,14 @@ namespace NorasJalopyMods
         {
             if (failed || !active || turner == null || !Found() || map.isTurningPage || turning) { return false; }
             int next;
-            var t = QolTimeTrialRules.Pages.Decide(map.pageNumber, spread, turner.rightPage, out next);
+            var t = BigTimeTrialRules.Pages.Decide(map.pageNumber, spread, turner.rightPage, out next);
             switch (t)
             {
-                case QolTimeTrialRules.Pages.Turn.Game:
+                case BigTimeTrialRules.Pages.Turn.Game:
                     return false;
-                case QolTimeTrialRules.Pages.Turn.None:
+                case BigTimeTrialRules.Pages.Turn.None:
                     return true;
-                case QolTimeTrialRules.Pages.Turn.ToStats:
+                case BigTimeTrialRules.Pages.Turn.ToStats:
                     // The game's own turn back from the stamps spread to the stats.
                     spread = 0;
                     Show(0);
@@ -1357,7 +1357,7 @@ namespace NorasJalopyMods
             return true;
         }
 
-        void Begin(QolTimeTrialRules.Pages.Turn t, int next)
+        void Begin(BigTimeTrialRules.Pages.Turn t, int next)
         {
             turn = t;
             target = next;
@@ -1367,16 +1367,16 @@ namespace NorasJalopyMods
             map.isTurningPage = true;
             switch (t)
             {
-                case QolTimeTrialRules.Pages.Turn.FromStats:
+                case BigTimeTrialRules.Pages.Turn.FromStats:
                     anim.SetBool("page2FoldHover", false);
                     anim.Play("Page2Turn", 0, 0f);
                     map.pageNumber = 2;
                     break;
-                case QolTimeTrialRules.Pages.Turn.Next:
+                case BigTimeTrialRules.Pages.Turn.Next:
                     anim.SetBool("page3FoldHover", false);
                     anim.Play("Page2Turn", 0, 0f);
                     break;
-                case QolTimeTrialRules.Pages.Turn.ToStamps:
+                case BigTimeTrialRules.Pages.Turn.ToStamps:
                     anim.SetBool("page3FoldHover", false);
                     anim.Play("Page2Turn", 0, 0f);
                     // As the game's turn to the stamps: no corner on the right, and the stamps
@@ -1384,8 +1384,8 @@ namespace NorasJalopyMods
                     rightCorner.enabled = false;
                     map.StartCoroutine(map.LastPageGo(2));
                     break;
-                case QolTimeTrialRules.Pages.Turn.FromStamps:
-                case QolTimeTrialRules.Pages.Turn.Previous:
+                case BigTimeTrialRules.Pages.Turn.FromStamps:
+                case BigTimeTrialRules.Pages.Turn.Previous:
                     anim.SetBool("page3FoldBackHover", false);
                     anim.Play("Page2TurnBack", 0, 0f);
                     rightCorner.enabled = true;
@@ -1412,7 +1412,7 @@ namespace NorasJalopyMods
             if (!on && spread != 0 && !turning)
             {
                 // Switched off on a records spread: the stamps, as the game has them there.
-                if (spread <= QolTimeTrialRules.Pages.Spreads && map.pageNumber == 2)
+                if (spread <= BigTimeTrialRules.Pages.Spreads && map.pageNumber == 2)
                 {
                     rightCorner.enabled = false;
                     map.StartCoroutine(map.LastPageGo(2));
@@ -1423,7 +1423,7 @@ namespace NorasJalopyMods
             }
             if (shown != 0)
             {
-                if (version != QolTimeTrial.RecordsVersion) { filled = 0; }
+                if (version != BigTimeTrial.RecordsVersion) { filled = 0; }
                 if (filled != shown) { Fill(shown); }
                 for (int i = 0; i < 2; i++) { Place(pages[i]); }
             }
@@ -1432,18 +1432,18 @@ namespace NorasJalopyMods
         void Step()
         {
             float t = UnityEngine.Time.time - started;
-            bool back = turn == QolTimeTrialRules.Pages.Turn.FromStamps || turn == QolTimeTrialRules.Pages.Turn.Previous;
+            bool back = turn == BigTimeTrialRules.Pages.Turn.FromStamps || turn == BigTimeTrialRules.Pages.Turn.Previous;
             if (!hid && t >= HideAt)
             {
                 hid = true;
-                if (turn == QolTimeTrialRules.Pages.Turn.FromStats) { HideStats(); }
-                else if (turn == QolTimeTrialRules.Pages.Turn.FromStamps) { HideStamps(); }
+                if (turn == BigTimeTrialRules.Pages.Turn.FromStats) { HideStats(); }
+                else if (turn == BigTimeTrialRules.Pages.Turn.FromStamps) { HideStamps(); }
                 else { Show(0); }
             }
             if (!showed && t >= ShowAt)
             {
                 showed = true;
-                if (map.isBookOpen && target >= 1 && target <= QolTimeTrialRules.Pages.Spreads) { Show(target); }
+                if (map.isBookOpen && target >= 1 && target <= BigTimeTrialRules.Pages.Spreads) { Show(target); }
             }
             if (back && !rested && t >= RestAt)
             {
@@ -1546,9 +1546,9 @@ namespace NorasJalopyMods
             r.Length = TextClone(t, "Length");
             r.Time = TextClone(t, "Time");
             r.Open = TextClone(t, "Open");
-            r.Open.text = QolTimeTrialRules.Book.OpenText;
+            r.Open.text = BigTimeTrialRules.Book.OpenText;
             r.Close = TextClone(t, "Close");
-            r.Close.text = QolTimeTrialRules.Book.CloseText;
+            r.Close.text = BigTimeTrialRules.Book.CloseText;
             r.Watch = IconClone(t, "Stopwatch");
             r.Weather = IconClone(t, "Weather");
             r.Road = IconClone(t, "Road");
@@ -1559,20 +1559,20 @@ namespace NorasJalopyMods
 
         void Fill(int s)
         {
-            if (version != QolTimeTrial.RecordsVersion || records == null)
+            if (version != BigTimeTrial.RecordsVersion || records == null)
             {
-                version = QolTimeTrial.RecordsVersion;
-                records = QolTimeTrial.ReadRecords();
+                version = BigTimeTrial.RecordsVersion;
+                records = BigTimeTrial.ReadRecords();
             }
             filled = s;
             string km = " " + Language.Get(KmKey, "Inspector_UI");
-            IList<QolTimeTrialRules.Record> all = records == null ? null : records.Records;
+            IList<BigTimeTrialRules.Record> all = records == null ? null : records.Records;
             foreach (Page p in pages)
             {
                 int from, to;
-                QolTimeTrialRules.Pages.Leg(s, p.Right, out from, out to);
-                p.Title.text = QolTimeTrialRules.Pages.Title(from, to);
-                List<QolTimeTrialRules.Pages.Row> rows = QolTimeTrialRules.Pages.Rows(all, from, to);
+                BigTimeTrialRules.Pages.Leg(s, p.Right, out from, out to);
+                p.Title.text = BigTimeTrialRules.Pages.Title(from, to);
+                List<BigTimeTrialRules.Pages.Row> rows = BigTimeTrialRules.Pages.Rows(all, from, to);
                 while (p.Rows.Count < rows.Count) { p.Rows.Add(NewRow(p, p.Rows.Count)); }
                 p.Used = rows.Count;
                 for (int i = 0; i < p.Rows.Count; i++)
@@ -1581,15 +1581,15 @@ namespace NorasJalopyMods
                     bool used = i < rows.Count;
                     if (r.Root.activeSelf != used) { r.Root.SetActive(used); }
                     if (!used) { continue; }
-                    QolTimeTrialRules.Record best = rows[i].Best;
-                    r.Length.text = QolTimeTrialRules.Pages.Km(rows[i].Segments).ToString(System.Globalization.CultureInfo.InvariantCulture) + km;
-                    r.Time.text = QolTimeTrialRules.Book.TimeText(best);
+                    BigTimeTrialRules.Record best = rows[i].Best;
+                    r.Length.text = BigTimeTrialRules.Pages.Km(rows[i].Segments).ToString(System.Globalization.CultureInfo.InvariantCulture) + km;
+                    r.Time.text = BigTimeTrialRules.Book.TimeText(best);
                     r.HasRecord = best != null;
                     if (best != null)
                     {
                         r.Weather.sprite = TimeTrialBook.Indexed(generator.weatherIcons, best.Group.Weather);
                         r.Road.sprite = TimeTrialBook.Indexed(generator.roadConditionIcons, best.Group.Road);
-                        int digit = QolTimeTrialRules.Book.TrafficDigit(best.Group.Traffic);
+                        int digit = BigTimeTrialRules.Book.TrafficDigit(best.Group.Traffic);
                         if (digit != r.Digit) { r.Digit = digit; r.Traffic.sprite = TimeTrialBook.TrafficSprite(digit); }
                     }
                 }
@@ -1599,13 +1599,13 @@ namespace NorasJalopyMods
         // Every frame while shown, so the console's tunables and the texts' meshes apply at once.
         void Place(Page p)
         {
-            float[] xs = p.Right ? QolTimeTrialRules.Pages.RightX : QolTimeTrialRules.Pages.LeftX;
-            float[] zs = p.Right ? QolTimeTrialRules.Pages.RightZ : QolTimeTrialRules.Pages.LeftZ;
-            float start = p.Right ? QolTimeTrialRules.Pages.RightStart : QolTimeTrialRules.Pages.LeftStart;
+            float[] xs = p.Right ? BigTimeTrialRules.Pages.RightX : BigTimeTrialRules.Pages.LeftX;
+            float[] zs = p.Right ? BigTimeTrialRules.Pages.RightZ : BigTimeTrialRules.Pages.LeftZ;
+            float start = p.Right ? BigTimeTrialRules.Pages.RightStart : BigTimeTrialRules.Pages.LeftStart;
             Quaternion half = iconSource.weatherIcon.transform.localRotation;
-            p.Title.characterSize = QolTimeTrialRules.Pages.TitleSize;
-            Put(p.Title.transform, xs, zs, start, QolTimeTrialRules.Pages.TitleY, Quaternion.identity);
-            float size = QolTimeTrialRules.Book.TextSize;
+            p.Title.characterSize = BigTimeTrialRules.Pages.TitleSize;
+            Put(p.Title.transform, xs, zs, start, BigTimeTrialRules.Pages.TitleY, Quaternion.identity);
+            float size = BigTimeTrialRules.Book.TextSize;
             float widest = 0f;
             for (int i = 0; i < p.Used; i++)
             {
@@ -1615,11 +1615,11 @@ namespace NorasJalopyMods
                 TimeTrialBook.Extent(r.Length, size, out min, out max, out mid);
                 if (max - min > widest) { widest = max - min; }
             }
-            float watch = start + widest + QolTimeTrialRules.Pages.LengthGap + QolTimeTrialRules.Book.IconSize / 2f;
+            float watch = start + widest + BigTimeTrialRules.Pages.LengthGap + BigTimeTrialRules.Book.IconSize / 2f;
             for (int i = 0; i < p.Used; i++)
             {
                 Row r = p.Rows[i];
-                float y = QolTimeTrialRules.Pages.FirstRowY - i * QolTimeTrialRules.Pages.RowPitch;
+                float y = BigTimeTrialRules.Pages.FirstRowY - i * BigTimeTrialRules.Pages.RowPitch;
                 r.Time.characterSize = size;
                 r.Open.characterSize = size;
                 r.Close.characterSize = size;
@@ -1635,7 +1635,7 @@ namespace NorasJalopyMods
                 if (r.Traffic.enabled != r.HasRecord) { r.Traffic.enabled = r.HasRecord; }
                 TimeTrialBook.Shown(r.Open, r.HasRecord);
                 TimeTrialBook.Shown(r.Close, r.HasRecord);
-                QolTimeTrialRules.Book.Layout l = QolTimeTrialRules.Book.Place(watch, y, tMin, tMid, oMin, oMax, oMid, cMin, cMid, road);
+                BigTimeTrialRules.Book.Layout l = BigTimeTrialRules.Book.Place(watch, y, tMin, tMid, oMin, oMax, oMid, cMin, cMid, road);
                 Put(r.Length.transform, xs, zs, start - lMin, y - lMid, Quaternion.identity);
                 Put(r.Time.transform, xs, zs, l.TimeX, l.TimeY, Quaternion.identity);
                 Put(r.Open.transform, xs, zs, l.OpenX, l.OpenY, Quaternion.identity);
@@ -1643,16 +1643,16 @@ namespace NorasJalopyMods
                 PutIcon(r.Watch, xs, zs, l.Watch, l.Y, Quaternion.identity, 1f);
                 PutIcon(r.Weather, xs, zs, l.Weather, l.Y, half, 1f);
                 PutIcon(r.Road, xs, zs, l.Road, l.Y, half, 1f);
-                PutIcon(r.Traffic, xs, zs, l.Traffic, l.Y, Quaternion.identity, QolTimeTrialRules.Book.TrafficScale);
+                PutIcon(r.Traffic, xs, zs, l.Traffic, l.Y, Quaternion.identity, BigTimeTrialRules.Book.TrafficScale);
             }
         }
 
         // At (x, y) on the page: Lift in front of its profile, turned along it.
         static void Put(Transform t, float[] xs, float[] zs, float x, float y, Quaternion own)
         {
-            float z = QolTimeTrialRules.Pages.Z(xs, zs, x) - QolTimeTrialRules.Pages.Lift;
+            float z = BigTimeTrialRules.Pages.Z(xs, zs, x) - BigTimeTrialRules.Pages.Lift;
             TimeTrialBook.Set(t, new Vector3(x, y, z));
-            Quaternion want = Quaternion.Euler(0f, QolTimeTrialRules.Pages.Angle(xs, zs, x), 0f) * own;
+            Quaternion want = Quaternion.Euler(0f, BigTimeTrialRules.Pages.Angle(xs, zs, x), 0f) * own;
             if (t.localRotation != want) { t.localRotation = want; }
         }
 
@@ -1670,12 +1670,12 @@ namespace NorasJalopyMods
             sb.Append(", records spread ").Append(spread).Append(", shown ").Append(shown);
             if (turning) { sb.Append(", turning ").Append(turn).Append(" to ").Append(target); }
             if (rightCorner != null) { sb.Append(", right corner ").Append(rightCorner.enabled ? "on" : "off"); }
-            sb.Append("\n  left x ").Append(Join(QolTimeTrialRules.Pages.LeftX)).Append(" z ").Append(Join(QolTimeTrialRules.Pages.LeftZ))
-                .Append("; right x ").Append(Join(QolTimeTrialRules.Pages.RightX)).Append(" z ").Append(Join(QolTimeTrialRules.Pages.RightZ));
-            sb.Append("\n  lift ").Append(QolTimeTrialRules.Pages.Lift).Append(", start ").Append(QolTimeTrialRules.Pages.LeftStart).Append(" / ").Append(QolTimeTrialRules.Pages.RightStart)
-                .Append(", title y ").Append(QolTimeTrialRules.Pages.TitleY).Append(" size ").Append(QolTimeTrialRules.Pages.TitleSize)
-                .Append(", rows from ").Append(QolTimeTrialRules.Pages.FirstRowY).Append(" every ").Append(QolTimeTrialRules.Pages.RowPitch)
-                .Append(", length gap ").Append(QolTimeTrialRules.Pages.LengthGap);
+            sb.Append("\n  left x ").Append(Join(BigTimeTrialRules.Pages.LeftX)).Append(" z ").Append(Join(BigTimeTrialRules.Pages.LeftZ))
+                .Append("; right x ").Append(Join(BigTimeTrialRules.Pages.RightX)).Append(" z ").Append(Join(BigTimeTrialRules.Pages.RightZ));
+            sb.Append("\n  lift ").Append(BigTimeTrialRules.Pages.Lift).Append(", start ").Append(BigTimeTrialRules.Pages.LeftStart).Append(" / ").Append(BigTimeTrialRules.Pages.RightStart)
+                .Append(", title y ").Append(BigTimeTrialRules.Pages.TitleY).Append(" size ").Append(BigTimeTrialRules.Pages.TitleSize)
+                .Append(", rows from ").Append(BigTimeTrialRules.Pages.FirstRowY).Append(" every ").Append(BigTimeTrialRules.Pages.RowPitch)
+                .Append(", length gap ").Append(BigTimeTrialRules.Pages.LengthGap);
             for (int i = 0; i < 2; i++)
             {
                 Page p = pages[i];
@@ -1684,7 +1684,7 @@ namespace NorasJalopyMods
                 for (int j = 0; j < p.Used; j++)
                 {
                     float mn, mx, md;
-                    TimeTrialBook.Extent(p.Rows[j].Time, QolTimeTrialRules.Book.TextSize, out mn, out mx, out md);
+                    TimeTrialBook.Extent(p.Rows[j].Time, BigTimeTrialRules.Book.TextSize, out mn, out mx, out md);
                     sb.Append(j == 0 ? " " : "; ").Append(p.Rows[j].Length.text).Append(" ").Append(p.Rows[j].Time.text).Append(" (width ").Append((mx - mn).ToString("F1")).Append(")");
                 }
             }
@@ -1704,7 +1704,7 @@ namespace NorasJalopyMods
     // hub, so it goes with the hub. They stand on the lines the clock uses (SceneLines: the
     // towns' lines, Berlin's place on the road), have no collider, and are looked for every
     // RefreshSeconds while one is missing (the destination spawns some frames after the route is
-    // chosen). QolTimeTrial.TickGates decides which are wanted.
+    // chosen). BigTimeTrial.TickGates decides which are wanted.
     sealed class TimeTrialGates
     {
         const float RefreshSeconds = 2f;
@@ -1728,31 +1728,31 @@ namespace NorasJalopyMods
             Remove(ref finishWall, ref finishKey);
         }
 
-        internal void Tick(QolTimeTrialRules.Group group, bool showStart, bool showFinish)
+        internal void Tick(BigTimeTrialRules.Group group, bool showStart, bool showFinish)
         {
             if (failed) { return; }
-            string sk = showStart && group != null ? group.From + "/" + QolTimeTrialRules.StartEdge(group) : null;
-            string fk = showFinish && group != null ? group.To + "/" + QolTimeTrialRules.EndEdge(group) : null;
+            string sk = showStart && group != null ? group.From + "/" + BigTimeTrialRules.StartEdge(group) : null;
+            string fk = showFinish && group != null ? group.To + "/" + BigTimeTrialRules.EndEdge(group) : null;
             if (sk != startKey || startWall == null) { Remove(ref startWall, ref startKey); }
             if (fk != finishKey || finishWall == null) { Remove(ref finishWall, ref finishKey); }
             bool needStart = sk != null && startWall == null, needFinish = fk != null && finishWall == null;
             if (!needStart && !needFinish) { return; }
             if (Time.realtimeSinceStartup < nextSearch) { return; }
             nextSearch = Time.realtimeSinceStartup + RefreshSeconds;
-            List<QolTimeTrial.TownLine> lines = QolTimeTrial.SceneLines();
+            List<BigTimeTrial.TownLine> lines = BigTimeTrial.SceneLines();
             if (needStart)
             {
-                QolTimeTrial.TownLine l = lines.Find(x => x.Town == group.From && x.Edge == QolTimeTrialRules.StartEdge(group));
+                BigTimeTrial.TownLine l = lines.Find(x => x.Town == group.From && x.Edge == BigTimeTrialRules.StartEdge(group));
                 if (l != null) { startWall = Wall(l, false); startKey = sk; }
             }
             if (needFinish)
             {
-                QolTimeTrial.TownLine l = lines.Find(x => x.Town == group.To && x.Edge == QolTimeTrialRules.EndEdge(group));
+                BigTimeTrial.TownLine l = lines.Find(x => x.Town == group.To && x.Edge == BigTimeTrialRules.EndEdge(group));
                 if (l != null) { finishWall = Wall(l, true); finishKey = fk; }
             }
         }
 
-        GameObject Wall(QolTimeTrial.TownLine l, bool finish)
+        GameObject Wall(BigTimeTrial.TownLine l, bool finish)
         {
             GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = "NorasJalopyMods TimeTrial" + (finish ? "Finish " : "Start ") + l.Name;

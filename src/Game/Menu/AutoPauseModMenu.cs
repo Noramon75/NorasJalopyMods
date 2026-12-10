@@ -44,6 +44,9 @@ namespace NorasJalopyMods
         // other rows takes half a row more, AutoPauseModMenuRules.HeaderGap), the status line at -245,
         // the buttons at AutoPauseLayout.ButtonsY: all inside the black bars (+-289).
         const float TopRow = 235f;
+        // The overview's first area row: the rows go down 1.5 rows each and end above the legend at
+        // y -120 also with seven areas.
+        const float OverviewTop = 160f;
         const int Rows = 19;
         const float StatusY = -245f;
         const int Columns = 2;
@@ -247,7 +250,7 @@ namespace NorasJalopyMods
             {
                 int index = a;
                 MenuRow row = MenuRow.Button(invert, overview.transform, "NJM_Area" + a);
-                row.Centred(100f - a * RowStep * 1.5f, 600);
+                row.Centred(OverviewTop - a * RowStep * 1.5f, 600);
                 row.Click.Clicked = () => ShowArea(index, 0);
                 areaRows.Add(row);
             }

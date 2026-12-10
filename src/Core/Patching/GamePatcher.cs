@@ -144,7 +144,7 @@ namespace NorasJalopyMods.Core
             EcoPartPricesPatch.Patch,
             EcoNarrowTradePatch.Patch,
             EcoMondayEconomyPatch.Patch,
-            QolTimeTrialPatch.Patch,
+            BigTimeTrialPatch.Patch,
             QolKeepCockpitPatch.Patch,
         };
 
@@ -257,7 +257,7 @@ namespace NorasJalopyMods.Core
             EcoPartPricesPatch.Counts,
             EcoNarrowTradePatch.Counts,
             EcoMondayEconomyPatch.Counts,
-            QolTimeTrialPatch.Counts,
+            BigTimeTrialPatch.Counts,
             QolKeepCockpitPatch.Counts);
 
         static Dictionary<string, int> Collect(params Dictionary<string, int>[] parts)

@@ -4,9 +4,9 @@ using System.Linq;
 
 namespace NorasJalopyMods
 {
-    // The tab follows the kind in the mod's file name (docs/architecture.md): Fix → Fix,
+    // The tab follows the kind in the mod's file name (docs/architecture.md): Big → BigMods, Fix → Fix,
     // Qol → QualityOfLife, Eco → Economy, Cheat → Cheats, Gfx → Graphics, Sfx → Sound.
-    public enum ModTab { QualityOfLife, Cheats, Economy, Graphics, Fix, Sound }
+    public enum ModTab { QualityOfLife, Cheats, Economy, Graphics, Fix, Sound, BigMods }
 
     public sealed class ModConflict
     {

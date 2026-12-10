@@ -126,8 +126,8 @@ namespace NorasJalopyMods.Core.Tests
         public void Time_trial_locks_exactly_the_mods_that_block_a_record()
         {
             var trial = ModCatalog.Current.Find(ModKeys.TimeTrial);
-            Assert.Equal(QolTimeTrialRules.BlockingKeys, trial.Locks);
-            Assert.All(QolTimeTrialRules.BlockingKeys, k => Assert.Equal("Time trial is on.", ModCatalog.Current.BlockReason(k, new HashSet<string> { ModKeys.TimeTrial })));
+            Assert.Equal(BigTimeTrialRules.BlockingKeys, trial.Locks);
+            Assert.All(BigTimeTrialRules.BlockingKeys, k => Assert.Equal("Time trial is on.", ModCatalog.Current.BlockReason(k, new HashSet<string> { ModKeys.TimeTrial })));
         }
     }
 }

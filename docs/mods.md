@@ -2,6 +2,16 @@
 
 The mods of Noras Jalopy Mods for Jalopy 1.0, by tab of the app and, inside a tab, by game entity, as the app shows them. Each name links to the game behavior behind the mod and how it is built, in the documents per game entity ([game/README.md](game/README.md)). Mods with a warning sign (⚠) can cause bugs; save before trying them. Mods with crossed swords (⚔) cannot be on together with the mod named in their row. Saves stay loadable without the mods.
 
+## Big Mods
+
+Large mods that change a whole part of the game.
+
+### World
+
+| Mod | What it does |
+|---|---|
+| [Time trial](game/route.md#time-trial) | after the story every leg is timed: the running time at the top, the best time per leg and length (from, to, length; with the weather, road, and traffic of the run that set it) kept for all saves and shown under each route in the travel book and on six records spreads of the book, one per leg, between the stats and the stamps; the mods that make the car faster are turned off and locked while it is on, and Weather and Road stay at the game's own |
+
 ## Stability & Fix
 
 ### Stability
@@ -168,7 +178,6 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | [More traffic on the German Autobahn](game/route.md#more-traffic-on-the-german-autobahn) | on the roads through Germany the AI traffic density gives more cars per road piece: low 1-3, medium 2-6, high 3-9, max 4-12 |
 | [Reroll routes](game/route.md#reroll-routes) | a die in the travel book rolls the three routes anew while none is chosen, also in Berlin and Istanbul |
 | [Route info](game/route.md#route-info) | a white text for 6 seconds names the automatically chosen route: length, stop, weather, road |
-| [Time trial](game/route.md#time-trial) | after the story every leg is timed: the running time at the top, the best time per leg and length (from, to, length; with the weather, road, and traffic of the run that set it) kept for all saves and shown under each route in the travel book and on six records spreads of the book, one per leg, between the stats and the stamps; the mods that make the car faster are turned off and locked while it is on, and Weather and Road stay at the game's own |
 
 ### Shops
 
