@@ -15,8 +15,9 @@ namespace NorasJalopyMods
     {
         // selected: keys of on/off mods that are on; choices: option mods with a non-default value
         // (their keys count as selected too).
-        public ModSettings(IEnumerable<string> selected, bool debugMessages, IDictionary<string, string> choices = null, bool moreDetails = false)
+        public ModSettings(IEnumerable<string> selected, bool debugMessages, IDictionary<string, string> choices = null, bool moreDetails = false, bool timeTrialAllowAll = false)
         {
+            TimeTrialAllowAll = timeTrialAllowAll;
             MoreDetails = moreDetails;
             Choices = new Dictionary<string, string>(choices ?? new Dictionary<string, string>(), StringComparer.OrdinalIgnoreCase);
             Selected = new HashSet<string>(selected.Concat(Choices.Keys), StringComparer.OrdinalIgnoreCase);
@@ -27,16 +28,25 @@ namespace NorasJalopyMods
         public Dictionary<string, string> Choices { get; }
         public bool DebugMessages { get; }
         public bool MoreDetails { get; }
+        // The debug console build's option "Allow all mods in Time trial" (ModKeys.TimeTrialAllowAll):
+        // ModInfo.Locks are lifted. Only that build reads and writes it (FromValues, Load: devOptions);
+        // in every other settings object it is false.
+        public bool TimeTrialAllowAll { get; }
+        // Whether the locks of ModInfo.Locks are lifted; the debug messages do not lift them.
+        public bool LocksLifted => TimeTrialAllowAll;
         public bool AnyMod => Selected.Count > 0;
 
-        public static ModSettings Load(string path, ModCatalog catalog)
+        // devOptions: the file is the debug console build's, so its dev-only keys count (FromValues).
+        public static ModSettings Load(string path, ModCatalog catalog, bool devOptions = false)
         {
             if (!File.Exists(path)) { return new ModSettings(Enumerable.Empty<string>(), false); }
-            return FromValues(SettingsFormat.Parse(File.ReadAllLines(path)), catalog);
+            return FromValues(SettingsFormat.Parse(File.ReadAllLines(path)), catalog, devOptions);
         }
 
-        // The selection held by parsed mods.ini values (SettingsFormat.Parse).
-        public static ModSettings FromValues(Dictionary<string, string> values, ModCatalog catalog)
+        // The selection held by parsed mods.ini values (SettingsFormat.Parse). devOptions: the debug
+        // console build reads the keys that exist only there (TimeTrialAllowAll); every other build
+        // ignores them, whatever the file says.
+        public static ModSettings FromValues(Dictionary<string, string> values, ModCatalog catalog, bool devOptions = false)
         {
             var selected = catalog.Mods.Where(m => !m.HasOptions && SettingsFormat.IsOn(values, m.Key)).Select(m => m.Key).ToList();
             // The fixes go together (ModCatalog.FixKeys): a file with only some of them on, from a
@@ -51,7 +61,8 @@ namespace NorasJalopyMods
                 var option = m.Options.Skip(1).FirstOrDefault(o => string.Equals(o.Value, v, StringComparison.OrdinalIgnoreCase));
                 if (option != null) { choices[m.Key] = option.Value; }
             }
-            return new ModSettings(selected, SettingsFormat.IsOn(values, ModKeys.DebugMessages), choices, SettingsFormat.IsOn(values, ModKeys.MoreDetails));
+            return new ModSettings(selected, SettingsFormat.IsOn(values, ModKeys.DebugMessages), choices, SettingsFormat.IsOn(values, ModKeys.MoreDetails),
+                devOptions && SettingsFormat.IsOn(values, ModKeys.TimeTrialAllowAll));
         }
 
         // This selection with one mod changed, checked by the catalog's rules as the app checks
@@ -92,19 +103,19 @@ namespace NorasJalopyMods
             others.Remove(mod.Key);
             if (active)
             {
-                string blocked = catalog.BlockReason(mod.Key, others, DebugMessages);
+                string blocked = catalog.BlockReason(mod.Key, others, LocksLifted);
                 if (blocked != null) { return blocked; }
                 foreach (var r in mod.Requires) { selected.Add(r); }
                 // A required fix brings all fixes (ModCatalog.FixKeys).
                 if (selected.Any(catalog.IsBundledFix)) { selected.UnionWith(catalog.FixKeys); }
             }
-            var changed = new ModSettings(selected, DebugMessages, choices, MoreDetails);
+            var changed = new ModSettings(selected, DebugMessages, choices, MoreDetails, TimeTrialAllowAll);
             if (!active)
             {
                 string required = catalog.RequiredBy(mod.Key, changed);
                 if (required != null) { return required; }
             }
-            var violations = catalog.Violations(changed.Selected, DebugMessages);
+            var violations = catalog.Violations(changed.Selected, LocksLifted);
             if (violations.Count > 0) { return violations[0]; }
             result = changed;
             return null;
@@ -116,7 +127,7 @@ namespace NorasJalopyMods
         {
             result = null;
             ModSettings current = this;
-            foreach (var locked in catalog.LockedOn(key, Selected, DebugMessages))
+            foreach (var locked in catalog.LockedOn(key, Selected, LocksLifted))
             {
                 ModSettings next;
                 string refused = current.With(catalog, locked.Key, "0", out next);
@@ -142,12 +153,12 @@ namespace NorasJalopyMods
                 var others = new HashSet<string>(selected.Concat(Choices.Keys), StringComparer.OrdinalIgnoreCase);
                 foreach (string k in catalog.FixKeys)
                 {
-                    string blocked = catalog.BlockReason(k, others, DebugMessages);
+                    string blocked = catalog.BlockReason(k, others, LocksLifted);
                     if (blocked != null) { return blocked; }
                 }
                 foreach (string k in catalog.FixKeys) { selected.Add(k); foreach (var r in catalog.Find(k).Requires) { selected.Add(r); } }
             }
-            var changed = new ModSettings(selected, DebugMessages, Choices, MoreDetails);
+            var changed = new ModSettings(selected, DebugMessages, Choices, MoreDetails, TimeTrialAllowAll);
             if (!active)
             {
                 foreach (string k in catalog.FixKeys)
@@ -156,7 +167,7 @@ namespace NorasJalopyMods
                     if (required != null) { return required; }
                 }
             }
-            var violations = catalog.Violations(changed.Selected, DebugMessages);
+            var violations = catalog.Violations(changed.Selected, LocksLifted);
             if (violations.Count > 0) { return violations[0]; }
             result = changed;
             return null;
@@ -197,6 +208,7 @@ namespace NorasJalopyMods
             }
             sb.Append(ModKeys.DebugMessages).Append('=').Append(DebugMessages ? '1' : '0').Append("\r\n");
             sb.Append(ModKeys.MoreDetails).Append('=').Append(MoreDetails ? '1' : '0').Append("\r\n");
+            if (TimeTrialAllowAll) { sb.Append(ModKeys.TimeTrialAllowAll).Append("=1\r\n"); }
             sb.Append(ModKeys.CheatsActive).Append('=').Append(AnyCheat(catalog) ? '1' : '0').Append("\r\n");
             sb.Append(ModKeys.AnyModActive).Append('=').Append(AnyModActive(catalog) ? '1' : '0').Append("\r\n");
             return sb.ToString();
@@ -208,7 +220,7 @@ namespace NorasJalopyMods
             FileUtil.WriteAtomic(path, Encoding.UTF8.GetBytes(Format(catalog)));
         }
 
-        public bool SameAs(ModSettings other) => other != null && DebugMessages == other.DebugMessages && MoreDetails == other.MoreDetails && Selected.SetEquals(other.Selected)
+        public bool SameAs(ModSettings other) => other != null && DebugMessages == other.DebugMessages && MoreDetails == other.MoreDetails && TimeTrialAllowAll == other.TimeTrialAllowAll && Selected.SetEquals(other.Selected)
             && Choices.Count == other.Choices.Count && Choices.All(c => other.Choices.TryGetValue(c.Key, out var v) && string.Equals(v, c.Value, StringComparison.OrdinalIgnoreCase));
     }
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Windows;
@@ -24,7 +25,7 @@ namespace NorasJalopyMods.Windows.Tests
 
         public void Dispose() => temp.Dispose();
 
-        void WithMain(Action<MainWindow, List<DependencyObject>> test)
+        void WithMain(Action<MainWindow, List<DependencyObject>> test, bool? devOptions = null, string settingsText = null)
         {
             TestEnvironment.RequireGame();
             string game = temp.MakeGame();
@@ -33,7 +34,8 @@ namespace NorasJalopyMods.Windows.Tests
                 var paths = new AppPaths(temp.Sub("appdata"), saveDir: temp.Sub("save"));
                 var folder = GameFolder.Inspect(game, paths);
                 Assert.Equal(DllState.Original, folder.State);
-                var main = new MainWindow(paths, folder);
+                if (settingsText != null) { Directory.CreateDirectory(Path.GetDirectoryName(paths.ModSettingsFile)); File.WriteAllText(paths.ModSettingsFile, settingsText); }
+                var main = new MainWindow(paths, folder, devOptions);
                 try
                 {
                     test(main, All(main).ToList());
@@ -49,6 +51,33 @@ namespace NorasJalopyMods.Windows.Tests
         static List<ToggleSwitch> Switches(IEnumerable<DependencyObject> all, string text) => all.OfType<ToggleSwitch>().Where(s => s.Text == text).ToList();
         static List<ModInfo> SwitchMods => Catalog.Mods.Where(m => !m.HasOptions).ToList();
         static List<string> FixNames => Catalog.Mods.Where(m => Catalog.FixKeys.Contains(m.Key)).Select(m => m.Name).ToList();
+
+        const string AllowAll = "Allow all mods in Time trial";
+
+        // The option exists only in the debug console build: the release window has no such switch
+        // and ignores the key in its mods.ini; the dev window has it on the tab Debug, set from the file.
+        [Fact]
+        public void The_release_window_has_no_option_to_allow_all_mods_in_Time_trial_and_ignores_its_key()
+        {
+            WithMain((main, all) => Assert.Empty(Switches(all, AllowAll)), devOptions: false, settingsText: "TimeTrialAllowAll=1\r\n");
+        }
+
+        [Fact]
+        public void The_dev_window_has_the_option_on_the_tab_Debug_off_by_default()
+        {
+            WithMain((main, all) =>
+            {
+                var onDebugPage = Switches(All(main.Pages[main.Pages.Count - 2].Value), AllowAll);
+                Assert.Single(onDebugPage);
+                Assert.False(onDebugPage[0].Checked);
+            }, devOptions: true);
+        }
+
+        [Fact]
+        public void The_dev_window_reads_the_option_from_its_mods_ini()
+        {
+            WithMain((main, all) => Assert.True(Switches(all, AllowAll).Single().Checked), devOptions: true, settingsText: "TimeTrialAllowAll=1\r\n");
+        }
 
         [Fact]
         public void The_window_has_the_title_and_the_pages_in_order()

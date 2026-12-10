@@ -9,7 +9,7 @@ namespace NorasJalopyMods.Core.Tests
     {
         static ModCatalog Catalog() => new ModCatalog(new[]
         {
-            new ModInfo { Key = "Trial", Name = "Trial", Tab = ModTab.QualityOfLife, Category = "Route", Locks = new[] { "Fast", "Strong" } },
+            new ModInfo { Key = "Trial", Name = "Trial", Tab = ModTab.BigMods, Category = "World", Locks = new[] { "Fast", "Strong" } },
             new ModInfo { Key = "Fast", Name = "Fast", Tab = ModTab.Cheats, Category = "Driving" },
             new ModInfo { Key = "Strong", Name = "Strong", Tab = ModTab.Cheats, Category = "Driving", Options = { new ModOption("game", "game"), new ModOption("2", "2x") } },
             new ModInfo { Key = "Other", Name = "Other", Tab = ModTab.Cheats, Category = "Driving" },
@@ -81,7 +81,7 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
-        public void Debug_messages_lift_the_lock()
+        public void Lifted_locks_let_the_locking_and_the_locked_mods_go_together()
         {
             Assert.Null(Catalog().BlockReason("Fast", new HashSet<string> { "Trial" }, true));
             Assert.Null(Catalog().LockedBy("Strong", new HashSet<string> { "Trial" }, true));
@@ -90,13 +90,56 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
-        public void With_debug_messages_the_locking_and_the_locked_mods_go_together()
+        public void With_the_option_the_locking_and_the_locked_mods_go_together()
         {
             var catalog = Catalog();
             ModSettings result;
-            Assert.Null(new ModSettings(new[] { "Trial" }, true).With(catalog, "Fast", "1", out result));
-            Assert.Null(new ModSettings(new[] { "Fast" }, true).WithLockedOff(catalog, "Trial", "1", out result));
+            Assert.Null(new ModSettings(new[] { "Trial" }, false, timeTrialAllowAll: true).With(catalog, "Fast", "1", out result));
+            Assert.Null(new ModSettings(new[] { "Fast" }, false, timeTrialAllowAll: true).WithLockedOff(catalog, "Trial", "1", out result));
             Assert.Equal(new[] { "Fast", "Trial" }, result.Selected.OrderBy(k => k));
+            Assert.True(result.TimeTrialAllowAll);
+        }
+
+        [Fact]
+        public void Debug_messages_alone_lift_nothing()
+        {
+            var catalog = Catalog();
+            ModSettings result;
+            var debug = new ModSettings(new[] { "Trial" }, true);
+            Assert.False(debug.LocksLifted);
+            Assert.Equal("Trial is on.", catalog.BlockReason("Fast", debug.Selected, debug.LocksLifted));
+            Assert.NotNull(debug.With(catalog, "Fast", "1", out result));
+            Assert.Single(catalog.LockedOn("Trial", new HashSet<string> { "Fast" }, debug.LocksLifted));
+        }
+
+        // The option exists only in the debug console build: its keys are read only there and
+        // written only while on, so the release build neither reads nor writes it.
+        [Fact]
+        public void The_option_is_read_only_in_the_dev_build_and_written_only_while_on()
+        {
+            var values = SettingsFormat.Parse(new[] { ModKeys.TimeTrialAllowAll + "=1", ModKeys.DebugMessages + "=1" });
+            Assert.False(ModSettings.FromValues(values, Catalog()).TimeTrialAllowAll);
+            Assert.False(ModSettings.FromValues(values, Catalog()).LocksLifted);
+            Assert.True(ModSettings.FromValues(values, Catalog(), devOptions: true).LocksLifted);
+            Assert.False(ModSettings.FromValues(SettingsFormat.Parse(new[] { ModKeys.DebugMessages + "=1" }), Catalog(), devOptions: true).LocksLifted);
+
+            Assert.DoesNotContain(ModKeys.TimeTrialAllowAll, new ModSettings(new[] { "Trial" }, true).Format(Catalog()));
+            Assert.Contains(ModKeys.TimeTrialAllowAll + "=1", new ModSettings(new[] { "Trial" }, false, timeTrialAllowAll: true).Format(Catalog()));
+        }
+
+        [Fact]
+        public void The_option_is_kept_by_a_changed_selection_and_a_saved_file()
+        {
+            var catalog = Catalog();
+            ModSettings result;
+            Assert.Null(new ModSettings(new[] { "Fast" }, false, timeTrialAllowAll: true).With(catalog, "Other", "1", out result));
+            Assert.True(result.TimeTrialAllowAll);
+            Assert.False(result.SameAs(new ModSettings(result.Selected, false)));
+            using var dir = new TempDir();
+            string file = dir.Sub("debug", "mods.ini");
+            result.Save(file, catalog);
+            Assert.True(ModSettings.Load(file, catalog, devOptions: true).TimeTrialAllowAll);
+            Assert.False(ModSettings.Load(file, catalog).TimeTrialAllowAll);
         }
 
         [Fact]

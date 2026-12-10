@@ -373,10 +373,21 @@ namespace NorasJalopyMods
             return car == null ? Vector3.zero : car.transform.position;
         }
 
-        // With "Debug messages & logs" on, the mods Time trial locks (ModInfo.Locks) are allowed and
-        // neither they nor the wear check end a run, so the clock and the lines can be tested with
-        // the cheats on (ModCatalog drops the lock in the app and the menus the same way).
-        static bool LocksLifted { get { return ModLog.On(Level.Debug); } }
+        // The debug console build's option "Allow all mods in Time trial" (mods.ini TimeTrialAllowAll):
+        // the mods Time trial locks (ModInfo.Locks) are allowed and neither they nor the wear check
+        // end a run, so the clock and the lines can be tested with the cheats on (ModCatalog drops
+        // the lock in the app and the menus the same way). The release build never lifts them.
+        static bool LocksLifted
+        {
+            get
+            {
+#if DEV_CONSOLE
+                return Settings.On(ModKeys.TimeTrialAllowAll);
+#else
+                return false;
+#endif
+            }
+        }
 
         string Blocking()
         {
@@ -494,7 +505,7 @@ namespace NorasJalopyMods
             if (LocksLifted)
             {
                 checkPending = false;
-                Log(Level.Debug, "Time trial: wear check failed (" + reason + "), ignored with Debug messages & logs");
+                Log(Level.Debug, "Time trial: wear check failed (" + reason + "), ignored with Allow all mods in Time trial");
                 return;
             }
             End(reason, BigTimeTrialRules.WearMessage);

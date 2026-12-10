@@ -53,6 +53,10 @@ namespace NorasJalopyMods.App
         readonly ToggleSwitch debugBox = new ToggleSwitch { Text = "Debug messages & logs (for testing)", FontSize = Visuals.BaseFontSize, VerticalAlignment = VerticalAlignment.Center };
         readonly Button deleteLogsButton = Visuals.IconButton(Visuals.GlyphDelete, "Delete the log files");
         readonly ToggleSwitch moreDetailsBox = new ToggleSwitch { Text = "More details", FontSize = Visuals.BaseFontSize, VerticalAlignment = VerticalAlignment.Center };
+        // The debug console build's option (ModSettings.TimeTrialAllowAll); on the tab Debug only when devOptions is set.
+        readonly ToggleSwitch allowAllBox = new ToggleSwitch { Text = "Allow all mods in Time trial", FontSize = Visuals.BaseFontSize, VerticalAlignment = VerticalAlignment.Center };
+        // Whether the options that exist only in the debug console build are offered, read, and written.
+        readonly bool devOptions;
         readonly Button applyButton = FooterButton("Apply");
         readonly Button resetButton = FooterButton("Reset");
         readonly Button restoreButton = Visuals.IconButton(Visuals.GlyphRestore, "Restore original");
@@ -81,8 +85,11 @@ namespace NorasJalopyMods.App
             public FrameworkElement Content;
         }
 
-        public MainWindow(AppPaths paths, GameFolder game)
+        // devOptions: null for the build's own setting (AppInfo.DevBuild); the Windows tests set it to
+        // build the window of the debug console build.
+        public MainWindow(AppPaths paths, GameFolder game, bool? devOptions = null)
         {
+            this.devOptions = devOptions ?? AppInfo.DevBuild;
             this.paths = paths;
             this.game = game;
             Title = AppInfo.Title;
@@ -137,6 +144,9 @@ namespace NorasJalopyMods.App
             // Footer: Apply, Reset, and Start game in one row on the right; the status line is below.
             debugBox.CheckedChanged += (s, e) => { moreDetailsBox.IsEnabled = debugBox.Checked; SelectionChanged(); };
             moreDetailsBox.CheckedChanged += (s, e) => SelectionChanged();
+            allowAllBox.CheckedChanged += (s, e) => SelectionChanged();
+            Visuals.Tip(allowAllBox, "Time trial locks nothing and its wear check does not end a run, so the clock and the lines can be tested with the cheats on. " +
+                "Only in this build; it is stored in its own mods.ini.");
             Visuals.Tip(moreDetailsBox, "Also logs what repeats while playing, such as the wear and drain of No Wear and No Drain, to the log file and the screen.");
             Visuals.Tip(debugBox, "Logs more: the mods' debug lines go to the log file and on the screen, and the log file also gets " +
                 "everything the game logs itself. Without it the log file of each game start (folder logs of the settings folder) has only what the mods did and what went wrong.");
@@ -250,7 +260,7 @@ namespace NorasJalopyMods.App
 
         // The tab Debug: the logging switches for testing and bug reports, and the log files.
         // Options that exist only in the debug console build (NorasJalopyMods-dev.exe) go here too,
-        // inside #if DEV_CONSOLE, so that only that build shows them; there are none at present.
+        // when devOptions is set (the debug console build): Allow all mods in Time trial.
         FrameworkElement BuildDebugTab()
         {
             var flow = new StackPanel { MaxWidth = 760, HorizontalAlignment = HorizontalAlignment.Left };
@@ -261,6 +271,12 @@ namespace NorasJalopyMods.App
             moreDetailsBox.Margin = new Thickness(0, 6, 0, 0);
             moreDetailsBox.HorizontalAlignment = HorizontalAlignment.Left;
             flow.Children.Add(moreDetailsBox);
+            if (devOptions)
+            {
+                allowAllBox.Margin = new Thickness(0, 14, 0, 0);
+                allowAllBox.HorizontalAlignment = HorizontalAlignment.Left;
+                flow.Children.Add(allowAllBox);
+            }
             flow.Children.Add(Visuals.Text("Every game start writes a log file to the folder logs of the settings folder (tab App). " +
                 "\"Debug messages & logs\" logs more and also shows the lines on the screen, handy to see that a mod works; " +
                 "\"More details\" adds what repeats while playing. Please attach the log file to a bug report.", margin: new Thickness(0, 14, 0, 0)));
@@ -398,7 +414,7 @@ namespace NorasJalopyMods.App
         {
             try
             {
-                saved = ModSettings.Load(paths.ModSettingsFile, Catalog);
+                saved = ModSettings.Load(paths.ModSettingsFile, Catalog, devOptions);
                 AppLog.Debug = saved.DebugMessages;
                 AppLog.Log(Level.Info, "mod settings loaded: " + Selection(saved));
             }
@@ -416,6 +432,7 @@ namespace NorasJalopyMods.App
                 e.Value.SelectedIndex = Math.Max(0, mod.Options.ToList().FindIndex(o => o.Value == saved.Choice(mod)));
             }
             debugBox.Checked = saved.DebugMessages;
+            allowAllBox.Checked = saved.TimeTrialAllowAll;
             moreDetailsBox.Checked = saved.MoreDetails;
             moreDetailsBox.IsEnabled = saved.DebugMessages;
             updating = false;
@@ -428,7 +445,7 @@ namespace NorasJalopyMods.App
 
         ModSettings Current() => new ModSettings(boxes.Where(b => KeySet(b.Value)).Select(b => b.Key), debugBox.Checked,
             choiceBoxes.Where(c => c.Value.SelectedIndex > 0).ToDictionary(c => c.Key, c => c.Value.Mod.Options[c.Value.SelectedIndex].Value),
-            moreDetailsBox.Checked);
+            moreDetailsBox.Checked, devOptions && allowAllBox.Checked);
 
         // One line per tab with mods ("QoL: 3 / 25"), then the total in italics. The
         // "Select all" switches are not mods and do not count.
@@ -464,7 +481,7 @@ namespace NorasJalopyMods.App
             UpdateControls();
         }
 
-        // A mod with ModInfo.Locks (Time trial) switched on, or Debug messages & logs switched off
+        // A mod with ModInfo.Locks (Time trial) switched on, or the option Allow all mods in Time trial switched off
         // under it, while some of the mods it locks are on:
         // Yes turns those off, No switches the mod off again. While it is on, UpdateControls keeps
         // the locked ones blocked (ModCatalog.BlockReason).
@@ -474,7 +491,7 @@ namespace NorasJalopyMods.App
             foreach (var mod in Catalog.Mods.Where(m => m.Locks.Count > 0).ToList())
             {
                 if (!current.IsActive(mod)) { continue; }
-                var on = Catalog.LockedOn(mod.Key, current.Selected, current.DebugMessages);
+                var on = Catalog.LockedOn(mod.Key, current.Selected, current.LocksLifted);
                 if (on.Count == 0) { continue; }
                 bool yes = await Msg(ModCatalog.LockQuestion(mod, on, 8), MsgButtons.YesNo, MsgIcon.Question, mod.Name) == MsgResult.Yes;
                 AppLog.Log(Level.Info, mod.Key + " switched on with " + string.Join(", ", on.Select(m => m.Key)) + ": " + (yes ? "those turned off" : "switched off again"));
@@ -498,7 +515,7 @@ namespace NorasJalopyMods.App
         async void ToggleAll(List<string> keys)
         {
             var current = Current();
-            bool allOn = keys.All(k => IsFullyOn(k) || Catalog.BlockReason(k, current.Selected, current.DebugMessages) != null);
+            bool allOn = keys.All(k => IsFullyOn(k) || Catalog.BlockReason(k, current.Selected, current.LocksLifted) != null);
             updating = true;
             foreach (string k in keys)
             {
@@ -510,7 +527,7 @@ namespace NorasJalopyMods.App
                     continue;
                 }
                 if (IsFullyOn(k)) { continue; }
-                bool free = (isChoice && choice.SelectedIndex > 0) || Catalog.BlockReason(k, Current().Selected, debugBox.Checked) == null;
+                bool free = (isChoice && choice.SelectedIndex > 0) || Catalog.BlockReason(k, Current().Selected, Current().LocksLifted) == null;
                 if (!free) { continue; }
                 if (isChoice) { choice.SelectedIndex = ModView.OnIndex(choice.Mod); } else { boxes[k].Checked = true; }
             }
@@ -530,7 +547,7 @@ namespace NorasJalopyMods.App
                 if (!choiceBoxes.TryGetValue(k, out choice)) { continue; }
                 int index = ModView.PositionIndex(choice.Mod, position);
                 if (index < 0) { continue; }
-                if (index > 0 && choice.SelectedIndex == 0 && Catalog.BlockReason(k, Current().Selected, debugBox.Checked) != null) { continue; }
+                if (index > 0 && choice.SelectedIndex == 0 && Catalog.BlockReason(k, Current().Selected, Current().LocksLifted) != null) { continue; }
                 choice.SelectedIndex = index;
             }
             updating = false;
@@ -595,14 +612,14 @@ namespace NorasJalopyMods.App
                     Visuals.Tip(e.Value, "Cannot be switched off: " + required);
                     continue;
                 }
-                string reason = KeySet(e.Value) ? null : Catalog.BlockReason(e.Key, current.Selected, current.DebugMessages);
+                string reason = KeySet(e.Value) ? null : Catalog.BlockReason(e.Key, current.Selected, current.LocksLifted);
                 e.Value.Blocked = reason != null;
                 Visuals.Tip(e.Value, Tip(mod, reason));
             }
             foreach (var e in choiceBoxes)
             {
                 var mod = e.Value.Mod;
-                string reason = e.Value.SelectedIndex > 0 ? null : mod.MusicSource && decoderMissing != null ? decoderMissing : Catalog.BlockReason(e.Key, current.Selected, current.DebugMessages);
+                string reason = e.Value.SelectedIndex > 0 ? null : mod.MusicSource && decoderMissing != null ? decoderMissing : Catalog.BlockReason(e.Key, current.Selected, current.LocksLifted);
                 e.Value.Block(reason != null);
                 Visuals.Tip(e.Value.Control, Tip(mod, reason));
             }
@@ -687,7 +704,7 @@ namespace NorasJalopyMods.App
             if (!await GameNotRunning() || !await Reinspect()) { return false; }
             var current = Current();
             // Checked again here in case the switches were changed by other means.
-            var violations = Catalog.Violations(current.Selected, current.DebugMessages);
+            var violations = Catalog.Violations(current.Selected, current.LocksLifted);
             if (violations.Count > 0)
             {
                 AppLog.Log(Level.Warn, "Apply refused, mods cannot be combined: " + string.Join("; ", violations));

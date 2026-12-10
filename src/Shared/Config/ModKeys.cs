@@ -171,6 +171,9 @@ namespace NorasJalopyMods
         // Not a mod, only with DebugMessages: log level Trace (what repeats while playing, such as
         // the wear and drain ticks), in the log file and on screen.
         public const string MoreDetails = "MoreDetails";
+        // Not a mod, only in the debug console build's mods.ini (the release build ignores and never
+        // writes it): Time trial locks nothing and its wear check does not end a run.
+        public const string TimeTrialAllowAll = "TimeTrialAllowAll";
         // Not a mod: derived by the app on Apply, "1" while at least one mod of the tab Cheats is
         // set differently from the game. The boot sticker prints its "Cheater Edition" line then.
         public const string CheatsActive = "CheatsActive";
