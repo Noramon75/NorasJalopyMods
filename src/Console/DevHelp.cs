@@ -133,7 +133,8 @@ namespace NorasJalopyMods
                 "result a moment later)."),
             new Entry("player sleep", "player sleep", "goes to bed and sleeps through the night",
                 "The click on the nearest bed of the scene, however far (BedLogic.Trigger; player click",
-                "BedLogic does it within 30 units): the game's night with its save."),
+                "BedLogic does it within 30 units): the game's night with its save. Only beds with their collider,",
+                "as the click needs it (none after a bed's night, none on the home bed at route level 0)."),
             new Entry("player drop", "player drop", "drops every held item",
                 "The game's own dropping of all three hand slots (DragRigidbody.DropAllItems)."),
 
@@ -298,7 +299,7 @@ namespace NorasJalopyMods
             new Entry("world roundabout", "world roundabout 2-2|2-3 | world roundabout remove", "the roundabout before Berlin on the way home, for tests",
                 "Builds Road_Hills_Roundabout_2-2 or 2-3 (the game spawns one of them on the leg from Dresden home) high above the world,",
                 "paints its invisible solid box colliders red, and puts the car on the ring 43 units before the exit toward Berlin,",
-                "in the road's middle and facing the exit. tp car|player roundabout returns there; remove takes it away."),
+                "facing the exit, as near the road's middle as the invisible boxes allow (a car put inside one is thrown out). tp car|player roundabout returns there; remove takes it away."),
             new Entry("world track", "world track <ground> <length> <angle> [radius] | world track <ground> area [size]", "builds an oval test track or a flat area and puts the car on it",
                 "ground: asphalt, dirt (dirt on the car, dust), or grass, as the game's ground ray sees it;",
                 "length: 0 to 10000 units, each of the two straights; radius: 15 to 1000 units, the curves'",

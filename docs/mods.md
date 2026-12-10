@@ -100,7 +100,6 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | [Realistic oil](game/car.md#realistic-oil) | the oil in the fuel as in a two-stroke engine: lean goes farthest, rich is strongest, no oil is weakest |
 | [Repaired headlights](game/car.md#repaired-headlights) | both headlights light up alike: no glass cap dims the left one, and the right one no longer flickers when switched on |
 | [Wiper never sticks](game/car.md#wiper-never-sticks) | the right wiper always sweeps the whole windscreen instead of getting stuck at the bottom now and then |
-| [Wing mirror position](game/car.md#wing-mirror-position) | after loading, the wing mirror is in its second position |
 
 ### Controls
 

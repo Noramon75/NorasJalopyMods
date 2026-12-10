@@ -18,7 +18,7 @@ namespace NorasJalopyMods.Core
 
         // Postfix QolKeepCockpit.Saved at the only ret of mainMenu.SaveData, Erase at the end of
         // MainMenuClickers.EraseSaveData (new game), Window at the end of WindowLogic.Start, and
-        // Mirror at the end of MirrorLogic.Start (after the prefix of Wing mirror position).
+        // Mirror at the end of MirrorLogic.Start.
         internal static void Patch(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
         {
             counts["KeepCockpit"] = Postfix(FindMethodByName(module, "mainMenu", "SaveData"), refs.Get("QolKeepCockpit", "Saved"))

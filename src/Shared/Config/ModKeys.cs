@@ -98,7 +98,6 @@ namespace NorasJalopyMods
         public const string NoDialogsShops = "NoDialogs.Shops";
         public const string NoDialogsLaikaDealer = "NoDialogs.LaikaDealer";
         public const string RealisticOil = "RealisticOil";
-        public const string MirrorPosition = "MirrorPosition";
         public const string KeepCockpit = "KeepCockpit";
         public const string IgnoreStolenGoods = "IgnoreStolenGoods";
         public const string NoKarma = "NoKarma";

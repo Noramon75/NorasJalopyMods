@@ -8,7 +8,7 @@ An unofficial fan project, not connected to the makers of Jalopy. The game and i
 
 ## The app
 
-`NorasJalopyMods.exe` (version 2.4.0) installs the mods into the game and switches them on and off. It patches the game DLL once, puts the mod assembly `NorasJalopyMods.Game.dll` next to it, and replaces the game's Mono runtime `Jalopy_Data/Mono/mono.dll` with a rebuild that fixes the random crashes of the game's 64-bit runtime ([docs/mono-runtime.md](docs/mono-runtime.md)); which mods act is read at game start from `%APPDATA%\NorasJalopyMods\mods.ini`, the keys of Extra key bindings from `keys.ini` next to it. Before it changes anything, the app checks that the game files are the originals of version 1.0 and keeps backups of them. How it works: [docs/architecture.md](docs/architecture.md).
+`NorasJalopyMods.exe` (version 2.4.1) installs the mods into the game and switches them on and off. It patches the game DLL once, puts the mod assembly `NorasJalopyMods.Game.dll` next to it, and replaces the game's Mono runtime `Jalopy_Data/Mono/mono.dll` with a rebuild that fixes the random crashes of the game's 64-bit runtime ([docs/mono-runtime.md](docs/mono-runtime.md)); which mods act is read at game start from `%APPDATA%\NorasJalopyMods\mods.ini`, the keys of Extra key bindings from `keys.ini` next to it. Before it changes anything, the app checks that the game files are the originals of version 1.0 and keeps backups of them. How it works: [docs/architecture.md](docs/architecture.md).
 
 Requirements: Windows 10 or 11 with .NET Framework 4.8; Jalopy 1.0 (in Steam: Properties, Betas, `original_jalopy`).
 

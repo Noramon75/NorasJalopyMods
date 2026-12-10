@@ -1,6 +1,6 @@
 # Car
 
-Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the wing mirror, the cockpit settings, paint, the Laika driver, the camera views, the headlights, the right wiper, Fix: Removed tyres in the save, Fix: Flickering lights option for the headlight, Fix: Original carburettor in the save, Fix: Water tank wear warning, Fix: Error with a flat battery, Fix: Error when pulling the running engine, Fix: Error when closing the bonnet without an engine, Fix: Fuel taken while pushing or with the engine off, Fix: Grip of the parked car, and Fix: Fuel leak of a broken tank. Facts are derived from the code and the scene data of game 1.0.
+Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the cockpit settings, paint, the Laika driver, the camera views, the headlights, the right wiper, Fix: Removed tyres in the save, Fix: Flickering lights option for the headlight, Fix: Original carburettor in the save, Fix: Water tank wear warning, Fix: Error with a flat battery, Fix: Error when pulling the running engine, Fix: Error when closing the bonnet without an engine, Fix: Fuel taken while pushing or with the engine off, Fix: Grip of the parked car, and Fix: Fuel leak of a broken tank. Facts are derived from the code and the scene data of game 1.0.
 
 ## No engine wear or window cracks, No tyre wear, Unlimited fuel and oil, Unlimited water, Unlimited battery charge
 
@@ -144,12 +144,6 @@ Source: `src/Game/Car/QolInsertKey.cs`, `src/Game/Car/QolInsertKey.Patch.cs`.
 
 - Getting in: `SeatLogic.Trigger` (the click on the driver's seat) first runs `DragRigidbody.DropAllItems`, which throws everything out of the hands except a car key in slot 1, then seats the player. Insert the key when getting in is a postfix there and moves the car key (the pick-up named `CarKey`, `objectID` 0) into the ignition from the hand or from the sun visor: the visor (`Frame/L_Sunguard/L_Door_001`, `MirrorLogic`) holds it in its child `CarKey Holder` and keeps it in `MirrorLogic.keyHolder`, which picking the key up clears (`ObjectPickup`); the mod clears it too. The ignition's holder is the drop-off point `IgnitionLogic` tests, `transform.parent.GetChild(1)` ([controls.md](controls.md)). The mod clears the hand slot and sets the end state of `ObjectPickup.DropOffSecure` directly: layers `Default`, parent the ignition holder at its `posAdjust`/`rotAdjust`, `targetDropOff` and the holder's `targetObject` set, the holder's `DropOff` message (occupied, collider off, `placedAt`), `AllowFunctionality`. Sending the key the `DropOff` message instead made its 0.2 s iTween fail on every physics step (`NullReferenceException` in `iTween.ApplyMoveToTargets`), so it stayed in the hand. A key already in the ignition, or neither in the hand nor at the visor, is left alone (with debug messages the log says where it is). The ignition is not triggered, so the engine does not start.
 
-## Wing mirror position
-
-Source: `src/Game/Car/QolMirrorPosition.cs`, `src/Game/Car/QolMirrorPosition.Patch.cs`.
-
-- Mirror: an adjustable mirror (`MirrorLogic`) toggles on a click between two rotations (`currentPos` 0 and 1, `positionRotation[0]` and `[1]`); after loading it is always in position 0. Wing mirror sets position 1 at the start (`MirrorLogic.Start`), without the animation and sound of a click. `MirrorLogic` also moves the rear-view mirror and both sun visors (in a game log: `Mirror L Sunguard`, `Mirror R Sunguard`, `Mirror RV Mirror 001`, `WingMirror`); the mod acts only on the object whose name contains `WingMirror`.
-
 ## Keep cockpit settings
 
 Source: `src/Game/Car/QolKeepCockpit.cs`, `src/Game/Car/QolKeepCockpit.Rules.cs`, `src/Game/Car/QolKeepCockpit.Patch.cs`.
@@ -157,7 +151,7 @@ Source: `src/Game/Car/QolKeepCockpit.cs`, `src/Game/Car/QolKeepCockpit.Rules.cs`
 - Game: the save holds neither the windows nor the flaps. After loading both windows are up and every `MirrorLogic` (wing mirror, rear-view mirror, both sun visors) is in position 0.
 - Windows: a window handle (`WindowLogic`, `CarLogic.leftWindowHandle` for the driver, `rightWindowHandle` for the passenger) opens on a click when a random number is below `openChance`: the window moves to `windowDownLoc` and the handle turns by `iTween.RotateBy` "z" -4.6 turns (closing: `windowUpLoc`, +4.6). The in-car sound follows `DoorLogic.DoorClosed`, which keeps the louder outside sound while a window or the other door is open, so the sound needs no handling when a window is set open at load.
 - Saving: at the end of `mainMenu.SaveData` (every save) the mod writes one string to the save key `norasCockpit`: `name=1` or `name=0` per window (`window.driver`, `window.passenger`) and per `MirrorLogic` under the car (`mirror.` plus the name of the flap's object, `currentPos` 1 or 0). With the mod off the key stays as it was. `MainMenuClickers.EraseSaveData` (a new game) deletes the key, also with the mod off.
-- Loading: at the end of `WindowLogic.Start` an open window is set as `WindowLogic.Trigger` leaves it (`isOpen`, window position, handle turn); at the end of `MirrorLogic.Start` a flap of the car gets its saved position (`positionRotation`, `currentPos`). Both without animation and sound. The end of `MirrorLogic.Start` runs after the prefix of Wing mirror position, so with both mods the saved position of the wing mirror wins once a save holds it.
+- Loading: at the end of `WindowLogic.Start` an open window is set as `WindowLogic.Trigger` leaves it (`isOpen`, window position, handle turn); at the end of `MirrorLogic.Start` a flap of the car gets its saved position (`positionRotation`, `currentPos`). Both without animation and sound.
 
 ## Paint the whole car
 

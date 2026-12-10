@@ -8,8 +8,9 @@ namespace NorasJalopyMods
     // Debug console: "world roundabout 2-2|2-3" builds the roundabout the game spawns on the way
     // home before Berlin (RouteGenerator.roundaboutGer2_2 / roundaboutGer2_3, chosen by SpawnContinue
     // at route level 1 homebound) high above the world's origin, paints its invisible solid box
-    // colliders (ColliderPaint) and puts the car on the ring before the exit toward Berlin, in the
-    // middle of the road and facing the exit, so the median's invisible head can be driven into.
+    // colliders (ColliderPaint) and puts the car on the ring before the exit toward Berlin, facing
+    // the exit, as near the road's middle as the median's boxes allow, so their head can be driven
+    // into.
     // "world roundabout remove" takes it away again. The prefab's own scripts run as in the game
     // (Roundabout only toggles two AI trigger boxes every 5 s).
     //
@@ -50,13 +51,48 @@ namespace NorasJalopyMods
             // the median as the fix leaves it (its watcher would otherwise change it half a second later).
             int fixedBoxes = FixBerlinWall.On ? FixBerlinWall.Apply(root.transform) : -1;
             int painted = ColliderPaint.Paint(root.transform, null, 0f);
-            startLocal = new Vector3(middle, surface + 1.5f, StartZ);
+            float x = ClearX(middle, surface);
+            startLocal = new Vector3(x, surface + 1.5f, StartZ);
             string car = DevCommands.Run("tp car roundabout");
             RigidbodyController player = null;
             Player.Controller(ref player);
             string who = player != null && (player.driving || Player.IsSat(player.seatObj)) ? "player in the car" : DevCommands.Run("tp player roundabout");
             return "test roundabout " + prefab.name + " at " + Origin.ToString("F0") + ", " + painted + " invisible solid box collider(s) painted red, " + (fixedBoxes < 0 ? "Fix: Invisible wall before Berlin off" : "Fix: Invisible wall before Berlin shortened " + fixedBoxes + " median box(es)") + "; the car on the ring "
-                + Num(-197f - StartZ) + " units before the exit toward Berlin, in the road's middle (x " + Num(middle) + "), facing the exit\n" + car + "\n" + who;
+                + Num(-197f - StartZ) + " units before the exit toward Berlin, " + (x == middle ? "in the road's middle" : "beside the median's boxes") + " (x " + Num(x) + ", road middle " + Num(middle) + "), facing the exit\n" + car + "\n" + who;
+        }
+
+        // The start's x nearest the road's middle where the car's footprint (with room around it)
+        // touches none of the roundabout's invisible solid boxes: a car put inside or against the
+        // median's box is thrown out by the physics, often onto its roof. Steps of 0.25 in root
+        // space (scale 2) up to 6 to either side; the middle when no spot is clear.
+        static float ClearX(float middle, float surface)
+        {
+            var boxes = new List<Bounds>();
+            foreach (Component c in root.GetComponentsInChildren(typeof(BoxCollider)))
+            {
+                BoxCollider b = (BoxCollider)c;
+                if (b.isTrigger || !b.enabled) { continue; }
+                Vector3 size = b.bounds.size;
+                if (Mathf.Max(size.x, Mathf.Max(size.y, size.z)) > 500f) { continue; }
+                boxes.Add(b.bounds);
+            }
+            for (int step = 0; step <= 24; step++)
+            {
+                for (int side = 1; side >= -1; side -= 2)
+                {
+                    if (step == 0 && side < 0) { continue; }
+                    float x = middle + side * step * 0.25f;
+                    // The root is not rotated: the car's footprint in world space with a metre or
+                    // more of room on every side, 6 wide and 10 long, from the road surface up to
+                    // 4 above it.
+                    Vector3 c = root.transform.TransformPoint(new Vector3(x, surface, StartZ));
+                    Bounds car = new Bounds(c + Vector3.up * 2f, new Vector3(6f, 4f, 10f));
+                    bool clear = true;
+                    foreach (Bounds b in boxes) { if (b.Intersects(car)) { clear = false; break; } }
+                    if (clear) { return x; }
+                }
+            }
+            return middle;
         }
 
         // Where the car starts (the player: beside it) and its heading (+z of the roundabout), or
