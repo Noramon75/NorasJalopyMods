@@ -28,7 +28,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
-Mono runtime (Mono/mono.dll)
+Mono runtime (v1.0/Mono/mono.dll)
 https://github.com/Unity-Technologies/mono
 
 A rebuild of the Mono runtime of Jalopy 1.0: Unity's Mono source at
@@ -39,6 +39,6 @@ https://github.com/Noramon75/NorasJalopyMods
 (docs/mono-runtime.md, third-party/unity-mono).
 
 The Mono runtime is licensed under the terms of the GNU Library General
-Public License, version 2; the license text is Mono/COPYING.LIB.txt.
+Public License, version 2; the license text is v1.0/Mono/COPYING.LIB.txt.
 Its complete source is the Mono repository above at that commit plus the
 patches in the Noras Jalopy Mods repository.

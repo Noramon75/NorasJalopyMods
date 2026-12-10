@@ -1,0 +1,137 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using NorasJalopyMods.App;
+using NorasJalopyMods.Core;
+using static NorasJalopyMods.Windows.Tests.UiTree;
+
+namespace NorasJalopyMods.Windows.Tests
+{
+    // The save editor on a synthetic save folder (never the user's save), and the part lists' tier
+    // headings.
+    public sealed class SaveEditorTests : IDisposable
+    {
+        readonly WpfThread wpf;
+        readonly TempDir temp = new TempDir();
+
+        public SaveEditorTests(WpfThread wpf) { this.wpf = wpf; }
+
+        public void Dispose() => temp.Dispose();
+
+        [Fact]
+        public void The_editor_shows_the_values_and_saves_a_change_with_a_backup()
+        {
+            Assert.SkipUnless(OperatingSystem.IsWindows(), "needs Windows");
+            string saveDir = temp.Sub("save");
+            Directory.CreateDirectory(saveDir);
+            File.WriteAllBytes(Path.Combine(saveDir, "moneyAmount"), Es2Record.Create("", 923).ToBytes());
+            File.WriteAllBytes(Path.Combine(saveDir, "carEngineCondition"), Es2Record.Create("", 2.5f).ToBytes());
+            File.WriteAllBytes(Path.Combine(saveDir, "routeLevel"), Es2Record.Create("", 3).ToBytes());
+            File.WriteAllBytes(Path.Combine(saveDir, "norasMoneyInCents"), Es2Record.Create("", 92345).ToBytes());
+            string backups = temp.Sub("save-backups");
+            wpf.Run(() =>
+            {
+                var page = new SaveEditorPage(saveDir, backups, () => new KeyValuePair<string, bool>(null, true), () => false);
+                var editor = new Window { Content = page, Width = 900, Height = 780 };
+                try
+                {
+                    ShowOffScreen(editor);
+                    page.Refresh();
+                    editor.UpdateLayout();
+                    var tabs = All(editor).OfType<TabControl>().Single();
+                    var original = (TabItem)tabs.Items[0];
+                    var mod = (TabItem)tabs.Items[1];
+                    Assert.Equal(new object[] { "Original values", "Mod values" }, tabs.Items.Cast<TabItem>().Select(t => t.Header));
+                    // The warning about broken saves and achievements.
+                    Assert.Single(Texts(editor), t => t.Contains("unlock achievements"));
+                    // The save folder is on the tab Game, not on this page.
+                    Assert.DoesNotContain(Texts(editor), t => t.StartsWith("Save folder", StringComparison.Ordinal));
+                    // The money is an editable number; the route position is shown read only by its
+                    // town before the tutorial; without the game data the extras are listed but the
+                    // car is not changed.
+                    var money = All(original).OfType<NumberBox>().Where(n => n.Value == 923).ToList();
+                    Assert.Single(money);
+                    Assert.Single(Texts(original), t => t == "Letenye");
+                    Assert.Empty(All(original).OfType<ComboBox>());
+                    Assert.Single(Texts(original), t => t == "Roof rack: fitted");
+                    // The cents of Money with cents are on the tab App values.
+                    var cents = All(mod).OfType<NumberBox>().ToList();
+                    Assert.Single(cents);
+                    Assert.Equal(45, cents[0].Value);
+
+                    var save = All(editor).OfType<Button>().Single(b => (b.Content as string) == "Save changes");
+                    Assert.False(save.IsEnabled);
+                    Picture(editor, "save-editor-0");
+                    tabs.SelectedIndex = 1;
+                    editor.UpdateLayout();
+                    Picture(editor, "save-editor-1");
+                    money[0].Value = 5000;
+                    // The money keeps its cents, so the value of Money with cents changes with it: two values.
+                    Assert.True(save.IsEnabled);
+                    Assert.Equal("Save changes", save.Content);
+                    save.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                    Assert.Empty(wpf.Dialogs);
+                    int written = Es2File.Parse(File.ReadAllBytes(Path.Combine(saveDir, "moneyAmount"))).Records[0].AsInt();
+                    int centsNow = Es2File.Parse(File.ReadAllBytes(Path.Combine(saveDir, "norasMoneyInCents"))).Records[0].AsInt();
+                    Assert.Equal(5000, written);
+                    Assert.Equal(500045, centsNow);
+                    // A backup first, and the permanent first one.
+                    Assert.Equal(2, SaveBackup.List(backups).Count);
+                    Assert.False(page.HasUnsavedChanges);
+                }
+                finally { editor.Close(); }
+            });
+        }
+
+        [Fact]
+        public void The_game_folder_window_offers_the_steam_installs()
+        {
+            Assert.SkipUnless(OperatingSystem.IsWindows(), "needs Windows");
+            wpf.Run(() =>
+            {
+                const string install = @"C:\Program Files (x86)\Steam\steamapps\common\Jalopy";
+                var window = new GamePathWindow(new[] { install }, null);
+                try
+                {
+                    var path = All(window).OfType<ComboBox>().Single();
+                    Assert.Equal(install, path.Text);
+                    Assert.Single(path.Items);
+                    ShowOffScreen(window);
+                    Picture(window, "game-path");
+                }
+                finally { window.Close(); }
+            });
+        }
+
+        [Fact]
+        public void The_arrow_keys_step_over_a_tier_heading()
+        {
+            Assert.SkipUnless(OperatingSystem.IsWindows(), "needs Windows");
+            wpf.Run(() =>
+            {
+                var tiers = new HeadingComboBox();
+                tiers.AddEntry("None (0)");
+                tiers.AddHeading("Tier 1");
+                tiers.AddEntry("Stock (1)");
+                tiers.AddHeading("Tier 2");
+                tiers.AddEntry("Naked (8)");
+                // A heading cannot be clicked.
+                Assert.False(((ComboBoxItem)tiers.Items[1]).IsEnabled);
+                tiers.SelectedIndex = 2;
+                int changes = 0;
+                tiers.EntryChanged += (s, e) => changes++;
+                // Down from Stock onto the heading lands on the next part, up again on Stock.
+                tiers.SelectedIndex = 3;
+                Assert.Equal(4, tiers.SelectedIndex);
+                Assert.Equal(1, changes);
+                tiers.SelectedIndex = 3;
+                Assert.Equal(2, tiers.SelectedIndex);
+                Assert.Equal(2, changes);
+            });
+        }
+    }
+}

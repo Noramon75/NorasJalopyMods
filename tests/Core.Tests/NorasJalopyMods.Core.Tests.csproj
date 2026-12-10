@@ -50,6 +50,11 @@
       <_Parameter2>$(GameFolder)</_Parameter2>
     </AssemblyAttribute>
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <!-- The app's build output (src/Ui), when built; the release layout tests read it. -->
+      <_Parameter1>AppOutput</_Parameter1>
+      <_Parameter2>$(MSBuildThisFileDirectory)../../src/Ui/bin/$(Configuration)/net10.0-windows</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
       <_Parameter1>ModAssembly</_Parameter1>
       <_Parameter2>$(MSBuildThisFileDirectory)../../src/Game/bin/$(Configuration)/net35/NorasJalopyMods.Game.dll</_Parameter2>
     </AssemblyAttribute>

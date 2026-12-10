@@ -1,0 +1,24 @@
+using NorasJalopyMods.Core;
+
+namespace NorasJalopyMods.App
+{
+    // What the windows share: the title, the version, the settings folder, and the name of the mod assembly the app
+    // installs (in PatchInfo.GameFilesFolder). The debug console build has its own settings folder and mod assembly
+    // (NorasJalopyMods.csproj, DevConsole).
+    internal static class AppInfo
+    {
+#if DEV_CONSOLE
+        public const string ModAssemblySourceFile = "NorasJalopyMods.Game.dev.dll";
+        const string DevMark = " [debug console]";
+        public static AppPaths Paths => AppPaths.DebugConsole;
+#else
+        public const string ModAssemblySourceFile = PatchInfo.ModAssemblyFile;
+        const string DevMark = "";
+        public static AppPaths Paths => AppPaths.Default;
+#endif
+
+        public static string Title => GameChoice.Title(DevMark);
+        // "v2.5-prev (Build: 68)", shown at the row App Version of the tab App.
+        public static string Version => GameChoice.VersionLabel(typeof(AppInfo).Assembly);
+    }
+}

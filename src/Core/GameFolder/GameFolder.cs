@@ -37,6 +37,7 @@ namespace NorasJalopyMods.Core
         // Where the original can be recovered from (backup, the DLL itself, a backup of an older tool), or null.
         public string OriginalSource { get; private set; }
         public bool ModAssemblyPresent => File.Exists(ModAssemblyPath);
+        // The store build of the folder (Steam build and branch, or GOG build), or null.
         public string BuildInfo { get; private set; }
 
         public static bool LooksLikeGame(string dir) => File.Exists(Path.Combine(dir, "Jalopy_Data", "Managed", PatchInfo.GameDllName));
@@ -60,7 +61,7 @@ namespace NorasJalopyMods.Core
             var g = new GameFolder { Dir = dir };
             g.DllHash = Hashes.Sha256File(g.DllPath);
             g.MonoHash = File.Exists(g.MonoDllPath) ? Hashes.Sha256File(g.MonoDllPath) : null;
-            g.BuildInfo = SteamLocator.BuildInfo(dir);
+            g.BuildInfo = SteamLocator.BuildInfo(dir) ?? GogInfo.BuildInfo(dir);
             g.OriginalSource = OriginalCandidates(g, paths).FirstOrDefault(c => RecoverOriginal(c) != null);
             if (g.DllHash == PatchInfo.OriginalHash) { g.State = DllState.Original; }
             else if (g.DllHash == PatchInfo.PatchedHash) { g.State = DllState.Patched; }

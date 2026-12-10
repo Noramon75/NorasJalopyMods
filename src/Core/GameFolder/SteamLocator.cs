@@ -53,7 +53,7 @@ namespace NorasJalopyMods.Core
                 var beta = Regex.Match(text, "\"BetaKey\"\\s+\"([^\"]*)\"", RegexOptions.IgnoreCase);
                 if (!build.Success) { return null; }
                 string branch = beta.Success && beta.Groups[1].Value.Length > 0 ? beta.Groups[1].Value : "public";
-                return "Steam build " + build.Groups[1].Value + ", branch " + branch;
+                return StoreBuilds.SteamText(build.Groups[1].Value, branch);
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is ArgumentException) { return null; }
         }

@@ -11,8 +11,14 @@ namespace NorasJalopyMods.Core
     // logs\ (written by the game while debug messages are on).
     public sealed class AppPaths
     {
-        // debugSettings: the debug console build, whose mod selection is mod-debug.ini.
-        public AppPaths(string root, bool debugSettings = false) { Root = root; DebugSettings = debugSettings; }
+        // debugSettings: the debug console build, whose mod selection is mod-debug.ini. saveDir: the
+        // game's save folder the app reads and changes (default SaveGameDir; tests give their own).
+        public AppPaths(string root, bool debugSettings = false, string saveDir = null)
+        {
+            Root = root;
+            DebugSettings = debugSettings;
+            SaveDir = saveDir ?? SaveGameDir;
+        }
 
         static string DefaultRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), SettingsFormat.FolderName);
 
@@ -22,6 +28,7 @@ namespace NorasJalopyMods.Core
         public static AppPaths DebugConsole => new AppPaths(DefaultRoot, true);
 
         public string Root { get; }
+        public string SaveDir { get; }
         public bool DebugSettings { get; }
         public string ModSettingsFile => Path.Combine(Root, DebugSettings ? SettingsFormat.DebugFileName : SettingsFormat.FileName);
         public string KeyBindingsFile => Path.Combine(Root, SettingsFormat.KeysFileName);

@@ -2,7 +2,7 @@
 
 A console for testing in game, only in local test builds: `dotnet build src/Ui/NorasJalopyMods.csproj -c Release -p:DevConsole=true` compiles `src/Console` into the mod assembly (MSBuild property `DevConsole`, define `DEV_CONSOLE`). Release builds and packages never contain it; `tests/Core.Tests/ReleaseBuildTests.cs` fails when the Release mod assembly has it. It needs no patch site of its own: `SceneStart` and `MenuStart` start it, so the patched game DLL is the same as without it.
 
-With the property the app is built as `NorasJalopyMods-dev.exe` (title ending in "[debug console]") and takes its mod assembly from `NorasJalopyMods.Game.dev.dll` next to it, so both apps of one build can lie in the same folder; each installs its own mod assembly as `NorasJalopyMods.Game.dll` in the game.
+With the property the app is built as `NorasJalopyMods-dev.exe` (title ending in "[debug console]") and takes its mod assembly from `v1.0/NorasJalopyMods.Game.dev.dll` beside it, so both apps of one build can lie in the same folder; each installs its own mod assembly as `NorasJalopyMods.Game.dll` in the game.
 
 The console build (the app and the mod assembly) keeps its mod selection in `%APPDATA%\NorasJalopyMods\mod-debug.ini` instead of `mods.ini` (`SettingsFormat.DebugFileName`, `AppPaths.DebugConsole`, `Settings.FilePath` under `DEV_CONSOLE`), in the same format; test runs with it leave the release build's selection alone. The key bindings (`keys.ini`), logs, and backups are shared. In the console's commands below, `mods.ini` means this file.
 

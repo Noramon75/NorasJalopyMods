@@ -14,6 +14,8 @@ namespace NorasJalopyMods.Core.Tests
         public static string GameManaged => Path.GetFullPath(Metadata("GameManaged"));
         public static string OriginalDll => Path.Combine(GameManaged, PatchInfo.GameDllName);
         public static string ModAssembly => Path.GetFullPath(Metadata("ModAssembly"));
+        // The build output of the app (src/Ui), present when the app was built (the gate builds it).
+        public static string AppOutput => Path.GetFullPath(Metadata("AppOutput"));
         // Local copies of save folders (SaveSamples), read only.
         public static string SaveSamples => Path.GetFullPath(Metadata("SaveSamples"));
 

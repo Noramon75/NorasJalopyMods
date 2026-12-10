@@ -74,7 +74,7 @@ The result is `builds\embedruntimes\win64\mono.dll`.
 
 ## Release and app
 
-- The file is not in the repository. The app's build copies it from the MSBuild property `MonoRuntime` (default `.local/data/mono-runtime/mono.dll`) to `Mono/mono.dll` next to the app when it exists; `scripts/package.sh` refuses to package without it or with another SHA-256 than `PatchInfo.RuntimeMonoHash`, and adds the license text as `Mono/COPYING.LIB.txt`.
+- The file is not in the repository. The app's build copies it from the MSBuild property `MonoRuntime` (default `.local/data/mono-runtime/mono.dll`) to `v1.0/Mono/mono.dll` in the app's output when it exists (the app reads it from there); `scripts/package.sh` refuses to package without it or with another SHA-256 than `PatchInfo.RuntimeMonoHash`, and adds the license text as `v1.0/Mono/COPYING.LIB.txt`.
 - Apply with at least one mod backs up the original to `%APPDATA%\NorasJalopyMods\backups\<id>\mono.dll` and installs the rebuild over `Jalopy_Data/Mono/mono.dll`; Apply with no mod and Restore original write the original back. The app replaces only a `mono.dll` with the original's hash and refuses to apply to a game with another one (`src/Core/GameFolder/Installer.cs`, hashes in `src/Core/Patching/PatchInfo.cs`).
 
 ## License

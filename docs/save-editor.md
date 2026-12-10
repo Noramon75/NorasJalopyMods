@@ -1,11 +1,11 @@
 # Save editor
 
-The save editor shows the values of the game's save and changes the ones it knows. It is not a mod: no `mods.ini` key, no change to the game files. It opens from the tab Game, with the pencil button next to the save folder (`src/Ui/SaveEditorForm.cs`; the logic is in `src/Core/Save`, the format in [save-format.md](save-format.md)).
+The save editor shows the values of the game's save and changes the ones it knows. It is not a mod: no `mods.ini` key, no change to the game files. It is the page Save Editor of the navigation column, below the mod tabs; the pencil button next to the save folder on the tab Game switches to it. The page reads the save each time it is shown, with the game folder chosen at that moment; changes that are not saved stay when the page is left and are dropped only by Save changes, Discard, or, after a question, when the app closes (`src/Ui/SaveEditorPage.cs`; the logic is in `src/Core/Save`, the format in [save-format.md](save-format.md)).
 
 ## What it shows
 
 - A warning first: wrong values can break the save, and changed values can unlock achievements that were not earned.
-- The save folder, and why the editor is read only when it is: no save yet, a game folder not identified as game 1.0 (the editor knows the values of that version only), or Jalopy running (the game would overwrite the changes when it saves).
+- A notice when the editor is read only, and why: no save yet, a game folder not identified as game 1.0 (the editor knows the values of that version only), or Jalopy running (the game would overwrite the changes when it saves).
 - The problems the game would stumble over when loading the save (`SaveSchema.Check`): values of another type than the game reads, values outside their range, and values missing beside the ones that need them.
 - Two tabs:
   - Original values: the game's own values by group (money and progress, statistics, story, car parts, tyres, extras, body and paint, dirt, town, inventory, settings, other). Only values the save holds are listed, and the on/off values the game reads by whether their key exists (story finished, the diary stamps, the extras), which show as off when the key is missing.
@@ -17,7 +17,7 @@ The save editor shows the values of the game's save and changes the ones it know
 
 ## Names from the game's data
 
-The tables behind the IDs are serialized fields of three scripts in the scene `level2`: `CarPerformance` (a catalogue of part prefabs per slot, the tyre catalogue), `mainMenu` (`objectIDCatalogue`, the items of the inventories, and `decalMatCatalogue`, the stickers), and `ExtraUpgrades` (`licencePlateStrings`, language keys of the plates, and `plateDateStrings`). A prefab's name is the English text (`EN_Inspector_UI` in `resources.assets`) of its `EngineComponent.componentHeader`, else of its `ObjectPickup.componentHeader`. The game names all four batteries "Battery" and prints the maker only on the label of batteries 2 to 4, so the editor adds it: Krone Kong, HSK, Carbolyte (battery 1 has no label). A sticker's name is the part the texts of its sticker items share (they differ by colour, which the save keeps apart). Nothing of this is shipped with the app: `src/Core/GameData` reads it from the installation when the editor opens.
+The tables behind the IDs are serialized fields of three scripts in the scene `level2`: `CarPerformance` (a catalogue of part prefabs per slot, the tyre catalogue), `mainMenu` (`objectIDCatalogue`, the items of the inventories, and `decalMatCatalogue`, the stickers), and `ExtraUpgrades` (`licencePlateStrings`, language keys of the plates, and `plateDateStrings`). A prefab's name is the English text (`EN_Inspector_UI` in `resources.assets`) of its `EngineComponent.componentHeader`, else of its `ObjectPickup.componentHeader`. The game names all four batteries "Battery" and prints the maker only on the label of batteries 2 to 4, so the editor adds it: Krone Kong, HSK, Carbolyte (battery 1 has no label). A sticker's name is the part the texts of its sticker items share (they differ by colour, which the save keeps apart). Nothing of this is shipped with the app: `src/Core/GameData` reads it from the installation when the page reads the save.
 
 - `UnityFile` reads the serialized files of Unity 4.5 (format 9): the header and the object table when a file is opened, an object when it is asked for.
 - Only the files of game 1.0 are read: the SHA-256 of each file's header and object table must be the known one (`GameCatalogue.KnownFiles`), which also fixes where every object is.
@@ -36,7 +36,7 @@ With the game's data files read (see above), the car changes as the game itself 
 
 ## Changing the save
 
-- A change marks the label of each value it changed bold, and Save changes counts the changed values (the save compared with the save as read). Discard reads the save again.
+- A change marks the label of each value it changed bold (the save compared with the save as read); Save changes and Discard are active only while there are changes. Discard reads the save again.
 - Save changes checks the save once more: when the changes would add a problem for loading, it asks first. Then it writes through `SaveWriter`: refused while Jalopy runs or when the save changed on disk meanwhile, a full backup of the save folder first, each changed file replaced and read back, and the files put back on a failure. Changing the money takes the cents of Money with cents along.
 - Back up now copies the save folder into the backups without a change. Restore lists the backups (newest first, then the first one ever made) and puts the chosen one back after backing up the save as it is.
 - The backups are in `%APPDATA%\NorasJalopyMods\save-backups` (the last 20 and the first one; see [save-format.md](save-format.md#how-the-app-treats-a-save)).
