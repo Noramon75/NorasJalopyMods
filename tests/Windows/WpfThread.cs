@@ -30,10 +30,13 @@ namespace NorasJalopyMods.Windows.Tests
                     dispatcher = Dispatcher.CurrentDispatcher;
                     var app = new App.App { ShutdownMode = ShutdownMode.OnExplicitShutdown };
                     app.InitializeComponent();
+                    // An exception of an async handler would end the process and leave the test
+                    // host open; it is kept and thrown by Run, so the test fails and the host exits.
+                    app.DispatcherUnhandledException += (s, e) => { lock (Unhandled) { Unhandled.Add(e.Exception); } e.Handled = true; };
                     DialogHost.Answer = dialog =>
                     {
                         Dialogs.Add(dialog.Title + ": " + string.Join(" ", UiTree.All(dialog).OfType<System.Windows.Controls.TextBox>().Select(t => t.Text)));
-                        return null;
+                        return AnswerWith == null ? null : AnswerWith(dialog.Title);
                     };
                 }
                 catch (Exception e) { error = e; }
@@ -47,13 +50,22 @@ namespace NorasJalopyMods.Windows.Tests
             if (error != null) { throw new InvalidOperationException("WPF thread failed to start", error); }
         }
 
+        // What a dialog is answered with (by its title); null answers none.
+        public Func<string, object> AnswerWith;
+
         // The dialogs asked for since the last Run (title and text).
         public readonly List<string> Dialogs = new List<string>();
 
-        // Runs the action on the WPF thread; its exceptions reach the caller.
+        readonly List<Exception> Unhandled = new List<Exception>();
+
+        // Runs the action on the WPF thread; its exceptions, and those of async handlers it
+        // started, reach the caller.
         public void Run(Action action)
         {
+            lock (Unhandled) { Unhandled.Clear(); }
             dispatcher.Invoke(() => { Dialogs.Clear(); action(); });
+            dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+            lock (Unhandled) { if (Unhandled.Count > 0) { throw new AggregateException("unhandled exception on the WPF thread", Unhandled.ToArray()); } }
         }
 
         public void Dispose()

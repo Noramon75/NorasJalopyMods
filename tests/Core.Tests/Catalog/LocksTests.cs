@@ -149,28 +149,92 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
-        public void The_question_names_the_mods_or_counts_them()
-        {
-            var catalog = Catalog();
-            var on = catalog.LockedOn("Trial", new HashSet<string> { "Fast", "Strong" });
-            Assert.Equal("Some mods have to be at their default for Trial (changed now: Fast, Strong). Turn on Trial and reset those mods?", ModCatalog.LockQuestion(catalog.Find("Trial"), on, 3));
-            Assert.Contains("(changed now: 2 mods)", ModCatalog.LockQuestion(catalog.Find("Trial"), on, 1));
-        }
-
-        [Fact]
-        public void The_question_names_an_inverted_switch_as_off()
-        {
-            var sun = new ModInfo { Key = "Weather.NoSun", Name = "Weather: Sun", Inverted = true };
-            var trial = new ModInfo { Key = "Trial", Name = "Trial", Locks = new[] { "Weather.NoSun" } };
-            Assert.Contains("(changed now: Weather: Sun off)", ModCatalog.LockQuestion(trial, new List<ModInfo> { sun }, 3));
-        }
-
-        [Fact]
         public void Time_trial_locks_exactly_the_mods_that_block_a_record()
         {
             var trial = ModCatalog.Current.Find(ModKeys.TimeTrial);
             Assert.Equal(BigTimeTrialRules.BlockingKeys, trial.Locks);
             Assert.All(BigTimeTrialRules.BlockingKeys, k => Assert.Equal("Time trial is on.", ModCatalog.Current.BlockReason(k, new HashSet<string> { ModKeys.TimeTrial })));
+        }
+
+        static ModCatalog OilCatalog() => new ModCatalog(new[]
+        {
+            new ModInfo { Key = "Trial", Name = "Trial", Tab = ModTab.BigMods, Category = "World", Locks = new[] { "Time" }, LockRequires = new[] { "Oil" } },
+            new ModInfo { Key = "Oil", Name = "Oil", Tab = ModTab.QualityOfLife, Category = "Car" },
+            new ModInfo { Key = "Time", Name = "Time", Tab = ModTab.Graphics, Category = "World", Options = { new ModOption("game", "game"), new ModOption("12", "12:00") } },
+        });
+
+        [Fact]
+        public void A_required_mod_is_switched_on_with_the_locking_mod_and_kept_on()
+        {
+            var catalog = OilCatalog();
+            ModSettings on, result;
+            Assert.Null(Settings().With(catalog, "Trial", "1", out on));
+            Assert.Contains("Oil", on.Selected);
+            Assert.Equal("required by Trial.", catalog.RequiredBy("Oil", on));
+            Assert.Equal("required by Trial.", on.With(catalog, "Oil", "0", out result));
+            Assert.Equal(new[] { "Trial needs Oil." }, catalog.Violations(new HashSet<string> { "Trial" }));
+        }
+
+        [Fact]
+        public void A_locked_mod_with_options_is_reset_and_cannot_be_set()
+        {
+            var catalog = OilCatalog();
+            ModSettings result;
+            var set = Settings().With(catalog, "Time", "12", out result);
+            Assert.Null(set);
+            Assert.Equal(new[] { "Time" }, catalog.LockedOn("Trial", result.Selected).Select(m => m.Key));
+            Assert.Null(result.WithLockedOff(catalog, "Trial", "1", out var trial));
+            Assert.Equal("game", trial.Choice(catalog.Find("Time")));
+            Assert.Contains("Oil", trial.Selected);
+            Assert.Equal("Trial is on.", trial.With(catalog, "Time", "12", out _));
+            Assert.NotEmpty(catalog.Violations(new HashSet<string> { "Trial", "Time", "Oil" }));
+        }
+
+        [Fact]
+        public void The_option_lifts_the_requirement_too()
+        {
+            var catalog = OilCatalog();
+            ModSettings result;
+            var lifted = new ModSettings(new string[0], false, timeTrialAllowAll: true);
+            Assert.Null(lifted.With(catalog, "Trial", "1", out result));
+            Assert.DoesNotContain("Oil", result.Selected);
+            Assert.Null(catalog.RequiredBy("Oil", result));
+            Assert.Empty(catalog.Violations(result.Selected, true));
+        }
+
+        [Fact]
+        public void The_question_does_not_list_the_mods_and_is_asked_only_when_others_change()
+        {
+            var catalog = OilCatalog();
+            Assert.Equal("Trial may turn off some mods; turn it on?", ModCatalog.LockQuestion(catalog.Find("Trial")));
+            Assert.True(catalog.ChangesOthers("Trial", new HashSet<string>()));
+            Assert.True(catalog.ChangesOthers("Trial", new HashSet<string> { "Oil", "Time" }));
+            Assert.False(catalog.ChangesOthers("Trial", new HashSet<string> { "Oil" }));
+            Assert.False(catalog.ChangesOthers("Trial", new HashSet<string>(), true));
+        }
+
+        [Fact]
+        public void Time_trial_requires_realistic_oil()
+        {
+            var trial = ModCatalog.Current.Find(ModKeys.TimeTrial);
+            Assert.Equal(new[] { ModKeys.RealisticOil }, trial.LockRequires);
+            Assert.Equal(new[] { "Time trial needs Realistic oil." }, ModCatalog.Current.Violations(new HashSet<string> { ModKeys.TimeTrial }));
+            Assert.Empty(ModCatalog.Current.Violations(new HashSet<string> { ModKeys.TimeTrial }, true));
+        }
+
+        [Fact]
+        public void Time_trial_resets_Fixed_time_of_day_and_keeps_the_allowed_cheats()
+        {
+            var catalog = ModCatalog.Current;
+            ModSettings fixedTime, result;
+            Assert.Null(new ModSettings(new string[0], false).With(catalog, ModKeys.FixedTime, "12", out fixedTime));
+            Assert.Null(fixedTime.With(catalog, ModKeys.LaikaBerlin, "always", out fixedTime));
+            Assert.Null(fixedTime.WithLockedOff(catalog, ModKeys.TimeTrial, "1", out result));
+            Assert.Equal("game", result.Choice(catalog.Find(ModKeys.FixedTime)));
+            Assert.Equal("always", result.Choice(catalog.Find(ModKeys.LaikaBerlin)));
+            Assert.Contains(ModKeys.RealisticOil, result.Selected);
+            Assert.Equal("Time trial is on.", result.With(catalog, ModKeys.FixedTime, "12", out _));
+            Assert.Equal("Time trial is on.", result.With(catalog, ModKeys.InfiniteMoney, "1", out _));
         }
     }
 }

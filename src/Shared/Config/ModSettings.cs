@@ -106,6 +106,7 @@ namespace NorasJalopyMods
                 string blocked = catalog.BlockReason(mod.Key, others, LocksLifted);
                 if (blocked != null) { return blocked; }
                 foreach (var r in mod.Requires) { selected.Add(r); }
+                if (!LocksLifted) { foreach (var r in mod.LockRequires) { selected.Add(r); } }
                 // A required fix brings all fixes (ModCatalog.FixKeys).
                 if (selected.Any(catalog.IsBundledFix)) { selected.UnionWith(catalog.FixKeys); }
             }
@@ -122,7 +123,7 @@ namespace NorasJalopyMods
         }
 
         // As With, but a mod with ModInfo.Locks switched on first turns off the locked mods that are
-        // on (the answer Yes to ModCatalog.LockQuestion).
+        // on (no question is asked).
         public string WithLockedOff(ModCatalog catalog, string key, string value, out ModSettings result)
         {
             result = null;
@@ -130,7 +131,8 @@ namespace NorasJalopyMods
             foreach (var locked in catalog.LockedOn(key, Selected, LocksLifted))
             {
                 ModSettings next;
-                string refused = current.With(catalog, locked.Key, "0", out next);
+                // A mod with options goes to its first option by name: "0" can be a real option (the hour 0 of Fixed time of day).
+                string refused = current.With(catalog, locked.Key, locked.HasOptions ? locked.Options[0].Value : "0", out next);
                 if (refused != null) { return refused; }
                 current = next;
             }

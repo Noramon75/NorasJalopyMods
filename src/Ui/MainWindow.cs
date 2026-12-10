@@ -481,20 +481,20 @@ namespace NorasJalopyMods.App
             UpdateControls();
         }
 
-        // A mod with ModInfo.Locks (Time trial) switched on, or the option Allow all mods in Time trial switched off
-        // under it, while some of the mods it locks are on:
-        // Yes turns those off, No switches the mod off again. While it is on, UpdateControls keeps
-        // the locked ones blocked (ModCatalog.BlockReason).
+        // A mod with ModInfo.Locks (Time trial) switched on, or the option Allow all mods in Time
+        // trial switched off under it, while that turns off mods or turns on required ones: asks
+        // (ModCatalog.LockQuestion, no list). Yes turns the locked mods that are on off, No switches
+        // the mod off again. While it is on, UpdateControls keeps the locked ones blocked
+        // (ModCatalog.BlockReason) and the required ones on (ModCatalog.RequiredBy).
         async Task ConfirmLocks()
         {
             var current = Current();
             foreach (var mod in Catalog.Mods.Where(m => m.Locks.Count > 0).ToList())
             {
-                if (!current.IsActive(mod)) { continue; }
+                if (!current.IsActive(mod) || !Catalog.ChangesOthers(mod.Key, current.Selected, current.LocksLifted)) { continue; }
                 var on = Catalog.LockedOn(mod.Key, current.Selected, current.LocksLifted);
-                if (on.Count == 0) { continue; }
-                bool yes = await Msg(ModCatalog.LockQuestion(mod, on, 8), MsgButtons.YesNo, MsgIcon.Question, mod.Name) == MsgResult.Yes;
-                AppLog.Log(Level.Info, mod.Key + " switched on with " + string.Join(", ", on.Select(m => m.Key)) + ": " + (yes ? "those turned off" : "switched off again"));
+                bool yes = await Msg(ModCatalog.LockQuestion(mod), MsgButtons.YesNo, MsgIcon.Question, mod.Name) == MsgResult.Yes;
+                AppLog.Log(Level.Info, mod.Key + " switched on, turning off " + string.Join(", ", on.Select(m => m.Key)) + ": " + (yes ? "yes" : "switched off again"));
                 updating = true;
                 if (yes) { foreach (var m in on) { SetOff(m); } } else { SetOff(mod); }
                 updating = false;
@@ -602,6 +602,7 @@ namespace NorasJalopyMods.App
             updating = false;
             if (forced) { current = Current(); }
             UpdateModCounts(current);
+            UpdateTrialSigns(current);
             foreach (var e in boxes)
             {
                 var mod = (ModInfo)e.Value.Tag;
@@ -638,6 +639,21 @@ namespace NorasJalopyMods.App
             applyButton.IsEnabled = pending != null;
             restoreButton.IsEnabled = game.State != DllState.Original || game.ModAssemblyPresent;
             resetButton.IsEnabled = current.AnyMod || saved.AnyMod;
+        }
+
+        // The stopwatch after the name of a mod Time trial (or another mod with ModInfo.Locks or
+        // LockRequires) locks or keeps on: red while the mod is locked, green while it is kept on;
+        // the tooltip names the reason. Hidden otherwise (the older ModInfo.Requires pairs have no sign).
+        void UpdateTrialSigns(ModSettings current)
+        {
+            foreach (var e in modTabs.TrialSigns)
+            {
+                ModInfo locker = Catalog.LockedBy(e.Key, current.Selected, current.LocksLifted);
+                string required = current.LocksLifted ? null : Catalog.Mods.Where(m => current.IsActive(m) && m.LockRequires.Contains(e.Key)).Select(m => m.Name).FirstOrDefault();
+                e.Value.Visibility = locker != null || required != null ? Visibility.Visible : Visibility.Collapsed;
+                if (locker != null) { e.Value.Foreground = Visuals.Red; Visuals.Tip(e.Value, "Not allowed while " + locker.Name + " is on."); }
+                else if (required != null) { e.Value.Foreground = Visuals.ForestGreen; Visuals.Tip(e.Value, "Required by " + required + "."); }
+            }
         }
 
         // A switch's tooltip only says why it is blocked; the warning text is on the warning sign.

@@ -10,7 +10,7 @@ Large mods that change a whole part of the game.
 
 | Mod | What it does |
 |---|---|
-| [Time trial](game/route.md#time-trial) | after the story every leg is timed: the running time at the top, the best time per leg and length (from, to, length; with the weather, road, and traffic of the run that set it) kept for all saves and shown under each route in the travel book and on six records spreads of the book, one per leg, between the stats and the stamps; the mods that make the car faster are turned off and locked while it is on, and Weather and Road stay at the game's own |
+| [Time trial](game/route.md#time-trial) | after the story every leg is timed: the running time at the top, the best time per leg and length (from, to, length; with the weather, road, and traffic of the run that set it) kept for all saves and shown under each route in the travel book and on six records spreads of the book, one per leg, between the stats and the stamps; some mods are not allowed: they are turned off and locked while it is on, and Realistic oil is turned on and kept on |
 
 ## Stability & Fix
 

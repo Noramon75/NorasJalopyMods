@@ -38,6 +38,7 @@ namespace NorasJalopyMods
     {
         static readonly ModSwitch on = new ModSwitch(ModKeys.TimeTrial);
         static ModSwitch[] blockers;
+        static ModSwitch[] required;
         static BigTimeTrial instance;
 
         // Seconds the final time, a refusal, or an abort stays on screen.
@@ -187,7 +188,7 @@ namespace NorasJalopyMods
                 if (paused && clock.IsRunning) { clock.Stop(); }
                 else if (!paused && !clock.IsRunning) { clock.Start(); }
                 string blocking = Blocking();
-                if (blocking != null) { End(blocking + " was turned on", "Time trial ended: " + blocking + " is on"); return; }
+                if (blocking != null) { End(blocking, "Time trial ended: " + blocking); return; }
             }
 
             FindDestination();
@@ -389,6 +390,8 @@ namespace NorasJalopyMods
             }
         }
 
+        // What keeps a run from counting, as a phrase ("<mod> is on" for a locked mod, "<mod> is
+        // off" for a required one), or null.
         string Blocking()
         {
             if (LocksLifted) { return null; }
@@ -396,16 +399,34 @@ namespace NorasJalopyMods
             {
                 blockers = new ModSwitch[BigTimeTrialRules.BlockingKeys.Length];
                 for (int i = 0; i < blockers.Length; i++) { blockers[i] = new ModSwitch(BigTimeTrialRules.BlockingKeys[i]); }
+                required = new ModSwitch[BigTimeTrialRules.RequiredKeys.Length];
+                for (int i = 0; i < required.Length; i++) { required[i] = new ModSwitch(BigTimeTrialRules.RequiredKeys[i]); }
+            }
+            foreach (ModSwitch s in required)
+            {
+                if (!s.On) { return Name(s.Key) + " is off"; }
             }
             foreach (ModSwitch s in blockers)
             {
-                if (s.On)
-                {
-                    ModInfo info = ModCatalog.Current.Find(s.Key);
-                    return info == null ? s.Key : info.Name;
-                }
+                if (IsSet(s)) { return Name(s.Key) + " is on"; }
             }
             return null;
+        }
+
+        static string Name(string key)
+        {
+            ModInfo info = ModCatalog.Current.Find(key);
+            return info == null ? key : info.Name;
+        }
+
+        // A mod differs from the game: its key is set, or for a mod with options (Fixed time of
+        // day) it is at an option but the first.
+        static bool IsSet(ModSwitch s)
+        {
+            ModInfo info = ModCatalog.Current.Find(s.Key);
+            if (info == null || !info.HasOptions) { return s.On; }
+            string value = s.Value;
+            return value.Length > 0 && value != "0" && value != "off" && !string.Equals(value, info.Options[0].Value, StringComparison.OrdinalIgnoreCase);
         }
 
         void Event(TrialEvent e)
@@ -422,9 +443,9 @@ namespace NorasJalopyMods
             string blocking = Blocking();
             if (blocking != null)
             {
-                Log(Level.Info, "Time trial: no run, " + blocking + " is on");
-                Show("No time trial: " + blocking + " is on", null);
-                lastResult = "refused (" + blocking + " is on)";
+                Log(Level.Info, "Time trial: no run, " + blocking);
+                Show("No time trial: " + blocking, null);
+                lastResult = "refused (" + blocking + ")";
                 return;
             }
             phase = Phase.Running;
@@ -842,7 +863,7 @@ namespace NorasJalopyMods
                 sb.Append(", wear check ").Append(t.checkPending ? "running (" + t.window.Count + " of " + BigTimeTrialRules.WindowSamples + " samples)" : "idle");
             }
             string blocking = t.Blocking();
-            if (blocking != null) { sb.Append("\n  blocked by ").Append(blocking); }
+            if (blocking != null) { sb.Append("\n  blocked: ").Append(blocking); }
             sb.Append("\n  last run ").Append(t.lastResult);
             sb.Append("\n  file ").Append(RecordsPath);
             return sb.ToString();

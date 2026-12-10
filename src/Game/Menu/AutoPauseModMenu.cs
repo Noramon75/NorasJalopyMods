@@ -341,21 +341,15 @@ namespace NorasJalopyMods
             string blocked = AutoPauseModMenuRules.Blocked(ModCatalog.Current, mod, settings);
             if (blocked != null) { SetStatus(message = blocked); return; }
             string value = AutoPauseModMenuRules.NextValue(mod, settings, Remembered(mod));
-            // A mod that locks others (ModInfo.Locks) asks first while some of them are on; a
+            // A mod that locks others (ModInfo.Locks) asks first while that changes other mods; a
             // second click on it is the yes, anything else leaves it off.
-            List<ModInfo> turnedOff = AutoPauseModMenuRules.TurnedOff(ModCatalog.Current, mod, settings, value);
-            if (turnedOff.Count > 0)
+            if (AutoPauseModMenuRules.Asks(ModCatalog.Current, mod, settings, value) && asked != mod.Key)
             {
-                if (asked != mod.Key)
-                {
-                    confirming = mod.Key;
-                    SetStatus(message = AutoPauseModMenuRules.LockQuestion(mod, turnedOff));
-                    return;
-                }
-                Change(mod, value, true);
+                confirming = mod.Key;
+                SetStatus(message = AutoPauseModMenuRules.LockQuestion(mod));
                 return;
             }
-            Change(mod, value);
+            Change(mod, value, AutoPauseModMenuRules.TurnedOff(ModCatalog.Current, mod, settings, value).Count > 0);
         }
 
         // "S.C.R.E.W. Bugs": every fix on or off (ModSettings.With switches them all through one key).

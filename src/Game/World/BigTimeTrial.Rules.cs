@@ -373,32 +373,42 @@ namespace NorasJalopyMods
             return t >= 0f && t <= 1f ? direction : 0;
         }
 
-        // Mods that make the car faster on a leg (more power, faster cornering, less weight, no
-        // breakdowns or stops for fuel and fluids, shorter repair stops, a clear windscreen), and
-        // the weather and road filters: a run then always takes the game's own weather and road
-        // rolls, so records of one group stay comparable. No record is taken while one is on.
+        // Mods that are locked while Time trial is on (ModInfo.Locks): the QoL mods that make the
+        // car faster or spare it breakdowns, every cheat of the groups Car, Driving, Items, Loot,
+        // and World (the weather and road filters included, so every leg gets the game's own
+        // weather and road), the cheats that give money, and Fixed time of day. A run then takes
+        // the game's own rolls, so records of one group stay comparable; no record is taken while
+        // one is on.
         internal static readonly string[] BlockingKeys =
         {
-            ModKeys.HighAcceleration, ModKeys.SlopeAssist, ModKeys.MinUphillSpeed,
-            ModKeys.LessTipping, ModKeys.NoTipping, ModKeys.NoAirTilt,
-            ModKeys.WeightlessItems,
-            ModKeys.NoWearParts, ModKeys.NoWearTyres, ModKeys.NoDrainFuelAndOil, ModKeys.NoDrainWater, ModKeys.NoDrainBattery, ModKeys.BatteryWhileEngineRuns,
-            ModKeys.SuperRepairKit, ModKeys.RepairKitUnlimited, ModKeys.TyreKitUnlimited, ModKeys.TyreKitAlwaysRepairs,
-            ModKeys.CarNeverDirty,
+            ModKeys.BatteryWhileEngineRuns, ModKeys.SlopeAssist, ModKeys.LessTipping, ModKeys.MinUphillSpeed, ModKeys.NoTipping, ModKeys.AutoRoute,
+            ModKeys.NoWearParts, ModKeys.NoWearTyres, ModKeys.NoDrainFuelAndOil, ModKeys.NoDrainWater, ModKeys.NoDrainBattery, ModKeys.CarNeverDirty,
+            ModKeys.HighAcceleration, ModKeys.NoAirTilt,
+            ModKeys.InfiniteMoney,
+            ModKeys.RepairKitUnlimited, ModKeys.TyreKitUnlimited, ModKeys.SuperRepairKit, ModKeys.TyreKitAlwaysRepairs, ModKeys.WeightlessItems,
+            ModKeys.SpongeUnlimited, ModKeys.SuperCleaner,
+            ModKeys.ScrapyardParts, ModKeys.WreckParts, ModKeys.FullCrates,
+            ModKeys.MotelGuestMoney,
+            ModKeys.OpenDoors, ModKeys.ScrapyardGate, ModKeys.NoIllegalGoods, ModKeys.NoKarma,
             ModKeys.WeatherNoSun, ModKeys.WeatherNoLightRain, ModKeys.WeatherNoHeavyRain, ModKeys.WeatherNoFog,
             ModKeys.RoadNoGood, ModKeys.RoadNoPoor, ModKeys.RoadNoBad,
+            ModKeys.FixedTime,
         };
 
-        // Every other mod, checked to give no advantage on a leg: the clock runs only between the
-        // borders (border mods), the rest changes money, parts, shops, loot, the motel, home, the menus, or what is shown and
-        // heard; the fixes restore the intended behavior. A test keeps both lists complete, so a new
-        // mod has to be classified here.
+        // The mod Time trial needs on (ModInfo.LockRequires): oil wears realistically, so a run
+        // cannot be helped by the game's oil handling. A leg without it sets no record.
+        internal static readonly string[] RequiredKeys = { ModKeys.RealisticOil };
+
+        // Every other mod (and the required one): allowed. The clock runs only between the borders
+        // (border mods), the rest changes shops, home, the menus, or what is shown and heard; the
+        // fixes restore the intended behavior. A test keeps both lists complete, so a new mod has
+        // to be classified here.
         internal static readonly string[] AllowedKeys =
         {
             ModKeys.TimeTrial,
             ModKeys.PriceInfo, ModKeys.PriceBothValues, ModKeys.DoorIcons, ModKeys.LootMarkers, ModKeys.ExtraButtons,
-            ModKeys.LaikaBerlin, ModKeys.OpenDoors, ModKeys.NoBorderSearch, ModKeys.SpongeUnlimited, ModKeys.SuperCleaner,
-            ModKeys.NoBorderFines, ModKeys.NoIllegalGoods, ModKeys.InfiniteMoney, ModKeys.MoneyCents, ModKeys.FuelPrice, ModKeys.PartPrices, ModKeys.NarrowTrade, ModKeys.MondayEconomy, ModKeys.LaikaFan, ModKeys.RepairedPartsValue,
+            ModKeys.LaikaBerlin, ModKeys.NoBorderSearch,
+            ModKeys.NoBorderFines, ModKeys.MoneyCents, ModKeys.FuelPrice, ModKeys.PartPrices, ModKeys.NarrowTrade, ModKeys.MondayEconomy, ModKeys.LaikaFan, ModKeys.RepairedPartsValue,
             ModKeys.SilentAlarmClock, ModKeys.RemoveBackSeatBundle, ModKeys.HornNeverBreaks, ModKeys.HeadlightRepair, ModKeys.WipersNeverStick,
             ModKeys.FuelWeightFix, ModKeys.TutorialOilFix, ModKeys.ItemStateSaveFix, ModKeys.InventorySlotsFix, ModKeys.ShopCounterFix,
             ModKeys.TyreSaveFix, ModKeys.FlickerOptionFix, ModKeys.CarburettorPuristFix, ModKeys.WaterTankWarningFix, ModKeys.BatteryWarningFix,
@@ -409,18 +419,25 @@ namespace NorasJalopyMods
             ModKeys.PadItemSwitchFix, ModKeys.PadClickFix, ModKeys.EmptyCrateFix, ModKeys.GateOpeningFix, ModKeys.BootleggerRoofFix, ModKeys.UncleHomeFix, ModKeys.BerlinWallFix,
             ModKeys.AutoDialogs, ModKeys.NoDialogsUncle, ModKeys.NoDialogsReception, ModKeys.NoDialogsGuests, ModKeys.NoDialogsBorder,
             ModKeys.NoDialogsShops, ModKeys.NoDialogsLaikaDealer,
-            ModKeys.RealisticOil, ModKeys.KeepCockpit, ModKeys.IgnoreStolenGoods, ModKeys.NoKarma, ModKeys.FixedTime, ModKeys.ViewDistance,
+            ModKeys.KeepCockpit, ModKeys.IgnoreStolenGoods, ModKeys.ViewDistance,
             ModKeys.NoCarParticles, ModKeys.CentredRouteMarks, ModKeys.ThirdPerson, ModKeys.CameraHud, ModKeys.LaikaDriver, ModKeys.UncleRidesAlong, ModKeys.MenuRevving,
             ModKeys.RadioMusic, ModKeys.RadioUncle, ModKeys.PreCompile, ModKeys.WreckBootFix,
-            ModKeys.MotelRoom, ModKeys.MotelNeighbours, ModKeys.MotelGuestMoney, ModKeys.ScrapyardParts, ModKeys.WreckParts, ModKeys.FullCrates,
-            ModKeys.ScrapyardGate, ModKeys.NoHandbrakeStoppie, ModKeys.OdometerFix, ModKeys.OdometerMapKm,
+            ModKeys.MotelRoom, ModKeys.MotelNeighbours,
+            ModKeys.NoHandbrakeStoppie, ModKeys.OdometerFix, ModKeys.OdometerMapKm,
             ModKeys.LaikaAllExtras, ModKeys.LaikaMorePaints, ModKeys.NoDoubleExtras, ModKeys.AutoPassport, ModKeys.AutoPayFines,
-            ModKeys.AutoRoute, ModKeys.AutobahnTraffic, ModKeys.RouteInfo, ModKeys.RerollRoutes, ModKeys.InfoText, ModKeys.Weekdays,
+            ModKeys.AutobahnTraffic, ModKeys.RouteInfo, ModKeys.RerollRoutes, ModKeys.InfoText, ModKeys.Weekdays,
             ModKeys.ShopTyres, ModKeys.ShopPetrolCans, ModKeys.ShopRepairKits, ModKeys.ShopTyreRepairKits, ModKeys.ShopWater, ModKeys.ShopOil,
             ModKeys.ShopTradeGoods, ModKeys.ShopsBuyEverything, ModKeys.CloseBootAndBonnet, ModKeys.CloseDoors, ModKeys.InsertKey,
             ModKeys.KeepItemsInCar, ModKeys.PaintWholeCar, ModKeys.BasketCollects, ModKeys.AutoIgnition, ModKeys.CloseMapAfterRoute,
             ModKeys.BorderDriveOn,
         };
+
+        // The first required mod that is off, or null.
+        internal static string Missing(Func<string, bool> isOn)
+        {
+            foreach (string key in RequiredKeys) { if (!isOn(key)) { return key; } }
+            return null;
+        }
 
         // The first blocking mod that is on, or null.
         internal static string Blocking(Func<string, bool> isOn)

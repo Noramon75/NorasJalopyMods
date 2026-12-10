@@ -30,6 +30,10 @@ namespace NorasJalopyMods
                 {
                     if (!keys.Contains(r)) { throw new ArgumentException($"{m.Key}: unknown requirement {r}"); }
                 }
+                foreach (var r in m.LockRequires)
+                {
+                    if (!keys.Contains(r)) { throw new ArgumentException($"{m.Key}: unknown requirement {r}"); }
+                }
                 if (m.OnlyWith != null && !keys.Contains(m.OnlyWith)) { throw new ArgumentException($"{m.Key}: unknown mod {m.OnlyWith}"); }
                 if (m.Options.Count == 1) { throw new ArgumentException($"{m.Key}: a mod with options needs at least two"); }
                 if (m.Options.Any(o => o.Position >= 0) && !(m.Options.Count == 3 && m.Options.Select(o => o.Position).OrderBy(p => p).SequenceEqual(new[] { 0, 1, 2 })))
@@ -124,17 +128,23 @@ namespace NorasJalopyMods
             return Mods.Where(m => selected.Contains(m.Key) && mod.Locks.Contains(m.Key, StringComparer.OrdinalIgnoreCase)).ToList();
         }
 
-        // The question before a mod with ModInfo.Locks is switched on while some of them are set
-        // (the app's dialog and the in-game menu's status line; names listed up to maxNames). An
-        // inverted switch is set when it shows off (Weather: Sun off), so the question speaks of
-        // the default, not of on and off.
-        public static string LockQuestion(ModInfo mod, IList<ModInfo> turnedOff, int maxNames)
+        // The mods this one needs on (ModInfo.LockRequires) that are not on yet, in the catalog's
+        // order; none when the locks are lifted.
+        public List<ModInfo> LockRequiresOff(string key, ICollection<string> selected, bool locksLifted = false)
         {
-            string names = turnedOff.Count <= maxNames
-                ? string.Join(", ", turnedOff.Select(m => m.Inverted ? m.Name + " off" : m.Name).ToArray())
-                : turnedOff.Count + " mods";
-            return "Some mods have to be at their default for " + mod.Name + " (changed now: " + names + "). Turn on " + mod.Name + " and reset those mods?";
+            var mod = Find(key);
+            if (mod == null || locksLifted) { return new List<ModInfo>(); }
+            return mod.LockRequires.Where(r => !selected.Contains(r)).Select(Find).ToList();
         }
+
+        // Switching the mod on changes other mods (turns off locked ones that are on, turns on
+        // required ones): the case for LockQuestion.
+        public bool ChangesOthers(string key, ICollection<string> selected, bool locksLifted = false) =>
+            LockedOn(key, selected, locksLifted).Count > 0 || LockRequiresOff(key, selected, locksLifted).Count > 0;
+
+        // The question before such a switch-on (the app's dialog and the in-game menu's status
+        // line); it does not list the mods.
+        public static string LockQuestion(ModInfo mod) => mod.Name + " may turn off some mods; turn it on?";
 
         IEnumerable<ModInfo> KeepOneGroup(ModInfo mod) => Mods.Where(m => m.KeepOne != null && m.Category == mod.Category && m.KeepOne == mod.KeepOne);
 
@@ -145,6 +155,7 @@ namespace NorasJalopyMods
             {
                 if (!settings.IsActive(m)) { continue; }
                 if (m.Requires.Any(r => string.Equals(r, key, StringComparison.OrdinalIgnoreCase))) { return "required by " + m.Name + "."; }
+                if (!settings.LocksLifted && m.LockRequires.Any(r => string.Equals(r, key, StringComparison.OrdinalIgnoreCase))) { return "required by " + m.Name + "."; }
             }
             return null;
         }
@@ -170,7 +181,7 @@ namespace NorasJalopyMods
                 {
                     if (selected.Contains(l)) { result.Add($"{m.Name} + {Find(l).Name}: {Find(l).Name} has to be off while {m.Name} is on."); }
                 }
-                foreach (var r in m.Requires)
+                foreach (var r in locksLifted ? m.Requires : m.Requires.Concat(m.LockRequires).ToList())
                 {
                     if (!selected.Contains(r)) { result.Add($"{m.Name} needs {Find(r).Name}."); }
                 }

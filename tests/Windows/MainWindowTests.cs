@@ -317,21 +317,52 @@ namespace NorasJalopyMods.Windows.Tests
         }
 
         [Fact]
-        public void Time_trial_locks_the_mods_that_block_a_record()
+        public void Time_trial_asks_and_then_locks_the_mods_that_block_a_record()
         {
             WithMain((main, all) =>
             {
+                // The question dialog takes the window as its owner, so the window has to be shown.
+                ShowOffScreen(main);
                 var boxes = main.Tabs.Boxes;
                 var noWear = boxes.Values.Where(b => ((ModInfo)b.Tag).Tab == ModTab.Cheats && ((ModInfo)b.Tag).Category == "Car").ToList()[1];
-                // With none of them on it switches on without a question, and they stay blocked (and
-                // off) until it is off again.
+                // They stay blocked (and off) until it is off again.
+                var noWearSign = main.Tabs.TrialSigns[((ModInfo)noWear.Tag).Key];
+                var oilSign = main.Tabs.TrialSigns["RealisticOil"];
+                Assert.Equal(System.Windows.Visibility.Collapsed, noWearSign.Visibility);
+                // The question names no mods; Yes switches Time trial on.
+                wpf.AnswerWith = title => title == "Time trial" ? MsgResult.Yes : null;
                 boxes["TimeTrial"].Checked = true;
+                Assert.Single(wpf.Dialogs);
+                Assert.Contains("Time trial may turn off some mods; turn it on?", wpf.Dialogs[0]);
+                wpf.Dialogs.Clear();
+                wpf.AnswerWith = null;
                 Assert.True(boxes["TimeTrial"].Checked);
                 Assert.True(noWear.Blocked);
                 Assert.False(noWear.Checked);
+                // The stopwatch signs: red on the locked mod, green on the oil Time trial keeps on.
+                Assert.Equal(System.Windows.Visibility.Visible, noWearSign.Visibility);
+                Assert.Same(Visuals.Red, noWearSign.Foreground);
+                Assert.Equal(System.Windows.Visibility.Visible, oilSign.Visibility);
+                Assert.Same(Visuals.ForestGreen, oilSign.Foreground);
+                Assert.True(boxes["RealisticOil"].Checked);
+                Assert.True(boxes["RealisticOil"].Blocked);
                 boxes["TimeTrial"].Checked = false;
                 Assert.False(noWear.Blocked);
                 Assert.False(noWear.Checked);
+                // With the oil on already and nothing locked on, nothing changes and nothing is asked.
+                boxes["TimeTrial"].Checked = true;
+                Assert.Empty(wpf.Dialogs);
+                Assert.True(boxes["TimeTrial"].Checked);
+                boxes["TimeTrial"].Checked = false;
+                // Without an answer the question counts as No: Time trial goes off again.
+                boxes["RealisticOil"].Checked = false;
+                boxes["TimeTrial"].Checked = true;
+                Assert.Single(wpf.Dialogs);
+                Assert.False(boxes["TimeTrial"].Checked);
+                Assert.False(boxes["RealisticOil"].Checked);
+                wpf.Dialogs.Clear();
+                Assert.Equal(System.Windows.Visibility.Collapsed, noWearSign.Visibility);
+                Assert.Equal(System.Windows.Visibility.Collapsed, oilSign.Visibility);
             });
         }
 

@@ -26,6 +26,9 @@ namespace NorasJalopyMods.App
         internal static MsgResult Ask(Window owner, string text, string title, MsgButtons buttons = MsgButtons.Ok,
             MsgIcon icon = MsgIcon.Information, int defaultButton = 0)
         {
+            // A window that is not shown cannot own a dialog (setting Owner throws); the dialog is
+            // then centred on the screen.
+            if (owner != null && !owner.IsVisible) { owner = null; }
             var dialog = new Window
             {
                 Title = title, ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false, SizeToContent = SizeToContent.WidthAndHeight,

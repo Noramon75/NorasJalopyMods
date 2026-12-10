@@ -65,6 +65,10 @@ namespace NorasJalopyMods
         // direction only, unlike Conflicts: the locked mods never block this one. "Debug messages &
         // logs" lifts the lock (ModCatalog's debug parameter).
         public IList<string> Locks { get; set; } = new List<string>();
+        // Mods that must be on while this one is on (Time trial needs Realistic oil): like Requires,
+        // but the requirement is lifted with Locks (the debug console build's option), so the
+        // required mod can be tested off.
+        public IList<string> LockRequires { get; set; } = new List<string>();
         // Mods that must be on while this one is set differently from the game
         // (Fully stocked wrecks needs the wreck fix); the app switches them on and keeps them on.
         public IList<string> Requires { get; set; } = new List<string>();

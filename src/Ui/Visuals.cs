@@ -57,6 +57,7 @@ namespace NorasJalopyMods.App
         internal const string WarningSign = "⚠";
         internal const string TrophySign = "\U0001F3C6";
         internal const string ConflictSign = "⚔";
+        internal const string TrialSign = "\u23F1";
 
         // The window stays resizable by its edges, but has no maximize button.
         internal static void WithoutMaximize(Window window)

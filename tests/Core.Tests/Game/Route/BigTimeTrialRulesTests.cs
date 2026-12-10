@@ -292,29 +292,48 @@ namespace NorasJalopyMods.Core.Tests
         public void Every_catalog_entry_is_classified_once()
         {
             var catalog = ModCatalog.Current.Mods.Select(m => m.Key).OrderBy(k => k).ToList();
-            var classified = BigTimeTrialRules.BlockingKeys.Concat(BigTimeTrialRules.AllowedKeys).ToList();
+            var classified = BigTimeTrialRules.BlockingKeys.Concat(BigTimeTrialRules.AllowedKeys).Concat(BigTimeTrialRules.RequiredKeys).ToList();
             Assert.Equal(classified.Count, classified.Distinct().Count());
             Assert.Equal(catalog, classified.OrderBy(k => k));
         }
 
         [Fact]
-        public void The_blocking_mods_are_the_advantage_mods_and_the_weather_and_road_filters()
+        public void The_blocking_mods_are_the_forbidden_list()
         {
             Assert.Equal(new[]
             {
-                "High acceleration", "Less slope braking", "Minimum uphill speed", "Less tipping in fast bends", "No tipping", "No tilt in mid-air",
-                "Weightless items", "No engine wear or window cracks", "No tyre wear", "Unlimited fuel and oil", "Unlimited water",
-                "Unlimited battery charge", "No battery drain while the engine runs", "Super repair kit", "Unlimited repair kit",
-                "Unlimited tyre repair kit", "Tyre repair kit always repairs", "Car never dirty",
-                "Weather: Sun", "Weather: Light rain", "Weather: Heavy rain", "Weather: Fog", "Road: Good", "Road: Poor", "Road: Bad",
-            }, BigTimeTrialRules.BlockingKeys.Select(k => ModCatalog.Current.Find(k).Name));
+                ModKeys.BatteryWhileEngineRuns, ModKeys.SlopeAssist, ModKeys.LessTipping, ModKeys.MinUphillSpeed, ModKeys.NoTipping, ModKeys.AutoRoute,
+                ModKeys.NoWearParts, ModKeys.NoWearTyres, ModKeys.NoDrainFuelAndOil, ModKeys.NoDrainWater, ModKeys.NoDrainBattery, ModKeys.CarNeverDirty,
+                ModKeys.HighAcceleration, ModKeys.NoAirTilt, ModKeys.InfiniteMoney,
+                ModKeys.RepairKitUnlimited, ModKeys.TyreKitUnlimited, ModKeys.SuperRepairKit, ModKeys.TyreKitAlwaysRepairs, ModKeys.WeightlessItems,
+                ModKeys.SpongeUnlimited, ModKeys.SuperCleaner, ModKeys.ScrapyardParts, ModKeys.WreckParts, ModKeys.FullCrates, ModKeys.MotelGuestMoney,
+                ModKeys.OpenDoors, ModKeys.ScrapyardGate, ModKeys.NoIllegalGoods, ModKeys.NoKarma,
+                ModKeys.WeatherNoSun, ModKeys.WeatherNoLightRain, ModKeys.WeatherNoHeavyRain, ModKeys.WeatherNoFog,
+                ModKeys.RoadNoGood, ModKeys.RoadNoPoor, ModKeys.RoadNoBad, ModKeys.FixedTime,
+            }, BigTimeTrialRules.BlockingKeys);
+        }
+
+        [Fact]
+        public void The_allowed_cheats_and_the_required_oil_are_not_blocked()
+        {
+            string[] allowed = { ModKeys.ShopsBuyEverything, ModKeys.LaikaBerlin, ModKeys.NoBorderSearch, ModKeys.NoBorderFines, ModKeys.IgnoreStolenGoods, ModKeys.RealisticOil };
+            Assert.All(allowed, k => Assert.DoesNotContain(k, BigTimeTrialRules.BlockingKeys));
+            Assert.All(allowed, k => Assert.Contains(k, BigTimeTrialRules.AllowedKeys.Concat(BigTimeTrialRules.RequiredKeys)));
+            Assert.All(BigTimeTrialRules.BlockingKeys, k => Assert.DoesNotContain(k, BigTimeTrialRules.AllowedKeys));
         }
 
         [Fact]
         public void Blocking_names_the_first_blocking_mod_that_is_on()
         {
-            Assert.Null(BigTimeTrialRules.Blocking(k => k == ModKeys.InfiniteMoney));
+            Assert.Null(BigTimeTrialRules.Blocking(k => k == ModKeys.LaikaBerlin));
             Assert.Equal(ModKeys.NoWearTyres, BigTimeTrialRules.Blocking(k => k == ModKeys.NoWearTyres || k == ModKeys.InfiniteMoney));
+        }
+
+        [Fact]
+        public void A_missing_required_mod_is_named()
+        {
+            Assert.Equal(ModKeys.RealisticOil, BigTimeTrialRules.Missing(k => false));
+            Assert.Null(BigTimeTrialRules.Missing(k => k == ModKeys.RealisticOil));
         }
 
         static WearSample S(float fuel, float parts, float tyres, params float[] values)
