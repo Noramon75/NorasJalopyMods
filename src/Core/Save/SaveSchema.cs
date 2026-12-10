@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace NorasJalopyMods.Core
 {
-    public enum SaveKind { Bool, Int, Float, Color, IntList, FloatList, StringList }
+    public enum SaveKind { Bool, Int, Float, Color, String, IntList, FloatList, StringList }
 
     // One known save value: its key, where the editor shows it, its type, and whether and in which
     // range it may be edited. Facts from the game 1.0 code (docs/save-values.md).
@@ -49,6 +49,7 @@ namespace NorasJalopyMods.Core
                 case SaveKind.Int: return record.IsSingle && record.Type == Es2ValueType.Int32;
                 case SaveKind.Float: return record.IsSingle && record.Type == Es2ValueType.Single;
                 case SaveKind.Color: return record.IsSingle && record.Type == Es2ValueType.Color;
+                case SaveKind.String: return record.IsSingle && record.Type == Es2ValueType.String;
                 case SaveKind.IntList: return record.IsList && record.Type == Es2ValueType.Int32;
                 case SaveKind.FloatList: return record.IsList && record.Type == Es2ValueType.Single;
                 case SaveKind.StringList: return record.IsList && record.Type == Es2ValueType.String;
@@ -85,6 +86,7 @@ namespace NorasJalopyMods.Core
         public const string Other = "Other";
         public const string ModMoneyCents = "Money with cents";
         public const string ModCameraViews = "Camera views";
+        public const string ModCockpit = "Keep cockpit settings";
 
         public const string CentsKey = "norasMoneyInCents";
         public const string MoneyKey = "moneyAmount";
@@ -114,7 +116,7 @@ namespace NorasJalopyMods.Core
         static readonly Dictionary<string, SaveField> ByKey = Fields.ToDictionary(f => f.Key, StringComparer.Ordinal);
 
         // The groups in display order: the game's values first, then the mods'.
-        public static IList<string> Groups => new[] { Money, Statistics, Story, Parts, Tyres, Extras, Body, Dirt, Town, Inventory, Settings, Other, ModMoneyCents, ModCameraViews };
+        public static IList<string> Groups => new[] { Money, Statistics, Story, Parts, Tyres, Extras, Body, Dirt, Town, Inventory, Settings, Other, ModMoneyCents, ModCameraViews, ModCockpit };
 
         // The field of a key: the known one, or a read-only one for a key the schema does not list.
         public static SaveField Describe(string key, Es2Record record)
@@ -253,7 +255,7 @@ namespace NorasJalopyMods.Core
             {
                 case Es2ValueType.Boolean: return SaveKind.Bool;
                 case Es2ValueType.Single: return r.IsList ? SaveKind.FloatList : SaveKind.Float;
-                case Es2ValueType.String: return SaveKind.StringList;
+                case Es2ValueType.String: return r.IsList ? SaveKind.StringList : SaveKind.String;
                 case Es2ValueType.Color: return SaveKind.Color;
                 default: return r.IsList ? SaveKind.IntList : SaveKind.Int;
             }
@@ -399,6 +401,8 @@ namespace NorasJalopyMods.Core
             var view = Add("norasCameraView", ModCameraViews, "Camera view after loading", SaveKind.Int, true, 0, 2);
             view.IsMod = true;
             view.Choices = new[] { "Driver's seat", "Behind the car", "Bumper" };
+            // One string of "name=1;name=0" entries; the editor shows one switch per entry (SaveCockpit).
+            Add(SaveCockpit.Key, ModCockpit, "Cockpit settings", SaveKind.String, false).IsMod = true;
             return f;
         }
 

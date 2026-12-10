@@ -46,6 +46,8 @@ namespace NorasJalopyMods.App
         bool supported;
         readonly TabControl tabs = new TabControl();
         readonly TabItem originalTab = new TabItem { Header = "Original values" };
+        // The cockpit states as read from the folder, to mark the ones changed.
+        Dictionary<string, bool> cockpitLoaded = new Dictionary<string, bool>();
         readonly TabItem modTab = new TabItem { Header = "Mod values" };
         readonly TextBlock notice = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8, 6, 8, 6) };
         readonly TextBlock problems = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8, 0, 8, 6), Foreground = Visuals.Red };
@@ -144,6 +146,7 @@ namespace NorasJalopyMods.App
                 message = "The save could not be read: " + e.Message;
             }
             edited.Clear();
+            cockpitLoaded = SaveCockpit.Entries(save).ToDictionary(c => c.Name, c => c.On);
             Build();
             status.Text = message ?? "";
         }
@@ -168,7 +171,7 @@ namespace NorasJalopyMods.App
 
             var entries = save.Exists ? SaveSchema.EditorEntries(save) : SaveSchema.Entries(save);
             Fill(originalTab, entries.Where(e => !e.Key.IsMod).ToList(), "The save holds no values yet.");
-            Fill(modTab, entries.Where(e => e.Key.IsMod).ToList(), "No mod keeps a value in this save. Money with cents and Camera views do once they are on and the game saves.");
+            Fill(modTab, entries.Where(e => e.Key.IsMod).ToList(), "No mod keeps a value in this save. Money with cents, Camera views, and Keep cockpit settings do once they are on and the game saves.");
             building = false;
             UpdateButtons();
         }
@@ -196,6 +199,11 @@ namespace NorasJalopyMods.App
                 {
                     group = entry.Key.Group;
                     flow.Children.Add(Visuals.Text(group, Visuals.BaseFontSize, FontWeights.Bold, margin: new Thickness(3, flow.Children.Count == 0 ? 4 : 14, 3, 4)));
+                }
+                if (entry.Key.Key == SaveCockpit.Key && entry.Value != null && entry.Key.Matches(entry.Value))
+                {
+                    foreach (SaveCockpit.Entry state in SaveCockpit.Entries(save)) { flow.Children.Add(CockpitRow(state, edit)); }
+                    continue;
                 }
                 flow.Children.Add(Row(entry.Key, entry.Value, edit));
             }
@@ -270,6 +278,45 @@ namespace NorasJalopyMods.App
         // Labels sit at the top of their row (beside a list of several lines); beside a control that is
         // taller than a line of text the label drops by half the difference to meet its middle.
         static double LabelDrop(FrameworkElement value) => value is TextBlock ? 0 : value is NumberBox || value is ComboBox ? 6 : 3;
+
+        // One cockpit state of Keep cockpit settings: a switch with its label; the tooltip names the
+        // entry in the mod's string and says what on and off mean.
+        FrameworkElement CockpitRow(SaveCockpit.Entry state, bool edit)
+        {
+            var row = new Grid { Margin = new Thickness(3, 2, 3, 2) };
+            Visuals.Columns(row, LabelWidth + ",Auto");
+            var label = new TextBlock
+            {
+                Text = state.Label, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Top,
+                MaxWidth = LabelWidth - 12,
+                FontWeight = cockpitLoaded.TryGetValue(state.Name, out bool was) && was != state.On ? FontWeights.Bold : FontWeights.Normal,
+            };
+            string tip = SaveCockpit.Key + ": " + state.Name + "\n" + state.Note;
+            Visuals.Tip(label, tip);
+            var labelCell = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top, Children = { label } };
+            row.Children.Add(labelCell);
+            FrameworkElement value;
+            if (edit)
+            {
+                var box = BoolSwitch(state.On);
+                box.CheckedChanged += (s, e) =>
+                {
+                    Edit(SaveCockpit.Key, label, () => SaveCockpit.Set(save, state.Name, box.Checked));
+                    label.FontWeight = cockpitLoaded.TryGetValue(state.Name, out bool before) && before != box.Checked ? FontWeights.Bold : FontWeights.Normal;
+                };
+                value = box;
+            }
+            else
+            {
+                value = new TextBlock { Text = state.On ? "on" : "off", Foreground = Visuals.GrayText };
+            }
+            Visuals.Tip(value, tip);
+            value.VerticalAlignment = VerticalAlignment.Top;
+            labelCell.Margin = new Thickness(12, LabelDrop(value), 0, 0);
+            Grid.SetColumn(value, 1);
+            row.Children.Add(value);
+            return row;
+        }
 
         // The key bindings as a small table: action, first key, second key.
         static FrameworkElement KeyTable(IList<string[]> rows)

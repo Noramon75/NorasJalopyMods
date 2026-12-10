@@ -32,6 +32,7 @@ namespace NorasJalopyMods.Windows.Tests
             File.WriteAllBytes(Path.Combine(saveDir, "carEngineCondition"), Es2Record.Create("", 2.5f).ToBytes());
             File.WriteAllBytes(Path.Combine(saveDir, "routeLevel"), Es2Record.Create("", 3).ToBytes());
             File.WriteAllBytes(Path.Combine(saveDir, "norasMoneyInCents"), Es2Record.Create("", 92345).ToBytes());
+            File.WriteAllBytes(Path.Combine(saveDir, "norasCockpit"), Es2Record.Create("", "window.driver=0;future.thing=1;mirror.WingMirror=1").ToBytes());
             string backups = temp.Sub("save-backups");
             wpf.Run(() =>
             {
@@ -62,6 +63,13 @@ namespace NorasJalopyMods.Windows.Tests
                     var cents = All(mod).OfType<NumberBox>().ToList();
                     Assert.Single(cents);
                     Assert.Equal(45, cents[0].Value);
+                    // The cockpit states of Keep cockpit settings are one switch each; the entry the
+                    // editor does not know is not listed.
+                    Assert.Single(Texts(mod), t => t == "Keep cockpit settings");
+                    Assert.Single(Texts(mod), t => t == "Driver's window open");
+                    Assert.Single(Texts(mod), t => t == "Wing mirror: second position");
+                    var cockpit = All(mod).OfType<ToggleSwitch>().ToList();
+                    Assert.Equal(new[] { false, true }, cockpit.Select(c => c.Checked));
 
                     var save = All(editor).OfType<Button>().Single(b => (b.Content as string) == "Save changes");
                     Assert.False(save.IsEnabled);
@@ -70,7 +78,9 @@ namespace NorasJalopyMods.Windows.Tests
                     editor.UpdateLayout();
                     Picture(editor, "save-editor-1");
                     money[0].Value = 5000;
-                    // The money keeps its cents, so the value of Money with cents changes with it: two values.
+                    cockpit[0].Checked = true;
+                    // The money keeps its cents, so the value of Money with cents changes with it: two
+                    // values, and the cockpit string is a third.
                     Assert.True(save.IsEnabled);
                     Assert.Equal("Save changes", save.Content);
                     save.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
@@ -79,6 +89,7 @@ namespace NorasJalopyMods.Windows.Tests
                     int centsNow = Es2File.Parse(File.ReadAllBytes(Path.Combine(saveDir, "norasMoneyInCents"))).Records[0].AsInt();
                     Assert.Equal(5000, written);
                     Assert.Equal(500045, centsNow);
+                    Assert.Equal("window.driver=1;future.thing=1;mirror.WingMirror=1", Es2File.Parse(File.ReadAllBytes(Path.Combine(saveDir, "norasCockpit"))).Records[0].AsString());
                     // A backup first, and the permanent first one.
                     Assert.Equal(2, SaveBackup.List(backups).Count);
                     Assert.False(page.HasUnsavedChanges);
