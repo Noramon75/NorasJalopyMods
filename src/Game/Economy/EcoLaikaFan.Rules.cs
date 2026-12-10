@@ -10,9 +10,8 @@ namespace NorasJalopyMods
     // the sales file, and the offer's text.
     internal static class EcoLaikaFanRules
     {
-        // The file of the sales in the mods' settings folder; the debug console build keeps its own.
+        // The file of the sales in the mods' settings folder.
         internal const string FileName = "laikafan.txt";
-        internal const string DebugFileName = "laikafan-debug.txt";
         const string SalesKey = "sales";
 
         // The starter parts are index 1 of the car's part catalogues (CarPerformance.engineCatalogue

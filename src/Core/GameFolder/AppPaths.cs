@@ -7,30 +7,33 @@ using System.Text;
 namespace NorasJalopyMods.Core
 {
     // Everything the app stores lives in one folder, by default %APPDATA%\NorasJalopyMods:
-    // mods.ini (mod-debug.ini for the debug console build) and keys.ini (read by the game; keys.ini is written by the game), app.ini (game path), backups\<game folder id>\ (original DLL),
-    // logs\ (written by the game while debug messages are on).
+    // mods.ini and keys.ini (read by the game; keys.ini is written by the game), app.ini (game path),
+    // backups\<game folder id>\ (original DLL), logs\ (written by the game while debug messages are
+    // on). The debug console build keeps the same files in the subfolder debug.
     public sealed class AppPaths
     {
-        // debugSettings: the debug console build, whose mod selection is mod-debug.ini. saveDir: the
-        // game's save folder the app reads and changes (default SaveGameDir; tests give their own).
-        public AppPaths(string root, bool debugSettings = false, string saveDir = null)
+        // saveDir: the game's save folder the app reads and changes (default SaveGameDir; tests give
+        // their own). otherRoot: the settings folder of the other build (release or debug console),
+        // which installs into the same game folders, so the original DLL is also looked for in its
+        // backups (null: none).
+        public AppPaths(string root, string saveDir = null, string otherRoot = null)
         {
             Root = root;
-            DebugSettings = debugSettings;
+            OtherRoot = otherRoot;
             SaveDir = saveDir ?? SaveGameDir;
         }
 
         static string DefaultRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), SettingsFormat.FolderName);
 
-        public static AppPaths Default => new AppPaths(DefaultRoot);
+        public static AppPaths Default => new AppPaths(DefaultRoot, null, Path.Combine(DefaultRoot, SettingsFormat.DebugFolderName));
 
-        // The debug console build: the same folder, the mod selection in mod-debug.ini.
-        public static AppPaths DebugConsole => new AppPaths(DefaultRoot, true);
+        // The debug console build: the same files in the subfolder debug of the main folder.
+        public static AppPaths DebugConsole => new AppPaths(Path.Combine(DefaultRoot, SettingsFormat.DebugFolderName), null, DefaultRoot);
 
         public string Root { get; }
+        public string OtherRoot { get; }
         public string SaveDir { get; }
-        public bool DebugSettings { get; }
-        public string ModSettingsFile => Path.Combine(Root, DebugSettings ? SettingsFormat.DebugFileName : SettingsFormat.FileName);
+        public string ModSettingsFile => Path.Combine(Root, SettingsFormat.FileName);
         public string KeyBindingsFile => Path.Combine(Root, SettingsFormat.KeysFileName);
         public string AppSettingsFile => Path.Combine(Root, "app.ini");
         public string LogDir => Path.Combine(Root, SettingsFormat.LogFolderName);
@@ -54,6 +57,10 @@ namespace NorasJalopyMods.Core
 
         // Backups are kept per game folder, so a backup of one installation is never used for another.
         public string BackupDir(string gameDir) => Path.Combine(Root, "backups", FolderId(gameDir));
+
+        // The same backup folder of the other build, or null; only read from, when the original is
+        // recovered.
+        public string OtherBackupDir(string gameDir) => OtherRoot == null ? null : Path.Combine(OtherRoot, "backups", FolderId(gameDir));
 
         // Full copies of the save folder made before the app changes it (SaveBackup).
         public string SaveBackupDir => Path.Combine(Root, "save-backups");

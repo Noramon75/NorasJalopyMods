@@ -14,7 +14,7 @@ using WearSample = NorasJalopyMods.QolTimeTrialRules.WearSample;
 namespace NorasJalopyMods
 {
     // Time trial (QoL > Route): after the story every leg is timed; the best time per group of
-    // comparable legs is kept in %APPDATA%\NorasJalopyMods\timetrial.txt. docs/game/route.md.
+    // comparable legs is kept in timetrial.txt in the settings folder. docs/game/route.md.
     //
     // A leg is armed when a route is chosen (RouteGenerator.routeGenerated, the MapRelay with
     // selectedRoute): its group is from = routeLevel, to = routeLevel -/+ 1, the relay's segments,
@@ -553,18 +553,10 @@ namespace NorasJalopyMods
             return part == null ? null : part.GetComponent(typeof(EngineComponent)) as EngineComponent;
         }
 
-        // The records file; the debug console build keeps its own (QolTimeTrialRules.DebugFileName).
+        // The records file in the settings folder.
         internal static string RecordsPath
         {
-            get
-            {
-                string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), SettingsFormat.FolderName);
-#if DEV_CONSOLE
-                return Path.Combine(dir, QolTimeTrialRules.DebugFileName);
-#else
-                return Path.Combine(dir, QolTimeTrialRules.FileName);
-#endif
-            }
+            get { return SettingsFolder.File(QolTimeTrialRules.FileName); }
         }
 
         // Counts writes and deletions of the records file, so the travel book reads it again.

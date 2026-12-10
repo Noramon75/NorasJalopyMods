@@ -47,7 +47,7 @@ namespace NorasJalopyMods
         int pendingIndex = -1;    // order index of the item loading or ready, not yet played
         static bool quitting;     // the game closes: its audio stops, which is no end of a track
 
-        static string Folder => Path.GetDirectoryName(Settings.FilePath);
+        static string Folder => SettingsFolder.Path;
 
         internal static void Attach()
         {

@@ -8,7 +8,7 @@ using static NorasJalopyMods.ModLog;
 namespace NorasJalopyMods
 {
     // The keys of the Extra buttons actions, read once per game session at the first use from
-    // %APPDATA%\NorasJalopyMods\keys.ini (KeyBindingsFormat; next to mods.ini). A missing or
+    // keys.ini in the settings folder (KeyBindingsFormat; next to mods.ini). A missing or
     // unreadable file means the defaults of the action table.
     public static class HelperKeyBindings
     {
@@ -16,11 +16,7 @@ namespace NorasJalopyMods
 
         public static string FilePath
         {
-            get
-            {
-                string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), SettingsFormat.FolderName);
-                return Path.Combine(dir, SettingsFormat.KeysFileName);
-            }
+            get { return SettingsFolder.File(SettingsFormat.KeysFileName); }
         }
 
         // The two keys of an action ("" = none), or null for an unknown id.

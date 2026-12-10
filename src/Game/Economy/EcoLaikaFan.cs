@@ -48,18 +48,10 @@ namespace NorasJalopyMods
             return EcoLaikaFanRules.Factor(Sales);
         }
 
-        // The sales file; the debug console build keeps its own (EcoLaikaFanRules.DebugFileName).
+        // The sales file in the settings folder.
         internal static string FilePath
         {
-            get
-            {
-                string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), SettingsFormat.FolderName);
-#if DEV_CONSOLE
-                return Path.Combine(dir, EcoLaikaFanRules.DebugFileName);
-#else
-                return Path.Combine(dir, EcoLaikaFanRules.FileName);
-#endif
-            }
+            get { return SettingsFolder.File(EcoLaikaFanRules.FileName); }
         }
 
         static int ReadSales()

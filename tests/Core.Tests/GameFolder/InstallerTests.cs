@@ -62,6 +62,38 @@ namespace NorasJalopyMods.Core.Tests
             Assert.Contains(ModKeys.DoorIcons, ModSettings.Load(paths.ModSettingsFile, Catalog).Selected);
         }
 
+        // The release and the debug console build install into the same game folder: each backs up
+        // into its own backups folder and finds the other's when it restores.
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void Restore_uses_the_backup_of_the_other_build(bool installedByDebugBuild)
+        {
+            byte[] original = TestData.RequireOriginal();
+            var mono = TestData.RequireMono();
+            using var dir = new TempDir();
+            string main = dir.Sub("appdata");
+            string debug = Path.Combine(main, "debug");
+            var release = new AppPaths(main, null, debug);
+            var console = new AppPaths(debug, null, main);
+            var installer = installedByDebugBuild ? console : release;
+            var other = installedByDebugBuild ? release : console;
+            string gameDir = dir.MakeGame(original, mono: mono.Original);
+
+            Installer.Apply(GameFolder.Inspect(gameDir, installer), new ModSettings(new[] { ModKeys.DoorIcons }, false), Catalog, installer, TestData.ModAssembly, TestData.MonoRuntime);
+            Assert.True(File.Exists(Path.Combine(installer.BackupDir(gameDir), PatchInfo.GameDllName)));
+            Assert.False(Directory.Exists(other.BackupDir(gameDir)));
+
+            var game = GameFolder.Inspect(gameDir, other);
+            Assert.Equal(DllState.Patched, game.State);
+            Assert.Equal(Path.Combine(installer.BackupDir(gameDir), PatchInfo.GameDllName), game.OriginalSource);
+            Installer.Restore(game, other);
+            Assert.Equal(original, File.ReadAllBytes(game.DllPath));
+            Assert.Equal(mono.Original, File.ReadAllBytes(game.MonoDllPath));
+            // It saved its own copy of the original DLL as well.
+            Assert.True(File.Exists(Path.Combine(other.BackupDir(gameDir), PatchInfo.GameDllName)));
+        }
+
         [Fact]
         public void Older_mod_builds_are_replaced_using_their_backup()
         {

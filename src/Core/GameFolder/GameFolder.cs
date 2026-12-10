@@ -70,11 +70,14 @@ namespace NorasJalopyMods.Core
             return g;
         }
 
-        // Backup of this app first, then the DLL itself, then backups of older tools next to it
+        // Backup of this build first, then that of the other build (release or debug console, same
+        // game folder), then the DLL itself, then backups of older tools next to it
         // (Assembly-UnityScript.dll.<suffix>, e.g. ".jalopymod-original" of 1.x).
         static IEnumerable<string> OriginalCandidates(GameFolder g, AppPaths paths)
         {
             yield return Path.Combine(paths.BackupDir(g.Dir), PatchInfo.GameDllName);
+            string other = paths.OtherBackupDir(g.Dir);
+            if (other != null) { yield return Path.Combine(other, PatchInfo.GameDllName); }
             yield return g.DllPath;
             IEnumerable<string> siblings;
             try { siblings = Directory.GetFiles(g.ManagedDir, PatchInfo.GameDllName + ".*").OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToList(); }

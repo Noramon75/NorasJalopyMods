@@ -74,8 +74,10 @@ namespace NorasJalopyMods.Core
             RemoveObsolete(game);
             if (game.MonoIsRuntime)
             {
-                string backup = MonoBackupPath(game, paths);
-                if (!File.Exists(backup) || Hashes.Sha256File(backup) != PatchInfo.OriginalMonoHash)
+                // This build's backup, else the other build's.
+                string backup = new[] { MonoBackupPath(game, paths), OtherMonoBackupPath(game, paths) }
+                    .FirstOrDefault(b => b != null && File.Exists(b) && Hashes.Sha256File(b) == PatchInfo.OriginalMonoHash);
+                if (backup == null)
                 {
                     throw new InvalidOperationException("The original game DLL is back, but the backup of the original mono.dll is missing. Verify the game files in Steam to get it back.");
                 }
@@ -84,6 +86,12 @@ namespace NorasJalopyMods.Core
         }
 
         static string MonoBackupPath(GameFolder game, AppPaths paths) => Path.Combine(paths.BackupDir(game.Dir), PatchInfo.MonoDllName);
+
+        static string OtherMonoBackupPath(GameFolder game, AppPaths paths)
+        {
+            string dir = paths.OtherBackupDir(game.Dir);
+            return dir == null ? null : Path.Combine(dir, PatchInfo.MonoDllName);
+        }
 
         // Stores the game's original mono.dll in the backup folder when not there yet.
         static void EnsureMonoBackup(GameFolder game, AppPaths paths)

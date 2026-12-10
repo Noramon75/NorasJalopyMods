@@ -8,9 +8,9 @@ namespace NorasJalopyMods
     internal static class SettingsFormat
     {
         public const string FileName = "mods.ini";
-        // The mod selection of the debug console build (app and game), in the same folder and the
-        // same format, so test runs leave the release build's mods.ini alone.
-        public const string DebugFileName = "mod-debug.ini";
+        // The subfolder of the settings folder that the debug console build (app and game) uses
+        // for all its files, with the same file names, so test runs leave the player's files alone.
+        public const string DebugFolderName = "debug";
         // Key bindings (KeyBindingsFormat), written by the game, next to mods.ini.
         public const string KeysFileName = "keys.ini";
         public const string FolderName = "NorasJalopyMods";
