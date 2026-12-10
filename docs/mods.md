@@ -284,8 +284,8 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | [Open all doors](game/world.md#open-all-doors) ⚠ | every lockable door opens without key |
 | [Scrapyard gate always works](game/world.md#scrapyard-gate-always-works) | no part of the scrapyard gate is broken or missing |
 | [Stolen goods stay](game/world.md#stolen-goods-stay) | unpaid goods in the boot and on the roof are never swapped for junk overnight; prevents the achievement Garbage Cannot |
-| [Road](game/world.md#road): good, poor, bad | which road qualities can occur (all on: the game's roads) |
-| [Weather](game/world.md#weather): sun, light rain, heavy rain, fog | which weathers can occur (all on: the game's weather) |
+| [Road](game/world.md#road): good, poor, bad | which road qualities can occur when the game rolls a route (all on: the game's roads); one switch per quality under the heading Road, in the order of the game's road code, named "Road: Good" and so on in the in-game menus |
+| [Weather](game/world.md#weather): sun, fog, light rain, heavy rain | which weathers can occur when the game rolls a route (all on: the game's weather); one switch per weather under the heading Weather, in the order of the game's weather code, named "Weather: Sun" and so on in the in-game menus |
 
 ### One time actions
 

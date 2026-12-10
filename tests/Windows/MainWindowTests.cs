@@ -243,6 +243,23 @@ namespace NorasJalopyMods.Windows.Tests
         }
 
         [Fact]
+        public void Road_and_weather_have_headings_and_labels_without_the_prefix()
+        {
+            WithMain((main, all) =>
+            {
+                var cheat = main.Pages.Single(p => p.Key == "Cheat").Value;
+                var texts = Texts(cheat).ToList();
+                Assert.Single(texts, t => t == "Road");
+                Assert.Single(texts, t => t == "Weather");
+                var labels = All(cheat).OfType<ToggleSwitch>().Where(s => s.Tag is ModInfo m && m.KeepOne != null).Select(s => s.Text).ToList();
+                Assert.Equal(new[] { "Good", "Poor", "Bad", "Sun", "Fog", "Light rain", "Heavy rain" }, labels);
+                // The catalog names stay in full.
+                Assert.Equal("Road: Bad", Catalog.Find("Road.NoBad").Name);
+                Assert.DoesNotContain(texts, t => t.StartsWith("The Weather and Road switches", StringComparison.Ordinal));
+            });
+        }
+
+        [Fact]
         public void The_last_switch_of_a_keep_one_group_is_blocked()
         {
             WithMain((main, all) =>

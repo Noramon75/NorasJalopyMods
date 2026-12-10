@@ -74,10 +74,24 @@ namespace NorasJalopyMods.Core.Tests
         {
             ModViewCategory world = View.Tabs.Single(t => t.Tab == ModTab.Cheats).Categories.Single(c => c.Name == "World");
             var keys = world.Mods.Select(m => m.Key).ToList();
-            int road = keys.IndexOf(ModKeys.RoadNoBad), weather = keys.IndexOf(ModKeys.WeatherNoFog);
+            int road = keys.IndexOf(ModKeys.RoadNoGood), weather = keys.IndexOf(ModKeys.WeatherNoSun);
             Assert.Equal(keys.Count - 7, road);
             Assert.Equal(keys.Count - 4, weather);
             Assert.Equal(new[] { road, weather }, world.Mods.Where(world.StartsBlock).Select(m => keys.IndexOf(m.Key)));
+        }
+
+        [Fact]
+        public void Road_and_weather_have_a_heading_and_follow_the_game_ids()
+        {
+            ModViewCategory world = View.Tabs.Single(t => t.Tab == ModTab.Cheats).Categories.Single(c => c.Name == "World");
+            // Road code 0 good, 1 poor, 2 bad; weather code 0 sun, 1 fog, 2 light rain, 3 heavy rain.
+            Assert.Equal(new[] { "Road.NoGood", "Road.NoPoor", "Road.NoBad", "Weather.NoSun", "Weather.NoFog", "Weather.NoLightRain", "Weather.NoHeavyRain" },
+                world.Mods.Where(m => m.KeepOne != null).Select(m => m.Key));
+            Assert.Equal(new[] { "Road", "Weather" }, world.Mods.Select(world.GroupHeading).Where(h => h != null));
+            Assert.Equal(new[] { "Good", "Poor", "Bad", "Sun", "Fog", "Light rain", "Heavy rain" }, world.Mods.Where(m => m.KeepOne != null).Select(ModView.Label));
+            Assert.All(world.Mods.Where(m => m.KeepOne != null), m => Assert.False(string.IsNullOrEmpty(m.Description)));
+            // Mods outside a keep-one group show their own name.
+            Assert.All(world.Mods.Where(m => m.KeepOne == null), m => Assert.Equal(m.Name, ModView.Label(m)));
         }
 
         [Fact]
@@ -113,13 +127,13 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
-        public void Weather_sits_in_world_with_its_note_and_outside_select_all()
+        public void Weather_sits_in_world_outside_select_all()
         {
             ModViewCategory world = View.Tabs.Single(t => t.Tab == ModTab.Cheats).Categories.Single(c => c.Name == "World");
             var weather = world.Mods.Where(m => m.Key.StartsWith("Weather.")).ToList();
             Assert.Equal(4, weather.Count);
             Assert.All(weather, m => Assert.StartsWith("Weather: ", m.Name));
-            Assert.NotNull(world.Note);
+            Assert.Null(world.Note);
             Assert.NotEmpty(world.SelectAllKeys);
             Assert.DoesNotContain(world.SelectAllKeys, k => weather.Any(m => m.Key == k));
         }
