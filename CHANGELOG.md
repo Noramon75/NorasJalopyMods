@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.4.1] - 2026-12-10
+
+### Removed
+
+- Quality of Life: Wing mirror position. Keep cockpit settings keeps the wing mirror where you left it over night; a saved Wing mirror position setting is ignored and dropped.
+
 ## [2.4.0] - 2026-12-09
 
 ### Added
