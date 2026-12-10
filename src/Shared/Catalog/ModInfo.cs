@@ -101,6 +101,9 @@ namespace NorasJalopyMods
         // Inverted: at least one switch stays on); the text is the reason shown and names the
         // group, so one category can hold several groups (Weather and Road in World).
         public string KeepOne { get; set; }
+        // The place of a keep-one switch in its group (the game's id of the road quality or weather);
+        // the switches of a group are listed by it, other mods by name.
+        public int Order { get; set; }
         // When a change made in the running game takes effect (the in-game menu and the debug console
         // show it); the app's changes always take effect at the next game start.
         public ModApplies Applies { get; set; }

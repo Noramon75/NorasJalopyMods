@@ -56,11 +56,8 @@ namespace NorasJalopyMods
             return groups;
         }
 
-        // Notes shown at the top of a category, by tab and category.
-        static readonly Dictionary<string, string> CategoryNotes = new Dictionary<string, string>
-        {
-            [NoteKey(ModTab.Cheats, "World")] = "The Weather and Road switches choose which weather and road quality can occur when the game rolls the routes.",
-        };
+        // Notes shown at the top of a category, by tab and category (none at present).
+        static readonly Dictionary<string, string> CategoryNotes = new Dictionary<string, string>();
 
         static string NoteKey(ModTab tab, string category) => tab + "/" + category;
 
@@ -84,7 +81,7 @@ namespace NorasJalopyMods
                 {
                     var inCategory = mods.Where(m => categoryOf(m) == name)
                         .OrderBy(m => IsPinned(m) ? 0 : 1).ThenBy(m => m.KeepOne == null ? "" : GroupName(m), Alphabetical)
-                        .ThenBy(m => m.Name, Alphabetical).ToList();
+                        .ThenBy(m => m.KeepOne == null ? 0 : m.Order).ThenBy(m => m.Name, Alphabetical).ToList();
                     string note;
                     CategoryNotes.TryGetValue(NoteKey(tab, name), out note);
                     // On/off mods and three-way mods with an "on" option (Scrapyard parts: all slots), so a
@@ -104,10 +101,19 @@ namespace NorasJalopyMods
         static bool IsPinned(ModInfo mod) => Pinned.Contains(mod.Key, StringComparer.OrdinalIgnoreCase);
 
         // A keep-one group's name: its switches' common name prefix ("Road: Good" gives "Road").
-        static string GroupName(ModInfo mod)
+        public static string GroupName(ModInfo mod)
         {
             int colon = mod.Name.IndexOf(':');
             return colon > 0 ? mod.Name.Substring(0, colon) : mod.Name;
+        }
+
+        // The name of a switch in the app, where a keep-one group has a heading: without the group's
+        // prefix ("Bad" for "Road: Bad"). The in-game menus show the full name.
+        public static string Label(ModInfo mod)
+        {
+            if (mod.KeepOne == null) { return mod.Name; }
+            string group = GroupName(mod);
+            return mod.Name.Length > group.Length + 2 && mod.Name.StartsWith(group + ": ", StringComparison.Ordinal) ? mod.Name.Substring(group.Length + 2) : mod.Name;
         }
 
         public IList<ModViewTab> Tabs { get; }
@@ -177,6 +183,12 @@ namespace NorasJalopyMods
         {
             int i = Mods.IndexOf(mod);
             return i > 0 && mod.KeepOne != null && Mods[i - 1].KeepOne != mod.KeepOne;
+        }
+        // The heading of a keep-one group ("Road") for the mod that starts it, else null.
+        public string GroupHeading(ModInfo mod)
+        {
+            int i = Mods.IndexOf(mod);
+            return i >= 0 && mod.KeepOne != null && (i == 0 || Mods[i - 1].KeepOne != mod.KeepOne) ? ModView.GroupName(mod) : null;
         }
         // Every mod of the category is a three-way switch (Shop stock): its "Select all" has the
         // same three positions.

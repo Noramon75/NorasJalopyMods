@@ -118,6 +118,8 @@ namespace NorasJalopyMods.App
                         if (mod.OnlyWith != null) { continue; }
                         // A line before each keep-one group (Road, Weather).
                         if (viewCategory.StartsBlock(mod)) { inner.Children.Add(Visuals.Rule(new Thickness(3, 6, 3, 6))); }
+                        string heading = viewCategory.GroupHeading(mod);
+                        if (heading != null) { inner.Children.Add(Visuals.Text(heading, Visuals.SubHeaderFontSize, FontWeights.SemiBold, margin: new Thickness(3, 0, 3, 4))); }
                         if (mod.HasOptions)
                         {
                             AddChoice(inner, mod, inCategory);
@@ -252,7 +254,7 @@ namespace NorasJalopyMods.App
         {
             bool described = !string.IsNullOrEmpty(mod.Description);
             // Without a description line the switch keeps the gap below itself.
-            var box = NewSwitch(mod.Name);
+            var box = NewSwitch(ModView.Label(mod));
             box.Tag = mod;
             box.Margin = new Thickness(3, 3, 3, described ? 0 : 6);
             box.CheckedChanged += (s, e) => changed();
