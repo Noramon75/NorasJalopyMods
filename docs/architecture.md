@@ -209,7 +209,6 @@ Counts are those of game 1.0; any other count aborts the patch.
 | Repaired parts gain value (`RepairedPartsValue`) | in `RepairKit.SpannerRot` and `ToolRackSpannerRot`, `part.ReEnableFunctionality()` becomes `QolRepairedPartsValue.Repaired(part)` | 2 |
 | Silent alarm clock (`SilentAlarmClock`) | in `AlarmClock.Start`, `AlarmGo()` becomes `SfxSilentAlarmClock.Alarm(this)` | 1 |
 | Hide back seat bundle (`RemoveBackSeatBundle`) | prefix `GfxRemoveBackSeatBundle.Tick(this)` in `CarLogic.Update` | 1 |
-| Wing mirror (`MirrorPosition`) | prefix `QolMirrorPosition.Mirror(this)` in `MirrorLogic.Start`; acts on the wing mirror only | 1 |
 | Keep cockpit settings (`KeepCockpit`) | postfix `QolKeepCockpit.Saved(this)` at the end of `mainMenu.SaveData`, `QolKeepCockpit.Erase(this)` at the end of `MainMenuClickers.EraseSaveData`, `QolKeepCockpit.Window(this)` at the end of `WindowLogic.Start`, and `QolKeepCockpit.Mirror(this)` at the end of `MirrorLogic.Start` ([game/car.md](game/car.md#keep-cockpit-settings)) | 1 + 1 + 1 + 1 |
 | No battery drain while the engine runs (`BatteryWhileEngineRuns`) | no hook of its own: the battery charge sites (`WearSites.SubF`, category battery) keep the charge while `CarLogic.engineOn` is set and Unlimited battery charge is off | 0 |
 | Horn never breaks (`HornNeverBreaks`) | in `CarHorn.Update`, the constant 15 of `timeOn < 15` (when `BreakHorn` is called) goes through `QolHornNeverBreaks.BreakSeconds` ([game/car.md](game/car.md#horn-never-breaks)) | 1 |

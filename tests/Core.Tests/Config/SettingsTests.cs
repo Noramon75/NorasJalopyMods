@@ -228,6 +228,20 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
+        public void A_key_of_a_removed_mod_loads_and_is_dropped_on_the_next_write()
+        {
+            using var dir = new TempDir();
+            string file = dir.Sub("mods.ini");
+            File.WriteAllLines(file, new[] { "MirrorPosition=1", "OpenDoors=1" });
+            var s = ModSettings.Load(file, ModCatalog.Current);
+            Assert.Equal(new[] { ModKeys.OpenDoors }, s.Selected.ToArray());
+            s.Save(file, ModCatalog.Current);
+            var lines = File.ReadAllLines(file);
+            Assert.DoesNotContain(lines, l => l.StartsWith("MirrorPosition"));
+            Assert.Contains("OpenDoors=1", lines);
+        }
+
+        [Fact]
         public void Unknown_keys_in_the_file_are_ignored()
         {
             using var dir = new TempDir();
