@@ -47,7 +47,7 @@ namespace NorasJalopyMods.Core.Tests
                 "CheatNoIllegalGoods.BannedNumber", "CheatNoIllegalGoods.Signage", "CheatNoKarma.SavingStolenGoods", "CheatNoWearAndDrain.AddF", "CheatNoWearAndDrain.SubI", "CheatOpenDoors.Trigger", "CheatRoad.Roll",
                 "CheatScrapyardGate.GateLock", "CheatScrapyardParts.ScrapCount", "CheatShopsBuyEverything.SellValue", "CheatSpongeUnlimited.SpongeCost", "CheatSuperCleaner.Alpha",
                 "CheatSuperRepairKit.RackLevel", "CheatSuperRepairKit.RepairCap", "CheatTyreKitAlwaysRepairs.InEngine", "CheatTyreKitAlwaysRepairs.PopCondition", "CheatTyreKitUnlimited.TyreKitDone",
-                "CheatWeather.Roll", "CheatWeightlessItems.Weight", "CheatWreckParts.WreckRoll", "CheatWreckParts.WreckTyres", "EcoFuelPrice.Limit", "EcoFuelPrice.Litre", "EcoFuelPrice.LogPrice", "EcoFuelPrice.TillText", "EcoFuelPrice.Wheels", "EcoMondayEconomy.LoadLevel", "EcoMondayEconomy.NewDay", "EcoMoneyCents.Charge", "EcoMoneyCents.Funds", "EcoMoneyCents.LoadAndUpdate", "EcoMoneyCents.SaveWhole", "EcoMoneyCents.Show", "EcoNarrowTrade.BaseRange", "EcoPartPrices.Price", "EcoPartPrices.RelayPrice", "FixBatteryWarning.Dash", "FixBonnetNoEngine.NoEngine", "FixBootleggerFine.Reset", "FixBootleggerRoof.Inventory", "FixBorderBasketUnpaid.On", "FixBorderRoofSearch.Inventory", "FixBorderWindow.HeldName", "FixBulkSellCash.Short", "FixCanOilMix.Reset", "FixCarburettorPurist.Key", "FixEmptyCrate.After", "FixEmptyCrate.Before", "FixEmptyCrate.Opened", "FixEngineRemoved.NoEngine", "FixFlickerOption.Key", "FixFuelLeak.Seconds", "FixFuelWeight.WeightFactor", "FixGateOpening.Keep", "FixInventorySlots.BeforePlace", "FixItemStateSave.BeforeSave", "FixKeyInHand.After", "FixKeyInHand.Before", "FixNewGameSave.Erase", "FixOdometer.Add", "FixPadClick.Down", "FixPadItemSwitch.Left", "FixParkedGrip.After", "FixParkedGrip.Before", "FixRouteCrates.AfterDelete", "FixRouteWeather.HeavyRain", "FixRouteWeather.Route2Own", "FixShopCounter.Build", "FixStolenGoodsSave.KeepHome", "FixThrottleFuel.Amount", "FixTradeTracker.Add", "FixTutorialOil.OilMix", "FixTyreSave.BeforeLoad", "FixTyreSave.SaveMissing", "FixUnpaidGoods.Remove", "FixWalletDelay.Settle", "FixWaterTankWarning.Base", "FixWreckBoot.BootLength",
+                "CheatWeather.Roll", "CheatWeightlessItems.Weight", "CheatWreckParts.WreckRoll", "CheatWreckParts.WreckTyres", "EcoFuelPrice.Limit", "EcoFuelPrice.Litre", "EcoFuelPrice.LogPrice", "EcoFuelPrice.TillText", "EcoFuelPrice.Wheels", "EcoMondayEconomy.LoadLevel", "EcoMondayEconomy.NewDay", "EcoMoneyCents.Charge", "EcoMoneyCents.Funds", "EcoMoneyCents.LoadAndUpdate", "EcoMoneyCents.SaveWhole", "EcoMoneyCents.Show", "EcoNarrowTrade.BaseRange", "EcoPartPrices.Price", "EcoPartPrices.RelayPrice", "FixBatteryWarning.Dash", "FixBonnetNoEngine.NoEngine", "FixBootleggerFine.Reset", "FixBootleggerRoof.Inventory", "FixBorderBasketUnpaid.On", "FixBorderRoofSearch.Inventory", "FixBorderWindow.HeldName", "FixBulkSellCash.Short", "FixCanOilMix.Reset", "FixCarburettorPurist.Key", "FixEconomyState6.RollEnd", "FixEmptyCrate.After", "FixEmptyCrate.Before", "FixEmptyCrate.Opened", "FixEngineRemoved.NoEngine", "FixFlickerOption.Key", "FixFuelLeak.Seconds", "FixFuelWeight.WeightFactor", "FixGateOpening.Keep", "FixInventorySlots.BeforePlace", "FixItemStateSave.BeforeSave", "FixKeyInHand.After", "FixKeyInHand.Before", "FixNewGameSave.Erase", "FixOdometer.Add", "FixPadClick.Down", "FixPadItemSwitch.Left", "FixParkedGrip.After", "FixParkedGrip.Before", "FixRouteCrates.AfterDelete", "FixRouteWeather.HeavyRain", "FixRouteWeather.Route2Own", "FixShopCounter.Build", "FixStolenGoodsSave.KeepHome", "FixThrottleFuel.Amount", "FixTradeTracker.Add", "FixTutorialOil.OilMix", "FixTyreSave.BeforeLoad", "FixTyreSave.SaveMissing", "FixUnpaidGoods.Remove", "FixWalletDelay.Settle", "FixWaterTankWarning.Base", "FixWreckBoot.BootLength",
                 "GfxNoCarParticles.Play", "GfxRemoveBackSeatBundle.Tick", "GfxThirdPerson.Attach", "GfxThirdPerson.Saved", "HelperIndicators.Tick",
                 "HelperKeyMenu.DiscardPause", "HelperKeyMenu.DiscardTitle", "HelperKeyMenu.OpenedPause", "HelperKeyMenu.OpenedTitle", "HelperKeyMenu.ResetPause", "HelperKeyMenu.ResetTitle",
                 "HelperKeyMenu.SavePause", "HelperKeyMenu.SaveTitle", "HelperPickUpKeys.Press", "MenuStart.Attach", "PadInput.Axis", "QolAutoDialogs.Click", "QolAutoIgnition.Tick", "QolAutoRoute.Approach", "QolBasketCollects.BeforePickUp",
@@ -76,6 +76,20 @@ namespace NorasJalopyMods.Core.Tests
             Assert.Equal("QolHornNeverBreaks.BreakSeconds", call.DeclaringType.Name + "." + call.Name);
             // The compare that decides BreakHorn follows the hook directly.
             Assert.StartsWith("blt", limit.Next.Next.OpCode.Name);
+        }
+
+        [Fact]
+        public void Economy_roll_end_goes_through_the_mod()
+        {
+            byte[] patched = GamePatcher.Patch(TestData.RequireOriginal(), TestData.ModAssembly);
+            using var asm = AssemblyDefinition.ReadAssembly(new MemoryStream(patched));
+            var roll = asm.MainModule.GetType("RouteGenerator").Methods.Single(m => m.Name == "GenerateMarketEconomies");
+            var hook = Assert.Single(roll.Body.Instructions, i => i.Operand is MethodReference m && m.DeclaringType.Name == "FixEconomyState6");
+            Assert.Equal("RollEnd", ((MethodReference)hook.Operand).Name);
+            // ldc.i4.1; ldc.i4.6; call RollEnd; call Random.Range: the hook passes the roll's upper bound.
+            Assert.Equal(Mono.Cecil.Cil.OpCodes.Ldc_I4_6, hook.Previous.OpCode);
+            Assert.Equal(Mono.Cecil.Cil.OpCodes.Ldc_I4_1, hook.Previous.Previous.OpCode);
+            Assert.Equal("Range", Assert.IsAssignableFrom<MethodReference>(hook.Next.Operand).Name);
         }
 
         [Fact]

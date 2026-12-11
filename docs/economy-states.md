@@ -4,10 +4,10 @@ How the trip's economy state acts on the shops of each country, derived from the
 
 ## What the state changes
 
-- The economy state is one value for the whole trip, 1 to 5. Each country maps it to its own table: for every one of the six trade goods a tier from 0 (the store only buys, the player sells for 2.0 × base) to 5 (plentiful, the player buys for 0.5 × base).
+- The economy state is one value for the whole trip, 1 to 5; 1 to 6 with [Fix: Economy state 6 never rolled](game/world.md#fix-economy-state-6-never-rolled). Each country maps it to its own table: for every one of the six trade goods a tier from 0 (the store only buys, the player sells for 2.0 × base) to 5 (plentiful, the player buys for 0.5 × base).
 - It acts on the six trade goods only (and on the newspaper's text). The Laika catalogue, fuel, the motel, fines, and every other item have the same price in every country and state; the mods Fuel price by economy and Part prices by economy make fuel and the catalogue's parts follow a price step per country and state ([game/economy.md](game/economy.md#price-step-per-country-and-economy-state)), and Narrower trade prices narrows every buy and sell range of the trade goods ([game/economy.md](game/economy.md#narrower-trade-prices)).
 - A store's country follows the town or the route (`Store.SetValues`: the town's country code, or the route level and the driving direction).
-- The code has a sixth table per country that the roll never selects; it is left out below.
+- The code has a sixth table per country that the game's roll never selects ([State 6](#state-6)).
 
 ## Tiers per country and state
 
@@ -68,6 +68,19 @@ Tier per good (0 = the store only buys, 1 = scarce and dear, 5 = plentiful and c
 | Bulgaria | 2 | 3 | 5 | 4 | 1 | 0 |
 | Turkey | 1 | 2 | 4 | 3 | 0 | 5 |
 
+### State 6
+
+Rolled only with [Fix: Economy state 6 never rolled](game/world.md#fix-economy-state-6-never-rolled); its tables have none of the anomalies of [trade-prices.md](trade-prices.md#anomalies-in-the-price-tables).
+
+| Country | Alcohol | Pharmaceuticals | Coffee | Textiles | Tobacco | Meat |
+|---|---:|---:|---:|---:|---:|---:|
+| Germany | 4 | 5 | 2 | 3 | 0 | 1 |
+| Czechoslovakia | 3 | 4 | 1 | 2 | 5 | 0 |
+| Hungary | 2 | 3 | 0 | 1 | 4 | 5 |
+| Yugoslavia | 1 | 2 | 5 | 0 | 3 | 4 |
+| Bulgaria | 0 | 1 | 4 | 5 | 2 | 3 |
+| Turkey | 5 | 0 | 3 | 4 | 1 | 2 |
+
 ## Structure
 
 - In every country and state each tier occurs exactly once (one good each), and in every state each good is at tier 5 in exactly one country and at tier 0 in exactly one other country. No state is richer or poorer than another; a state decides which good is cheap and which is in demand where.
@@ -78,13 +91,13 @@ Tier per good (0 = the store only buys, 1 = scarce and dear, 5 = plentiful and c
 
 Per state: the country where the good is at tier 5 → the country where it is at tier 0 (for coffee that store pays 0, see above; in state 4 Hungary also sells alcohol very cheaply, an anomaly listed in [trade-prices.md](trade-prices.md#anomalies-in-the-price-tables)). Outbound the countries come in the order Germany, Czechoslovakia, Hungary, Yugoslavia, Bulgaria, Turkey.
 
-| Good | State 1 | State 2 | State 3 | State 4 | State 5 |
-|---|---|---|---|---|---|
-| Alcohol | Yugoslavia → Hungary | Bulgaria → Yugoslavia | Hungary → Czechoslovakia | Germany → Turkey | Czechoslovakia → Germany |
-| Pharmaceuticals | Bulgaria → Yugoslavia | Yugoslavia → Hungary | Turkey → Bulgaria | Czechoslovakia → Germany | Hungary → Czechoslovakia |
-| Coffee | Turkey → Bulgaria | Germany → Turkey | Czechoslovakia → Germany | Hungary → Czechoslovakia | Bulgaria → Yugoslavia |
-| Textiles | Czechoslovakia → Germany | Hungary → Czechoslovakia | Germany → Turkey | Turkey → Bulgaria | Yugoslavia → Hungary |
-| Tobacco | Hungary → Czechoslovakia | Turkey → Bulgaria | Bulgaria → Yugoslavia | Yugoslavia → Hungary | Germany → Turkey |
-| Meat | Germany → Turkey | Czechoslovakia → Germany | Yugoslavia → Hungary | Bulgaria → Yugoslavia | Turkey → Bulgaria |
+| Good | State 1 | State 2 | State 3 | State 4 | State 5 | State 6 |
+|---|---|---|---|---|---|---|
+| Alcohol | Yugoslavia → Hungary | Bulgaria → Yugoslavia | Hungary → Czechoslovakia | Germany → Turkey | Czechoslovakia → Germany | Turkey → Bulgaria |
+| Pharmaceuticals | Bulgaria → Yugoslavia | Yugoslavia → Hungary | Turkey → Bulgaria | Czechoslovakia → Germany | Hungary → Czechoslovakia | Germany → Turkey |
+| Coffee | Turkey → Bulgaria | Germany → Turkey | Czechoslovakia → Germany | Hungary → Czechoslovakia | Bulgaria → Yugoslavia | Yugoslavia → Hungary |
+| Textiles | Czechoslovakia → Germany | Hungary → Czechoslovakia | Germany → Turkey | Turkey → Bulgaria | Yugoslavia → Hungary | Bulgaria → Yugoslavia |
+| Tobacco | Hungary → Czechoslovakia | Turkey → Bulgaria | Bulgaria → Yugoslavia | Yugoslavia → Hungary | Germany → Turkey | Czechoslovakia → Germany |
+| Meat | Germany → Turkey | Czechoslovakia → Germany | Yugoslavia → Hungary | Bulgaria → Yugoslavia | Turkey → Bulgaria | Hungary → Czechoslovakia |
 
-For most goods and states the cheap country lies one country closer to Istanbul than the country that buys it, so the margin is made on the way home. Each good except pharmaceuticals has one state where it is the other way round, Germany → Turkey, which spans the whole outbound trip: alcohol in state 4, tobacco in state 5, meat in state 1, coffee in state 2, textiles in state 3.
+For most goods and states the cheap country lies one country closer to Istanbul than the country that buys it, so the margin is made on the way home. Each good has one state where it is the other way round, Germany → Turkey, which spans the whole outbound trip: alcohol in state 4, tobacco in state 5, meat in state 1, coffee in state 2, textiles in state 3, and pharmaceuticals only in state 6.

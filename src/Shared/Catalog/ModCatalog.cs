@@ -408,6 +408,7 @@ namespace NorasJalopyMods
             FixGateOpeningInfo.Info,
             FixUncleHomeInfo.Info,
             FixBerlinWallInfo.Info,
+            FixEconomyState6Info.Info,
             QolAutoDialogsInfo.Info,
             QolNoDialogsInfo.Infos[0],
             QolNoDialogsInfo.Infos[1],
