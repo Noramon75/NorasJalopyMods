@@ -15,11 +15,14 @@ namespace NorasJalopyMods
 
         // In BorderLogic.Start, after the game's table and in front of the sign: the post and the
         // slot the game computed.
+        // Hard mode looks the goods up by border from the same table (BigHardMode.BannedGoods) and
+        // wins over the fix.
         public static void Set(BorderLogic border, int slot)
         {
-            if (!on.On || border == null || border.director == null) { return; }
+            if (border == null || border.director == null || (!on.On && !BigHardMode.On)) { return; }
             RouteGenerator route = (RouteGenerator)border.director.GetComponent(typeof(RouteGenerator));
             if (route == null) { return; }
+            if (BigHardMode.On) { BigHardMode.BannedGoods(border, route, slot); return; }
             int good = FixBannedGoodsRules.Fixed(slot, route.economyState);
             if (good < 0) { return; }
             Log(Level.Debug, "Fix: banned good at slot " + slot + ", economy state " + route.economyState + ": " + border.bannedNumber + " -> " + good);

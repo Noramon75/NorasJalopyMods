@@ -19,9 +19,12 @@ namespace NorasJalopyMods.Core
 
         internal static void Patch(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
         {
-            // Boot and crate search: "good.supplyNumber != bannedNumber" with bannedNumber through
-            // CheatNoIllegalGoods.BannedNumber. WineAchievementCheck (the smuggler achievement) is left as it is.
-            var banned = refs.Get("CheatNoIllegalGoods", "BannedNumber");
+            // Boot and crate search: the compare "good.supplyNumber != bannedNumber" (ldfld bannedNumber;
+            // bne.un T) becomes "!CheatNoIllegalGoods.IsBanned(supplyNumber, bannedNumber, this)"
+            // (ldfld bannedNumber; ldarg.0; call IsBanned; brfalse T), so the hook decides whether the
+            // good is banned: none with No illegal goods, also Hard+'s second good. The branch target
+            // stays. WineAchievementCheck (the smuggler achievement) is left as it is.
+            var banned = refs.Get("CheatNoIllegalGoods", "IsBanned");
             int compares = 0;
             foreach (var name in new[] { "PerformBootSearch", "PerformCrateSearch" })
             {
@@ -31,7 +34,11 @@ namespace NorasJalopyMods.Core
                 {
                     if (IsField(ins, OpCodes.Ldfld, "BorderLogic", "bannedNumber") && ins.Next.OpCode == OpCodes.Bne_Un)
                     {
-                        il.InsertAfter(ins, il.Create(OpCodes.Call, banned));
+                        var compare = ins.Next;
+                        compare.OpCode = OpCodes.Brfalse;
+                        var self = il.Create(OpCodes.Ldarg_0);
+                        il.InsertAfter(ins, self);
+                        il.InsertAfter(self, il.Create(OpCodes.Call, banned));
                         compares++;
                     }
                 }

@@ -8,7 +8,8 @@ namespace NorasJalopyMods
     // ends with GetPrecipitation, whose GetRoute1 -> 2 -> 3 roll each route's road (0..100: good up
     // to good, poor up to poor, bad above). The patch calls Roll instead of that GetPrecipitation,
     // so the thresholds can be changed first. SetRoadConditions applies the rolled code of the
-    // chosen route (no new roll), so map icon and road agree.
+    // chosen route (no new roll), so map icon and road agree. Hard mode (BigHardMode) sets its own
+    // road qualities through the same roll.
     public static class CheatRoad
     {
         // mods.ini keys in band order (good, poor, bad); "1" = the quality is left out.
@@ -17,8 +18,11 @@ namespace NorasJalopyMods
 
         public static void Roll(RouteGenerator rg)
         {
-            bool[] allowed = new bool[3];
-            for (int i = 0; i < 3; i++) { allowed[i] = !exclude[i].On; }
+            // Hard mode's road qualities win over the switches (both only together with the debug
+            // option that lifts Hard mode's locks).
+            bool hard = BigHardMode.On;
+            bool[] allowed = hard ? BigHardModeRules.RoadAllowed(BigHardMode.HardLevel) : new bool[3];
+            if (!hard) { for (int i = 0; i < 3; i++) { allowed[i] = !exclude[i].On; } }
             // The bad band has no threshold of its own: it runs from poor to 100.
             int[] t = CheatWeatherRules.Thresholds(new[] { rg.goodRoadConditionChance, rg.poorRoadConditionChance, 100 }, allowed);
             if (t != null)
@@ -27,7 +31,7 @@ namespace NorasJalopyMods
                 rg.poorRoadConditionChance = t[1];
                 var names = new List<string>();
                 for (int i = 0; i < 3; i++) { if (allowed[i]) { names.Add(Names[i]); } }
-                Log(Level.Info, "Road: only " + string.Join(", ", names.ToArray()) + " roads for the next routes");
+                Log(hard ? Level.Debug : Level.Info, (hard ? "Hard mode" : "Road") + ": only " + string.Join(", ", names.ToArray()) + " roads for the next routes");
             }
             rg.GetPrecipitation();
         }

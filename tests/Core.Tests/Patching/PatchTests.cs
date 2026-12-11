@@ -41,10 +41,10 @@ namespace NorasJalopyMods.Core.Tests
                 .Where(m => m.DeclaringType.Scope.Name == PatchInfo.ModAssemblyName).ToList();
             var expected = new[]
             {
-                "AICarSpawn.Spawn", "AutoDialogLog.Line", "BigHardMode.NewGame", "BigTimeTrial.PageTurn", "BorderOpenGate.EnsureRoute", "BorderUpdate.Tick", "CarDrivingGo.DrivingGo", "CataloguePage.AfterExtrasGo", "CataloguePage.AfterPaintDecalsGo", "CataloguePage.AfterSelectExtras",
+                "AICarSpawn.Spawn", "AutoDialogLog.Line", "BigHardMode.AfterCashSlid", "BigHardMode.AfterMotelPrice", "BigHardMode.BeforeWreckBoot", "BigHardMode.CrateCount", "BigHardMode.CrateGoods", "BigHardMode.CrateItems", "BigHardMode.FinePerGood", "BigHardMode.FinePerOffence", "BigHardMode.NewGame", "BigHardMode.RouteLength", "BigHardMode.StopOffs", "BigTimeTrial.PageTurn", "BorderOpenGate.EnsureRoute", "BorderUpdate.Tick", "CarDrivingGo.DrivingGo", "CataloguePage.AfterExtrasGo", "CataloguePage.AfterPaintDecalsGo", "CataloguePage.AfterSelectExtras",
                 "CataloguePage.BeforeComponentGo", "CheatCarNeverDirty.Level", "CheatCarNeverDirty.Rate", "CheatCarNeverDirty.Skip", "CheatFullCrates.ItemCount", "CheatHighAcceleration.PushPower",
                 "CheatIgnoreStolenGoods.Purchased", "CheatInfiniteMoney.Add", "CheatMotelGuestMoney.GuestRoll", "CheatNoBorderFines.Penalty", "CheatNoBorderFines.Search", "CheatNoBorderSearch.Guard",
-                "CheatNoIllegalGoods.BannedNumber", "CheatNoIllegalGoods.Signage", "CheatNoKarma.SavingStolenGoods", "CheatNoWearAndDrain.AddF", "CheatNoWearAndDrain.SubI", "CheatOpenDoors.Trigger", "CheatRoad.Roll",
+                "CheatNoIllegalGoods.IsBanned", "CheatNoIllegalGoods.Signage", "CheatNoKarma.SavingStolenGoods", "CheatNoWearAndDrain.AddF", "CheatNoWearAndDrain.SubI", "CheatOpenDoors.Trigger", "CheatRoad.Roll",
                 "CheatScrapyardGate.GateLock", "CheatScrapyardParts.ScrapCount", "CheatShopsBuyEverything.SellValue", "CheatSpongeUnlimited.SpongeCost", "CheatSuperCleaner.Alpha",
                 "CheatSuperRepairKit.RackLevel", "CheatSuperRepairKit.RepairCap", "CheatTyreKitAlwaysRepairs.InEngine", "CheatTyreKitAlwaysRepairs.PopCondition", "CheatTyreKitUnlimited.TyreKitDone",
                 "CheatWeather.Roll", "CheatWeightlessItems.Weight", "CheatWreckParts.WreckRoll", "CheatWreckParts.WreckTyres", "EcoFuelPrice.Limit", "EcoFuelPrice.Litre", "EcoFuelPrice.LogPrice", "EcoFuelPrice.TillText", "EcoFuelPrice.Wheels", "EcoMondayEconomy.LoadLevel", "EcoMondayEconomy.NewDay", "EcoMoneyCents.Charge", "EcoMoneyCents.Funds", "EcoMoneyCents.LoadAndUpdate", "EcoMoneyCents.SaveWhole", "EcoMoneyCents.Show", "EcoNarrowTrade.BaseRange", "EcoPartPrices.Price", "EcoPartPrices.RelayPrice", "FixBannedGoods.Set", "FixBatteryWarning.Dash", "FixBonnetNoEngine.NoEngine", "FixBootleggerFine.Reset", "FixBootleggerRoof.Inventory", "FixBorderBasketUnpaid.On", "FixBorderRoofSearch.Inventory", "FixBorderWindow.HeldName", "FixBulkSellCash.Short", "FixCanOilMix.Reset", "FixCarburettorPurist.Key", "FixEconomyState6.RollEnd", "FixEmptyCrate.After", "FixEmptyCrate.Before", "FixEmptyCrate.Opened", "FixEngineRemoved.NoEngine", "FixFlickerOption.Key", "FixFuelLeak.Seconds", "FixFuelWeight.WeightFactor", "FixGateOpening.Keep", "FixInventorySlots.BeforePlace", "FixItemStateSave.BeforeSave", "FixKeyInHand.After", "FixKeyInHand.Before", "FixNewGameSave.Erase", "FixOdometer.Add", "FixPadClick.Down", "FixPadItemSwitch.Left", "FixParkedGrip.After", "FixParkedGrip.Before", "FixRouteCrates.AfterDelete", "FixRouteWeather.HeavyRain", "FixRouteWeather.Route2Own", "FixShopCounter.Build", "FixStolenGoodsSave.KeepHome", "FixThrottleFuel.Amount", "FixTradeTracker.Add", "FixTutorialOil.OilMix", "FixTyreSave.BeforeLoad", "FixTyreSave.SaveMissing", "FixUnpaidGoods.Remove", "FixWalletDelay.Settle", "FixWaterTankWarning.Base", "FixWreckBoot.BootLength",
@@ -104,6 +104,68 @@ namespace NorasJalopyMods.Core.Tests
             Assert.StartsWith("$routeLvl$", Assert.IsAssignableFrom<FieldReference>(hook.Previous.Operand).Name);
             Assert.Equal(Mono.Cecil.Cil.OpCodes.Dup, hook.Previous.Previous.Previous.OpCode);
             Assert.Equal("CheatNoIllegalGoods.Signage", ((MethodReference)hook.Next.Operand).DeclaringType.Name + "." + ((MethodReference)hook.Next.Operand).Name);
+        }
+
+        [Fact]
+        public void Hard_mode_crate_hooks_sit_before_the_loop_and_the_goods_test()
+        {
+            byte[] patched = GamePatcher.Patch(TestData.RequireOriginal(), TestData.ModAssembly);
+            using var asm = AssemblyDefinition.ReadAssembly(new MemoryStream(patched));
+            var crates = asm.MainModule.GetType("SpawnContinue").Methods.Single(m => m.Name == "SpawnCrates");
+            var count = Assert.Single(crates.Body.Instructions, i => i.Operand is MethodReference m && m.Name == "CrateCount");
+            // ldloc num; call CrateCount; stloc num; ldc.i4.0; stloc i (the loop's start).
+            Assert.Equal(GamePatcher.LoadedLocal(count.Previous), GamePatcher.StoredLocal(count.Next));
+            Assert.True(GamePatcher.IsI4(count.Next.Next, 0));
+            Assert.NotNull(GamePatcher.StoredLocal(count.Next.Next.Next));
+
+            var contents = asm.MainModule.GetType("BoxContents").Methods.Single(m => m.Name == "SpawnContents");
+            var items = Assert.Single(contents.Body.Instructions, i => i.Operand is MethodReference m && m.Name == "CrateItems");
+            Assert.Equal("itemsInBox", Assert.IsAssignableFrom<FieldReference>(items.Next.Operand).Name);
+            Assert.Equal("rndContents", Assert.IsAssignableFrom<FieldReference>(items.Next.Next.Next.Operand).Name);
+
+            var start = asm.MainModule.GetType("BoxContents").Methods.Single(m => m.Name == "Start");
+            var goods = Assert.Single(start.Body.Instructions, i => i.Operand is MethodReference m && m.Name == "CrateGoods");
+            Assert.Equal("rndContents", Assert.IsAssignableFrom<FieldReference>(goods.Next.Operand).Name);
+        }
+
+        [Fact]
+        public void Hard_mode_stop_off_hook_runs_after_the_roll_and_before_the_gatherers()
+        {
+            byte[] patched = GamePatcher.Patch(TestData.RequireOriginal(), TestData.ModAssembly);
+            using var asm = AssemblyDefinition.ReadAssembly(new MemoryStream(patched));
+            var generator = asm.MainModule.GetType("RouteGenerator");
+            for (int route = 1; route <= 3; route++)
+            {
+                var ins = generator.Methods.Single(m => m.Name == "GetRoute" + route).Body.Instructions;
+                var hook = Assert.Single(ins, i => i.Operand is MethodReference m && m.DeclaringType.Name == "BigHardMode");
+                Assert.Equal("StopOffs", ((MethodReference)hook.Operand).Name);
+                // ldarg.0; ldc.i4 n; call StopOffs; ldarg.0; ldfld drivingTowardsHome.
+                Assert.True(GamePatcher.IsI4(hook.Previous, route));
+                Assert.Equal(Mono.Cecil.Cil.OpCodes.Ldarg_0, hook.Previous.Previous.OpCode);
+                Assert.Equal("drivingTowardsHome", Assert.IsAssignableFrom<FieldReference>(hook.Next.Next.Operand).Name);
+                int at = ins.IndexOf(hook);
+                Assert.All(ins.Skip(at), i => Assert.False(i.Operand is FieldReference f && f.Name == "route" + route + "StopOff" && i.OpCode == Mono.Cecil.Cil.OpCodes.Stfld));
+            }
+        }
+
+        [Fact]
+        public void Banned_good_compares_go_through_the_mod()
+        {
+            byte[] patched = GamePatcher.Patch(TestData.RequireOriginal(), TestData.ModAssembly);
+            using var asm = AssemblyDefinition.ReadAssembly(new MemoryStream(patched));
+            var border = asm.MainModule.GetType("BorderLogic");
+            var calls = new[] { "PerformBootSearch", "PerformCrateSearch" }.SelectMany(n => border.Methods.Single(m => m.Name == n).Body.Instructions)
+                .Where(i => i.Operand is MethodReference m && m.Name == "IsBanned").ToList();
+            Assert.Equal(6, calls.Count);
+            // ldfld bannedNumber; ldarg.0; call IsBanned; brfalse (the game's bne.un target).
+            Assert.All(calls, c =>
+            {
+                Assert.Equal(Mono.Cecil.Cil.OpCodes.Ldarg_0, c.Previous.OpCode);
+                Assert.Equal("bannedNumber", Assert.IsAssignableFrom<FieldReference>(c.Previous.Previous.Operand).Name);
+                Assert.StartsWith("brfalse", c.Next.OpCode.Name);
+            });
+            // The basket fix still finds both basket loops through the new compare (its count is checked by the patcher).
+            Assert.DoesNotContain(border.Methods.Single(m => m.Name == "WineAchievementCheck").Body.Instructions, i => i.Operand is MethodReference m && m.Name == "IsBanned");
         }
 
         [Fact]

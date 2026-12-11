@@ -37,6 +37,18 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Theory]
+        // level, game roll, draw -> length
+        [InlineData(Off, 3, 0.9, 3)]
+        [InlineData(Off, 6, 0.1, 6)]
+        [InlineData(Hard, 3, 0.0, 5)]
+        [InlineData(Hard, 6, 0.49, 5)]
+        [InlineData(Hard, 3, 0.5, 6)]
+        [InlineData(Hard, 4, 0.999, 6)]
+        [InlineData(HardPlus, 3, 0.0, 6)]
+        [InlineData(HardPlus, 5, 0.999, 6)]
+        public void Route_length(int level, int gameRoll, double draw, int length) => Assert.Equal(length, BigHardModeRules.RouteLength(level, gameRoll, draw));
+
+        [Theory]
         [InlineData(Off, 0.2f)]
         [InlineData(Hard, 0.2f)]
         [InlineData(HardPlus, 0.25f)]
@@ -132,6 +144,102 @@ namespace NorasJalopyMods.Core.Tests
         {
             Assert.Equal(changes, BigHardModeRules.StockRange(level, tyres ? BigHardModeRules.StockKind.Tyres : BigHardModeRules.StockKind.Item, out int lo, out int hi));
             if (changes) { Assert.Equal(min, lo); Assert.Equal(max, hi); }
+        }
+
+        [Theory]
+        [InlineData(Off, 25, 25)]
+        [InlineData(Hard, 20, 10)]
+        [InlineData(Hard, 25, 12)]
+        [InlineData(Hard, 45, 22)]
+        [InlineData(HardPlus, 45, 0)]
+        public void Guest_cash_under_the_door(int level, int gameCash, int cash)
+        {
+            Assert.Equal(cash, BigHardModeRules.GuestMoney(level, gameCash));
+        }
+
+        [Theory]
+        [InlineData(Off, 35, 35)]
+        [InlineData(Hard, 35, 35)]
+        [InlineData(HardPlus, 30, 45)]
+        [InlineData(HardPlus, 35, 53)]   // 52.5 rounded up
+        [InlineData(HardPlus, 45, 68)]
+        public void Motel_price(int level, int gamePrice, int price)
+        {
+            Assert.Equal(price, BigHardModeRules.MotelPrice(level, gamePrice));
+        }
+
+        [Fact]
+        public void Banned_goods_by_border()
+        {
+            for (int routeLevel = 1; routeLevel <= 6; routeLevel++)
+            {
+                for (int state = 1; state <= 6; state++)
+                {
+                    int byBorder = FixBannedGoodsRules.Banned(routeLevel - 1, state);
+                    // The same with and without a load (the game's slot n or n - 1).
+                    Assert.Equal(byBorder, BigHardModeRules.FirstBanned(Hard, routeLevel, routeLevel, state));
+                    Assert.Equal(byBorder, BigHardModeRules.FirstBanned(HardPlus, routeLevel - 1, routeLevel, state));
+                    Assert.Equal(-1, BigHardModeRules.SecondBanned(Hard, routeLevel, state));
+                    int second = BigHardModeRules.SecondBanned(HardPlus, routeLevel, state);
+                    Assert.Equal(FixBannedGoodsRules.Banned(routeLevel, state), second);
+                    Assert.NotEqual(byBorder, second);
+                }
+            }
+            // Off: the game's slot.
+            Assert.Equal(FixBannedGoodsRules.Banned(4, 2), BigHardModeRules.FirstBanned(Off, 4, 5, 2));
+            Assert.Equal(-1, BigHardModeRules.SecondBanned(Off, 5, 2));
+        }
+
+        [Fact]
+        public void Wreck_extra_part_only_when_no_engine_part_is_present()
+        {
+            var none = new bool[7];
+            var all = Enumerable.Repeat(true, 7).ToArray();
+            var one = new[] { false, false, true, false, false, false, false };
+            Assert.Equal(-1, BigHardModeRules.WreckExtraPart(Off, none, all, 3));
+            Assert.Equal(3, BigHardModeRules.WreckExtraPart(Hard, none, all, 3));
+            Assert.Equal(6, BigHardModeRules.WreckExtraPart(HardPlus, none, all, 6));
+            Assert.Equal(-1, BigHardModeRules.WreckExtraPart(Hard, one, all, 3));
+            // Only a part the wreck has a place for.
+            var onlyBattery = new[] { false, false, false, false, false, true, false };
+            Assert.Equal(5, BigHardModeRules.WreckExtraPart(Hard, none, onlyBattery, 2));
+            Assert.Equal(-1, BigHardModeRules.WreckExtraPart(Hard, none, new bool[7], 2));
+        }
+
+        [Fact]
+        public void Crate_count_keeps_each_crate_with_the_chance()
+        {
+            var draws = new System.Collections.Generic.Queue<double>(new[] { 0.1, 0.7, 0.49, 0.5 });
+            Assert.Equal(2, BigHardModeRules.CrateCount(HardPlus, 4, () => draws.Dequeue()));
+            Assert.Empty(draws);
+            Assert.Equal(4, BigHardModeRules.CrateCount(Hard, 4, () => throw new System.InvalidOperationException()));
+            Assert.Equal(4, BigHardModeRules.CrateCount(Off, 4, () => throw new System.InvalidOperationException()));
+            Assert.Equal(0, BigHardModeRules.CrateCount(HardPlus, 0, () => throw new System.InvalidOperationException()));
+        }
+
+        [Theory]
+        // level, the game's count, slots, draw -> count
+        [InlineData(Off, 5, 6, 0, 5)]
+        [InlineData(Hard, 5, 6, 0, 5)]
+        [InlineData(HardPlus, 5, 6, 0, 0)]
+        [InlineData(HardPlus, 1, 6, 3, 3)]
+        [InlineData(HardPlus, 1, 1, 3, 1)]     // never more than the slots
+        [InlineData(HardPlus, 1, 6, 9, 3)]     // at most 3
+        public void Crate_goods_count(int level, int gameCount, int slots, int draw, int count)
+        {
+            Assert.Equal(count, BigHardModeRules.CrateGoodsCount(level, gameCount, slots, draw));
+        }
+
+        [Theory]
+        // level, the game's good, keep draw, other good -> good
+        [InlineData(Off, 0, 0.9, 3, 0)]
+        [InlineData(Hard, 0, 0.9, 3, 0)]
+        [InlineData(HardPlus, 0, 0.49, 3, 0)]   // alcohol kept with 50 %
+        [InlineData(HardPlus, 0, 0.5, 3, 3)]    // else another good
+        [InlineData(HardPlus, 4, 0.9, 3, 4)]    // the other goods stay
+        public void Crate_good(int level, int gameGood, double keep, int other, int good)
+        {
+            Assert.Equal(good, BigHardModeRules.CrateGood(level, gameGood, keep, other));
         }
 
         [Theory]
@@ -251,6 +359,13 @@ namespace NorasJalopyMods.Core.Tests
         {
             Assert.Equal(new[] { good, poor, bad }, BigHardModeRules.RoadAllowed(level));
         }
+
+        [Theory]
+        [InlineData(5, 3, 7, 1.5f, 9)]
+        [InlineData(2, 2, 5, 1.5f, 4)]
+        [InlineData(5, 3, 7, 1f, 5)]
+        [InlineData(2, 2, 5, 1f, 2)]
+        public void Worse_road_count(int count, int low, int high, float factor, int worse) => Assert.Equal(worse, BigHardModeRules.WorseRoadCount(count, low, high, factor));
 
         [Theory]
         // level, game kind, draw -> kind

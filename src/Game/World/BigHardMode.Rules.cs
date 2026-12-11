@@ -118,6 +118,17 @@ namespace NorasJalopyMods
             max = 6;
         }
 
+        // The length of one route in pieces: the game's roll while Hard mode is off, else the level's
+        // range, chosen by draw in [0, 1) with equal chances.
+        internal static int RouteLength(int level, int gameRoll, double draw)
+        {
+            if (level == Off) { return gameRoll; }
+            int min, max;
+            RouteSegments(level, out min, out max);
+            int length = min + (int)(draw * (max - min + 1));
+            return length > max ? max : length;
+        }
+
         // Share of the trade goods' base range each end moves to the middle (Narrower trade prices);
         // at 0 the mod's own share.
         internal static float TradeShare(int level) => Pick(level, EcoNarrowTradeRules.Share, 0.2f, 0.25f);
@@ -164,8 +175,23 @@ namespace NorasJalopyMods
         // Engine parts a wreck holds at least (of the seven).
         internal static int WreckMinEngineParts(int level) => Pick(level, 0, 1, 1);
 
+        // The engine part a wreck gets on top of the game's rolls (0 engine, 1 air filter,
+        // 2 carburettor, 3 ignition coil, 4 fuel tank, 5 battery, 6 water tank, the order of the
+        // abandonCar.Spawn<Part> calls), or -1: none. present: the parts the game spawned; possible:
+        // the parts the wreck has a place for. When fewer than the level's minimum are present, one
+        // of the possible missing parts, chosen by draw (0 or more).
+        internal static int WreckExtraPart(int level, bool[] present, bool[] possible, int draw)
+        {
+            if (present.Count(p => p) >= WreckMinEngineParts(level)) { return -1; }
+            var missing = Enumerable.Range(0, present.Length).Where(i => !present[i] && possible[i]).ToList();
+            return missing.Count == 0 ? -1 : missing[Math.Abs(draw) % missing.Count];
+        }
+
         // Factor on the money a shady motel guest slides under the door.
         internal static float GuestMoneyFactor(int level) => Pick(level, 1f, 0.5f, 0f);
+
+        // The cash a shady guest slides under the door: the level's share of the game's, rounded down.
+        internal static int GuestMoney(int level, int gameCash) => (int)Math.Floor(gameCash * (double)GuestMoneyFactor(level));
 
         // Border fines: per banned or stolen good, and per driving offence (red light, collision);
         // the game's 10.
@@ -203,6 +229,10 @@ namespace NorasJalopyMods
         // Factor on the motel room price.
         internal static float MotelPriceFactor(int level) => Pick(level, 1f, 1f, 1.5f);
 
+        // The room price of a motel: the game's times the level's factor, rounded half up to whole
+        // money (the price is an int).
+        internal static int MotelPrice(int level, int gamePrice) => (int)Math.Floor(gamePrice * (double)MotelPriceFactor(level) + 0.5);
+
         // Banned goods per border post.
         internal static int IllegalGoods(int level) => Pick(level, 1, 1, 2);
 
@@ -213,6 +243,18 @@ namespace NorasJalopyMods
 
         // The slot of Hard+'s second banned good, the route level; -1: none.
         internal static int SecondBannedSlot(int level, int routeLevel) => IllegalGoods(level) > 1 ? routeLevel : -1;
+
+        // The banned goods of a post in Hard mode from the table of FixBannedGoodsRules (the economy
+        // state is saved, so a load gives the same goods): the first at FirstBannedSlot, Hard+'s
+        // second at SecondBannedSlot; -1: none (the game's good stays, or no second good).
+        internal static int FirstBanned(int level, int gameSlot, int routeLevel, int state) =>
+            FixBannedGoodsRules.Banned(FirstBannedSlot(level, gameSlot, routeLevel), state);
+
+        internal static int SecondBanned(int level, int routeLevel, int state)
+        {
+            int slot = SecondBannedSlot(level, routeLevel);
+            return slot < 0 ? -1 : FixBannedGoodsRules.Banned(slot, state);
+        }
 
         // What a shop pays for a tyre or one of the seven engine parts it would buy; 0: the game's
         // price.
@@ -247,12 +289,52 @@ namespace NorasJalopyMods
         // Share of the game's chance that a crate holds wine.
         internal static float WineShare(int level) => Pick(level, 1f, 1f, 0.5f);
 
+        // The crates of a road piece: each of the game's count is kept with CrateChance (one draw in
+        // [0, 1) per crate).
+        internal static int CrateCount(int level, int gameCount, Func<double> draw)
+        {
+            float chance = CrateChance(level);
+            if (chance >= 1f || gameCount <= 0) { return gameCount; }
+            int kept = 0;
+            for (int i = 0; i < gameCount; i++) { if (draw() < chance) { kept++; } }
+            return kept;
+        }
+
+        // The goods in a crate: Hard+'s own draw kept in its range and never more than the crate's
+        // slots; else the game's count.
+        internal static int CrateGoodsCount(int level, int gameCount, int slots, int draw)
+        {
+            int min, max;
+            if (!CrateItems(level, out min, out max)) { return gameCount; }
+            int count = Math.Max(min, Math.Min(draw, max));
+            return Math.Max(0, Math.Min(count, slots));
+        }
+
+        // The good of a crate (BoxContents.rndContents, 0 alcohol .. 5 munitions) from the game's
+        // roll: alcohol is kept with WineShare (keep in [0, 1)), otherwise it becomes other (1..5,
+        // drawn equally), so the other goods share what alcohol loses.
+        internal static int CrateGood(int level, int gameGood, double keep, int other)
+        {
+            if (gameGood != 0 || WineShare(level) >= 1f || keep < WineShare(level)) { return gameGood; }
+            return other;
+        }
+
         // The road conditions a route may roll (RouteGenerator.currentRoadCondition: 0 good, 1 poor,
         // 2 bad).
         internal static bool[] RoadAllowed(int level) => Pick(level, new[] { true, true, true }, new[] { false, true, true }, new[] { false, false, true });
 
         // Factor on the potholes and oil spills of a bad road.
         internal static float RoadWorse(int level) => Pick(level, 1f, 1f, 1.5f);
+
+        // A bad road piece rolls Random.Range(count + low, count + high) potholes or oil spills from
+        // the Director's base count (SpawnContinue.SpawnPotHoles; potholes low 3, high 7; oil 2, 5).
+        // The base count that scales the mean of that range by factor, rounded down: potholes 5 ->
+        // 9 (8..11 -> 12..15), oil 2 -> 4 (4..6 -> 6..8).
+        internal static int WorseRoadCount(int count, int low, int high, float factor)
+        {
+            double mean = (low + high - 1) / 2.0;
+            return (int)Math.Floor((count + mean) * factor - mean + 1e-6);
+        }
 
         // The stop-off of a route: RouteGenerator.routeNStopOff (0 petrol station, 1 scrapyard), or
         // NoStopOff for a route without one (routeNStopOffPoint 0). From the game's roll; draw in

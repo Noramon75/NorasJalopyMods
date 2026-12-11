@@ -16,18 +16,28 @@ namespace NorasJalopyMods
             }
         }
 
-        // bannedNumber in the comparisons of the boot and crate search: -1 matches no good.
-        public static int BannedNumber(int number)
+        // The compares of the boot and crate search (good.supplyNumber with bannedNumber): whether
+        // the good is banned at this post. None with No illegal goods; in Hard+ also the post's second
+        // good (BigHardMode.SecondBannedGood).
+        public static bool IsBanned(int supplyNumber, int bannedNumber, BorderLogic border)
         {
-            if (!NoIllegal) { return number; }
-            Log(Level.Info, "No illegal goods: nothing is banned at this border");
-            return -1;
+            if (NoIllegal)
+            {
+                Log(Level.Info, "No illegal goods: nothing is banned at this border");
+                return false;
+            }
+            if (supplyNumber == bannedNumber) { return true; }
+            int second = BigHardMode.SecondBannedGood(border);
+            return second >= 0 && supplyNumber == second;
         }
 
-        // Replaces border.SpawnSignage() (the sign with the banned good) in the border's start.
+        // Replaces border.SpawnSignage() (the sign with the banned good) in the border's start; Hard+
+        // shows the second good's sign too (BigHardMode.SecondSign).
         public static void Signage(BorderLogic border)
         {
-            if (!NoIllegal) { border.SpawnSignage(); }
+            if (NoIllegal) { return; }
+            border.SpawnSignage();
+            BigHardMode.SecondSign(border);
         }
     }
 }

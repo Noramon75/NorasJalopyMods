@@ -131,7 +131,7 @@ namespace NorasJalopyMods.Windows.Tests
             Assert.Equal(0f, Call(mods, "CheatCarNeverDirty", "Level", 0.4f));
             Assert.Equal(true, Call(mods, "CheatCarNeverDirty", "Skip"));
             Assert.Equal(0, Call(mods, "CheatNoBorderFines", "Penalty", 20));
-            Assert.Equal(-1, Call(mods, "CheatNoIllegalGoods", "BannedNumber", 3));
+            Assert.Equal(false, Call(mods, "CheatNoIllegalGoods", "IsBanned", 3, 3, null));
             Assert.Equal(10000, Call(mods, "CheatInfiniteMoney", "Add", 250, -40));
             // An unpaid item counts as paid in the search.
             Assert.Equal(true, Call(mods, "CheatIgnoreStolenGoods", "Purchased", false));

@@ -61,6 +61,152 @@ namespace NorasJalopyMods
             return true;
         }
 
+        // Replaces the four Random.Range(3, 7) of RouteGenerator.RouteDistances (the lengths of the
+        // map's routes in pieces of 70 map km; it also runs after sleeping and on the map's page
+        // turns). The game's roll is made first; Hard mode then draws in its level's range, which
+        // stays inside the game's 3 to 6, so map lines, signs, stop-off rolls, and spawning need
+        // nothing else.
+        public static int RouteLength(int min, int max)
+        {
+            int roll = UnityEngine.Random.Range(min, max);
+            if (!On) { return roll; }
+            return BigHardModeRules.RouteLength(HardLevel, roll, UnityEngine.Random.value);
+        }
+
+        // In RouteGenerator.GetRoute1..3 (route n), after the game's stop-off roll and before the
+        // segments are gathered: routeNStopOffPoint is the piece of the stop-off (0: none, which the
+        // game sets for routes of 3 pieces) and routeNStopOff its index into the stop-off prefabs (0
+        // the petrol station, 1 the scrapyard, as the map icon and the stop-off's sign read it). Hard
+        // turns a scrapyard into a petrol station or into no stop-off, Hard+ removes every stop-off.
+        // Without a stop-off piece every slot of the route takes the gatherer's normal segment branch.
+        public static void StopOffs(RouteGenerator rg, int route)
+        {
+            if (!On || rg == null) { return; }
+            int point = route == 1 ? rg.route1StopOffPoint : route == 2 ? rg.route2StopOffPoint : rg.route3StopOffPoint;
+            int index = route == 1 ? rg.route1StopOff : route == 2 ? rg.route2StopOff : rg.route3StopOff;
+            int game = point == 0 ? BigHardModeRules.NoStopOff : index;
+            int kind = BigHardModeRules.StopOff(HardLevel, game, UnityEngine.Random.value);
+            if (kind == game) { return; }
+            if (kind == BigHardModeRules.NoStopOff) { point = 0; index = 0; }
+            else { index = kind; }
+            switch (route)
+            {
+                case 1: rg.route1StopOffPoint = point; rg.route1StopOff = index; break;
+                case 2: rg.route2StopOffPoint = point; rg.route2StopOff = index; break;
+                default: rg.route3StopOffPoint = point; rg.route3StopOff = index; break;
+            }
+            Log(Level.Debug, "Hard mode: route " + route + " stop-off " + game + " -> " + kind + " (-1: none)");
+        }
+
+        // In SpawnContinue.SpawnCrates, after the game's roll of the piece's crates (num) and before
+        // its loop: Hard+ keeps each crate with its chance.
+        public static int CrateCount(int count)
+        {
+            if (!On) { return count; }
+            int kept = BigHardModeRules.CrateCount(HardLevel, count, () => UnityEngine.Random.value);
+            if (kept != count) { Log(Level.Debug, "Hard mode: " + kept + " of " + count + " crates on this piece"); }
+            return kept;
+        }
+
+        // In BoxContents.SpawnContents, in front of "if (rndContents != 0)", after the game's count and
+        // its two extra rolls (and Fully stocked crates): Hard+'s own count of goods (0 to 3) is
+        // stored to the crate's itemsInBox.
+        public static int CrateItems(int count, BoxContents box)
+        {
+            if (!On || box == null || box.slots == null) { return count; }
+            int min, max;
+            if (!BigHardModeRules.CrateItems(HardLevel, out min, out max)) { return count; }
+            return BigHardModeRules.CrateGoodsCount(HardLevel, count, box.slots.Length, UnityEngine.Random.Range(min, max + 1));
+        }
+
+        // Replaces Random.Range(0, 6) of BoxContents.Start (rndContents, the crate's good); the game's
+        // roll is made first. Hard+ halves the chance of alcohol.
+        public static int CrateGoods(int min, int max)
+        {
+            int roll = UnityEngine.Random.Range(min, max);
+            if (!On || roll != 0 || BigHardModeRules.WineShare(HardLevel) >= 1f) { return roll; }
+            return BigHardModeRules.CrateGood(HardLevel, roll, UnityEngine.Random.value, UnityEngine.Random.Range(1, max));
+        }
+
+        // Postfix of doorKnocking.SlideCashUnderDoor: the cash the game just put under the door (the
+        // last child of cashSpawnLoc, value and note set by the route level) gets the level's share.
+        // Hard+ guests slide none (CheatMotelGuestMoney.GuestRoll).
+        public static void AfterCashSlid(doorKnocking door)
+        {
+            if (!On || door == null || door.cashSpawnLoc == null || door.cashSpawnLoc.childCount == 0) { return; }
+            Transform note = door.cashSpawnLoc.GetChild(door.cashSpawnLoc.childCount - 1);
+            looseCash cash = note.GetComponent(typeof(looseCash)) as looseCash;
+            if (cash == null) { return; }
+            int game = cash.cashValue;
+            cash.cashValue = BigHardModeRules.GuestMoney(HardLevel, game);
+            TextMesh text = note.childCount > 0 ? note.GetChild(0).GetComponent(typeof(TextMesh)) as TextMesh : null;
+            if (text != null) { text.text = cash.cashValue.ToString(); }
+            Log(Level.Debug, "Hard mode: a guest slides " + cash.cashValue + " instead of " + game);
+        }
+
+        // Motels whose price was raised (instance ids): SetMotelPrice adds to roomPrice, so a second
+        // call must not raise it again.
+        static readonly System.Collections.Generic.HashSet<int> pricedMotels = new System.Collections.Generic.HashSet<int>();
+
+        // Postfix of MotelLogic.SetMotelPrice (once per spawned motel, Hub_CitySpawn): Hard+'s room
+        // price. The sign gets the new price; the receptionist's speech and the payment read roomPrice.
+        public static void AfterMotelPrice(MotelLogic motel)
+        {
+            if (!On || motel == null) { return; }
+            int price = BigHardModeRules.MotelPrice(HardLevel, motel.roomPrice);
+            if (price == motel.roomPrice || !pricedMotels.Add(motel.GetInstanceID())) { return; }
+            int game = motel.roomPrice;
+            motel.roomPrice = price;
+            TMPro.TextMeshPro sign = motel.motelPrice == null ? null : motel.motelPrice.GetComponent(typeof(TMPro.TextMeshPro)) as TMPro.TextMeshPro;
+            if (sign != null) { sign.text = price.ToString(); }
+            Log(Level.Debug, "Hard mode: motel room " + price + " instead of " + game);
+        }
+
+        // Border fines: these replace the game's constant 10 per found good (banned or stolen: the
+        // guard's spoken sums in the coroutines BannedGoodsFound, StolenGoodsFound,
+        // StolenAndBannedGoodsFound, DrivingFine, and the charge in BorderLogic.FinePaid) and per
+        // driving offence (CarLogic.TrafficLightPenalty and PenaltyUp, which add to penaltyFare, the
+        // ticket's sum), so the guard, the ticket, and the wallet show the same amount.
+        public static int FinePerGood() { return BigHardModeRules.FinePerGood(HardLevel); }
+        public static int FinePerOffence() { return BigHardModeRules.FinePerOffence(HardLevel); }
+
+        // Hard+'s second banned good per post (instance id); kept here and not in the save, since the
+        // economy state it comes from is saved.
+        static readonly System.Collections.Generic.Dictionary<int, int> secondBanned = new System.Collections.Generic.Dictionary<int, int>();
+
+        // From FixBannedGoods.Set, in the start coroutine of BorderLogic after the game's table and in
+        // front of the sign (gameSlot: the slot the game computed, which depends on a load): the first
+        // good by border (slot route level - 1), in Hard+ the second (slot route level).
+        internal static void BannedGoods(BorderLogic border, RouteGenerator route, int gameSlot)
+        {
+            int level = HardLevel;
+            int first = BigHardModeRules.FirstBanned(level, gameSlot, route.routeLevel, route.economyState);
+            int second = BigHardModeRules.SecondBanned(level, route.routeLevel, route.economyState);
+            Log(Level.Debug, "Hard mode: banned goods at " + border.name + " (route level " + route.routeLevel + ", economy state " + route.economyState + "): "
+                + border.bannedNumber + " -> " + (first >= 0 ? first : border.bannedNumber) + (second >= 0 ? ", second " + second : ""));
+            if (first >= 0) { border.bannedNumber = first; }
+            secondBanned[border.GetInstanceID()] = second;
+        }
+
+        // Hard+'s second banned good of the post, or -1.
+        internal static int SecondBannedGood(BorderLogic border)
+        {
+            int good;
+            return border != null && secondBanned.TryGetValue(border.GetInstanceID(), out good) ? good : -1;
+        }
+
+        // After the game's sign (CheatNoIllegalGoods.Signage): Hard+ shows the second good's sign too.
+        // The post's board shows all six goods; each banned sign is the prohibition mark over its own
+        // good's picture, shown by moving it to local (0, 0, 0) as SpawnSignage does for the first.
+        internal static void SecondSign(BorderLogic border)
+        {
+            int good = SecondBannedGood(border);
+            GameObject[] signs = border == null ? null : border.bannedSigns;
+            if (good < 0 || signs == null || good >= signs.Length || signs[good] == null) { return; }
+            signs[good].transform.localPosition = Vector3.zero;
+            Log(Level.Debug, "Hard mode: second banned sign " + signs[good].name + " shown");
+        }
+
         // A tyre: its EngineComponent has grip (the engine parts and extras have none).
         internal static bool IsTyre(ObjectPickup pickup)
         {
@@ -68,12 +214,77 @@ namespace NorasJalopyMods
             return c != null && (c.roadGrip > 0f || c.wetGrip > 0f || c.offRoadGrip > 0f);
         }
 
-        // From SceneStart, at the start of the game scene: the scene-start values of the level. None
-        // yet; the field writes and components of the values per level start here.
+        // From SceneStart, at the start of the game scene (before any route spawns): the scene-start
+        // values of the level. The wreck chance stays the game's roll (SpawnContinue.Start: chance >=
+        // Random.Range(0, 101)) against the level's value; the wrecks per route are the ammo, which
+        // BedLogic refills from the reference every night. The component HardModeStopOffIcons keeps
+        // the travel book's stop-off icons in line with BigHardMode.StopOffs.
         public static void Attach(RouteGenerator rg)
         {
             if (!On || rg == null) { return; }
-            Log(Level.Debug, "Hard mode: level " + HardLevel + " in this scene");
+            int level = HardLevel;
+            rg.abandonCarSpawnChance = BigHardModeRules.WreckChance(level);
+            rg.abandonCarSpawnAmmo = BigHardModeRules.WreckLimit(level);
+            rg.abandonCarSpawnAmmoReference = BigHardModeRules.WreckLimit(level);
+            rg.gameObject.AddComponent(typeof(HardModeStopOffIcons));
+            // Hard+'s worse bad roads: the Director's base counts of potholes and oil spills, from which
+            // SpawnContinue.SpawnPotHoles rolls each bad piece's (poor roads, which use them too, do
+            // not occur in Hard+). The items are placed on the piece's puddle targets as the game's.
+            Director director = rg.GetComponent(typeof(Director)) as Director;
+            float worse = BigHardModeRules.RoadWorse(level);
+            if (director != null && worse != 1f)
+            {
+                int holes = director.potHoleCount, oil = director.oilSpillCount;
+                director.potHoleCount = BigHardModeRules.WorseRoadCount(holes, 3, 7, worse);
+                director.oilSpillCount = BigHardModeRules.WorseRoadCount(oil, 2, 5, worse);
+                Log(Level.Debug, "Hard mode: potholes " + holes + " -> " + director.potHoleCount + ", oil spills " + oil + " -> " + director.oilSpillCount + " (base counts of a bad road)");
+            }
+            Log(Level.Debug, "Hard mode: level " + level + " in this scene, wreck chance " + rg.abandonCarSpawnChance + ", at most " + rg.abandonCarSpawnAmmo + " wrecks a route");
+        }
+
+        // Replaces the call SpawnBoot() in the wreck's start coroutine (abandonCar.Start), right after
+        // the seven engine parts were rolled: in Hard mode a wreck without any engine part gets one,
+        // chosen at random, through the part's own Spawn method with its roll forced (the game's
+        // condition roll stays). Then the game's SpawnBoot.
+        public static void BeforeWreckBoot(abandonCar wreck)
+        {
+            try { if (On && wreck != null) { EnsureEnginePart(wreck); } }
+            catch (Exception e) { Log(Level.Error, "Hard mode: wreck parts: " + e.Message); }
+            wreck.SpawnBoot();
+        }
+
+        static void EnsureEnginePart(abandonCar wreck)
+        {
+            Transform[] targets =
+            {
+                wreck.engineBlockTarget, wreck.airFilterTarget, wreck.carburettorTarget, wreck.ignitionCoilTarget,
+                wreck.fuelTankTarget, wreck.batteryTarget, wreck.waterTankTarget,
+            };
+            var present = new bool[targets.Length];
+            var possible = new bool[targets.Length];
+            for (int i = 0; i < targets.Length; i++)
+            {
+                possible[i] = targets[i] != null;
+                present[i] = possible[i] && targets[i].GetComponentInChildren(typeof(EngineComponent)) != null;
+            }
+            int part = BigHardModeRules.WreckExtraPart(HardLevel, present, possible, UnityEngine.Random.Range(0, targets.Length));
+            if (part < 0) { return; }
+            CheatWreckParts.Force = true;
+            try
+            {
+                switch (part)
+                {
+                    case 0: wreck.SpawnEngine(); break;
+                    case 1: wreck.SpawnAirFilter(); break;
+                    case 2: wreck.SpawnCarburettor(); break;
+                    case 3: wreck.SpawnIgnitionCoil(); break;
+                    case 4: wreck.SpawnFuelTank(); break;
+                    case 5: wreck.SpawnBattery(); break;
+                    default: wreck.SpawnWaterTank(); break;
+                }
+            }
+            finally { CheatWreckParts.Force = false; }
+            Log(Level.Debug, "Hard mode: wreck " + wreck.name + " had no engine part; spawned " + targets[part].name);
         }
 
         // From MenuStart: a pending reset is carried out; with Hard mode off the marker is only
@@ -164,6 +375,37 @@ namespace NorasJalopyMods
                 Log(Level.Info, "Hard mode: new game starts with " + money);
             }
             catch (Exception e) { Log(Level.Error, "Hard mode: new game money: " + e.Message); }
+        }
+    }
+
+    // On the RouteGenerator object while Hard mode is on: the travel book shows the stop-off icon of
+    // a route (MapRelay.fuelIcon) by its length alone (MapLogic switches it on for every route of
+    // more than 3 pieces, at several places), so a route whose stop-off Hard mode removed
+    // (BigHardMode.StopOffs: routeNStopOffPoint 0) gets its icon switched off after them.
+    public class HardModeStopOffIcons : MonoBehaviour
+    {
+        RouteGenerator route;
+        readonly MapRelay[] relays = new MapRelay[3];
+
+        void LateUpdate()
+        {
+            if (route == null) { route = GetComponent(typeof(RouteGenerator)) as RouteGenerator; if (route == null) { return; } }
+            for (int i = 0; i < 3; i++)
+            {
+                if (relays[i] == null)
+                {
+                    GameObject text = i == 0 ? route.mapText1 : i == 1 ? route.mapText2 : route.mapText3;
+                    relays[i] = text == null ? null : text.GetComponent(typeof(MapRelay)) as MapRelay;
+                    if (relays[i] == null) { continue; }
+                }
+                MapRelay relay = relays[i];
+                int point = i == 0 ? route.route1StopOffPoint : i == 1 ? route.route2StopOffPoint : route.route3StopOffPoint;
+                if (relay.distance > 3 && point == 0 && relay.fuelIcon != null && relay.fuelIcon.activeSelf)
+                {
+                    relay.fuelIcon.SetActive(false);
+                    Log(Level.Debug, "Hard mode: stop-off icon of route " + (i + 1) + " hidden (no stop-off)");
+                }
+            }
         }
     }
 
