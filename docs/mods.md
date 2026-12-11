@@ -71,6 +71,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 
 | Mod | What it does |
 |---|---|
+| [Fix: Alcohol always banned at the last borders](game/border.md#fix-alcohol-always-banned-at-the-last-borders) | the border into Turkey and the first two borders on the way home ban a good that depends on the economy state, as all other borders do; the game always bans alcohol there |
 | [Fix: Bootlegger achievement after a border fine](game/border.md#fix-bootlegger-achievement-after-a-border-fine) 🏆 | the goods a guard has just taken from the car no longer count as smuggled through the border once you have paid the fine (green trophy: Bootlegger) |
 | [Fix: Crate pick-up after a route change](game/route.md#fix-crate-pick-up-after-a-route-change) | items and crates that stay behind when the route is cleared at night can be picked up again; the game can fail to take them or take another one off its cleanup list |
 | [Fix: Economy state 6 never rolled](game/world.md#fix-economy-state-6-never-rolled) | the trip's economy state is rolled from 1 to 6, so the game's complete sixth state of shop stock, prices, and banned goods occurs; the game rolls only 1 to 5 |

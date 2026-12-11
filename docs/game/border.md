@@ -1,6 +1,6 @@
 # Border
 
-Mods of the border control (`src/Game/Border`): No border search, No border fines, Ignore stolen goods, the border automation (Automatic passport handover, Automatic fine payment, Drive on after border control), Fix: Roof rack baskets in the border search, Fix: Roof rack baskets for the Bootlegger achievement, Fix: Unpaid items in baskets in the border search, Fix: Bootlegger achievement after a border fine, and Fix: Error at the border window with empty hands. Facts are derived from the code and the scene data of game 1.0. No illegal goods and Stolen goods stay change the world rather than the border control and are in [world.md](world.md); the automatic route choice at the border is in [route.md](route.md); the wallet in [economy.md](economy.md).
+Mods of the border control (`src/Game/Border`): No border search, No border fines, Ignore stolen goods, the border automation (Automatic passport handover, Automatic fine payment, Drive on after border control), Fix: Roof rack baskets in the border search, Fix: Roof rack baskets for the Bootlegger achievement, Fix: Unpaid items in baskets in the border search, Fix: Bootlegger achievement after a border fine, Fix: Error at the border window with empty hands, and Fix: Alcohol always banned at the last borders. Facts are derived from the code and the scene data of game 1.0. No illegal goods and Stolen goods stay change the world rather than the border control and are in [world.md](world.md); the automatic route choice at the border is in [route.md](route.md); the wallet in [economy.md](economy.md).
 
 ## Fines and searches in the game
 
@@ -40,16 +40,16 @@ Economy state (`RouteGenerator.economyState`): rolled 1 to 5 by `RouteGenerator.
 
 Goods (`ObjectPickup.supplyNumber`): Al alcohol (0, the wine of the Bootlegger achievement), Ph pharmaceuticals (1), Co coffee (2), Te textiles (3), To tobacco (4), Me meat (5).
 
-| Economy state | Slot 0 | Slot 1 | Slot 2 | Slot 3 | Slot 4 | Slot 5 | Slot 6 |
-|---|---|---|---|---|---|---|---|
-| 1 | To | Al | Ph | Co | Me | Al | Al |
-| 2 | Te | Ph | Al | To | Co | Al | Al |
-| 3 | Al | Me | To | Ph | Te | Al | Al |
-| 4 | Co | To | Me | Te | Al | Al | Al |
-| 5 | Ph | Te | Co | Me | To | Al | Al |
-| 6 (rolled only with the fix) | Me | Co | Te | Al | Ph | Al | Al |
+| Economy state | Slot 0 | Slot 1 | Slot 2 | Slot 3 | Slot 4 | Slot 5 | Slot 6 | Slot 5 with the fix | Slot 6 with the fix |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | To | Al | Ph | Co | Me | Al | Al | Te | Me |
+| 2 | Te | Ph | Al | To | Co | Al | Al | Me | Al |
+| 3 | Al | Me | To | Ph | Te | Al | Al | Co | Ph |
+| 4 | Co | To | Me | Te | Al | Al | Al | Ph | To |
+| 5 | Ph | Te | Co | Me | To | Al | Al | Al | Co |
+| 6 (rolled only with the fix) | Me | Co | Te | Al | Ph | Al | Al | To | Te |
 
-- Slots 0 to 4 are the game's table in `BorderLogic.Start`. Slots 5 and 6 have no entry there, so the post keeps the value saved with it in the scene data, which is 0 (alcohol) for every post.
+- Slots 0 to 4 are the game's table in `BorderLogic.Start`. Slots 5 and 6 have no entry there, so the post keeps the value saved with it in the scene data, which is 0 (alcohol) for every post. [Fix: Alcohol always banned at the last borders](#fix-alcohol-always-banned-at-the-last-borders) gives them the last two columns.
 - With states 1 to 5 each slot has one good that is never banned (slot 0 meat, 1 coffee, 2 textiles, 3 alcohol, 4 pharmaceuticals); state 6 holds exactly these, so the game never bans them and Fix: Economy state 6 never rolled lets every slot ban each good.
 - `BorderLogic.SpawnSignage` shows the sign of the good (`bannedSigns[bannedNumber]`); the searches take a trade good with this `supplyNumber` ([Fines and searches](#fines-and-searches-in-the-game)).
 - The "(X)" card on a shop shelf (the good without stock, `Store.SpawnSupplies`) comes from the country's own table in `RouteGenerator.EconomyState1..6` and is not this good; the two are independent.
@@ -174,3 +174,15 @@ Game behavior behind the mod Fix: Bootlegger achievement after a border fine (`B
 - The coroutine `BorderLogic.NoSearch` runs when the guard does not search and after a search whose fine was paid (`BannedGoodsSearch` and the fine's payment both end in it). With wine banned (`bannedNumber` 0) it first calls `WineAchievementCheck`, which adds the wine it finds in the car to `bannedGoodsFound`, sends `SmugglerAchievement` at 6 or more (the Bootlegger achievement), and sets the counter to 0. Only after that call does `NoSearch` set `bannedGoodsFound` and `stolenGoodsFound` to 0.
 - After a search that found goods, `bannedGoodsFound` still holds the count of the goods the guard took (the fine is charged from it). When the fine is paid, `NoSearch` runs with that count in place: 6 bottles taken by the guard make the check reach 6 and unlock the achievement for wine that was not smuggled through anything.
 - With the fix, `FixBootleggerFine.Reset` sets `bannedGoodsFound` to 0 in front of the call of `WineAchievementCheck`, so the check counts only the wine that is in the car. The game's own reset after it stays.
+
+## Fix: Alcohol always banned at the last borders
+
+Source: `src/Game/Border/FixBannedGoods.cs`, `src/Game/Border/FixBannedGoods.Rules.cs`, `src/Game/Border/FixBannedGoods.Patch.cs`.
+
+Game behavior behind the mod Fix: Alcohol always banned at the last borders (`BannedGoodsFix`), from the code of game 1.0.
+
+- The posts that look up slot 5 or 6 ([Banned goods at the borders](#banned-goods-at-the-borders)): without a load the post into Turkey and the homebound post out of Malko Tarnovo (slot 5) and the post out of Istanbul (slot 6); after continuing a game in a town the post out of Istanbul (slot 5). The game's table has no entry for them, so they ban alcohol in every economy state.
+- With the fix `FixBannedGoods.Set` runs in the start coroutine of `BorderLogic` after the game's table and before the sign (`SpawnSignage`), with the post and the slot the game computed. For slots 5 and 6 it sets `bannedNumber` from `FixBannedGoodsRules`; slots 0 to 4 keep the game's good.
+- Slot 5 holds, per economy state, the good missing from that state's slots 0 to 4, so slots 0 to 5 hold every good once per state and once per slot. Slot 6 holds another good in each state than slot 5, every good once over the six states.
+- Alcohol is banned at these posts in one state each (slot 5 in state 5, slot 6 in state 2) instead of always. The Bootlegger achievement needs banned wine at the post (`BorderLogic.WineAchievementCheck` runs only when `bannedNumber` is 0); its logic is unchanged, but these posts offer it in those states only.
+- The good is set when the post starts; a post already standing keeps its good. No illegal goods still leaves out the sign and matches no good.
