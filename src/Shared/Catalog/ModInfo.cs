@@ -174,7 +174,13 @@ namespace NorasJalopyMods
         // writes the track list at Apply (Own radio music).
         public bool MusicSource { get; set; }
         // Usable only while that mod is active, and switched off with it (Uncle knows it all with Own
-        // radio music); the app shows it below that mod.
+        // radio music); the app and the in-game menus show it below that mod (ModView), also when it
+        // belongs to another category of the same tab.
         public string OnlyWith { get; set; }
+        // Shown only in the debug console build (a part of a larger mod that switches it, which only
+        // tests change alone): the release app and the release in-game menus leave it out (ModView).
+        // The catalog, mods.ini, ModCatalog.Enforce, and the patcher treat it like any other mod in
+        // both builds, so the release app still writes it as the rules of the other mods ask.
+        public bool DebugOnly { get; set; }
     }
 }

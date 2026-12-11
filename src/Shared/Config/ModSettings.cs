@@ -80,7 +80,8 @@ namespace NorasJalopyMods
         // (the mods.ini key, so for an inverted switch "1" is the switch off), and an option value
         // for a mod with options ("0" and "off" also name its first option, the game's behavior).
         // Switching a mod on also switches on the mods it requires; a fix switches all fixes
-        // (ModCatalog.FixKeys). Returns null and the new selection in result, or why the change is
+        // (ModCatalog.FixKeys); switching it off also switches off the mods usable only with it.
+        // Returns null and the new selection in result, or why the change is
         // refused (result null).
         public string With(ModCatalog catalog, string key, string value, out ModSettings result)
         {
@@ -126,6 +127,15 @@ namespace NorasJalopyMods
                 }
                 // A required fix brings all fixes (ModCatalog.FixKeys).
                 if (selected.Any(catalog.IsBundledFix)) { selected.UnionWith(catalog.FixKeys); }
+            }
+            // A mod usable only with this one (ModInfo.OnlyWith) goes off with it.
+            if (!active)
+            {
+                foreach (var with in catalog.Mods.Where(m => string.Equals(m.OnlyWith, mod.Key, StringComparison.OrdinalIgnoreCase)))
+                {
+                    selected.Remove(with.Key);
+                    choices.Remove(with.Key);
+                }
             }
             var changed = new ModSettings(selected, DebugMessages, choices, MoreDetails, TimeTrialAllowAll, HardModeAllowAll);
             if (!active)

@@ -344,6 +344,15 @@ namespace NorasJalopyMods
                     changed.Add(required.Key);
                 }
             }
+            // A mod usable only with a mod whose rule is enforced (ModInfo.OnlyWith) is off while that
+            // mod is off, also when the debug option lifts the rule.
+            foreach (var m in Mods)
+            {
+                var with = m.OnlyWith != null ? Find(m.OnlyWith) : null;
+                if (with == null || with.Rule == null || !with.Rule.Enforced || settings.IsActive(with) || !settings.IsActive(m)) { continue; }
+                values[m.Key] = m.HasOptions ? m.Options[0].Value : "0";
+                changed.Add(m.Key);
+            }
             return changed;
         }
 

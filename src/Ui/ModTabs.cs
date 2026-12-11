@@ -66,10 +66,15 @@ namespace NorasJalopyMods.App
         readonly Action<List<string>> toggleAll;
         readonly Action<List<string>, int> setAll;
 
+        // Shows the mods of the debug console build (ModInfo.DebugOnly).
+        readonly bool debugBuild;
+
         // changed: a mod's control changed; toggleAll: a "Select all" was clicked (with its keys);
-        // setAll: a three-way "Select all" was set to a position (with its keys).
-        internal ModTabs(Window owner, ModCatalog catalog, Action changed, Action<List<string>> toggleAll, Action<List<string>, int> setAll)
+        // setAll: a three-way "Select all" was set to a position (with its keys); debugBuild: the
+        // debug console build, which shows the mods marked ModInfo.DebugOnly.
+        internal ModTabs(Window owner, ModCatalog catalog, Action changed, Action<List<string>> toggleAll, Action<List<string>, int> setAll, bool debugBuild)
         {
+            this.debugBuild = debugBuild;
             this.owner = owner;
             this.catalog = catalog;
             this.changed = changed;
@@ -80,7 +85,7 @@ namespace NorasJalopyMods.App
         // The pages of the view (ModView); extraGroup gives a group to add at the end of a tab, or null.
         internal IEnumerable<Page> Build(Func<ModTab, FrameworkElement> extraGroup)
         {
-            foreach (var viewTab in new ModView(catalog).Tabs)
+            foreach (var viewTab in new ModView(catalog, debugBuild: debugBuild).Tabs)
             {
                 var list = new StackPanel();
                 foreach (var viewCategory in viewTab.Categories)
@@ -117,8 +122,9 @@ namespace NorasJalopyMods.App
                     }
                     foreach (var mod in inCategory)
                     {
-                        // Shown below the mod it goes with (AddMusic).
-                        if (mod.OnlyWith != null) { continue; }
+                        // Shown below Own radio music with its other controls (AddMusic); the view
+                        // lists every other mod usable only with another one right after that one.
+                        if (mod.OnlyWith != null && catalog.Find(mod.OnlyWith).MusicSource) { continue; }
                         // A line before each keep-one group (Road, Weather).
                         if (viewCategory.StartsBlock(mod)) { inner.Children.Add(Visuals.Rule(new Thickness(3, 6, 3, 6))); }
                         string heading = viewCategory.GroupHeading(mod);
@@ -136,6 +142,10 @@ namespace NorasJalopyMods.App
                 if (extra != null) { list.Children.Add(extra); }
                 yield return new Page { Tab = viewTab.Tab, Title = viewTab.Title, Content = Scrolling(list) };
             }
+            // The mods the release build does not show still get their switch, outside every page,
+            // so the window's rules switch them as they switch the shown ones (a lock rule's
+            // requirements, ModInfo.OnlyWith) and the selection writes them.
+            foreach (var mod in catalog.Mods.Where(m => m.DebugOnly && !debugBuild && !m.HasOptions)) { AddSwitch(new StackPanel(), mod); }
         }
 
         // A page that scrolls when its content is taller than the window.

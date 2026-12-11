@@ -110,7 +110,7 @@ namespace NorasJalopyMods.App
             // editor knows); the folder can change while the app runs, so it is asked at every read.
             saveEditor = new SaveEditorPage(paths.SaveDir, paths.SaveBackupDir,
                 () => new KeyValuePair<string, bool>(this.game.Dir, this.game.State != DllState.Unsupported), Installer.GameRunning);
-            modTabs = new ModTabs(this, Catalog, SelectionChanged, ToggleAll, SetAll);
+            modTabs = new ModTabs(this, Catalog, SelectionChanged, ToggleAll, SetAll, this.devOptions);
             BuildLayout();
             LoadSelection();
             ShowGame(game);
@@ -467,7 +467,8 @@ namespace NorasJalopyMods.App
             int active = 0, total = 0;
             foreach (var tab in ModView.Order)
             {
-                var mods = Catalog.Mods.Where(m => m.Tab == tab).ToList();
+                // The mods the release build does not show (ModInfo.DebugOnly) are not counted there.
+                var mods = Catalog.Mods.Where(m => m.Tab == tab && (devOptions || !m.DebugOnly)).ToList();
                 if (mods.Count == 0) { continue; }
                 int on = mods.Count(current.IsActive);
                 lines.Add((ModView.Title(tab) + ": " + on + " / " + mods.Count, false));

@@ -49,7 +49,9 @@ namespace NorasJalopyMods.Windows.Tests
         static extern int GetWindowLong(IntPtr window, int index);
 
         static List<ToggleSwitch> Switches(IEnumerable<DependencyObject> all, string text) => all.OfType<ToggleSwitch>().Where(s => s.Text == text).ToList();
-        static List<ModInfo> SwitchMods => Catalog.Mods.Where(m => !m.HasOptions).ToList();
+        // The mods the release window shows (ModInfo.DebugOnly: only the debug console build's).
+        static List<ModInfo> ShownMods => Catalog.Mods.Where(m => !m.DebugOnly).ToList();
+        static List<ModInfo> SwitchMods => ShownMods.Where(m => !m.HasOptions).ToList();
         static List<string> FixNames => Catalog.Mods.Where(m => Catalog.FixKeys.Contains(m.Key)).Select(m => m.Name).ToList();
 
         const string AllowAll = "Allow all mods in Time trial";
@@ -181,7 +183,7 @@ namespace NorasJalopyMods.Windows.Tests
                 Assert.DoesNotContain(modSwitches, s => fixKeys.Contains(((ModInfo)s.Tag).Key));
                 Assert.DoesNotContain(Texts((DependencyObject)main.Content).Concat(main.Pages.SelectMany(p => Texts(p.Value))), FixNames.Contains);
                 // Crossed swords after every mod that cannot be on together with another (either direction).
-                var conflicting = Catalog.Mods.Where(m => Catalog.ConflictsWith(m.Key).Count > 0).ToList();
+                var conflicting = ShownMods.Where(m => Catalog.ConflictsWith(m.Key).Count > 0).ToList();
                 Assert.NotEmpty(conflicting);
                 Assert.Equal(conflicting.Count, all.OfType<TextBlock>().Count(t => t.Text == "⚔"));
                 // One three-way switch per three-way mod (Own radio music, MusicSource, shows as two
@@ -191,7 +193,7 @@ namespace NorasJalopyMods.Windows.Tests
                 Assert.True(threeWayMods > 0);
                 Assert.Equal(threeWayMods, threeWays.Count);
                 int music = Catalog.Mods.Count(m => m.MusicSource);
-                Assert.Equal(Catalog.Mods.Count - SwitchMods.Count - threeWayMods - music, all.OfType<ComboBox>().Count(c => c.Tag is ModInfo));
+                Assert.Equal(ShownMods.Count - SwitchMods.Count - threeWayMods - music, all.OfType<ComboBox>().Count(c => c.Tag is ModInfo));
                 // A three-way switch starts at the game's option and shows the chosen one.
                 var guests = threeWays.Single(s => ((ModInfo)s.Tag).Key == "MotelGuestMoney");
                 Assert.Equal("Motel guests give money: at random", guests.Text);

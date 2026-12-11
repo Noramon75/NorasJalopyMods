@@ -14,11 +14,30 @@ namespace NorasJalopyMods.Core.Tests
         [Fact]
         public void Shows_every_mod_once_in_tab_order()
         {
+            // The release view leaves out the mods of the debug console build (ModInfo.DebugOnly).
             var shown = View.Tabs.SelectMany(t => t.Categories).SelectMany(c => c.Mods).Select(m => m.Key).ToList();
-            Assert.Equal(ModCatalog.Current.Mods.Count, shown.Count);
-            Assert.Equal(ModCatalog.Current.Mods.Select(m => m.Key).OrderBy(k => k), shown.OrderBy(k => k));
+            var release = ModCatalog.Current.Mods.Where(m => !m.DebugOnly).ToList();
+            Assert.Equal(release.Count, shown.Count);
+            Assert.Equal(release.Select(m => m.Key).OrderBy(k => k), shown.OrderBy(k => k));
+            var debug = new ModView(ModCatalog.Current, debugBuild: true).Tabs.SelectMany(t => t.Categories).SelectMany(c => c.Mods).Select(m => m.Key).ToList();
+            Assert.Equal(ModCatalog.Current.Mods.Select(m => m.Key).OrderBy(k => k), debug.OrderBy(k => k));
             Assert.Equal(new[] { ModTab.BigMods, ModTab.Fix, ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats, ModTab.Graphics, ModTab.Sound }, View.Tabs.Select(t => t.Tab));
             Assert.Equal(new[] { "Big Mods", "Stability & Fix", "QoL", "Economy", "Cheat", "Graphics", "Sound" }, View.Tabs.Select(t => t.Title));
+        }
+
+        [Fact]
+        public void A_debug_only_mod_is_shown_only_in_the_debug_build()
+        {
+            var catalog = new ModCatalog(new[]
+            {
+                new ModInfo { Key = "Normal", Name = "Normal", Tab = ModTab.Sound, Category = "Radio" },
+                new ModInfo { Key = "Hidden", Name = "Hidden", Tab = ModTab.Sound, Category = "Radio", DebugOnly = true },
+            });
+            foreach (bool inGame in new[] { false, true })
+            {
+                Assert.Equal(new[] { "Normal" }, new ModView(catalog, inGame).Tabs.Single().Categories.Single().Mods.Select(m => m.Key));
+                Assert.Equal(new[] { "Hidden", "Normal" }, new ModView(catalog, inGame, debugBuild: true).Tabs.Single().Categories.Single().Mods.Select(m => m.Key));
+            }
         }
 
         [Theory]
@@ -55,7 +74,7 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
-        public void Categories_and_mods_are_alphabetical_apart_from_the_pinned_one_and_the_groups()
+        public void Categories_and_mods_are_alphabetical_apart_from_the_pinned_one_the_groups_and_the_followers()
         {
             foreach (ModViewTab tab in View.Tabs)
             {
@@ -63,7 +82,7 @@ namespace NorasJalopyMods.Core.Tests
                 Assert.Equal(categories.OrderBy(c => c, StringComparer.OrdinalIgnoreCase), categories);
                 foreach (ModViewCategory category in tab.Categories)
                 {
-                    var names = category.Mods.Where(m => m.Key != ModKeys.PreCompile && m.KeepOne == null).Select(m => m.Name).ToList();
+                    var names = category.Mods.Where(m => m.Key != ModKeys.PreCompile && m.KeepOne == null && m.OnlyWith == null).Select(m => m.Name).ToList();
                     Assert.Equal(names.OrderBy(n => n, StringComparer.OrdinalIgnoreCase), names);
                 }
             }

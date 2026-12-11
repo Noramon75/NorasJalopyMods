@@ -256,7 +256,7 @@ namespace NorasJalopyMods
             // A sibling of the book's option pages, so the clones share their panel.
             root = MenuKit.Group("NJM_ModBook", mainPage.transform.parent);
             Transform r = root.transform;
-            view = new ModView(ModCatalog.Current, true);
+            view = new ModView(ModCatalog.Current, true, Settings.DevBuild);
 
             // The page title: the main page's title label ("HAUPT") without its entries.
             title = MenuRow.Text(mainPage.transform, r, "NJM_ModBookTitle");
