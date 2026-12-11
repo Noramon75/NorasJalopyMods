@@ -13,6 +13,49 @@ Mods of the border control (`src/Game/Border`): No border search, No border fine
 
 Karma, the overnight swap of stolen goods, is separate from the border: [world.md](world.md#stolen-goods-stay).
 
+## Banned goods at the borders
+
+The banned trade good (`BorderLogic.bannedNumber`) depends on two things only: the table slot a post looks up and the economy state. There is no random roll of its own, no day or rotation, and no per-post setting.
+
+`BorderLogic.Start` runs 2.5 s after the post loads and takes the slot from the route level (`RouteGenerator.routeLevel`, the town the leg starts from: 0 Berlin, 1 Dresden, 2 Sturovo, 3 Letenye, 4 Dubrovnik, 5 Malko Tarnovo, 6 Istanbul; [route.md](route.md)), minus 1 when `Director.wakeUpInTown` is set. The game sets that flag when a saved game is continued in a town (`RouteGenerator.DresdenStart` … `IstanbulStart`) and never clears it in that session. The slot each post uses:
+
+| Post | Slot without a load | Slot after continuing a game in a town |
+|---|---|---|
+| Dresden → Czechoslovakia | 1 | 0 |
+| Sturovo → Hungary | 2 | 1 |
+| Letenye → Yugoslavia | 3 | 2 |
+| Dubrovnik → Bulgaria | 4 | 3 |
+| Malko Tarnovo → Turkey | 5 | 4 |
+| Istanbul → Bulgaria | 6 | 5 |
+| Malko Tarnovo → Yugoslavia | 5 | 4 |
+| Dubrovnik → Hungary | 4 | 3 |
+| Letenye → Czechoslovakia | 3 | 2 |
+| Sturovo → Germany | 2 | 1 |
+
+Between Berlin and Dresden there is no post; slot 0 is reached only after a load.
+
+Presumably the table is numbered by border, not by town: after a load the five onward posts use slots 0 to 4 and each finds an entry, the post into Turkey included; without a load every post uses the slot one higher, and the post into Turkey falls on slot 5, which has no entry. The code does not show which of the two paths was meant; it only shows that the same post can ban another good depending on whether the game was continued from a save.
+
+Economy state (`RouteGenerator.economyState`): rolled 1 to 5 by `RouteGenerator.GenerateMarketEconomies` (`Random.Range(1, 6)`) when no state is saved or the route level is 0, else read from the save key `economyState`. The same number sets the shops' stock and prices ([economy.md](economy.md), [shops.md](shops.md)). The table has a sixth state that the roll never reaches.
+
+Goods (`ObjectPickup.supplyNumber`): Al alcohol (0, the wine of the Bootlegger achievement), Ph pharmaceuticals (1), Co coffee (2), Te textiles (3), To tobacco (4), Me meat (5).
+
+| Economy state | Slot 0 | Slot 1 | Slot 2 | Slot 3 | Slot 4 | Slot 5 | Slot 6 |
+|---|---|---|---|---|---|---|---|
+| 1 | To | Al | Ph | Co | Me | Al | Al |
+| 2 | Te | Ph | Al | To | Co | Al | Al |
+| 3 | Al | Me | To | Ph | Te | Al | Al |
+| 4 | Co | To | Me | Te | Al | Al | Al |
+| 5 | Ph | Te | Co | Me | To | Al | Al |
+| 6 (never rolled) | Me | Co | Te | Al | Ph | Al | Al |
+
+- Slots 0 to 4 are the game's table in `BorderLogic.Start`. Slots 5 and 6 have no entry there, so the post keeps the value saved with it in the scene data, which is 0 (alcohol) for every post.
+- With states 1 to 5 each slot has one good that is never banned (slot 0 meat, 1 coffee, 2 textiles, 3 alcohol, 4 pharmaceuticals); state 6 holds exactly these.
+- `BorderLogic.SpawnSignage` shows the sign of the good (`bannedSigns[bannedNumber]`); the searches take a trade good with this `supplyNumber` ([Fines and searches](#fines-and-searches-in-the-game)).
+- The "(X)" card on a shop shelf (the good without stock, `Store.SpawnSupplies`) comes from the country's own table in `RouteGenerator.EconomyState1..6` and is not this good; the two are independent.
+- Stolen goods are not a banned good: an item that is not a trade good and is unpaid is counted separately (see above), whatever the table says.
+- No illegal goods ([world.md](world.md)) makes the searches match no good and leaves out the sign; Ignore stolen goods only changes the stolen count. Neither changes the table, the economy state, or the save.
+
 ## No border search
 
 Source: `src/Game/Border/CheatNoBorderSearch.cs`, `src/Game/Border/CheatNoBorderSearch.Patch.cs`.
