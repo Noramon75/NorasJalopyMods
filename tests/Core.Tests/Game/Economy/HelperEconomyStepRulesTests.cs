@@ -5,14 +5,14 @@ namespace NorasJalopyMods.Core.Tests
     public class HelperEconomyStepRulesTests
     {
         [Theory]
-        [InlineData(0, 1, 3)]
+        [InlineData(0, 1, 4)]
         [InlineData(0, 4, 1)]
-        [InlineData(0, 5, 5)]
-        [InlineData(1, 5, 1)]
-        [InlineData(2, 1, 5)]
-        [InlineData(3, 1, 1)]
-        [InlineData(4, 4, 5)]
-        [InlineData(5, 2, 1)]
+        [InlineData(0, 5, 6)]
+        [InlineData(1, 6, 3)]
+        [InlineData(2, 1, 6)]
+        [InlineData(3, 2, 6)]
+        [InlineData(4, 6, 6)]
+        [InlineData(5, 6, 1)]
         public void Step_follows_the_table(int country, int state, int step)
         {
             Assert.Equal(step, HelperEconomyStepRules.Step(country, state));
@@ -22,7 +22,7 @@ namespace NorasJalopyMods.Core.Tests
         [InlineData(50, "00,50")]
         [InlineData(100, "01,00")]
         [InlineData(125, "01,25")]
-        [InlineData(200, "02,00")]
+        [InlineData(175, "01,75")]
         [InlineData(1050, "10,50")]
         [InlineData(-5, "00,00")]
         public void The_price_board_reads_like_the_games_board(int cents, string text)
@@ -35,34 +35,27 @@ namespace NorasJalopyMods.Core.Tests
         {
             for (int c = 0; c < HelperEconomyStepRules.Countries; c++)
             {
-                var steps = Enumerable.Range(1, 5).Select(s => HelperEconomyStepRules.Step(c, s)).OrderBy(s => s);
-                Assert.Equal(new[] { 1, 2, 3, 4, 5 }, steps);
+                var steps = Enumerable.Range(1, 6).Select(s => HelperEconomyStepRules.Step(c, s)).OrderBy(s => s);
+                Assert.Equal(new[] { 1, 2, 3, 4, 5, 6 }, steps);
             }
         }
 
-        // Within each country the step follows the alcohol tier of the state (docs/economy-states.md):
-        // the higher the tier (the cheaper alcohol), the lower the step.
+        // The step is 6 minus the alcohol tier of the country in that state (docs/economy-states.md).
         [Fact]
-        public void Step_falls_as_the_alcohol_tier_rises()
+        public void Step_is_six_minus_the_alcohol_tier()
         {
             int[,] alcohol =
             {
-                { 2, 3, 1, 5, 0 },
-                { 1, 2, 0, 4, 5 },
-                { 0, 1, 5, 3, 4 },
-                { 5, 0, 4, 2, 3 },
-                { 4, 5, 3, 1, 2 },
-                { 3, 4, 2, 0, 1 },
+                { 2, 3, 1, 5, 0, 4 },
+                { 1, 2, 0, 4, 5, 3 },
+                { 0, 1, 5, 3, 4, 2 },
+                { 5, 0, 4, 2, 3, 1 },
+                { 4, 5, 3, 1, 2, 0 },
+                { 3, 4, 2, 0, 1, 5 },
             };
             for (int c = 0; c < 6; c++)
             {
-                for (int a = 1; a <= 5; a++)
-                {
-                    for (int b = 1; b <= 5; b++)
-                    {
-                        if (alcohol[c, a - 1] > alcohol[c, b - 1]) { Assert.True(HelperEconomyStepRules.Step(c, a) < HelperEconomyStepRules.Step(c, b)); }
-                    }
-                }
+                for (int s = 1; s <= 6; s++) { Assert.Equal(6 - alcohol[c, s - 1], HelperEconomyStepRules.Step(c, s)); }
             }
         }
 
@@ -70,7 +63,7 @@ namespace NorasJalopyMods.Core.Tests
         [InlineData(-1, 3)]
         [InlineData(6, 3)]
         [InlineData(0, 0)]
-        [InlineData(0, 6)]
+        [InlineData(0, 7)]
         public void Step_outside_the_game_is_unknown(int country, int state)
         {
             Assert.Equal(0, HelperEconomyStepRules.Step(country, state));
@@ -78,11 +71,13 @@ namespace NorasJalopyMods.Core.Tests
 
         [Theory]
         [InlineData(1, 50)]
-        [InlineData(2, 100)]
-        [InlineData(3, 125)]
-        [InlineData(4, 150)]
-        [InlineData(5, 200)]
+        [InlineData(2, 75)]
+        [InlineData(3, 100)]
+        [InlineData(4, 125)]
+        [InlineData(5, 150)]
+        [InlineData(6, 175)]
         [InlineData(0, 100)]
+        [InlineData(7, 100)]
         public void Fuel_price_per_step(int step, int cents)
         {
             Assert.Equal(cents, HelperEconomyStepRules.FuelPriceCents(step));
@@ -90,10 +85,11 @@ namespace NorasJalopyMods.Core.Tests
 
         [Theory]
         [InlineData(1, "0.8")]
-        [InlineData(2, "1.0")]
-        [InlineData(3, "1.25")]
-        [InlineData(4, "1.5")]
-        [InlineData(5, "1.75")]
+        [InlineData(2, "0.9")]
+        [InlineData(3, "1.0")]
+        [InlineData(4, "1.15")]
+        [InlineData(5, "1.4")]
+        [InlineData(6, "1.75")]
         [InlineData(0, "1")]
         public void Part_factor_per_step(int step, string factor)
         {

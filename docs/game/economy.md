@@ -36,22 +36,22 @@ Patch sites (game 1.0): the `sub` of the two truncating payments (2); every `(fl
 
 Source: `src/Game/Economy/HelperEconomyStep.Rules.cs`, shared by Fuel price by economy and Part prices by economy.
 
-- In the game fuel and the Laika catalogue cost the same in every country and economy state ([economy-states.md](../economy-states.md)). The two mods give each country a price step from 1 (cheapest) to 5 (dearest) per state of the trip (`RouteGenerator.economyState`, 1 to 5). In state 6, which only [Fix: Economy state 6 never rolled](world.md#fix-economy-state-6-never-rolled) rolls, they have no step and keep the game's prices.
-- Each country orders its five states by its alcohol tier in them: the state in which alcohol is plentiful there (tier 5) is step 1, the state in which the country only buys alcohol (tier 0) is step 5, and the states between follow the tier. Bulgaria has no tier 0 and Turkey no tier 5 for alcohol in the states 1 to 5, so the order fills those ends. Every country has each step in exactly one state.
+- In the game fuel and the Laika catalogue cost the same in every country and economy state ([economy-states.md](../economy-states.md)). The two mods give each country a price step from 1 (cheapest) to 6 (dearest) per state of the trip (`RouteGenerator.economyState`, 1 to 6). The game rolls states 1 to 5; state 6 occurs only with [Fix: Economy state 6 never rolled](world.md#fix-economy-state-6-never-rolled).
+- The step is 6 minus the country's alcohol tier in that state: the state in which alcohol is plentiful there (tier 5) is step 1, the state in which the country only buys alcohol (tier 0) is step 6. Over the six states each country has every alcohol tier once, so every country has each step in exactly one state.
 
-| Country | State 1 | State 2 | State 3 | State 4 | State 5 |
-|---|---:|---:|---:|---:|---:|
-| Germany | 3 | 2 | 4 | 1 | 5 |
-| Czechoslovakia | 4 | 3 | 5 | 2 | 1 |
-| Hungary | 5 | 4 | 1 | 3 | 2 |
-| Yugoslavia | 1 | 5 | 2 | 4 | 3 |
-| Bulgaria | 2 | 1 | 3 | 5 | 4 |
-| Turkey | 2 | 1 | 3 | 5 | 4 |
+| Country | State 1 | State 2 | State 3 | State 4 | State 5 | State 6 |
+|---|---:|---:|---:|---:|---:|---:|
+| Germany | 4 | 3 | 5 | 1 | 6 | 2 |
+| Czechoslovakia | 5 | 4 | 6 | 2 | 1 | 3 |
+| Hungary | 6 | 5 | 1 | 3 | 2 | 4 |
+| Yugoslavia | 1 | 6 | 2 | 4 | 3 | 5 |
+| Bulgaria | 2 | 1 | 3 | 5 | 4 | 6 |
+| Turkey | 3 | 2 | 4 | 6 | 5 | 1 |
 
-| Step | 1 | 2 | 3 | 4 | 5 |
-|---|---:|---:|---:|---:|---:|
-| Fuel per litre | 0.50 | 1.00 | 1.25 | 1.50 | 2.00 |
-| Factor on the catalogue price of parts and extras | 0.8 | 1.0 | 1.25 | 1.5 | 1.75 |
+| Step | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---:|---:|---:|---:|---:|---:|
+| Fuel per litre | 0.50 | 0.75 | 1.00 | 1.25 | 1.50 | 1.75 |
+| Factor on the catalogue price of parts and extras | 0.8 | 0.9 | 1.0 | 1.15 | 1.4 | 1.75 |
 
 - A country or state outside these (none occurs in the game) counts as the game's price.
 
