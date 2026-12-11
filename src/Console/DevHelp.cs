@@ -396,7 +396,8 @@ namespace NorasJalopyMods
 
             new Entry("money", "money | money <amount> | money pay <price>", "shows or sets the money in the wallet, or pays",
                 "money: the wallet as the affordability checks read it (totalWealth, with the cents of Money with cents) and the amount still to be added (incomingFunds).",
-                "money <amount>: sets the wallet, e.g. money 500; with Money with cents on also the cents, e.g. money 12.34.",
+                "money <amount>: sets the wallet, e.g. money 500; with Money with cents on also the cents, e.g. money 12.34;",
+                "  a negative amount is a debt, e.g. money -6.50 (the whole part -7 with 50 cents).",
                 "money pay <price>: a payment as the shop's checkout does it: refused when the wallet does not cover the price,",
                 "  else the price goes into incomingFunds and Wallet.UpdateWealth runs; two pays in quick succession show the delay of the wallet."),
 

@@ -1251,8 +1251,9 @@ namespace NorasJalopyMods
         }
 
         // Whole units into the wallet; the cents (two decimals) only count with Money with cents on.
-        // The wallet note is redrawn as after a payment (Wallet.ChangeMoneyPart2 with nothing
-        // incoming).
+        // A negative amount is a debt: the whole part rounded down plus the cents (-6.50 is -7 with
+        // 50 cents). The wallet note is redrawn as after a payment (Wallet.ChangeMoneyPart2 with
+        // nothing incoming).
         static string Money(float amount)
         {
             Wallet wallet = UnityEngine.Object.FindObjectOfType(typeof(Wallet)) as Wallet;
@@ -1262,7 +1263,7 @@ namespace NorasJalopyMods
             EcoMoneyCents.Cents = Mathf.RoundToInt((amount - whole) * 100f);
             wallet.incomingFunds = 0;
             wallet.ChangeMoneyPart2();
-            return "money " + whole + (EcoMoneyCents.Cents > 0 ? "." + EcoMoneyCents.Cents.ToString("00") + " (with cents)" : "") + ", wallet note \"" + (wallet.moneyText == null ? "-" : ((TextMesh)wallet.moneyText.GetComponent(typeof(TextMesh))).text) + "\"";
+            return "money " + Amount(whole) + (EcoMoneyCents.Cents > 0 ? " (with cents)" : "") + ", wallet note \"" + (wallet.moneyText == null ? "-" : ((TextMesh)wallet.moneyText.GetComponent(typeof(TextMesh))).text) + "\"";
         }
 
         static string MoneyState()
@@ -1275,7 +1276,16 @@ namespace NorasJalopyMods
         // still to be added (incomingFunds).
         static string WalletText(Wallet wallet)
         {
-            return "wallet " + wallet.totalWealth + (EcoMoneyCents.Cents > 0 ? "." + EcoMoneyCents.Cents.ToString("00") : "") + ", incoming " + wallet.incomingFunds;
+            return "wallet " + Amount(wallet.totalWealth) + ", incoming " + wallet.incomingFunds;
+        }
+
+        // The whole part with the cents of Money with cents as one amount ("-6.50"), the whole part alone without cents.
+        // The wallet note shows a debt without a sign (red only), so the console adds the sign itself.
+        static string Amount(int whole)
+        {
+            if (EcoMoneyCents.Cents <= 0) { return whole.ToString(CultureInfo.InvariantCulture); }
+            bool debt = whole * 100L + EcoMoneyCents.Cents < 0;
+            return (debt ? "-" : "") + EcoMoneyCentsRules.Text(whole, EcoMoneyCents.Cents);
         }
 
         // A payment as the shop's checkout does it: the affordability check on the wallet, the price into
