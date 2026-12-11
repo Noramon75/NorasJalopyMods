@@ -122,8 +122,7 @@ namespace NorasJalopyMods.App
                     }
                     foreach (var mod in inCategory)
                     {
-                        // Shown below Own radio music with its other controls (AddMusic); the view
-                        // lists every other mod usable only with another one right after that one.
+                        // Shown below Own radio music with its other controls (AddMusic).
                         if (mod.OnlyWith != null && catalog.Find(mod.OnlyWith).MusicSource) { continue; }
                         // A line before each keep-one group (Road, Weather).
                         if (viewCategory.StartsBlock(mod)) { inner.Children.Add(Visuals.Rule(new Thickness(3, 6, 3, 6))); }

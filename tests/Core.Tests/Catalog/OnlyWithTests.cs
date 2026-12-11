@@ -38,21 +38,6 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
-        public void It_is_listed_right_after_the_other_mod_also_from_another_category()
-        {
-            var catalog = new ModCatalog(new[]
-            {
-                new ModInfo { Key = "Alpha", Name = "Alpha", Tab = ModTab.BigMods, Category = "World" },
-                new ModInfo { Key = "Zulu", Name = "Zulu", Tab = ModTab.BigMods, Category = "World" },
-                new ModInfo { Key = "Part2", Name = "B part", Tab = ModTab.BigMods, Category = "Border", OnlyWith = "Alpha" },
-                new ModInfo { Key = "Part1", Name = "A part", Tab = ModTab.BigMods, Category = "Border", OnlyWith = "Alpha" },
-            });
-            var category = new ModView(catalog).Tabs.Single().Categories.Single();
-            Assert.Equal("World", category.Name);
-            Assert.Equal(new[] { "Alpha", "Part1", "Part2", "Zulu" }, category.Mods.Select(m => m.Key));
-        }
-
-        [Fact]
         public void Switching_the_other_mod_off_switches_it_off()
         {
             var catalog = Catalog();

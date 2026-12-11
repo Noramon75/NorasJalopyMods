@@ -10,9 +10,8 @@ namespace NorasJalopyMods
     // "Bugs" whose one switch is "S.C.R.E.W. Bugs" and which lists them by area of the game
     // (FixGroups). Categories and the mods in them are in alphabetical order, except the pinned
     // mods, which come first with their category (Pre-compile: a setting for the whole game's
-    // code), the keep-one groups (Road, Weather), which come last in their category, each as
-    // a block of its own, and the mods usable only with another one (ModInfo.OnlyWith), which
-    // follow that one. The app's mod tabs are built from it; the game's menus use the same.
+    // code), and the keep-one groups (Road, Weather), which come last in their category, each as
+    // a block of its own. The app's mod tabs are built from it; the game's menus use the same.
     public sealed class ModView
     {
         public static readonly ModTab[] Order = { ModTab.BigMods, ModTab.Fix, ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats, ModTab.Graphics, ModTab.Sound };
@@ -75,15 +74,7 @@ namespace NorasJalopyMods
                 var mods = catalog.Mods.Where(m => m.Tab == tab && !(inGame && m.AppOnly) && (debugBuild || !m.DebugOnly)).ToList();
                 if (mods.Count == 0) { continue; }
                 var categories = new List<ModViewCategory>();
-                // A mod usable only with another one of the tab (ModInfo.OnlyWith) is listed in that
-                // one's category, right after it (FollowersAfter).
-                Func<ModInfo, ModInfo> leader = m => m.OnlyWith == null ? null : mods.FirstOrDefault(o => string.Equals(o.Key, m.OnlyWith, StringComparison.OrdinalIgnoreCase));
-                Func<ModInfo, string> categoryOf = m =>
-                {
-                    var with = leader(m);
-                    if (with != null) { m = with; }
-                    return catalog.IsBundledFix(m.Key) ? FixesCategory : m.Category;
-                };
+                Func<ModInfo, string> categoryOf = m => catalog.IsBundledFix(m.Key) ? FixesCategory : m.Category;
                 var names = mods.Select(categoryOf).Distinct()
                     .OrderBy(c => mods.Any(m => categoryOf(m) == c && IsPinned(m)) ? 0 : 1)
                     .ThenBy(c => c, Alphabetical);
@@ -92,7 +83,6 @@ namespace NorasJalopyMods
                     var inCategory = mods.Where(m => categoryOf(m) == name)
                         .OrderBy(m => IsPinned(m) ? 0 : 1).ThenBy(m => m.KeepOne == null ? "" : GroupName(m), Alphabetical)
                         .ThenBy(m => m.KeepOne == null ? 0 : m.Order).ThenBy(m => m.Name, Alphabetical).ToList();
-                    inCategory = FollowersAfter(inCategory, leader);
                     string note;
                     CategoryNotes.TryGetValue(NoteKey(tab, name), out note);
                     // On/off mods and three-way mods with an "on" option (Scrapyard parts: all slots), so a
@@ -110,21 +100,6 @@ namespace NorasJalopyMods
         }
 
         static bool IsPinned(ModInfo mod) => Pinned.Contains(mod.Key, StringComparer.OrdinalIgnoreCase);
-
-        // The sorted mods with each mod usable only with another one moved right after that one,
-        // keeping their sorted order among themselves.
-        static List<ModInfo> FollowersAfter(List<ModInfo> sorted, Func<ModInfo, ModInfo> leader)
-        {
-            var result = new List<ModInfo>();
-            foreach (var m in sorted)
-            {
-                var with = leader(m);
-                if (with != null && sorted.Contains(with)) { continue; }
-                result.Add(m);
-                result.AddRange(sorted.Where(f => leader(f) == m));
-            }
-            return result;
-        }
 
         // A keep-one group's name: its switches' common name prefix ("Road: Good" gives "Road").
         public static string GroupName(ModInfo mod)

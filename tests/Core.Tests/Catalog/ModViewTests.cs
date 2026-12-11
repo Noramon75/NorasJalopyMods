@@ -74,7 +74,7 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
-        public void Categories_and_mods_are_alphabetical_apart_from_the_pinned_one_the_groups_and_the_followers()
+        public void Categories_and_mods_are_alphabetical_apart_from_the_pinned_one_and_the_groups()
         {
             foreach (ModViewTab tab in View.Tabs)
             {
@@ -82,7 +82,7 @@ namespace NorasJalopyMods.Core.Tests
                 Assert.Equal(categories.OrderBy(c => c, StringComparer.OrdinalIgnoreCase), categories);
                 foreach (ModViewCategory category in tab.Categories)
                 {
-                    var names = category.Mods.Where(m => m.Key != ModKeys.PreCompile && m.KeepOne == null && m.OnlyWith == null).Select(m => m.Name).ToList();
+                    var names = category.Mods.Where(m => m.Key != ModKeys.PreCompile && m.KeepOne == null).Select(m => m.Name).ToList();
                     Assert.Equal(names.OrderBy(n => n, StringComparer.OrdinalIgnoreCase), names);
                 }
             }
@@ -176,7 +176,8 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         // The tab follows the kind in the file name, the category the entity folder
-        // (docs/architecture.md); the catalog entries state both, this keeps them in line.
+        // (docs/architecture.md), except the debug build's own section "Debug" of a mod shown only
+        // there (ModInfo.DebugOnly); the catalog entries state both, this keeps them in line.
         [Fact]
         public void Every_catalog_entry_has_the_tab_of_its_kind_and_the_category_of_its_folder()
         {
@@ -197,6 +198,7 @@ namespace NorasJalopyMods.Core.Tests
                 var tabsUsed = Regex.Matches(text, @"Tab = ModTab\.(\w+)").Cast<Match>().Select(m => m.Groups[1].Value).Distinct().ToList();
                 var categoriesUsed = Regex.Matches(text, "Category = \"([^\"]*)\"").Cast<Match>().Select(m => m.Groups[1].Value).Distinct().ToList();
                 Assert.Equal(new[] { tabs[kind] }, tabsUsed);
+                if (text.Contains("DebugOnly = true") && categoriesUsed.SequenceEqual(new[] { "Debug" })) { continue; }
                 Assert.Equal(new[] { category }, categoriesUsed);
             }
         }
