@@ -83,6 +83,7 @@ namespace NorasJalopyMods
         public const string RouteWeatherFix = "RouteWeatherFix";
         public const string LowTrafficFix = "LowTrafficFix";
         public const string FuelLeakFix = "FuelLeakFix";
+        public const string PumpReleaseFix = "PumpReleaseFix";
         public const string PadItemSwitchFix = "PadItemSwitchFix";
         public const string PadClickFix = "PadClickFix";
         public const string EmptyCrateFix = "EmptyCrateFix";

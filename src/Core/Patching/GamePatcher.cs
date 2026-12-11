@@ -149,6 +149,7 @@ namespace NorasJalopyMods.Core
             BigHardModePatch.Patch,
             FixEconomyState6Patch.Patch,
             FixBannedGoodsPatch.Patch,
+            FixPumpReleasePatch.Patch,
         };
 
         // Expected number of sites per count key in game 1.0; any other count aborts the patch.
@@ -264,7 +265,8 @@ namespace NorasJalopyMods.Core
             QolKeepCockpitPatch.Counts,
             BigHardModePatch.Counts,
             FixEconomyState6Patch.Counts,
-            FixBannedGoodsPatch.Counts);
+            FixBannedGoodsPatch.Counts,
+            FixPumpReleasePatch.Counts);
 
         static Dictionary<string, int> Collect(params Dictionary<string, int>[] parts)
         {
