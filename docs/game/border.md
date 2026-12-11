@@ -1,6 +1,6 @@
 # Border
 
-Mods of the border control (`src/Game/Border`): No border search, No border fines, Ignore stolen goods, the border automation (Automatic passport handover, Automatic fine payment, Drive on after border control), Fix: Roof rack baskets in the border search, Fix: Roof rack baskets for the Bootlegger achievement, Fix: Unpaid items in baskets in the border search, Fix: Bootlegger achievement after a border fine, Fix: Error at the border window with empty hands, and Fix: Alcohol always banned at the last borders. Facts are derived from the code and the scene data of game 1.0. No illegal goods and Stolen goods stay change the world rather than the border control and are in [world.md](world.md); the automatic route choice at the border is in [route.md](route.md); the wallet in [economy.md](economy.md).
+Mods of the border control (`src/Game/Border`): the parts of Hard mode's border control, No border search, No border fines, Ignore stolen goods, the border automation (Automatic passport handover, Automatic fine payment, Drive on after border control), Fix: Roof rack baskets in the border search, Fix: Roof rack baskets for the Bootlegger achievement, Fix: Unpaid items in baskets in the border search, Fix: Bootlegger achievement after a border fine, Fix: Error at the border window with empty hands, and Fix: Alcohol always banned at the last borders. Facts are derived from the code and the scene data of game 1.0. No illegal goods and Stolen goods stay change the world rather than the border control and are in [world.md](world.md); the automatic route choice at the border is in [route.md](route.md); the wallet in [economy.md](economy.md).
 
 ## Fines and searches in the game
 
@@ -55,6 +55,65 @@ Goods (`ObjectPickup.supplyNumber`): Al alcohol (0, the wine of the Bootlegger a
 - The "(X)" card on a shop shelf (the good without stock, `Store.SpawnSupplies`) comes from the country's own table in `RouteGenerator.EconomyState1..6` and is not this good; the two are independent.
 - Stolen goods are not a banned good: an item that is not a trade good and is unpaid is counted separately (see above), whatever the table says.
 - No illegal goods ([world.md](world.md)) makes the searches match no good and leaves out the sign; Ignore stolen goods only changes the stolen count. Neither changes the table, the economy state, or the save.
+
+## Hard mode border control
+
+The stricter border control of Hard mode ([world.md](world.md#hard-mode)) is split into mods of their own, Big Mods > Debug (shown in the debug console build only), each an on/off switch: Always searched at the border (`BorderAlwaysSearch`), Ground search at the border (`BorderGroundSearch`), Faster border barrier (`BorderBarrierSpeed`), Barrier closes behind the car (`BorderCloseBehind`), and Border zone (`BorderZone`); sources `src/Game/Border/BigBorder*`.
+
+- They are usable only with Hard mode (`ModInfo.OnlyWith`) and required by it in both levels, so switching Hard mode on turns them on and keeps them on, and switching it off turns them off; the game applies both to a hand-edited `mods.ini` (`ModCatalog.Enforce`).
+- Only the debug console build shows them (`ModInfo.DebugOnly`), in the app and the in-game menus right after Hard mode, greyed while Hard mode keeps them on; its option "Allow all mods in Hard mode" (`HardModeAllowAll`) lifts that, so each can be switched alone while Hard mode is on. The release build shows none of them but writes and reads them like any other mod.
+- Always searched at the border and Ground search at the border cannot be on together with No border search. Always searched at the border prevents the Bootlegger achievement (the game counts the smuggled wine only when the car is not searched); since its entry is hidden in the release build, Hard mode's entry carries the same trophy.
+
+### Always searched at the border
+
+Source: `src/Game/Border/BigBorderAlwaysSearch.cs`, `src/Game/Border/BigBorderAlwaysSearch.Patch.cs`.
+
+- Every check, outbound and homebound, is the boot search (`searchState` 1): in the roll of `ReadThroughPapers` each `StartCoroutine("NoSearch")` starts `GuardToBoot` instead, and at the boot `GuardArrivedAtBoot` finds `searchState` set to 1 whatever the roll chose. The boot search covers the boot, the roof rack, and the baskets; the crate search (single slots only) is never used.
+- A search without goods ends in `NoSearch` as in the game, which charges a driving fine and opens the gate; found goods are fined and removed as usual.
+- Bootlegger: `WineAchievementCheck` counts the wine only on the no-search path, and after a search the guard has taken it, so the achievement cannot be earned.
+- With debug messages on, the lines start with `Always searched at the border:`.
+
+### Ground search at the border
+
+Source: `src/Game/Border/BigBorderGroundSearch.cs`, `src/Game/Border/BigBorderGroundSearch.Rules.cs`, with the shared hooks `src/Game/Shared/Hooks/BorderSearchDone.cs` and `BorderUpdate.cs`.
+
+- When the guard searches (with Always searched at the border at every check), the mod also looks at the items within 50 m of the post that lie free: dropped on the ground or loose in the car's cabin (a dropped item has no parent), in the player's hands, and in a basket that lies free or is carried. Items in the slots of the boot and the roof rack are the game's search; fitted parts, shop shelves, and the props of the towns have a parent and are never looked at.
+- It takes what the car search takes: a trade good banned at the post (also Hard+'s second banned good; none with No illegal goods) and an item that is not a trade good and is unpaid (none with Ignore stolen goods). The car key, the passport, the wallet, parts fitted in the engine or a gate lock, and items being removed stay.
+- What it finds is counted into `bannedGoodsFound` and `stolenGoodsFound` before the guard announces the fine, so the speech, the fine, and No border fines cover it as goods from the boot. Free items are taken out of the hands and destroyed; items in a basket leave it the way the boot search removes them (`BorderRemoveFromInventory`). An unpaid basket that still holds other items stays.
+- The items that already lie free near a post when it is first seen are its scenery and are never taken.
+- It runs at the start of `BorderLogic.BannedGoodsSearch`, before No border fines clears the counters; the Bootlegger achievement is untouched (the wine check reads only the boot and the roof rack).
+- With debug messages on, the lines start with `Ground search at the border:`.
+
+### Faster border barrier
+
+Source: `src/Game/Border/BigBorderBarrierSpeed.cs`, `src/Game/Border/BigBorderBarrierSpeed.Patch.cs`.
+
+- `BorderLogic.OpenGate` and `CloseGate` move the barrier with a tween of 5 s; with the mod on it takes 3 s, at every post and in both directions. The homebound posts close through `CloseGate` (`closeBorder`), so their closing is as fast, and so is the closing of [Barrier closes behind the car](#barrier-closes-behind-the-car).
+
+### Barrier closes behind the car
+
+Source: `src/Game/Border/BigBorderCloseBehind.cs`, `src/Game/Border/BigBorderCloseBehind.Rules.cs`, with the shared hook `src/Game/Shared/Hooks/BorderUpdate.cs`.
+
+- In the game only the five homebound posts close their barrier behind the car: their child `closeBorder`, a trigger about 7 m past the post, calls `CloseGate` when the released car enters it. The outbound posts have no such trigger, and their barrier stays open once `OpenGate` has run.
+- The mod watches every post without a `closeBorder` child in the prefix on `BorderLogic.Update`. On the frame `borderCrossed` turns true it records the gate plane: a point at the gate and the horizontal direction from the car, which stands at the window, to the gate. Once the box around all solid colliders of the car (body, wheels, the load on the roof rack) lies wholly beyond that plane by more than 1 m, it calls `CloseGate` once. The box is never smaller than the car, so the barrier does not close onto it.
+- `CloseGate` tweens the gate to `gatePos[0]`, a local position stored in the scene. Sturovo's outbound post, the first border of every run, has `gatePos[0]` left at (0, 0, 0), which the game never notices because it never closes an outbound barrier; the gate would move to the town's origin. Every other post's `gatePos[0]` is the gate's place as it stands in the scene, so with this mod or Border zone on, a post first seen before its check whose `gatePos[0]` is (0, 0, 0) gets the gate's local position at that moment (`HelperBorderGate`).
+- Reversing into the closed barrier is the same as at a homebound post. The homebound posts keep the game's own closing.
+- With debug messages on, the lines start with `Barrier closes behind the car:`.
+
+### Border zone
+
+Source: `src/Game/Border/BigBorderZone.cs`, `src/Game/Border/BigBorderZone.Rules.cs`, with the shared hook `src/Game/Shared/Hooks/BorderUpdate.cs`.
+
+- In the game a post stays open for good once it has released the car (`borderCrossed`): goods put down before the check can be fetched and loaded again afterwards. The mod keeps a box around every post, outbound and homebound: from 30 m before the gate to 4 m beyond it, 10 m to each side, aligned with the driving direction through the gate (taken when a check starts, from the car at the window to the gate). It lies inside the radius of the ground search.
+- Once the post has released the car, the crossing ends when the car leaves the box backwards or to the side, or the player on foot leaves it by any edge. After a normal pass (the car with the player in it beyond the far edge) the box stays watched: when the player or the car comes back into it and leaves again, the crossing ends too.
+- When a crossing ends, the post re-arms: `borderCrossed`, the papers and wallet requests, the search state and counters, and `Director.isSatAtBorder` are cleared, the uncle may talk again, the guard walks back to his place (after a search without goods the game leaves him at the boot, and standing in the boot's trigger he would never notice arriving there for the next search), and on an outbound post `RouteGenerator.borderOpen` is set again when this crossing's `OpenGate` cleared it. The barrier closes with `CloseGate` once no part of the car is within 4 m of the gate, so it never closes onto the car. The next drive into the post's trigger is a full check by the game's own `OnTriggerEnter` (search, ground search, fines). A car still standing in the trigger is checked again once the player sits in the driver's seat: the mod shuts the driver's door if it stands open (the check's lock stops opening, not closing, and an open door keeps the guard from the boot) and calls the post's `OnTriggerEnter` with the car's collider.
+- The zone never takes items. Walking back past the post while the car is beyond the closed barrier re-arms the post with the car on the other side: the car is locked out, and the way out is the reset to Berlin.
+- The guard's window stays as it is; the game never turns it back either.
+- With debug messages on, the lines start with `Border zone:`. The debug console's `world borderzone` shows each post's zone and can draw the boxes ([dev-console.md](../dev-console.md)).
+
+### Tuning values
+
+The values of the border control (the barrier's time, the distances of the closing behind the car, the ground search, and the border zone) are in `src/Game/Border/HelperBorderTuning.cs`; the debug console's `world bordertune` lists them and sets one for the running game ([dev-console.md](../dev-console.md)).
 
 ## No border search
 

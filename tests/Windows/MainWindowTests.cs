@@ -441,6 +441,66 @@ namespace NorasJalopyMods.Windows.Tests
             });
         }
 
+        static List<string> BorderKeys => Catalog.Mods.Where(m => m.DebugOnly).Select(m => m.Key).ToList();
+
+        // The parts of Hard mode's border control: the release window does not show them, but
+        // switches them with Hard mode, so the selection writes them.
+        [Fact]
+        public void The_release_window_hides_the_border_control_parts_and_switches_them_with_Hard_mode()
+        {
+            WithMain((main, all) =>
+            {
+                ShowOffScreen(main);
+                Assert.Equal(5, BorderKeys.Count);
+                Assert.DoesNotContain(all.OfType<ToggleSwitch>(), s => s.Tag is ModInfo m && m.DebugOnly);
+                var names = Catalog.Mods.Where(m => m.DebugOnly).Select(m => m.Name).ToList();
+                Assert.DoesNotContain(main.Pages.SelectMany(p => Texts(p.Value)), names.Contains);
+                var hard = main.Tabs.Choices["HardMode"];
+                wpf.AnswerWith = title => title == "Hard mode" ? MsgResult.Yes : null;
+                hard.SelectedIndex = 2;
+                wpf.AnswerWith = null;
+                Assert.Single(wpf.Dialogs);
+                wpf.Dialogs.Clear();
+                Assert.All(BorderKeys, k => Assert.True(main.Tabs.Boxes[k].Checked, k));
+                hard.SelectedIndex = 0;
+                Assert.All(BorderKeys, k => Assert.False(main.Tabs.Boxes[k].Checked, k));
+            }, devOptions: false);
+        }
+
+        // The debug build shows them below Hard mode, kept on by it unless its rules are lifted.
+        [Fact]
+        public void The_dev_window_shows_the_border_control_parts_kept_on_by_Hard_mode()
+        {
+            WithMain((main, all) =>
+            {
+                ShowOffScreen(main);
+                Assert.Equal(BorderKeys.OrderBy(k => k), all.OfType<ToggleSwitch>().Where(s => s.Tag is ModInfo m && m.DebugOnly).Select(s => ((ModInfo)s.Tag).Key).OrderBy(k => k));
+                Assert.All(BorderKeys, k => Assert.True(main.Tabs.Boxes[k].Blocked, k));
+                var hard = main.Tabs.Choices["HardMode"];
+                wpf.AnswerWith = title => title == "Hard mode" ? MsgResult.Yes : null;
+                hard.SelectedIndex = 1;
+                wpf.AnswerWith = null;
+                wpf.Dialogs.Clear();
+                Assert.All(BorderKeys, k => Assert.True(main.Tabs.Boxes[k].Checked && main.Tabs.Boxes[k].Blocked, k));
+            }, devOptions: true);
+        }
+
+        // With "Allow all mods in Hard mode" each can be switched alone, still only with Hard mode.
+        [Fact]
+        public void The_dev_window_lets_the_border_control_parts_be_switched_with_the_debug_option()
+        {
+            WithMain((main, all) =>
+            {
+                var hard = main.Tabs.Choices["HardMode"];
+                hard.SelectedIndex = 1;
+                Assert.All(BorderKeys, k => Assert.False(main.Tabs.Boxes[k].Blocked, k));
+                main.Tabs.Boxes["BorderZone"].Checked = true;
+                Assert.True(main.Tabs.Boxes["BorderZone"].Checked);
+                hard.SelectedIndex = 0;
+                Assert.False(main.Tabs.Boxes["BorderZone"].Checked);
+            }, devOptions: true, settingsText: "HardModeAllowAll=1\r\n");
+        }
+
         [Fact]
         public void Own_radio_music_has_shuffle_uncle_and_the_source()
         {

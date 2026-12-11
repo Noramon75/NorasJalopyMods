@@ -131,6 +131,8 @@ namespace NorasJalopyMods
             switch (act)
             {
                 case "borders": return Borders();
+                case "bordertune": return BorderTune(Shift(a));
+                case "borderzone": return DevBorderZone.Run(Shift(a));
                 case "doors": return DevWorld.Doors();
                 case "guests": return Guests();
                 case "gates": return DevGates.Gates();
@@ -1922,6 +1924,28 @@ namespace NorasJalopyMods
         }
 
         // Every border post in the scene, for checking where tp car border puts the car.
+        // "world bordertune [<name> <value>]": the values of HelperBorderTuning (Hard mode's border
+        // control), listed or one of them set for this game session.
+        static string BorderTune(string[] a)
+        {
+            var fields = typeof(HelperBorderTuning).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+            if (a.Length == 3)
+            {
+                foreach (var f in fields)
+                {
+                    if (!string.Equals(f.Name, a[1], StringComparison.OrdinalIgnoreCase)) { continue; }
+                    object old = f.GetValue(null);
+                    f.SetValue(null, Convert.ChangeType(Number(a[2]), f.FieldType, CultureInfo.InvariantCulture));
+                    return f.Name + ": " + Convert.ToString(old, CultureInfo.InvariantCulture) + " -> " + Convert.ToString(f.GetValue(null), CultureInfo.InvariantCulture);
+                }
+                return "no border tuning value " + a[1];
+            }
+            if (a.Length != 1) { return DevHelp.Usage("world bordertune"); }
+            var sb = new StringBuilder("border tuning (units: 1 m = 2.5)");
+            foreach (var f in fields) { sb.Append("\n  ").Append(f.Name).Append(" = ").Append(Convert.ToString(f.GetValue(null), CultureInfo.InvariantCulture)); }
+            return sb.ToString();
+        }
+
         static string Borders()
         {
             var sb = new StringBuilder();
@@ -1937,6 +1961,8 @@ namespace NorasJalopyMods
                     .Append(", crossed ").Append(b.borderCrossed)
                     .Append(b.readyToTakePapers ? ", waits for papers" : "").Append(b.readyToTakeWallet ? ", waits for the fine" : "")
                     .Append(b.awaitingFinePayment ? ", fine unpaid" : "");
+                BigBorderZone.Post zone = BigBorderZone.Of(b);
+                if (zone != null) { sb.Append(", zone ").Append(zone.state).Append(zone.rearms > 0 ? " (re-armed " + zone.rearms + ", last by the " + zone.lastEdge.ToString().ToLowerInvariant() + " edge)" : ""); }
             }
             return sb.Length > 0 ? sb.ToString() : "no border posts";
         }

@@ -133,6 +133,35 @@ namespace NorasJalopyMods.Core.Tests
             Assert.Equal(rate, BigHardModeRules.FinePerOffence(level));
         }
 
+        // The fine test "fine > wallet" never refuses in Hard mode, so a fine takes the wallet below 0.
+        [Theory]
+        [InlineData(Off, 5, 5)]
+        [InlineData(Off, -3, -3)]
+        [InlineData(Hard, 5, int.MaxValue)]
+        [InlineData(HardPlus, -15, int.MaxValue)]
+        public void Fine_funds(int level, int wealth, int funds)
+        {
+            Assert.Equal(funds, BigHardModeRules.FineFunds(level, wealth));
+            Assert.Equal(level != Off, 20 <= BigHardModeRules.FineFunds(level, 5));
+        }
+
+        // The checkout's test "wallet < total" refuses: in Hard mode never a net sale (total <= 0),
+        // so a sale pays a debt off, also partly; a purchase keeps the game's test.
+        [Theory]
+        [InlineData(Off, -20f, -15f, -20f)]
+        [InlineData(Hard, -20f, -15f, -15f)]
+        [InlineData(HardPlus, -20f, -25f, -20f)]
+        [InlineData(Hard, -20f, 0f, 0f)]
+        [InlineData(Hard, -20f, 5f, -20f)]
+        [InlineData(Hard, 10f, -15f, 10f)]
+        [InlineData(Hard, 10f, 5f, 10f)]
+        public void Checkout_funds(int level, float funds, float total, float compared)
+        {
+            Assert.Equal(compared, BigHardModeRules.CheckoutFunds(level, funds, total));
+            bool accepted = !(BigHardModeRules.CheckoutFunds(level, funds, total) < total);
+            Assert.Equal(level != Off && total <= 0f || funds >= total, accepted);
+        }
+
         [Theory]
         [InlineData(Off, false, false, 0, 0)]
         [InlineData(Off, true, false, 0, 0)]

@@ -3,13 +3,36 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Prefix of BorderLogic.Update: Drive on after border control, Automatic passport handover, and
-    // Automatic fine payment.
+    // Prefix of BorderLogic.Update: the scenery of Ground search at the border, the closed place of the barrier, Barrier closes behind the car, Border zone, Drive on after border control,
+    // Automatic passport handover, and Automatic fine payment.
     public static class BorderUpdate
     {
         // Start of BorderLogic.Update (every frame, every border).
         public static void Tick(BorderLogic border)
         {
+            if (BigBorderGroundSearch.On)
+            {
+                try { BigBorderGroundSearch.Baseline(border); }
+                catch (Exception e) { Log(Level.Error, "Ground search at the border: " + e.Message); }
+            }
+            // Before the two mods that close an outbound barrier: the first border's closed place.
+            if (BigBorderCloseBehind.On || BigBorderZone.On)
+            {
+                try { HelperBorderGate.Repair(border); }
+                catch (Exception e) { Log(Level.Error, "Border barrier: " + e.Message); }
+            }
+            if (BigBorderCloseBehind.On)
+            {
+                try { BigBorderCloseBehind.Watch(border); }
+                catch (Exception e) { Log(Level.Error, "Barrier closes behind the car: " + e.Message); }
+            }
+            // After the closing behind the car, so its watcher sees borderCrossed drop when the
+            // zone re-arms the post; before the automation, so it sees the re-armed post at once.
+            if (BigBorderZone.On)
+            {
+                try { BigBorderZone.Watch(border); }
+                catch (Exception e) { Log(Level.Error, "Border zone: " + e.Message); }
+            }
             if (QolBorderDriveOn.DriveOn)
             {
                 try { QolBorderDriveOn.WatchRelease(border); }

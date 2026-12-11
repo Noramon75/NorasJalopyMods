@@ -35,10 +35,13 @@ namespace NorasJalopyMods
             ModKeys.ThirdPerson, ModKeys.CameraHud,
         };
 
-        // Turned on and kept on in both levels.
+        // Turned on and kept on in both levels: helpers Hard mode builds on, and the parts of its
+        // stricter border control (mods of their own, usable only with Hard mode and shown only in
+        // the debug console build).
         internal static readonly string[] RequiredKeys =
         {
             ModKeys.RealisticOil, ModKeys.AutobahnTraffic, ModKeys.MoneyCents, ModKeys.NarrowTrade, ModKeys.PartPrices,
+            ModKeys.BorderAlwaysSearch, ModKeys.BorderGroundSearch, ModKeys.BorderBarrierSpeed, ModKeys.BorderCloseBehind, ModKeys.BorderZone,
         };
 
         // Turned on and kept on in Hard+ only.
@@ -197,6 +200,18 @@ namespace NorasJalopyMods
         // the game's 10.
         internal static int FinePerGood(int level) => Pick(level, 10, 15, 20);
         internal static int FinePerOffence(int level) => Pick(level, 10, 15, 20);
+
+        // The wallet the border's fine test (BorderLogic.FinePaid: "fine > totalWealth") compares:
+        // in Hard mode every fine is paid in full, also when it takes the wallet below 0 (a debt), so
+        // the test sees no limit; the game's wallet while Hard mode is off.
+        internal static int FineFunds(int level, int wealth) => level == Off ? wealth : int.MaxValue;
+
+        // The wallet the checkout compares with the shop's total ("wallet < totalPrice" refuses; the
+        // total is the net of the goods bought less the goods sold, below 0 for a net sale). In Hard
+        // mode a net sale is always accepted, so selling pays a debt off, also partly; the game
+        // refuses a sale whose payout leaves the wallet below 0. Purchases keep the game's test.
+        internal static float CheckoutFunds(int level, float funds, float totalPrice) =>
+            level != Off && totalPrice <= 0f && funds < totalPrice ? totalPrice : funds;
 
         internal enum StockKind { Item, Tyres }
 

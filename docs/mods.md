@@ -10,7 +10,7 @@ Large mods that change a whole part of the game.
 
 | Mod | What it does |
 |---|---|
-| [Hard mode](game/world.md#hard-mode) | Off, Hard, or Hard+: only the mods that fit the challenge stay on, a few are required, the rest is turned off and locked |
+| [Hard mode](game/world.md#hard-mode) 🏆 | Off, Hard, or Hard+: only the mods that fit the challenge stay on, a few are required, the rest is turned off and locked (red trophy: Bootlegger) |
 | [Time trial](game/route.md#time-trial) | after the story every leg is timed: the running time at the top, the best time per leg and length (from, to, length; with the weather, road, and traffic of the run that set it) kept for all saves and shown under each route in the travel book and on six records spreads of the book, one per leg, between the stats and the stamps; some mods are not allowed: they are turned off and locked while it is on, and Realistic oil is turned on and kept on |
 
 ## Stability & Fix

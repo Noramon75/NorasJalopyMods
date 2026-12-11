@@ -167,6 +167,13 @@ namespace NorasJalopyMods
         public const string BorderDriveOn = "BorderDriveOn";
         public const string TimeTrial = "TimeTrial";
         public const string HardMode = "HardMode";
+        // The parts of Hard mode's stricter border control: mods of their own, turned on and kept on
+        // by Hard mode and shown only in the debug console build (ModInfo.DebugOnly).
+        public const string BorderAlwaysSearch = "BorderAlwaysSearch";
+        public const string BorderGroundSearch = "BorderGroundSearch";
+        public const string BorderBarrierSpeed = "BorderBarrierSpeed";
+        public const string BorderCloseBehind = "BorderCloseBehind";
+        public const string BorderZone = "BorderZone";
         public const string CentredRouteMarks = "CentredRouteMarks";
         public const string Weekdays = "Weekdays";
 

@@ -170,6 +170,31 @@ namespace NorasJalopyMods
         public static int FinePerGood() { return BigHardModeRules.FinePerGood(HardLevel); }
         public static int FinePerOffence() { return BigHardModeRules.FinePerOffence(HardLevel); }
 
+        // BorderLogic.FinePaid: the wallet in both tests "fine > totalWealth" (goods and driving
+        // fine). In Hard mode the fine is always paid when the wallet is handed over; the game's
+        // subtraction after the test then takes the wallet below 0 when it does not cover the fine,
+        // and FinePaidInsufficiantFunds (the car released with the fine owed, RepayFine at the next
+        // border) is never reached. The cents of Money with cents stay as they are (-15 with 30 cents
+        // is -14.70).
+        public static int FineFunds(int wealth)
+        {
+            int funds = BigHardModeRules.FineFunds(HardLevel, wealth);
+            if (funds != wealth) { Log(Level.Debug, "Hard mode: border fine paid in full from a wallet of " + wealth); }
+            return funds;
+        }
+
+        // The Shop.Trigger coroutine, the wallet handed over at the counter: the wallet (with the
+        // cents of Money with cents) that the test "wallet < totalPrice" compares. A player in debt
+        // can sell in Hard mode (BigHardModeRules.CheckoutFunds); buying stays refused, by this test
+        // and by the shop's test per added good ("wallet >= totalPrice + buyValue").
+        public static float CheckoutFunds(float funds, Shop shop)
+        {
+            if (shop == null) { return funds; }
+            float result = BigHardModeRules.CheckoutFunds(HardLevel, funds, shop.totalPrice);
+            if (result != funds) { Log(Level.Debug, "Hard mode: a sale of " + (-shop.totalPrice) + " accepted from a wallet of " + funds); }
+            return result;
+        }
+
         // Hard+'s second banned good per post (instance id); kept here and not in the save, since the
         // economy state it comes from is saved.
         static readonly System.Collections.Generic.Dictionary<int, int> secondBanned = new System.Collections.Generic.Dictionary<int, int>();

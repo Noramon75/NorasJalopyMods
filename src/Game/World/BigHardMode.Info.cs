@@ -9,6 +9,9 @@ namespace NorasJalopyMods
             // Only the mods its rules allow stay on (BigHardModeRules); the required ones are turned on and kept on.
             AppSetOnly = true,
             LockRule = BigHardModeRules.Rule(() => ModCatalog.Current.FixKeys),
+            // Always searched at the border, whose entry the release build does not show, keeps
+            // the smuggled wine from passing a border.
+            Achievements = "Prevents: Bootlegger",
             Description = "A challenge for players who know the game: a tougher economy, more wear, worse roads, fewer helpers, and a stricter border.",
             Help = "Two levels: Hard, and Hard+, which is harsher still and takes away more helpers.\n\n"
                 + "The economy is tougher, the car wears faster, the roads are worse, the traffic is heavier, and the border guards are stricter. The rest is yours to find out on the road.\n\n"

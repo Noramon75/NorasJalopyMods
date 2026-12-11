@@ -26,9 +26,9 @@ namespace NorasJalopyMods
             return 0;
         }
 
-        // Start of BorderLogic.BannedGoodsSearch (after the boot or crate search): nothing to charge.
-        // Found items are still taken away like in the game.
-        public static void Search(BorderLogic border)
+        // From BorderSearchDone, the start of BorderLogic.BannedGoodsSearch (after the boot or crate
+        // search and the ground search): nothing to charge. Found items are still taken away like in the game.
+        internal static void Search(BorderLogic border)
         {
             if (!NoFines || (object)border == null || border.bannedGoodsFound + border.stolenGoodsFound == 0) { return; }
             Log(Level.Info, "No border fines: fine for " + (border.bannedGoodsFound + border.stolenGoodsFound) + " item(s) dropped");

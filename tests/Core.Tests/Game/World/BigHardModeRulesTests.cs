@@ -230,5 +230,90 @@ namespace NorasJalopyMods.Core.Tests
             Assert.True(Catalog.MayLock(ModKeys.MoneyCents));
             Assert.False(Catalog.MayLock(ModKeys.LaikaDriver));
         }
+
+        static readonly string[] BorderKeys =
+        {
+            ModKeys.BorderAlwaysSearch, ModKeys.BorderGroundSearch, ModKeys.BorderBarrierSpeed, ModKeys.BorderCloseBehind, ModKeys.BorderZone,
+        };
+
+        // The parts of the border control: mods of their own, usable only with Hard mode, required in
+        // both levels, shown only in the debug console build (in the section Debug of Big Mods).
+        [Fact]
+        public void The_border_control_parts_go_with_Hard_mode_and_only_the_debug_build_shows_them()
+        {
+            foreach (string key in BorderKeys)
+            {
+                var mod = Catalog.Find(key);
+                Assert.Equal(ModTab.BigMods, mod.Tab);
+                Assert.Equal("Debug", mod.Category);
+                Assert.Equal(ModKeys.HardMode, mod.OnlyWith);
+                Assert.True(mod.DebugOnly);
+                Assert.False(mod.HasOptions);
+                Assert.False(string.IsNullOrEmpty(mod.Help));
+                Assert.Equal("only with Hard mode.", Catalog.BlockReason(key, At(null)));
+                Assert.True(Catalog.MayLock(key));
+            }
+            Assert.Equal(new[] { ModKeys.HardMode }, Catalog.Mods.Where(m => m.DebugOnly).Select(m => m.OnlyWith).Distinct());
+            foreach (bool inGame in new[] { false, true })
+            {
+                var release = new ModView(Catalog, inGame).Tabs.SelectMany(t => t.Categories).SelectMany(c => c.Mods).Select(m => m.Key).ToList();
+                Assert.Empty(release.Intersect(BorderKeys));
+                var big = new ModView(Catalog, inGame, debugBuild: true).Tabs.Single(t => t.Tab == ModTab.BigMods);
+                var debug = big.Categories.Single(c => c.Name == "Debug");
+                Assert.Equal(BorderKeys.OrderBy(k => Catalog.Find(k).Name, StringComparer.OrdinalIgnoreCase), debug.Mods.Select(m => m.Key));
+                var world = big.Categories.Single(c => c.Name == "World");
+                Assert.Contains(world.Mods, m => m.Key == ModKeys.HardMode);
+                Assert.Empty(debug.SelectAllKeys);
+                Assert.Empty(world.SelectAllKeys.Intersect(BorderKeys));
+            }
+        }
+
+        [Fact]
+        public void The_border_control_parts_are_on_with_Hard_mode_and_off_without_it()
+        {
+            foreach (string level in new[] { BigHardModeRules.Hard, BigHardModeRules.HardPlus })
+            {
+                var on = On(level);
+                Assert.All(BorderKeys, k => Assert.Contains(k, on.Selected));
+                Assert.All(BorderKeys, k => Assert.Equal("required by Hard mode.", Catalog.RequiredBy(k, on)));
+                ModSettings off;
+                Assert.Null(on.With(Catalog, ModKeys.HardMode, "game", out off));
+                Assert.Empty(off.Selected.Intersect(BorderKeys));
+                Assert.Empty(Catalog.Violations(off));
+            }
+            // With the debug option the rule is lifted: they can be switched off, but only with Hard mode on.
+            var lifted = At(BigHardModeRules.Hard, BorderKeys, allowAll: true);
+            ModSettings one;
+            Assert.Null(lifted.With(Catalog, ModKeys.BorderZone, "0", out one));
+            Assert.DoesNotContain(ModKeys.BorderZone, one.Selected);
+            Assert.Null(Catalog.RequiredBy(ModKeys.BorderZone, lifted));
+        }
+
+        [Fact]
+        public void A_hand_edited_file_gets_the_border_control_parts_right()
+        {
+            var hard = SettingsFormat.Parse(new[] { ModKeys.HardMode + "=hard", ModKeys.BorderZone + "=0" });
+            Assert.Contains(ModKeys.BorderZone, Catalog.Enforce(hard, false));
+            Assert.All(BorderKeys, k => Assert.Contains(k, ModSettings.FromValues(hard, Catalog).Selected));
+            foreach (bool allowAll in new[] { false, true })
+            {
+                var off = SettingsFormat.Parse(new[] { ModKeys.BorderZone + "=1", ModKeys.BorderAlwaysSearch + "=1", ModKeys.HardModeAllowAll + "=" + (allowAll ? "1" : "0") });
+                var changed = Catalog.Enforce(off, true);
+                Assert.Equal(new[] { ModKeys.BorderAlwaysSearch, ModKeys.BorderZone }, changed.OrderBy(k => k));
+                Assert.Empty(ModSettings.FromValues(off, Catalog, true).Selected.Intersect(BorderKeys));
+            }
+            // Other mods usable only with another one are left to their own checks (Uncle knows it all).
+            var radio = SettingsFormat.Parse(new[] { ModKeys.RadioUncle + "=1" });
+            Assert.Empty(Catalog.Enforce(radio, false));
+        }
+
+        [Fact]
+        public void The_searches_conflict_with_No_border_search_and_Hard_mode_names_Bootlegger()
+        {
+            Assert.Contains(Catalog.ConflictsWith(ModKeys.BorderAlwaysSearch), c => c.Key.Key == ModKeys.NoBorderSearch);
+            Assert.Contains(Catalog.ConflictsWith(ModKeys.BorderGroundSearch), c => c.Key.Key == ModKeys.NoBorderSearch);
+            Assert.Equal("Prevents: Bootlegger", Catalog.Find(ModKeys.HardMode).Achievements);
+            Assert.Equal("Prevents: Bootlegger", Catalog.Find(ModKeys.BorderAlwaysSearch).Achievements);
+        }
     }
 }

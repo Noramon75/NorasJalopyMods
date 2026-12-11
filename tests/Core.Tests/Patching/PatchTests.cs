@@ -41,9 +41,9 @@ namespace NorasJalopyMods.Core.Tests
                 .Where(m => m.DeclaringType.Scope.Name == PatchInfo.ModAssemblyName).ToList();
             var expected = new[]
             {
-                "AICarSpawn.Spawn", "AutoDialogLog.Line", "BigHardMode.AfterCashSlid", "BigHardMode.AfterMotelPrice", "BigHardMode.BeforeWreckBoot", "BigHardMode.CrateCount", "BigHardMode.CrateGoods", "BigHardMode.CrateItems", "BigHardMode.FinePerGood", "BigHardMode.FinePerOffence", "BigHardMode.NewGame", "BigHardMode.RouteLength", "BigHardMode.StopOffs", "BigTimeTrial.PageTurn", "BorderOpenGate.EnsureRoute", "BorderUpdate.Tick", "CarDrivingGo.DrivingGo", "CataloguePage.AfterExtrasGo", "CataloguePage.AfterPaintDecalsGo", "CataloguePage.AfterSelectExtras",
+                "AICarSpawn.Spawn", "AutoDialogLog.Line", "BigBorderAlwaysSearch.Arrived", "BigBorderAlwaysSearch.Coroutine", "BigBorderBarrierSpeed.Seconds", "BigHardMode.AfterCashSlid", "BigHardMode.AfterMotelPrice", "BigHardMode.BeforeWreckBoot", "BigHardMode.CheckoutFunds", "BigHardMode.CrateCount", "BigHardMode.CrateGoods", "BigHardMode.CrateItems", "BigHardMode.FineFunds", "BigHardMode.FinePerGood", "BigHardMode.FinePerOffence", "BigHardMode.NewGame", "BigHardMode.RouteLength", "BigHardMode.StopOffs", "BigTimeTrial.PageTurn", "BorderOpenGate.EnsureRoute", "BorderSearchDone.Search", "BorderUpdate.Tick", "CarDrivingGo.DrivingGo", "CataloguePage.AfterExtrasGo", "CataloguePage.AfterPaintDecalsGo", "CataloguePage.AfterSelectExtras",
                 "CataloguePage.BeforeComponentGo", "CheatCarNeverDirty.Level", "CheatCarNeverDirty.Rate", "CheatCarNeverDirty.Skip", "CheatFullCrates.ItemCount", "CheatHighAcceleration.PushPower",
-                "CheatIgnoreStolenGoods.Purchased", "CheatInfiniteMoney.Add", "CheatMotelGuestMoney.GuestRoll", "CheatNoBorderFines.Penalty", "CheatNoBorderFines.Search", "CheatNoBorderSearch.Guard",
+                "CheatIgnoreStolenGoods.Purchased", "CheatInfiniteMoney.Add", "CheatMotelGuestMoney.GuestRoll", "CheatNoBorderFines.Penalty", "CheatNoBorderSearch.Guard",
                 "CheatNoIllegalGoods.IsBanned", "CheatNoIllegalGoods.Signage", "CheatNoKarma.SavingStolenGoods", "CheatNoWearAndDrain.AddF", "CheatNoWearAndDrain.SubI", "CheatOpenDoors.Trigger", "CheatRoad.Roll",
                 "CheatScrapyardGate.GateLock", "CheatScrapyardParts.ScrapCount", "CheatShopsBuyEverything.SellValue", "CheatSpongeUnlimited.SpongeCost", "CheatSuperCleaner.Alpha",
                 "CheatSuperRepairKit.RackLevel", "CheatSuperRepairKit.RepairCap", "CheatTyreKitAlwaysRepairs.InEngine", "CheatTyreKitAlwaysRepairs.PopCondition", "CheatTyreKitUnlimited.TyreKitDone",
@@ -76,6 +76,23 @@ namespace NorasJalopyMods.Core.Tests
             Assert.Equal("QolHornNeverBreaks.BreakSeconds", call.DeclaringType.Name + "." + call.Name);
             // The compare that decides BreakHorn follows the hook directly.
             Assert.StartsWith("blt", limit.Next.Next.OpCode.Name);
+        }
+
+        [Fact]
+        public void Border_search_roll_goes_through_the_mods()
+        {
+            byte[] patched = GamePatcher.Patch(TestData.RequireOriginal(), TestData.ModAssembly);
+            using var asm = AssemblyDefinition.ReadAssembly(new MemoryStream(patched));
+            var moveNext = asm.MainModule.GetType("BorderLogic").NestedTypes.Where(t => t.Name.StartsWith("$ReadThroughPapers$", System.StringComparison.Ordinal))
+                .SelectMany(t => t.NestedTypes).SelectMany(t => t.Methods).Single(m => m.Name == "MoveNext");
+            var names = moveNext.Body.Instructions.Where(i => i.OpCode == Mono.Cecil.Cil.OpCodes.Ldstr && ((string)i.Operand == "NoSearch" || (string)i.Operand == "GuardToBoot")).ToList();
+            Assert.Equal(9, names.Count);
+            // Every coroutine name of the roll passes its mod: "NoSearch" Always searched, "GuardToBoot" No border search.
+            Assert.All(names, n =>
+            {
+                var call = Assert.IsAssignableFrom<MethodReference>(n.Next.Operand);
+                Assert.Equal((string)n.Operand == "NoSearch" ? "BigBorderAlwaysSearch.Coroutine" : "CheatNoBorderSearch.Guard", call.DeclaringType.Name + "." + call.Name);
+            });
         }
 
         [Fact]

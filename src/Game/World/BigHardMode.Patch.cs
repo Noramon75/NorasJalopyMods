@@ -20,6 +20,8 @@ namespace NorasJalopyMods.Core
             ["HardMode.MotelPrice"] = 1,
             ["HardMode.FinePerOffence"] = 2,
             ["HardMode.FinePerGood"] = 5,
+            ["HardMode.FineFunds"] = 2,
+            ["HardMode.CheckoutFunds"] = 1,
             ["HardMode.RouteLength"] = 4,
             ["HardMode.StopOffs"] = 3,
         };
@@ -53,6 +55,11 @@ namespace NorasJalopyMods.Core
                 goods += Rate(CoroutineMoveNext(module, "BorderLogic", coroutine), OpCodes.Mul, good);
             }
             counts["HardMode.FinePerGood"] = goods;
+            // BorderLogic.FinePaid: the wallet in "if (fine > wallet.totalWealth)" of the goods and the
+            // driving fine (the ldfld totalWealth that a conditional branch follows; the reads of the
+            // subtraction after it stay) goes through BigHardMode.FineFunds (int in, int out).
+            counts["HardMode.FineFunds"] = FineTests(FindMethod(module, "BorderLogic", "FinePaid"), refs.Get("BigHardMode", "FineFunds"));
+            counts["HardMode.CheckoutFunds"] = CheckoutTest(module, refs);
 
             // RouteGenerator.RouteDistances: the four Random.Range(min, max) of the route lengths ->
             // BigHardMode.RouteLength (same arguments and result).
@@ -81,6 +88,41 @@ namespace NorasJalopyMods.Core
             il.InsertAfter(number, call);
             il.InsertAfter(call, il.Create(OpCodes.Ldarg_0));
             return 1;
+        }
+
+        // The Shop.Trigger coroutine, the wallet handed over at the counter: in
+        // "if (!((float)wallet.totalWealth < this.totalPrice))" the wallet as a float (the game's
+        // conv.r4, or EcoMoneyCents.Funds, which Money with cents puts there) is followed by
+        // "ldarg.0; ldfld $self; ldfld Shop.totalPrice". After it come "ldarg.0; ldfld $self; call
+        // BigHardMode.CheckoutFunds(float, Shop)", which returns the float the test compares.
+        static int CheckoutTest(ModuleDefinition module, ModReferences refs)
+        {
+            var method = CoroutineMoveNext(module, "Shop", "Trigger");
+            var hook = refs.Get("BigHardMode", "CheckoutFunds");
+            var il = method.Body.GetILProcessor();
+            var sites = method.Body.Instructions.Where(i => IsField(i, OpCodes.Ldfld, "Wallet", "totalWealth") && i.Next != null
+                && (i.Next.OpCode == OpCodes.Conv_R4 || (i.Next.OpCode == OpCodes.Call && i.Next.Operand is MethodReference m && m.DeclaringType.Name == "EcoMoneyCents" && m.Name == "Funds"))
+                && i.Next.Next != null && i.Next.Next.OpCode == OpCodes.Ldarg_0
+                && i.Next.Next.Next != null && i.Next.Next.Next.OpCode == OpCodes.Ldfld && i.Next.Next.Next.Operand is FieldReference self && self.FieldType.Name == "Shop"
+                && i.Next.Next.Next.Next != null && IsField(i.Next.Next.Next.Next, OpCodes.Ldfld, "Shop", "totalPrice")).ToList();
+            foreach (var read in sites)
+            {
+                var self = (FieldReference)read.Next.Next.Next.Operand;
+                var seq = new[] { il.Create(OpCodes.Ldarg_0), il.Create(OpCodes.Ldfld, self), il.Create(OpCodes.Call, hook) };
+                var after = read.Next;
+                foreach (var s in seq) { il.InsertAfter(after, s); after = s; }
+            }
+            return sites.Count;
+        }
+
+        // Every read of Wallet.totalWealth directly followed by a conditional branch gets the hook
+        // after it.
+        static int FineTests(MethodDefinition method, MethodReference hook)
+        {
+            var il = method.Body.GetILProcessor();
+            var reads = method.Body.Instructions.Where(i => IsField(i, OpCodes.Ldfld, "Wallet", "totalWealth") && i.Next != null && i.Next.OpCode.FlowControl == FlowControl.Cond_Branch).ToList();
+            foreach (var read in reads) { il.InsertAfter(read, il.Create(OpCodes.Call, hook)); }
+            return reads.Count;
         }
 
         // The constant 10 directly before the operation op becomes a call of the rate hook.
