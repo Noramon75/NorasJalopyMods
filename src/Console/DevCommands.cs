@@ -52,6 +52,7 @@ namespace NorasJalopyMods
                     if (act == "bench") { return DevBench.Run(Shift(a)); }
                     return DevHelp.Usage("perf");
                 case "jit": return act == "code" ? DevCode.Run(Shift(a)) : DevJit.Run(a);
+                case "await": return DevAwait.Run(a);
                 case "pad": return DevPad.Run(a);
                 case "radio": return DevRadio.Run(a);
                 default: return "unknown command " + a[0] + "; type help";
@@ -97,7 +98,7 @@ namespace NorasJalopyMods
                 case "book": return Book(Shift(a));
                 case "books": return Books();
                 case "cockpit": return Cockpit(a.Length > 2 ? a[2].ToLowerInvariant() : "");
-                case "drive": return Drive();
+                case "drive": return a.Length > 2 && a[2].ToLowerInvariant() == "off" ? DriveOff() : Drive();
                 case "view": return View(a.Length > 2 ? a[2].ToLowerInvariant() : "");
                 case "speed": return DevCar.Speed(Shift(a));
                 case "ahead": return Ahead(a.Length > 2 ? Number(a[2]) : 300f, a.Length > 3 ? Number(a[3]) : 20f);
@@ -425,10 +426,15 @@ namespace NorasJalopyMods
                 // post's trigger (whose OnTriggerEnter starts "papers please") lies a few metres
                 // past the window; if the car does not reach into it, the game's own trigger call
                 // is made once the car has settled.
-                BorderLogic border = OnwardBorder(out note);
-                if (border == null) { return "no border in this town"; }
+                // "border back": the homebound post (BorderLogic.isReturnBorder), facing the town. Its
+                // trigger checks in both directions: on the way home (RouteGenerator.drivingTowardsHome,
+                // set by a route home: route create 1 ...) through DrivingBackTrigger, otherwise like
+                // an onward post while the border is open.
+                bool back = a.Length >= 4 && a[3].ToLowerInvariant() == "back";
+                BorderLogic border = back ? ReturnBorder(out note) : OnwardBorder(out note);
+                if (border == null) { return back ? "no homebound border post in this town (Berlin has none)" : "no border in this town"; }
                 Vector3 window = border.windowRelay != null ? border.windowRelay.transform.position : border.transform.position;
-                Vector3 onwards = PostAxis(border.transform, window - TownSide(window, 1f));
+                Vector3 onwards = back ? PostAxis(border.transform, TownSide(window, 1f) - window) : PostAxis(border.transform, window - TownSide(window, 1f));
                 Vector3 right = Vector3.Cross(Vector3.up, onwards);
                 Collider trigger = border.collider != null && border.collider.isTrigger ? border.collider : null;
                 float road = trigger != null ? trigger.bounds.min.y : window.y - 3.2f;
@@ -1649,44 +1655,86 @@ namespace NorasJalopyMods
             return 0;
         }
 
-        // Out of the car as the player does it: the car's exit (DoorExitLogic on Frame/DoorExit) is
-        // active only while the driver's door is open, so the door is opened first (the click on it,
-        // DoorLogic.Trigger) when needed; once the exit is active its Trigger runs (off the seat,
-        // tweened to the door's exit point).
+        // Out of the car as the player does it: the car's exit (the driver's door's doorExit, a
+        // DoorExitLogic) is active only while the driver's door is open, so the door is opened
+        // first (the click on it, DoorLogic.Trigger) when needed; once the exit is active its
+        // Trigger runs (off the seat, tweened to the door's exit point). The door's click activates
+        // the exit only when it opens the door with the player sat and the car not in driving mode
+        // (at once, or DoorExitCheck 0.5 s later); a click on a door that is already open closes
+        // it, so an open door without an active exit is closed and opened again. During a border
+        // check the game locks the driver's door (CarLogic.BorderControlState) until the barrier
+        // opens or the fine is asked for; then nothing is clicked.
         static string GetOut()
         {
             RigidbodyController player = null;
             Player.Controller(ref player);
             if (player == null || !Player.IsSat(player.seatObj)) { return "the player does not sit in the car"; }
-            if (player.driving) { return "the player drives; leave driving mode first"; }
+            if (player.driving) { return "the player drives; car drive off first"; }
             CarLogic car = Scene.LogicOf(Scene.CarObject());
             if (car == null) { return "no car"; }
-            DoorExitLogic exit = null;
-            foreach (DoorExitLogic e in car.transform.root.GetComponentsInChildren<DoorExitLogic>(true))
+            DoorLogic door = car.leftDoor == null ? null : car.leftDoor.GetComponentInChildren<DoorLogic>();
+            DoorExitLogic exit = door != null && door.doorExit != null ? door.doorExit.GetComponent(typeof(DoorExitLogic)) as DoorExitLogic : null;
+            if (exit == null)
             {
-                if (exit == null || e.seatObj == player.seatObj) { exit = e; }
+                foreach (DoorExitLogic e in car.transform.root.GetComponentsInChildren<DoorExitLogic>(true))
+                {
+                    if (exit == null || e.seatObj == player.seatObj) { exit = e; }
+                }
             }
             if (exit == null) { return "no door exit in the car"; }
+            if (exit.gameObject.activeInHierarchy)
+            {
+                exit.Trigger();
+                return "getting out at " + exit.name;
+            }
+            if (door == null) { return "no driver's door"; }
+            if (door.isLocked) { return "the driver's door is locked (border check; it opens with the barrier or the fine)"; }
             if (DevConsole.Instance == null) { return "no console object"; }
-            DevConsole.Instance.StartCoroutine(GetOutThroughDoor(car, exit));
-            return exit.gameObject.activeInHierarchy ? "getting out" : "opening the driver's door, then getting out";
+            DevConsole.Instance.StartCoroutine(GetOutThroughDoor(car, door, exit));
+            return door.open ? "closing and opening the driver's door, then getting out" : "opening the driver's door, then getting out";
         }
 
-        static System.Collections.IEnumerator GetOutThroughDoor(CarLogic car, DoorExitLogic exit)
+        static System.Collections.IEnumerator GetOutThroughDoor(CarLogic car, DoorLogic door, DoorExitLogic exit)
         {
+            if (door.open)
+            {
+                door.gameObject.SendMessage("Trigger", SendMessageOptions.DontRequireReceiver);
+                float closed = Time.realtimeSinceStartup + 2f;
+                while (door.open && Time.realtimeSinceStartup < closed) { yield return null; }
+                // The close tween runs 0.3 s; the next click before its end would start the open
+                // tween against it.
+                yield return new WaitForSeconds(0.5f);
+            }
+            door.gameObject.SendMessage("Trigger", SendMessageOptions.DontRequireReceiver);
+            float until = Time.realtimeSinceStartup + 3f;
+            while (!exit.gameObject.activeInHierarchy && Time.realtimeSinceStartup < until) { yield return null; }
             if (!exit.gameObject.activeInHierarchy)
             {
-                DoorLogic door = car.leftDoor == null ? null : car.leftDoor.GetComponentInChildren<DoorLogic>();
-                if (door == null) { DevConsole.Instance.Report("getout: no driver's door"); yield break; }
-                door.gameObject.SendMessage("Trigger", SendMessageOptions.DontRequireReceiver);
-                float until = Time.realtimeSinceStartup + 3f;
-                while (!exit.gameObject.activeInHierarchy && Time.realtimeSinceStartup < until) { yield return null; }
-                if (!exit.gameObject.activeInHierarchy) { DevConsole.Instance.Report("getout: the exit did not become active with the door open"); yield break; }
-                // Start (which finds the camera) runs before the first Update of the activated exit.
-                yield return null;
+                SeatLogic seat = door.carSeat == null ? null : door.carSeat.GetComponent(typeof(SeatLogic)) as SeatLogic;
+                DevConsole.Instance.Report("getout: the exit did not become active (door " + (door.open ? "open" : "closed") + (door.isLocked ? ", locked" : "")
+                    + (door.isBroken ? ", broken" : "") + ", car driving " + car.isDriving + ", seat sat " + (seat != null && seat.isSat) + ")");
+                yield break;
             }
+            // Start (which finds the camera) runs before the first Update of the activated exit.
+            yield return null;
             exit.Trigger();
             DevConsole.Instance.Report("getout: out at " + exit.name);
+        }
+
+        // "car drive off": out of driving mode as the player leaves it, with a click on the steering
+        // wheel while driving (WheelLogic.Trigger with the handbrake lever at 1 calls DrivingStop and
+        // the uncle's HandBrakeCarStopped).
+        static string DriveOff()
+        {
+            CarLogic car = Scene.LogicOf(Scene.CarObject());
+            WheelLogic wheel = SteeringWheel.Of(car);
+            if (wheel == null || car == null) { return "no steering wheel"; }
+            RigidbodyController player = null;
+            Player.Controller(ref player);
+            if (player == null || !player.driving) { return "not in driving mode"; }
+            if (car.preventHandBrake) { return "handbrake blocked"; }
+            SteeringWheel.Click(wheel);
+            return "driving mode off";
         }
 
         // A click on the steering wheel (driving mode), refused for the same reasons as the game's.
@@ -1977,18 +2025,38 @@ namespace NorasJalopyMods
             return sb.Length > 0 ? sb.ToString() : "no border posts";
         }
 
-        // The border onwards of this town: BorderLogic objects with isReturnBorder are met on the way
-        // home. note lists what was found.
+        // The border onwards of this town (the posts without isReturnBorder), or null.
         internal static BorderLogic OnwardBorder(out string note)
         {
+            return TownBorder(false, out note);
+        }
+
+        // The homebound border post of this town (BorderLogic.isReturnBorder), or null.
+        internal static BorderLogic ReturnBorder(out string note)
+        {
+            return TownBorder(true, out note);
+        }
+
+        // The post of the wanted kind nearest to the player (else the car): once a route is made the
+        // next town is loaded too, with posts of its own, and the order of FindObjectsOfType says
+        // nothing about which town a post belongs to. note lists what was found.
+        static BorderLogic TownBorder(bool homebound, out string note)
+        {
+            RigidbodyController player = null;
+            Player.Controller(ref player);
+            GameObject carObject = Scene.CarObject();
+            Vector3? from = player != null ? player.transform.position : carObject != null ? carObject.transform.position : (Vector3?)null;
             BorderLogic pick = null;
+            float best = float.MaxValue;
             int count = 0;
             foreach (BorderLogic b in UnityEngine.Object.FindObjectsOfType(typeof(BorderLogic)))
             {
                 count++;
-                if (pick == null || (pick.isReturnBorder && !b.isReturnBorder)) { pick = b; }
+                if (b.isReturnBorder != homebound) { continue; }
+                float d = from.HasValue ? (b.transform.position - from.Value).sqrMagnitude : 0f;
+                if (pick == null || d < best) { pick = b; best = d; }
             }
-            note = pick == null ? "" : ", border " + pick.name + (pick.isReturnBorder ? " (return)" : "") + " of " + count;
+            note = pick == null ? "" : ", border " + pick.name + (homebound ? " (return)" : "") + " of " + count;
             return pick;
         }
 

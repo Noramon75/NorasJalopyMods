@@ -165,8 +165,10 @@ namespace NorasJalopyMods
             if (a.Length == 4 && a[1].ToLowerInvariant() == "drop") { return Drop(car, a[2], a[3]); }
             if (a.Length == 3 && a[1].ToLowerInvariant() == "xray") { return Xray(car, a[2].ToLowerInvariant() == "on"); }
             if (a.Length == 2 && a[1].ToLowerInvariant() == "physics") { return PhysicsReport(car); }
+            if (a.Length >= 4 && a[1].ToLowerInvariant() == "near" && a[2].ToLowerInvariant() == "show" && a[3].ToLowerInvariant() == "follow") { return a.Length <= 5 ? DevColliders.Follow(a.Length == 5 ? a[4] : null) : DevHelp.Usage("car near"); }
             if (a.Length >= 3 && a[1].ToLowerInvariant() == "near" && a[2].ToLowerInvariant() == "show") { return NearShow(car, a.Length == 4 ? a[3] : null); }
-            if (a.Length == 3 && a[1].ToLowerInvariant() == "near" && a[2].ToLowerInvariant() == "hide") { return ColliderPaint.Clear() + " painted collider(s) cleared"; }
+            if (a.Length == 3 && a[1].ToLowerInvariant() == "near" && a[2].ToLowerInvariant() == "hide") { return (ColliderPaint.Clear() + DevColliders.Clear()) + " painted collider(s) cleared"; }
+            if (a.Length >= 4 && a[1].ToLowerInvariant() == "near" && a[2].ToLowerInvariant() == "note") { return DevColliders.Note(string.Join(" ", a, 3, a.Length - 3)); }
             if (a.Length >= 2 && a.Length <= 3 && a[1].ToLowerInvariant() == "near") { return Near(car, a.Length == 3 ? a[2] : null); }
             if (a.Length == 3 && a[1].ToLowerInvariant() == "roll") { return Roll(car, a[2]); }
             if (a.Length == 4 && a[1].ToLowerInvariant() == "tyres") { return OneTyre(perf, a[2], a[3]); }
