@@ -140,6 +140,7 @@ namespace NorasJalopyMods
 
         static void Rearm(BorderLogic border, Post post, Director director, RouteGenerator route, Who who, Edge edge)
         {
+            StopSearch(border);
             post.lastWho = who;
             post.lastEdge = edge;
             post.rearms++;
@@ -160,6 +161,28 @@ namespace NorasJalopyMods
             post.restartPending = true;
             Log(Level.Info, "Border zone: " + (who == Who.Car ? "the car" : "the player") + " left " + border.name + " by the "
                 + edge.ToString().ToLowerInvariant() + " edge, the barrier closes and the check starts again");
+        }
+
+        // A search still running when the post is re-armed (one that IgnoreArrival did not catch,
+        // or the walk to the boot) would end in NoSearch, whose OpenGate opens the barrier again and
+        // marks the post crossed before the restarted check.
+        static void StopSearch(BorderLogic border)
+        {
+            border.StopCoroutine("GuardToBoot");
+            border.StopCoroutine("BannedGoodsSearch");
+            border.StopCoroutine("NoSearch");
+        }
+
+        // GuardArrivedAtBoot after the check (the post crossed): skipped. After a search without
+        // goods the guard's target stays at the car's boot (CarLogic.bootStandingLoc), and when the
+        // car moves under him (a door opened or shut shakes it) he walks into the boot's trigger
+        // again; the game then searches the boot a second time and ends in NoSearch and OpenGate,
+        // which lands after a re-arm and opens the barrier on its own.
+        internal static bool IgnoreArrival(BorderLogic border)
+        {
+            if (!on.On || border == null || !border.borderCrossed || Of(border) == null) { return false; }
+            Log(Level.Debug, "Border zone: the guard of " + border.name + " reached the boot again after the check, no second search");
+            return true;
         }
 
         // The guard back to his place, as the game's fine branches send him (Animator

@@ -6,7 +6,7 @@ namespace NorasJalopyMods
     // BorderLogic.ReadThroughPapers rolls between no search (StartCoroutine("NoSearch")), the boot
     // search (searchState 1), and the crate search (searchState 2, single slots only, no baskets).
     // With the mod on, each "NoSearch" of that roll goes through Coroutine and becomes
-    // "GuardToBoot", and Arrived (prefix of GuardArrivedAtBoot) sets searchState 1, so every check
+    // "GuardToBoot", and Arrived (from the prefix BorderGuardArrived of GuardArrivedAtBoot) sets searchState 1, so every check
     // is the boot search, which covers the boot, the roof rack, and the baskets. A search without
     // goods still ends in NoSearch, which charges the driving fine and opens the gate.
     public static class BigBorderAlwaysSearch
@@ -23,7 +23,8 @@ namespace NorasJalopyMods
             return Search;
         }
 
-        // Start of BorderLogic.GuardArrivedAtBoot: the boot search, whatever the roll chose.
+        // Start of BorderLogic.GuardArrivedAtBoot (through BorderGuardArrived): the boot search,
+        // whatever the roll chose.
         public static void Arrived(BorderLogic border)
         {
             if (!on.On || (object)border == null || border.searchState == 1) { return; }

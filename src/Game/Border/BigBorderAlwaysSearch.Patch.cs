@@ -13,7 +13,6 @@ namespace NorasJalopyMods.Core
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {
             ["BorderAlwaysSearch.Roll"] = 3,
-            ["BorderAlwaysSearch.Arrived"] = 1,
         };
 
         internal static void Patch(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
@@ -26,8 +25,7 @@ namespace NorasJalopyMods.Core
             var sites = moveNext.Body.Instructions.Where(i => i.OpCode == OpCodes.Ldstr && (string)i.Operand == "NoSearch").ToList();
             foreach (var ins in sites) { il.InsertAfter(ins, il.Create(OpCodes.Call, coroutine)); }
             counts["BorderAlwaysSearch.Roll"] = sites.Count;
-            // Prefix BigBorderAlwaysSearch.Arrived(this) in BorderLogic.GuardArrivedAtBoot.
-            counts["BorderAlwaysSearch.Arrived"] = Prefix(module, "BorderLogic", "GuardArrivedAtBoot", refs.Get("BigBorderAlwaysSearch", "Arrived"));
+            // The prefix of BorderLogic.GuardArrivedAtBoot is the shared hook BorderGuardArrived.
         }
     }
 }
