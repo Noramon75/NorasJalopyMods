@@ -3,13 +3,15 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Prefix of BorderLogic.OpenGate: Automatic route selection and World info.
+    // Prefix of BorderLogic.OpenGate: Always searched at the border, Automatic route selection, and World info.
     public static class BorderOpenGate
     {
         // Start of BorderLogic.OpenGate: without a selected route the first one on the map is chosen,
         // then the original runs and opens the gate at once.
         public static void EnsureRoute(BorderLogic border)
         {
+            try { BigBorderAlwaysSearch.GateOpening(border); }
+            catch (Exception e) { Log(Level.Error, "Always searched at the border: " + e.Message); }
             if (!QolAutoRoute.Route && !QolInfoText.Enabled) { return; }
             try
             {

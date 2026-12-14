@@ -70,6 +70,7 @@ Source: `src/Game/Border/BigBorderAlwaysSearch.cs`, `src/Game/Border/BigBorderAl
 
 - Every check, outbound and homebound, is the boot search (`searchState` 1): in the roll of `ReadThroughPapers` each `StartCoroutine("NoSearch")` starts `GuardToBoot` instead, and at the boot `GuardArrivedAtBoot` finds `searchState` set to 1 whatever the roll chose. The boot search covers the boot, the roof rack, and the baskets; the crate search (single slots only) is never used.
 - A search without goods ends in `NoSearch` as in the game, which charges a driving fine and opens the gate; found goods are fined and removed as usual.
+- The game sends the guard back to his place only in the fine branches (`BannedGoodsFound`, `StolenGoodsFound`, `StolenAndBannedGoodsFound`, `DrivingFine`); after a search without goods his `AIFollow.target` stays the car's `bootStandingLoc`, so he stands behind the car and blocks it reversing. With the mod on, the prefix of `OpenGate` (`BorderOpenGate`) sends a guard whose target is the boot back to `guardPostNode` (debug line `Always searched at the border: the guard of ... walks back to his place`).
 - Bootlegger: `WineAchievementCheck` counts the wine only on the no-search path, and after a search the guard has taken it, so the achievement cannot be earned.
 - With debug messages on, the lines start with `Always searched at the border:`.
 

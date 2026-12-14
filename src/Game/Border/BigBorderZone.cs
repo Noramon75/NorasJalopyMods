@@ -156,7 +156,7 @@ namespace NorasJalopyMods
             post.tookOpen = false;
             UncleLogic uncle = Scene.Uncle();
             if (uncle != null) { uncle.restrictTalk = false; }
-            GuardToPost(border);
+            HelperBorderGuard.ToPost(border, "Border zone");
             post.closePending = true;
             post.restartPending = true;
             Log(Level.Info, "Border zone: " + (who == Who.Car ? "the car" : "the player") + " left " + border.name + " by the "
@@ -183,23 +183,6 @@ namespace NorasJalopyMods
             if (!on.On || border == null || !border.borderCrossed || Of(border) == null) { return false; }
             Log(Level.Debug, "Border zone: the guard of " + border.name + " reached the boot again after the check, no second search");
             return true;
-        }
-
-        // The guard back to his place, as the game's fine branches send him (Animator
-        // forceStandStill off, AIFollow.target guardPostNode). After a search without goods the game
-        // leaves his target at the car's boot (CarLogic.bootStandingLoc), and he notices his arrival
-        // there only by walking into the boot's trigger (BootNavRelay.OnTriggerEnter ->
-        // GuardArrivedAtBoot): a guard still standing in it when the check starts again never
-        // arrives, and the check hangs.
-        static void GuardToPost(BorderLogic border)
-        {
-            if (border.searchGuard == null || border.guardPostNode == null) { return; }
-            AIFollow follow = border.searchGuard.GetComponent(typeof(AIFollow)) as AIFollow;
-            if (follow == null) { return; }
-            Animator animator = border.searchGuard.GetComponent(typeof(Animator)) as Animator;
-            if (animator != null) { animator.SetBool("forceStandStill", false); }
-            follow.target = border.guardPostNode;
-            Log(Level.Debug, "Border zone: the guard of " + border.name + " walks back to his place");
         }
 
         // The barrier closes once no part of the car is near the gate.
