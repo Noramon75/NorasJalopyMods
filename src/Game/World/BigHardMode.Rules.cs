@@ -40,7 +40,7 @@ namespace NorasJalopyMods
         // the debug console build).
         internal static readonly string[] RequiredKeys =
         {
-            ModKeys.RealisticOil, ModKeys.AutobahnTraffic, ModKeys.MoneyCents, ModKeys.NarrowTrade, ModKeys.PartPrices,
+            ModKeys.RealisticOil, ModKeys.AutobahnTraffic, ModKeys.MoneyCents, ModKeys.NarrowTrade, ModKeys.PartPrices, ModKeys.StableMotelPrices,
             ModKeys.BorderAlwaysSearch, ModKeys.BorderGroundSearch, ModKeys.BorderBarrierSpeed, ModKeys.BorderCloseBehind, ModKeys.BorderZone,
         };
 

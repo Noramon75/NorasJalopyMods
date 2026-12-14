@@ -154,6 +154,7 @@ namespace NorasJalopyMods.Core
             BigBorderBarrierSpeedPatch.Patch,
             BorderSearchDonePatch.Patch,
             FixMotelSignPatch.Patch,
+            QolStableMotelPricesPatch.Patch,
         };
 
         // Expected number of sites per count key in game 1.0; any other count aborts the patch.
@@ -274,7 +275,8 @@ namespace NorasJalopyMods.Core
             BigBorderAlwaysSearchPatch.Counts,
             BigBorderBarrierSpeedPatch.Counts,
             BorderSearchDonePatch.Counts,
-            FixMotelSignPatch.Counts);
+            FixMotelSignPatch.Counts,
+            QolStableMotelPricesPatch.Counts);
 
         static Dictionary<string, int> Collect(params Dictionary<string, int>[] parts)
         {
