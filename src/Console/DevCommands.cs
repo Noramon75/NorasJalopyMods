@@ -520,6 +520,7 @@ namespace NorasJalopyMods
             {
                 if (player == null) { return "no player"; }
                 if (player.driving || Player.IsSat(player.seatObj)) { return "the player sits in the car; player getout first"; }
+                if (!DevAwait.InControl(player)) { return "the player is still getting out (the exit tween would undo the move); await out first"; }
                 string ground;
                 target = OnGround(target, player.transform, 1f, carBody == null ? null : carBody.transform, out ground);
                 Move(player.transform, player.rigidbody, target);

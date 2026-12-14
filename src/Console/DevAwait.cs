@@ -26,7 +26,8 @@ namespace NorasJalopyMods
     //   barrier         the barrier of the post nearest the car stands open (borderCrossed, the gate at gatePos[1])
     //   barrier-closed  every barrier stands closed (the gate at gatePos[0])
     //   still           the car stands (below 0.5 km/h)
-    //   driving / seated / out   the player is in driving mode / sits in the car / is out of it
+    //   driving / seated / out   the player is in driving mode / sits in the car / is out of it and in
+    //                   control again (the game's exit tween has ended)
     internal static class DevAwait
     {
         internal const string Usage = "await <state> [seconds] | await said <key> [seconds]";
@@ -111,7 +112,15 @@ namespace NorasJalopyMods
             Player.Controller(ref player);
             if (player == null) { return false; }
             bool sat = player.driving || Player.IsSat(player.seatObj);
-            return state == "driving" ? player.driving : state == "seated" ? sat : !sat;
+            return state == "driving" ? player.driving : state == "seated" ? sat : !sat && InControl(player);
+        }
+
+        // Out of the car and in control again: DoorExitLogic.Trigger makes the player's rigidbody
+        // kinematic and tweens him to the exit, and RestoreControl turns it back once the tween has
+        // ended. A teleport before that is undone by the running tween.
+        internal static bool InControl(RigidbodyController player)
+        {
+            return player.rigidbody == null || !player.rigidbody.isKinematic;
         }
 
         static bool AnyPost(Func<BorderLogic, bool> test)

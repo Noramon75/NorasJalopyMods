@@ -556,7 +556,7 @@ namespace NorasJalopyMods
                 "  barrier-closed  every barrier stands closed",
                 "  still           the car stands (below 0.5 km/h)",
                 "  driving         the player is in driving mode",
-                "  seated, out     the player sits in the car, is out of it"),
+                "  seated, out     the player sits in the car, is out of it and in control (exit tween ended)"),
             new Entry("pad", "pad dpad left|right | pad click | pad mode [n]", "stands in for a gamepad at the pad fixes' reads",
                 "dpad: holds the D-pad axis for 0.1 s (one item switch); click: the next read of the pad's click button within 2 s is a press;",
                 "mode: shows or sets mainMenu.padInput (0 keyboard and mouse, 1 gamepad). Only the reads that go through PadInput see it."),
