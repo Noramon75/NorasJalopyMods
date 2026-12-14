@@ -420,6 +420,7 @@ namespace NorasJalopyMods
             FixBerlinWallInfo.Info,
             FixEconomyState6Info.Info,
             FixBannedGoodsInfo.Info,
+            FixMotelSignInfo.Info,
             QolAutoDialogsInfo.Info,
             QolNoDialogsInfo.Infos[0],
             QolNoDialogsInfo.Infos[1],

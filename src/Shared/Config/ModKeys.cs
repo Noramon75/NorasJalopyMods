@@ -93,6 +93,7 @@ namespace NorasJalopyMods
         public const string EconomyState6Fix = "EconomyState6Fix";
         public const string BannedGoodsFix = "BannedGoodsFix";
         public const string BootleggerRoofFix = "BootleggerRoofFix";
+        public const string MotelSignFix = "MotelSignFix";
         public const string AutoDialogs = "AutoDialogs";
         public const string NoDialogsUncle = "NoDialogs.Uncle";
         public const string NoDialogsReception = "NoDialogs.Reception";
