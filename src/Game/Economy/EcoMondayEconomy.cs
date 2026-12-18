@@ -15,7 +15,8 @@ namespace NorasJalopyMods
     // always loaded; a new game has deleted the key and still rolls. NewDay sits where the game
     // counts a day: the night in a bed (BedLogic) and mainMenu.ReloadLevel1 (started by RestartDemo,
     // before its save at home), so the roll of a Monday is saved with that day. The pause menu's
-    // "Return home" (SaveAndReturnHome alone) counts no day, so it keeps the state.
+    // "Return home" (SaveAndReturnHome alone) counts no day in the game; Fix: Returning home takes
+    // no time adds its days through NewDay.
     //
     // Hard mode drives the same mechanism with its own period (BigHardMode.RotationDays: every 5
     // days in Hard, every 3 in Hard+, from day 1) and wins over the mod's Mondays. The states drawn
@@ -82,7 +83,7 @@ namespace NorasJalopyMods
                 var frame = new System.Diagnostics.StackTrace().GetFrame(2);
                 Type t = frame != null && frame.GetMethod() != null ? frame.GetMethod().DeclaringType : null;
                 while (t != null && t.DeclaringType != null) { t = t.DeclaringType; }
-                return t == null ? "unknown" : t.Name == "BedLogic" ? "night in a bed" : t.Name == "mainMenu" ? "mainMenu.ReloadLevel1" : t.Name;
+                return t == null ? "unknown" : t.Name == "BedLogic" ? "night in a bed" : t.Name == "mainMenu" ? "mainMenu.ReloadLevel1" : t.Name == "FixReturnHome" ? "return home" : t.Name;
             }
             catch (Exception e) { return e.GetType().Name; }
         }

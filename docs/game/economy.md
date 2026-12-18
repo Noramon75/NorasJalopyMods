@@ -161,6 +161,24 @@ Behavior:
 
 Patch sites (game 1.0): in the start coroutine of `RouteGenerator`, the read of `routeLevel` in `ES2.Exists("economyState") && routeLevel != 0` is followed by `EcoMondayEconomy.LoadLevel` (1); in `BedLogic.Trigger` and `mainMenu.ReloadLevel1`, the new value of `daysPassed + 1` passes `EcoMondayEconomy.NewDay` before it is stored (2).
 
+## Fix: Returning home takes no time
+
+Source: `src/Game/Economy/FixReturnHome.cs`, `src/Game/Economy/FixReturnHome.Rules.cs`, `src/Game/Economy/FixReturnHome.Patch.cs`, `src/Game/Economy/FixReturnHome.Info.cs`.
+
+One of the bundled fixes (Fix > Economy, items, and motel), key `ReturnHomeFix`. Game behavior behind it, from the code of game 1.0:
+
+- The pause menu's "Return home" calls `mainMenu.SaveAndReturnHome`: `SaveData(3)` (which saves `daysPassed` and `economyState` with everything else, then `routeLevel` 0 and deletes `hubSpawn.txt`), the reset of the There-and-back achievement progress, and a reload of the game scene at home. No day is counted, so the day counter stays and nothing that follows it (the weekday, [Economy changes on Mondays](#economy-changes-on-mondays), Hard mode's rotation) moves, however far the player had come.
+- The game's own economy roll happens at every start of the game scene at home (see above); only with Economy changes on Mondays or Hard mode, which keep the saved state at home, does the economy depend on the day counter alone.
+- `RouteGenerator.routeLevel` is the town a leg starts from; the leg goes to `routeLevel + 1` on the way out and `routeLevel - 1` on the way home (`drivingTowardsHome`, [route.md](route.md)).
+
+With the fix:
+
+- A prefix of `SaveAndReturnHome` adds days to `Director.daysPassed`: half a day per town from Berlin, rounded up (`FixReturnHomeRules`): Berlin 0, Dresden and Sturovo 1, Letenye and Dubrovnik 2, Malko Tarnovo and Istanbul 3. The town counts where the player is: the area of a spawned town or of home (`QolInfoText.TownArea`, as the Region line of World info) that holds the player; on the road between two towns the destination of the leg counts.
+- Each added day passes `EcoMondayEconomy.NewDay` as a night does, one value at a time, so every change day among them (Mondays with Economy changes on Mondays, every few days with Hard mode) rolls the state; `SaveData(3)` saves days and state together right afterwards. With both off nothing rolls, as for a night, and the game's own roll at home applies.
+- `mainMenu.ReloadLevel1` (started by `RestartDemo`) counts its own day and calls `SaveAndReturnHome`; a prefix of `RestartDemo` sets a flag so that call adds nothing.
+
+Patch sites (game 1.0): prefix `FixReturnHome.Home(this)` in `mainMenu.SaveAndReturnHome` and prefix `FixReturnHome.Restart(this)` in `mainMenu.RestartDemo` (2).
+
 ## Fix: Money after quick purchases
 
 Source: `src/Game/Economy/FixWalletDelay.cs`, `src/Game/Economy/FixWalletDelay.Patch.cs`.

@@ -427,6 +427,7 @@ namespace NorasJalopyMods
             FixMenuClicksInfo.Info,
             FixUncleHeadInfo.Info,
             FixUncleCrashInfo.Info,
+            FixReturnHomeInfo.Info,
             QolAutoDialogsInfo.Info,
             QolNoDialogsInfo.Infos[0],
             QolNoDialogsInfo.Infos[1],
