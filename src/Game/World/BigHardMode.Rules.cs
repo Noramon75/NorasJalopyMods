@@ -248,6 +248,9 @@ namespace NorasJalopyMods
         // (full repair): with level 2 or more fitted it offers no tool rack at all.
         internal static bool ToolRackOffered(int level, int rackLevel) => level < LevelHardPlus || rackLevel < 2;
 
+        // Whether the Laika dealer offers the extra "Digital Dash-Display": not in Hard+.
+        internal static bool DashOffered(int level) => level < LevelHardPlus;
+
         // Share of the trade goods the game rolls for a shop.
         internal static float TradeGoodsShare(int level) => Pick(level, 1f, 0.75f, 0.5f);
 

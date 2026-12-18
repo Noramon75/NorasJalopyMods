@@ -337,6 +337,15 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Theory]
+        [InlineData(Off, true)]
+        [InlineData(Hard, true)]
+        [InlineData(HardPlus, false)]
+        public void Digital_dash_offered(int level, bool offered)
+        {
+            Assert.Equal(offered, BigHardModeRules.DashOffered(level));
+        }
+
+        [Theory]
         [InlineData(Off, 1f, 1f)]
         [InlineData(Hard, 0.75f, 1f)]
         [InlineData(HardPlus, 0.5f, 1.5f)]

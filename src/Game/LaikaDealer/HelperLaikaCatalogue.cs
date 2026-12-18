@@ -15,12 +15,13 @@ namespace NorasJalopyMods
     // slots exactly like the game fills the first ones. The page has seven slots (Icon1..Icon7),
     // so seven is the maximum for both lists. docs/game/laika-dealer.md. Used by All
     // extras in every Laika shop, More paints and decals, Can't buy extras twice, and Hard+'s tool
-    // rack limit (hook CataloguePage).
+    // rack and digital dash limits (hook CataloguePage).
     public static class HelperLaikaCatalogue
     {
         internal const int Slots = 7;
         const int GameExtras = 3;
         internal const string ToolRack = "Upgrade06_ToolRack";
+        const int DigitalDashId = 3;
         // Per page (instance id): how many of the first three extra slots hold a real offer; the
         // rest only pad the game's three-entry lists and are hidden in ExtrasGo.
         static readonly Dictionary<int, int> realExtras = new Dictionary<int, int>();
@@ -77,15 +78,26 @@ namespace NorasJalopyMods
         }
 
         // An extra the page does not offer: installed already (Can't buy extras twice), or the tool
-        // rack Hard+ withholds. The game's SelectExtras has already put the next level's prefab
+        // rack and the digital dash Hard+ withholds. The game's SelectExtras has already put the next level's prefab
         // (prefabExtrasUpgradeLvls) in place of the base tool rack, so those count as the tool rack.
         [MethodImpl(MethodImplOptions.NoInlining)]
         static bool Withheld(EngineComponentsCataloguePage page, GameObject prefab, ExtraUpgrades upgrades, CarPerformance performance, bool once, bool rack)
         {
             if (once && QolNoDoubleExtras.Owned(prefab, upgrades, performance)) { return true; }
-            if (!rack || prefab == null || upgrades == null) { return false; }
+            if (!rack || prefab == null) { return false; }
+            if (IsDigitalDash(prefab) && !BigHardModeRules.DashOffered(BigHardMode.HardLevel)) { return true; }
+            if (upgrades == null) { return false; }
             bool toolRack = prefab.transform.name == ToolRack || (page.prefabExtrasUpgradeLvls != null && page.prefabExtrasUpgradeLvls.Contains(prefab));
             return toolRack && !BigHardModeRules.ToolRackOffered(BigHardMode.HardLevel, upgrades.toolRackInstalled ? upgrades.toolRackLevel : 0);
+        }
+
+        // The digital dash extra: the prefab whose ExtraComponent.componentID is 3, the number the game's
+        // fitting code uses (ExtraComponent.ActionPart2 calls the dash's Fitted method).
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static bool IsDigitalDash(GameObject prefab)
+        {
+            ExtraComponent extra = prefab.GetComponent(typeof(ExtraComponent)) as ExtraComponent;
+            return extra != null && extra.componentID == DigitalDashId;
         }
 
         // Same substitution as the game (level 1 -> upgrade to level 2, level 2 -> level 3; at level
