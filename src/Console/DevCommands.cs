@@ -98,6 +98,7 @@ namespace NorasJalopyMods
                 case "book": return Book(Shift(a));
                 case "books": return Books();
                 case "cockpit": return Cockpit(a.Length > 2 ? a[2].ToLowerInvariant() : "");
+                case "glide": return DevGlide.Run(Shift(a));
                 case "drive": return a.Length > 2 && a[2].ToLowerInvariant() == "off" ? DriveOff() : Drive();
                 case "view": return View(a.Length > 2 ? a[2].ToLowerInvariant() : "");
                 case "speed": return DevCar.Speed(Shift(a));
@@ -136,6 +137,7 @@ namespace NorasJalopyMods
                 case "kitline": return KitLine(Shift(a));
                 case "newspaper": return Newspaper(Shift(a));
                 case "borderzone": return DevBorderZone.Run(Shift(a));
+                case "borderbox": return DevBorderZone.Box(Shift(a));
                 case "doors": return DevWorld.Doors();
                 case "guests": return Guests();
                 case "gates": return DevGates.Gates();
@@ -459,6 +461,31 @@ namespace NorasJalopyMods
                 if (trigger != null) { target.y = trigger.bounds.min.y + 0.5f; }
                 note += ", booth face " + booth.ToString("0.00", CultureInfo.InvariantCulture) + " right of the window (" + faceName + ")";
 
+            }
+            else if (to == "borderbox")
+            {
+                // A place on the zone box's middle line of the post's boxes (HelperBorderBoxes), from the
+                // post's own data: the zone box starts at the booth's window plane, so the place never lies in the booth.
+                // <where> is a distance along the driving direction from the gate: inside (1 m inside the
+                // zone box's rear edge), behind (2 m outside it), farbehind (10 m outside it), window,
+                // gate, ahead (2 m beyond the zone box's far edge). The player faces the driving direction.
+                string where = a.Length >= 4 ? a[3].ToLowerInvariant() : "";
+                // The post is the one nearest the player, onward or homebound.
+                BorderLogic post = DevBorderZone.Nearest();
+                if (post == null) { return "no border post here"; }
+                HelperBorderBoxes.Frame frame = HelperBorderBoxes.Of(post);
+                if (frame == null) { return "the border post has no gate"; }
+                note = ", post " + frame.key;
+                float along;
+                if (!DevBorderZone.PlaceAlong(frame, where, out along)) { return DevHelp.Usage("pos set"); }
+                Vector3 onwards = new Vector3(frame.nx, 0f, frame.nz);
+                Vector3 left = new Vector3(-frame.nz, 0f, frame.nx);
+                target = new Vector3(frame.gx, frame.gy, frame.gz) + onwards * along + left * DevBorderZone.LaneMiddle(frame);
+                Collider trigger = post.collider != null && post.collider.isTrigger ? post.collider : null;
+                if (trigger != null) { target.y = trigger.bounds.min.y + 0.5f; }
+                heading = Quaternion.LookRotation(onwards, Vector3.up);
+                face = target + onwards * 10f;
+                note += ", " + where + " " + (along / 2.5f).ToString("0.0", CultureInfo.InvariantCulture) + " m along the driving direction from the gate";
             }
             else if ((to == "segment" && a.Length >= 4) || (to == "dirt" && DirtSegment() > 0))
             {

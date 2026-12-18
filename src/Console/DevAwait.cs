@@ -26,12 +26,13 @@ namespace NorasJalopyMods
     //   barrier         the barrier of the post nearest the car stands open (borderCrossed, the gate at gatePos[1])
     //   barrier-closed  every barrier stands closed (the gate at gatePos[0])
     //   still           the car stands (below 0.5 km/h)
+    //   glided          no car glide runs (car glide)
     //   driving / seated / out   the player is in driving mode / sits in the car / is out of it and in
     //                   control again (the game's exit tween has ended)
     internal static class DevAwait
     {
         internal const string Usage = "await <state> [seconds] | await said <key> [seconds]";
-        internal static readonly string[] States = { "check", "papers", "fine", "quiet", "said", "outcome", "barrier", "barrier-closed", "still", "driving", "seated", "out" };
+        internal static readonly string[] States = { "check", "papers", "fine", "quiet", "said", "outcome", "barrier", "barrier-closed", "still", "driving", "seated", "out", "glided" };
         const float DefaultSeconds = 30f, MaxSeconds = 600f;
         // The gate's distance from its end place that counts as there (the tween takes 5 s).
         const float GateThere = 0.05f;
@@ -102,6 +103,7 @@ namespace NorasJalopyMods
                     // earlier check (outbound barriers stay open after the car has passed).
                     BorderLogic post = PostAtCar();
                     return post != null && post.borderCrossed && GateAt(post, 1);
+                case "glided": return !DevGlide.Running;
                 case "barrier-closed": return !AnyPost(b => !GateAt(b, 0));
                 case "still":
                     CarLogic car = Scene.LogicOf(Scene.CarObject());

@@ -20,7 +20,7 @@ namespace NorasJalopyMods
         const int BasketID = 210;
         static readonly ModSwitch on = new ModSwitch(ModKeys.BorderGroundSearch);
 
-        // Per post (instance id): the instance ids of the free items in the radius at the first sight.
+        // Per post (instance id): the instance ids of the free items in the search box at the first sight.
         static readonly Dictionary<int, HashSet<int>> baselines = new Dictionary<int, HashSet<int>>();
 
         internal static bool On { get { return on.On; } }
@@ -32,12 +32,11 @@ namespace NorasJalopyMods
             if (baselines.ContainsKey(id)) { return; }
             var seen = new HashSet<int>();
             DragRigidbody hands = PlayerHands.Get();
-            Vector3 post = border.transform.position;
             foreach (Object o in Object.FindObjectsOfType(typeof(ObjectPickup)))
             {
                 var p = (ObjectPickup)o;
                 if (p.transform.parent != null || (hands != null && PlayerHands.Holds(hands, p.gameObject))) { continue; }
-                if (Near(p.transform.position, post)) { seen.Add(p.GetInstanceID()); }
+                if (Near(p.transform.position, border)) { seen.Add(p.GetInstanceID()); }
             }
             baselines[id] = seen;
             if (seen.Count > 0) { Log(Level.Debug, "Ground search at the border: " + seen.Count + " item(s) lie near " + border.name + " as scenery"); }
@@ -49,7 +48,6 @@ namespace NorasJalopyMods
             HashSet<int> scenery;
             baselines.TryGetValue(border.GetInstanceID(), out scenery);
             DragRigidbody hands = PlayerHands.Get();
-            Vector3 post = border.transform.position;
             int banned = 0, stolen = 0;
             var remove = new List<ObjectPickup>();
             // Basket content already on its way out: BorderRemoveFromInventory clears the slot a frame later.
@@ -61,9 +59,9 @@ namespace NorasJalopyMods
                 bool held = hands != null && PlayerHands.Holds(hands, p.gameObject);
                 bool free = held || p.transform.parent == null;
                 if (!free) { continue; }
-                bool inRadius = Near(p.transform.position, post);
+                bool inBox = Near(p.transform.position, border);
                 bool isScenery = scenery != null && scenery.Contains(p.GetInstanceID());
-                if (p.objectID == BasketID && inRadius && !isScenery)
+                if (p.objectID == BasketID && inBox && !isScenery)
                 {
                     // A free basket's content, as the car search looks into the baskets in the boot.
                     foreach (ObjectPickup inside in BasketContent(p))
@@ -76,7 +74,7 @@ namespace NorasJalopyMods
                         inside.StartCoroutine(inside.BorderRemoveFromInventory());
                     }
                 }
-                BigBorderGroundSearchRules.Find verdict = Classify(p, border, free, inRadius, isScenery);
+                BigBorderGroundSearchRules.Find verdict = Classify(p, border, free, inBox, isScenery);
                 if (verdict == BigBorderGroundSearchRules.Find.Ignore) { continue; }
                 if (p.objectID == BasketID && HoldsOther(p, leaving))
                 {
@@ -100,17 +98,17 @@ namespace NorasJalopyMods
             Log(Level.Info, "Ground search at the border: " + banned + " banned and " + stolen + " stolen item(s) found around " + border.name);
         }
 
-        static BigBorderGroundSearchRules.Find Classify(ObjectPickup p, BorderLogic border, bool free, bool inRadius, bool isScenery)
+        static BigBorderGroundSearchRules.Find Classify(ObjectPickup p, BorderLogic border, bool free, bool inBox, bool isScenery)
         {
             var item = new BigBorderGroundSearchRules.Item
             {
-                Name = p.name, ObjectID = p.objectID, Free = free, InRadius = inRadius, Baseline = isScenery,
+                Name = p.name, ObjectID = p.objectID, Free = free, InBox = inBox, Baseline = isScenery,
                 InEngine = p.isInEngine, InGateLock = p.isInGateLock, BeingRemoved = p.isBeingRemoved, TradeGood = p.isTradeGood,
             };
             // The car search's own reads, with the mods that change them: Hard+'s second banned
             // good and No illegal goods, Ignore stolen goods. Only read where the rule needs them,
             // so their log lines come for the items that count.
-            if (!free || !inRadius || isScenery || p.isInEngine || p.isInGateLock || p.isBeingRemoved || BigBorderGroundSearchRules.IsPersonal(p.name, p.objectID))
+            if (!free || !inBox || isScenery || p.isInEngine || p.isInGateLock || p.isBeingRemoved || BigBorderGroundSearchRules.IsPersonal(p.name, p.objectID))
             {
                 return BigBorderGroundSearchRules.Find.Ignore;
             }
@@ -119,10 +117,20 @@ namespace NorasJalopyMods
             return BigBorderGroundSearchRules.Classify(item);
         }
 
-        static bool Near(Vector3 item, Vector3 post)
+        // The item lies in the post's search box (HelperBorderBoxes.Frame.Search, aligned with the
+        // gate; the square on the world axes while the gate is not known), within
+        // GroundSearchHalfHeight above or below the post.
+        static bool Near(Vector3 item, BorderLogic border)
         {
-            Vector3 d = item - post;
-            return BigBorderGroundSearchRules.InRadius(d.x, d.y, d.z, HelperBorderTuning.GroundSearchRadius);
+            Vector3 d = item - border.transform.position;
+            HelperBorderBoxes.Frame frame = HelperBorderBoxes.Of(border);
+            if (frame == null)
+            {
+                return BigBorderGroundSearchRules.InSearchBox(d.x, d.y, d.z, 0f, 1f, HelperBorderTuning.GroundSearchHalf, HelperBorderTuning.GroundSearchHalfHeight);
+            }
+            if (System.Math.Abs(d.y) > HelperBorderTuning.GroundSearchHalfHeight) { return false; }
+            float[] box = frame.Search;
+            return BigBorderZoneRules.Outside(item.x, item.z, frame.gx, frame.gz, frame.nx, frame.nz, box[0], box[1], box[2], box[3]) == BigBorderZoneRules.Edge.None;
         }
 
         // The items in the slots of a basket (its child 0 holds the basket's InventoryLogic).

@@ -13,7 +13,7 @@ namespace NorasJalopyMods
             public int ObjectID;
             // Lying free in the world (no parent), in the player's hands, or in a basket that is.
             public bool Free;
-            public bool InRadius;
+            public bool InBox;
             // Lying there already when the post was first seen (scenery of the post).
             public bool Baseline;
             public bool InEngine, InGateLock, BeingRemoved;
@@ -37,16 +37,20 @@ namespace NorasJalopyMods
         // somewhere.
         public static Find Classify(Item item)
         {
-            if (!item.Free || !item.InRadius || item.Baseline) { return Find.Ignore; }
+            if (!item.Free || !item.InBox || item.Baseline) { return Find.Ignore; }
             if (item.InEngine || item.InGateLock || item.BeingRemoved || IsPersonal(item.Name, item.ObjectID)) { return Find.Ignore; }
             if (item.TradeGood) { return item.Banned ? Find.Banned : Find.Ignore; }
             return item.Purchased ? Find.Ignore : Find.Stolen;
         }
 
-        // Within radius of the post, compared squared.
-        public static bool InRadius(float dx, float dy, float dz, float radius)
+        // Inside the search box: a square aligned with the gate, centred on the post, reaching
+        // half from it in every direction horizontally and halfHeight up and down. (dx, dy, dz) is
+        // the item's offset from the post, (nx, nz) the gate's driving direction.
+        public static bool InSearchBox(float dx, float dy, float dz, float nx, float nz, float half, float halfHeight)
         {
-            return dx * dx + dy * dy + dz * dz <= radius * radius;
+            float along = dx * nx + dz * nz;
+            float side = dz * nx - dx * nz;
+            return System.Math.Abs(along) <= half && System.Math.Abs(side) <= half && System.Math.Abs(dy) <= halfHeight;
         }
     }
 }

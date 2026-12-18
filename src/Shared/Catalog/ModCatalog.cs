@@ -475,6 +475,7 @@ namespace NorasJalopyMods
             BigBorderBarrierSpeedInfo.Info,
             BigBorderCloseBehindInfo.Info,
             BigBorderZoneInfo.Info,
+            BigBorderBoxesInfo.Info,
             BigHardUnpaidCrowbarInfo.Info,
             BigHardUnpaidJackInfo.Info,
             QolAutobahnTrafficInfo.Info,

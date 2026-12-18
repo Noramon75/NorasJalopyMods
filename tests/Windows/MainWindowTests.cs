@@ -454,7 +454,10 @@ namespace NorasJalopyMods.Windows.Tests
         // The parts of Hard+ (required there, locked in Hard) and of the border control (required in both).
         static readonly string[] HardPlusKeys = { "HardUnpaidCrowbar", "HardUnpaidJack" };
         static List<string> PartKeys => Catalog.Mods.Where(m => m.DebugOnly).Select(m => m.Key).ToList();
-        static List<string> BorderKeys => PartKeys.Except(HardPlusKeys).ToList();
+        // The display of the boxes is usable with Hard mode but not turned on by it.
+        static readonly string[] DisplayKeys = { "BorderBoxes" };
+        static List<string> KeptKeys => PartKeys.Except(DisplayKeys).ToList();
+        static List<string> BorderKeys => KeptKeys.Except(HardPlusKeys).ToList();
 
         // The parts of Hard mode's border control: the release window does not show them, but
         // switches them with Hard mode, so the selection writes them.
@@ -464,7 +467,7 @@ namespace NorasJalopyMods.Windows.Tests
             WithMain((main, all) =>
             {
                 ShowOffScreen(main);
-                Assert.Equal(7, PartKeys.Count);
+                Assert.Equal(8, PartKeys.Count);
                 Assert.DoesNotContain(all.OfType<ToggleSwitch>(), s => s.Tag is ModInfo m && m.DebugOnly);
                 var names = Catalog.Mods.Where(m => m.DebugOnly).Select(m => m.Name).ToList();
                 Assert.DoesNotContain(main.Pages.SelectMany(p => Texts(p.Value)), names.Contains);
@@ -474,7 +477,7 @@ namespace NorasJalopyMods.Windows.Tests
                 wpf.AnswerWith = null;
                 Assert.Single(wpf.Dialogs);
                 wpf.Dialogs.Clear();
-                Assert.All(PartKeys, k => Assert.True(main.Tabs.Boxes[k].Checked, k));
+                Assert.All(KeptKeys, k => Assert.True(main.Tabs.Boxes[k].Checked, k));
                 hard.SelectedIndex = 0;
                 Assert.All(PartKeys, k => Assert.False(main.Tabs.Boxes[k].Checked, k));
             }, devOptions: false);
@@ -502,7 +505,7 @@ namespace NorasJalopyMods.Windows.Tests
                 Assert.All(BorderKeys, k => Assert.True(main.Tabs.Boxes[k].Checked && main.Tabs.Boxes[k].Blocked, k));
                 Assert.All(HardPlusKeys, k => Assert.True(!main.Tabs.Boxes[k].Checked && main.Tabs.Boxes[k].Blocked, k));
                 hard.SelectedIndex = 2;
-                Assert.All(PartKeys, k => Assert.True(main.Tabs.Boxes[k].Checked && main.Tabs.Boxes[k].Blocked, k));
+                Assert.All(KeptKeys, k => Assert.True(main.Tabs.Boxes[k].Checked && main.Tabs.Boxes[k].Blocked, k));
                 hard.SelectedIndex = 1;
                 Assert.All(HardPlusKeys, k => Assert.False(main.Tabs.Boxes[k].Checked, k));
             }, devOptions: true);

@@ -4,12 +4,16 @@ using static NorasJalopyMods.ModLog;
 namespace NorasJalopyMods
 {
     // Prefix of BorderLogic.Update: the scenery of Ground search at the border, the closed place of the barrier, Barrier closes behind the car, Border zone, Drive on after border control,
-    // Automatic passport handover, and Automatic fine payment.
+    // Automatic passport handover, Automatic fine payment, and the display of the boxes (Show border boxes, debug console build).
     public static class BorderUpdate
     {
         // Start of BorderLogic.Update (every frame, every border).
         public static void Tick(BorderLogic border)
         {
+#if DEV_CONSOLE
+            try { DevBorderZone.Draw(border); }
+            catch (Exception e) { Log(Level.Error, "Border boxes: " + e.Message); }
+#endif
             if (BigBorderGroundSearch.On)
             {
                 try { BigBorderGroundSearch.Baseline(border); }

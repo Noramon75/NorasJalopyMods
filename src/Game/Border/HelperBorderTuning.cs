@@ -13,24 +13,31 @@ namespace NorasJalopyMods
         // before the barrier closes (1 m).
         public static float CloseBehindMargin = 2.5f;
 
-        // Ground search at the border: the radius around the post in which the guard finds loose
-        // goods (50 m).
-        public static float GroundSearchRadius = 125f;
+        // Ground search at the border: the search box, a square aligned with the gate and centred
+        // on the post. It reaches GroundSearchHalf from the post in every direction (30 m, so 60 m
+        // by 60 m) and GroundSearchHalfHeight up and down (10 m).
+        public static float GroundSearchHalf = 75f;
+        public static float GroundSearchHalfHeight = 25f;
 
-        // Border zone: the box around a post, aligned with the gate (the driving direction through
-        // it). It reaches ZoneNearEdge before the gate (30 m), ZoneFarEdge beyond it (4 m), and
-        // ZoneHalfWidth to each side (10 m). Its corners stay inside GroundSearchRadius, so goods
-        // fetched from beyond the ground search require leaving the zone.
-        public static float ZoneNearEdge = 75f;
-        public static float ZoneFarEdge = 10f;
-        public static float ZoneHalfWidth = 25f;
+        // Border zone: the zone box of a post, the lane between the booth and the fence. Along the
+        // driving direction it reaches from ZoneBackBehindWindow behind the guard's window (1.8 m,
+        // so a car standing at it is inside) to ZoneFarEdge beyond the gate (1.5 m). Across it
+        // starts at the window's side (the booth's window plane) and reaches ZoneLaneFromWindow
+        // (4.5 m) into the lane, towards the gate's side. A window less than ZoneWindowSideMin
+        // (0.5 m) from the gate's line has no side: the box is then ZoneLaneFromWindow wide and
+        // centred on the gate.
+        public static float ZoneBackBehindWindow = 4.5f;
+        public static float ZoneFarEdge = 3.75f;
+        public static float ZoneLaneFromWindow = 11.25f;
+        public static float ZoneWindowSideMin = 1.25f;
+
+        // Border zone: the lengths (3 m to 10 m) between which a measured barrier arm counts as the
+        // arm, whose axis gives the post's driving direction.
+        public static float ZoneArmMin = 7.5f;
+        public static float ZoneArmMax = 25f;
 
         // Border zone: when a post re-arms, its barrier waits to close until every part of the car
-        // is this far before or beyond the gate (one car length, 4 m), so it never closes onto it.
-        public static float ZoneCloseClearance = 10f;
-
-        // Border zone: how far around the post's trigger the car may be for the restart of a
-        // re-armed check to find it still in the trigger (1 m).
-        public static float ZoneTriggerSlack = 2.5f;
+        // is this far before or beyond the gate (1 m), so it never closes onto it.
+        public static float ZoneCloseClearance = 2.5f;
     }
 }

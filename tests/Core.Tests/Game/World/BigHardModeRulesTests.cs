@@ -235,7 +235,7 @@ namespace NorasJalopyMods.Core.Tests
             ModKeys.BorderAlwaysSearch, ModKeys.BorderGroundSearch, ModKeys.BorderBarrierSpeed, ModKeys.BorderCloseBehind, ModKeys.BorderZone,
         };
 
-        static readonly string[] DebugKeys = BorderKeys.Concat(BigHardModeRules.HardPlusRequiredKeys).ToArray();
+        static readonly string[] DebugKeys = BorderKeys.Concat(BigHardModeRules.HardPlusRequiredKeys).Concat(new[] { ModKeys.BorderBoxes }).ToArray();
 
         // The parts of the border control and of Hard+: mods of their own, usable only with Hard mode, required (the border parts in
         // both levels, the Hard+ parts in Hard+), shown only in the debug console build (the tab Debug).
@@ -252,7 +252,8 @@ namespace NorasJalopyMods.Core.Tests
                 Assert.False(mod.HasOptions);
                 Assert.False(string.IsNullOrEmpty(mod.Help));
                 Assert.Equal("only with Hard mode.", Catalog.BlockReason(key, At(null)));
-                Assert.True(Catalog.MayLock(key));
+                // The display of the boxes is only usable with Hard mode; Hard mode neither requires nor locks it.
+                Assert.Equal(key != ModKeys.BorderBoxes, Catalog.MayLock(key));
             }
             Assert.Equal(new[] { ModKeys.HardMode }, Catalog.Mods.Where(m => m.DebugOnly).Select(m => m.OnlyWith).Distinct());
             foreach (bool inGame in new[] { false, true })

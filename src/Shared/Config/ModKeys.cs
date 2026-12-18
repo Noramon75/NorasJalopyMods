@@ -187,6 +187,8 @@ namespace NorasJalopyMods
         public const string BorderBarrierSpeed = "BorderBarrierSpeed";
         public const string BorderCloseBehind = "BorderCloseBehind";
         public const string BorderZone = "BorderZone";
+        // A debug display of the debug console build, usable with Hard mode but not turned on by it.
+        public const string BorderBoxes = "BorderBoxes";
         // The parts of Hard+: mods of their own, turned on and kept on by Hard+, locked in Hard.
         public const string HardUnpaidCrowbar = "HardUnpaidCrowbar";
         public const string HardUnpaidJack = "HardUnpaidJack";
