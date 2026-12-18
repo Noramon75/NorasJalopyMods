@@ -1,6 +1,6 @@
 # Items
 
-Mods of the items the player carries and uses (`src/Game/Items`): the repair kits, the sponge, Weightless items, Basket collects, Price ratings, Buy and sell value, Fix: Item states in the save, Fix: Basket full after selling, and Fix: Oil mix of a refilled petrol can. Facts are derived from the code and the scene data of game 1.0.
+Mods of the items the player carries and uses (`src/Game/Items`): the repair kits, the sponge, Weightless items, Basket collects, Price ratings, Buy and sell value, Fix: Item states in the save, Fix: Basket full after selling, Fix: Oil mix of a refilled petrol can, and Fix: Unpaid oil, petrol, and water usable. Facts are derived from the code and the scene data of game 1.0.
 
 ## Repair kits: Unlimited repair kit, Super repair kit, Unlimited tyre repair kit, Tyre repair kit always repairs, Repaired parts gain value
 
@@ -188,3 +188,14 @@ Game behavior behind the mod Fix: Oil mix of a refilled petrol can (`CanOilMixFi
 - A petrol can (`PortableFuel`) holds a fuel level and a mix step (`fuelMix`, 0 to 3, shown by the colour of its window) and counts the litres until the next step in `fuelTillOilDown` (3 when it is made). `RefuelLogic` adds a litre per second while the player fills a can at the pump, takes one off `fuelTillOilDown`, and calls `PortableFuel.FuelOilDown` when it is 0 or below: the mix goes one step leaner.
 - The car's tank sets its counter back to 3 after each step. The can's `FuelOilDown` does not, so after the first 3 litres the counter stays at 0 or below and every further litre takes another step: a can with a rich mix is lean after 3 litres and, from then on, with each litre the mix drops further.
 - With the fix, `FixCanOilMix.Reset` is a postfix of `PortableFuel.FuelOilDown` that sets `fuelTillOilDown` back to 3.
+
+## Fix: Unpaid oil, petrol, and water usable
+
+Source: `src/Game/Items/FixUnpaidItems.cs`, `src/Game/Items/FixUnpaidItems.Patch.cs`
+
+Game behavior behind the mod Fix: Unpaid oil, petrol, and water usable (`UnpaidItemsFix`), from the code of game 1.0.
+
+- A shop's stock has `ObjectPickup.isPurchased` false; the till (`Shop`) sets it to true when the item is paid for. Dropping an unpaid item only puts it back on the shelf. Items the player owns, spawned by the game, or loaded from a save are purchased.
+- `RepairKit.Action` returns at once for an unpaid kit. `OilBottle.Action`, `PortableFuel.Action` (pouring a can into the tank), and `WaterBottleLogic.Action` do not check the flag: an unpaid bottle or can can be emptied into the car and then be put back on the shelf, and the oil, petrol, or water stays in the car for free. Filling a can at a pump (`RefuelLogic`) is another path: the litres are billed.
+- The three `Action` methods are UnityScript coroutine starters: the method itself only returns the enumerator Unity runs, and the item's pose, `isInAction`, and parent change inside that enumerator. The game's own refusal (a full tank) therefore runs after the item has moved and calls `UnAction`.
+- With the fix, `FixUnpaidItems.Refuse` is a prefix of the three methods that returns an empty enumerator for an unpaid item (the original is not run), so the item stays in the hand untouched; a paid item gets `null` and runs the original. The crowbar and the jack are not covered.
