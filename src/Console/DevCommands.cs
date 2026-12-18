@@ -133,6 +133,7 @@ namespace NorasJalopyMods
             {
                 case "borders": return Borders();
                 case "bordertune": return BorderTune(Shift(a));
+                case "kitline": return KitLine(Shift(a));
                 case "borderzone": return DevBorderZone.Run(Shift(a));
                 case "doors": return DevWorld.Doors();
                 case "guests": return Guests();
@@ -2003,6 +2004,19 @@ namespace NorasJalopyMods
             var sb = new StringBuilder("border tuning (units: 1 m = 2.5)");
             foreach (var f in fields) { sb.Append("\n  ").Append(f.Name).Append(" = ").Append(Convert.ToString(f.GetValue(null), CultureInfo.InvariantCulture)); }
             return sb.ToString();
+        }
+
+        // "world kitline [<x> <y>]": the offset of Durability with decimals' repair kit line from the
+        // notepad label it is cloned from (QolDurabilityDecimals.KitLineX/Y), listed or set live.
+        static string KitLine(string[] a)
+        {
+            if (a.Length == 3)
+            {
+                QolDurabilityDecimals.KitLineX = Number(a[1]);
+                QolDurabilityDecimals.KitLineY = Number(a[2]);
+            }
+            else if (a.Length != 1) { return DevHelp.Usage("world kitline"); }
+            return "kit line offset x " + QolDurabilityDecimals.KitLineX.ToString(CultureInfo.InvariantCulture) + " y " + QolDurabilityDecimals.KitLineY.ToString(CultureInfo.InvariantCulture);
         }
 
         static string Borders()

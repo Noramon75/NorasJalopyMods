@@ -27,5 +27,22 @@ namespace NorasJalopyMods.Core.Tests
         {
             Assert.Equal("73,4", QolDurabilityDecimalsRules.Condition(73.44f, true, new CultureInfo("de-DE")));
         }
+
+        [Theory]
+        [InlineData(0f, "remaining: 3.0")]
+        [InlineData(1.25f, "remaining: 1.8")]
+        [InlineData(2.96f, "remaining: 0.0")]
+        [InlineData(3f, "remaining: 0.0")]
+        [InlineData(3.2f, "remaining: 0.0")]
+        public void The_kit_line_shows_the_budget_left(float spent, string expected)
+        {
+            Assert.Equal(expected, QolDurabilityDecimalsRules.Remaining(spent, CultureInfo.InvariantCulture));
+        }
+
+        [Fact]
+        public void The_kit_line_uses_the_culture_s_separator()
+        {
+            Assert.Equal("remaining: 2,5", QolDurabilityDecimalsRules.Remaining(0.5f, new CultureInfo("de-DE")));
+        }
     }
 }

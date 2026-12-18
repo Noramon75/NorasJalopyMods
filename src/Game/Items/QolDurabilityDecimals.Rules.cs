@@ -18,5 +18,20 @@ namespace NorasJalopyMods
         {
             return Condition(value, on, CultureInfo.CurrentCulture);
         }
+
+        // The repair kit's budget in condition units; RepairKit.SpannerRot adds the repaired amount
+        // (at most 1.0 per use) to spannerDamageLvl and destroys the kit when it reaches this.
+        internal const float KitBudget = 3f;
+
+        // The kit's notepad line from the budget spent so far ("remaining: 2.4").
+        internal static string Remaining(float spent, IFormatProvider culture)
+        {
+            return "remaining: " + Math.Max(0f, KitBudget - spent).ToString("0.0", culture);
+        }
+
+        internal static string Remaining(float spent)
+        {
+            return Remaining(spent, CultureInfo.CurrentCulture);
+        }
     }
 }

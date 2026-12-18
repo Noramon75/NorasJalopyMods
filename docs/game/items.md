@@ -24,7 +24,8 @@ Source: `src/Game/Items/QolDurabilityDecimals.cs`, `src/Game/Items/QolDurability
 
 - Game 1.0: `DragRigidbody.SetEngineCompUI1` writes the notepad's condition line of a car part or tyre (`componentTitles[6]`, key `ui_pickup_21`) as the label, `" : "`, `Mathf.Round(condition)`, `"/"`, and the durability, each float through `Single.ToString()`. The condition is rounded to a whole number; the colour thresholds use the unrounded value.
 - The mod: `QolDurabilityDecimals.Round` returns the condition unrounded while the mod is on, and `QolDurabilityDecimals.Text` prints it with one decimal (`0.0`, the current culture's separator). The durability stays as the game prints it. In Hard+ the line is empty ([world.md](world.md#hard-mode)), so the mod has nothing to show there.
-- A repair kit shows its remaining budget only through the fading `spannerDamage` overlay on the kit, not in a text, so there is nothing to format.
+- A repair kit shows its remaining budget only through the fading `spannerDamage` overlay on the kit, not in a text. `RepairKit.SpannerRot` adds each repair (at most 1.0) to `spannerDamageLvl` and `RepairEnd` destroys the kit once it is 3.0.
+- The kit line: the pickup branch of `DragRigidbody.Update` empties the unused label `componentTitles[8]`; that call goes through `QolDurabilityDecimals.KitLine`, which for a kit (not the tool rack, not the tyre repair kit, not with Unlimited repair kit) shows `remaining: x.y` (3.0 minus `spannerDamageLvl`, one decimal, English text) in a clone of that label (`KitRemainingLine`, right-aligned). The clone is empty whenever the notepad shows anything but that kit. Its place is the label's position plus `QolDurabilityDecimals.KitLineX/KitLineY`; the debug console's `world kitline` sets them live ([dev-console.md](../dev-console.md)).
 
 ## Unlimited sponge, Super cleaner
 
