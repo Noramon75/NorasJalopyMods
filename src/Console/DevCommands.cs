@@ -1337,13 +1337,37 @@ namespace NorasJalopyMods
             return "paid " + text + ": " + WalletText(wallet);
         }
 
-        // A click on the driver's seat (CarLogic.playerSeat), as the player does it.
+        // A click on the driver's seat (CarLogic.playerSeat), as the player does it, then a click on
+        // the driver's door once seated when it stands open, as the player closes it from inside:
+        // an open door swings while driving and can hit the border booth.
         static string Sit()
         {
             CarLogic car = Scene.LogicOf(Scene.CarObject());
             if (car == null || car.playerSeat == null) { return "no driver's seat"; }
             car.playerSeat.SendMessage("Trigger", SendMessageOptions.DontRequireReceiver);
-            return "sitting down";
+            DoorLogic door = car.leftDoor == null ? null : car.leftDoor.GetComponentInChildren<DoorLogic>();
+            if (door == null || !door.open || DevConsole.Instance == null) { return "sitting down"; }
+            DevConsole.Instance.StartCoroutine(CloseDoorWhenSeated(door));
+            return "sitting down, then closing the driver's door";
+        }
+
+        static System.Collections.IEnumerator CloseDoorWhenSeated(DoorLogic door)
+        {
+            float until = Time.realtimeSinceStartup + 5f;
+            RigidbodyController player = null;
+            while (Time.realtimeSinceStartup < until)
+            {
+                Player.Controller(ref player);
+                if (player != null && Player.IsSat(player.seatObj)) { break; }
+                yield return null;
+            }
+            // The sit-down move ends after the seat flag; a click during it would be lost.
+            yield return new WaitForSeconds(0.5f);
+            if (!door.open) { DevConsole.Instance.Report("sit: the driver's door is closed"); yield break; }
+            door.gameObject.SendMessage("Trigger", SendMessageOptions.DontRequireReceiver);
+            float closed = Time.realtimeSinceStartup + 2f;
+            while (door.open && Time.realtimeSinceStartup < closed) { yield return null; }
+            DevConsole.Instance.Report("sit: driver's door " + (door.open ? "still open" : "closed"));
         }
 
         // The ground ahead of the car along its heading: the height of the highest solid surface
