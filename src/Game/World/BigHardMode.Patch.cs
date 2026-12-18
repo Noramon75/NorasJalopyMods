@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Mono.Cecil;
@@ -24,6 +25,9 @@ namespace NorasJalopyMods.Core
             ["HardMode.CheckoutFunds"] = 1,
             ["HardMode.RouteLength"] = 4,
             ["HardMode.StopOffs"] = 3,
+            ["HardMode.Notepad"] = 1,
+            ["HardMode.ReturnHome"] = 1,
+            ["HardMode.Restart"] = 1,
         };
 
         internal static void Patch(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
@@ -65,6 +69,38 @@ namespace NorasJalopyMods.Core
             // BigHardMode.RouteLength (same arguments and result).
             counts["HardMode.RouteLength"] = Swap(FindMethod(module, "RouteGenerator", "RouteDistances"), IntRange, refs.Get("BigHardMode", "RouteLength"));
             counts["HardMode.StopOffs"] = StopOffs(module, refs, 1) + StopOffs(module, refs, 2) + StopOffs(module, refs, 3);
+            counts["HardMode.Notepad"] = NotepadDurability(module, refs);
+            // Prefix "if (BigHardMode.ReturnHome(this)) return;" in mainMenu.OpenReturnHome, the click on
+            // the pause menu's "Return home": Hard+ refuses it.
+            counts["HardMode.ReturnHome"] = SkipPrefix(module, "mainMenu", "OpenReturnHome", refs.Get("BigHardMode", "ReturnHome"));
+            // The same prefix in mainMenu.RestartDemo, the travel book's restart, which also ends at
+            // home (ReloadLevel1 -> SaveAndReturnHome).
+            counts["HardMode.Restart"] = SkipPrefix(module, "mainMenu", "RestartDemo", refs.Get("BigHardMode", "ReturnHome"));
+        }
+
+        // DragRigidbody.SetEngineCompUI1: the right-hand label of the notepad's price line
+        // ("<ui_pickup_21> : condition/durability", the one set_text after that ldstr) is set through
+        // BigHardMode.NotepadDurability(UILabel, string) instead of UILabel.set_text, same stack.
+        static int NotepadDurability(ModuleDefinition module, ModReferences refs)
+        {
+            var method = FindMethod(module, "DragRigidbody", "SetEngineCompUI1");
+            var list = method.Body.Instructions.ToList();
+            Func<Instruction, bool> isSet = ins => ins.OpCode == OpCodes.Callvirt && ins.Operand is MethodReference m && m.DeclaringType.Name == "UILabel" && m.Name == "set_text";
+            var sites = new List<Instruction>();
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (!isSet(list[i])) { continue; }
+                for (int j = i - 1; j >= 0 && !isSet(list[j]); j--)
+                {
+                    if (list[j].OpCode == OpCodes.Ldstr && list[j].Operand is string text && text == "ui_pickup_21") { sites.Add(list[i]); break; }
+                }
+            }
+            foreach (var site in sites)
+            {
+                site.OpCode = OpCodes.Call;
+                site.Operand = refs.Get("BigHardMode", "NotepadDurability");
+            }
+            return sites.Count;
         }
 
         // RouteGenerator.GetRoute<n>: the stop-off roll (if/else storing routeNStopOffPoint and

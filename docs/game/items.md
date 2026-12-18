@@ -110,7 +110,7 @@ The labels come from the game's localization (`Language.Get("ui_pickup_15"/"ui_p
 
 ### The notepad's price labels
 
-The bottom of the notepad has two labels side by side (`DragRigidbody.componentTitles`): [5] "Sell Value" on the left (134x26 pixels, local position -65/-153) carries the price line, [6] "Durability" on the right (136x26, 77/-153) the condition of engine parts. For other pickups the game sets [6] to an empty text right after the price line. Both are centred, font size 16, overflow ShrinkContent; about 23 characters fit a line. Both mods use the two labels as two columns for trade goods, buy always on the left and sell always on the right, each as two lines:
+The bottom of the notepad has two labels side by side (`DragRigidbody.componentTitles`): [5] "Sell Value" on the left (134x26 pixels, local position -65/-153) carries the price line, [6] "Durability" on the right (136x26, 77/-153) the condition of engine parts (empty in Hard+, [world.md](world.md#hard-mode)). For other pickups the game sets [6] to an empty text right after the price line. Both are centred, font size 16, overflow ShrinkContent; about 23 characters fit a line. Both mods use the two labels as two columns for trade goods, buy always on the left and sell always on the right, each as two lines:
 
 ```
 Buy:                          Sell:

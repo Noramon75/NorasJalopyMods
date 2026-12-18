@@ -337,6 +337,27 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Theory]
+        [InlineData(Off, "Condition : 3/10")]
+        [InlineData(Hard, "Condition : 3/10")]
+        [InlineData(HardPlus, "")]
+        public void The_notepad_shows_no_durability_in_Hard_plus(int level, string shown)
+        {
+            Assert.Equal(shown, BigHardModeRules.NotepadDurability(level, "Condition : 3/10"));
+        }
+
+        [Theory]
+        [InlineData(Off, true)]
+        [InlineData(Hard, true)]
+        [InlineData(HardPlus, false)]
+        public void Returning_home_is_forbidden_in_Hard_plus(int level, bool allowed)
+        {
+            Assert.Equal(allowed, BigHardModeRules.ReturnHomeAllowed(level));
+            Assert.Equal(allowed, BigHardModeRules.OneTimeActionsAllowed(level));
+            var settings = new ModSettings(new string[0], false, level == Off ? null : new System.Collections.Generic.Dictionary<string, string> { [ModKeys.HardMode] = level == Hard ? BigHardModeRules.Hard : BigHardModeRules.HardPlus });
+            Assert.Equal(allowed ? null : BigHardModeRules.OneTimeActionsBlocked, OneTimeActions.BlockedReason(settings));
+        }
+
+        [Theory]
         [InlineData(Off, true)]
         [InlineData(Hard, true)]
         [InlineData(HardPlus, false)]

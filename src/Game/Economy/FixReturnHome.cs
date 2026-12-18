@@ -25,6 +25,8 @@ namespace NorasJalopyMods
         // Prefix of mainMenu.RestartDemo.
         public static void Restart(mainMenu menu)
         {
+            // Hard+ refuses the restart in a prefix that runs after this one; no day is counted then.
+            if (!BigHardModeRules.ReturnHomeAllowed(BigHardMode.HardLevel)) { return; }
             gameCountsDay = true;
         }
 

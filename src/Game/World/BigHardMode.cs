@@ -130,6 +130,27 @@ namespace NorasJalopyMods
             return BigHardModeRules.CrateGood(HardLevel, roll, UnityEngine.Random.value, UnityEngine.Random.Range(1, max));
         }
 
+        // Prefix of mainMenu.OpenReturnHome (the click on the pause menu's "Return home", which opens the
+        // confirmation page) and of mainMenu.RestartDemo (the travel book's restart, which also ends at
+        // home): true refuses it. Hard+ forbids returning home, so the click shows a short
+        // line and the pause menu stays as it is; the entry itself is faded by the pause menu's mod
+        // component (AutoPauseModMenu).
+        public static bool ReturnHome(mainMenu menu)
+        {
+            if (BigHardModeRules.ReturnHomeAllowed(HardLevel)) { return false; }
+            MessageOverlay.AddNote(BigHardModeRules.ReturnHomeRefused, Time.realtimeSinceStartup);
+            Log(Level.Debug, "Hard mode: return home refused");
+            return true;
+        }
+
+        // DragRigidbody.SetEngineCompUI1: the notepad's durability label of a car part or tyre
+        // ("<Condition> : x/y") takes its text through here; Hard+ shows none (the colour the game sets
+        // after it stays on an empty label).
+        public static void NotepadDurability(UILabel label, string text)
+        {
+            label.text = BigHardModeRules.NotepadDurability(HardLevel, text);
+        }
+
         // Postfix of doorKnocking.SlideCashUnderDoor: the cash the game just put under the door (the
         // last child of cashSpawnLoc, value and note set by the route level) gets the level's share.
         // Hard+ guests slide none (CheatMotelGuestMoney.GuestRoll).

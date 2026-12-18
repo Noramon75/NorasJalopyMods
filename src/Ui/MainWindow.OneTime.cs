@@ -17,6 +17,8 @@ namespace NorasJalopyMods.App
         // The town (index = routeLevel); locked while the port is marked, so Apply ports to the
         // town the question named.
         readonly ComboBox portTown = new ComboBox { Width = 160, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
+        Button resetStoryButton;
+        Button portButton;
         bool storyResetPending;
         bool portPending;
 
@@ -28,21 +30,47 @@ namespace NorasJalopyMods.App
         {
             var group = new GroupBox("One time actions");
 
-            var reset = Visuals.IconButton(Visuals.GlyphRewind, "Reset story");
+            var reset = resetStoryButton = Visuals.IconButton(Visuals.GlyphRewind, "Reset story");
             reset.Click += async (s, e) => await ResetStory();
             AddOneTimeAction(group.Body, reset, storyName, null,
-                "The button marks the reset; Apply does it. Then the uncle is back when the game is loaded next, and his story can be played again from home: the save is also put at home in Berlin, as the pause menu's \"save and return home\" does. The diary keeps its stamps. With Port to city the reset comes first, and the story starts again in the chosen town.\n\nThe whole save is backed up in the settings folder (save-backups) before it changes.",
+                "The button marks the reset; Apply does it. Then the uncle is back when the game is loaded next, and his story can be played again from home: the save is also put at home in Berlin, as the pause menu's \"save and return home\" does. The diary keeps its stamps. With Port to city the reset comes first, and the story starts again in the chosen town.\n\nNot available while Hard+ is selected: Hard+ forbids returning home.\n\nThe whole save is backed up in the settings folder (save-backups) before it changes.",
                 "Lets you play the uncle's story again from home: he is back and the game starts in Berlin. The diary keeps its stamps.");
 
             portTown.ItemsSource = CityPort.Towns;
             portTown.SelectedIndex = 0;
             AutomationProperties.SetName(portTown, "Town");
-            var port = Visuals.IconButton(Visuals.GlyphLocation, "Port to city");
+            var port = portButton = Visuals.IconButton(Visuals.GlyphLocation, "Port to city");
             port.Click += async (s, e) => await PortToCity();
             AddOneTimeAction(group.Body, port, portName, portTown,
-                "The button marks the port to the town in the list; Apply does it. When the game is loaded next, you wake up in that town's motel with the car in front, as after a night there, and the trip goes on away from home. Car, money, inventory, and diary stay; the uncle is there unless his story is over. Needs a save past the uncle's tutorial at home.\n\nThe letters of the towns skipped are not shown on this trip. The uncle's farewell comes in the night in Istanbul after a drive from Malko Tarnovo.\n\nAchievements: the story letters, the shop achievements of a country, and Purist can be earned without the whole trip.\n\nThe whole save is backed up in the settings folder (save-backups) before it changes.",
+                "The button marks the port to the town in the list; Apply does it. When the game is loaded next, you wake up in that town's motel with the car in front, as after a night there, and the trip goes on away from home. Car, money, inventory, and diary stay; the uncle is there unless his story is over. Needs a save past the uncle's tutorial at home. Not available while Hard+ is selected: Hard+ forbids returning home.\n\nThe letters of the towns skipped are not shown on this trip. The uncle's farewell comes in the night in Istanbul after a drive from Malko Tarnovo.\n\nAchievements: the story letters, the shop achievements of a country, and Purist can be earned without the whole trip.\n\nThe whole save is backed up in the settings folder (save-backups) before it changes.",
                 "Moves the save once to the town chosen: the game starts in its motel, with the car in front.");
             return group;
+        }
+
+        // Hard+ forbids returning home, so the two actions that put the save at home or in a town are
+        // greyed with the reason while it is selected, and a mark made before is dropped. Called from
+        // UpdateControls; it does not call it back.
+        void UpdateOneTimeBlock(ModSettings current)
+        {
+            if (resetStoryButton == null || portButton == null) { return; }
+            string blocked = OneTimeActions.BlockedReason(current);
+            bool allowed = blocked == null;
+            if (!allowed)
+            {
+                storyResetPending = false;
+                portPending = false;
+                storyName.Text = "Reset story";
+                storyName.FontWeight = FontWeights.Normal;
+                portName.Text = "Port to city";
+                portName.FontWeight = FontWeights.Normal;
+                portTown.IsEnabled = true;
+            }
+            foreach (var button in new[] { resetStoryButton, portButton })
+            {
+                button.IsEnabled = allowed;
+                Visuals.Tip(button, allowed ? AutomationProperties.GetName(button) : blocked);
+            }
+            portTown.IsEnabled = allowed && !portPending;
         }
 
         // A row of button, name, optional list, warning sign, and "?", with the description below.

@@ -251,6 +251,23 @@ namespace NorasJalopyMods
         // Whether the Laika dealer offers the extra "Digital Dash-Display": not in Hard+.
         internal static bool DashOffered(int level) => level < LevelHardPlus;
 
+        // The text of the notepad's durability line of a car part or tyre: the game's, but none in
+        // Hard+ (the player judges wear by the part itself).
+        internal static string NotepadDurability(int level, string gameText) => level >= LevelHardPlus ? string.Empty : gameText;
+
+        // Whether the pause menu's "Return home" works: not in Hard+.
+        internal static bool ReturnHomeAllowed(int level) => level < LevelHardPlus;
+
+        // Whether the app's one-time actions that put the save at home or in a town (Reset story,
+        // Port to city) may be marked: not in Hard+, which forbids returning home.
+        internal static bool OneTimeActionsAllowed(int level) => ReturnHomeAllowed(level);
+
+        // The tooltip of those two buttons while Hard+ is selected.
+        internal const string OneTimeActionsBlocked = "Not possible because Hard+ is on: returning home is forbidden.";
+
+        // The line shown when the entry is clicked in Hard+.
+        internal const string ReturnHomeRefused = "Hard+: you cannot return home.";
+
         // Share of the trade goods the game rolls for a shop.
         internal static float TradeGoodsShare(int level) => Pick(level, 1f, 0.75f, 0.5f);
 

@@ -111,12 +111,30 @@ namespace NorasJalopyMods
                 Vector3 p = go.transform.localPosition;
                 go.transform.localPosition = new Vector3(p.x, p.y - RowStep, p.z);
             }
+            FadeReturnHome();
             entry = MenuRow.Button(options.transform, parent, EntryName);
             entry.SetText(EntryText);
             entry.Place(options.transform.localPosition.x, y - RowStep);
             entry.Click.Clicked = Open;
             Mirror();
             Log(Level.Debug, "mod menu: entry added below the options entry");
+        }
+
+        // Hard+ forbids returning home (BigHardMode.ReturnHome refuses the click): the entry
+        // "Nach Hause zurückkehren" (pauseUI[3]) is faded like a blocked row of the mod menu, which keeps
+        // its hover so the click can still say why. The game fades the label's alpha only, never its
+        // button colours.
+        void FadeReturnHome()
+        {
+            if (BigHardModeRules.ReturnHomeAllowed(BigHardMode.HardLevel) || menu.pauseUI[3] == null) { return; }
+            UIButton button = menu.pauseUI[3].GetComponent(typeof(UIButton)) as UIButton;
+            if (button == null) { return; }
+            Color c = button.defaultColor;
+            c.a *= 0.4f;
+            button.defaultColor = c;
+            button.hover = c;
+            UILabel label = menu.pauseUI[3].GetComponent(typeof(UILabel)) as UILabel;
+            if (label != null) { label.color = c; }
         }
 
         // The entry follows the Optionen entry: shown, faded, and clickable with it.

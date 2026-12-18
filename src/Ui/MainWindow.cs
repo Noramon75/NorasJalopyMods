@@ -676,6 +676,7 @@ namespace NorasJalopyMods.App
             {
                 e.Key.SelectedIndex = ModView.SelectAllPosition(e.Value.Select(k => choiceBoxes[k].Mod.Options[choiceBoxes[k].SelectedIndex].Position));
             }
+            UpdateOneTimeBlock(current);
             string pending = PendingText(current);
             SetStatus(pending ?? "", Visuals.Warning);
             applyButton.IsEnabled = pending != null;
