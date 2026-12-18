@@ -183,6 +183,9 @@ namespace NorasJalopyMods
         public const string BorderBarrierSpeed = "BorderBarrierSpeed";
         public const string BorderCloseBehind = "BorderCloseBehind";
         public const string BorderZone = "BorderZone";
+        // The parts of Hard+: mods of their own, turned on and kept on by Hard+, locked in Hard.
+        public const string HardUnpaidCrowbar = "HardUnpaidCrowbar";
+        public const string HardUnpaidJack = "HardUnpaidJack";
         public const string CentredRouteMarks = "CentredRouteMarks";
         public const string Weekdays = "Weekdays";
 

@@ -118,8 +118,11 @@ namespace NorasJalopyMods.Core.Tests
         public void Hard_plus_to_Hard_directly()
         {
             ModSettings hard;
-            Assert.Null(On(BigHardModeRules.HardPlus).With(Catalog, ModKeys.HardMode, BigHardModeRules.Hard, out hard));
+            // The Hard+ parts are locked in Hard: a plain switch is refused, the switch that turns locked mods off goes through.
+            Assert.NotNull(On(BigHardModeRules.HardPlus).With(Catalog, ModKeys.HardMode, BigHardModeRules.Hard, out _));
+            Assert.Null(On(BigHardModeRules.HardPlus).WithLockedOff(Catalog, ModKeys.HardMode, BigHardModeRules.Hard, out hard));
             Assert.Equal(BigHardModeRules.Hard, hard.Choices[ModKeys.HardMode]);
+            Assert.All(BigHardModeRules.HardPlusRequiredKeys, k => Assert.DoesNotContain(k, hard.Selected));
             Assert.Empty(Catalog.Violations(hard));
         }
 
@@ -215,7 +218,7 @@ namespace NorasJalopyMods.Core.Tests
         [Fact]
         public void Every_listed_key_is_a_mod()
         {
-            foreach (string k in BigHardModeRules.AllowedKeys.Concat(BigHardModeRules.HardOnlyKeys).Concat(BigHardModeRules.RequiredKeys))
+            foreach (string k in BigHardModeRules.AllowedKeys.Concat(BigHardModeRules.HardOnlyKeys).Concat(BigHardModeRules.RequiredKeys).Concat(BigHardModeRules.HardPlusRequiredKeys))
             {
                 Assert.NotNull(Catalog.Find(k));
             }
@@ -232,12 +235,14 @@ namespace NorasJalopyMods.Core.Tests
             ModKeys.BorderAlwaysSearch, ModKeys.BorderGroundSearch, ModKeys.BorderBarrierSpeed, ModKeys.BorderCloseBehind, ModKeys.BorderZone,
         };
 
-        // The parts of the border control: mods of their own, usable only with Hard mode, required in
-        // both levels, shown only in the debug console build (in the section Debug of Big Mods).
+        static readonly string[] DebugKeys = BorderKeys.Concat(BigHardModeRules.HardPlusRequiredKeys).ToArray();
+
+        // The parts of the border control and of Hard+: mods of their own, usable only with Hard mode, required (the border parts in
+        // both levels, the Hard+ parts in Hard+), shown only in the debug console build (in the section Debug of Big Mods).
         [Fact]
         public void The_border_control_parts_go_with_Hard_mode_and_only_the_debug_build_shows_them()
         {
-            foreach (string key in BorderKeys)
+            foreach (string key in DebugKeys)
             {
                 var mod = Catalog.Find(key);
                 Assert.Equal(ModTab.BigMods, mod.Tab);
@@ -253,14 +258,30 @@ namespace NorasJalopyMods.Core.Tests
             foreach (bool inGame in new[] { false, true })
             {
                 var release = new ModView(Catalog, inGame).Tabs.SelectMany(t => t.Categories).SelectMany(c => c.Mods).Select(m => m.Key).ToList();
-                Assert.Empty(release.Intersect(BorderKeys));
+                Assert.Empty(release.Intersect(DebugKeys));
                 var big = new ModView(Catalog, inGame, debugBuild: true).Tabs.Single(t => t.Tab == ModTab.BigMods);
                 var debug = big.Categories.Single(c => c.Name == "Debug");
-                Assert.Equal(BorderKeys.OrderBy(k => Catalog.Find(k).Name, StringComparer.OrdinalIgnoreCase), debug.Mods.Select(m => m.Key));
+                Assert.Equal(DebugKeys.OrderBy(k => Catalog.Find(k).Name, StringComparer.OrdinalIgnoreCase), debug.Mods.Select(m => m.Key));
                 var world = big.Categories.Single(c => c.Name == "World");
                 Assert.Contains(world.Mods, m => m.Key == ModKeys.HardMode);
                 Assert.Empty(debug.SelectAllKeys);
-                Assert.Empty(world.SelectAllKeys.Intersect(BorderKeys));
+                Assert.Empty(world.SelectAllKeys.Intersect(DebugKeys));
+            }
+        }
+
+        [Fact]
+        public void The_Hard_plus_parts_are_on_and_kept_in_Hard_plus_and_locked_in_Hard()
+        {
+            var plus = On(BigHardModeRules.HardPlus);
+            var hard = On(BigHardModeRules.Hard);
+            foreach (string key in BigHardModeRules.HardPlusRequiredKeys)
+            {
+                Assert.Contains(key, plus.Selected);
+                Assert.Equal("required by Hard mode.", Catalog.RequiredBy(key, plus));
+                Assert.DoesNotContain(key, hard.Selected);
+                Assert.Equal(ModKeys.HardMode, Catalog.LockedBy(key, hard).Key);
+                Assert.Null(Catalog.RequiredBy(key, hard));
+                Assert.Empty(Catalog.Violations(plus));
             }
         }
 

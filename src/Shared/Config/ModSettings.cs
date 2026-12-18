@@ -160,7 +160,18 @@ namespace NorasJalopyMods
             string level = mod != null && mod.HasOptions ? (value ?? "").Trim() : "1";
             if (mod != null && mod.HasOptions && (level == "0" || string.Equals(level, "off", StringComparison.OrdinalIgnoreCase))) { level = mod.Options[0].Value; }
             bool switchesOn = mod != null && (mod.HasOptions ? !string.Equals(level, mod.Options[0].Value, StringComparison.OrdinalIgnoreCase) : value == "1" || string.Equals((value ?? "").Trim(), "on", StringComparison.OrdinalIgnoreCase) || string.Equals((value ?? "").Trim(), "true", StringComparison.OrdinalIgnoreCase));
-            foreach (var locked in switchesOn ? catalog.LockedOn(key, this, level) : new List<ModInfo>())
+            var lockedOn = switchesOn ? catalog.LockedOn(key, this, level) : new List<ModInfo>();
+            // The mod is taken out of the settings while the locked mods go off: one that the mod's
+            // old level required (a part of Hard+ when going to Hard) is not held on by that level.
+            if (lockedOn.Count > 0)
+            {
+                var selected = new HashSet<string>(Selected, StringComparer.OrdinalIgnoreCase);
+                var choices = new Dictionary<string, string>(Choices, StringComparer.OrdinalIgnoreCase);
+                selected.Remove(key);
+                choices.Remove(key);
+                current = new ModSettings(selected, DebugMessages, choices, MoreDetails, TimeTrialAllowAll, HardModeAllowAll);
+            }
+            foreach (var locked in lockedOn)
             {
                 ModSettings next;
                 // A mod with options goes to its first option by name: "0" can be a real option (the hour 0 of Fixed time of day).

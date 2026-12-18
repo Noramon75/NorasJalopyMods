@@ -44,6 +44,13 @@ namespace NorasJalopyMods
             ModKeys.BorderAlwaysSearch, ModKeys.BorderGroundSearch, ModKeys.BorderBarrierSpeed, ModKeys.BorderCloseBehind, ModKeys.BorderZone,
         };
 
+        // Turned on and kept on in Hard+ only, and locked in Hard: the parts of Hard+'s stricter rules
+        // that are mods of their own (debug console build only, like the border parts).
+        internal static readonly string[] HardPlusRequiredKeys =
+        {
+            ModKeys.HardUnpaidCrowbar, ModKeys.HardUnpaidJack,
+        };
+
         // The values of Laika shop in Berlin allowed in both levels: closed (the game's) or after
         // Turkey; open from the start is not.
         internal static readonly string[] LaikaBerlinValues = { "game", "turkey" };
@@ -51,7 +58,7 @@ namespace NorasJalopyMods
         // Any level but Hard counts as Hard+, also an unknown one: the stricter rules apply.
         static bool IsHard(string level) => string.Equals(level, Hard, StringComparison.OrdinalIgnoreCase);
 
-        internal static IList<string> Required(string level) => RequiredKeys;
+        internal static IList<string> Required(string level) => IsHard(level) ? RequiredKeys : RequiredKeys.Concat(HardPlusRequiredKeys).ToList();
 
         // Whether the mod is allowed at all at the level; isBundledFix: the catalog's bundled fixes.
         internal static bool Allowed(string level, string key, Func<string, bool> isBundledFix)
