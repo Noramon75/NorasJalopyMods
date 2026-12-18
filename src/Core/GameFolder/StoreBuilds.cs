@@ -10,7 +10,8 @@ namespace NorasJalopyMods.Core
     {
         static readonly Dictionary<string, string> Gog = new Dictionary<string, string>
         {
-            ["51584900223857389"] = "1.09 (= 1.0)",
+            // The same game as Steam 1.0 (branch original_jalopy), the supported version.
+            ["51584900223857389"] = "1.09",
             ["52191425228061307"] = "1.1",
             ["52257539637621206"] = "1.102",
             ["52315570133624924"] = "1.103",

@@ -60,7 +60,7 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Theory]
-        [InlineData("51584900223857389", "GOG 1.09 (= 1.0), build 51584900223857389")]
+        [InlineData("51584900223857389", "GOG 1.09, build 51584900223857389")]
         [InlineData("52411319887024697", "GOG 1.104, build 52411319887024697")]
         [InlineData("1", "GOG build 1")]
         public void Gog_builds_name_their_version(string build, string expected) => Assert.Equal(expected, StoreBuilds.GogText(build));
