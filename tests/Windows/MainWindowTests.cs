@@ -422,14 +422,14 @@ namespace NorasJalopyMods.Windows.Tests
                 var bugsSign = main.Tabs.TrialSigns[bugs.Value[0]];
                 Assert.Equal(System.Windows.Visibility.Visible, bugsSign.Visibility);
                 Assert.Same(Visuals.ForestGreen, bugsSign.Foreground);
-                // Hard to Hard+ asks nothing; Hard+ turns off the Hard-only mods and needs Automatic route selection.
+                // Hard to Hard+ asks nothing; Hard+ turns off the Hard-only mods.
                 boxes["HeadlightRepair"].Checked = true;
                 Assert.True(boxes["HeadlightRepair"].Checked);
                 hard.SelectedIndex = 2;
                 Assert.Empty(wpf.Dialogs);
                 Assert.Equal(Visuals.HardPlusSign, kitSign.Text);
                 Assert.False(boxes["HeadlightRepair"].Checked);
-                Assert.True(main.Tabs.Choices["AutoRoute"].SelectedIndex > 0);
+                Assert.Equal(0, main.Tabs.Choices["AutoRoute"].SelectedIndex);
                 // Off and on again asks again.
                 hard.SelectedIndex = 0;
                 Assert.False(boxes["SuperRepairKit"].Blocked);

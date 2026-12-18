@@ -48,7 +48,7 @@ namespace NorasJalopyMods.Core.Tests
         [InlineData(1, true, 4)]
         [InlineData(-1, true, 4)]
         [InlineData(-1, false, -1)]
-        public void Hard_mode_holds_the_maximum_density(int saved, bool hard, int density)
+        public void Held_traffic_is_the_maximum_density(int saved, bool hard, int density)
         {
             Assert.Equal(density, AICarSpawnRules.Density(saved, hard));
         }

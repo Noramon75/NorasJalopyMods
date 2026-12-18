@@ -146,7 +146,7 @@ Game behavior, derived from the code and the scene data of game 1.0:
   Germany is outbound route level 0 and homebound 1, Czechoslovakia 1 and 2, Hungary 2 and 3, Turkey 5 and 6. Yugoslavia and Bulgaria have no branch: no AI cars at any density.
 - Each car takes a random prefab and a random free node of `SpawnContinue.trafficAINodes`, becomes the node's child 2 units above it, faces along it, and the node leaves the list; so a piece gets at most as many cars as nodes. The German pieces have 8 nodes, the Hungarian `HUN_2` pieces, the transition piece `HUN_0-2_02`, and the Turkish pieces 4, the other pieces none (so Czechoslovakia gets no AI cars either). How the cars drive: [traffic.md](traffic.md).
 
-- While [Hard mode](world.md#hard-mode) is on, `AICarSpawn` counts every piece with density 4 whatever `aiCount` holds: the Autobahn mod (required by Hard mode) gives 4 to 12 cars per German piece, the other legs with a branch roll the game's count for density 4 (`AICarSpawnRules.GameCount`), so 4 cars as far as the piece has nodes; the game's `SpawnAICars`, which reads `aiCount` itself, is not used then.
+- While [Hard+](world.md#hard-mode) is on (Hard leaves the density as saved), `AICarSpawn` counts every piece with density 4 whatever `aiCount` holds: the Autobahn mod (required by Hard mode) gives 4 to 12 cars per German piece, the other legs with a branch roll the game's count for density 4 (`AICarSpawnRules.GameCount`), so 4 cars as far as the piece has nodes; the game's `SpawnAICars`, which reads `aiCount` itself, is not used then.
 
 ### Fix: No traffic at density Low
 

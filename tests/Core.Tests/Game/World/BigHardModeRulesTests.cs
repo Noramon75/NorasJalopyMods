@@ -91,14 +91,16 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
-        public void Hard_plus_requires_automatic_route_selection_at_its_default()
+        public void Route_reroll_is_allowed_and_automatic_route_selection_locked_in_both_levels()
         {
-            var plus = On(BigHardModeRules.HardPlus);
-            var autoRoute = Catalog.Find(ModKeys.AutoRoute);
-            Assert.True(plus.IsActive(autoRoute));
-            Assert.Equal(autoRoute.Options[autoRoute.DefaultIndex].Value, plus.Choice(autoRoute));
-            Assert.Equal("required by Hard mode.", Catalog.RequiredBy(ModKeys.AutoRoute, plus));
-            Assert.Null(Catalog.RequiredBy(ModKeys.AutoRoute, On(BigHardModeRules.Hard)));
+            foreach (string level in new[] { BigHardModeRules.Hard, BigHardModeRules.HardPlus })
+            {
+                var on = On(level);
+                Assert.Null(Catalog.LockedBy(ModKeys.RerollRoutes, on));
+                Assert.Null(Catalog.RequiredBy(ModKeys.RerollRoutes, on));
+                Assert.Equal(ModKeys.HardMode, Catalog.LockedBy(ModKeys.AutoRoute, on).Key);
+                Assert.Null(Catalog.RequiredBy(ModKeys.AutoRoute, on));
+            }
         }
 
         [Fact]
@@ -112,17 +114,11 @@ namespace NorasJalopyMods.Core.Tests
             Assert.Empty(Catalog.Violations(plus));
         }
 
-        // Settings.Apply (the debug console) cannot go from Hard+ to Hard directly while Automatic
-        // route selection is on; off, that mod off, then Hard works.
         [Fact]
-        public void Hard_plus_to_Hard_through_off_without_automatic_route_selection()
+        public void Hard_plus_to_Hard_directly()
         {
-            ModSettings off, noRoute, hard;
-            ModSettings plus = On(BigHardModeRules.HardPlus);
-            Assert.NotNull(plus.With(Catalog, ModKeys.HardMode, BigHardModeRules.Hard, out _));
-            Assert.Null(plus.With(Catalog, ModKeys.HardMode, "game", out off));
-            Assert.Null(off.With(Catalog, ModKeys.AutoRoute, "game", out noRoute));
-            Assert.Null(noRoute.With(Catalog, ModKeys.HardMode, BigHardModeRules.Hard, out hard));
+            ModSettings hard;
+            Assert.Null(On(BigHardModeRules.HardPlus).With(Catalog, ModKeys.HardMode, BigHardModeRules.Hard, out hard));
             Assert.Equal(BigHardModeRules.Hard, hard.Choices[ModKeys.HardMode]);
             Assert.Empty(Catalog.Violations(hard));
         }
@@ -204,7 +200,7 @@ namespace NorasJalopyMods.Core.Tests
             Assert.DoesNotContain(ModKeys.HeadlightRepair, s.Selected);
             Assert.Contains(ModKeys.SuperCleaner, s.Selected);
             Assert.Equal("game", s.Choice(Catalog.Find(ModKeys.LaikaBerlin)));
-            Assert.True(s.IsActive(Catalog.Find(ModKeys.AutoRoute)));
+            Assert.False(s.IsActive(Catalog.Find(ModKeys.AutoRoute)));
             Assert.All(BigHardModeRules.RequiredKeys, k => Assert.Contains(k, s.Selected));
             Assert.Contains(ModKeys.InfiniteMoney, changed);
             Assert.Empty(Catalog.Violations(s));
@@ -219,7 +215,7 @@ namespace NorasJalopyMods.Core.Tests
         [Fact]
         public void Every_listed_key_is_a_mod()
         {
-            foreach (string k in BigHardModeRules.AllowedKeys.Concat(BigHardModeRules.HardOnlyKeys).Concat(BigHardModeRules.RequiredKeys).Concat(BigHardModeRules.HardPlusRequiredKeys))
+            foreach (string k in BigHardModeRules.AllowedKeys.Concat(BigHardModeRules.HardOnlyKeys).Concat(BigHardModeRules.RequiredKeys))
             {
                 Assert.NotNull(Catalog.Find(k));
             }

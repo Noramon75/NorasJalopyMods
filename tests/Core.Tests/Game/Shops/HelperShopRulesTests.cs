@@ -5,6 +5,18 @@ namespace NorasJalopyMods.Core.Tests
     public class HelperShopRulesTests
     {
         [Theory]
+        [InlineData("PetrolStation", true)]
+        [InlineData("PetrolStation_CSFR(Clone)", true)]
+        [InlineData("Market", false)]
+        [InlineData("Market_TURK(Clone)", false)]
+        [InlineData("", false)]
+        [InlineData(null, false)]
+        public void Petrol_station_is_told_by_the_prefab_name(string name, bool petrol)
+        {
+            Assert.Equal(petrol, HelperShopRules.IsPetrolStation(name));
+        }
+
+        [Theory]
         [InlineData("Road_Tyre_1", 1)]
         [InlineData("Wet_Tyre_2", 2)]
         [InlineData("off_Tyre_3", 3)]

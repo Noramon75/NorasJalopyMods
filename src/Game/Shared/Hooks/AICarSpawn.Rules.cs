@@ -26,9 +26,9 @@ namespace NorasJalopyMods
             max = 3 * setting;
         }
 
-        // The density that applies: the menu's maximum while Hard mode is on (whatever the save
-        // holds), else the saved one (-1: none saved).
-        public static int Density(int saved, bool hardMode) => hardMode ? BigHardModeRules.TrafficDensity : saved;
+        // The density that applies: the menu's maximum while the level holds the traffic there
+        // (Hard+, whatever the save holds), else the saved one (-1: none saved).
+        public static int Density(int saved, bool held) => held ? BigHardModeRules.TrafficDensity : saved;
 
         // The game's own count of SpawnContinue.SpawnAICars as a range min..max (both included):
         // only the legs with a branch get cars (outbound levels 0, 1, 2, 5; homebound 1, 2, 3, 6).

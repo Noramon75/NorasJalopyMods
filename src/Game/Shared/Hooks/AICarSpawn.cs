@@ -33,7 +33,7 @@ namespace NorasJalopyMods
             if (piece.trafficAINodes == null || piece.trafficAINodes.Count == 0) { return -1; }
             RouteGenerator rg = piece.spawnDirector == null ? null : piece.spawnDirector.GetComponent(typeof(RouteGenerator)) as RouteGenerator;
             if (rg == null) { return -1; }
-            bool hard = BigHardMode.On;
+            bool hard = BigHardMode.On && BigHardModeRules.HoldsTraffic(BigHardMode.HardLevel);
             int setting = AICarSpawnRules.Density(ES2.Exists("aiCount") ? ES2.Load<int>("aiCount") : -1, hard);
             if (QolAutobahnTraffic.On && AICarSpawnRules.Germany(rg.routeLevel, rg.drivingTowardsHome))
             {
@@ -52,11 +52,11 @@ namespace NorasJalopyMods
             }
             if (hard)
             {
-                // The game's SpawnAICars reads aiCount itself, so Hard mode's density is rolled here.
+                // The game's SpawnAICars reads aiCount itself, so Hard+'s density is rolled here.
                 int min, max;
                 AICarSpawnRules.GameCount(setting, rg.routeLevel, rg.drivingTowardsHome, out min, out max);
                 int n = UnityEngine.Random.Range(min, max + 1);
-                Log(Level.Debug, "Hard mode traffic: " + n + " cars (density " + setting + ", " + piece.trafficAINodes.Count + " nodes) on " + piece.name);
+                Log(Level.Debug, "Hard+ traffic: " + n + " cars (density " + setting + ", " + piece.trafficAINodes.Count + " nodes) on " + piece.name);
                 return n;
             }
             return -1;

@@ -127,7 +127,9 @@ namespace NorasJalopyMods.Core.Tests
             Has("hubSpawn.txt", EcoLaikaFanRules.KeyOp.Delete);
             Has("economyState", EcoLaikaFanRules.KeyOp.Delete);
             Has("savedStolenGoods", EcoLaikaFanRules.KeyOp.Delete);
-            Has("aiCount", EcoLaikaFanRules.KeyOp.Int, 4);
+            // Hard+ holds the traffic at its maximum; Hard leaves the player's setting.
+            Assert.Equal(level == HP, keys.Any(x => x.Key == "aiCount"));
+            if (level == HP) { Has("aiCount", EcoLaikaFanRules.KeyOp.Int, 4); }
             Has("moneyAmount", EcoLaikaFanRules.KeyOp.Int, money);
             Has("norasMoneyInCents", EcoLaikaFanRules.KeyOp.Int, money * 100);
             // Every key once, so the order of the writes cannot undo one.

@@ -16,7 +16,7 @@ namespace NorasJalopyMods
             int count = places == null ? 0 : places.Length;
             // Hard mode's own count wins over the switch (the shop mods are locked in Hard mode).
             int hard;
-            if (BigHardMode.ShopStock(BigHardModeRules.StockKind.Item, count, out hard)) { return hard; }
+            if (BigHardMode.ShopStock(BigHardModeRules.StockKind.Item, count, false, out hard)) { return hard; }
             return HelperShopRules.Stock(stock.Value, roll, count);
         }
     }

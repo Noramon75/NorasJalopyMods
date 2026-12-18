@@ -118,11 +118,11 @@ From the code of game 1.0 (`MainMenuBook`, `MainMenuClickers`, `EscChecker`) and
 
 ## AI traffic density in Hard mode
 
-Source: `src/Game/World/BigHardMode.cs` (`LockTraffic` and the component `HardModeTrafficLock`), started from `MenuStart`. Only while [Hard mode](world.md#hard-mode) is on.
+Source: `src/Game/World/BigHardMode.cs` (`LockTraffic` and the component `HardModeTrafficLock`), started from `MenuStart`. Only while Hard+ ([Hard mode](world.md#hard-mode)) is on; in Hard the book's setting works as in the game.
 
 - The title book's "Verkehrsdichte" (video page) is held at its maximum (`opt_video_18`): at the title screen's start the save's `aiCount` is set to 4 before the book reads it, and a component on the book sets `MainMenuBook.aiTrafficDensitySetting` back to 4 (with `UpdateAITrafficDensity` for the label) whenever it differs, in `LateUpdate`. The graphics quality presets (`ChangeQuality`) set it to 2, 1, or 0, and `SetGameplayValues` writes the book's value to `aiCount` whenever the gameplay page opens or closes, so the saved value stays 4.
 - The game's own drop-down (`aiTrafficDensityTextObj`, the current language's) takes no clicks (its collider is off), an open list is closed, and its label is dimmed to 40 % alpha like the blocked rows of the mod menus. The mod menu's drop-downs are clones of it whose collider and alpha `MenuRow` sets again, so they are not affected.
-- The pause menu has no traffic option. With Hard mode off nothing is added; `aiCount` stays at 4 until the player changes it.
+- The pause menu has no traffic option. With Hard+ off nothing is added; `aiCount` stays at 4 until the player changes it.
 
 ## Fix: Statistics and parts kept by a new game
 

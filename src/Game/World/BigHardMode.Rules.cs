@@ -22,7 +22,7 @@ namespace NorasJalopyMods
             ModKeys.NoDialogsShops, ModKeys.NoDialogsLaikaDealer,
             ModKeys.PriceBothValues, ModKeys.NoDoubleExtras, ModKeys.LaikaMorePaints, ModKeys.MotelRoom, ModKeys.UncleRidesAlong,
             ModKeys.Weekdays, ModKeys.InfoText,
-            ModKeys.LaikaFan,
+            ModKeys.LaikaFan, ModKeys.RerollRoutes,
             ModKeys.LaikaBerlin, ModKeys.SuperCleaner, ModKeys.SpongeUnlimited,
             ModKeys.NoCarParticles, ModKeys.RemoveBackSeatBundle, ModKeys.CentredRouteMarks,
             ModKeys.SilentAlarmClock, ModKeys.MenuRevving, ModKeys.RadioMusic, ModKeys.RadioUncle, ModKeys.MotelNeighbours,
@@ -44,9 +44,6 @@ namespace NorasJalopyMods
             ModKeys.BorderAlwaysSearch, ModKeys.BorderGroundSearch, ModKeys.BorderBarrierSpeed, ModKeys.BorderCloseBehind, ModKeys.BorderZone,
         };
 
-        // Turned on and kept on in Hard+ only.
-        internal static readonly string[] HardPlusRequiredKeys = { ModKeys.AutoRoute };
-
         // The values of Laika shop in Berlin allowed in both levels: closed (the game's) or after
         // Turkey; open from the start is not.
         internal static readonly string[] LaikaBerlinValues = { "game", "turkey" };
@@ -54,8 +51,7 @@ namespace NorasJalopyMods
         // Any level but Hard counts as Hard+, also an unknown one: the stricter rules apply.
         static bool IsHard(string level) => string.Equals(level, Hard, StringComparison.OrdinalIgnoreCase);
 
-        internal static IList<string> Required(string level) =>
-            IsHard(level) ? RequiredKeys : RequiredKeys.Concat(HardPlusRequiredKeys).ToArray();
+        internal static IList<string> Required(string level) => RequiredKeys;
 
         // Whether the mod is allowed at all at the level; isBundledFix: the catalog's bundled fixes.
         internal static bool Allowed(string level, string key, Func<string, bool> isBundledFix)
@@ -111,13 +107,13 @@ namespace NorasJalopyMods
 
         // Days between changes of the economy state (Economy changes on Mondays' mechanism); 0: no
         // rotation of Hard mode.
-        internal static int RotationDays(int level) => Pick(level, 0, 5, 3);
+        internal static int RotationDays(int level) => Pick(level, 0, 5, 4);
 
-        // Route pieces (70 map km each) a route may have, inclusive: the game's 3 to 6, Hard 5 to 6
-        // (at least 350 km), Hard+ 6 (always 420 km).
+        // Route pieces (70 map km each) a route may have, inclusive: the game's 3 to 6, Hard 4 to 6
+        // (280 to 420 km), Hard+ 5 to 6 (350 to 420 km).
         internal static void RouteSegments(int level, out int min, out int max)
         {
-            min = Pick(level, 3, 5, 6);
+            min = Pick(level, 3, 4, 5);
             max = 6;
         }
 
@@ -144,7 +140,7 @@ namespace NorasJalopyMods
         internal static int FuelPriceCents(int level, int stepCents) => FuelCents(level) > 0 ? FuelCents(level) : stepCents;
 
         // Factor on every drain and wear of the car.
-        internal static float WearFactor(int level) => Pick(level, 1f, 1.15f, 1.5f);
+        internal static float WearFactor(int level) => Pick(level, 1f, 1.10f, 1.25f);
 
         // A float wear or drain amount scaled by the factor, only where it lowers the value: a "sub"
         // with an amount above 0, an "add" with one below 0 (reversing). A change that raises the
@@ -156,7 +152,7 @@ namespace NorasJalopyMods
         }
 
         // An int "sub" amount scaled by the factor with a fractional carry kept by the caller per
-        // category, so 1.15 x 1 step gives one extra step about every seventh time instead of being
+        // category, so 1.1 x 1 step gives one extra step about every tenth time instead of being
         // rounded away. Amounts of 0 or below stay as they are.
         internal static int ScaleWear(int amount, float factor, ref float carry)
         {
@@ -216,14 +212,29 @@ namespace NorasJalopyMods
         internal enum StockKind { Item, Tyres }
 
         // The count of a shop item kind (repair kits, tyre repair kits, petrol cans, water, oil) or
-        // of each tyre kind, inclusive; false: the game's (or the shop mod's) count.
-        internal static bool StockRange(int level, StockKind kind, out int min, out int max)
+        // of each tyre kind, inclusive; false: the game's (or the shop mod's) count. petrolStation
+        // tells a petrol station from a town shop and matters for tyres only: Hard stocks a station
+        // with 1 to 3 per kind, Hard+ never; a town shop always has 4 per kind (capped by its
+        // places), in both levels.
+        internal static bool StockRange(int level, StockKind kind, bool petrolStation, out int min, out int max)
         {
             bool tyres = kind == StockKind.Tyres;
+            if (tyres)
+            {
+                bool none = petrolStation && level >= LevelHardPlus;
+                min = none ? 0 : petrolStation ? 1 : 4;
+                max = none ? 0 : petrolStation ? 3 : 4;
+                return level != Off;
+            }
             min = Pick(level, 0, 1, 0);
-            max = Pick(level, 0, tyres ? 3 : 2, tyres ? 2 : 1);
+            max = Pick(level, 0, 2, 1);
             return level != Off;
         }
+
+        // Whether all tyres of a shop are of one hardness (Tyres in shops' "full" does the same):
+        // Hard does so in every shop; Hard+ leaves the game's random hardness per tyre. While Hard
+        // mode is on this rule replaces the Tyres in shops setting, which Hard mode locks off.
+        internal static bool TyresOneHardness(int level) => level == LevelHard;
 
         // Whether the Laika dealer offers the tool rack to a car with this tool rack level
         // (ExtraUpgrades.toolRackLevel; the game offers the next level). Hard+ never offers level 3
@@ -281,25 +292,29 @@ namespace NorasJalopyMods
 
         internal static bool IsEnginePart(string engineString) => engineString != null && EngineParts.Contains(engineString, StringComparer.Ordinal);
 
-        // What a shop pays for an item: Hard+'s part price for a tyre or engine part the shop would
-        // buy (game value above 0); everything else, and a part the shop refuses (0), as the game.
+        // The share of the game's sell value a shop pays for a tyre (Hard; Hard+ pays PartSellPrice).
+        internal static float TyreSellShare(int level) => Pick(level, 1f, 0.5f, 1f);
+
+        // What a shop pays for an item: for a tyre or engine part the shop would buy (game value
+        // above 0) Hard+'s fixed part price; in Hard a tyre pays its share of the game's value,
+        // rounded to cents (at least 0.01), engine parts the game's; everything else, and a part the
+        // shop refuses (0), as the game.
         internal static float PartSellValue(int level, float gameValue, string engineString, bool tyre)
         {
+            if (gameValue <= 0f) { return gameValue; }
             float price = PartSellPrice(level);
-            if (price <= 0f || gameValue <= 0f || !(tyre || IsEnginePart(engineString))) { return gameValue; }
-            return price;
+            if (price > 0f) { return tyre || IsEnginePart(engineString) ? price : gameValue; }
+            float share = TyreSellShare(level);
+            if (!tyre || share >= 1f) { return gameValue; }
+            return Math.Max(0.01f, (float)Math.Round(gameValue * share, 2));
         }
 
         // Share of the crates along the road that are spawned.
         internal static float CrateChance(int level) => Pick(level, 1f, 1f, 0.5f);
 
-        // The goods in a crate, inclusive; false: the game's count.
-        internal static bool CrateItems(int level, out int min, out int max)
-        {
-            min = 0;
-            max = Pick(level, 0, 0, 3);
-            return level >= LevelHardPlus;
-        }
+        // The most of its slots a crate is filled with: the game's count of goods is capped at this
+        // share of the slots (rounded down).
+        internal static float CrateFill(int level) => Pick(level, 1f, 0.8f, 0.7f);
 
         // Share of the game's chance that a crate holds wine.
         internal static float WineShare(int level) => Pick(level, 1f, 1f, 0.5f);
@@ -315,14 +330,24 @@ namespace NorasJalopyMods
             return kept;
         }
 
-        // The goods in a crate: Hard+'s own draw kept in its range and never more than the crate's
-        // slots; else the game's count.
-        internal static int CrateGoodsCount(int level, int gameCount, int slots, int draw)
+        // The slots a crate really fills with its good (BoxContents.SpawnContents): alcohol (good 0)
+        // at most 6, 3, or 1 by the box size (2, 1, 0), every other good all its slots.
+        internal static int CrateSlots(int good, int boxSize, int slots)
         {
-            int min, max;
-            if (!CrateItems(level, out min, out max)) { return gameCount; }
-            int count = Math.Max(min, Math.Min(draw, max));
-            return Math.Max(0, Math.Min(count, slots));
+            if (good != 0) { return slots; }
+            int bottles = boxSize == 2 ? 6 : boxSize == 1 ? 3 : boxSize == 0 ? 1 : slots;
+            return Math.Min(slots, bottles);
+        }
+
+        // The goods in a crate: the game's count, never more than CrateFill of the slots the good
+        // uses, rounded down, but at least one, so a one-bottle crate the game fills is not emptied.
+        internal static int CrateGoodsCount(int level, int gameCount, int slots)
+        {
+            float fill = CrateFill(level);
+            if (fill >= 1f) { return gameCount; }
+            // The share as its decimal value, so 10 x 0.7 gives 7 and not 6.
+            int cap = Math.Max(1, (int)Math.Floor(slots * Math.Round(fill, 6) + 1e-9));
+            return Math.Min(gameCount, cap);
         }
 
         // The good of a crate (BoxContents.rndContents, 0 alcohol .. 5 munitions) from the game's
@@ -336,7 +361,7 @@ namespace NorasJalopyMods
 
         // The road conditions a route may roll (RouteGenerator.currentRoadCondition: 0 good, 1 poor,
         // 2 bad).
-        internal static bool[] RoadAllowed(int level) => Pick(level, new[] { true, true, true }, new[] { false, true, true }, new[] { false, false, true });
+        internal static bool[] RoadAllowed(int level) => Pick(level, new[] { true, true, true }, new[] { true, true, true }, new[] { false, false, true });
 
         // Factor on the potholes and oil spills of a bad road.
         internal static float RoadWorse(int level) => Pick(level, 1f, 1f, 1.5f);
@@ -352,19 +377,26 @@ namespace NorasJalopyMods
         }
 
         // The stop-off of a route: RouteGenerator.routeNStopOff (0 petrol station, 1 scrapyard), or
-        // NoStopOff for a route without one (routeNStopOffPoint 0). From the game's roll; draw in
-        // [0, 1). Hard: a scrapyard becomes a petrol station (draw below 0.5) or none; Hard+: none.
+        // NoStopOff for a route without one (routeNStopOffPoint 0). From the game's roll and the
+        // route's length in pieces; draw in [0, 1). Hard: a scrapyard becomes a petrol station (draw
+        // below 0.5) or none, and a 4-piece route (280 km) has no petrol station; Hard+: a petrol
+        // station only on a 6-piece route (420 km), no scrapyard.
         internal const int NoStopOff = -1;
         internal const int PetrolStationStop = 0;
         internal const int ScrapyardStop = 1;
 
-        internal static int StopOff(int level, int gameKind, double draw)
+        internal static int StopOff(int level, int gameKind, double draw, int segments)
         {
             if (level == Off || gameKind == NoStopOff) { return gameKind; }
-            if (level >= LevelHardPlus) { return NoStopOff; }
-            if (gameKind != ScrapyardStop) { return gameKind; }
-            return draw < 0.5 ? PetrolStationStop : NoStopOff;
+            int kind = gameKind;
+            if (level == LevelHard && kind == ScrapyardStop) { kind = draw < 0.5 ? PetrolStationStop : NoStopOff; }
+            else if (level >= LevelHardPlus && kind == ScrapyardStop) { kind = NoStopOff; }
+            return kind == PetrolStationStop && !PetrolStationAllowed(level, segments) ? NoStopOff : kind;
         }
+
+        // Whether a route of this length in pieces may have a petrol station.
+        internal static bool PetrolStationAllowed(int level, int segments) =>
+            level == LevelHard ? segments > 4 : level < LevelHardPlus || segments >= 6;
 
         // Whether World info leaves out a line: Hard hides the stop-off lines, Hard+ shows Region and
         // Route only.
@@ -444,8 +476,11 @@ namespace NorasJalopyMods
             return string.Equals(value, HardPlus, StringComparison.OrdinalIgnoreCase);
         }
 
-        // The AI traffic density (ES2 "aiCount") Hard mode holds: the title menu's maximum.
+        // The AI traffic density (ES2 "aiCount") Hard+ holds: the title menu's maximum.
         internal const int TrafficDensity = 4;
+
+        // Whether the level holds the traffic at its maximum.
+        internal static bool HoldsTraffic(int level) => level >= LevelHardPlus;
 
         // The file of the cargo: boot, roof rack, baskets, the home storages, and their shared value
         // lists. The reset deletes it and writes back the flags of the bought home storages, so the
@@ -474,7 +509,7 @@ namespace NorasJalopyMods
         // and mainMenu.SaveData leaves the car out of the save), so the uncle offers the journey and
         // the cabinets in the garage hold the starter parts and tyres; the town left behind
         // (hubSpawn.txt), its economy state, and the stolen goods flag (which would put junk into the
-        // emptied boot) gone; the AI traffic at its maximum; and the level's money, the whole part
+        // emptied boot) gone; the AI traffic at its maximum (Hard+ only); and the level's money, the whole part
         // and the cents of Money with cents together, so both agree. Not among them: the odometer,
         // the statistics, the settings and key bindings, the plate, the day counter, the diary stamps,
         // and the country trade statistics.
@@ -488,7 +523,7 @@ namespace NorasJalopyMods
             list.Add(new EcoLaikaFanRules.KeyChange("hubSpawn.txt", EcoLaikaFanRules.KeyOp.Delete, 0));
             list.Add(new EcoLaikaFanRules.KeyChange("economyState", EcoLaikaFanRules.KeyOp.Delete, 0));
             list.Add(new EcoLaikaFanRules.KeyChange("savedStolenGoods", EcoLaikaFanRules.KeyOp.Delete, 0));
-            list.Add(new EcoLaikaFanRules.KeyChange("aiCount", EcoLaikaFanRules.KeyOp.Int, TrafficDensity));
+            if (!IsHard(level)) { list.Add(new EcoLaikaFanRules.KeyChange("aiCount", EcoLaikaFanRules.KeyOp.Int, TrafficDensity)); }
             int money = StartMoney(level);
             list.Add(new EcoLaikaFanRules.KeyChange(EcoMoneyCentsRules.WholeKey, EcoLaikaFanRules.KeyOp.Int, money));
             list.Add(new EcoLaikaFanRules.KeyChange(EcoMoneyCentsRules.SaveKey, EcoLaikaFanRules.KeyOp.Int, EcoMoneyCentsRules.Encode(money, 0)));

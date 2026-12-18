@@ -51,12 +51,13 @@ namespace NorasJalopyMods
 
         // The count of a shop item kind or of one tyre kind while Hard mode is on: an own roll in the
         // level's range (made after the game's roll, which is kept for the random sequence), never
-        // more than the shop's places; false: the game's or the shop mod's count.
-        internal static bool ShopStock(BigHardModeRules.StockKind kind, int places, out int count)
+        // more than the shop's places; false: the game's or the shop mod's count. petrolStation tells a
+        // petrol station from a town shop (tyres only, HelperShopRules.IsPetrolStation).
+        internal static bool ShopStock(BigHardModeRules.StockKind kind, int places, bool petrolStation, out int count)
         {
             int min, max;
             count = 0;
-            if (!BigHardModeRules.StockRange(HardLevel, kind, out min, out max)) { return false; }
+            if (!BigHardModeRules.StockRange(HardLevel, kind, petrolStation, out min, out max)) { return false; }
             count = HelperShopRules.HardStock(min, max, UnityEngine.Random.Range(min, max + 1), places);
             return true;
         }
@@ -77,7 +78,8 @@ namespace NorasJalopyMods
         // segments are gathered: routeNStopOffPoint is the piece of the stop-off (0: none, which the
         // game sets for routes of 3 pieces) and routeNStopOff its index into the stop-off prefabs (0
         // the petrol station, 1 the scrapyard, as the map icon and the stop-off's sign read it). Hard
-        // turns a scrapyard into a petrol station or into no stop-off, Hard+ removes every stop-off.
+        // turns a scrapyard into a petrol station or into no stop-off, Hard+ removes scrapyards; a
+        // petrol station stays only on routes long enough for the level (BigHardModeRules.StopOff).
         // Without a stop-off piece every slot of the route takes the gatherer's normal segment branch.
         public static void StopOffs(RouteGenerator rg, int route)
         {
@@ -85,7 +87,8 @@ namespace NorasJalopyMods
             int point = route == 1 ? rg.route1StopOffPoint : route == 2 ? rg.route2StopOffPoint : rg.route3StopOffPoint;
             int index = route == 1 ? rg.route1StopOff : route == 2 ? rg.route2StopOff : rg.route3StopOff;
             int game = point == 0 ? BigHardModeRules.NoStopOff : index;
-            int kind = BigHardModeRules.StopOff(HardLevel, game, UnityEngine.Random.value);
+            int length = route == 1 ? rg.route1Distance : route == 2 ? rg.route2Distance : rg.route3Distance;
+            int kind = BigHardModeRules.StopOff(HardLevel, game, UnityEngine.Random.value, length);
             if (kind == game) { return; }
             if (kind == BigHardModeRules.NoStopOff) { point = 0; index = 0; }
             else { index = kind; }
@@ -99,7 +102,7 @@ namespace NorasJalopyMods
         }
 
         // In SpawnContinue.SpawnCrates, after the game's roll of the piece's crates (num) and before
-        // its loop: Hard+ keeps each crate with its chance.
+        // its loop: Hard+ keeps each crate with its chance (Hard keeps all).
         public static int CrateCount(int count)
         {
             if (!On) { return count; }
@@ -109,14 +112,13 @@ namespace NorasJalopyMods
         }
 
         // In BoxContents.SpawnContents, in front of "if (rndContents != 0)", after the game's count and
-        // its two extra rolls (and Fully stocked crates): Hard+'s own count of goods (0 to 3) is
-        // stored to the crate's itemsInBox.
+        // its two extra rolls (and Fully stocked crates): the count of goods is capped at the level's
+        // share of the slots the crate's good uses, and stored to the crate's itemsInBox.
         public static int CrateItems(int count, BoxContents box)
         {
             if (!On || box == null || box.slots == null) { return count; }
-            int min, max;
-            if (!BigHardModeRules.CrateItems(HardLevel, out min, out max)) { return count; }
-            return BigHardModeRules.CrateGoodsCount(HardLevel, count, box.slots.Length, UnityEngine.Random.Range(min, max + 1));
+            int slots = BigHardModeRules.CrateSlots(box.rndContents, box.boxSize, box.slots.Length);
+            return BigHardModeRules.CrateGoodsCount(HardLevel, count, slots);
         }
 
         // Replaces Random.Range(0, 6) of BoxContents.Start (rndContents, the crate's good); the game's
@@ -375,12 +377,12 @@ namespace NorasJalopyMods
             return kept.Count;
         }
 
-        // From MenuStart: while Hard mode is on, the title book's AI traffic density is held at its
+        // From MenuStart: while Hard+ is on, the title book's AI traffic density is held at its
         // maximum. The save gets it at once (the book reads aiCount in its Start, after this
         // prefix); the component keeps the book's value there and its drop-down closed.
         public static void LockTraffic(MainMenuBook book)
         {
-            if (!On || book == null) { return; }
+            if (!On || !BigHardModeRules.HoldsTraffic(HardLevel) || book == null) { return; }
             if (!ES2.Exists("aiCount") || ES2.Load<int>("aiCount") != BigHardModeRules.TrafficDensity) { ES2.Save(BigHardModeRules.TrafficDensity, "aiCount"); }
             var keeper = book.gameObject.AddComponent(typeof(HardModeTrafficLock)) as HardModeTrafficLock;
             if (keeper != null) { keeper.Book = book; }
@@ -434,7 +436,7 @@ namespace NorasJalopyMods
         }
     }
 
-    // On the title book while Hard mode is on: the AI traffic density stays at the maximum (the
+    // On the title book while Hard+ is on: the AI traffic density stays at the maximum (the
     // quality presets of MainMenuBook.ChangeQuality set it lower, and SetGameplayValues writes the
     // book's value to aiCount whenever the gameplay page opens or closes), and the game's own
     // drop-down (aiTrafficDensityTextObj, the current language's, chosen in the book's Start) takes

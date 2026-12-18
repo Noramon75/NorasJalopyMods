@@ -20,10 +20,12 @@ namespace NorasJalopyMods
         static readonly Dictionary<int, int> hardness = new Dictionary<int, int>();
 
         // "full": every place, all of one hardness per shop; "at least 1" keeps the game's pick per tyre.
+        // Hard mode's rule replaces the setting while it is on (Hard mode locks this mod off anyway).
         static bool OneHardness
         {
             get
             {
+                if (BigHardMode.On) { return BigHardModeRules.TyresOneHardness(BigHardMode.HardLevel); }
                 return stock.Value == HelperShopRules.Full;
             }
         }
@@ -56,12 +58,14 @@ namespace NorasJalopyMods
         }
 
         // Replaces the roll Random.Range(0, places + 1) of the tyre count in the three methods
-        // (max - 1 is the number of places); the game's roll is made in every position.
-        public static int TyreCount(int min, int max)
+        // (max - 1 is the number of places); the game's roll is made in every position. The store
+        // tells Hard mode a petrol station from a town shop.
+        public static int TyreCount(int min, int max, Store store)
         {
             int roll = Random.Range(min, max);
             int hard;
-            if (BigHardMode.ShopStock(BigHardModeRules.StockKind.Tyres, max - 1, out hard)) { return hard; }
+            bool petrol = (object)store != null && HelperShopRules.IsPetrolStation(store.name);
+            if (BigHardMode.ShopStock(BigHardModeRules.StockKind.Tyres, max - 1, petrol, out hard)) { return hard; }
             return HelperShopRules.Stock(stock.Value, roll, max - 1);
         }
 
