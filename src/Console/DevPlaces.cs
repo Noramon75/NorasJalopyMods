@@ -22,7 +22,7 @@ namespace NorasJalopyMods
     // StopOffs). Distances are game units (about 2.5 per metre).
     internal static class DevPlaces
     {
-        internal static readonly string[] Names = { "laika", "store", "petrol", "motel", "music", "home", "stop", "wreck", "crate", "destination", "dirt", "grass", "fan", "pump", "room" };
+        internal static readonly string[] Names = { "laika", "store", "petrol", "motel", "music", "home", "stop", "wreck", "crate", "destination", "dirt", "grass", "fan", "pump", "room", "lid" };
         // A dirt or grass surface for the dust test must give this much straight room (units).
         const float SurfaceLength = 40f;
         // The player's distance from a wreck or crate, and the car's from a wreck, beyond its own size.
@@ -70,6 +70,9 @@ namespace NorasJalopyMods
                     return Surface(place == "dirt", from, ref target, ref heading, ref note, ref error);
                 case "fan":
                     return DevFan.Place(who, out target, out face, out note, out error);
+                case "lid":
+                    if (car) { error = "tp player lid; the car stays"; return false; }
+                    return FuelLid(ref target, ref face, ref note, ref error);
                 case "pump":
                     if (!car) { error = "tp car pump; the player walks to the till with tp player petrol"; return false; }
                     return Pump(from, ref target, ref heading, ref note, ref error);
@@ -108,6 +111,36 @@ namespace NorasJalopyMods
             note = ", " + best.name + " (" + count + " " + kind + " colliders), size " + DevCommands.At(b.size);
             return true;
         }
+
+        // Beside the car's fuel lid, out from the body on the lid's own side (the car's lateral axis from its
+        // wheels), looking at it: from here the click with an oil bottle, petrol can, or water bottle reaches
+        // the tank and the water tank.
+        static bool FuelLid(ref Vector3 target, ref Vector3? face, ref string note, ref string error)
+        {
+            CarLogic car = Scene.LogicOf(Scene.CarObject());
+            CarPerformance perf = car == null ? null : car.GetComponent(typeof(CarPerformance)) as CarPerformance;
+            Rigidbody body = car == null ? null : Scene.Body(car.transform);
+            if (perf == null || body == null || perf.frontLeftTyre == null || perf.rearLeftTyre == null) { error = "no car with its tyres"; return false; }
+            FuelSupplyRelay relay = null;
+            foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsOfType(typeof(FuelSupplyRelay)))
+            {
+                FuelSupplyRelay r = (FuelSupplyRelay)o;
+                if (r.fuelLid != null && r.transform.root == body.transform.root) { relay = r; break; }
+            }
+            if (relay == null) { error = "the car has no fuel lid"; return false; }
+            Vector3 lid = relay.fuelLid.transform.position;
+            Vector3 forward = perf.frontLeftTyre.transform.position - perf.rearLeftTyre.transform.position;
+            forward.y = 0f;
+            Vector3 right = Vector3.Cross(Vector3.up, forward.normalized);
+            float side = Vector3.Dot(lid - body.worldCenterOfMass, right) >= 0f ? 1f : -1f;
+            target = lid + right * side * LidGap;
+            face = lid;
+            note = ", the fuel lid at " + lid.ToString("F1");
+            return true;
+        }
+
+        // The player's distance from the fuel lid (units).
+        const float LidGap = 2.4f;
 
         // The customer zone in front of a counter. petrol: null for any, false for the market (a Shop
         // without pumps), true for the petrol station.
