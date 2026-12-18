@@ -1,6 +1,6 @@
 # Menu
 
-Mods of the game's menus (`src/Game/Menu`): Pre-compile game code, Fix: Oil mix when skipping the tutorial, Fix: Statistics and parts kept by a new game, Revving in the main menu, and the mod menu in the options book (no switch) on the title screen, started from the shared hook `src/Game/Shared/Hooks/MenuStart.cs`; the pause menu layout and the mod menu in the pause menu, both without a switch, started from `src/Game/Shared/Hooks/SceneStart.cs`.
+Mods of the game's menus (`src/Game/Menu`): Pre-compile game code, Fix: Oil mix when skipping the tutorial, Fix: Statistics and parts kept by a new game, Fix: Menu entries react only in the middle, Revving in the main menu, and the mod menu in the options book (no switch) on the title screen, started from the shared hook `src/Game/Shared/Hooks/MenuStart.cs`; Fix: Menu entries react only in the middle, the pause menu layout, and the mod menu in the pause menu (the last two without a switch), started from `src/Game/Shared/Hooks/SceneStart.cs`.
 
 ## Pre-compile game code
 
@@ -133,3 +133,12 @@ Game behavior behind the mod Fix: Statistics and parts kept by a new game (`NewG
 - Both ways to start a new game (`MainMenuClickers.StartNewGame` and `StartNewGameSkipTutorial`) call `EraseSaveData`, which deletes the state of the old game: the trade statistics, the day count, the parts and tyres, the extras, the dirt, the story stamps, the money, the inventory, paint, and route files.
 - It leaves some of the old game's state: the statistics `footStepsCounter`, `fuelUsedStats`, `tyrePoppedStats`, `topSpeedStats`, and `repairKitsUsedStats`, the cleaning counter `cleanedTimes` (the Proud Owner achievement unlocks at 50 wipes), the original-part flags of the parts and the four tyres (`carEnginePurist`, `ignitionCoilPurist`, `fuelTankPurist`, `carburettorPurist`, `airFilterPurist`, `waterTankPurist`, `batteryPurist`, `flTyrePurist`, `frTyrePurist`, `rlTyrePurist`, `rrTyrePurist`; the Purist achievement), the licence plate (`plateStringID`, `plateStringIDDate`; both are drawn at random when missing), and `savedStolenGoods` (a theft flag of the old game's last save). The new game loads them: it continues the statistics and the cleaning count, and a fitted part takes over the flag of the old game's part.
 - With the fix, `FixNewGameSave.Erase` (a postfix of `EraseSaveData`) deletes exactly those keys (`FixNewGameSaveRules.Keys`) if they exist. Not touched: the options, key bindings, language, and display settings, the traffic density, achievements, the odometer (`odometerTotalDistance`), and the flags the game keeps across games (the tutorial and story flags it deletes itself).
+
+## Fix: Menu entries react only in the middle
+
+Source: `src/Game/Menu/FixMenuClicks.cs`, `src/Game/Menu/FixMenuClicks.Info.cs`.
+
+Game behavior behind the mod Fix: Menu entries react only in the middle (`MenuClickFix`), from the code of game 1.0.
+
+- The entries of the pause menu (`mainMenu.pauseUI`) and of the options and key binding pages (`mainMenu.localisationPickup`) are NGUI `UILabel`s, each with a `BoxCollider` on the same object as its click area. The game only sets the label's text (`Language.Get`); NGUI resizes a collider to the text only when the label's `autoResizeBoxCollider` is set, and the font swap of a language does not. The areas keep the size of the scene, so a text that is longer than it (German "Nach Hause zurückkehren", "Speichern & Beenden", "AUF STANDARD ZURÜCKSETZEN") reacts only on a part.
+- With the fix a component on the `mainMenu` object (`MenuClickAreas`, from `SceneStart`) checks every such label about three times a second and sets the collider to the union of the area the scene gave it and the label's printed size (`UILabel.printedSize`), which hangs on the label's pivot: both ways around a centred pivot, to the right of a left pivot, to the left of a right one; the same for the height. The area never gets smaller than the scene's, and with the switch off the scene's size is restored.

@@ -23,5 +23,5 @@ One document per entity folder of `src/Game`: the game behavior the entity's mod
 | [uncle.md](uncle.md) | `src/Game/Uncle` | Uncle rides along, Fix: Uncle back at home after the story |
 | [economy.md](economy.md) | `src/Game/Economy` | Infinite money, Money with cents, Fuel price by economy, Part prices by economy, Narrower trade prices, Economy changes on Mondays, Laika fan, Fix: Country trade statistics counted twice, Fix: Money after quick purchases |
 | [radio.md](radio.md) | `src/Game/Radio` | Own radio music, Uncle knows it all |
-| [menu.md](menu.md) | `src/Game/Menu` | Pre-compile game code, Fix: Oil mix when skipping the tutorial, Fix: Statistics and parts kept by a new game, Revving in the main menu, Pause menu layout and Mod menu in the pause menu (no switch) |
+| [menu.md](menu.md) | `src/Game/Menu` | Pre-compile game code, Fix: Oil mix when skipping the tutorial, Fix: Statistics and parts kept by a new game, Fix: Menu entries react only in the middle, Revving in the main menu, Pause menu layout and Mod menu in the pause menu (no switch) |
 

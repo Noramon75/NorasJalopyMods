@@ -424,6 +424,7 @@ namespace NorasJalopyMods
             FixUnpaidItemsInfo.Info,
             FixEmptyTankInfo.Info,
             FixTyreCleaningInfo.Info,
+            FixMenuClicksInfo.Info,
             QolAutoDialogsInfo.Info,
             QolNoDialogsInfo.Infos[0],
             QolNoDialogsInfo.Infos[1],
