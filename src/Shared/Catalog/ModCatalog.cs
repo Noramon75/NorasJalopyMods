@@ -452,6 +452,7 @@ namespace NorasJalopyMods
             QolLaikaMorePaintsInfo.Info,
             QolNoDoubleExtrasInfo.Info,
             QolMotelRoomInfo.Info,
+            QolNewspaperLanguagesInfo.Info,
             QolStableMotelPricesInfo.Info,
             QolShopTyresInfo.Info,
             QolShopPetrolCansInfo.Info,

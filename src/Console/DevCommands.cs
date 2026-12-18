@@ -134,6 +134,7 @@ namespace NorasJalopyMods
                 case "borders": return Borders();
                 case "bordertune": return BorderTune(Shift(a));
                 case "kitline": return KitLine(Shift(a));
+                case "newspaper": return Newspaper(Shift(a));
                 case "borderzone": return DevBorderZone.Run(Shift(a));
                 case "doors": return DevWorld.Doors();
                 case "guests": return Guests();
@@ -2017,6 +2018,24 @@ namespace NorasJalopyMods
             }
             else if (a.Length != 1) { return DevHelp.Usage("world kitline"); }
             return "kit line offset x " + QolDurabilityDecimals.KitLineX.ToString(CultureInfo.InvariantCulture) + " y " + QolDurabilityDecimals.KitLineY.ToString(CultureInfo.InvariantCulture);
+        }
+
+        // "world newspaper [<slack>]": the newspaper in the motel scene (its title text, font size, and
+        // measured size), and with a number the room factor of Newspaper in every language
+        // (QolNewspaperLanguages.Slack) for the running game.
+        static string Newspaper(string[] a)
+        {
+            if (a.Length == 2) { QolNewspaperLanguages.Slack = Number(a[1]); }
+            else if (a.Length != 1) { return DevHelp.Usage("world newspaper"); }
+            var sb = new StringBuilder("newspaper slack " + QolNewspaperLanguages.Slack.ToString(CultureInfo.InvariantCulture));
+            foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsOfType(typeof(global::Newspaper)))
+            {
+                var paper = (global::Newspaper)o;
+                TMPro.TextMeshPro title = paper.title == null ? null : paper.title.GetComponent(typeof(TMPro.TextMeshPro)) as TMPro.TextMeshPro;
+                sb.Append("\n").Append(paper.name).Append(" at ").Append(paper.transform.position);
+                if (title != null) { sb.Append(": font ").Append(title.fontSize).Append(" spacing ").Append(title.characterSpacing).Append(" bounds ").Append(title.bounds.size).Append(" line length ").Append(title.lineLength).Append(" text \"").Append(title.text.Replace("\n", " / ")).Append("\""); }
+            }
+            return sb.ToString();
         }
 
         static string Borders()

@@ -176,6 +176,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | Mod | What it does |
 |---|---|
 | [Motel room](game/motel.md#motel-room) | the motel always gives the chosen room (1A, 1B, 2A, 2B, 2C) |
+| [Newspaper in every language](game/motel.md#newspaper-in-every-language) | the motel's newspaper stays in every language (the game removes it unless English), its headline sized to fit |
 | [Stable motel prices per town](game/motel.md#stable-motel-prices-per-town) | each town's motel costs its price of the way out in both directions (Dresden and Sturovo 20 up to Istanbul 40); the game's price follows the town the leg came from |
 
 ### Player

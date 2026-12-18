@@ -11,7 +11,7 @@ One document per entity folder of `src/Game`: the game behavior the entity's mod
 | [traffic.md](traffic.md) | — | How the AI cars drive (game behavior; the traffic mods are in route.md) |
 | [world.md](world.md) | `src/Game/World` | Hard mode, World info, Door icons, Open all doors, Scrapyard gate always works, No illegal goods, Stolen goods stay, Weather, Road, Fixed time of day, Weekdays, Longer view distance, ???, Fix: Home storage after a theft, Fix: Gate stops opening when hit, Fix: Economy state 6 never rolled |
 | [loot.md](loot.md) | `src/Game/Loot` | Crate and wreck markers, Scrapyard parts, Fully stocked wrecks, Fully stocked crates, Fix: Error in wreck generation, Fix: Empty crate does not unfold when opened |
-| [motel.md](motel.md) | `src/Game/Motel` | Motel room, Motel guests give money |
+| [motel.md](motel.md) | `src/Game/Motel` | Motel room, Stable motel prices per town, Newspaper in every language, Fix: Motel sign in the wrong language, Motel guests give money |
 | [home.md](home.md) | `src/Game/Home` | Silent alarm clock, Laika shop in Berlin |
 | [shops.md](shops.md) | `src/Game/Shops` | Shop stock switches (tyres, petrol cans, repair kits, water, oil, trade goods), Shops buy every good, Fix: Goods falling behind the shop counter, Fix: Shop cash for bulk sales, Fix: Shop gate after paying or returning goods |
 | [laika-dealer.md](laika-dealer.md) | `src/Game/LaikaDealer` | All extras in every Laika shop, More paints and decals, Can't buy extras twice |
