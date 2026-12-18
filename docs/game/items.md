@@ -1,6 +1,6 @@
 # Items
 
-Mods of the items the player carries and uses (`src/Game/Items`): the repair kits, the sponge, Weightless items, Basket collects, Price ratings, Buy and sell value, Fix: Item states in the save, Fix: Basket full after selling, Fix: Oil mix of a refilled petrol can, and Fix: Unpaid oil, petrol, and water usable. Facts are derived from the code and the scene data of game 1.0.
+Mods of the items the player carries and uses (`src/Game/Items`): the repair kits, Durability with decimals, the sponge, Weightless items, Basket collects, Price ratings, Buy and sell value, Fix: Item states in the save, Fix: Basket full after selling, Fix: Oil mix of a refilled petrol can, and Fix: Unpaid oil, petrol, and water usable. Facts are derived from the code and the scene data of game 1.0.
 
 ## Repair kits: Unlimited repair kit, Super repair kit, Unlimited tyre repair kit, Tyre repair kit always repairs, Repaired parts gain value
 
@@ -17,6 +17,14 @@ Game behavior behind the mods Unlimited repair kit, Super repair kit, Unlimited 
 - With mod messages on, `RepairKitSites.Inspect` (prefix of `RepairKit.Action`) reports the part, its condition and durability, mounted or loose, and an unpaid or busy kit, so a refused repair can be traced.
 - Used kits count in the statistic "repair kits used" when they are destroyed; unlimited kits are not counted.
 - Sell value of parts: `ObjectPickup.SetPriceTag` sets the sell value from the condition (in thirds of the original value). The tyre repair calls it, the repairs with repair kit and tool rack do not, so a repaired part kept its old value. Repaired parts gain value calls it after these repairs.
+
+## Durability with decimals
+
+Source: `src/Game/Items/QolDurabilityDecimals.cs`, `src/Game/Items/QolDurabilityDecimals.Patch.cs`, `src/Game/Items/QolDurabilityDecimals.Rules.cs`, `src/Game/Items/QolDurabilityDecimals.Info.cs`.
+
+- Game 1.0: `DragRigidbody.SetEngineCompUI1` writes the notepad's condition line of a car part or tyre (`componentTitles[6]`, key `ui_pickup_21`) as the label, `" : "`, `Mathf.Round(condition)`, `"/"`, and the durability, each float through `Single.ToString()`. The condition is rounded to a whole number; the colour thresholds use the unrounded value.
+- The mod: `QolDurabilityDecimals.Round` returns the condition unrounded while the mod is on, and `QolDurabilityDecimals.Text` prints it with one decimal (`0.0`, the current culture's separator). The durability stays as the game prints it. In Hard+ the line is empty ([world.md](world.md#hard-mode)), so the mod has nothing to show there.
+- A repair kit shows its remaining budget only through the fading `spannerDamage` overlay on the kit, not in a text, so there is nothing to format.
 
 ## Unlimited sponge, Super cleaner
 

@@ -54,6 +54,7 @@ namespace NorasJalopyMods
         public const string HeadlightRepair = "HeadlightRepair";
         public const string WipersNeverStick = "WipersNeverStick";
         public const string NoWindowCracks = "NoWindowCracks";
+        public const string DurabilityDecimals = "DurabilityDecimals";
         public const string FuelWeightFix = "FuelWeightFix";
         public const string TutorialOilFix = "TutorialOilFix";
         public const string ItemStateSaveFix = "ItemStateSaveFix";
