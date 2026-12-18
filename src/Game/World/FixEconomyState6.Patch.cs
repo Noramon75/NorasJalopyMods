@@ -13,6 +13,7 @@ namespace NorasJalopyMods.Core
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {
             ["EconomyState6Fix"] = 1,
+            ["EconomyState6Newspaper"] = 2,
         };
 
         // RouteGenerator.GenerateMarketEconomies: "ldc.i4.1; ldc.i4.6; call Random.Range(int, int)"
@@ -33,6 +34,30 @@ namespace NorasJalopyMods.Core
                 }
             }
             counts["EconomyState6Fix"] = sites;
+            counts["EconomyState6Newspaper"] = PatchNewspaper(module, refs.Get("FixEconomyState6", "NewspaperState"));
+        }
+
+        // Newspaper.Start (coroutine): both chains of "economyState == n" (the morning one and the
+        // other) test 5 twice, the second time for EconomyState6(_FromStart). The constant of each
+        // second test goes through FixEconomyState6.NewspaperState.
+        internal static int PatchNewspaper(ModuleDefinition module, MethodReference hook)
+        {
+            var method = CoroutineMoveNext(module, "Newspaper", "Start");
+            var il = method.Body.GetILProcessor();
+            int sites = 0;
+            int seen = 0;
+            foreach (var ins in method.Body.Instructions.ToList())
+            {
+                if (!IsI4(ins, 5) || ins.Previous == null || !IsField(ins.Previous, OpCodes.Ldfld, "RouteGenerator", "economyState")) { continue; }
+                // Each chain tests 1, 2, 3, 4, 5, 5: the 5s come in pairs, the second of a pair is the one to change.
+                seen++;
+                if (seen % 2 == 0)
+                {
+                    il.InsertAfter(ins, il.Create(OpCodes.Call, hook));
+                    sites++;
+                }
+            }
+            return sites;
         }
     }
 }
