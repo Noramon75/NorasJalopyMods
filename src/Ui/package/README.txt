@@ -42,7 +42,8 @@ tooltip names it and the reason.
 
 While mods are installed, a Mini Laika hangs from the rear-view mirror.
 While any mod is on, a "Powered By Nora's Mods" oval sits on the boot lid;
-it says "Cheater Edition" while a cheat is on.
+it says "Cheater Edition" while a cheat is on, or "Hard Mode" / "Hard+ Mode" while
+Hard mode is on and no cheat is.
 
 Files
 -----

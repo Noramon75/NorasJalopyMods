@@ -379,7 +379,7 @@ Buttons at the end of the tab, not mods: they change the save once.
 | Addition | What it does |
 |---|---|
 | [Mini Laika](game/decorations.md#mini-laika) | while the mods are installed, a miniature Laika hangs from the rear-view mirror |
-| [Boot sticker](game/decorations.md#boot-sticker) | while any mod is on, a "Powered By Nora's Mods" oval sits on the boot lid, right of the lock; "Cheater Edition" is added while a cheat is on |
+| [Boot sticker](game/decorations.md#boot-sticker) | while any mod is on, a "Powered By Nora's Mods" oval sits on the boot lid, right of the lock; "Cheater Edition" is added while a cheat is on, "Hard Mode" or "Hard+ Mode" while Hard mode is on and no cheat is |
 | [Mod menu in the pause menu](game/menu.md#mod-menu-in-the-pause-menu) | "Nora's Mods" below "Optionen" in the pause menu, and in the title screen's options book, switches the mods while playing, with the app's rules; some changes take effect at the next load |
 | [Pause menu layout](game/menu.md#pause-menu-layout) | the pause menu's title sits higher and the buttons of the option and key binding pages lower, inside the black bars, so the pages have more room |
 
