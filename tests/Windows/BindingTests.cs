@@ -120,6 +120,8 @@ namespace NorasJalopyMods.Windows.Tests
             Assert.Equal(7f, Call(mods, "WearSites", "SubF", 10f, 3f, 0));        // tyres off
             Assert.Equal(10f, Call(mods, "WearSites", "SubF", 10f, 3f, 4));       // battery on
             Assert.Equal(7, Call(mods, "CheatNoWearAndDrain", "SubI", 10, 3, 2));  // water off
+            Assert.Equal(2, Call(mods, "CheatNoWearAndDrain", "SubState", 2, 1, 1)); // oil mix, fuel and oil on
+            Assert.Equal(1, Call(mods, "CheatNoWearAndDrain", "SubState", 2, 1, 2)); // oil mix step, water category off
             Assert.Equal(13f, Call(mods, "CheatNoWearAndDrain", "AddF", 10f, 3f, 3)); // engine parts off (add site)
 
             Assert.Equal("NoSearch", Call(mods, "CheatNoBorderSearch", "Guard", "GuardToBoot"));

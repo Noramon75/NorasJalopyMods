@@ -49,12 +49,14 @@ namespace NorasJalopyMods.Core
         }
 
         // Each site: "sub" (once "add") -> "ldc.i4 <category>; call WearSites.SubF/SubI/AddF". The
-        // field stored right after the site gives the type (float or int).
+        // field stored right after the site gives the type (float or int); the oil mix (fuelMix) is
+        // an int state and goes to SubState, which Hard mode does not scale.
         internal static int PatchNoWear(ModuleDefinition module, ModReferences refs)
         {
             var subF = refs.Get("WearSites", "SubF");
             var subI = refs.Get("CheatNoWearAndDrain", "SubI");
             var addF = refs.Get("CheatNoWearAndDrain", "AddF");
+            var subState = refs.Get("CheatNoWearAndDrain", "SubState");
             var found = new List<KeyValuePair<Instruction, NoWearSite>>();
             foreach (var site in All.Concat(Added))
             {
@@ -72,7 +74,8 @@ namespace NorasJalopyMods.Core
                 bool isFloat = ((FieldReference)ins.Next.Operand).FieldType.MetadataType == MetadataType.Single;
                 bool add = ins.OpCode == OpCodes.Add;
                 if (add && !isFloat) { throw new PatchException("No Wear: int add site."); }
-                var call = add ? addF : isFloat ? subF : subI;
+                bool state = ((FieldReference)ins.Next.Operand).Name == "fuelMix";
+                var call = add ? addF : isFloat ? subF : state ? subState : subI;
                 var method = (MethodDefinition)module.LookupToken(new MetadataToken(TokenType.Method, (uint)e.Value.MethodRid));
                 ins.OpCode = OpCodes.Ldc_I4;
                 ins.Operand = (int)e.Value.Category;

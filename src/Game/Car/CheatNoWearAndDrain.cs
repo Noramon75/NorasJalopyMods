@@ -44,6 +44,17 @@ namespace NorasJalopyMods
             return value;
         }
 
+        // The int sites that store the tank's oil mix (EngineComponent.fuelMix, 0 none .. 3 rich): the
+        // mix is a state that new fuel lowers one step at a time, not an amount used up, so Hard mode
+        // does not scale it; a scaled step of 2 would take a lean mix (1) to -1, which the notepad
+        // shows as an empty label and three oil pours bring back to optimal.
+        public static int SubState(int value, int amount, int category)
+        {
+            if (!On(category)) { return value - amount; }
+            Report(category, amount != 0);
+            return value;
+        }
+
         public static float AddF(float value, float amount, int category)
         {
             if (!On(category)) { return value + BigHardModeRules.ScaleWear(amount, BigHardMode.WearFactor, true); }
