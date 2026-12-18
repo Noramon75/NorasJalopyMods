@@ -1,6 +1,6 @@
 # Car
 
-Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the cockpit settings, paint, the Laika driver, the camera views, the headlights, the right wiper, Fix: Removed tyres in the save, Fix: Flickering lights option for the headlight, Fix: Original carburettor in the save, Fix: Water tank wear warning, Fix: Error with a flat battery, Fix: Error when pulling the running engine, Fix: Error when closing the bonnet without an engine, Fix: Fuel taken while pushing or with the engine off, Fix: Grip of the parked car, Fix: Fuel leak of a broken tank, and Fix: Error when releasing the pump at the car. Facts are derived from the code and the scene data of game 1.0.
+Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the cockpit settings, paint, the Laika driver, the camera views, the headlights, the right wiper, Fix: Removed tyres in the save, Fix: Flickering lights option for the headlight, Fix: Original carburettor in the save, Fix: Water tank wear warning, Fix: Error with a flat battery, Fix: Error when pulling the running engine, Fix: Error when closing the bonnet without an engine, Fix: Fuel taken while pushing or with the engine off, Fix: Grip of the parked car, Fix: Fuel leak of a broken tank, Fix: Error when releasing the pump at the car, and Fix: Oil stays in an empty tank. Facts are derived from the code and the scene data of game 1.0.
 
 ## No engine wear or window cracks, No tyre wear, Unlimited fuel and oil, Unlimited water, Unlimited battery charge
 
@@ -315,6 +315,16 @@ Game behavior behind the mod Fix: Fuel leak of a broken tank (`FuelLeakFix`), fr
 
 - A fuel tank whose condition is 0 starts `InvokeRepeating("LeakFuel", 0, 1)` in `EngineComponent.FuelTankDurabilityCalc`, so `LeakFuel` runs once per second. Each run takes `0.001 * Time.deltaTime` litres from `currentFuelAmount`: the length of the frame the call lands in, not the second since the last call. At 60 frames per second that is about 0.001 litre per minute, and the loss depends on the frame rate.
 - With the fix the factor is the interval of the invoke, 1 second (`FixFuelLeak.Seconds` in place of the `Time.get_deltaTime` call), so a broken tank loses 0.001 litre per second (0.06 litre per minute) at any frame rate. The subtraction is the one No wear and drain switches off, so with it on nothing is lost.
+
+## Fix: Oil stays in an empty tank
+
+Source: `src/Game/Car/FixEmptyTank.cs`, `src/Game/Car/FixEmptyTank.Patch.cs`.
+
+Game behavior behind the mod Fix: Oil stays in an empty tank (`EmptyTankFix`), from the code of game 1.0.
+
+- The mix of a fuel tank (`EngineComponent.fuelMix`, 0 none to 3 rich, with `fuelTillOilDown`, the litres until the next step) is a state of its own, not a share of the fuel. Burning fuel (`CarControleScript.Update`, `IgnitionLogic`, `EngineComponent.LeakFuel`) never changes it; only an oil bottle (+1 step) and the pump or a can (one step down per 3 litres) do. A tank that runs empty therefore keeps its mix, and the next litres from a can or the pump are mixed for free.
+- The game finds the installed tank empty in four places: `CarLogic.OutOfFuel` (called by `CarControleScript.Update` every frame while the car is driven with a tank at 0 or below) and the clamps `currentFuelAmount = 0` of `CarControleScript.Update` (the key boost), and of two `IgnitionLogic` coroutines (starting the engine with an empty tank, the handbrake stop). A leak (`LeakFuel`) only stops at 0; the driving script then finds the tank empty.
+- With the fix `FixEmptyTank.Empty` (a prefix of `OutOfFuel`) and `FixEmptyTank.Clamp` (replacing the clamps' store) set the installed tank's `fuelMix` to 0 and `fuelTillOilDown` to 3, and call `UpdateFuelEconomy`, `UpdatePerformanceAcceleration`, and `UpdatePerformanceTopSpeed` of the car, as `FuelSupplyRelay` does after a mix change. A tank already at mix 0 is left alone. Spare tanks and petrol cans keep their mix.
 
 ## Fix: Error when releasing the pump at the car
 
