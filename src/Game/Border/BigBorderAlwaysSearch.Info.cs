@@ -6,7 +6,7 @@ namespace NorasJalopyMods
     {
         internal static readonly ModInfo Info = new ModInfo
         {
-            Key = ModKeys.BorderAlwaysSearch, Name = "Always searched at the border", Tab = ModTab.BigMods, Category = "Debug",
+            Key = ModKeys.BorderAlwaysSearch, Name = "Always searched at the border", Tab = ModTab.Debug, Category = "Hard mode",
             Description = "The border guard searches the boot and the roof rack at every check.",
             Help = "A part of Hard mode, on whenever Hard mode is on.\n\nThe guard never waves you through and never checks only single crates: every check, outbound and homebound, is a search of the boot and the roof rack. Banned and stolen goods found there are fined as usual.",
             OnlyWith = ModKeys.HardMode,

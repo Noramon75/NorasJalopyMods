@@ -58,7 +58,7 @@ Goods (`ObjectPickup.supplyNumber`): Al alcohol (0, the wine of the Bootlegger a
 
 ## Hard mode border control
 
-The stricter border control of Hard mode ([world.md](world.md#hard-mode)) is split into mods of their own, Big Mods > Debug (shown in the debug console build only), each an on/off switch: Always searched at the border (`BorderAlwaysSearch`), Ground search at the border (`BorderGroundSearch`), Faster border barrier (`BorderBarrierSpeed`), Barrier closes behind the car (`BorderCloseBehind`), and Border zone (`BorderZone`); sources `src/Game/Border/BigBorder*`.
+The stricter border control of Hard mode ([world.md](world.md#hard-mode)) is split into mods of their own, the group Hard mode on the app's Debug page (shown in the debug console build only), each an on/off switch: Always searched at the border (`BorderAlwaysSearch`), Ground search at the border (`BorderGroundSearch`), Faster border barrier (`BorderBarrierSpeed`), Barrier closes behind the car (`BorderCloseBehind`), and Border zone (`BorderZone`); sources `src/Game/Border/BigBorder*`.
 
 - They are usable only with Hard mode (`ModInfo.OnlyWith`) and required by it in both levels, so switching Hard mode on turns them on and keeps them on, and switching it off turns them off; the game applies both to a hand-edited `mods.ini` (`ModCatalog.Enforce`).
 - Only the debug console build shows them (`ModInfo.DebugOnly`), in the app and the in-game menus right after Hard mode, greyed while Hard mode keeps them on; its option "Allow all mods in Hard mode" (`HardModeAllowAll`) lifts that, so each can be switched alone while Hard mode is on. The release build shows none of them but writes and reads them like any other mod.

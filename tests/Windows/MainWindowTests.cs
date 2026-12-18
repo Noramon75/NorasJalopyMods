@@ -489,6 +489,10 @@ namespace NorasJalopyMods.Windows.Tests
                 ShowOffScreen(main);
                 Assert.Equal(PartKeys.OrderBy(k => k), all.OfType<ToggleSwitch>().Where(s => s.Tag is ModInfo m && m.DebugOnly).Select(s => ((ModInfo)s.Tag).Key).OrderBy(k => k));
                 Assert.All(PartKeys, k => Assert.True(main.Tabs.Boxes[k].Blocked, k));
+                // They are a section of the page Debug, not of Big Mods.
+                var onDebug = All(main.Pages.Single(p => p.Key == "Debug").Value).OfType<ToggleSwitch>().Where(s => s.Tag is ModInfo m && m.DebugOnly).Select(s => ((ModInfo)s.Tag).Key);
+                Assert.Equal(PartKeys.OrderBy(k => k), onDebug.OrderBy(k => k));
+                Assert.DoesNotContain(All(main.Pages.Single(p => p.Key == "Big Mods").Value).OfType<ToggleSwitch>(), s => s.Tag is ModInfo m && m.DebugOnly);
                 var hard = main.Tabs.Choices["HardMode"];
                 wpf.AnswerWith = title => title == "Hard mode" ? MsgResult.Yes : null;
                 hard.SelectedIndex = 1;

@@ -238,15 +238,15 @@ namespace NorasJalopyMods.Core.Tests
         static readonly string[] DebugKeys = BorderKeys.Concat(BigHardModeRules.HardPlusRequiredKeys).ToArray();
 
         // The parts of the border control and of Hard+: mods of their own, usable only with Hard mode, required (the border parts in
-        // both levels, the Hard+ parts in Hard+), shown only in the debug console build (in the section Debug of Big Mods).
+        // both levels, the Hard+ parts in Hard+), shown only in the debug console build (the tab Debug).
         [Fact]
         public void The_border_control_parts_go_with_Hard_mode_and_only_the_debug_build_shows_them()
         {
             foreach (string key in DebugKeys)
             {
                 var mod = Catalog.Find(key);
-                Assert.Equal(ModTab.BigMods, mod.Tab);
-                Assert.Equal("Debug", mod.Category);
+                Assert.Equal(ModTab.Debug, mod.Tab);
+                Assert.Equal("Hard mode", mod.Category);
                 Assert.Equal(ModKeys.HardMode, mod.OnlyWith);
                 Assert.True(mod.DebugOnly);
                 Assert.False(mod.HasOptions);
@@ -259,13 +259,15 @@ namespace NorasJalopyMods.Core.Tests
             {
                 var release = new ModView(Catalog, inGame).Tabs.SelectMany(t => t.Categories).SelectMany(c => c.Mods).Select(m => m.Key).ToList();
                 Assert.Empty(release.Intersect(DebugKeys));
-                var big = new ModView(Catalog, inGame, debugBuild: true).Tabs.Single(t => t.Tab == ModTab.BigMods);
-                var debug = big.Categories.Single(c => c.Name == "Debug");
+                var view = new ModView(Catalog, inGame, debugBuild: true);
+                var big = view.Tabs.Single(t => t.Tab == ModTab.BigMods);
+                var debug = view.Tabs.Single(t => t.Tab == ModTab.Debug).Categories.Single();
                 Assert.Equal(DebugKeys.OrderBy(k => Catalog.Find(k).Name, StringComparer.OrdinalIgnoreCase), debug.Mods.Select(m => m.Key));
                 var world = big.Categories.Single(c => c.Name == "World");
                 Assert.Contains(world.Mods, m => m.Key == ModKeys.HardMode);
                 Assert.Empty(debug.SelectAllKeys);
                 Assert.Empty(world.SelectAllKeys.Intersect(DebugKeys));
+                Assert.DoesNotContain(big.Categories.SelectMany(c => c.Mods), m => DebugKeys.Contains(m.Key));
             }
         }
 

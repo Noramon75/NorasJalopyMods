@@ -53,6 +53,9 @@ namespace NorasJalopyMods.App
         readonly ToggleSwitch debugBox = new ToggleSwitch { Text = "Debug messages & logs (for testing)", FontSize = Visuals.BaseFontSize, VerticalAlignment = VerticalAlignment.Center };
         readonly Button deleteLogsButton = Visuals.IconButton(Visuals.GlyphDelete, "Delete the log files");
         readonly ToggleSwitch moreDetailsBox = new ToggleSwitch { Text = "More details", FontSize = Visuals.BaseFontSize, VerticalAlignment = VerticalAlignment.Center };
+        // The groups of the mods only the debug console build shows (ModTab.Debug), listed on the tab Debug; null when there are none.
+        Panel debugMods;
+
         // The debug console build's option (ModSettings.TimeTrialAllowAll); on the tab Debug only when devOptions is set.
         readonly ToggleSwitch allowAllBox = new ToggleSwitch { Text = "Allow all mods in Time trial", FontSize = Visuals.BaseFontSize, VerticalAlignment = VerticalAlignment.Center };
         // The same for Hard mode (ModSettings.HardModeAllowAll).
@@ -139,7 +142,18 @@ namespace NorasJalopyMods.App
             AddPage("App", BuildAppTab());
             AddPage("Game", BuildGameTab());
             bool first = true;
-            foreach (var page in modTabs.Build(tab => tab == ModTab.Cheats ? BuildOneTimeGroup() : null)) { AddPage(page.Title, page.Content, first); first = false; }
+            foreach (var page in modTabs.Build(tab => tab == ModTab.Cheats ? BuildOneTimeGroup() : null))
+            {
+                // The debug build's parts are a section of the page Debug, not a page of their own.
+                if (page.Tab == ModTab.Debug)
+                {
+                    ((ScrollViewer)page.Content).Content = null;
+                    debugMods = page.Body;
+                    continue;
+                }
+                AddPage(page.Title, page.Content, first);
+                first = false;
+            }
             AddPage(SaveEditorTitle, saveEditor, true);
             SetUpMusicSource();
             AddPage("Debug", BuildDebugTab());
@@ -267,29 +281,40 @@ namespace NorasJalopyMods.App
 
         // The tab Debug: the logging switches for testing and bug reports, and the log files.
         // Options that exist only in the debug console build (NorasJalopyMods-dev.exe) go here too,
-        // when devOptions is set (the debug console build): Allow all mods in Time trial.
+        // when devOptions is set (the debug console build): the group Overrides (Allow all mods in Time trial and in
+        // Hard mode), and the mods marked ModInfo.DebugOnly (ModTab.Debug) as groups below.
         FrameworkElement BuildDebugTab()
         {
             var flow = new StackPanel { MaxWidth = 760, HorizontalAlignment = HorizontalAlignment.Left };
+            // Headed groups like the categories of the mod tabs: the logging switches, then (debug console build only) the overrides.
+            var logging = new GroupBox("Logging");
             var debugRow = new StackPanel { Orientation = Orientation.Horizontal };
             debugRow.Children.Add(debugBox);
             debugRow.Children.Add(deleteLogsButton);
-            flow.Children.Add(debugRow);
-            moreDetailsBox.Margin = new Thickness(0, 6, 0, 0);
+            debugRow.Children.Add(modTabs.HelpButton("Debug messages & logs (for testing)",
+                "Every game start writes a log file to the folder logs of the settings folder (tab App). This switch logs more and also shows the lines on the screen, handy to see that a mod works. Please attach the log file to a bug report."));
+            logging.Body.Children.Add(debugRow);
+            var detailsRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
             moreDetailsBox.HorizontalAlignment = HorizontalAlignment.Left;
-            flow.Children.Add(moreDetailsBox);
+            detailsRow.Children.Add(moreDetailsBox);
+            detailsRow.Children.Add(modTabs.HelpButton("More details", "Adds what repeats while playing to the log file and the screen, such as the wear and drain of No Wear and No Drain. Only available while Debug messages & logs is on."));
+            logging.Body.Children.Add(detailsRow);
+            flow.Children.Add(logging);
             if (devOptions)
             {
-                allowAllBox.Margin = new Thickness(0, 14, 0, 0);
+                var overrides = new GroupBox("Overrides");
                 allowAllBox.HorizontalAlignment = HorizontalAlignment.Left;
-                flow.Children.Add(allowAllBox);
+                overrides.Body.Children.Add(allowAllBox);
                 hardAllowAllBox.Margin = new Thickness(0, 6, 0, 0);
                 hardAllowAllBox.HorizontalAlignment = HorizontalAlignment.Left;
-                flow.Children.Add(hardAllowAllBox);
+                overrides.Body.Children.Add(hardAllowAllBox);
+                flow.Children.Add(overrides);
             }
-            flow.Children.Add(Visuals.Text("Every game start writes a log file to the folder logs of the settings folder (tab App). " +
-                "\"Debug messages & logs\" logs more and also shows the lines on the screen, handy to see that a mod works; " +
-                "\"More details\" adds what repeats while playing. Please attach the log file to a bug report.", margin: new Thickness(0, 14, 0, 0)));
+            if (debugMods != null)
+            {
+                debugMods.Margin = new Thickness(0);
+                flow.Children.Add(debugMods);
+            }
             return new ScrollViewer { Content = new Border { Padding = new Thickness(12), Child = flow } };
         }
 

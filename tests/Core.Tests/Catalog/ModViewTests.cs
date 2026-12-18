@@ -176,8 +176,8 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         // The tab follows the kind in the file name, the category the entity folder
-        // (docs/architecture.md), except the debug build's own section "Debug" of a mod shown only
-        // there (ModInfo.DebugOnly); the catalog entries state both, this keeps them in line.
+        // (docs/architecture.md), except a mod shown only in the debug build (ModInfo.DebugOnly),
+        // which is in the tab Debug; the catalog entries state both, this keeps them in line.
         [Fact]
         public void Every_catalog_entry_has_the_tab_of_its_kind_and_the_category_of_its_folder()
         {
@@ -197,8 +197,12 @@ namespace NorasJalopyMods.Core.Tests
                 category = category.Substring(0, 1) + category.Substring(1).ToLowerInvariant();
                 var tabsUsed = Regex.Matches(text, @"Tab = ModTab\.(\w+)").Cast<Match>().Select(m => m.Groups[1].Value).Distinct().ToList();
                 var categoriesUsed = Regex.Matches(text, "Category = \"([^\"]*)\"").Cast<Match>().Select(m => m.Groups[1].Value).Distinct().ToList();
+                if (text.Contains("DebugOnly = true"))
+                {
+                    Assert.Equal(new[] { "Debug" }, tabsUsed);
+                    continue;
+                }
                 Assert.Equal(new[] { tabs[kind] }, tabsUsed);
-                if (text.Contains("DebugOnly = true") && categoriesUsed.SequenceEqual(new[] { "Debug" })) { continue; }
                 Assert.Equal(new[] { category }, categoriesUsed);
             }
         }

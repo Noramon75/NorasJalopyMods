@@ -6,7 +6,8 @@ namespace NorasJalopyMods
 {
     // The tab follows the kind in the mod's file name (docs/architecture.md): Big → BigMods, Fix → Fix,
     // Qol → QualityOfLife, Eco → Economy, Cheat → Cheats, Gfx → Graphics, Sfx → Sound.
-    public enum ModTab { QualityOfLife, Cheats, Economy, Graphics, Fix, Sound, BigMods }
+    // Debug holds the parts only the debug console build shows (ModInfo.DebugOnly); the app lists them on its page Debug.
+    public enum ModTab { QualityOfLife, Cheats, Economy, Graphics, Fix, Sound, BigMods, Debug }
 
     public sealed class ModConflict
     {

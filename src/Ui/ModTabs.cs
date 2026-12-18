@@ -28,6 +28,8 @@ namespace NorasJalopyMods.App
             public ModTab Tab;
             public string Title;
             public FrameworkElement Content;
+            // The groups of the tab without the scroll viewer, for a page that embeds them (Debug).
+            public Panel Body;
         }
 
         // A mod with options: a drop-down list or a three-way switch (ThreeWaySwitch).
@@ -139,7 +141,7 @@ namespace NorasJalopyMods.App
                 }
                 FrameworkElement extra = extraGroup(viewTab.Tab);
                 if (extra != null) { list.Children.Add(extra); }
-                yield return new Page { Tab = viewTab.Tab, Title = viewTab.Title, Content = Scrolling(list) };
+                yield return new Page { Tab = viewTab.Tab, Title = viewTab.Title, Content = Scrolling(list), Body = list };
             }
             // The mods the release build does not show still get their switch, outside every page,
             // so the window's rules switch them as they switch the shown ones (a lock rule's

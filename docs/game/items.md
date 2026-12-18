@@ -213,7 +213,7 @@ Game behavior behind the mod Fix: Unpaid oil, petrol, and water usable (`UnpaidI
 
 Source: `src/Game/Items/BigHardUnpaidCrowbar.cs`, `src/Game/Items/BigHardUnpaidJack.cs`, their `.Patch.cs` files, `src/Game/Items/HelperUnpaidTool.cs`, `src/Game/Items/HelperUnpaidTool.Rules.cs`
 
-Two parts of Hard+ ([world.md](world.md#hard-mode)): mods of their own (`HardUnpaidCrowbar`, `HardUnpaidJack`; Big Mods > Debug, shown in the debug console build only), usable only with Hard mode, required in Hard+ and locked in Hard. Game behavior from the code of game 1.0:
+Two parts of Hard+ ([world.md](world.md#hard-mode)): mods of their own (`HardUnpaidCrowbar`, `HardUnpaidJack`; group Hard mode on the Debug page, shown in the debug console build only), usable only with Hard mode, required in Hard+ and locked in Hard. Game behavior from the code of game 1.0:
 
 - A shop's stock has `ObjectPickup.isPurchased` false until the till takes it ([above](#fix-unpaid-oil-petrol-and-water-usable)); a crowbar or jack the game or a save spawns is purchased. `CrowbarLogic.Action` (the crowbar on a padlock) and `CarJack.JackUp` (the click on the jack's handle, sent by `CarJackRelay.Trigger`) never look at the flag, so an unpaid crowbar opens a lock and an unpaid jack lifts the car; a shop's tool is therefore usable without paying. Only the car's push on `DragRigidbody` checks the jack's flag, to put an unpaid jack back on the shelf.
 - Both methods are coroutine starters. The prefixes (`BigHardUnpaidCrowbar.Refuse`, `BigHardUnpaidJack.Refuse`, `HelperUnpaidToolRules.Refuses`) return an empty enumerator for an unpaid item, so nothing happens: the crowbar stays in the hand and the lock stays shut, the jack stays down. A paid item runs the original.
