@@ -119,6 +119,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | [Map distance on odometer](game/car.md#map-distance-on-odometer) | a route adds about its map distance to the odometer |
 | [No battery drain while the engine runs](game/car.md#no-battery-drain-while-the-engine-runs) ⚔ | no drain while the engine runs; not together with Unlimited battery charge |
 | [Paint the whole car](game/car.md#paint-the-whole-car) | spraying a body part paints the whole outside, an interior part the whole interior |
+| [Radio stays on with the engine off](game/car.md#radio-stays-on-with-the-engine-off) | turning the engine off with the key no longer switches the radio off; it plays until you switch it off or the battery is empty |
 | [Realistic oil](game/car.md#realistic-oil) | the oil in the fuel as in a two-stroke engine: lean goes farthest, rich is strongest, no oil is weakest |
 | [Repaired headlights](game/car.md#repaired-headlights) | both headlights light up alike: no glass cap dims the left one, and the right one no longer flickers when switched on |
 | [No window cracks](game/car.md#no-window-cracks) | the windows never show cracks; damage and the car's condition stay as they are |

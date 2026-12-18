@@ -424,7 +424,7 @@ namespace NorasJalopyMods
             ModKeys.NoDialogsShops, ModKeys.NoDialogsLaikaDealer,
             ModKeys.KeepCockpit, ModKeys.IgnoreStolenGoods, ModKeys.ViewDistance,
             ModKeys.NoCarParticles, ModKeys.CentredRouteMarks, ModKeys.ThirdPerson, ModKeys.CameraHud, ModKeys.LaikaDriver, ModKeys.UncleRidesAlong, ModKeys.MenuRevving,
-            ModKeys.RadioMusic, ModKeys.RadioUncle, ModKeys.PreCompile, ModKeys.WreckBootFix,
+            ModKeys.RadioMusic, ModKeys.RadioUncle, ModKeys.RadioKeyOff, ModKeys.PreCompile, ModKeys.WreckBootFix,
             ModKeys.MotelRoom, ModKeys.MotelNeighbours, ModKeys.StableMotelPrices, ModKeys.NewspaperLanguages,
             ModKeys.NoHandbrakeStoppie, ModKeys.OdometerFix, ModKeys.OdometerMapKm,
             ModKeys.LaikaAllExtras, ModKeys.LaikaMorePaints, ModKeys.NoDoubleExtras, ModKeys.AutoPassport, ModKeys.AutoPayFines,

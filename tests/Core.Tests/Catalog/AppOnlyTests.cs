@@ -44,7 +44,7 @@ namespace NorasJalopyMods.Core.Tests
         public void The_in_game_view_shows_only_uncle_knows_it_all_under_radio()
         {
             var view = new ModView(ModCatalog.Current, true);
-            var radio = view.Tabs.SelectMany(t => t.Categories).Single(c => c.Name == "Radio");
+            var radio = view.Tabs.Single(t => t.Tab == ModTab.Sound).Categories.Single(c => c.Name == "Radio");
             Assert.Equal(new[] { "Uncle knows it all" }, radio.Mods.Select(m => m.Name));
         }
     }

@@ -166,6 +166,7 @@ namespace NorasJalopyMods.Core
             FixUncleCrashPatch.Patch,
             FixReturnHomePatch.Patch,
             QolNewspaperLanguagesPatch.Patch,
+            QolRadioKeyOffPatch.Patch,
         };
 
         // Expected number of sites per count key in game 1.0; any other count aborts the patch.
@@ -298,7 +299,8 @@ namespace NorasJalopyMods.Core
             FixTyreCleaningPatch.Counts,
             FixUncleCrashPatch.Counts,
             FixReturnHomePatch.Counts,
-            QolNewspaperLanguagesPatch.Counts);
+            QolNewspaperLanguagesPatch.Counts,
+            QolRadioKeyOffPatch.Counts);
 
         static Dictionary<string, int> Collect(params Dictionary<string, int>[] parts)
         {
