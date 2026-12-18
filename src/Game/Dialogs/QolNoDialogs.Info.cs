@@ -36,7 +36,7 @@ namespace NorasJalopyMods
             {
                 Key = ModKeys.NoDialogsShops, Name = "No dialogs: shopkeepers", Tab = ModTab.QualityOfLife, Category = "Dialogs",
                 Description = "The shopkeepers' lines (markets, petrol stations) are not shown or heard; buying and selling work as before.",
-                Help = "The shopkeepers' lines run hidden; buying and selling work as before.\n\nWhen a shop cannot pay for what you sell, a short note appears at the top instead: \"The shop does not have enough money for that.\"",
+                Help = "The shopkeepers' lines run hidden; buying and selling work as before.\n\nWhen a shop cannot pay for what you sell, a short note appears at the top instead: \"The shop does not have enough money for that.\" or \"The shop does not buy that.\"",
                 Applies = ModApplies.Now,
             },
             new ModInfo

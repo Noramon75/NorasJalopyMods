@@ -25,13 +25,13 @@ namespace NorasJalopyMods.Core
             ["NoDialogs.UncleVoice"] = 1,
             ["NoDialogs.Voice"] = 4,
             ["NoDialogs.BorderHints"] = 9,
-            ["NoDialogs.ShopHints"] = 3,
+            ["NoDialogs.ShopHints"] = 6,
         };
 
         // The lines a hint replaces: the guard's fine lines (15, 24, 33) and "choose a route" (19),
-        // the shopkeeper's "not enough money" (01 to 03).
+        // the shopkeeper's "not enough money" (01 to 03) and "we do not buy that" (nonesell 01 to 03).
         static readonly string[] BorderKeys = { "ba_gen_journ_15", "ba_gen_journ_19", "ba_gen_journ_24", "ba_gen_journ_33" };
-        static readonly string[] ShopKeys = { "sk_shp_nomny_01", "sk_shp_nomny_02", "sk_shp_nomny_03" };
+        static readonly string[] ShopKeys = { "sk_shp_nomny_01", "sk_shp_nomny_02", "sk_shp_nomny_03", "sk_nonesell_01", "sk_nonesell_02", "sk_nonesell_03" };
 
         internal static void Patch(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
         {
