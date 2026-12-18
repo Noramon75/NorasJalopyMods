@@ -7,9 +7,9 @@ namespace NorasJalopyMods
         {
                 new ModInfo
                 {
-                    Key = ModKeys.NoWearParts, Name = "No engine wear or window cracks", Tab = ModTab.Cheats, Category = "Car",
-                    Description = "Prevents engine part wear and window cracks from crashes.",
-                    Help = "Protected parts: engine block, carburettor, air filter, fuel tank, water tank, ignition coil, and battery. Crashes also do not crack the windows.",
+                    Key = ModKeys.NoWearParts, Name = "No engine wear", Tab = ModTab.Cheats, Category = "Car",
+                    Description = "Prevents engine part wear and the damage a crash does to them.",
+                    Help = "Protected parts: engine block, carburettor, air filter, fuel tank, water tank, ignition coil, and battery.",
                 },
                 new ModInfo
                 {

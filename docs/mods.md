@@ -121,6 +121,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | [Paint the whole car](game/car.md#paint-the-whole-car) | spraying a body part paints the whole outside, an interior part the whole interior |
 | [Realistic oil](game/car.md#realistic-oil) | the oil in the fuel as in a two-stroke engine: lean goes farthest, rich is strongest, no oil is weakest |
 | [Repaired headlights](game/car.md#repaired-headlights) | both headlights light up alike: no glass cap dims the left one, and the right one no longer flickers when switched on |
+| [No window cracks](game/car.md#no-window-cracks) | the windows never show cracks; damage and the car's condition stay as they are |
 | [Wiper never sticks](game/car.md#wiper-never-sticks) | the right wiper always sweeps the whole windscreen instead of getting stuck at the bottom now and then |
 
 ### Controls
@@ -246,8 +247,8 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | Mod | What it does |
 |---|---|
 | [Car never dirty](game/car.md#car-never-dirty) | no dirt from roads, grass, and puddles |
-| [No engine wear or window cracks, No tyre wear](game/car.md#no-engine-wear-or-window-cracks-no-tyre-wear-unlimited-fuel-and-oil-unlimited-water-unlimited-battery-charge) | the parts keep their condition; crashes do not crack the windows |
-| [Unlimited fuel and oil, water, battery charge](game/car.md#no-engine-wear-or-window-cracks-no-tyre-wear-unlimited-fuel-and-oil-unlimited-water-unlimited-battery-charge) ⚔ | fuel, oil mix, water, and battery charge are not used up; battery charge not together with No battery drain while the engine runs |
+| [No engine wear, No tyre wear](game/car.md#no-engine-wear-no-tyre-wear-unlimited-fuel-and-oil-unlimited-water-unlimited-battery-charge) | the parts keep their condition |
+| [Unlimited fuel and oil, water, battery charge](game/car.md#no-engine-wear-no-tyre-wear-unlimited-fuel-and-oil-unlimited-water-unlimited-battery-charge) ⚔ | fuel, oil mix, water, and battery charge are not used up; battery charge not together with No battery drain while the engine runs |
 
 ### Driving
 

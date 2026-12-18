@@ -380,6 +380,7 @@ namespace NorasJalopyMods
             QolHornNeverBreaksInfo.Info,
             QolHeadlightRepairInfo.Info,
             QolWipersNeverStickInfo.Info,
+            QolNoWindowCracksInfo.Info,
             FixFuelWeightInfo.Info,
             FixTutorialOilInfo.Info,
             FixItemStateSaveInfo.Info,
