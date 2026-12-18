@@ -12,9 +12,11 @@ namespace NorasJalopyMods
     {
         static readonly ModSwitch on = new ModSwitch(ModKeys.DurabilityDecimals);
 
-        // Where the kit's line sits relative to the label it is cloned from (the notepad's last,
-        // unused label, componentTitles[8]), in the notepad's local units. Adjusted by trial: the
-        // debug console's "world kitline" sets them for the running game.
+        // Where the kit's line sits relative to its anchor, in the notepad's local units: the
+        // horizontal anchor is the notepad's last, unused label (componentTitles[8], the label the
+        // line is cloned from), the vertical one the height of the sell value line
+        // (componentTitles[5]), so the line stands level with it. The debug console's
+        // "world kitline" sets them for the running game.
         internal static float KitLineX = 0f;
         internal static float KitLineY = 0f;
 
@@ -69,6 +71,14 @@ namespace NorasJalopyMods
             made.label.alignment = NGUIText.Alignment.Right;
             made.anchor = source.transform.localPosition;
             made.hands = Object.FindObjectOfType(typeof(DragRigidbody)) as DragRigidbody;
+            // The sell value label's height, in the local space of the parent the clone lives in
+            // (the labels normally share it, then the local y is taken as it is).
+            if (made.hands != null && made.hands.componentTitles != null && made.hands.componentTitles.Length > 5 && made.hands.componentTitles[5] != null)
+            {
+                Transform sell = made.hands.componentTitles[5].transform;
+                Transform parent = source.transform.parent;
+                made.anchor.y = sell.parent == parent ? sell.localPosition.y : parent.InverseTransformPoint(sell.position).y;
+            }
             // The cloned label is drawn in a pale grey that is hard to read on the paper; the line
             // takes the colour of the notepad's first line (the repair or refill amount).
             if (made.hands != null && made.hands.componentTitles != null && made.hands.componentTitles.Length > 0 && made.hands.componentTitles[0] != null)

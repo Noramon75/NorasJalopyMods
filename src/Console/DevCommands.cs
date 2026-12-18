@@ -2008,7 +2008,7 @@ namespace NorasJalopyMods
         }
 
         // "world kitline [<x> <y>]": the offset of Durability with decimals' repair kit line from the
-        // notepad label it is cloned from (QolDurabilityDecimals.KitLineX/Y), listed or set live.
+        // anchor (the clone source label's x, the sell value line's height; QolDurabilityDecimals.KitLineX/Y), listed or set live.
         static string KitLine(string[] a)
         {
             if (a.Length == 3)
