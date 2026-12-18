@@ -21,7 +21,8 @@ namespace NorasJalopyMods.App
     // (GameCatalogue); without them the IDs are shown as numbers. With them the car can be changed
     // too (parts, tyres, extras, sticker, fluids: CarEdit); such a change rebuilds the tab, since it
     // brings other values along. The page reads the save each time it is shown (Refresh), unless it
-    // holds changes that are not saved.
+    // holds changes that are not saved. Reading (the save and the game's catalogue) runs in the
+    // background while the page says "Analyzing save ..."; the tabs are built afterwards on the UI thread.
     internal sealed class SaveEditorPage : UserControl
     {
         // The catalogue of the last game folder, kept while the app runs: the data files do not
@@ -29,6 +30,7 @@ namespace NorasJalopyMods.App
         static string catalogueDir;
         static GameCatalogue catalogueCache;
         static string catalogueError;
+        static readonly object catalogueLock = new object();
 
         const double LabelWidth = 340;
         const double ValueWidth = 420;
@@ -59,6 +61,17 @@ namespace NorasJalopyMods.App
         readonly HashSet<string> edited = new HashSet<string>(StringComparer.Ordinal);
         SaveGame save;
         bool building;
+        // The newest read; an older one that finishes later is dropped.
+        int readId;
+        readonly TextBlock analyzing = new TextBlock
+        {
+            Text = "Analyzing save \u2026", FontSize = Visuals.BaseFontSize * 1.3, HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed,
+        };
+        readonly Grid bottomBar = new Grid { Margin = new Thickness(12, 8, 12, 8) };
+
+        // The read that is running or ran last (completed when the tabs are built); the tests wait for it.
+        internal Task Loading { get; private set; } = Task.CompletedTask;
 
         public const string Warning = SaveValueText.EditorWarning;
 
@@ -82,7 +95,7 @@ namespace NorasJalopyMods.App
 
             var left = Visuals.Row(8, saveButton, discardButton);
             var right = Visuals.Row(8, backupButton, restoreButton);
-            var bottom = new Grid { Margin = new Thickness(12, 8, 12, 8) };
+            var bottom = bottomBar;
             Visuals.Columns(bottom, "Auto,*,Auto");
             bottom.Children.Add(left);
             Grid.SetColumn(status, 1);
@@ -97,7 +110,10 @@ namespace NorasJalopyMods.App
             DockPanel.SetDock(bottom, Dock.Bottom);
             root.Children.Add(top);
             root.Children.Add(bottom);
-            root.Children.Add(tabs);
+            var body = new Grid();
+            body.Children.Add(tabs);
+            body.Children.Add(analyzing);
+            root.Children.Add(body);
             Content = root;
         }
 
@@ -114,7 +130,13 @@ namespace NorasJalopyMods.App
 
         static GameCatalogue Catalogue => catalogueCache;
 
+        // Runs on a background thread; one read at a time fills the cache.
         static void LoadCatalogue(string gameDir)
+        {
+            lock (catalogueLock) { LoadCatalogueLocked(gameDir); }
+        }
+
+        static void LoadCatalogueLocked(string gameDir)
         {
             if (string.IsNullOrEmpty(gameDir)) { catalogueError = "there is no game folder"; catalogueCache = null; catalogueDir = null; return; }
             if (string.Equals(gameDir, catalogueDir, StringComparison.OrdinalIgnoreCase)) { return; }
@@ -133,20 +155,51 @@ namespace NorasJalopyMods.App
             catalogueDir = gameDir;
         }
 
-        // Reads the save again and rebuilds both tabs.
+        // Reads the save again and rebuilds both tabs: the read runs in the background behind
+        // "Analyzing save ...", the tabs are built on the UI thread when it is done. The changes
+        // not saved are dropped at once (every caller has saved, discarded, or restored them).
         void Reload(string message)
         {
-            var folder = gameFolder();
-            LoadCatalogue(folder.Key);
-            supported = folder.Value;
-            try { save = SaveGame.Load(saveDir); }
-            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
-            {
-                save = SaveGame.Empty(saveDir);
-                message = "The save could not be read: " + e.Message;
-            }
             edited.Clear();
+            Loading = ReloadAsync(message);
+        }
+
+        async Task ReloadAsync(string message)
+        {
+            int id = ++readId;
+            var folder = gameFolder();
+            tabs.Visibility = Visibility.Hidden;
+            analyzing.Visibility = Visibility.Visible;
+            bottomBar.IsEnabled = false;
+            SaveGame loaded;
+            string readError = null;
+            try
+            {
+                loaded = await Task.Run(() =>
+                {
+                    LoadCatalogue(folder.Key);
+                    try { return SaveGame.Load(saveDir); }
+                    catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+                    {
+                        readError = "The save could not be read: " + e.Message;
+                        return SaveGame.Empty(saveDir);
+                    }
+                });
+            }
+            catch (Exception e)
+            {
+                AppLog.Log(Level.Error, "save editor: reading failed: " + e);
+                loaded = SaveGame.Empty(saveDir);
+                readError = "The save could not be read: " + e.Message;
+            }
+            if (id != readId) { return; }
+            save = loaded;
+            supported = folder.Value;
+            if (readError != null) { message = readError; }
             cockpitLoaded = SaveCockpit.Entries(save).ToDictionary(c => c.Name, c => c.On);
+            analyzing.Visibility = Visibility.Collapsed;
+            tabs.Visibility = Visibility.Visible;
+            bottomBar.IsEnabled = true;
             Build();
             status.Text = message ?? "";
         }

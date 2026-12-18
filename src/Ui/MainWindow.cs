@@ -336,18 +336,12 @@ namespace NorasJalopyMods.App
             var openSaves = Visuals.IconButton(Visuals.GlyphOpen, "Open the save folder");
             Visuals.Tip(openSaves, "Opens the folder with your save games in the file manager.");
             openSaves.Click += async (s, e) => await OpenFolder(paths.SaveDir);
-            var editSave = Visuals.IconButton(Visuals.GlyphEditSave, "Go to the Save Editor");
-            Visuals.Tip(editSave, "Shows the values of your save game and lets you change them (page Save Editor).");
-            editSave.Click += (s, e) => nav.SelectedIndex = pages.FindIndex(p => p.Content == saveEditor);
-            var saveActions = new StackPanel { Orientation = Orientation.Horizontal };
-            saveActions.Children.Add(editSave);
-            saveActions.Children.Add(openSaves);
             return InfoTab(new (string, FrameworkElement, string, FrameworkElement)?[]
             {
                 ("Game version", versionValue, "Identified by the SHA-256 of Assembly-UnityScript.dll; only game version 1.0 is supported.", null),
                 ("Store", storeValue, "Where the game folder comes from, for information: build and branch from Steam's app manifest, or the build from GOG's info file in the game folder.", null),
                 ("Game folder", folderValue, "The Jalopy folder the app works on (the one with Jalopy.exe).", select),
-                ("Save folder", savesValue, "The game's own save folder; the page Save Editor shows and changes its values.", saveActions),
+                ("Save folder", savesValue, "The game's own save folder; the page Save Editor shows and changes its values.", openSaves),
                 ("Game file", gameFileValue, "State of Jalopy_Data\\Managed\\Assembly-UnityScript.dll: original or patched for the mods.", null),
             });
         }

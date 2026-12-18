@@ -42,6 +42,11 @@ namespace NorasJalopyMods.Windows.Tests
                 {
                     ShowOffScreen(editor);
                     page.Refresh();
+                    // The page says it analyzes the save while it reads it in the background.
+                    var analyzing = All(editor).OfType<TextBlock>().Single(t => t.Text.StartsWith("Analyzing save", StringComparison.Ordinal));
+                    Assert.Equal(Visibility.Visible, analyzing.Visibility);
+                    WaitFor(page.Loading);
+                    Assert.Equal(Visibility.Collapsed, analyzing.Visibility);
                     editor.UpdateLayout();
                     var tabs = All(editor).OfType<TabControl>().Single();
                     var original = (TabItem)tabs.Items[0];
@@ -93,9 +98,18 @@ namespace NorasJalopyMods.Windows.Tests
                     // A backup first, and the permanent first one.
                     Assert.Equal(2, SaveBackup.List(backups).Count);
                     Assert.False(page.HasUnsavedChanges);
+                    WaitFor(page.Loading);
                 }
                 finally { editor.Close(); }
             });
+        }
+
+        // Pumps the WPF thread until the task is done (the page continues on it after the read).
+        static void WaitFor(System.Threading.Tasks.Task task)
+        {
+            var frame = new System.Windows.Threading.DispatcherFrame();
+            task.ContinueWith(_ => frame.Continue = false, System.Threading.Tasks.TaskScheduler.Default);
+            System.Windows.Threading.Dispatcher.PushFrame(frame);
         }
 
         [Fact]

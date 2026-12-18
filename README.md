@@ -16,7 +16,7 @@ Use:
 
 1. Unpack the package (a release package or your own build, see [Building from source](#building-from-source)) and start `NorasJalopyMods.exe`.
 2. Choose the Jalopy folder, select mods in the tabs, click Apply, then Start game. Changes in the app take effect at the next game start; while playing, "Nora's Mods" in the pause menu switches the mods with the same rules ([docs/game/menu.md](docs/game/menu.md#mod-menu-in-the-pause-menu)).
-3. The pencil button next to the save folder on the tab Game goes to the page Save Editor: it shows the values of your save and changes the ones it knows, with a backup of the whole save first ([docs/save-editor.md](docs/save-editor.md)).
+3. The page Save Editor shows the values of your save and changes the ones it knows, with a backup of the whole save first ([docs/save-editor.md](docs/save-editor.md)).
 4. Reset switches all mods off and leaves the game prepared for them. Restore original on the tab App (or Apply with no mod selected) puts the original game files back byte for byte; the backups are in `%APPDATA%\NorasJalopyMods\backups`.
 
 At start the app asks GitHub (`api.github.com`) in the background for the latest release of this project and, when it is newer than the running version, shows a link to it at the row App Version of the tab App. The request carries no user data; when it fails, the app shows nothing.

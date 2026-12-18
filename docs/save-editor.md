@@ -1,6 +1,6 @@
 # Save editor
 
-The save editor shows the values of the game's save and changes the ones it knows. It is not a mod: no `mods.ini` key, no change to the game files. It is the page Save Editor of the navigation column, below the mod tabs; the pencil button next to the save folder on the tab Game switches to it. The page reads the save each time it is shown, with the game folder chosen at that moment; changes that are not saved stay when the page is left and are dropped only by Save changes, Discard, or, after a question, when the app closes (`src/Ui/SaveEditorPage.cs`; the logic is in `src/Core/Save`, the format in [save-format.md](save-format.md)).
+The save editor shows the values of the game's save and changes the ones it knows. It is not a mod: no `mods.ini` key, no change to the game files. It is the page Save Editor of the navigation column, below the mod tabs. The page reads the save each time it is shown, with the game folder chosen at that moment, in the background (the save and the game's catalogue; the page says "Analyzing save ..." meanwhile) so the window stays responsive, and builds its tabs when the read is done; changes that are not saved stay when the page is left and are dropped only by Save changes, Discard, or, after a question, when the app closes (`src/Ui/SaveEditorPage.cs`; the logic is in `src/Core/Save`, the format in [save-format.md](save-format.md)).
 
 ## What it shows
 
