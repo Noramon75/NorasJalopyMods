@@ -37,6 +37,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | [Fix: Original carburettor in the save](game/car.md#fix-original-carburettor-in-the-save) | the carburettor keeps whether it is the car's original part after loading, as the other parts do (counts for the Purist achievement) |
 | [Fix: Removed tyres in the save](game/car.md#fix-removed-tyres-in-the-save) | a tyre taken off the car stays off after loading (the car stands on bricks there); the game puts a new one back |
 | [Fix: Uncle back at home after the story](game/uncle.md#fix-uncle-back-at-home-after-the-story) | after the story the uncle stays gone when the player drives home or sleeps at home; the game puts him back in front of the garage, where he stands without a word |
+| [Fix: Uncle keeps looking at the player while driving](game/uncle.md#fix-uncle-keeps-looking-at-the-player-while-driving) | while the uncle sits in the car his head looks straight ahead; the game leaves it bent toward the player's cursor |
 | [Fix: Statistics and parts kept by a new game](game/menu.md#fix-statistics-and-parts-kept-by-a-new-game) 🏆 | a new game starts with empty statistics, a cleaning counter of zero, no original-part flags, and a new licence plate; the game keeps those of the old game (green trophy: Proud Owner, Purist) |
 
 #### Car, driving, and parts
