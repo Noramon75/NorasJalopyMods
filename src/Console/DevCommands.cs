@@ -312,7 +312,8 @@ namespace NorasJalopyMods
             string dir = SettingsFolder.File("screens");
             Directory.CreateDirectory(dir);
             string file = Path.Combine(dir, (string.IsNullOrEmpty(name) ? "shot-" + DateTime.Now.ToString("HHmmss") : name) + ".png");
-            // Written at the end of the frame.
+            // Written at the end of the frame, after the GUI: the test status label is kept out of it.
+            DevTestStatus.HideForScreenshot();
             Application.CaptureScreenshot(file);
             return "screenshot " + file;
         }

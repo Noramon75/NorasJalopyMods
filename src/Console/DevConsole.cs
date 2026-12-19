@@ -81,6 +81,7 @@ namespace NorasJalopyMods
             DontDestroyOnLoad(go);
             instance = go.AddComponent(typeof(DevConsole)) as DevConsole;
             go.AddComponent(typeof(DevStats));
+            go.AddComponent(typeof(DevTestStatus));
         }
 
         void Awake()
