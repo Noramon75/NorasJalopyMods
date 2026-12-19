@@ -12,8 +12,9 @@ namespace NorasJalopyMods
         // Seconds after readyToTakeWallet before the wallet is handed over anyway when the guard
         // speaks no line at all (no speech started, so dialogueSpeechComplete is never set).
         const float SpeechWait = 6f;
-        // Distance from the car to the border window within which a fine is paid.
-        const float WindowRange = 25f;
+        // Distance from the car to the border window within which a fine is paid: 15 m at about 2.5
+        // units per metre, so any stopping position inside the post's check area is in reach.
+        const float WindowRange = 37.5f;
 
         static readonly ModSwitch fines = new ModSwitch(ModKeys.AutoPayFines);
         internal static readonly Dictionary<int, float> walletSince = new Dictionary<int, float>();
