@@ -19,6 +19,8 @@ namespace NorasJalopyMods
         internal static readonly Dictionary<int, float> walletSince = new Dictionary<int, float>();
         // Posts whose guard has spoken since readyToTakeWallet was set.
         internal static readonly HashSet<int> spoke = new HashSet<int>();
+        // Posts for which the distance skip has been logged since readyToTakeWallet was set.
+        internal static readonly HashSet<int> farLogged = new HashSet<int>();
 
         internal static bool Fines
         {
@@ -52,7 +54,12 @@ namespace NorasJalopyMods
             GameObject car = border.carLogic != null ? border.carLogic : Scene.CarObject();
             var logic = Scene.LogicOf(car);
             if (wallet == null || logic == null || walletObject.name != "Wallet" || border.windowRelay == null) { return; }
-            if (Vector3.Distance(car.transform.position, border.windowRelay.transform.position) > WindowRange) { return; }
+            float distance = Vector3.Distance(car.transform.position, border.windowRelay.transform.position);
+            if (distance > WindowRange)
+            {
+                if (farLogged.Add(id)) { Log(Level.Debug, "Border: fine not paid, the car is " + distance + " units from the window (limit " + WindowRange + ")"); }
+                return;
+            }
 
             // As FinePaid computes it: Hard mode's rate per good (the driving fine already adds its
             // rate per offence to penaltyFare), and the wallet test with Hard mode's funds.
