@@ -127,6 +127,7 @@ namespace NorasJalopyMods
         public const string RadioMusic = "RadioMusic";
         public const string RadioUncle = "RadioUncle";
         public const string RadioKeyOff = "RadioKeyOff";
+        public const string JackOnBricks = "JackOnBricks";
         public const string PreCompile = "PreCompile";
         public const string WreckBootFix = "WreckBootFix";
         public const string SuperRepairKit = "SuperRepairKit";
