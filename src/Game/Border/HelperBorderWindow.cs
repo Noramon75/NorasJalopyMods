@@ -25,13 +25,20 @@ namespace NorasJalopyMods
             // Passport: only while no fine is pending (ActionRelay would test the wallet branch next).
             if (QolAutoPassport.Passport && border.readyToTakePapers && !border.readyToTakeWallet && !QolAutoPassport.handed.ContainsKey(id))
             {
+                // A passport carried in a side slot (isHolding2, isHolding3) waits: that slot would keep
+                // pointing at it after the handover, and only the game's drop clears it properly.
                 GameObject pass = GameObject.Find("PassportStuff");
-                if (pass != null && (drag.isHolding1 == null || drag.isHolding1 == pass) && drag.isHolding2 != pass && drag.isHolding3 != pass)
+                if (pass != null && drag.isHolding2 != pass && drag.isHolding3 != pass)
                 {
                     QolAutoPassport.handed[id] = true;
+                    // ActionRelay takes the passport only from the hand's slot (isHolding1). It goes
+                    // there for this one call, and the slot then gets back what it held, so an item
+                    // in the hand stays there.
+                    GameObject held = drag.isHolding1 == pass ? null : drag.isHolding1;
                     drag.isHolding1 = pass;
-                    Log(Level.Info, "Border: passport handed over");
+                    Log(Level.Info, "Border: passport handed over" + (held != null ? " (" + held.name + " stays in the hand)" : ""));
                     border.ActionRelay();
+                    drag.isHolding1 = held;
                 }
                 return;
             }

@@ -94,13 +94,13 @@ Source: `src/Game/Border/CheatIgnoreStolenGoods.cs`, `src/Game/Border/CheatIgnor
 
 Source: `src/Game/Border/HelperBorderWindow.cs` (handing an item to the border window), with the shared hook `src/Game/Shared/Hooks/BorderUpdate.cs`.
 
-Derived from the code of game 1.0. The passport and the fine are handed over the way the player does it: the item is put into `DragRigidbody.isHolding1` and `BorderLogic.ActionRelay` (the click on the window) runs, so the search, the speech, and the gate continue as in the game. The check runs every frame in a prefix on `BorderLogic.Update`.
+Derived from the code of game 1.0. The passport and the fine are handed over the way the player does it: the item is put into `DragRigidbody.isHolding1` and `BorderLogic.ActionRelay` (the click on the window) runs, so the search, the speech, and the gate continue as in the game. `ActionRelay` reads the item only from that slot, so it goes there for this one call and the slot then gets back what it held: an item in the player's hand stays there, and neither automation waits for a free hand. A passport or wallet carried in a side slot (`isHolding2`, `isHolding3`) is not handed over: that slot would keep pointing at it, and only the game's own drop clears it. The check runs every frame in a prefix on `BorderLogic.Update`.
 
 ### Passport handed over automatically
 
 Source: `src/Game/Border/QolAutoPassport.cs`, `src/Game/Border/QolAutoPassport.Info.cs`.
 
-- Passport handed over automatically (`AutoPassport`): when `readyToTakePapers` is set (after the greeting) and no fine is pending, the object `PassportStuff` is handed over, unless the player holds another item (the automation waits until the hand is free). It happens once per border visit.
+- Passport handed over automatically (`AutoPassport`): when `readyToTakePapers` is set (after the greeting) and no fine is pending, the object `PassportStuff` is handed over, also while the player holds another item. It happens once per border visit.
 
 ### Border fines paid automatically
 

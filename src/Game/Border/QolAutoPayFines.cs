@@ -45,14 +45,16 @@ namespace NorasJalopyMods
 
             int fine = border.bannedGoodsFound + border.stolenGoodsFound > 0 ? (border.bannedGoodsFound + border.stolenGoodsFound) * 10 : logic.penaltyFare;
             if (fine <= 0 || fine > wallet.totalWealth) { return; }
-            if (drag.isHolding1 != null && drag.isHolding1 != walletObject) { return; }
+            if (drag.isHolding2 == walletObject || drag.isHolding3 == walletObject) { return; }
 
-            bool wasHeld = drag.isHolding1 == walletObject;
+            // ActionRelay takes the wallet only from the hand's slot (isHolding1) and leaves it there
+            // (the player's own click does too). It goes there for this one call, and the slot then
+            // gets back what it held, so an item in the hand stays there.
+            GameObject held = drag.isHolding1;
             drag.isHolding1 = walletObject;
             Log(Level.Info, "Border: fine of " + fine + " paid");
             border.ActionRelay();
-            // ActionRelay leaves the wallet in the hand (the player's own click does too).
-            if (!wasHeld && drag.isHolding1 == walletObject) { drag.isHolding1 = null; }
+            if (drag.isHolding1 == walletObject) { drag.isHolding1 = held; }
         }
     }
 }
