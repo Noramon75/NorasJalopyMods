@@ -120,6 +120,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | [Paint covers the whole car](game/car.md#paint-covers-the-whole-car) | spraying a body part paints the whole outside, an interior part the whole interior |
 | [Oil behaves more realistically](game/car.md#oil-behaves-more-realistically) | the oil in the fuel as in a two-stroke engine: lean goes farthest, rich is strongest, no oil is weakest |
 | [Headlights repaired](game/car.md#headlights-repaired) | both headlights light up alike: no glass cap dims the left one, and the right one no longer flickers when switched on |
+| [Windows do not crack](game/car.md#windows-do-not-crack) | the windows never show cracks; damage and the car's condition stay as they are |
 | [Wiper never sticks](game/car.md#wiper-never-sticks) | the right wiper always sweeps the whole windscreen instead of getting stuck at the bottom now and then |
 
 ### Controls
@@ -245,8 +246,8 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | Mod | What it does |
 |---|---|
 | [Car never dirty](game/car.md#car-never-dirty) | no dirt from roads, grass, and puddles |
-| [Engine does not wear out, windows do not crack, Tyres do not wear out](game/car.md#engine-does-not-wear-out-windows-do-not-crack-tyres-do-not-wear-out-fuel-and-oil-do-not-deplete-water-does-not-deplete-battery-does-not-run-down) | the parts keep their condition; crashes do not crack the windows |
-| [Fuel and oil do not deplete, water, battery charge](game/car.md#engine-does-not-wear-out-windows-do-not-crack-tyres-do-not-wear-out-fuel-and-oil-do-not-deplete-water-does-not-deplete-battery-does-not-run-down) ⚔ | fuel, oil mix, water, and battery charge are not used up; battery charge not together with Battery does not drain while the engine runs |
+| [Engine does not wear out, Tyres do not wear out](game/car.md#engine-does-not-wear-out-tyres-do-not-wear-out-fuel-and-oil-do-not-deplete-water-does-not-deplete-battery-does-not-run-down) | the parts keep their condition |
+| [Fuel and oil do not deplete, water, battery charge](game/car.md#engine-does-not-wear-out-tyres-do-not-wear-out-fuel-and-oil-do-not-deplete-water-does-not-deplete-battery-does-not-run-down) ⚔ | fuel, oil mix, water, and battery charge are not used up; battery charge not together with Battery does not drain while the engine runs |
 
 ### Driving
 

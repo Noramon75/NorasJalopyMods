@@ -2,7 +2,7 @@
 
 Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the cockpit settings, paint, the Laika driver, the camera views, the headlights, the right wiper, Fix: Removed tyres in the save, Fix: Flickering lights option for the headlight, Fix: Original carburettor in the save, Fix: Water tank wear warning, Fix: Error with a flat battery, Fix: Error when pulling the running engine, Fix: Error when closing the bonnet without an engine, Fix: Fuel taken while pushing or with the engine off, Fix: Grip of the parked car, Fix: Fuel leak of a broken tank, Fix: Error when releasing the pump at the car, Fix: Oil stays in an empty tank, and Fix: Tyres cannot be cleaned. Facts are derived from the code and the scene data of game 1.0.
 
-## Engine does not wear out, windows do not crack, Tyres do not wear out, Fuel and oil do not deplete, Water does not deplete, Battery does not run down
+## Engine does not wear out, Tyres do not wear out, Fuel and oil do not deplete, Water does not deplete, Battery does not run down
 
 Source: `src/Game/Car/CheatNoWearAndDrain.cs`, `src/Game/Car/CheatNoWearAndDrain.Patch.cs (the sites and their categories)`; the shared hook is `src/Game/Shared/Hooks/WearSites.cs`.
 
@@ -12,7 +12,7 @@ The mod is split by what is kept, using the sites and their categories (`src/Gam
 
 | Mod | Category | What wears or drains (game 1.0 code) | Sites |
 |---|---|---|---|
-| Engine does not wear out, windows do not crack | Parts | engine block, carburettor, air filter: driving wear in their `…DurabilityLossCalc` (also while reversing); collisions in `CarCollisions.ApplyDamage` for engine block, air filter, carburettor, fuel tank, water tank, ignition coil, and battery (the battery's condition, not its charge). Fuel tank, water tank, ignition coil, and battery wear only in collisions. A collision also lowers the car's total condition `CarPerformance.carCondition` directly in `CarCollisions.OnCollisionEnter`: the window cracks show `1 − carCondition / carDurability` (`CarLogic.CarDamageUp`, six `glassdamage` overlays), so without this site a crash cracked the windows although no part lost condition. The cracks are not saved; the game recomputes them from the parts' conditions after loading, fitting, or repairing a part, so cracks of parts worn before the mod stay until those parts are repaired. | 14 |
+| Engine does not wear out | Parts | engine block, carburettor, air filter: driving wear in their `…DurabilityLossCalc` (also while reversing); collisions in `CarCollisions.ApplyDamage` for engine block, air filter, carburettor, fuel tank, water tank, ignition coil, and battery (the battery's condition, not its charge). Fuel tank, water tank, ignition coil, and battery wear only in collisions. A collision also lowers the car's total condition `CarPerformance.carCondition` directly in `CarCollisions.OnCollisionEnter`; this site is kept too, so a crash leaves the condition (the base of the window cracks, see [Windows do not crack](#windows-do-not-crack)) unchanged. | 14 |
 | Tyres do not wear out | Tyres | `TyreDurabilityLossCalc`, skidding, potholes | 45 |
 | Fuel and oil do not deplete | FuelAndOil | fuel use, the fuel-oil mix, fuel leaks | 13 |
 | Water does not deplete | Water | the water tank: washer spray (`CarLogic.WaterSpray`) and leaks; the game has no radiator or coolant | 2 |
@@ -52,6 +52,13 @@ Source: `src/Game/Car/QolWipersNeverStick.cs`, `src/Game/Car/QolWipersNeverStick
 
 - Game 1.0: the right wiper (`R_WindowWiper`) has `WiperLogic.isBroken` set and `brokenDoorFailChance` 0.8; the left one does not. Before each stroke `WiperLogic.WiperUp` (and, during a washer spray, `WaterWipe` for each of its three strokes) checks `isBroken && !(Random.value < brokenDoorFailChance)`. When that holds, about one stroke in five, the wiper swings only to `rotations[2]`, about 10 degrees above its rest, with an elastic easing instead of the full sweep of about 140 degrees to `rotations[1]`, so it twitches at the bottom of the windscreen.
 - The mod: each read of `brokenDoorFailChance` in those two coroutines goes through `QolWipersNeverStick.FailChance`, which returns 2 while the mod is on, above any `Random.value`, so every stroke is a full one. Off, it returns the chance unchanged. The random roll is still drawn.
+
+## Windows do not crack
+
+Source: `src/Game/Car/QolNoWindowCracks.cs`, `src/Game/Car/QolNoWindowCracks.Info.cs`, `src/Game/Car/QolNoWindowCracks.Patch.cs`.
+
+- Game 1.0: six glass overlay objects (`CarLogic.damageTarget`, the `glassdamage` overlays) show the cracks. `CarLogic.CarDamageUp` (after a collision, a part's wear, fitting or repairing a part) and `LowerEngineDamage` (engine repair kit) set their alpha to `1 − carCondition / carDurability`; `UpdateEngineDamage` is empty. The cracks are not saved: the game recomputes them from the conditions.
+- The mod: a postfix on `CarDamageUp` and `LowerEngineDamage` sets the alpha of every overlay back to 0 (`QolNoWindowCracks.Clear`) while the mod is on. Damage, `carCondition`, and driving are unchanged; only the picture is. Switched on or off while playing, the picture follows at the next damage update.
 
 ## Fix: Heavier car uses more fuel
 

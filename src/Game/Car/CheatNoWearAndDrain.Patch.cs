@@ -169,9 +169,8 @@ namespace NorasJalopyMods.Core
         // out of All.
         // - The durability calculations of carburettor, air filter, and engine
         //   block also wear the part while reversing (negative speed rate, "condition + rate * deltaTime").
-        // - A collision also lowers the car's total condition directly; the window
-        //   cracks (CarLogic.CarDamageUp) show 1 - carCondition / carDurability, so without this site
-        //   a crash cracked the windows although no part lost condition.
+        // - A collision also lowers the car's total condition directly (carCondition); the site is
+        //   kept so a crash leaves it unchanged.
         public static readonly NoWearSite[] Added =
         {
             new NoWearSite(-1, 300, 361, 0x59, NoWearCategory.Parts), // carCondition: CarCollisions::OnCollisionEnter
