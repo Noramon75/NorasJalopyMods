@@ -251,6 +251,7 @@ namespace NorasJalopyMods
             FixUncleHomeInfo.Info,
             FixBerlinWallInfo.Info,
             FixBannedGoodsInfo.Info,
+            FixEconomyState6Info.Info,
             QolAutoDialogsInfo.Info,
             QolNoDialogsInfo.Infos[0],
             QolNoDialogsInfo.Infos[1],

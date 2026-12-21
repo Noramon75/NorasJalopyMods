@@ -36,7 +36,7 @@ Patch sites (game 1.0): the `sub` of the two truncating payments (2); every `(fl
 
 Source: `src/Game/Economy/HelperEconomyStep.Rules.cs`, shared by Fuel price by economy and Part prices by economy.
 
-- In the game fuel and the Laika catalogue cost the same in every country and economy state ([economy-states.md](../economy-states.md)). The two mods give each country a price step from 1 (cheapest) to 5 (dearest) per state of the trip (`RouteGenerator.economyState`, 1 to 5).
+- In the game fuel and the Laika catalogue cost the same in every country and economy state ([economy-states.md](../economy-states.md)). The two mods give each country a price step from 1 (cheapest) to 5 (dearest) per state of the trip (`RouteGenerator.economyState`, 1 to 5). In state 6, which only [Fix: Economy state 6 never rolled](world.md#fix-economy-state-6-never-rolled) rolls, they have no step and keep the game's prices.
 - Each country orders its five states by its alcohol tier in them: the state in which alcohol is plentiful there (tier 5) is step 1, the state in which the country only buys alcohol (tier 0) is step 5, and the states between follow the tier. Bulgaria has no tier 0 and Turkey no tier 5 for alcohol in the states 1 to 5, so the order fills those ends. Every country has each step in exactly one state.
 
 | Country | State 1 | State 2 | State 3 | State 4 | State 5 |
@@ -146,7 +146,7 @@ Source: `src/Game/Economy/EcoMondayEconomy.cs`, `src/Game/Economy/EcoMondayEcono
 
 Game facts:
 
-- The trip's economy state (`RouteGenerator.economyState`, 1 to 5) is rolled by `RouteGenerator.GenerateMarketEconomies`. The start coroutine of `RouteGenerator` (every start of the game scene) loads the saved `economyState` when the save holds it and the route level is not 0, and rolls otherwise: a new game (`MainMenuClickers` deletes the key), coming home from a trip (the scene reloads at home), and loading a save made at home give a new state ([world.md](world.md#region-and-economy)).
+- The trip's economy state (`RouteGenerator.economyState`, 1 to 5; 1 to 6 with [Fix: Economy state 6 never rolled](world.md#fix-economy-state-6-never-rolled)) is rolled by `RouteGenerator.GenerateMarketEconomies`. The start coroutine of `RouteGenerator` (every start of the game scene) loads the saved `economyState` when the save holds it and the route level is not 0, and rolls otherwise: a new game (`MainMenuClickers` deletes the key), coming home from a trip (the scene reloads at home), and loading a save made at home give a new state ([world.md](world.md#region-and-economy)).
 - The game counts a day (`Director.daysPassed + 1`) at two places: the night in a bed (`BedLogic.Trigger`, in a motel and at home), which ends with a save (`mainMenu.SaveData(0)`), and `mainMenu.ReloadLevel1`, which saves at home (`SaveAndReturnHome`, `SaveData(3)`) and reloads the scene there; it is started only by `mainMenu.RestartDemo` (from a travel book entry, `MapRelay` entry 6). The pause menu's "Return home" calls `SaveAndReturnHome` itself: it saves at home and reloads without counting a day. `SaveData` writes `daysPassed` and `economyState` together.
 - Shops take the state when they are spawned (`Store.Set<Country>Values`); a shop that stands keeps its prices.
 

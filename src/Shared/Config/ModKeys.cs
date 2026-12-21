@@ -90,6 +90,7 @@ namespace NorasJalopyMods
         public const string UncleHomeFix = "UncleHomeFix";
         public const string BerlinWallFix = "BerlinWallFix";
         public const string BannedGoodsFix = "BannedGoodsFix";
+        public const string EconomyState6Fix = "EconomyState6Fix";
         public const string BootleggerRoofFix = "BootleggerRoofFix";
         public const string AutoDialogs = "AutoDialogs";
         public const string NoDialogsUncle = "NoDialogs.Uncle";

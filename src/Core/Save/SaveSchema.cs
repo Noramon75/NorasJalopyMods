@@ -282,7 +282,7 @@ namespace NorasJalopyMods.Core
             Add("daysPassed", Money, "Days passed", SaveKind.Int, true, 0, 100000);
             Add("routeLevel", Money, "Position on the route", SaveKind.Int, true, 0, 6, RouteNote).Choices =
                 new[] { "Home (Berlin)", "Dresden", "Sturovo", "Letenye", "Dubrovnik", "Malko Tarnovo", "Istanbul" };
-            Add("economyState", Money, "Economy state", SaveKind.Int, false, 1, 5, "Read only: rolled by the game at home for the whole trip.");
+            Add("economyState", Money, "Economy state", SaveKind.Int, false, 1, 6, "Read only: rolled by the game at home for the whole trip.");
             for (int i = 0; i < Countries.Length; i++)
             {
                 Add(CountryKeys[i] + "GoodTracker", Money, "Trade earnings in " + Countries[i], SaveKind.Int, true, 0, int.MaxValue);
