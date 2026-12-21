@@ -14,7 +14,7 @@ namespace NorasJalopyMods
     internal static class HelperRouteMarks
     {
         // Offsets from the title's centre (x right, y up), one per route; the debug console's
-        // "route trial book <r> circle|cross" changes them live.
+        // "trial book <r> circle|cross" changes them live.
         internal static readonly float[] CircleX = { 10f, 8f, 7f }, CircleY = { -7f, -3f, 1f };
         internal static readonly float[] CrossX = { 0f, -5f, -5f }, CrossY = { -2f, -4f, 2f };
 

@@ -24,9 +24,9 @@ namespace NorasJalopyMods
         static readonly string[] PartKeys = { "engine", "carburettor", "airfilter", "coil", "tank", "battery", "water" };
         static readonly string[] TyreKeys = { "fl", "fr", "rl", "rr" };
         // The body sections a sponge wipes: the FrameDirt flag of the clicked part and the dirt
-        // overlay it fades (CarLogic field), as Sponge.Action pairs them.
-        static readonly string[] FrameKeys = { "frontFrame", "rearFrame", "leftFrontFrame", "leftDoorFrame", "leftRearFrame", "rightFrontFrame", "rightDoorFrame", "rightRearFrame" };
-        static readonly string[] FrameOverlays = { "frntDirtObj", "rearDirtObj", "frntlsideDirtObj", "doorlsideDirtObj", "rearlsideDirtObj", "frntrsideDirtObj", "doorrsideDirtObj", "rearrsideDirtObj" };
+        // overlay it fades (CarLogic field), as Sponge.Action pairs them: the eight body sections, then the four tyres.
+        static readonly string[] FrameKeys = { "frontFrame", "rearFrame", "leftFrontFrame", "leftDoorFrame", "leftRearFrame", "rightFrontFrame", "rightDoorFrame", "rightRearFrame", "leftFrontTyre", "leftRearTyre", "rightFrontTyre", "rightRearTyre" };
+        static readonly string[] FrameOverlays = { "frntDirtObj", "rearDirtObj", "frntlsideDirtObj", "doorlsideDirtObj", "rearlsideDirtObj", "frntrsideDirtObj", "doorrsideDirtObj", "rearrsideDirtObj", "flWheelDirt", "rlWheelDirt", "frWheelDirt", "rrWheelDirt" };
 
         static readonly string[] PartNames = { "engine", "carburettor", "air filter", "ignition coil", "fuel tank", "battery", "water tank" };
 
@@ -108,8 +108,10 @@ namespace NorasJalopyMods
         }
 
         // Laika shop decals: the ExtraComponent prefabs with isCustomDecal (loaded with the scene's
-        // catalogue pages). Applied as the game applies a bought one (ExtraComponent: decalColour,
-        // then ExtraUpgrades.SetDecals with its material), not saved.
+        // catalogue pages). Fitted as the game fits a bought one (ExtraComponent.ActionPart2:
+        // decalColour, installedDecalID = componentID, ExtraUpgrades.NewDecal with its material), so
+        // the next save writes it (customDecal is installedDecalID). ExtraUpgrades.SetDecals alone is
+        // only the shop's preview: it changes the material but not the id, and the save keeps 0.
         static string Sticker(CarLogic car, string arg)
         {
             ExtraUpgrades upgrades = car.GetComponent(typeof(ExtraUpgrades)) as ExtraUpgrades;
@@ -144,15 +146,19 @@ namespace NorasJalopyMods
                 }
                 if (none == null) { ExtraComponent empty = decals.Find(d => d.name.IndexOf("Empty", StringComparison.OrdinalIgnoreCase) >= 0); none = empty == null ? null : empty.material; }
                 if (none == null) { return "no decal item with an empty material loaded"; }
-                upgrades.SetDecals(none);
+                // As a load of customDecal 0 sets it (mainMenu: id 0, clear colour).
+                upgrades.decalColour = new Color(0f, 0f, 0f, 0f);
+                upgrades.installedDecalID = 0;
+                upgrades.NewDecal(none);
                 return "sticker off";
             }
             int n;
             if (!int.TryParse(arg, NumberStyles.Integer, CultureInfo.InvariantCulture, out n) || n < 1 || n > decals.Count) { return "sticker 1 to " + decals.Count + " (car sticker list)"; }
             ExtraComponent chosen = decals[n - 1];
             upgrades.decalColour = chosen.materialColour;
-            upgrades.SetDecals(chosen.material);
-            return "sticker " + n + " " + chosen.name;
+            upgrades.installedDecalID = chosen.componentID;
+            upgrades.NewDecal(chosen.material);
+            return "sticker " + n + " " + chosen.name + ", id " + chosen.componentID;
         }
 
         internal static string Run(string[] a)
@@ -165,8 +171,10 @@ namespace NorasJalopyMods
             if (a.Length == 4 && a[1].ToLowerInvariant() == "drop") { return Drop(car, a[2], a[3]); }
             if (a.Length == 3 && a[1].ToLowerInvariant() == "xray") { return Xray(car, a[2].ToLowerInvariant() == "on"); }
             if (a.Length == 2 && a[1].ToLowerInvariant() == "physics") { return PhysicsReport(car); }
+            if (a.Length >= 4 && a[1].ToLowerInvariant() == "near" && a[2].ToLowerInvariant() == "show" && a[3].ToLowerInvariant() == "follow") { return a.Length <= 5 ? DevColliders.Follow(a.Length == 5 ? a[4] : null) : DevHelp.Usage("car near"); }
             if (a.Length >= 3 && a[1].ToLowerInvariant() == "near" && a[2].ToLowerInvariant() == "show") { return NearShow(car, a.Length == 4 ? a[3] : null); }
-            if (a.Length == 3 && a[1].ToLowerInvariant() == "near" && a[2].ToLowerInvariant() == "hide") { return ColliderPaint.Clear() + " painted collider(s) cleared"; }
+            if (a.Length == 3 && a[1].ToLowerInvariant() == "near" && a[2].ToLowerInvariant() == "hide") { return (ColliderPaint.Clear() + DevColliders.Clear()) + " painted collider(s) cleared"; }
+            if (a.Length >= 4 && a[1].ToLowerInvariant() == "near" && a[2].ToLowerInvariant() == "note") { return DevColliders.Note(string.Join(" ", a, 3, a.Length - 3)); }
             if (a.Length >= 2 && a.Length <= 3 && a[1].ToLowerInvariant() == "near") { return Near(car, a.Length == 3 ? a[2] : null); }
             if (a.Length == 3 && a[1].ToLowerInvariant() == "roll") { return Roll(car, a[2]); }
             if (a.Length == 4 && a[1].ToLowerInvariant() == "tyres") { return OneTyre(perf, a[2], a[3]); }
@@ -309,6 +317,7 @@ namespace NorasJalopyMods
                 .Append(", bonnet ").Append(car.bonnetOpen ? "open" : car.bonnetPopped ? "popped" : "shut")
                 .Append(", dirt ").Append(Num(Dirt(car)))
                 .Append(", wheel dirt ").Append(Alpha(car.flWheelDirt)).Append('/').Append(Alpha(car.frWheelDirt)).Append('/').Append(Alpha(car.rlWheelDirt)).Append('/').Append(Alpha(car.rrWheelDirt))
+                .Append(", glass cracks ").Append(Cracks(car))
                 .Append(", weight ").Append(perf.totalCarWeight).Append(" (boot ").Append(perf.carBootWeight).Append(", extras ").Append(perf.carExtrasWeight).Append(')')
                 .Append(body != null ? ", mass " + Num(body.mass) : "");
             sb.Append("\nexhaust ").Append(Exhaust(car)).Append(", ground ").Append(car.ridingThroughDirt ? "dirt" : car.ridingThroughGrass ? "grass" : "road").Append(", dust ").Append(Dust(car));
@@ -379,10 +388,22 @@ namespace NorasJalopyMods
             ObjectInteractions aim = held.GetComponent(typeof(ObjectInteractions)) as ObjectInteractions;
             if (aim == null) { return "the sponge has no ObjectInteractions"; }
             FrameDirt part = null;
-            foreach (FrameDirt d in car.transform.root.GetComponentsInChildren<FrameDirt>(true))
+            CarPerformance perf = car.GetComponent(typeof(CarPerformance)) as CarPerformance;
+            if (frame >= 8 && perf != null)
             {
-                FieldInfo flag = typeof(FrameDirt).GetField(FrameKeys[frame]);
-                if (flag != null && (bool)flag.GetValue(d)) { part = d; break; }
+                // A tyre section is the FrameDirt of the tyre fitted at that position (spare tyres in
+                // the boot carry the same flags), whatever flag it holds: the player aims at the tyre.
+                int tyre = frame == 8 ? 0 : frame == 9 ? 2 : frame == 10 ? 1 : 3;
+                GameObject fitted = Tyres(perf)[tyre];
+                part = fitted == null ? null : fitted.GetComponent(typeof(FrameDirt)) as FrameDirt;
+            }
+            else
+            {
+                foreach (FrameDirt d in car.transform.root.GetComponentsInChildren<FrameDirt>(true))
+                {
+                    FieldInfo flag = typeof(FrameDirt).GetField(FrameKeys[frame]);
+                    if (flag != null && (bool)flag.GetValue(d)) { part = d; break; }
+                }
             }
             if (part == null) { return "no FrameDirt part for " + FrameKeys[frame]; }
             GameObject overlay = typeof(CarLogic).GetField(FrameOverlays[frame]).GetValue(car) as GameObject;
@@ -655,6 +676,7 @@ namespace NorasJalopyMods
             if (Parts(perf)[i] != null) { return "a " + PartNames[i] + " is installed (" + Installed(perf, i) + "); car detach it first"; }
             GameObject holder = Holder(perf, i);
             if (holder == null) { return "no free holder for the " + PartNames[i] + " found"; }
+            if (arg == "held") { return AttachHeld(perf, i, holder); }
             GameObject part;
             if (arg == "")
             {
@@ -690,6 +712,31 @@ namespace NorasJalopyMods
             part.SendMessage("SendStatsToCarPerf");
             detached[i] = null;
             return PartNames[i] + " " + part.name + " attached at " + holder.name;
+        }
+
+        // The player's click on the free holder with the part in the hand: DragRigidbody.Update's branch
+        // for a collider tagged "Dropoff", with its conditions (the holder's collider, which the held
+        // part switches on, and the part's name).
+        static string AttachHeld(CarPerformance perf, int i, GameObject holder)
+        {
+            DragRigidbody hands = PlayerHands.Get();
+            if (hands == null) { return "no hands"; }
+            HoldingLogic holding = holder.GetComponent(typeof(HoldingLogic)) as HoldingLogic;
+            if (holding == null) { return holder.name + " has no HoldingLogic"; }
+            GameObject[] held = PlayerHands.Held(hands);
+            int slot = -1;
+            for (int s = 0; s < held.Length && slot < 0; s++)
+            {
+                if (held[s] != null && (holding.targetObject == held[s] || holding.targetObjectStringName == held[s].name)) { slot = s; }
+            }
+            if (slot < 0) { return "no part for " + holder.name + " in the hands (it takes " + holding.targetObjectStringName + ")"; }
+            if (holder.collider == null || !holder.collider.enabled) { return holder.name + " cannot be clicked (its collider is off)"; }
+            if (hands.droppingOff || hands.pickingUp) { return "the hands are still busy"; }
+            if (slot == 1) { hands.Swap2With1(); }
+            if (slot == 2) { hands.Swap3With1(); }
+            iTween.Stop(held[slot]);
+            hands.StartCoroutine(holding.targetObject == held[slot] ? hands.DropOffCheck2(holder) : hands.DropOffCheck(holder));
+            return "fitting " + held[slot].name + " as " + PartNames[i] + " at " + holder.name;
         }
 
         // The Laika shop's extras by ExtraComponent.componentID: 0 roof rack, 1 bull bar, 2 mud
@@ -1022,6 +1069,23 @@ namespace NorasJalopyMods
         }
 
         // The alpha of one wheel's dirt overlay (CarLogic.flWheelDirt and so on), "-" without one.
+        // The strongest of the six glass damage overlays (CarLogic.damageTarget), alpha 0 to 1.
+        static string Cracks(CarLogic car)
+        {
+            float max = 0f;
+            int seen = 0;
+            if (car.damageTarget != null)
+            {
+                foreach (GameObject o in car.damageTarget)
+                {
+                    if (o == null || o.renderer == null) { continue; }
+                    seen++;
+                    max = Math.Max(max, o.renderer.material.color.a);
+                }
+            }
+            return seen == 0 ? "-" : Num(max);
+        }
+
         static string Alpha(GameObject o)
         {
             return o == null || o.renderer == null ? "-" : Num(o.renderer.material.color.a);

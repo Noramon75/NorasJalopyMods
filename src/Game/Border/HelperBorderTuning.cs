@@ -3,7 +3,7 @@ namespace NorasJalopyMods
     // The tuning values of Hard mode's border control (the BigBorder* mods), kept in one place so
     // the strictness can be retuned without searching the code. Distances are in game units
     // (1 m = 2.5 units). The fields are static and not readonly: the debug console's
-    // "world bordertune" changes them in the running game; the release build never does.
+    // "border tune" changes them in the running game; the release build never does.
     public static class HelperBorderTuning
     {
         // Border barrier faster: seconds of the barrier's opening and closing tween (the game's 5).

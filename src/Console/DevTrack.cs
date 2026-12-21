@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // world track <ground> <length> <angle> [radius]: an oval test track (or with "area" a flat square, Area) built at run time, for driving tests
+    // world track oval <ground> <length> <angle> [radius]: an oval test track (world track area: a flat square, Area) built at run time, for driving tests
     // on one ground over a long distance, level or on a slope, and through curves: two straights of
     // the given length joined by two half circles of the given radius (DevTrackRules, which also
     // holds the slope: the first straight climbs, the second descends, the curves are level). An even
@@ -45,15 +45,16 @@ namespace NorasJalopyMods
 
         internal static string Run(string[] a)
         {
-            if (a.Length < 3 || a.Length > 5) { return DevHelp.Usage("world track"); }
-            string ground = a[1].ToLowerInvariant();
+            string shape = a.Length > 2 ? a[1].ToLowerInvariant() : "";
+            if (shape != "oval" && shape != "area") { return DevHelp.Usage("world track"); }
+            string ground = a[2].ToLowerInvariant();
             if (ground != "asphalt" && ground != "dirt" && ground != "grass") { return "ground: asphalt, dirt, or grass"; }
-            if (a[2].ToLowerInvariant() == "area") { return Area(ground, a); }
-            if (a.Length < 4) { return DevHelp.Usage("world track"); }
+            if (shape == "area") { return Area(ground, a); }
+            if (a.Length < 5 || a.Length > 6) { return DevHelp.Usage("world track"); }
             float length, angle, radius = DevTrackRules.DefaultRadius;
-            if (!Number(a[2], out length)) { length = float.NaN; }
-            if (!Number(a[3], out angle)) { angle = float.NaN; }
-            if (a.Length == 5 && !Number(a[4], out radius)) { radius = float.NaN; }
+            if (!Number(a[3], out length)) { length = float.NaN; }
+            if (!Number(a[4], out angle)) { angle = float.NaN; }
+            if (a.Length == 6 && !Number(a[5], out radius)) { radius = float.NaN; }
             string problem = DevTrackRules.Check(length, angle, radius);
             if (problem != null) { return problem; }
             int roadLayer;
@@ -73,7 +74,7 @@ namespace NorasJalopyMods
                 + "\n" + car + "\n" + who;
         }
 
-        // track <ground> area [size]: a flat square of size units (default 500) with a rail along its
+        // track area <ground> [size]: a flat square of size units (default 500) with a rail along its
         // edge, for driving tests that need room (steering hard at speed); the car starts 20 units
         // inside the near edge, facing across.
         static string Area(string ground, string[] a)

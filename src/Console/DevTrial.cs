@@ -5,19 +5,19 @@ using System.Text;
 
 namespace NorasJalopyMods
 {
-    // route trial: Time trial's state (switch, story, the armed leg's group, its start and finish
+    // trial: Time trial's state (switch, story, the armed leg's group, its start and finish
     // line with the car's distance, the towns' areas against the car, the running time, the wear
     // check, the last run).
-    // route trial lines: the start and finish lines of the towns in the scene, with the car's
+    // trial lines: the start and finish lines of the towns in the scene, with the car's
     // distance and the surfaces below each line's middle (highest first).
-    // route trial records: the records file, one line per record with its time.
-    // route trial set <key> <ms>: sets the group's record to the time, better or not (for tests of
+    // trial records: the records file, one line per record with its time.
+    // trial set <key> <ms>: sets the group's record to the time, better or not (for tests of
     // the book's line and of "new record"); the key is from|to|segments, optionally with the
     // run's weather|road|traffic.
-    // route trial clear: deletes the records file.
-    // route trial book: the travel book's record lines (keys of the three routes, texts,
-    // positions, the layout values); "route trial book force on|off" shows them before the story's
-    // end; "route trial book <shift|y|icon|x|gap|text> <value>" sets a layout value live
+    // trial clear: deletes the records file.
+    // trial book: the travel book's record lines (keys of the three routes, texts,
+    // positions, the layout values); "trial book force on|off" shows them before the story's
+    // end; "trial book <shift|y|icon|x|gap|text> <value>" sets a layout value live
     // (BigTimeTrialRules.Book).
     static class DevTrial
     {
@@ -29,11 +29,11 @@ namespace NorasJalopyMods
                 case "": return BigTimeTrial.Describe();
                 case "records": return Records();
                 case "lines": return Lines();
-                case "set": return a.Length == 4 ? Set(a[2], a[3]) : DevHelp.Usage("route trial");
+                case "set": return a.Length == 4 ? Set(a[2], a[3]) : DevHelp.Usage("trial");
                 case "clear": return Clear();
                 case "book": return Book(a);
                 case "pages": return Pages(a);
-                default: return DevHelp.Usage("route trial");
+                default: return DevHelp.Usage("trial");
             }
         }
 
@@ -95,14 +95,14 @@ namespace NorasJalopyMods
             if (what == "1" || what == "2" || what == "3")
             {
                 string which = a.Length > 3 ? a[3].ToLowerInvariant() : "";
-                if (a.Length != 6 || (which != "circle" && which != "cross")) { return DevHelp.Usage("route trial"); }
+                if (a.Length != 6 || (which != "circle" && which != "cross")) { return DevHelp.Usage("trial"); }
                 return Marker(what[0] - '1', which, a[4], a[5]);
             }
-            if (a.Length != 4) { return DevHelp.Usage("route trial"); }
+            if (a.Length != 4) { return DevHelp.Usage("trial"); }
             if (what == "force")
             {
                 string v = a[3].ToLowerInvariant();
-                if (v != "on" && v != "off") { return DevHelp.Usage("route trial"); }
+                if (v != "on" && v != "off") { return DevHelp.Usage("trial"); }
                 TimeTrialBook.Forced = v == "on";
                 return "time trial book: lines " + (TimeTrialBook.Forced ? "shown before the story's end" : "only after the story");
             }
@@ -117,7 +117,7 @@ namespace NorasJalopyMods
                 case "gap": BigTimeTrialRules.Book.Gap = value; break;
                 case "text": BigTimeTrialRules.Book.TextSize = value; break;
                 case "column": BigTimeTrialRules.Book.TimeColumn = value; break;
-                default: return DevHelp.Usage("route trial");
+                default: return DevHelp.Usage("trial");
             }
             return "time trial book: " + what + " " + a[3];
         }
@@ -130,7 +130,7 @@ namespace NorasJalopyMods
             string name = a.Length > 2 ? a[2].ToLowerInvariant() : "";
             if (name == "left" || name == "right")
             {
-                if (a.Length != 5 || (what != "x" && what != "z")) { return DevHelp.Usage("route trial"); }
+                if (a.Length != 5 || (what != "x" && what != "z")) { return DevHelp.Usage("trial"); }
                 string[] parts = a[4].Split(',');
                 var v = new float[parts.Length];
                 for (int i = 0; i < parts.Length; i++)
@@ -145,7 +145,7 @@ namespace NorasJalopyMods
                 else { BigTimeTrialRules.Pages.RightZ = v; }
                 return "time trial pages: " + name + " " + what + " " + a[4];
             }
-            if (a.Length != 4) { return DevHelp.Usage("route trial"); }
+            if (a.Length != 4) { return DevHelp.Usage("trial"); }
             float value;
             if (!float.TryParse(a[3], NumberStyles.Float, CultureInfo.InvariantCulture, out value)) { return "not a number: " + a[3]; }
             switch (name)
@@ -158,7 +158,7 @@ namespace NorasJalopyMods
                 case "row": BigTimeTrialRules.Pages.FirstRowY = value; break;
                 case "pitch": BigTimeTrialRules.Pages.RowPitch = value; break;
                 case "gap": BigTimeTrialRules.Pages.LengthGap = value; break;
-                default: return DevHelp.Usage("route trial");
+                default: return DevHelp.Usage("trial");
             }
             return "time trial pages: " + name + " " + a[3];
         }

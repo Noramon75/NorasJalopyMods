@@ -53,9 +53,11 @@ namespace NorasJalopyMods
                 int stopIndex = n == 1 ? g.route1StopOff : n == 2 ? g.route2StopOff : g.route3StopOff;
                 int stopPoint = n == 1 ? g.route1StopOffPoint : n == 2 ? g.route2StopOffPoint : g.route3StopOffPoint;
                 int kind = StopOffs.Kind(g, stopIndex);
+                // Stop point 0 on a longer route: Hard mode removed the stop-off (BigHardMode.StopOffs).
+                bool stop = relay.distance > 3 && stopPoint > 0;
                 sb.Append(relay.distance).Append(" segments ").Append(relay.distance * InfoStrings.KmPerSegment).Append(" km, ")
-                    .Append(InfoStrings.StopOff(relay.distance, kind));
-                if (relay.distance > 3) { sb.Append(" in segment ").Append(stopPoint + 1); }
+                    .Append(stop ? InfoStrings.StopOff(relay.distance, kind) : "no stop");
+                if (stop) { sb.Append(" in segment ").Append(stopPoint + 1).Append(" (index ").Append(stopIndex).Append(")"); }
                 sb.Append(", ").Append(InfoStrings.Weather(Private(g, "route" + n + "WeatherCode")))
                     .Append(", ").Append(InfoStrings.Road(Private(g, "route" + n + "RoadCode")))
                     .Append(relay.mapIsLocked ? ", locked" : "");

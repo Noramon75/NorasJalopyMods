@@ -53,6 +53,7 @@ namespace NorasJalopyMods
                 string text = Describe(dialogue.word ?? "");
 #if DEV_CONSOLE
                 DevConsole.Say(text);
+                DevAwait.Heard(text);
 #else
                 Log(Level.Debug, text);
 #endif

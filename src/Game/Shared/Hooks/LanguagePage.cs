@@ -10,7 +10,12 @@ namespace NorasJalopyMods
         public static void Attach(TitleFadeIn page)
         {
             Start("running in the background", () => QolRunInBackground.Attach());
-            Start("language selected automatically", () => QolAutoLanguage.Attach(page));
+            bool skipped = false;
+#if DEV_CONSOLE
+            // A test run's language wins over the mod's.
+            Start("dev auto start", () => skipped = DevAutoStart.LanguagePage(page));
+#endif
+            if (!skipped) { Start("language selected automatically", () => QolAutoLanguage.Attach(page)); }
         }
 
         static void Start(string name, Action attach)

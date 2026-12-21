@@ -4,12 +4,16 @@ using static NorasJalopyMods.ModLog;
 namespace NorasJalopyMods
 {
     // Prefix of BorderLogic.Update: Hard mode's banned signs, the scenery of Border search includes the ground, the closed place of the barrier, Barrier closes behind the car, Border zone, Handbrake released after border control,
-    // Passport handed over automatically, and Border fines paid automatically.
+    // Passport handed over automatically, Border fines paid automatically, and the display of the boxes (Border boxes shown, debug console build).
     public static class BorderUpdate
     {
         // Start of BorderLogic.Update (every frame, every border).
         public static void Tick(BorderLogic border)
         {
+#if DEV_CONSOLE
+            try { DevBorderZone.Draw(border); }
+            catch (Exception e) { Log(Level.Error, "Border boxes: " + e.Message); }
+#endif
             if (BigHardMode.On)
             {
                 try { BigHardMode.NewspaperSigns(border); }

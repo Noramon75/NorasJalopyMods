@@ -117,7 +117,7 @@ namespace NorasJalopyMods
             }
         }
 
-        // route crate <n> empty|open: n as "route crates" numbers them.
+        // route crate <n> empty|open|good <k>: n as "route crates" numbers them.
         internal static string Crate(string[] a)
         {
             var list = DevWorld.CrateList();
@@ -139,6 +139,31 @@ namespace NorasJalopyMods
                     }
                     c.Contents.spawnedItems = 0;
                     return "crate " + n + ": " + removed + " items removed, spawnedItems 0";
+                case "good":
+                    // One good of the kind k (BoxContents.supplies, 0 alcohol to 5 munitions) instead of
+                    // the crate's goods, spawned into the first slot as the game's SpawnContents does.
+                    int good;
+                    if (c.Contents == null) { return "crate " + n + " has no BoxContents"; }
+                    if (a.Length < 4 || !int.TryParse(a[3], System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out good)
+                        || good < 0 || c.Contents.supplies == null || good >= c.Contents.supplies.Length || c.Contents.supplies[good] == null)
+                    {
+                        return DevHelp.Usage("route crate");
+                    }
+                    if (c.Contents.slots == null || c.Contents.slots.Length == 0 || c.Contents.slots[0] == null) { return "crate " + n + " has no slots"; }
+                    foreach (Transform slot in c.Contents.slots)
+                    {
+                        if (slot == null) { continue; }
+                        for (int i = slot.childCount - 1; i >= 0; i--) { Object.Destroy(slot.GetChild(i).gameObject); }
+                    }
+                    Transform first = c.Contents.slots[0];
+                    var item = (GameObject)Object.Instantiate(c.Contents.supplies[good], first.position, first.rotation);
+                    item.transform.parent = first;
+                    item.name = c.Contents.supplies[good].name;
+                    var pickup = item.GetComponent(typeof(ObjectPickup)) as ObjectPickup;
+                    if (pickup != null) { pickup.crateSpawned = true; }
+                    c.Contents.rndContents = good;
+                    c.Contents.spawnedItems = 1;
+                    return "crate " + n + ": one " + item.name + " (good " + good + ")";
                 case "open":
                     // Trigger starts the opening (animator Open); openTimer then runs up by the frame
                     // time as while the button is held, and BoxLogic.Update opens the crate at 0.7 s.

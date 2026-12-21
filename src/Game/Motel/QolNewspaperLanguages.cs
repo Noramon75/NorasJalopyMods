@@ -22,7 +22,7 @@ namespace NorasJalopyMods
         static readonly ModSwitch on = new ModSwitch(ModKeys.NewspaperLanguages);
 
         // The room a headline may take, as a factor on the English headline's size. Adjusted by
-        // trial: the debug console's "world newspaper" sets it for the running game.
+        // trial: the debug console's "item newspaper" sets it for the running game.
         internal static float Slack = 1f;
 
         // The English headlines (nws_*), read once when first needed.

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using System.Text;
 using UnityEngine;
 using static NorasJalopyMods.ModLog;
@@ -11,7 +12,7 @@ namespace NorasJalopyMods
     // it). Commands (DevCommands) come from two places:
     // - the console: ^ (or F8, see TogglePressed) opens a line at the bottom of the screen; while
     //   it is open the game is paused (Time.timeScale 0) and mouse look and the player's clicks
-    //   (MouseLook, DragRigidbody) are off, so typing does not act in the game;
+    //   (MouseLook, DragRigidbody) are off, so typing does not act in the game; a right click pastes the clipboard into the line;
     // - the file commands.txt in the debug folder (%APPDATA%\NorasJalopyMods\debug): lines appended to it while the game runs
     //   are run in order (read four times a second; what the file held at the start is skipped);
     // - F7 (console closed): the lines of shortcut.txt next to it, in order (DevShortcutRules).
@@ -59,6 +60,10 @@ namespace NorasJalopyMods
         readonly List<string> history = new List<string>();
         int historyAt;
         bool cursorToEnd;
+        // Where the cursor goes at the next repaint after a paste; -1: nowhere.
+        int cursorAt = -1;
+        // Repaints left that give the line the keyboard focus again after a right click.
+        int refocus;
         float savedTimeScale = 1f;
         float wakeUntil = -1f;
         bool gotUp;
@@ -76,6 +81,7 @@ namespace NorasJalopyMods
             DontDestroyOnLoad(go);
             instance = go.AddComponent(typeof(DevConsole)) as DevConsole;
             go.AddComponent(typeof(DevStats));
+            go.AddComponent(typeof(DevTestStatus));
         }
 
         void Awake()
@@ -120,12 +126,39 @@ namespace NorasJalopyMods
                 try { RunShortcut(); }
                 catch (Exception e) { Output(DevShortcutRules.FileName + ": " + e.Message); }
             }
+            WatchPause();
             if (Time.realtimeSinceStartup >= nextPoll)
             {
                 nextPoll = Time.realtimeSinceStartup + PollInterval;
                 try { PollInbox(); }
                 catch (Exception e) { Output("commands.txt: " + e.Message); }
             }
+        }
+
+        // A game paused by itself (Time.timeScale 0 while the console is closed) for PauseReportSeconds:
+        // one output line, which the test driver takes as a failed step. The uncle's question
+        // ("Onkel mitnehmen?", mainMenu.pauseUI[15], shown when the player comes within 5 m of an uncle
+        // who has not joined yet) and the pause menu stop physics and the guard while console
+        // commands still run.
+        const float PauseReportSeconds = 3f;
+        float pausedSince = -1f;
+        bool pauseReported;
+
+        void WatchPause()
+        {
+            if (open || Time.timeScale > 0f || Application.loadedLevelName != GameScene)
+            {
+                pausedSince = -1f;
+                pauseReported = false;
+                return;
+            }
+            if (pausedSince < 0f) { pausedSince = Time.realtimeSinceStartup; return; }
+            if (pauseReported || Time.realtimeSinceStartup - pausedSince < PauseReportSeconds) { return; }
+            pauseReported = true;
+            string what = "a question or menu of the game";
+            mainMenu menu = Camera.main != null ? Camera.main.GetComponent(typeof(mainMenu)) as mainMenu : null;
+            if (menu != null && menu.pauseUI != null && menu.pauseUI.Length > 15 && menu.pauseUI[15] != null && menu.pauseUI[15].activeSelf) { what = "the uncle's question (Onkel mitnehmen?)"; }
+            Output("game paused: time scale 0 for " + (int)PauseReportSeconds + " s by " + what);
         }
 
         // After the game's own scripts, so that their tweens of this frame are overruled.
@@ -378,6 +411,15 @@ namespace NorasJalopyMods
         {
             if (!open) { return; }
             Event e = Event.current;
+            if ((e.type == EventType.MouseDown || e.type == EventType.MouseUp) && e.button == 1)
+            {
+                // A right click pastes the clipboard, as in a Linux terminal. Its release is used
+                // up as well, and the line takes the keyboard back over the next repaints: a click
+                // that no control takes leaves the line without the keyboard focus.
+                if (e.type == EventType.MouseDown) { PasteClipboard(); }
+                refocus = 3;
+                e.Use();
+            }
             if (e.type == EventType.KeyDown)
             {
                 if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter)
@@ -412,6 +454,17 @@ namespace NorasJalopyMods
             GUI.SetNextControlName("devInput");
             input = GUI.TextField(new Rect(8, Screen.height - 26, Screen.width - 16, 22), input.Replace("^", "").Replace("`", "").Replace("\\", ""));
             if (focus) { GUI.FocusControl("devInput"); focus = false; }
+            if (refocus > 0 && e.type == EventType.Repaint)
+            {
+                GUI.FocusControl("devInput");
+                refocus--;
+            }
+            if (cursorAt >= 0 && refocus == 0 && e.type == EventType.Repaint)
+            {
+                TextEditor editor = GUIUtility.GetStateObject(typeof(TextEditor), GUIUtility.keyboardControl) as TextEditor;
+                if (editor != null) { editor.pos = editor.selectPos = Mathf.Min(cursorAt, input.Length); }
+                cursorAt = -1;
+            }
             if (cursorToEnd && e.type == EventType.Repaint)
             {
                 // A line from the history keeps the cursor where it was; put it after the text.
@@ -419,6 +472,43 @@ namespace NorasJalopyMods
                 if (editor != null) { editor.MoveTextEnd(); }
                 cursorToEnd = false;
             }
+        }
+
+        // Puts the clipboard's text into the line at the cursor, in place of a selection; line breaks
+        // and tabs become spaces, since the line is a single one. Nothing happens for an empty clipboard.
+        void PasteClipboard()
+        {
+            string text = ClipboardText();
+            if (string.IsNullOrEmpty(text)) { return; }
+            text = text.Replace("\r\n", " ").Replace('\r', ' ').Replace('\n', ' ').Replace('\t', ' ');
+            if (text.Length > MaxPaste) { text = text.Substring(0, MaxPaste); }
+            int from = input.Length, to = input.Length;
+            TextEditor editor = GUIUtility.GetStateObject(typeof(TextEditor), GUIUtility.keyboardControl) as TextEditor;
+            if (editor != null && editor.pos <= input.Length && editor.selectPos <= input.Length)
+            {
+                from = Mathf.Min(editor.pos, editor.selectPos);
+                to = Mathf.Max(editor.pos, editor.selectPos);
+            }
+            input = input.Substring(0, from) + text + input.Substring(to);
+            cursorAt = from + text.Length;
+            focus = true;
+        }
+
+        const int MaxPaste = 2000;
+
+        // The system clipboard's text. GUIUtility.systemCopyBuffer is internal in the game's Unity 4;
+        // where it is not found, a TextEditor's Paste reads the same buffer.
+        static string ClipboardText()
+        {
+            try
+            {
+                PropertyInfo buffer = typeof(GUIUtility).GetProperty("systemCopyBuffer", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+                if (buffer != null) { return buffer.GetValue(null, null) as string; }
+                var editor = new TextEditor();
+                editor.Paste();
+                return editor.content.text;
+            }
+            catch (Exception) { return null; }
         }
 
         // Every line run is a new entry, a line taken from the history too; the oldest drop out.

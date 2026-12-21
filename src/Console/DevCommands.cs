@@ -29,10 +29,14 @@ namespace NorasJalopyMods
                 case "town": return a.Length > 1 ? Town((int)Number(a[1])) : TownState();
                 case "player": return PlayerCommand(a, act);
                 case "car": return CarCommand(a, act);
+                case "driver": return Driver(a);
                 case "route": return RouteCommand(a, act);
+                case "trial": return DevTrial.Run(a);
+                case "border": return BorderCommand(a, act);
                 case "world": return WorldCommand(a, act);
                 case "item": return ItemCommand(a, act);
                 case "shop": return ShopCommand(a, act);
+                case "fan": return DevFan.Run(a);
                 case "money":
                     if (a.Length == 1) { return MoneyState(); }
                     if (a.Length == 3 && act == "pay") { return Pay(Number(a[2])); }
@@ -45,12 +49,14 @@ namespace NorasJalopyMods
                     if (a.Length == 1) { return DevSettings.Mods(new[] { "mods" }); }
                     if (act == "reload") { return DevSettings.Mods(new[] { "mods", "reload" }); }
                     if (act == "list") { return a.Length > 2 ? DevSettings.Mods(new[] { "mods", a[2] }) : DevSettings.Mods(new[] { "mods" }); }
+                    if (act == "hardreset") { return DevSettings.HardReset(a); }
                     return DevSettings.Mod(a);
                 case "perf":
                     if (act == "stats") { return a.Length > 2 && a[2].ToLowerInvariant() == "print" ? StatsPrint() : Stats(); }
                     if (act == "bench") { return DevBench.Run(Shift(a)); }
                     return DevHelp.Usage("perf");
                 case "jit": return act == "code" ? DevCode.Run(Shift(a)) : DevJit.Run(a);
+                case "await": return DevAwait.Run(a);
                 case "pad": return DevPad.Run(a);
                 case "radio": return DevRadio.Run(a);
                 default: return "unknown command " + a[0] + "; type help";
@@ -93,14 +99,17 @@ namespace NorasJalopyMods
                 case "engine": return DevCar.Engine(Shift(a));
                 case "detach": return DevCar.Detach(Shift(a));
                 case "attach": return DevCar.Attach(Shift(a));
+                case "complete": return DevCarComplete.Complete(Shift(a));
                 case "book": return Book(Shift(a));
                 case "books": return Books();
                 case "cockpit": return Cockpit(a.Length > 2 ? a[2].ToLowerInvariant() : "");
-                case "drive": return Drive();
+                case "glide": return DevGlide.Run(Shift(a));
+                case "jack": return DevJack.Jack(Shift(a));
+                case "wheel": return DevJack.Wheel(Shift(a));
+                case "drive": return a.Length > 2 && a[2].ToLowerInvariant() == "off" ? DriveOff() : Drive();
                 case "view": return View(a.Length > 2 ? a[2].ToLowerInvariant() : "");
                 case "speed": return DevCar.Speed(Shift(a));
                 case "ahead": return Ahead(a.Length > 2 ? Number(a[2]) : 300f, a.Length > 3 ? Number(a[3]) : 20f);
-                case "driver": return Driver(Shift(a));
                 case "dump": return MiniLaikaModel.DumpParts(SettingsFolder.File("minilaika-parts.txt"));
                 default: return DevCar.Run(a);
             }
@@ -120,8 +129,20 @@ namespace NorasJalopyMods
                 case "crate": return DevGates.Crate(Shift(a));
                 case "stop": return RouteStop();
                 case "cleanup": return DevCleanup.Run();
-                case "trial": return DevTrial.Run(Shift(a));
                 default: return DevHelp.Usage("route");
+            }
+        }
+
+        static string BorderCommand(string[] a, string act)
+        {
+            switch (act)
+            {
+                case "":
+                case "list": return Borders();
+                case "zone": return DevBorderZone.Run(Shift(a));
+                case "box": return DevBorderZone.Box(Shift(a));
+                case "tune": return BorderTune(Shift(a));
+                default: return DevHelp.Usage("border");
             }
         }
 
@@ -129,7 +150,6 @@ namespace NorasJalopyMods
         {
             switch (act)
             {
-                case "borders": return Borders();
                 case "doors": return DevWorld.Doors();
                 case "guests": return Guests();
                 case "gates": return DevGates.Gates();
@@ -155,6 +175,8 @@ namespace NorasJalopyMods
                 case "notepad": return a.Length > 2 && a[2].ToLowerInvariant() == "ui" ? DevHelp.Usage("item notepad") : DevWorld.Notepad(Shift(a));
                 case "sizes": return Sizes(Shift(a));
                 case "cabinets": return DevItems.Cabinets();
+                case "kitline": return KitLine(Shift(a));
+                case "newspaper": return Newspaper(Shift(a));
                 default: return DevHelp.Usage("item");
             }
         }
@@ -169,7 +191,6 @@ namespace NorasJalopyMods
                 case "pump":
                     if (a.Length == 2) { return DevWorld.Pump(); }
                     return a.Length == 3 && a[2].ToLowerInvariant() == "fill" ? DevWorld.PumpFill() : DevHelp.Usage("shop pump");
-                case "fan": return DevFan.Run(Shift(a));
                 default: return DevHelp.Usage("shop");
             }
         }
@@ -197,6 +218,7 @@ namespace NorasJalopyMods
                 case "tree": return a.Length > 2 ? Tree(a[2], a.Length > 3 ? (int)Number(a[3]) : 3) : DevHelp.Usage("obj tree");
                 case "get": return DevProbe.Get(Shift(a));
                 case "set": return DevProbe.Set(Shift(a));
+                case "move": return DevProbe.Move(Shift(a));
                 case "call": return DevProbe.Call(Shift(a));
                 case "watch": return DevProbe.Watch(Shift(a));
                 case "submesh": return a.Length > 3 ? Submesh(a[2], a[3]) : DevHelp.Usage("obj submesh");
@@ -220,10 +242,10 @@ namespace NorasJalopyMods
             }
         }
 
-        // "car driver ...": the Laika driver's arms and grip, for tuning (a[0] is "driver").
+        // "driver": the Laika driver's pose; "driver <action> ...": the arms and grip, for tuning.
         static string Driver(string[] a)
         {
-            if (a.Length > 1 && a[1].ToLowerInvariant() == "pose")
+            if (a.Length == 1)
             {
                 LaikaDriverSeat seat = UnityEngine.Object.FindObjectOfType(typeof(LaikaDriverSeat)) as LaikaDriverSeat;
                 return seat == null ? "no Laika driver" : seat.PoseReport();
@@ -260,7 +282,7 @@ namespace NorasJalopyMods
                 LaikaDriverSeat.CurlFinger = Number(a[3]);
                 return "driver: fingers curled " + a[2] + " / " + a[3] + " degrees";
             }
-            return a.Length > 2 && a[1].ToLowerInvariant() == "arm" ? DriverArm(a[2]) : DevHelp.Usage("car driver");
+            return a.Length > 2 && a[1].ToLowerInvariant() == "arm" ? DriverArm(a[2]) : DevHelp.Usage("driver");
         }
 
         static string State()
@@ -304,7 +326,8 @@ namespace NorasJalopyMods
             string dir = SettingsFolder.File("screens");
             Directory.CreateDirectory(dir);
             string file = Path.Combine(dir, (string.IsNullOrEmpty(name) ? "shot-" + DateTime.Now.ToString("HHmmss") : name) + ".png");
-            // Written at the end of the frame.
+            // Written at the end of the frame, after the GUI: the test status label is kept out of it.
+            DevTestStatus.HideForScreenshot();
             Application.CaptureScreenshot(file);
             return "screenshot " + file;
         }
@@ -344,10 +367,13 @@ namespace NorasJalopyMods
             if (to == "car")
             {
                 if (carBody == null) { return "no car"; }
-                // Clear of the car: from its middle towards where the player is now, past the car's
-                // own size (the car model's axes do not tell its sides).
+                // Clear of the car on the driver's side: from its middle towards the driver's seat (the
+                // car model's axes do not tell its sides), past the car's own size. The uncle waits at
+                // the passenger side, and within 5 m of him Scene1_Logic starts his introduction, whose
+                // question pauses the game (Time.timeScale 0).
                 Bounds b = CarBounds(carBody);
-                Vector3 away = player != null ? player.transform.position - b.center : Vector3.forward;
+                Vector3 away = car != null && car.playerSeat != null ? car.playerSeat.transform.position - b.center
+                    : player != null ? player.transform.position - b.center : Vector3.forward;
                 away.y = 0f;
                 if (away.sqrMagnitude < 0.01f) { away = Vector3.forward; }
                 target = b.center + away.normalized * (CarSize(carBody) + 1.5f);
@@ -414,7 +440,7 @@ namespace NorasJalopyMods
                 // The border post onwards (every town but Istanbul has two: BorderLogicReturn in the
                 // lane home, BorderLogic in the lane onwards). The car stands beside the guard's booth,
                 // facing away from the town, with the driver's seat level with the guard's window
-                // (BorderLogic.windowRelay, which the papers are handed to) and its left side
+                // (BorderLogic.windowRelay, which the papers are handed to) and its booth side
                 // BoothGap from the booth: the booth's face is where horizontal rays from the lane
                 // first meet it (BoothFace; the booths differ, some have a raised island or a part
                 // that sticks out). The car is first put a safe distance away (its half width is
@@ -422,11 +448,23 @@ namespace NorasJalopyMods
                 // post's trigger (whose OnTriggerEnter starts "papers please") lies a few metres
                 // past the window; if the car does not reach into it, the game's own trigger call
                 // is made once the car has settled.
-                BorderLogic border = OnwardBorder(out note);
-                if (border == null) { return "no border in this town"; }
+                // "border home": the homebound post (BorderLogic.isReturnBorder), facing the town. Its
+                // trigger checks in both directions: on the way home (RouteGenerator.drivingTowardsHome,
+                // set by a route home: route create 1 ...) through DrivingBackTrigger, otherwise like
+                // an onward post while the border is open.
+                // "border out" names the onward post explicitly; without a word it is the same.
+                string way = a.Length >= 4 ? a[3].ToLowerInvariant() : "out";
+                if (way != "out" && way != "home") { return "tp border out|home: unknown way " + a[3]; }
+                bool back = way == "home";
+                BorderLogic border = back ? ReturnBorder(out note) : OnwardBorder(out note);
+                if (border == null) { return back ? "no homebound border post in this town (Berlin has none)" : "no border in this town"; }
                 Vector3 window = border.windowRelay != null ? border.windowRelay.transform.position : border.transform.position;
-                Vector3 onwards = PostAxis(border.transform, window - TownSide(window, 1f));
+                Vector3 onwards = back ? PostAxis(border.transform, TownSide(window, 1f) - window) : PostAxis(border.transform, window - TownSide(window, 1f));
                 Vector3 right = Vector3.Cross(Vector3.up, onwards);
+                // "right" points from the window into the lane, towards the barrier; a homebound
+                // booth can stand right of the lane, and the car's right side is then beside it.
+                HelperBorderBoxes.Frame frame = HelperBorderBoxes.Of(border);
+                if (frame != null && Vector3.Dot(new Vector3(frame.gx, window.y, frame.gz) - window, right) < 0f) { right = -right; }
                 Collider trigger = border.collider != null && border.collider.isTrigger ? border.collider : null;
                 float road = trigger != null ? trigger.bounds.min.y : window.y - 3.2f;
                 string faceName;
@@ -446,8 +484,41 @@ namespace NorasJalopyMods
                 }
                 // Ground searched from just above the post's floor, below its roofs.
                 if (trigger != null) { target.y = trigger.bounds.min.y + 0.5f; }
-                note += ", booth face " + booth.ToString("0.00", CultureInfo.InvariantCulture) + " right of the window (" + faceName + ")";
+                note += ", booth face " + booth.ToString("0.00", CultureInfo.InvariantCulture) + " from the window into the lane (" + faceName + ")";
 
+            }
+            else if (to == "borderbox")
+            {
+                // A place at the post's boxes (HelperBorderBoxes), from the post's own data: the car on
+                // the drive line (DevBorderZone.DriveSide), the player on the zone box's middle line; the
+                // zone box starts at the booth's window plane, so neither place lies in the booth.
+                // <where> is a distance along the driving direction from the gate: inside (1 m inside the
+                // zone box's rear edge), behind (2 m outside it), farbehind (10 m outside it), window,
+                // gate, ahead (2 m beyond the zone box's far edge). The player faces the driving direction.
+                string where = a.Length >= 4 ? a[3].ToLowerInvariant() : "";
+                // The post is the one nearest the player, onward or homebound.
+                BorderLogic post = DevBorderZone.Nearest();
+                if (post == null) { return "no border post here"; }
+                HelperBorderBoxes.Frame frame = HelperBorderBoxes.Of(post);
+                if (frame == null) { return "the border post has no gate"; }
+                note = ", post " + frame.key;
+                float along;
+                if (!DevBorderZone.PlaceAlong(frame, where, out along)) { return DevHelp.Usage("pos set"); }
+                Vector3 onwards = new Vector3(frame.nx, 0f, frame.nz);
+                Vector3 left = new Vector3(-frame.nz, 0f, frame.nx);
+                // The car's middle on the drive line (DevBorderZone.DriveSide); the player on the zone box's middle line.
+                float middle = 0f, half = 0f;
+                bool driven = who == "car" && carBody != null;
+                if (driven) { CarAcross(carBody, out middle, out half); }
+                float side = driven ? DevBorderZone.DriveSide(post, frame, half) : frame.LaneMiddle;
+                // The car's origin: its middle lies "middle" along its right axis, which is -left once it faces onwards.
+                target = new Vector3(frame.gx, frame.gy, frame.gz) + onwards * along + left * (side + middle);
+                Collider trigger = post.collider != null && post.collider.isTrigger ? post.collider : null;
+                if (trigger != null) { target.y = trigger.bounds.min.y + 0.5f; }
+                heading = Quaternion.LookRotation(onwards, Vector3.up);
+                face = target + onwards * 10f;
+                note += ", " + where + " " + (along / 2.5f).ToString("0.0", CultureInfo.InvariantCulture) + " m along the driving direction from the gate"
+                    + (driven ? ", car's middle at side " + DevBorderZone.M(side) + " m (the trigger's half on the lane side; zone box middle " + DevBorderZone.M(frame.LaneMiddle) + ")" : "");
             }
             else if ((to == "segment" && a.Length >= 4) || (to == "dirt" && DirtSegment() > 0))
             {
@@ -467,7 +538,7 @@ namespace NorasJalopyMods
             else if (to == "track")
             {
                 Quaternion along;
-                if (!DevTrack.Start(who == "player", out target, out along)) { return "no test track; build one with world track <ground> <length> <angle>"; }
+                if (!DevTrack.Start(who == "player", out target, out along)) { return "no test track; build one with world track oval <ground> <length> <angle>"; }
                 heading = along;
             }
             else if (to == "roundabout")
@@ -476,18 +547,20 @@ namespace NorasJalopyMods
                 if (!DevRoundabout.Start(who == "player", out target, out along)) { return "no test roundabout; build one with world roundabout 2-2|2-3"; }
                 heading = along;
             }
-            else if ((to == "start" || to == "finish") && a.Length >= 4)
+            else if (to == "trial")
             {
-                // Time trial's lines (BigTimeTrial.TestPlace): a few metres before a town's start or
-                // finish line, facing it; "home" for the homebound direction.
-                int town = TownCode(a[3]);
+                // "trial out|home start|finish <town>": Time trial's lines (BigTimeTrial.TestPlace), a
+                // few metres before a town's start or finish line of that direction, facing it.
+                string way = a.Length == 6 ? a[3].ToLowerInvariant() : "", line = a.Length == 6 ? a[4].ToLowerInvariant() : "";
+                if ((way != "out" && way != "home") || (line != "start" && line != "finish")) { return "tp " + who + " trial out|home start|finish <town>"; }
+                int town = TownCode(a[5]);
                 if (town < 0) { return "town: berlin, dresden, sturovo, letenye, dubrovnik, malko, istanbul, or 0..6"; }
-                bool home = a.Length >= 5 && a[4].ToLowerInvariant() == "home";
+                bool home = way == "home";
                 Quaternion along;
                 string error;
-                if (!BigTimeTrial.TestPlace(to == "start", town, home, out target, out along, out error)) { return error; }
+                if (!BigTimeTrial.TestPlace(line == "start", town, home, out target, out along, out error)) { return error; }
                 heading = along;
-                note = ", " + to + " " + InfoStrings.Town(town) + (home ? " homebound" : " outbound");
+                note = ", " + line + " " + InfoStrings.Town(town) + (home ? " homebound" : " outbound");
             }
             else if (Array.IndexOf(DevPlaces.Names, to) >= 0)
             {
@@ -511,6 +584,7 @@ namespace NorasJalopyMods
             {
                 if (player == null) { return "no player"; }
                 if (player.driving || Player.IsSat(player.seatObj)) { return "the player sits in the car; player getout first"; }
+                if (!DevAwait.InControl(player)) { return "the player is still getting out (the exit tween would undo the move); await out first"; }
                 string ground;
                 target = OnGround(target, player.transform, 1f, carBody == null ? null : carBody.transform, out ground);
                 Move(player.transform, player.rigidbody, target);
@@ -572,7 +646,7 @@ namespace NorasJalopyMods
                 case "left": LaikaDriverSeat.HiddenArm = 1; return "driver: left arm hidden";
                 case "right": LaikaDriverSeat.HiddenArm = 2; return "driver: right arm hidden";
                 case "none": LaikaDriverSeat.HiddenArm = 0; return "driver: both arms shown";
-                default: return DevHelp.Usage("car driver");
+                default: return DevHelp.Usage("driver");
             }
         }
 
@@ -671,8 +745,9 @@ namespace NorasJalopyMods
                 {
                     if (b.enabled && b.GetType().Name == "MouseLook") { b.enabled = false; camLooks.Add(b); }
                 }
-                // Free of the player, so his movement does not carry it.
-                cam.transform.parent = null;
+                // The camera stays the player's child: RigidbodyController.FixedUpdate reads
+                // _camera.transform.parent every step and throws without it. DevCamHold sets the
+                // world pose every frame, so the player's movement does not carry it.
             }
             cam.transform.position = at;
             cam.transform.rotation = Quaternion.LookRotation(target - at, camUp);
@@ -695,12 +770,17 @@ namespace NorasJalopyMods
         {
             int n = 1;
             string method = "Trigger";
+            string script = null;
             for (int i = 2; i < a.Length; i++)
             {
                 int parsed;
-                if (int.TryParse(a[i], NumberStyles.Integer, CultureInfo.InvariantCulture, out parsed)) { n = Math.Max(1, parsed); } else { method = a[i]; }
+                string word = a[i].ToLowerInvariant();
+                if (int.TryParse(a[i], NumberStyles.Integer, CultureInfo.InvariantCulture, out parsed)) { n = Math.Max(1, parsed); }
+                else if (word == "door") { script = "DoorLogic"; }
+                else if (word == "inventory") { script = "InventoryLogic"; }
+                else { method = a[i]; }
             }
-            return Click(a[1], method, n);
+            return Click(a[1], method, n, script);
         }
 
         // The click on the nearest bed (BedLogic.Trigger), wherever it stands: the motel room's bed
@@ -731,7 +811,8 @@ namespace NorasJalopyMods
             return "Trigger sent to the bed " + best.name + " at " + At(best.transform.position) + " (" + (best.transform.position - from).magnitude.ToString("0", CultureInfo.InvariantCulture) + " units)";
         }
 
-        static string Click(string text, string method, int n)
+        // script: only objects with that script (player click Boot door: the boot lid, Boot inventory: its inventory).
+        static string Click(string text, string method, int n, string script = null)
         {
             RigidbodyController player = null;
             Player.Controller(ref player);
@@ -742,6 +823,7 @@ namespace NorasJalopyMods
                 if (go.transform.root.name.StartsWith("NorasJalopyMods", StringComparison.Ordinal)) { continue; }
                 // By name, or by one of its scripts (click BedLogic: the bed's script is not on "Bed").
                 if (go.name.IndexOf(text, StringComparison.OrdinalIgnoreCase) < 0 && !HasScript(go, text)) { continue; }
+                if (script != null && !HasScript(go, script)) { continue; }
                 if ((go.transform.position - from).sqrMagnitude < 30f * 30f && Answers(go, method)) { matches.Add(go); }
             }
             matches.Sort((x, y) => (x.transform.position - from).sqrMagnitude.CompareTo((y.transform.position - from).sqrMagnitude));
@@ -974,12 +1056,8 @@ namespace NorasJalopyMods
         // copies the instruments anew.
         static string Hud(string[] a)
         {
-            string first = a.Length > 1 ? a[1].ToLowerInvariant() : "position";
-            if (first == "position" || first == "pos")
-            {
-                string only = a.Length > 2 ? Array.Find(GfxCameraHud.Names, n => n == a[2].ToLowerInvariant()) : null;
-                return a.Length > 2 && only == null ? DevHelp.Usage("ui hud") : GfxCameraHud.Positions(only);
-            }
+            if (a.Length == 1) { return GfxCameraHud.Positions(null); }
+            string first = a[1].ToLowerInvariant();
             if (first == "scale" && a.Length > 2) { GfxCameraHud.Scale = Number(a[2]); return "hud: scale " + a[2]; }
             if (first == "flat" && a.Length > 2) { GfxCameraHud.Flat = Number(a[2]); return "hud: depth kept " + a[2]; }
             if (first == "rolls" && a.Length > 2) { GfxCameraHud.RollsFlat = Number(a[2]); return "hud: odometer rolls keep " + a[2] + " of their depth"; }
@@ -988,6 +1066,7 @@ namespace NorasJalopyMods
             if (first == "state") { return GfxCameraHud.State(); }
             if (first == "rebuild") { GfxCameraHud.RebuildRequested = true; return "hud: built anew at the next outside frame"; }
             string element = Array.Find(GfxCameraHud.Names, n => n == first);
+            if (element != null && a.Length == 2) { return GfxCameraHud.Positions(element); }
             // One value alone: x, y, z of the place, roll, pitch, yaw of the tilt.
             if (element != null && a.Length == 4)
             {
@@ -1248,8 +1327,9 @@ namespace NorasJalopyMods
         }
 
         // Whole units into the wallet; the cents (two decimals) only count with Money with cents on.
-        // The wallet note is redrawn as after a payment (Wallet.ChangeMoneyPart2 with nothing
-        // incoming).
+        // A negative amount is a debt: the whole part rounded down plus the cents (-6.50 is -7 with
+        // 50 cents). The wallet note is redrawn as after a payment (Wallet.ChangeMoneyPart2 with
+        // nothing incoming).
         static string Money(float amount)
         {
             Wallet wallet = UnityEngine.Object.FindObjectOfType(typeof(Wallet)) as Wallet;
@@ -1259,7 +1339,7 @@ namespace NorasJalopyMods
             EcoMoneyCents.Cents = Mathf.RoundToInt((amount - whole) * 100f);
             wallet.incomingFunds = 0;
             wallet.ChangeMoneyPart2();
-            return "money " + whole + (EcoMoneyCents.Cents > 0 ? "." + EcoMoneyCents.Cents.ToString("00") + " (with cents)" : "") + ", wallet note \"" + (wallet.moneyText == null ? "-" : ((TextMesh)wallet.moneyText.GetComponent(typeof(TextMesh))).text) + "\"";
+            return "money " + Amount(whole) + (EcoMoneyCents.Cents > 0 ? " (with cents)" : "") + ", wallet note \"" + (wallet.moneyText == null ? "-" : ((TextMesh)wallet.moneyText.GetComponent(typeof(TextMesh))).text) + "\"";
         }
 
         static string MoneyState()
@@ -1272,7 +1352,16 @@ namespace NorasJalopyMods
         // still to be added (incomingFunds).
         static string WalletText(Wallet wallet)
         {
-            return "wallet " + wallet.totalWealth + (EcoMoneyCents.Cents > 0 ? "." + EcoMoneyCents.Cents.ToString("00") : "") + ", incoming " + wallet.incomingFunds;
+            return "wallet " + Amount(wallet.totalWealth) + ", incoming " + wallet.incomingFunds;
+        }
+
+        // The whole part with the cents of Money with cents as one amount ("-6.50"), the whole part alone without cents.
+        // The wallet note shows a debt without a sign (red only), so the console adds the sign itself.
+        static string Amount(int whole)
+        {
+            if (EcoMoneyCents.Cents <= 0) { return whole.ToString(CultureInfo.InvariantCulture); }
+            bool debt = whole * 100L + EcoMoneyCents.Cents < 0;
+            return (debt ? "-" : "") + EcoMoneyCentsRules.Text(whole, EcoMoneyCents.Cents);
         }
 
         // A payment as the shop's checkout does it: the affordability check on the wallet, the price into
@@ -1288,13 +1377,37 @@ namespace NorasJalopyMods
             return "paid " + text + ": " + WalletText(wallet);
         }
 
-        // A click on the driver's seat (CarLogic.playerSeat), as the player does it.
+        // A click on the driver's seat (CarLogic.playerSeat), as the player does it, then a click on
+        // the driver's door once seated when it stands open, as the player closes it from inside:
+        // an open door swings while driving and can hit the border booth.
         static string Sit()
         {
             CarLogic car = Scene.LogicOf(Scene.CarObject());
             if (car == null || car.playerSeat == null) { return "no driver's seat"; }
             car.playerSeat.SendMessage("Trigger", SendMessageOptions.DontRequireReceiver);
-            return "sitting down";
+            DoorLogic door = car.leftDoor == null ? null : car.leftDoor.GetComponentInChildren<DoorLogic>();
+            if (door == null || !door.open || DevConsole.Instance == null) { return "sitting down"; }
+            DevConsole.Instance.StartCoroutine(CloseDoorWhenSeated(door));
+            return "sitting down, then closing the driver's door";
+        }
+
+        static System.Collections.IEnumerator CloseDoorWhenSeated(DoorLogic door)
+        {
+            float until = Time.realtimeSinceStartup + 5f;
+            RigidbodyController player = null;
+            while (Time.realtimeSinceStartup < until)
+            {
+                Player.Controller(ref player);
+                if (player != null && Player.IsSat(player.seatObj)) { break; }
+                yield return null;
+            }
+            // The sit-down move ends after the seat flag; a click during it would be lost.
+            yield return new WaitForSeconds(0.5f);
+            if (!door.open) { DevConsole.Instance.Report("sit: the driver's door is closed"); yield break; }
+            door.gameObject.SendMessage("Trigger", SendMessageOptions.DontRequireReceiver);
+            float closed = Time.realtimeSinceStartup + 2f;
+            while (door.open && Time.realtimeSinceStartup < closed) { yield return null; }
+            DevConsole.Instance.Report("sit: driver's door " + (door.open ? "still open" : "closed"));
         }
 
         // The ground ahead of the car along its heading: the height of the highest solid surface
@@ -1636,44 +1749,86 @@ namespace NorasJalopyMods
             return 0;
         }
 
-        // Out of the car as the player does it: the car's exit (DoorExitLogic on Frame/DoorExit) is
-        // active only while the driver's door is open, so the door is opened first (the click on it,
-        // DoorLogic.Trigger) when needed; once the exit is active its Trigger runs (off the seat,
-        // tweened to the door's exit point).
+        // Out of the car as the player does it: the car's exit (the driver's door's doorExit, a
+        // DoorExitLogic) is active only while the driver's door is open, so the door is opened
+        // first (the click on it, DoorLogic.Trigger) when needed; once the exit is active its
+        // Trigger runs (off the seat, tweened to the door's exit point). The door's click activates
+        // the exit only when it opens the door with the player sat and the car not in driving mode
+        // (at once, or DoorExitCheck 0.5 s later); a click on a door that is already open closes
+        // it, so an open door without an active exit is closed and opened again. During a border
+        // check the game locks the driver's door (CarLogic.BorderControlState) until the barrier
+        // opens or the fine is asked for; then nothing is clicked.
         static string GetOut()
         {
             RigidbodyController player = null;
             Player.Controller(ref player);
             if (player == null || !Player.IsSat(player.seatObj)) { return "the player does not sit in the car"; }
-            if (player.driving) { return "the player drives; leave driving mode first"; }
+            if (player.driving) { return "the player drives; car drive off first"; }
             CarLogic car = Scene.LogicOf(Scene.CarObject());
             if (car == null) { return "no car"; }
-            DoorExitLogic exit = null;
-            foreach (DoorExitLogic e in car.transform.root.GetComponentsInChildren<DoorExitLogic>(true))
+            DoorLogic door = car.leftDoor == null ? null : car.leftDoor.GetComponentInChildren<DoorLogic>();
+            DoorExitLogic exit = door != null && door.doorExit != null ? door.doorExit.GetComponent(typeof(DoorExitLogic)) as DoorExitLogic : null;
+            if (exit == null)
             {
-                if (exit == null || e.seatObj == player.seatObj) { exit = e; }
+                foreach (DoorExitLogic e in car.transform.root.GetComponentsInChildren<DoorExitLogic>(true))
+                {
+                    if (exit == null || e.seatObj == player.seatObj) { exit = e; }
+                }
             }
             if (exit == null) { return "no door exit in the car"; }
+            if (exit.gameObject.activeInHierarchy)
+            {
+                exit.Trigger();
+                return "getting out at " + exit.name;
+            }
+            if (door == null) { return "no driver's door"; }
+            if (door.isLocked) { return "the driver's door is locked (border check; it opens with the barrier or the fine)"; }
             if (DevConsole.Instance == null) { return "no console object"; }
-            DevConsole.Instance.StartCoroutine(GetOutThroughDoor(car, exit));
-            return exit.gameObject.activeInHierarchy ? "getting out" : "opening the driver's door, then getting out";
+            DevConsole.Instance.StartCoroutine(GetOutThroughDoor(car, door, exit));
+            return door.open ? "closing and opening the driver's door, then getting out" : "opening the driver's door, then getting out";
         }
 
-        static System.Collections.IEnumerator GetOutThroughDoor(CarLogic car, DoorExitLogic exit)
+        static System.Collections.IEnumerator GetOutThroughDoor(CarLogic car, DoorLogic door, DoorExitLogic exit)
         {
+            if (door.open)
+            {
+                door.gameObject.SendMessage("Trigger", SendMessageOptions.DontRequireReceiver);
+                float closed = Time.realtimeSinceStartup + 2f;
+                while (door.open && Time.realtimeSinceStartup < closed) { yield return null; }
+                // The close tween runs 0.3 s; the next click before its end would start the open
+                // tween against it.
+                yield return new WaitForSeconds(0.5f);
+            }
+            door.gameObject.SendMessage("Trigger", SendMessageOptions.DontRequireReceiver);
+            float until = Time.realtimeSinceStartup + 3f;
+            while (!exit.gameObject.activeInHierarchy && Time.realtimeSinceStartup < until) { yield return null; }
             if (!exit.gameObject.activeInHierarchy)
             {
-                DoorLogic door = car.leftDoor == null ? null : car.leftDoor.GetComponentInChildren<DoorLogic>();
-                if (door == null) { DevConsole.Instance.Report("getout: no driver's door"); yield break; }
-                door.gameObject.SendMessage("Trigger", SendMessageOptions.DontRequireReceiver);
-                float until = Time.realtimeSinceStartup + 3f;
-                while (!exit.gameObject.activeInHierarchy && Time.realtimeSinceStartup < until) { yield return null; }
-                if (!exit.gameObject.activeInHierarchy) { DevConsole.Instance.Report("getout: the exit did not become active with the door open"); yield break; }
-                // Start (which finds the camera) runs before the first Update of the activated exit.
-                yield return null;
+                SeatLogic seat = door.carSeat == null ? null : door.carSeat.GetComponent(typeof(SeatLogic)) as SeatLogic;
+                DevConsole.Instance.Report("getout: the exit did not become active (door " + (door.open ? "open" : "closed") + (door.isLocked ? ", locked" : "")
+                    + (door.isBroken ? ", broken" : "") + ", car driving " + car.isDriving + ", seat sat " + (seat != null && seat.isSat) + ")");
+                yield break;
             }
+            // Start (which finds the camera) runs before the first Update of the activated exit.
+            yield return null;
             exit.Trigger();
             DevConsole.Instance.Report("getout: out at " + exit.name);
+        }
+
+        // "car drive off": out of driving mode as the player leaves it, with a click on the steering
+        // wheel while driving (WheelLogic.Trigger with the handbrake lever at 1 calls DrivingStop and
+        // the uncle's HandBrakeCarStopped).
+        static string DriveOff()
+        {
+            CarLogic car = Scene.LogicOf(Scene.CarObject());
+            WheelLogic wheel = SteeringWheel.Of(car);
+            if (wheel == null || car == null) { return "no steering wheel"; }
+            RigidbodyController player = null;
+            Player.Controller(ref player);
+            if (player == null || !player.driving) { return "not in driving mode"; }
+            if (car.preventHandBrake) { return "handbrake blocked"; }
+            SteeringWheel.Click(wheel);
+            return "driving mode off";
         }
 
         // A click on the steering wheel (driving mode), refused for the same reasons as the game's.
@@ -1738,10 +1893,10 @@ namespace NorasJalopyMods
                     }
                 }
             }
-            return best == float.MaxValue ? what : "gap " + best.ToString("0.00", CultureInfo.InvariantCulture) + " units to " + what + " on the left";
+            return best == float.MaxValue ? what : "gap " + best.ToString("0.00", CultureInfo.InvariantCulture) + " units to " + what + " beside the booth";
         }
 
-        // Free space between the car's left side and the guard's booth at the border post: one and
+        // Free space between the car's side and the guard's booth at the border post: one and
         // a half tyre widths (a tyre is about 0.5 units wide).
         const float BoothGap = 0.75f;
         // More than the car's half width (2.3 units), for the first placement beside the booth.
@@ -1773,7 +1928,7 @@ namespace NorasJalopyMods
             return face == float.MinValue ? 0f : face;
         }
 
-        // Once the car stands turned beside the booth: moved sideways so that its left side is
+        // Once the car stands turned beside the booth: moved sideways so that its booth side is
         // BoothGap from the booth's face, then the gap reported and the border check started.
         static void FitToBooth(BorderLogic border, Collider trigger, CarLogic car, Rigidbody body, Vector3 window, Vector3 right, Vector3 along, float face)
         {
@@ -1878,6 +2033,30 @@ namespace NorasJalopyMods
             return -lowest;
         }
 
+        // The middle and half width of the car's solid colliders across its heading (along its own
+        // right axis, from its origin), from the corners of each collider's world box like
+        // LowestBelowOrigin; a car turned off the world's axes comes out a little wider.
+        internal static void CarAcross(Rigidbody body, out float middle, out float half)
+        {
+            Transform t = body.transform;
+            float lo = float.MaxValue, hi = float.MinValue;
+            foreach (Collider c in body.GetComponentsInChildren<Collider>(true))
+            {
+                if (c.isTrigger || !c.enabled) { continue; }
+                Bounds b = c.bounds;
+                for (int i = 0; i < 8; i++)
+                {
+                    Vector3 corner = new Vector3((i & 1) == 0 ? b.min.x : b.max.x, (i & 2) == 0 ? b.min.y : b.max.y, (i & 4) == 0 ? b.min.z : b.max.z);
+                    float x = Vector3.Dot(corner - t.position, t.right);
+                    if (x < lo) { lo = x; }
+                    if (x > hi) { hi = x; }
+                }
+            }
+            if (lo > hi) { middle = 0f; half = CarHalfWidthMax / 2f; return; }
+            middle = (lo + hi) / 2f;
+            half = (hi - lo) / 2f;
+        }
+
         static Bounds CarBounds(Rigidbody body)
         {
             Bounds b = new Bounds(body.position, Vector3.one * 2f);
@@ -1921,6 +2100,59 @@ namespace NorasJalopyMods
         }
 
         // Every border post in the scene, for checking where tp car border puts the car.
+        // "border tune [<name> <value>]": the values of HelperBorderTuning (Hard mode's border
+        // control), listed or one of them set for this game session.
+        static string BorderTune(string[] a)
+        {
+            var fields = typeof(HelperBorderTuning).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+            if (a.Length == 3)
+            {
+                foreach (var f in fields)
+                {
+                    if (!string.Equals(f.Name, a[1], StringComparison.OrdinalIgnoreCase)) { continue; }
+                    object old = f.GetValue(null);
+                    f.SetValue(null, Convert.ChangeType(Number(a[2]), f.FieldType, CultureInfo.InvariantCulture));
+                    return f.Name + ": " + Convert.ToString(old, CultureInfo.InvariantCulture) + " -> " + Convert.ToString(f.GetValue(null), CultureInfo.InvariantCulture);
+                }
+                return "no border tuning value " + a[1];
+            }
+            if (a.Length != 1) { return DevHelp.Usage("border tune"); }
+            var sb = new StringBuilder("border tuning (units: 1 m = 2.5)");
+            foreach (var f in fields) { sb.Append("\n  ").Append(f.Name).Append(" = ").Append(Convert.ToString(f.GetValue(null), CultureInfo.InvariantCulture)); }
+            return sb.ToString();
+        }
+
+        // "item kitline [<x> <y>]": the offset of Durability with decimals' repair kit line from the
+        // anchor (the clone source label's x, the sell value line's height; QolDurabilityDecimals.KitLineX/Y), listed or set live.
+        static string KitLine(string[] a)
+        {
+            if (a.Length == 3)
+            {
+                QolDurabilityDecimals.KitLineX = Number(a[1]);
+                QolDurabilityDecimals.KitLineY = Number(a[2]);
+            }
+            else if (a.Length != 1) { return DevHelp.Usage("item kitline"); }
+            return "kit line offset x " + QolDurabilityDecimals.KitLineX.ToString(CultureInfo.InvariantCulture) + " y " + QolDurabilityDecimals.KitLineY.ToString(CultureInfo.InvariantCulture);
+        }
+
+        // "item newspaper [<slack>]": the newspaper in the motel scene (its title text, font size, and
+        // measured size), and with a number the room factor of Newspaper in every language
+        // (QolNewspaperLanguages.Slack) for the running game.
+        static string Newspaper(string[] a)
+        {
+            if (a.Length == 2) { QolNewspaperLanguages.Slack = Number(a[1]); }
+            else if (a.Length != 1) { return DevHelp.Usage("item newspaper"); }
+            var sb = new StringBuilder("newspaper slack " + QolNewspaperLanguages.Slack.ToString(CultureInfo.InvariantCulture));
+            foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsOfType(typeof(global::Newspaper)))
+            {
+                var paper = (global::Newspaper)o;
+                TMPro.TextMeshPro title = paper.title == null ? null : paper.title.GetComponent(typeof(TMPro.TextMeshPro)) as TMPro.TextMeshPro;
+                sb.Append("\n").Append(paper.name).Append(" at ").Append(paper.transform.position);
+                if (title != null) { sb.Append(": font ").Append(title.fontSize).Append(" spacing ").Append(title.characterSpacing).Append(" bounds ").Append(title.bounds.size).Append(" line length ").Append(title.lineLength).Append(" text \"").Append(title.text.Replace("\n", " / ")).Append("\""); }
+            }
+            return sb.ToString();
+        }
+
         static string Borders()
         {
             var sb = new StringBuilder();
@@ -1936,22 +2168,44 @@ namespace NorasJalopyMods
                     .Append(", crossed ").Append(b.borderCrossed)
                     .Append(b.readyToTakePapers ? ", waits for papers" : "").Append(b.readyToTakeWallet ? ", waits for the fine" : "")
                     .Append(b.awaitingFinePayment ? ", fine unpaid" : "");
+                BigBorderZone.Post zone = BigBorderZone.Of(b);
+                if (zone != null) { sb.Append(", zone ").Append(zone.state).Append(zone.rearms > 0 ? " (re-armed " + zone.rearms + ", last by the " + zone.lastEdge.ToString().ToLowerInvariant() + " edge)" : ""); }
             }
             return sb.Length > 0 ? sb.ToString() : "no border posts";
         }
 
-        // The border onwards of this town: BorderLogic objects with isReturnBorder are met on the way
-        // home. note lists what was found.
+        // The border onwards of this town (the posts without isReturnBorder), or null.
         internal static BorderLogic OnwardBorder(out string note)
         {
+            return TownBorder(false, out note);
+        }
+
+        // The homebound border post of this town (BorderLogic.isReturnBorder), or null.
+        internal static BorderLogic ReturnBorder(out string note)
+        {
+            return TownBorder(true, out note);
+        }
+
+        // The post of the wanted kind nearest to the player (else the car): once a route is made the
+        // next town is loaded too, with posts of its own, and the order of FindObjectsOfType says
+        // nothing about which town a post belongs to. note lists what was found.
+        static BorderLogic TownBorder(bool homebound, out string note)
+        {
+            RigidbodyController player = null;
+            Player.Controller(ref player);
+            GameObject carObject = Scene.CarObject();
+            Vector3? from = player != null ? player.transform.position : carObject != null ? carObject.transform.position : (Vector3?)null;
             BorderLogic pick = null;
+            float best = float.MaxValue;
             int count = 0;
             foreach (BorderLogic b in UnityEngine.Object.FindObjectsOfType(typeof(BorderLogic)))
             {
                 count++;
-                if (pick == null || (pick.isReturnBorder && !b.isReturnBorder)) { pick = b; }
+                if (b.isReturnBorder != homebound) { continue; }
+                float d = from.HasValue ? (b.transform.position - from.Value).sqrMagnitude : 0f;
+                if (pick == null || d < best) { pick = b; best = d; }
             }
-            note = pick == null ? "" : ", border " + pick.name + (pick.isReturnBorder ? " (return)" : "") + " of " + count;
+            note = pick == null ? "" : ", border " + pick.name + (homebound ? " (return)" : "") + " of " + count;
             return pick;
         }
 

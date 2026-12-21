@@ -117,11 +117,11 @@ Source: `src/Game/Border/BigBorderZone.cs`, `src/Game/Border/BigBorderZone.Rules
 - After a search without goods the guard stays at the boot, and `BootNavRelay` calls `GuardArrivedAtBoot` whenever he walks into the boot's trigger, also when the car moves under him (opening or shutting a door shakes it). The game then searches the boot a second time, after the crossing, and its `NoSearch` opens the barrier again. With the zone on, an arrival at a crossed post is ignored (`BorderGuardArrived`, prefix of `GuardArrivedAtBoot`; debug line `Border zone: the guard of ... reached the boot again after the check, no second search`).
 - The zone never takes items. Walking back past the post while the car is beyond the closed barrier re-arms the post with the car on the other side: the car is locked out, and the way out is the reset to Berlin.
 - The guard's window stays as it is; the game never turns it back either.
-- With debug messages on, the lines start with `Border zone:`. The debug console's `world borderzone` shows each post's zone, and the switch Border boxes shown (also `world borderzone show`) draws the three boxes as see-through cubes, the check box purple, the zone box brown, the search box yellow ([dev-console.md](../dev-console.md)).
+- With debug messages on, the lines start with `Border zone:`. The debug console's `border zone` shows each post's zone, and the switch Border boxes shown (also `border box all show`) draws the three boxes as see-through cubes, the check box purple, the zone box brown, the search box yellow ([dev-console.md](../dev-console.md)).
 
 ### Tuning values
 
-The values of the border control (the barrier's time, the distances of the closing behind the car, the ground search box, and the border zone: `ZoneBackBehindWindow`, `ZoneFarEdge`, `ZoneLaneFromWindow`, `ZoneWindowSideMin`, the arm's limits, and the close clearance) are in `src/Game/Border/HelperBorderTuning.cs`; the debug console's `world bordertune` lists them and sets one for the running game ([dev-console.md](../dev-console.md)).
+The values of the border control (the barrier's time, the distances of the closing behind the car, the ground search box, and the border zone: `ZoneBackBehindWindow`, `ZoneFarEdge`, `ZoneLaneFromWindow`, `ZoneWindowSideMin`, the arm's limits, and the close clearance) are in `src/Game/Border/HelperBorderTuning.cs`; the debug console's `border tune` lists them and sets one for the running game ([dev-console.md](../dev-console.md)).
 
 ## Car search is skipped
 

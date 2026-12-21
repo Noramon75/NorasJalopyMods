@@ -16,7 +16,7 @@ namespace NorasJalopyMods
         // horizontal anchor is the notepad's last, unused label (componentTitles[8], the label the
         // line is cloned from), the vertical one the top of the value line's printed text
         // (componentTitles[5]), so the line stands level with its first line. The debug console's
-        // "world kitline" sets them for the running game.
+        // "item kitline" sets them for the running game.
         internal static float KitLineX = 0f;
         internal static float KitLineY = 0f;
 

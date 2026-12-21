@@ -602,7 +602,7 @@ namespace NorasJalopyMods
 
         internal static void RecordsChanged() { RecordsVersion++; }
 
-        // The travel book's record lines for the debug console's "route trial book".
+        // The travel book's record lines for the debug console's "trial book".
         internal static string DescribeBook()
         {
             BigTimeTrial t = instance;
@@ -676,7 +676,7 @@ namespace NorasJalopyMods
         // Berlin has no line of its own: a leg from Berlin starts and one into Berlin ends at the
         // edge of home's area (Tick). Where the road toward Dresden (from the gate toward
         // HomeLogic.continueTarget) leaves that area, this line stands across it, its forward side
-        // toward Dresden; it shows the place (markers, route trial lines, the console's teleport)
+        // toward Dresden; it shows the place (markers, trial lines, the console's teleport)
         // and is not used for the clock. Null without home.
         // The gate stands at one edge of the road (the carriageways lie about 0 to 26 units to its
         // side there), so the line is centred on the road surface found across that place: the
@@ -840,7 +840,7 @@ namespace NorasJalopyMods
             return true;
         }
 
-        // The state for the debug console's "route trial".
+        // The state for the debug console's "trial".
         internal static string Describe()
         {
             var sb = new StringBuilder("time trial: ");
@@ -875,7 +875,7 @@ namespace NorasJalopyMods
             return sb.ToString();
         }
 
-        // A start or finish for "route trial": the line with the car's signed distance from it
+        // A start or finish for "trial": the line with the car's signed distance from it
         // (positive on its forward side, the outbound direction), or the town's area.
         static string LineText(int town, TownEdge edge, Line line, Vector3 car)
         {
