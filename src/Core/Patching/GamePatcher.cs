@@ -102,6 +102,7 @@ namespace NorasJalopyMods.Core
             QolHeadlightRepairPatch.Patch,
             QolWipersNeverStickPatch.Patch,
             QolNoWindowCracksPatch.Patch,
+            QolDurabilityDecimalsPatch.Patch,
             QolInfoTextPatch.Patch,
             FixFuelWeightPatch.Patch,
             FixTutorialOilPatch.Patch,
@@ -280,7 +281,8 @@ namespace NorasJalopyMods.Core
             FixTyreCleaningPatch.Counts,
             FixUncleCrashPatch.Counts,
             FixReturnHomePatch.Counts,
-            QolNoWindowCracksPatch.Counts);
+            QolNoWindowCracksPatch.Counts,
+            QolDurabilityDecimalsPatch.Counts);
 
         static Dictionary<string, int> Collect(params Dictionary<string, int>[] parts)
         {

@@ -214,6 +214,7 @@ namespace NorasJalopyMods
             QolHeadlightRepairInfo.Info,
             QolWipersNeverStickInfo.Info,
             QolNoWindowCracksInfo.Info,
+            QolDurabilityDecimalsInfo.Info,
             FixFuelWeightInfo.Info,
             FixTutorialOilInfo.Info,
             FixItemStateSaveInfo.Info,

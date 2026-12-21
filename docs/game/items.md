@@ -1,6 +1,6 @@
 # Items
 
-Mods of the items the player carries and uses (`src/Game/Items`): the repair kits, the sponge, Items in the car weigh nothing, Basket collects, Price ratings, Buy and sell value, Fix: Item states in the save, Fix: Basket full after selling, Fix: Oil mix of a refilled petrol can, and Fix: Unpaid oil, petrol, and water usable. Facts are derived from the code and the scene data of game 1.0.
+Mods of the items the player carries and uses (`src/Game/Items`): the repair kits, Durability with decimals, the sponge, Items in the car weigh nothing, Basket collects, Price ratings, Buy and sell value, Fix: Item states in the save, Fix: Basket full after selling, Fix: Oil mix of a refilled petrol can, and Fix: Unpaid oil, petrol, and water usable. Facts are derived from the code and the scene data of game 1.0.
 
 ## Repair kits: Repair kit is never used up, Repair kit restores fully, Tyre repair kit is never used up, Tyre repair kit always repairs, Repaired parts gain value
 
@@ -17,6 +17,15 @@ Game behavior behind the mods Repair kit is never used up, Repair kit restores f
 - With mod messages on, `RepairKitSites.Inspect` (prefix of `RepairKit.Action`) reports the part, its condition and durability, mounted or loose, and an unpaid or busy kit, so a refused repair can be traced.
 - Used kits count in the statistic "repair kits used" when they are destroyed; unlimited kits are not counted.
 - Sell value of parts: `ObjectPickup.SetPriceTag` sets the sell value from the condition (in thirds of the original value). The tyre repair calls it, the repairs with repair kit and tool rack do not, so a repaired part kept its old value. Repaired parts gain value calls it after these repairs.
+
+## Durability with decimals
+
+Source: `src/Game/Items/QolDurabilityDecimals.cs`, `src/Game/Items/QolDurabilityDecimals.Patch.cs`, `src/Game/Items/QolDurabilityDecimals.Rules.cs`, `src/Game/Items/QolDurabilityDecimals.Info.cs`.
+
+- Game 1.0: `DragRigidbody.SetEngineCompUI1` writes the notepad's condition line of a car part or tyre (`componentTitles[6]`, key `ui_pickup_21`) as the label, `" : "`, `Mathf.Round(condition)`, `"/"`, and the durability, each float through `Single.ToString()`. The condition is rounded to a whole number; the colour thresholds use the unrounded value.
+- The mod: `QolDurabilityDecimals.Round` returns the condition unrounded while the mod is on, and `QolDurabilityDecimals.Text` prints it with one decimal (`0.0`, the current culture's separator). The durability stays as the game prints it.
+- A repair kit shows its remaining budget only through the fading `spannerDamage` overlay on the kit, not in a text. `RepairKit.SpannerRot` adds each repair (at most 1.0) to `spannerDamageLvl` and `RepairEnd` destroys the kit once it is 3.0.
+- The kit line: the pickup branch of `DragRigidbody.Update` empties the unused label `componentTitles[8]`; that call goes through `QolDurabilityDecimals.KitLine`, which for a kit (not the tool rack, not the tyre repair kit, not with Repair kit is never used up) shows `remaining: x.y` (3.0 minus `spannerDamageLvl`, one decimal, English text) in a clone of that label (`KitRemainingLine`, right-aligned, top pivot; the clone's NGUI anchors and tweeners are removed, so nothing else moves it). The clone is empty whenever the notepad shows anything but that kit. Its place is the label's x and, every frame after the game has set the text, the top of the value line's printed text (`componentTitles[5]`: "Einkaufswert" alone for an unpaid kit, "Verkaufswert" over "(Einkaufswert)" for a bought one), plus `QolDurabilityDecimals.KitLineX/KitLineY`, so it stands level with the value line's first line at the right edge; the debug console's `world kitline` sets them live ([dev-console.md](../dev-console.md)).
 
 ## Sponge never gets dry, Sponge cleans with one wipe
 

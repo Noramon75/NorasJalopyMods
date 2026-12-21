@@ -409,7 +409,7 @@ namespace NorasJalopyMods
             ModKeys.PriceInfo, ModKeys.PriceBothValues, ModKeys.DoorIcons, ModKeys.LootMarkers, ModKeys.ExtraButtons,
             ModKeys.LaikaBerlin, ModKeys.NoBorderSearch,
             ModKeys.NoBorderFines, ModKeys.MoneyCents, ModKeys.FuelPrice, ModKeys.PartPrices, ModKeys.NarrowTrade, ModKeys.MondayEconomy, ModKeys.LaikaFan, ModKeys.RepairedPartsValue,
-            ModKeys.SilentAlarmClock, ModKeys.RemoveBackSeatBundle, ModKeys.HornNeverBreaks, ModKeys.HeadlightRepair, ModKeys.WipersNeverStick, ModKeys.NoWindowCracks,
+            ModKeys.SilentAlarmClock, ModKeys.RemoveBackSeatBundle, ModKeys.HornNeverBreaks, ModKeys.HeadlightRepair, ModKeys.WipersNeverStick, ModKeys.NoWindowCracks, ModKeys.DurabilityDecimals,
             ModKeys.FuelWeightFix, ModKeys.TutorialOilFix, ModKeys.ItemStateSaveFix, ModKeys.InventorySlotsFix, ModKeys.ShopCounterFix,
             ModKeys.TyreSaveFix, ModKeys.FlickerOptionFix, ModKeys.CarburettorPuristFix, ModKeys.WaterTankWarningFix, ModKeys.BatteryWarningFix,
             ModKeys.BorderRoofSearchFix, ModKeys.RouteCratesFix, ModKeys.BorderWindowFix, ModKeys.StolenGoodsSaveFix, ModKeys.KeyInHandFix,

@@ -51,7 +51,7 @@ namespace NorasJalopyMods.Core.Tests
                 "GfxNoCarParticles.Play", "GfxRemoveBackSeatBundle.Tick", "GfxThirdPerson.Attach", "GfxThirdPerson.Saved", "HelperIndicators.Tick",
                 "HelperKeyMenu.DiscardPause", "HelperKeyMenu.DiscardTitle", "HelperKeyMenu.OpenedPause", "HelperKeyMenu.OpenedTitle", "HelperKeyMenu.ResetPause", "HelperKeyMenu.ResetTitle",
                 "HelperKeyMenu.SavePause", "HelperKeyMenu.SaveTitle", "HelperPickUpKeys.Press", "MenuStart.Attach", "PadInput.Axis", "QolAutoDialogs.Click", "QolAutoIgnition.Tick", "QolAutoRoute.Approach", "QolBasketCollects.BeforePickUp",
-                "QolBasketCollects.Tick", "QolDoorIcons.Tick", "QolExtraButtons.Down", "QolExtraButtons.DriverDoor", "QolExtraButtons.DriverWindow", "QolExtraButtons.DropButton",
+                "QolBasketCollects.Tick", "QolDoorIcons.Tick", "QolDurabilityDecimals.KitLine", "QolDurabilityDecimals.Round", "QolDurabilityDecimals.Text", "QolExtraButtons.Down", "QolExtraButtons.DriverDoor", "QolExtraButtons.DriverWindow", "QolExtraButtons.DropButton",
                 "QolExtraButtons.GetOut", "QolExtraButtons.HornReleased", "QolExtraButtons.IgnitionHeld", "QolExtraButtons.IgnitionHovered", "QolExtraButtons.IgnitionReleased",
                 "QolExtraButtons.InsertKeyPressed", "QolExtraButtons.KeyChild", "QolExtraButtons.WalkSpeed", "QolExtraButtons.WiperSpray", "QolHeadlightRepair.Flicker", "QolHornNeverBreaks.BreakSeconds", "QolInfoText.BeforeLock",
                 "QolInsertKey.Seated", "QolKeepCockpit.Erase", "QolKeepCockpit.Mirror", "QolKeepCockpit.Saved", "QolKeepCockpit.Window", "QolKeepItemsInCar.Start", "QolLaikaMorePaints.AfterSelectPaintDecals", "QolLootMarkers.Crate", "QolLootMarkers.LockedCrate", "QolLootMarkers.Wreck",
