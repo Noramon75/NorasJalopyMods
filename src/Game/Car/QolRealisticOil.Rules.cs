@@ -1,6 +1,6 @@
 namespace NorasJalopyMods
 {
-    // Realistic oil: the effects of the oil in the fuel (EngineComponent.fuelMix of the tank:
+    // Oil behaves more realistically: the effects of the oil in the fuel (EngineComponent.fuelMix of the tank:
     // 0 none, 1 lean, 2 optimal, 3 rich) as factors on top of the value without the mix. The game's
     // factors (CarPerformance.UpdateFuelEconomy, UpdatePerformanceTopSpeed,
     // UpdatePerformanceAcceleration, game 1.0) reward no oil; the mod's put lean ahead on range and

@@ -7,7 +7,7 @@ using Microsoft.Win32;
 
 namespace NorasJalopyMods.App
 {
-    // The music source of Own radio music below its switch: the chosen playlist file or folder, the
+    // The music source of Radio plays your own music below its switch: the chosen playlist file or folder, the
     // icon buttons to choose one (playlist, folder) or to read it again (search), and a status line
     // (tracks found, left out). The window reads the source and writes the track list
     // (RadioMusic.Read); this panel only shows and asks.
@@ -68,7 +68,7 @@ namespace NorasJalopyMods.App
         {
             var dialog = new OpenFileDialog
             {
-                Title = "Playlist for Own radio music",
+                Title = "Playlist for Radio plays your own music",
                 Filter = "Playlists (*.m3u;*.m3u8;*.pls;*.xspf;*.wpl;*.zpl;*.asx)|*.m3u;*.m3u8;*.pls;*.xspf;*.wpl;*.zpl;*.asx|All files (*.*)|*.*",
             };
             if (source != null && File.Exists(source)) { dialog.InitialDirectory = Path.GetDirectoryName(source); }
@@ -77,7 +77,7 @@ namespace NorasJalopyMods.App
 
         void ChooseFolder()
         {
-            var dialog = new OpenFolderDialog { Title = "Folder with music for Own radio music (subfolders included)" };
+            var dialog = new OpenFolderDialog { Title = "Folder with music for Radio plays your own music (subfolders included)" };
             if (source != null && Directory.Exists(source)) { dialog.InitialDirectory = source; }
             if (dialog.ShowDialog(Window.GetWindow(this)) == true) { Read?.Invoke(this, dialog.FolderName); }
         }

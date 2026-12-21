@@ -3,7 +3,7 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Fully stocked crates: boxes and crates along the road hold as many goods as they have slots.
+    // Crates always full: boxes and crates along the road hold as many goods as they have slots.
     public static class CheatFullCrates
     {
         static readonly ModSwitch fullCrates = new ModSwitch(ModKeys.FullCrates);

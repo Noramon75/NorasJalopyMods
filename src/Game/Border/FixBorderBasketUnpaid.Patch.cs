@@ -32,8 +32,8 @@ namespace NorasJalopyMods.Core
         //   ldfld isTradeGood; brtrue TRADE; call On; brfalse END; br UNPAID; TRADE: ...
         // so an item that is not a trade good goes to the game's unpaid test while the mod is on.
         // The order against other mods' patches of the method does not matter: the sites are found
-        // by their shape; Ignore stolen goods and No illegal goods only add a call behind a field read.
-        // The compare's right operand: ldfld bannedNumber, which No illegal goods' hook (a call) may follow.
+        // by their shape; Stolen goods are ignored and Goods never banned only add a call behind a field read.
+        // The compare's right operand: ldfld bannedNumber, which Goods never banned' hook (a call) may follow.
         static bool ReadsBannedNumber(Instruction compare)
         {
             var back = compare.Previous;

@@ -5,7 +5,7 @@ namespace NorasJalopyMods
     {
         internal static readonly ModInfo Info = new ModInfo
         {
-            Key = ModKeys.SpongeUnlimited, Name = "Unlimited sponge", Tab = ModTab.Cheats, Category = "Items",
+            Key = ModKeys.SpongeUnlimited, Name = "Sponge never gets dry", Tab = ModTab.Cheats, Category = "Items",
             Description = "Keeps the sponge clean without needing the bucket.",
         };
     }

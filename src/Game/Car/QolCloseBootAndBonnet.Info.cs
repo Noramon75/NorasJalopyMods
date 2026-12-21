@@ -5,7 +5,7 @@ namespace NorasJalopyMods
     {
         internal static readonly ModInfo Info = new ModInfo
         {
-            Key = ModKeys.CloseBootAndBonnet, Name = "Close boot and bonnet when driving off", Tab = ModTab.QualityOfLife, Category = "Car",
+            Key = ModKeys.CloseBootAndBonnet, Name = "Boot and bonnet close when driving off", Tab = ModTab.QualityOfLife, Category = "Car",
             Description = "Releasing the handbrake closes an open boot and bonnet.",
         };
     }

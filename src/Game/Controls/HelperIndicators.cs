@@ -3,7 +3,7 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Indicators of Extra key bindings: Jalopy has no turn signals.
+    // Indicators of Key bindings extended: Jalopy has no turn signals.
     // The hazard lights blink all four lamps (CarLogic.HazardLights: lamps on 0.5 s, off 0.5 s); an
     // indicator blinks the lamps of one side only, front and rear, the same way, without the
     // hazard's click sound. Its key switches it on and off; the other side's key moves the blinking

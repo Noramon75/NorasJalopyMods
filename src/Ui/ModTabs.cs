@@ -54,7 +54,7 @@ namespace NorasJalopyMods.App
         };
         // Mods with options: a drop-down list, first entry = the game's default (mod off).
         internal readonly Dictionary<string, Choice> Choices = new Dictionary<string, Choice>(StringComparer.OrdinalIgnoreCase);
-        // The music source of Own radio music (ModInfo.MusicSource), or null.
+        // The music source of Radio plays your own music (ModInfo.MusicSource), or null.
         internal MusicSourcePanel MusicSource;
 
         readonly Window owner;
@@ -299,7 +299,7 @@ namespace NorasJalopyMods.App
             inner.Children.Add(Visuals.Description(mod.Description, ChoiceWidth + 8));
         }
 
-        // Own radio music (ModInfo.MusicSource): its options are game music, own music shuffled, and own
+        // Radio plays your own music (ModInfo.MusicSource): its options are game music, own music shuffled, and own
         // music in order, shown as two switches like on/off mods: the mod (game or own music) and
         // Shuffle below it, usable while the first is on and keeping its state while it is off. Then
         // the mods usable only with it (ModInfo.OnlyWith, Uncle knows it all) and the music source.
@@ -334,7 +334,7 @@ namespace NorasJalopyMods.App
             inner.Children.Add(MusicSource);
         }
 
-        // A switch plus a drop-down list (Fixed time of day): off = the game (option
+        // A switch plus a drop-down list (Time of day fixed): off = the game (option
         // 0), on = the option chosen in the list. The list holds options 1..n, is usable only while
         // the switch is on, and keeps its choice while the switch is off.
         void AddSwitchWithList(StackPanel inner, ModInfo mod)

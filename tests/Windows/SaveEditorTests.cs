@@ -68,9 +68,9 @@ namespace NorasJalopyMods.Windows.Tests
                     var cents = All(mod).OfType<NumberBox>().ToList();
                     Assert.Single(cents);
                     Assert.Equal(45, cents[0].Value);
-                    // The cockpit states of Keep cockpit settings are one switch each; the entry the
+                    // The cockpit states of Cockpit settings are saved are one switch each; the entry the
                     // editor does not know is not listed.
-                    Assert.Single(Texts(mod), t => t == "Keep cockpit settings");
+                    Assert.Single(Texts(mod), t => t == "Cockpit settings are saved");
                     Assert.Single(Texts(mod), t => t == "Driver's window open");
                     Assert.Single(Texts(mod), t => t == "Wing mirror: second position");
                     var cockpit = All(mod).OfType<ToggleSwitch>().ToList();

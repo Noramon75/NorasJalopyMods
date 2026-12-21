@@ -4,7 +4,7 @@ using static NorasJalopyMods.ModLog;
 namespace NorasJalopyMods
 {
     // Door icons: shows the game's animated exit sign (the sprite above the car door when exiting)
-    // above every door that can be opened; with Open all doors also above locked doors. Called
+    // above every door that can be opened; with Doors open without a key also above locked doors. Called
     // from the start of EnvironmentDoors.Update() for each door.
     public static class QolDoorIcons
     {

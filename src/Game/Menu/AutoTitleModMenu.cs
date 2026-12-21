@@ -354,7 +354,7 @@ namespace NorasJalopyMods
             }
             ModInfo mod = item.Mod;
             var b = new Binding { Page = page, Mod = mod };
-            // A list (Fixed time of day) as the book's drop-down; a game without the template
+            // A list (Time of day fixed) as the book's drop-down; a game without the template
             // gets the click-cycling row.
             if (mod.HasOptions && !mod.ThreeWay && listTemplate != null)
             {

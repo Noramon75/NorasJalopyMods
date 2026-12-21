@@ -17,7 +17,7 @@ namespace NorasJalopyMods
         public static bool Known(int good) => good >= 0 && good < BaseLo.Length;
 
         // The base range a store draws the good's base price from (Store.RandomizeBasePrices);
-        // narrow: as Narrower trade prices narrows it (EcoNarrowTradeRules).
+        // narrow: as Trade prices narrower narrows it (EcoNarrowTradeRules).
         public static void BaseRange(int good, bool narrow, out float lo, out float hi)
         {
             lo = BaseLo[good];
@@ -37,7 +37,7 @@ namespace NorasJalopyMods
         }
 
         // Regular range over all countries and economy states; coffee sells at its buy price.
-        // narrow: the range with Narrower trade prices on.
+        // narrow: the range with Trade prices narrower on.
         static void Range(int good, bool buy, bool narrow, out float lo, out float hi)
         {
             float baseLo, baseHi;
@@ -80,7 +80,7 @@ namespace NorasJalopyMods
         // takes the place of one space, so the line has the same length for every rating
         // ("999.99 | ⋘ Ø999.99  " is 20 characters; the label holds about 23). Without a rating,
         // for an unknown good or a value of 0, the value line is the value alone. narrow: rated
-        // against the ranges of Narrower trade prices.
+        // against the ranges of Trade prices narrower.
         public static string Column(string label, float value, int good, bool buy, bool rated, bool narrow = false)
         {
             string line = Number(value);

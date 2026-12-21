@@ -884,7 +884,7 @@ namespace NorasJalopyMods
     // the sprites the route shows, the stopwatch and traffic ones with sprites drawn in code
     // (QolTimeTrialRules.Icons). Its time is the record of the route's group (QolTimeTrial.GroupOf,
     // as a run arms it), read again when the book opens, a route's length, weather, or road changes
-    // (route roll, Reroll routes, direction switch), the leg changes, or the records file is written.
+    // (route roll, Routes can be rerolled, direction switch), the leg changes, or the records file is written.
     // While the line is on, route 1 stands Book.Shift higher and route 3 as much lower; the game
     // never moves the route texts itself, so their scene positions are restored when it goes off.
     sealed class TimeTrialBook

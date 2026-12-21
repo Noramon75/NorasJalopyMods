@@ -1,6 +1,6 @@
 namespace NorasJalopyMods
 {
-    // Pure rules of Narrower trade prices (docs/game/economy.md#narrower-trade-prices), engine-free
+    // Pure rules of Trade prices narrower (docs/game/economy.md#trade-prices-narrower), engine-free
     // so the app-side tests can check them.
     //
     // A store draws one base price per trade good from the good's base range and derives every buy

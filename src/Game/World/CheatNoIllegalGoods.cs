@@ -1,7 +1,7 @@
 using static NorasJalopyMods.ModLog;
 namespace NorasJalopyMods
 {
-    // No illegal goods: BorderLogic.bannedNumber is the banned trade good (supplyNumber 0..5) of
+    // Goods never banned: BorderLogic.bannedNumber is the banned trade good (supplyNumber 0..5) of
     // this border; the boot and crate searches compare each good with it, and the border shows its
     // sign.
     public static class CheatNoIllegalGoods
@@ -20,7 +20,7 @@ namespace NorasJalopyMods
         public static int BannedNumber(int number)
         {
             if (!NoIllegal) { return number; }
-            Log(Level.Info, "No illegal goods: nothing is banned at this border");
+            Log(Level.Info, "Goods never banned: nothing is banned at this border");
             return -1;
         }
 

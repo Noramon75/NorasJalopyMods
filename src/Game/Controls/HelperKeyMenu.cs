@@ -7,7 +7,7 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // The Extra key bindings pages on the game's key binding page, in the title menu (MainMenuBook)
+    // The Key bindings extended pages on the game's key binding page, in the title menu (MainMenuBook)
     // and the pause menu (mainMenu) (the game's own page has no room for the
     // mod's actions). A "KEYS n/3" button, a clone of Accept, cycles the game's page (1), page 2 and
     // page 3 (KeyBindingsFormat.PageColumns). The rows are clones of the game's first row of each
@@ -18,8 +18,8 @@ namespace NorasJalopyMods
     // working copy of the keys; SaveTitle/SavePause (prefix of SaveKeyBindings, called by Accept)
     // write keys.ini; DiscardTitle/DiscardPause (prefix of ResetKeyBindingsToPrevSetting, called by
     // Back and Escape) drop the working copy; ResetTitle/ResetPause (skip-prefix of
-    // ResetKeyInputToDefault) reset only the mod's keys while page 2 or 3 shows. With Extra key
-    // bindings off every hook returns at once and the game's page stays as it is.
+    // ResetKeyInputToDefault) reset only the mod's keys while page 2 or 3 shows. With
+    // Key bindings extended off every hook returns at once and the game's page stays as it is.
     public static class HelperKeyMenu
     {
         internal const string RootName = "NJM_KeyPages";

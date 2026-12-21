@@ -175,7 +175,7 @@ namespace NorasJalopyMods
 
         // "shop store prices": per trade good the store's base price, tier, buy and sell price, each
         // with the range it was drawn from (base range) or derived in (the tier's buy and sell range,
-        // before the game's rounding to 0.1), narrowed while Narrower trade prices is on; and the
+        // before the game's rounding to 0.1), narrowed while Trade prices narrower is on; and the
         // averages Price ratings shows. The store writes a good's prices at the index
         // supplyNumbers[good] held when it drew them, and SpawnSupplies shuffles that list right
         // afterwards; the base ranges do not overlap, so each index's good is found by its base
@@ -269,7 +269,7 @@ namespace NorasJalopyMods
             {
                 EngineComponentsCataloguePage page = (EngineComponentsCataloguePage)o;
                 // A full page has more than one extra: in its library before Start, among its picks after
-                // it (All extras in every Laika shop moves all of them out of the library).
+                // it (Laika shops stock all extras moves all of them out of the library).
                 bool full = (page.prefabExtras != null && page.prefabExtras.Count > 1) || (page.prefabExtrasSelected != null && page.prefabExtrasSelected.Count > 1);
                 if (page.transform.IsChildOf(root) && full) { pages.Add(page); }
             }

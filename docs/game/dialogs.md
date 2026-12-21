@@ -1,6 +1,6 @@
 # Dialogs
 
-Mods of the characters' dialog lines (`src/Game/Dialogs`): Auto dialogs, No dialogs, and the dialog log. Facts are derived from the code of game 1.0.
+Mods of the characters' dialog lines (`src/Game/Dialogs`): Dialogs continue by themselves, Dialogs hidden, and the dialog log. Facts are derived from the code of game 1.0.
 
 ## How the game shows a line
 
@@ -9,7 +9,7 @@ Mods of the characters' dialog lines (`src/Game/Dialogs`): Auto dialogs, No dial
 - There is no central dialog manager: each speaker (the uncle `UncleLogic`, the tutorial `Scene1_Logic`, the motel `MotelLogic`, its guests `doorKnocking`, the border guard `BorderLogic`, the shops `Shop`, the Laika dealer `LaikaBuilding`) runs its own coroutine. Once its line is typed it calls `DialogueStuffs.LeftClickAnim` (a mouse icon at the bottom right, sprites 0 and 1 of `DialogueStuffs.sprites` alternating) and polls `Input.GetButtonDown("Fire1")` or the two dialog keys of the key binding page until the player clicks; then it releases the input (`StopInputRestrict`), clears the bubble, stops the icon (`LeftClickAnimStop`), and goes on with the next line. A finished line waits for that click without any time limit.
 - What waits for the lines: the uncle's tutorial and story steps (giving the key and the start money, boarding, the motel, the sleep), the border's papers and search, the uncle's walk to the motel room after paying. Paying the motel, the guests' cash, border fines, the route choice at the border, and a shop's refusal are decided in code, whatever the lines say.
 
-## Auto dialogs
+## Dialogs continue by themselves
 
 Source: `src/Game/Dialogs/QolAutoDialogs.cs`, `src/Game/Dialogs/QolAutoDialogs.Patch.cs`.
 
@@ -18,11 +18,11 @@ QoL > Dialogs, switch `AutoDialogs`. A finished line continues by itself after 5
 - Every `Input.GetButtonDown("Fire1")` in the speakers listed above and their coroutines (100 in game 1.0, 93 of them in the tutorial) goes through `QolAutoDialogs.Click`, which returns the player's click, or true once the click icon has been showing for 5 seconds. The wait runs in game time, so a paused game does not advance a line. Waits for other actions (dropping an item, a right click) show other icons and are not affected.
 - The debug console's `ui dialogs <seconds>` sets a shorter wait for tests, whether or not the mod is on ([dev-console.md](../dev-console.md)).
 
-## No dialogs
+## Dialogs hidden
 
 Source: `src/Game/Dialogs/QolNoDialogs.cs`, `src/Game/Dialogs/QolNoDialogs.Patch.cs`.
 
-QoL > Dialogs, one switch per speaker: `NoDialogs.Uncle` (the uncle, also in the tutorial and when he complains; warning: the story and the tutorial's instructions are not shown), `NoDialogs.Reception` (the motel receptionist), `NoDialogs.Guests` (the motel guests' answers to a knock), `NoDialogs.Border` (the border guard), `NoDialogs.Shops` (the shopkeepers of the markets and petrol stations), `NoDialogs.LaikaDealer` (also the Laika fan's offer line: his question comes at once, [economy.md](economy.md#laika-fan)). A switched-off speaker's lines still run, so everything that waits for them goes on: the line is typed at once without letter sounds, its bubble, text, tail, and click icon stay invisible, the speaker's voice is not played, and the line continues after 0.1 s (through Auto dialogs, whatever its own switch).
+QoL > Dialogs, one switch per speaker: `NoDialogs.Uncle` (the uncle, also in the tutorial and when he complains; warning: the story and the tutorial's instructions are not shown), `NoDialogs.Reception` (the motel receptionist), `NoDialogs.Guests` (the motel guests' answers to a knock), `NoDialogs.Border` (the border guard), `NoDialogs.Shops` (the shopkeepers of the markets and petrol stations), `NoDialogs.LaikaDealer` (also the Laika fan's offer line: his question comes at once, [economy.md](economy.md#laika-fan)). A switched-off speaker's lines still run, so everything that waits for them goes on: the line is typed at once without letter sounds, its bubble, text, tail, and click icon stay invisible, the speaker's voice is not played, and the line continues after 0.1 s (through Dialogs continue by themselves, whatever its own switch).
 
 - After every `Director.BubbleOn` and `YellBubbleOn` in the speakers' code (107 in game 1.0, 99 of them in the tutorial) the patch calls `QolNoDialogs.Bubble` with the speaker's kind; it decides whether the line is hidden and keeps that until the next bubble. A hidden line clears `DialogueStuffs.sound[0]` (no letter sounds; the next `BubbleOn` fills it again), sets the private `letterPauseOriginal` to 0 (typed at once; restored for the next shown line), and stops the bubble's pop sound. A component on the `Director` (`NoDialogsView`) keeps the text scaled to 0 and the bubble's widgets, the tail's `LineRenderer`, and the click icon's `SpriteRenderer` switched off after every frame, as the game scales the text in and turns its labels on again (`BubbleOnFollowUp`); after the hidden line it switches them back on.
 - Voices: `UncleLogic.AudioSpeech` returns at once while a line is hidden; in `MotelLogic`, `BorderLogic`, `Shop`, and `LaikaBuilding` the first `AudioSource.Play()` after a `StartTypeText` goes through `QolNoDialogs.Voice`.

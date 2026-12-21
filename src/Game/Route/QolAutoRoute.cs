@@ -5,7 +5,7 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Automatic route selection: the first route is chosen at the border (hook BorderOpenGate), the
+    // Route selected automatically: the first route is chosen at the border (hook BorderOpenGate), the
     // home gate, and the town gates; with "forwards" only on the way out. docs/game/route.md.
     public static class QolAutoRoute
     {

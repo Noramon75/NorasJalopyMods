@@ -6,7 +6,7 @@ namespace NorasJalopyMods
 {
     // The AI cars of a road piece: SpawnContinue.Start calls SpawnAICars (when the RouteGenerator
     // has AI car prefabs); the patch calls Spawn instead. Without Fix: No traffic at density Low and
-    // More traffic on the German Autobahn, or where neither changes the count, the game's
+    // Autobahn traffic increased, or where neither changes the count, the game's
     // SpawnAICars runs. Otherwise the count comes from AICarSpawnRules and Place puts the cars as the
     // game does: a random prefab on a random free traffic node, as the node's child, 2 units up,
     // facing along it. The game uses each node once, so a piece gets at most as many cars as nodes
@@ -38,7 +38,7 @@ namespace NorasJalopyMods
                 int min, max;
                 AICarSpawnRules.AutobahnRange(setting, out min, out max);
                 int n = UnityEngine.Random.Range(min, max + 1);
-                Log(Level.Debug, "More traffic on the German Autobahn: " + n + " cars (density " + setting + ", " + min + "-" + max + ", " + piece.trafficAINodes.Count + " nodes) on " + piece.name);
+                Log(Level.Debug, "Autobahn traffic increased: " + n + " cars (density " + setting + ", " + min + "-" + max + ", " + piece.trafficAINodes.Count + " nodes) on " + piece.name);
                 return n;
             }
             if (FixLowTraffic.On && setting == 1 && AICarSpawnRules.LowIsEmpty(rg.routeLevel, rg.drivingTowardsHome))

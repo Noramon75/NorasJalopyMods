@@ -3,7 +3,7 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // No tilt in mid-air (cheat): while none of the player's car's wheels touches the ground, the
+    // Car does not tilt in mid-air (cheat): while none of the player's car's wheels touches the ground, the
     // car cannot pitch or roll. Each physics step the rigidbody keeps only the turning about the
     // world's vertical axis (yaw), so the car keeps the tilt it had when it left the ground (it is
     // not turned level) and flies without tumbling. On the ground nothing changes.
@@ -52,7 +52,7 @@ namespace NorasJalopyMods
             if (!reported)
             {
                 reported = true;
-                Log(Level.Info, "No tilt in mid-air: the car keeps its tilt in the air");
+                Log(Level.Info, "Car does not tilt in mid-air: the car keeps its tilt in the air");
             }
         }
     }

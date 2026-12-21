@@ -5,12 +5,12 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // No dialogs (keys NoDialogs.*, one per speaker): the lines of a switched-off speaker are not
+    // Dialogs hidden (keys NoDialogs.*, one per speaker): the lines of a switched-off speaker are not
     // shown and not heard, but the game still runs them, so everything that waits for a line goes on
     // as before (docs/game/dialogs.md). After every Director.BubbleOn / YellBubbleOn of a speaker the
     // patch calls Bubble with the speaker's kind; a hidden line is typed at once without letter
     // sounds, its bubble, text, tail, and click icon stay invisible, the speaker's voice is not
-    // played, and Auto dialogs continues it after HiddenWait seconds.
+    // played, and Dialogs continue by themselves continues it after HiddenWait seconds.
     public static class QolNoDialogs
     {
         public const int Uncle = 1, Reception = 2, Guests = 3, Border = 4, Shops = 5, LaikaDealer = 6;
@@ -58,7 +58,7 @@ namespace NorasJalopyMods
                 // anew for the next shown line), and no bubble pop.
                 if (stuffs.sound != null && stuffs.sound.Length > 0) { stuffs.sound[0] = null; }
                 if (stuffs.audio != null) { stuffs.audio.Stop(); }
-                Log(Level.Debug, "No dialogs: line of speaker " + kind + " hidden");
+                Log(Level.Debug, "Dialogs hidden: line of speaker " + kind + " hidden");
             }
             NoDialogsView.Ensure(director);
         }
@@ -93,7 +93,7 @@ namespace NorasJalopyMods
             lastHint = text;
             lastHintAt = now;
             MessageOverlay.AddNote(text, now);
-            Log(Level.Debug, "No dialogs: hint \"" + text + "\"");
+            Log(Level.Debug, "Dialogs hidden: hint \"" + text + "\"");
         }
 
         // Prefix of UncleLogic.AudioSpeech (the uncle's voice for a line): true skips it.

@@ -11,7 +11,7 @@ namespace NorasJalopyMods
     // (UncleLogic.RadioTurnedLoud2): InterruptCheck under a name of its own decides whether he may
     // speak (not while restricted or at home, not twice over the same line) and puts a running story
     // conversation back at the start of his queue; InterruptSpeech then types the line with his voice
-    // and animation, waits for the click (through Auto dialogs), and resumes the queue. After the story
+    // and animation, waits for the click (through Dialogs continue by themselves), and resumes the queue. After the story
     // the real uncle is gone and cannot speak; with Uncle rides along the same bubble is shown here,
     // in the same steps as InterruptSpeech, without his voice. The component sits on the radio's
     // object next to SfxRadioMusic, as StartTypeText sends its messages to the object it is given.

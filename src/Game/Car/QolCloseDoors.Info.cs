@@ -5,7 +5,7 @@ namespace NorasJalopyMods
     {
         internal static readonly ModInfo Info = new ModInfo
         {
-            Key = ModKeys.CloseDoors, Name = "Close doors when driving off", Tab = ModTab.QualityOfLife, Category = "Car",
+            Key = ModKeys.CloseDoors, Name = "Doors close when driving off", Tab = ModTab.QualityOfLife, Category = "Car",
             Description = "Releasing the handbrake closes the driver's and passenger's door. Locked doors stay as they are.",
         };
     }

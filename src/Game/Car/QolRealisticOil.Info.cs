@@ -5,7 +5,7 @@ namespace NorasJalopyMods
     {
         internal static readonly ModInfo Info = new ModInfo
         {
-            Key = ModKeys.RealisticOil, Name = "Realistic oil", Tab = ModTab.QualityOfLife, Category = "Car",
+            Key = ModKeys.RealisticOil, Name = "Oil behaves more realistically", Tab = ModTab.QualityOfLife, Category = "Car",
             Description = "The oil in the fuel works as in a two-stroke engine: lean goes farthest, optimal balances range and power, rich is strongest but thirsty, and no oil is weakest.",
             // The game works these values out at a load and when fuel, oil, parts, or cargo change.
             Applies = ModApplies.NextScene,

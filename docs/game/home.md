@@ -1,12 +1,12 @@
 # Home
 
-Mods of the player's home in Berlin (`src/Game/Home`): Silent alarm clock and Laika shop in Berlin; the home cabinets, which Laika fan ([economy.md](economy.md#laika-fan)) relies on. Facts are derived from the code and the scene data of game 1.0.
+Mods of the player's home in Berlin (`src/Game/Home`): Alarm clock silent and Laika shop in Berlin; the home cabinets, which Laika fan ([economy.md](economy.md#laika-fan)) relies on. Facts are derived from the code and the scene data of game 1.0.
 
-## Silent alarm clock
+## Alarm clock silent
 
 Source: `src/Game/Home/SfxSilentAlarmClock.cs`, `src/Game/Home/SfxSilentAlarmClock.Patch.cs`.
 
-- Alarm clock: `AlarmClock.Start` starts the alarm (`AlarmGo`) on the clock at home unless the saved `alarmSilent` is set; it rings for 7 seconds or until the button is pressed, which saves `alarmSilent`. Silent alarm clock skips `AlarmGo`; nothing is saved, the button stays in its position.
+- Alarm clock: `AlarmClock.Start` starts the alarm (`AlarmGo`) on the clock at home unless the saved `alarmSilent` is set; it rings for 7 seconds or until the button is pressed, which saves `alarmSilent`. Alarm clock silent skips `AlarmGo`; nothing is saved, the button stays in its position.
 
 ## The home cabinets
 

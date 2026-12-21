@@ -141,7 +141,7 @@ namespace NorasJalopyMods.Windows.Tests
                 var conflicting = Catalog.Mods.Where(m => Catalog.ConflictsWith(m.Key).Count > 0).ToList();
                 Assert.NotEmpty(conflicting);
                 Assert.Equal(conflicting.Count, all.OfType<TextBlock>().Count(t => t.Text == "⚔"));
-                // One three-way switch per three-way mod (Own radio music, MusicSource, shows as two
+                // One three-way switch per three-way mod (Radio plays your own music, MusicSource, shows as two
                 // switches), one drop-down list per other mod with options.
                 var threeWays = all.OfType<ThreeWaySwitch>().Where(s => s.Tag is ModInfo).ToList();
                 int threeWayMods = Catalog.Mods.Count(m => m.ThreeWay && !m.MusicSource);
@@ -311,7 +311,7 @@ namespace NorasJalopyMods.Windows.Tests
         {
             WithMain((main, all) =>
             {
-                var radio = Switches(all, "Own radio music").Single();
+                var radio = Switches(all, "Radio plays your own music").Single();
                 var shuffle = Switches(all, "Shuffle").Single();
                 var uncle = Switches(all, "Uncle knows it all").Single();
                 var source = all.OfType<MusicSourcePanel>().Single();
@@ -345,7 +345,7 @@ namespace NorasJalopyMods.Windows.Tests
             WithMain((main, all) =>
             {
                 var list = (ComboBox)main.Tabs.Choices["FixedTime"].Control;
-                var sw = Switches(all, "Fixed time of day").Single();
+                var sw = Switches(all, "Time of day fixed").Single();
                 Assert.Equal(24, list.Items.Count);
                 Assert.False(list.IsEnabled);
                 sw.Checked = true;
@@ -367,7 +367,7 @@ namespace NorasJalopyMods.Windows.Tests
                 Assert.Equal(CheckState.Checked, fixes.CheckState);
                 fixes.PerformClick();
                 Assert.Equal(CheckState.Unchecked, fixes.CheckState);
-                // Fully stocked wrecks requires the wreck fix, and so all fixes; while it is on they stay on.
+                // Wrecks hold every engine part requires the wreck fix, and so all fixes; while it is on they stay on.
                 var wrecks = main.Tabs.Boxes["WreckParts"];
                 wrecks.Checked = true;
                 Assert.Equal(CheckState.Checked, fixes.CheckState);

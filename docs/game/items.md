@@ -1,35 +1,35 @@
 # Items
 
-Mods of the items the player carries and uses (`src/Game/Items`): the repair kits, the sponge, Weightless items, Basket collects, Price ratings, Buy and sell value, Fix: Item states in the save, Fix: Basket full after selling, and Fix: Oil mix of a refilled petrol can. Facts are derived from the code and the scene data of game 1.0.
+Mods of the items the player carries and uses (`src/Game/Items`): the repair kits, the sponge, Items in the car weigh nothing, Basket collects, Price ratings, Buy and sell value, Fix: Item states in the save, Fix: Basket full after selling, and Fix: Oil mix of a refilled petrol can. Facts are derived from the code and the scene data of game 1.0.
 
-## Repair kits: Unlimited repair kit, Super repair kit, Unlimited tyre repair kit, Tyre repair kit always repairs, Repaired parts gain value
+## Repair kits: Repair kit is never used up, Repair kit restores fully, Tyre repair kit is never used up, Tyre repair kit always repairs, Repaired parts gain value
 
 Source: `src/Game/Items/CheatRepairKitUnlimited.cs`, `src/Game/Items/CheatSuperRepairKit.cs`, `src/Game/Items/CheatTyreKitUnlimited.cs`, `src/Game/Items/CheatTyreKitAlwaysRepairs.cs`, `src/Game/Items/QolRepairedPartsValue.cs` with their `.Info.cs` and `.Patch.cs` files; the sites several of them share are `src/Game/Shared/Hooks/RepairKitSites.cs`.
 
-Game behavior behind the mods Unlimited repair kit, Super repair kit, Unlimited tyre repair kit, Tyre repair kit always repairs, and Repaired parts gain value, derived from the code of game 1.0. The game's tyre repair kit refuses a tyre at condition 1.37 of 3, mounted and loose (the rule below: only tyres under 1.0); Tyre repair kit always repairs changes that.
+Game behavior behind the mods Repair kit is never used up, Repair kit restores fully, Tyre repair kit is never used up, Tyre repair kit always repairs, and Repaired parts gain value, derived from the code of game 1.0. The game's tyre repair kit refuses a tyre at condition 1.37 of 3, mounted and loose (the rule below: only tyres under 1.0); Tyre repair kit always repairs changes that.
 
 - `RepairKit` is one script for the repair kit, the tyre repair kit (`isTyreRepairKit`), and the garage tool rack.
-- Repair kit: each use repairs up to 1.0 condition (`RepairKit.SpannerRot`) and adds the repaired amount to `spannerDamageLvl`; at 3.0 the kit is used up (`RepairEnd`). The kit is a budget of 3.0 condition, not three uses. Unlimited repair kit keeps the budget unused. Super repair kit removes the per-use cap of 1.0 (the compared constant in `SpannerRot`), so the part is repaired up to its durability; the budget is charged at most 1.0 per use, so the kit still lasts three repairs.
-- Tool rack (the spanner on the garage wall, `RepairKit.ToolRackSpannerRot`): +1.0 condition per use, up to `durability × spannerDamageLvl`; the rack's level is 0.33 in the scene, so it repairs to a third. Super repair kit raises the level to 1 (`CheatSuperRepairKit.RackLevel`) and lets one use repair fully (the step 1.0 through `CheatSuperRepairKit.RepairCap`).
-- Tyre repair kit: works only on a mounted tyre (`ObjectPickup.isInEngine == 1`) whose condition is below 1.0 (`RepairKit.Action`: `condition >= 1.0` calls the empty `TyreRepairKitError`), sets the condition to 1.0 (`EngineComponent.TyreRepairKitActions`), and is destroyed after one use (`TyreRepairKitRot`). With a durability of 3 the stock kit only rescues a nearly flat tyre to a third. Unlimited tyre repair kit keeps it and puts it back into the hand.
-- After a repair the tyre gets a new blow-out threshold `tyrePopCondition = Random.Range(0, 0.5)`: the tyre bursts when its condition falls to that value. Tyre repair kit always repairs sets it to 0, so the tyre bursts only when fully worn; it lets the kit work on every tyre below its durability (the limit 1.0 goes through `RepairKitSites.TyreLimit`) and adds 1.0 to the condition instead of setting it to 1.0 (`RepairKitSites.TyreRepaired`, at most the durability), and it works on loose tyres too (the repair updates the car's grip only for a fitted tyre, `EngineComponent.UpdateCondition`). Super repair kit also lifts the 1.0 limit and sets a repaired tyre to its durability (the super repair should include the tyre kit); loose tyres still need Tyre repair kit always repairs.
+- Repair kit: each use repairs up to 1.0 condition (`RepairKit.SpannerRot`) and adds the repaired amount to `spannerDamageLvl`; at 3.0 the kit is used up (`RepairEnd`). The kit is a budget of 3.0 condition, not three uses. Repair kit is never used up keeps the budget unused. Repair kit restores fully removes the per-use cap of 1.0 (the compared constant in `SpannerRot`), so the part is repaired up to its durability; the budget is charged at most 1.0 per use, so the kit still lasts three repairs.
+- Tool rack (the spanner on the garage wall, `RepairKit.ToolRackSpannerRot`): +1.0 condition per use, up to `durability × spannerDamageLvl`; the rack's level is 0.33 in the scene, so it repairs to a third. Repair kit restores fully raises the level to 1 (`CheatSuperRepairKit.RackLevel`) and lets one use repair fully (the step 1.0 through `CheatSuperRepairKit.RepairCap`).
+- Tyre repair kit: works only on a mounted tyre (`ObjectPickup.isInEngine == 1`) whose condition is below 1.0 (`RepairKit.Action`: `condition >= 1.0` calls the empty `TyreRepairKitError`), sets the condition to 1.0 (`EngineComponent.TyreRepairKitActions`), and is destroyed after one use (`TyreRepairKitRot`). With a durability of 3 the stock kit only rescues a nearly flat tyre to a third. Tyre repair kit is never used up keeps it and puts it back into the hand.
+- After a repair the tyre gets a new blow-out threshold `tyrePopCondition = Random.Range(0, 0.5)`: the tyre bursts when its condition falls to that value. Tyre repair kit always repairs sets it to 0, so the tyre bursts only when fully worn; it lets the kit work on every tyre below its durability (the limit 1.0 goes through `RepairKitSites.TyreLimit`) and adds 1.0 to the condition instead of setting it to 1.0 (`RepairKitSites.TyreRepaired`, at most the durability), and it works on loose tyres too (the repair updates the car's grip only for a fitted tyre, `EngineComponent.UpdateCondition`). Repair kit restores fully also lifts the 1.0 limit and sets a repaired tyre to its durability (the super repair should include the tyre kit); loose tyres still need Tyre repair kit always repairs.
 - Both kits are used through `DragRigidbody.Update`: it calls `RepairKit.Action(part)` only when the clicked object has the tag `Pickup`, an `EngineComponent`, and a condition below its `durability`. A full part, or a tyre at its durability, gets no reaction at all. In `Action` the regular kit ignores tyres (any grip value above 0), the tyre repair kit ignores parts without grip, a tyre at condition 1.0 or above, and (without the mod) a loose tyre; it also needs the kit to be paid for (`isPurchased`) and not busy (`restrictAction`).
 - With mod messages on, `RepairKitSites.Inspect` (prefix of `RepairKit.Action`) reports the part, its condition and durability, mounted or loose, and an unpaid or busy kit, so a refused repair can be traced.
 - Used kits count in the statistic "repair kits used" when they are destroyed; unlimited kits are not counted.
 - Sell value of parts: `ObjectPickup.SetPriceTag` sets the sell value from the condition (in thirds of the original value). The tyre repair calls it, the repairs with repair kit and tool rack do not, so a repaired part kept its old value. Repaired parts gain value calls it after these repairs.
 
-## Unlimited sponge, Super cleaner
+## Sponge never gets dry, Sponge cleans with one wipe
 
 Source: `src/Game/Items/CheatSpongeUnlimited.cs`, `src/Game/Items/CheatSuperCleaner.cs` with their `.Info.cs` and `.Patch.cs` files. Car never dirty is in [car.md](car.md#car-never-dirty).
 
 - The sponge has three uses (`Sponge.cleanness`, refilled at the water bucket). A wipe (`Sponge.Dirty`) sends `Clean` to the part (`FrameDirt.Clean` → `Director.<Part>DirtDown`), which fades the dirt alpha by 0.33, so a part needs three wipes; then the sponge loses one use. Each wipe counts for the cleaning achievement.
-- Unlimited sponge keeps the uses; Super cleaner sets the alpha to 0 in one wipe. The two mods are independent; a super wipe still costs a sponge use unless Unlimited sponge is on.
+- Sponge never gets dry keeps the uses; Sponge cleans with one wipe sets the alpha to 0 in one wipe. The two mods are independent; a super wipe still costs a sponge use unless Sponge never gets dry is on.
 
-## Weightless items
+## Items in the car weigh nothing
 
 Source: `src/Game/Items/CheatWeightlessItems.cs`, `src/Game/Items/CheatWeightlessItems.Patch.cs`.
 
-Game behavior behind the mod Weightless items, derived from the code of game 1.0.
+Game behavior behind the mod Items in the car weigh nothing, derived from the code of game 1.0.
 
 ### How the game weighs items
 
@@ -147,7 +147,7 @@ Car parts and tyres (`EngineComponent`) get both values as well, on two lines in
 
 ### Rating
 
-- The reference is the good's regular price range over all countries and economy states, without the anomalies listed in [trade-prices.md](../trade-prices.md): buy 0.5 × base minimum to 1.5 × base maximum, sell 0.25 × base minimum to 2.0 × base maximum; coffee sell uses the buy range because the game sets the coffee sell price to its buy price. The average is the middle of that range. While Narrower trade prices is on, the base range is the narrowed one ([economy.md](economy.md#narrower-trade-prices)), and so are the ranges and averages.
+- The reference is the good's regular price range over all countries and economy states, without the anomalies listed in [trade-prices.md](../trade-prices.md): buy 0.5 × base minimum to 1.5 × base maximum, sell 0.25 × base minimum to 2.0 × base maximum; coffee sell uses the buy range because the game sets the coffee sell price to its buy price. The average is the middle of that range. While Trade prices narrower is on, the base range is the narrowed one ([economy.md](economy.md#trade-prices-narrower)), and so are the ranges and averages.
 - The range is split into seven equal bands, from `⋙` over the middle band (no symbol) to `⋘`; buying, cheap is good, selling, dear is good. Prices outside the range fall into the outer bands.
 - Other objects, unknown goods, and a price of 0 get no rating; other objects keep the game's text.
 - The notepad label does not render NGUI's color markup; the rating is therefore plain text.

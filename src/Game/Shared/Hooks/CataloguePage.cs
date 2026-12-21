@@ -3,11 +3,11 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Hooks of the Laika catalogue (EngineComponentsCataloguePage) shared by All extras in every
-    // Laika shop, More paints and decals, and Can't buy extras twice (LaikaDealer/HelperLaikaCatalogue).
+    // Hooks of the Laika catalogue (EngineComponentsCataloguePage) shared by
+    // Laika shop, Paints and decals: more per shop, and Extras cannot be bought twice (LaikaDealer/HelperLaikaCatalogue).
     public static class CataloguePage
     {
-        // End of SelectExtras: remove extras the car already has (Can't buy extras twice), add
+        // End of SelectExtras: remove extras the car already has (Extras cannot be bought twice), add
         // picks up to 7 (all extras) and apply the tool rack substitution to every entry.
         public static void AfterSelectExtras(EngineComponentsCataloguePage page)
         {

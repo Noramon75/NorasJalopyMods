@@ -1,6 +1,6 @@
 namespace NorasJalopyMods
 {
-    // Map distance on odometer (opt-in, made for the odometer as the project rules require): the
+    // Odometer count improved (opt-in, made for the odometer as the project rules require): the
     // odometer shows units / 32 (about 31 per 1000-unit segment), the map 70 per segment; with the
     // mod the divisor is MapDivisor, so a route adds about its map km.
     public static class QolOdometerMapKm

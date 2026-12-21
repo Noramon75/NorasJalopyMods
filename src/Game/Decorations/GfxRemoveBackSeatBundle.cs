@@ -4,7 +4,7 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Hide back seat bundle.
+    // Back seat bundle hidden.
     public static class GfxRemoveBackSeatBundle
     {
         static readonly ModSwitch backSeat = new ModSwitch(ModKeys.RemoveBackSeatBundle);

@@ -1,6 +1,6 @@
 # Menu
 
-Mods of the game's menus (`src/Game/Menu`): Pre-compile game code, Fix: Oil mix when skipping the tutorial, Fix: Statistics and parts kept by a new game, Revving in the main menu, and the mod menu in the options book (no switch) on the title screen, started from the shared hook `src/Game/Shared/Hooks/MenuStart.cs`; the pause menu layout and the mod menu in the pause menu, both without a switch, started from `src/Game/Shared/Hooks/SceneStart.cs`.
+Mods of the game's menus (`src/Game/Menu`): Pre-compile game code, Fix: Oil mix when skipping the tutorial, Fix: Statistics and parts kept by a new game, Main menu Laika revs, and the mod menu in the options book (no switch) on the title screen, started from the shared hook `src/Game/Shared/Hooks/MenuStart.cs`; the pause menu layout and the mod menu in the pause menu, both without a switch, started from `src/Game/Shared/Hooks/SceneStart.cs`.
 
 ## Pre-compile game code
 
@@ -19,10 +19,10 @@ An option, off by default: it can make the game faster overall, but the game sta
 
 Source: `src/Game/Menu/FixTutorialOil.cs`, `src/Game/Menu/FixTutorialOil.Patch.cs`.
 
-- Game behavior (game 1.0, from the code): Skip Tutorial on the title screen (`MainMenuClickers.StartNewGameSkipTutorial`) deletes the save and saves the start of a new game as the tutorial would leave it: the parts fitted at condition 3, the doors fitted, 10 litres in the tank, four water charges, a full battery. It saves the tank's oil mix as 3 (`ES2.Save(3, "fuelTankFuelMix")`), rich, one step more oil than the optimal mix 2 ([car.md](car.md#realistic-oil)).
+- Game behavior (game 1.0, from the code): Skip Tutorial on the title screen (`MainMenuClickers.StartNewGameSkipTutorial`) deletes the save and saves the start of a new game as the tutorial would leave it: the parts fitted at condition 3, the doors fitted, 10 litres in the tank, four water charges, a full battery. It saves the tank's oil mix as 3 (`ES2.Save(3, "fuelTankFuelMix")`), rich, one step more oil than the optimal mix 2 ([car.md](car.md#oil-behaves-more-realistically)).
 - Fix: Oil mix when skipping the tutorial (`TutorialOilFix`): the 3 goes through `FixTutorialOil.OilMix`, which gives 2 with the fix, so the new game starts with the optimal mix. The other start values stay.
 
-## Revving in the main menu
+## Main menu Laika revs
 
 Source: `src/Game/Menu/SfxMenuRevving.cs`, `src/Game/Menu/SfxMenuRevving.Info.cs`.
 
@@ -45,7 +45,7 @@ Sound > Menu, switch `MenuRevving`. Five seconds after the title screen opens, t
 
 Source: `src/Game/Menu/AutoPauseLayout.cs`. No switch and no `mods.ini` key: active whenever the mod assembly runs, and not counted for `AnyModActive` or `CheatsActive` (the boot sticker).
 
-The pause menu's pages get more room: the title ("Pausiert") moves from y 260 up to 270, Akzeptieren and Zurück of the option page and Accept and Back of the key binding page from -200 down to -275, the key binding page's "reset to default" from -170 to -245 (the toggle `KEYS n/3` of Extra key bindings stays on its height). Everything stays inside the black bars of the pause screen.
+The pause menu's pages get more room: the title ("Pausiert") moves from y 260 up to 270, Akzeptieren and Zurück of the option page and Accept and Back of the key binding page from -200 down to -275, the key binding page's "reset to default" from -170 to -245 (the toggle `KEYS n/3` of Key bindings extended stays on its height). Everything stays inside the black bars of the pause screen.
 
 Behind the pause menu a light, half-transparent white field lies between the black bars, so the menu's grey text with its dark outline stays readable over a dark or busy scene. It fades in when the game pauses and out when it goes on. It is a copy of the top eyelid (the bars are the eyelids `mainMenu.topEyeLid` and `bottomEyeLid`, flat meshes in front of the main camera that the pause menu squints to local y ±0.65), sized to the gap between the squinted lids and placed a little behind them, so the lids cover it where they meet; it uses NGUI's shader `Unlit/Transparent Colored` with a 1×1 white texture. The menu's text is drawn by the UI camera afterwards and lies on top. (An NGUI texture widget in the menu's panel was not drawn in game 1.0.)
 
@@ -67,7 +67,7 @@ Source: `src/Game/Menu/AutoPauseModMenu.cs`, its layout and texts in `src/Game/M
 
 The pause menu's list has the entry "Nora's Mods" below "Optionen" (the entries below it move down one row). It opens an overview of the areas, the app's tabs in the app's order (`ModView`), each with how many of its mods are set differently from the game, and a short legend. An area opens its mods by category, one per game entity in the app's order (headers in capitals, with half a row of space above a header that does not start its column), in two columns 19 rows high; where an area does not fit, a "Page n/m" button cycles its pages. A category starts in the next column when it does not fit in the rest of one; a category longer than a column goes on under its header again. Back and Escape lead back one level: from an area to the overview, from the overview to the pause menu's list. The texts are English; Back is the game's own button with its text in the game's language.
 
-- Rows look and act like the game's "Invertierte Sicht": the text is "Name: value" and changes on click. On/off mods show On or Off (an inverted switch, Weather, shows On while its key is not set), three-way switches cycle their positions left, middle, right and show the chosen option, a switch with a list (Fixed time of day, Motel room, High acceleration) shows Off or the chosen option and has a slider like "Mausempfindlichkeit" below it, one step per option (usable while the switch is on; a switch-on takes the slider's option, at first the mod's default: 12:00, 1A, 3x).
+- Rows look and act like the game's "Invertierte Sicht": the text is "Name: value" and changes on click. On/off mods show On or Off (an inverted switch, Weather, shows On while its key is not set), three-way switches cycle their positions left, middle, right and show the chosen option, a switch with a list (Time of day fixed, Motel room, Acceleration boosted) shows Off or the chosen option and has a slider like "Mausempfindlichkeit" below it, one step per option (usable while the switch is on; a switch-on takes the slider's option, at first the mod's default: 12:00, 1A, 3x).
 - A click changes the mod at once through `Settings.Apply`: the app's rules (conflicts and keep-one groups refuse, requirements are switched on, a required mod stays on) and the same `mods.ini` the app writes. The line below the rows says what happened ("Not changed: <reason>" for a refusal) and when the change takes effect.
 - Blocked rows are faded, as the app greys them; hovering or clicking one shows the app's reason ("Not possible because ...", "Cannot be switched off: ..."). Hovering any other row shows its description. Switching on a mod that locks others (Time trial) while some of them are on puts the question on the status line; a second click on the mod turns them off and it on, any other click leaves it off.
 - Markers after the name: "(!)" in amber for a mod with a warning in the app, "(achievement)" in red (prevents or endangers), orange (may prevent), or green (helps to get it) for the trophy; after the value "(next load)" or "(new places)" for a mod whose change takes effect at the next load or for what the game generates from now on (`ModInfo.Applies`).
@@ -96,7 +96,7 @@ Source: `src/Game/Menu/AutoTitleModMenu.cs`, with the layout and texts of the pa
 The options book of the title screen has the entry "NORA'S MODS" below "MITWIRKENDE" on its main page. It opens the same overview of the areas and the same area pages as the [mod menu in the pause menu](#mod-menu-in-the-pause-menu), in the book's panel, fonts, and colours: two columns 22 rows high, the category headers in capitals with the same space above them, "PAGE n/m" where an area does not fit, Back (the book's own "ZURÜCK") and Escape one level back, from the overview to the options' main page. The rows act as in the pause menu (switches, three-way switches, blocked rows with the app's reason, hover descriptions, markers), with these differences:
 
 - No game scene runs on the title screen, so every change takes effect when a game is started or continued; the status line says so after a change. The rows mark only the mods that act on what the game generates "(new places)"; "(next load)" would stand after every mod.
-- A switch with a list (Fixed time of day, Motel room, High acceleration) is a drop-down like the book's "Verkehrsdichte": Off and the options; a click on its switch alone switches on at the mod's default option. Its open list stays inside the book's panel. A blocked list does not open and shows its reason.
+- A switch with a list (Time of day fixed, Motel room, Acceleration boosted) is a drop-down like the book's "Verkehrsdichte": Off and the options; a click on its switch alone switches on at the mod's default option. Its open list stays inside the book's panel. A blocked list does not open and shows its reason.
 - The lines start at a common left edge (the book centres the lines of its own pages).
 
 ### Game behavior it relies on

@@ -147,7 +147,7 @@ namespace NorasJalopyMods.Windows.Tests
             Assembly mods = loaded.Mods;
             Settings(mods, "NoBorderFines", "OpenDoors", "PriceInfo");
 
-            // No border fines: nothing to charge for found goods.
+            // Fines are nullified: nothing to charge for found goods.
             Type borderType = loaded.Game.GetType("BorderLogic");
             object border = RuntimeHelpers.GetUninitializedObject(borderType);
             borderType.GetField("bannedGoodsFound").SetValue(border, 2);
@@ -155,7 +155,7 @@ namespace NorasJalopyMods.Windows.Tests
             Call(mods, "CheatNoBorderFines", "Search", border);
             Assert.Equal(0, (int)borderType.GetField("bannedGoodsFound").GetValue(border) + (int)borderType.GetField("stolenGoodsFound").GetValue(border));
 
-            // Open all doors unlocks a locked door.
+            // Doors open without a key unlocks a locked door.
             Type doorType = loaded.Game.GetType("EnvironmentDoors");
             object door = RuntimeHelpers.GetUninitializedObject(doorType);
             doorType.GetField("isLocked").SetValue(door, true);

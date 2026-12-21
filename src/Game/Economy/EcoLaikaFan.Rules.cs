@@ -125,7 +125,7 @@ namespace NorasJalopyMods
             return "Nice Laika 601! Do you want to sell it? I'll pay " + price.ToString(CultureInfo.InvariantCulture) + ".";
         }
 
-        // The question on the yes/no panel after his line (alone when No dialogs leaves the line out).
+        // The question on the yes/no panel after his line (alone when Dialogs hidden leaves the line out).
         internal static string QuestionText(int price)
         {
             return "Sell Laika for " + price.ToString(CultureInfo.InvariantCulture) + "? Cargo is lost and you get a new one.";

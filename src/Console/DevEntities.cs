@@ -152,13 +152,13 @@ namespace NorasJalopyMods
         static DNC_DayNight DayCycle() { return UnityEngine.Object.FindObjectOfType(typeof(DNC_DayNight)) as DNC_DayNight; }
 
         // The clock and whether it runs: the game stops it itself (DNC_DayNight.isPaused: at 7:30
-        // after waking until a route is chosen, and at 23:00); Fixed time of day holds it.
+        // after waking until a route is chosen, and at 23:00); Time of day fixed holds it.
         static string TimeState()
         {
             DNC_DayNight cycle = DayCycle();
             if (cycle == null) { return "no day cycle"; }
             Behaviour driver = cycle.GetComponent(typeof(FixedTimeDriver)) as Behaviour;
-            string runs = driver != null && driver.enabled ? "held by Fixed time of day"
+            string runs = driver != null && driver.enabled ? "held by Time of day fixed"
                 : cycle.isPaused ? "stopped by the game (isPaused)" : "running";
             return "time " + cycle.timeInHours.ToString("0.00", CultureInfo.InvariantCulture) + " h, " + runs + ", a day takes "
                 + cycle.dayCycleInMinutes.ToString("0.##", CultureInfo.InvariantCulture) + " real minutes (speed "

@@ -1,7 +1,7 @@
 using static NorasJalopyMods.ModLog;
 namespace NorasJalopyMods
 {
-    // Silent alarm clock: the clock at home does not ring when the game starts.
+    // Alarm clock silent: the clock at home does not ring when the game starts.
     public static class SfxSilentAlarmClock
     {
         static readonly ModSwitch silentAlarm = new ModSwitch(ModKeys.SilentAlarmClock);
@@ -11,7 +11,7 @@ namespace NorasJalopyMods
         public static void Alarm(AlarmClock clock)
         {
             if (!silentAlarm.On) { clock.AlarmGo(); return; }
-            Log(Level.Info, "Silent alarm clock: the alarm did not ring");
+            Log(Level.Info, "Alarm clock silent: the alarm did not ring");
         }
     }
 }

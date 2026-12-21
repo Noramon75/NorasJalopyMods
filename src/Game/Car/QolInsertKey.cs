@@ -4,7 +4,7 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Insert the key when getting in (docs/game/car.md). Postfix of SeatLogic.Trigger, which
+    // Key inserted when getting in (docs/game/car.md). Postfix of SeatLogic.Trigger, which
     // the click on the driver's seat ends in. The key the player holds (seated, a held item shows
     // at the top of the view, "under the sun visor") moves into the ignition; the ignition is not
     // turned.
@@ -25,7 +25,7 @@ namespace NorasJalopyMods
             catch (Exception e) { Log(Level.Error, "insert key: " + e.Message); }
         }
 
-        // The key of the Extra key bindings action InsertKey goes the same way.
+        // The key of the Key bindings extended action InsertKey goes the same way.
         public enum Result { Inserted, AlreadyIn, NoKey }
 
         public static Result Insert()

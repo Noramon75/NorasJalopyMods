@@ -13,7 +13,7 @@ namespace NorasJalopyMods
     // (a traffic driver in the Laika shopkeeper's pose) stands by the bins left of the Laika shop in
     // Berlin, looking at the shop. When the player walks up to him he offers to buy the Laika for
     // half of its value (EcoLaikaFanRules) in a line the player clicks away as any other, then asks
-    // yes or no the way the uncle asks before the journey; with No dialogs for the Laika dealer the
+    // yes or no the way the uncle asks before the journey; with Dialogs hidden for the Laika dealer the
     // line is left out. Every sale raises the Laika catalogue's part and extra prices by half
     // (EcoPartPrices.Factor multiplies Factor); the number of sales is kept in the mods' own file.
     public static class EcoLaikaFan
@@ -246,11 +246,11 @@ namespace NorasJalopyMods
                 return "no offer: " + why;
             }
             Log(Level.Info, "Laika fan: offers " + Offer.Price + " (value " + Offer.Value + ", cargo " + Offer.CargoCount + ")");
-            // No dialogs for the Laika dealer leaves his line out; the question names the price.
+            // Dialogs hidden for the Laika dealer leaves his line out; the question names the price.
             if (QolNoDialogs.Off(QolNoDialogs.LaikaDealer))
             {
                 AskNow();
-                return State == Phase.Asking ? "asks " + Offer.Price + " (line left out: No dialogs)" : "no question panel";
+                return State == Phase.Asking ? "asks " + Offer.Price + " (line left out: Dialogs hidden)" : "no question panel";
             }
             string line = EcoLaikaFanRules.OfferText(Offer.Price);
             if (!LaikaFanTalk.Say(this, head != null ? head : Fan.transform, line, Fan))
@@ -665,7 +665,7 @@ namespace NorasJalopyMods
 
         // The click that ends a typed line, polled as the game's speakers poll it (Fire1 or the two
         // dialog keys of the key binding page, mainMenu.assignedInputStrings 16 and 17), through
-        // Auto dialogs; not in the pause menu.
+        // Dialogs continue by themselves; not in the pause menu.
         internal static bool Clicked()
         {
             if (Time.timeScale < 1f) { return false; }

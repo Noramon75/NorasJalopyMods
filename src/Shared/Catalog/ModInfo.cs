@@ -66,7 +66,7 @@ namespace NorasJalopyMods
         // logs" lifts the lock (ModCatalog's debug parameter).
         public IList<string> Locks { get; set; } = new List<string>();
         // Mods that must be on while this one is set differently from the game
-        // (Fully stocked wrecks needs the wreck fix); the app switches them on and keeps them on.
+        // (Wrecks hold every engine part needs the wreck fix); the app switches them on and keeps them on.
         public IList<string> Requires { get; set; } = new List<string>();
         // Choices instead of on/off; the first one is the game's own behavior (mod off).
         public IList<ModOption> Options { get; set; } = new List<ModOption>();
@@ -109,13 +109,13 @@ namespace NorasJalopyMods
         public ModApplies Applies { get; set; }
         // The area a fix switched with the others is listed under (ModView.FixGroups).
         public FixGroup Group { get; set; }
-        // Set in the app only: the in-game mod menus leave it out (Own radio music, whose track list
+        // Set in the app only: the in-game mod menus leave it out (Radio plays your own music, whose track list
         // the app builds at Apply).
         public bool AppOnly { get; set; }
         // The app shows a music source below the mod: a playlist file or a folder, from which it
-        // writes the track list at Apply (Own radio music).
+        // writes the track list at Apply (Radio plays your own music).
         public bool MusicSource { get; set; }
-        // Usable only while that mod is active, and switched off with it (Uncle knows it all with Own
+        // Usable only while that mod is active, and switched off with it (Uncle knows it all with
         // radio music); the app shows it below that mod.
         public string OnlyWith { get; set; }
     }

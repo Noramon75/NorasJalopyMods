@@ -224,7 +224,7 @@ namespace NorasJalopyMods.App
 
             var entries = save.Exists ? SaveSchema.EditorEntries(save) : SaveSchema.Entries(save);
             Fill(originalTab, entries.Where(e => !e.Key.IsMod).ToList(), "The save holds no values yet.");
-            Fill(modTab, entries.Where(e => e.Key.IsMod).ToList(), "No mod keeps a value in this save. Money with cents, Camera views, and Keep cockpit settings do once they are on and the game saves.");
+            Fill(modTab, entries.Where(e => e.Key.IsMod).ToList(), "No mod keeps a value in this save. Money with cents, Camera views, and Cockpit settings are saved do once they are on and the game saves.");
             building = false;
             UpdateButtons();
         }
@@ -332,7 +332,7 @@ namespace NorasJalopyMods.App
         // taller than a line of text the label drops by half the difference to meet its middle.
         static double LabelDrop(FrameworkElement value) => value is TextBlock ? 0 : value is NumberBox || value is ComboBox ? 6 : 3;
 
-        // One cockpit state of Keep cockpit settings: a switch with its label; the tooltip names the
+        // One cockpit state of Cockpit settings are saved: a switch with its label; the tooltip names the
         // entry in the mod's string and says what on and off mean.
         FrameworkElement CockpitRow(SaveCockpit.Entry state, bool edit)
         {

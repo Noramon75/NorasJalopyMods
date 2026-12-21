@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace NorasJalopyMods.Core.Tests
 {
-    // The cockpit states of Keep cockpit settings through the schema and the editor model.
+    // The cockpit states of Cockpit settings are saved through the schema and the editor model.
     public class SaveCockpitTests
     {
         static SaveGame Save(TempDir dir, string cockpit)

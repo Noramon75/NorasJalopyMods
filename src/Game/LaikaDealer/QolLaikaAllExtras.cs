@@ -6,7 +6,7 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // All extras in every Laika shop (HelperLaikaCatalogue, hook CataloguePage). docs/game/laika-dealer.md.
+    // Laika shops stock all extras (HelperLaikaCatalogue, hook CataloguePage). docs/game/laika-dealer.md.
     public static class QolLaikaAllExtras
     {
         static readonly ModSwitch allExtras = new ModSwitch(ModKeys.LaikaAllExtras);

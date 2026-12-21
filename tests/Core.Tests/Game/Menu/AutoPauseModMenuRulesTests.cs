@@ -186,7 +186,7 @@ namespace NorasJalopyMods.Core.Tests
         {
             ModInfo time = Catalog.Find(ModKeys.FixedTime);
             string pause = AutoPauseModMenuRules.RowText(time, With(ModKeys.FixedTime, "18"), false);
-            Assert.StartsWith("Fixed time of day [ffb000](!)[-]: 18:00", pause);
+            Assert.StartsWith("Time of day fixed [ffb000](!)[-]: 18:00", pause);
             Assert.Contains("(next load)", pause);
             Assert.DoesNotContain("(next load)", AutoPauseModMenuRules.RowText(time, With(), true));
             ModInfo generated = Catalog.Mods.First(m => m.Applies == ModApplies.NextGeneration);

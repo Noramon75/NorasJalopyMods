@@ -4,7 +4,7 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Keep cockpit settings: the car's windows and flaps keep their state in the save.
+    // Cockpit settings are saved: the car's windows and flaps keep their state in the save.
     // The game saves neither: after loading both windows are up (WindowLogic.isOpen false) and
     // every flap (MirrorLogic: the wing mirror, the rear-view mirror, both sun visors) is in its
     // first position. The mod writes them into one key of the save at every save and sets them back
@@ -27,9 +27,9 @@ namespace NorasJalopyMods
                 if (states == null) { return; }
                 string value = QolKeepCockpitRules.Format(states);
                 ES2.Save(value, QolKeepCockpitRules.SaveKey);
-                Log(Level.Debug, "Keep cockpit settings: saved " + value);
+                Log(Level.Debug, "Cockpit settings are saved: saved " + value);
             }
-            catch (System.Exception e) { Log(Level.Error, "Keep cockpit settings: saving failed: " + e.Message); }
+            catch (System.Exception e) { Log(Level.Error, "Cockpit settings are saved: saving failed: " + e.Message); }
         }
 
         // End of MainMenuClickers.EraseSaveData (both ways to start a new game). Also with the mod
@@ -37,7 +37,7 @@ namespace NorasJalopyMods
         public static void Erase(MainMenuClickers menu)
         {
             try { if (ES2.Exists(QolKeepCockpitRules.SaveKey)) { ES2.Delete(QolKeepCockpitRules.SaveKey); } }
-            catch (System.Exception e) { Log(Level.Error, "Keep cockpit settings: deleting the key failed: " + e.Message); }
+            catch (System.Exception e) { Log(Level.Error, "Cockpit settings are saved: deleting the key failed: " + e.Message); }
         }
 
         // End of WindowLogic.Start; acts on the two windows of the player's car.
@@ -56,7 +56,7 @@ namespace NorasJalopyMods
             w.window.transform.localPosition = w.windowDownLoc;
             Transform handle = w.transform.parent;
             if (handle != null) { handle.localEulerAngles += new Vector3(0f, 0f, HandleTurnDegrees); }
-            Log(Level.Info, "Keep cockpit settings: " + name + " open");
+            Log(Level.Info, "Cockpit settings are saved: " + name + " open");
         }
 
         // End of MirrorLogic.Start; acts on the flaps of the player's car.
@@ -72,7 +72,7 @@ namespace NorasJalopyMods
             if (m.currentPos == pos) { return; }
             t.localRotation = Quaternion.Euler(m.positionRotation[pos]);
             m.currentPos = pos;
-            Log(Level.Info, "Keep cockpit settings: " + t.name + " in position " + (pos + 1));
+            Log(Level.Info, "Cockpit settings are saved: " + t.name + " in position " + (pos + 1));
         }
 
         // The key is read for every object that starts; six objects per load.
@@ -86,7 +86,7 @@ namespace NorasJalopyMods
             }
             catch (System.Exception e)
             {
-                Log(Level.Error, "Keep cockpit settings: loading failed: " + e.Message);
+                Log(Level.Error, "Cockpit settings are saved: loading failed: " + e.Message);
                 return new Dictionary<string, bool>();
             }
         }

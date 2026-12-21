@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace NorasJalopyMods.Core
 {
-    // The cockpit states of Keep cockpit settings as the save editor shows them: one switch per entry
+    // The cockpit states of Cockpit settings are saved as the save editor shows them: one switch per entry
     // of the mod's string (QolKeepCockpitRules, shared with the mod). Entries the editor does not know
     // stay in the string as they are and are not listed.
     public static class SaveCockpit

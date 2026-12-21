@@ -3,11 +3,11 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Postfix of Store.SpawnSupplies, for Shops buy every good and No illegal goods.
+    // Postfix of Store.SpawnSupplies, for Shops buy every good and Goods never banned.
     public static class StoreSpawnSupplies
     {
         // End of Store.SpawnSupplies: the shelf card "(X)" (saleSigns[0], named BannedCard in the scene
-        // data) marks the good the shop has no stock of. With Shops buy every good or No illegal goods
+        // data) marks the good the shop has no stock of. With Shops buy every good or Goods never banned
         // it is hidden.
         public static void AfterSupplies(Store store)
         {

@@ -5,7 +5,7 @@ using System.Text;
 
 namespace NorasJalopyMods.Core
 {
-    // The app's side of Own radio music: whether Windows can decode MP3, the source chosen in the app
+    // The app's side of Radio plays your own music: whether Windows can decode MP3, the source chosen in the app
     // (app.ini), and the track list written for the game (RadioList, next to mods.ini).
     public static class RadioMusic
     {

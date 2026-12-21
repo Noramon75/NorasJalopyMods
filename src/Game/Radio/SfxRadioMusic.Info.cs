@@ -5,7 +5,7 @@ namespace NorasJalopyMods
     {
         internal static readonly ModInfo Info = new ModInfo
         {
-            Key = ModKeys.RadioMusic, Name = "Own radio music", Tab = ModTab.Sound, Category = "Radio",
+            Key = ModKeys.RadioMusic, Name = "Radio plays your own music", Tab = ModTab.Sound, Category = "Radio",
             Description = "The car radio plays your own music from a playlist or a folder.",
             Options =
             {

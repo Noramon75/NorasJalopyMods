@@ -2,7 +2,7 @@
 
 Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the cockpit settings, paint, the Laika driver, the camera views, the headlights, the right wiper, Fix: Removed tyres in the save, Fix: Flickering lights option for the headlight, Fix: Original carburettor in the save, Fix: Water tank wear warning, Fix: Error with a flat battery, Fix: Error when pulling the running engine, Fix: Error when closing the bonnet without an engine, Fix: Fuel taken while pushing or with the engine off, Fix: Grip of the parked car, and Fix: Fuel leak of a broken tank. Facts are derived from the code and the scene data of game 1.0.
 
-## No engine wear or window cracks, No tyre wear, Unlimited fuel and oil, Unlimited water, Unlimited battery charge
+## Engine does not wear out, windows do not crack, Tyres do not wear out, Fuel and oil do not deplete, Water does not deplete, Battery does not run down
 
 Source: `src/Game/Car/CheatNoWearAndDrain.cs`, `src/Game/Car/CheatNoWearAndDrain.Patch.cs (the sites and their categories)`; the shared hook is `src/Game/Shared/Hooks/WearSites.cs`.
 
@@ -12,38 +12,38 @@ The mod is split by what is kept, using the sites and their categories (`src/Gam
 
 | Mod | Category | What wears or drains (game 1.0 code) | Sites |
 |---|---|---|---|
-| No engine wear or window cracks | Parts | engine block, carburettor, air filter: driving wear in their `…DurabilityLossCalc` (also while reversing); collisions in `CarCollisions.ApplyDamage` for engine block, air filter, carburettor, fuel tank, water tank, ignition coil, and battery (the battery's condition, not its charge). Fuel tank, water tank, ignition coil, and battery wear only in collisions. A collision also lowers the car's total condition `CarPerformance.carCondition` directly in `CarCollisions.OnCollisionEnter`: the window cracks show `1 − carCondition / carDurability` (`CarLogic.CarDamageUp`, six `glassdamage` overlays), so without this site a crash cracked the windows although no part lost condition. The cracks are not saved; the game recomputes them from the parts' conditions after loading, fitting, or repairing a part, so cracks of parts worn before the mod stay until those parts are repaired. | 14 |
-| No tyre wear | Tyres | `TyreDurabilityLossCalc`, skidding, potholes | 45 |
-| Unlimited fuel and oil | FuelAndOil | fuel use, the fuel-oil mix, fuel leaks | 13 |
-| Unlimited water | Water | the water tank: washer spray (`CarLogic.WaterSpray`) and leaks; the game has no radiator or coolant | 2 |
-| Unlimited battery charge | Battery | battery charge: radio, wipers, lights, ceiling light with the engine off, horn, cranking | 10 |
+| Engine does not wear out, windows do not crack | Parts | engine block, carburettor, air filter: driving wear in their `…DurabilityLossCalc` (also while reversing); collisions in `CarCollisions.ApplyDamage` for engine block, air filter, carburettor, fuel tank, water tank, ignition coil, and battery (the battery's condition, not its charge). Fuel tank, water tank, ignition coil, and battery wear only in collisions. A collision also lowers the car's total condition `CarPerformance.carCondition` directly in `CarCollisions.OnCollisionEnter`: the window cracks show `1 − carCondition / carDurability` (`CarLogic.CarDamageUp`, six `glassdamage` overlays), so without this site a crash cracked the windows although no part lost condition. The cracks are not saved; the game recomputes them from the parts' conditions after loading, fitting, or repairing a part, so cracks of parts worn before the mod stay until those parts are repaired. | 14 |
+| Tyres do not wear out | Tyres | `TyreDurabilityLossCalc`, skidding, potholes | 45 |
+| Fuel and oil do not deplete | FuelAndOil | fuel use, the fuel-oil mix, fuel leaks | 13 |
+| Water does not deplete | Water | the water tank: washer spray (`CarLogic.WaterSpray`) and leaks; the game has no radiator or coolant | 2 |
+| Battery does not run down | Battery | battery charge: radio, wipers, lights, ceiling light with the engine off, horn, cranking | 10 |
 
-The quality-of-life mod "No battery drain while the engine runs" uses the battery sites too and cannot be combined with Unlimited battery charge. Not covered: `Shop.ReturnAllToShelf` subtracts the fuel used during a shop's test drive (left as it is).
+The quality-of-life mod "Battery does not drain while the engine runs" uses the battery sites too and cannot be combined with Battery does not run down. Not covered: `Shop.ReturnAllToShelf` subtracts the fuel used during a shop's test drive (left as it is).
 
 ### What it does not touch
 
 All the sites store into `EngineComponent` consumption fields only: `condition`, `charge`, `currentFuelAmount`, `fuelMix`, `fuelTillOilDown`, and `currentWaterCharges`. The day-night clock is `DNC_DayNight` in `Assembly-CSharp.dll`, which the patcher does not change. In game 1.0 the clock stops at 7:30 in the morning (`isMorning`, `isPaused`) until a new route is started (`RouteGenerator.SetWeather`) or a border gate opens (`BorderLogic.OpenGate`); the day counter grows when the player sleeps (`BedLogic`) or the running clock passes midnight.
 
-## No battery drain while the engine runs
+## Battery does not drain while the engine runs
 
 Source: `src/Game/Car/QolBatteryWhileEngineRuns.cs`, `src/Game/Car/QolBatteryWhileEngineRuns.Info.cs`.
 
-- Battery: the charge drains with the engine off through radio, wipers, lights, and ceiling light (`CarLogic.Update`, 0.025 per second each) and while cranking (`IgnitionLogic.Update`); the horn drains always (`CarHorn.Update`). Nothing charges the battery. No battery drain while the engine runs therefore stops the horn drain while the engine runs; it is not combinable with Unlimited battery charge, which stops every drain.
+- Battery: the charge drains with the engine off through radio, wipers, lights, and ceiling light (`CarLogic.Update`, 0.025 per second each) and while cranking (`IgnitionLogic.Update`); the horn drains always (`CarHorn.Update`). Nothing charges the battery. Battery does not drain while the engine runs therefore stops the horn drain while the engine runs; it is not combinable with Battery does not run down, which stops every drain.
 
 ## Horn never breaks
 
 Source: `src/Game/Car/QolHornNeverBreaks.cs`, `src/Game/Car/QolHornNeverBreaks.Info.cs`, `src/Game/Car/QolHornNeverBreaks.Patch.cs`.
 
 - Game 1.0: `CarHorn.Update` adds the frame time to `timeOn` while the horn sounds; at 15 seconds it calls `BreakHorn`, which sets `isDead` (from then on `Trigger` plays only `hornDeadAudio`) and sends `HornDead` to the Steam object, which unlocks the achievement "Hear me Roar" ("Use the horn till it burns out"). `isDead` is not saved: a broken horn works again after the next load.
-- The mod: the constant 15 of that check goes through `QolHornNeverBreaks.BreakSeconds`, which returns infinity while the mod is on, so `BreakHorn` is never called and the horn sounds as long as it is held. Off, it returns the 15 unchanged. The horn's battery drain stays (No battery drain while the engine runs and Unlimited battery charge cover it). Red trophy: the mod prevents "Hear me Roar".
+- The mod: the constant 15 of that check goes through `QolHornNeverBreaks.BreakSeconds`, which returns infinity while the mod is on, so `BreakHorn` is never called and the horn sounds as long as it is held. Off, it returns the 15 unchanged. The horn's battery drain stays (Battery does not drain while the engine runs and Battery does not run down cover it). Red trophy: the mod prevents "Hear me Roar".
 
-## Repaired headlights
+## Headlights repaired
 
 Source: `src/Game/Car/QolHeadlightRepair.cs`, `src/Game/Car/QolHeadlightRepair.Rules.cs`, `src/Game/Car/QolHeadlightRepair.Info.cs`, `src/Game/Car/QolHeadlightRepair.Patch.cs`.
 
 - Game 1.0: both headlight lenses (`CarLogic.frontLHeadlight` and `frontRHeadlight`, mesh `FR_HeadLight_001`) get the glowing material `Glass_LightOn` when the headlights, the hazard lights, or an indicator switch them on. The object that holds the four light sources (`FR_LightCap`, the parent of `LFlight`, `RFLight`, `LRLight`, `RRLight`) also has a mesh of its own: a half-transparent glass cap (`TestMat_Glass_Diamond`) in front of the left lens only, so the left headlight looks grey while the right one glows.
 - Each switch-on (`CarLogic.HeadLightOn`) also flickers the right front light for a random 0 to 4 s ([Fix: Flickering lights option for the headlight](#fix-flickering-lights-option-for-the-headlight)).
-- The mod: a component on the car (`HeadlightRepairer`, started from `SceneStart`, before the Mini Laika copies the car) hides the cap's renderer while the mod is on and shows it again when it is switched off; the light sources below it stay. Both lenses then look alike, and the game's lights as well as the indicators of [Extra key bindings](controls.md#indicators) still light each lens on its own side.
+- The mod: a component on the car (`HeadlightRepairer`, started from `SceneStart`, before the Mini Laika copies the car) hides the cap's renderer while the mod is on and shows it again when it is switched off; the light sources below it stay. Both lenses then look alike, and the game's lights as well as the indicators of [Key bindings extended](controls.md#indicators) still light each lens on its own side.
 - The flicker: in `CarLogic.FlickerLight`, the value of `randomizer` (0 switches the light off) goes through `QolHeadlightRepair.Flicker`, which returns 1 while the mod is on, so the light comes on once and stays on, whatever the game's option against flickering lights says. The game still draws its random numbers.
 
 ## Wiper never sticks
@@ -61,7 +61,7 @@ Source: `src/Game/Car/FixFuelWeight.cs`, `FixFuelWeight.Info.cs`, `FixFuelWeight
 - With the fix the weight is subtracted instead: the constant 0.0125 goes through `FixFuelWeight.WeightFactor`, which gives -0.0125 while the mod is on. With stock parts the car goes about 7 % less far on a litre, with 100 kg of cargo about 12 % less than without the fix.
 - The game works R out at a load and whenever parts, fuel, or cargo change (`UpdateFuelEconomy`), so a change of the switch in a running game takes effect then.
 
-## Realistic oil
+## Oil behaves more realistically
 
 Source: `src/Game/Car/QolRealisticOil.cs`, `.Rules.cs`, `.Info.cs`, `.Patch.cs`. QoL > Car, switch `RealisticOil`.
 
@@ -72,7 +72,7 @@ Source: `src/Game/Car/QolRealisticOil.cs`, `.Rules.cs`, `.Info.cs`, `.Patch.cs`.
 
 ## Car never dirty
 
-Source: `src/Game/Car/CheatCarNeverDirty.cs`, `src/Game/Car/CheatCarNeverDirty.Patch.cs`. The sponge mods are in [items.md](items.md#unlimited-sponge-super-cleaner).
+Source: `src/Game/Car/CheatCarNeverDirty.cs`, `src/Game/Car/CheatCarNeverDirty.Patch.cs`. The sponge mods are in [items.md](items.md#sponge-never-gets-dry-sponge-cleans-with-one-wipe).
 
 - Dirt is the alpha of overlay objects on the car (`CarLogic`): 10 body parts, 3 layers of the front window, 4 further windows, and the 4 wheels.
 - It rises in three places:
@@ -82,7 +82,7 @@ Source: `src/Game/Car/CheatCarNeverDirty.cs`, `src/Game/Car/CheatCarNeverDirty.P
 - Rain washes the car slowly in `CarLogic.Update`.
 - Car never dirty sets the rates to 0, skips the puddle methods, and loads every dirt level as 0, so the car is clean after loading and the next save stores it clean. A tyre fitted from storage keeps the dirt it has.
 
-## No particles from the car
+## Car particles removed
 
 Source: `src/Game/Car/GfxNoCarParticles.cs`, `src/Game/Car/GfxNoCarParticles.Patch.cs`. A Graphics mod: it changes only what is drawn.
 
@@ -99,11 +99,11 @@ The odometer mods are made for the odometer, as the project rules require; with 
 - `CarControleScript.CalculateOdometer` adds the distance the car moved each frame (while the wheels turn) to the float `totalDistance`; `CarLogic.UpdateOdometer` shows `Round(totalDistance / 32)`, checked every 32 units. The value is saved as `odometerTotalDistance`.
 - A route segment is about 1000 units, which the map shows as 70 km and the odometer counts as about 31 km plus the bends (a 210 km route added about 120 km).
 
-### Map distance on odometer
+### Odometer count improved
 
 Source: `src/Game/Car/QolOdometerMapKm.cs`, `src/Game/Car/QolOdometerMapKm.Patch.cs`.
 
-- Map distance on odometer divides by 22 instead of 32, so a route adds about its map distance (22 game units per map km, measured on a route of 350 map km); roads are not straight and segments differ, so it stays an estimate. The saved distance stays the real one, so the mod can be switched off again; it makes the driving achievements come sooner. The odometer still steps by 1, so the exact 999,999 of the achievement "It's a Classic" is not skipped.
+- Odometer count improved divides by 22 instead of 32, so a route adds about its map distance (22 game units per map km, measured on a route of 350 map km); roads are not straight and segments differ, so it stays an estimate. The saved distance stays the real one, so the mod can be switched off again; it makes the driving achievements come sooner. The odometer still steps by 1, so the exact 999,999 of the achievement "It's a Classic" is not skipped.
 
 ### Fix: Odometer
 
@@ -111,7 +111,7 @@ Source: `src/Game/Car/FixOdometer.cs`, `src/Game/Car/FixOdometer.Patch.cs`.
 
 - A float keeps 24 bits: above 8,388,608 units (262,144 on the odometer) a frame step below half a unit is lost, above 16,777,216 (524,288) a step below one unit, so at normal frame rates the odometer stops and 999,999 is out of reach. Odometer fix keeps the sum in a double (`FixOdometer.Add`) and writes it into the game's float, which is saved as before; after loading, the double starts from the saved float (at most two units lost per load).
 
-## Automatic ignition
+## Engine starts when accelerating
 
 Source: `src/Game/Car/QolAutoIgnition.cs`, `src/Game/Car/QolAutoIgnition.Patch.cs`. It is built from the decompiled code of game 1.0.
 
@@ -122,29 +122,29 @@ The ignition in game 1.0 (`IgnitionLogic`):
 - Letting go before the start turns the key back. After a failed start the player must click again.
 - Driving mode (`RigidbodyController.driving`) needs the engine: the steering wheel (`WheelLogic.Trigger`) and the handbrake lever (`HandbrakeLogic.Trigger`) call `CarLogic.DrivingGo` only while `CarLogic.engineOn` is set. The engine goes off only through `TurnBack`, which calls `DrivingStop`. So with the engine off the player is never in driving mode, and the accelerate and reverse keys do nothing in the driver's seat.
 
-With Automatic ignition on:
+With Engine starts when accelerating on:
 
-- In the driver's seat, with the key inserted and the engine off, pressing a key bound to accelerate or reverse (`assignedInputStrings[8]` to `[11]`, W and S by default) sends the ignition its `Trigger`, like a click. While that key is held, the ignition's hold, release, and "cursor on the key" checks count it as the held mouse button. These are the same hooks Extra key bindings uses for its ignition key (`QolExtraButtons.IgnitionHeld`, `IgnitionReleased`, `IgnitionHovered`); they act for this mod also while Extra key bindings is off. Battery, fuel, parts, the hold time, and the sounds stay the game's.
+- In the driver's seat, with the key inserted and the engine off, pressing a key bound to accelerate or reverse (`assignedInputStrings[8]` to `[11]`, W and S by default) sends the ignition its `Trigger`, like a click. While that key is held, the ignition's hold, release, and "cursor on the key" checks count it as the held mouse button. These are the same hooks Key bindings extended uses for its ignition key (`QolExtraButtons.IgnitionHeld`, `IgnitionReleased`, `IgnitionHovered`); they act for this mod also while Key bindings extended is off. Battery, fuel, parts, the hold time, and the sounds stay the game's.
 - Letting go stops cranking and turns the key back, as with the mouse. Because the key reaches position 1 only a frame after `Trigger`, a short tap would end before the game's release check could see it and leave the key turned; the mod therefore reports "released" on every frame of its start while no such key is held. A failed start is not repeated while the key is held; a new press starts a new attempt.
-- Once the engine runs with the key still held, the mod sends the steering wheel its `Trigger`, so the car drives off at once. The wheel's click then does what it always does: `CarLogic.DrivingGo` releases the handbrake (lever animation and sound), lets the camera follow the car, hides the exit sign, sets driving mode, lets the uncle react as to a handbrake release, and takes a car jack under the car out. The mods that hook `DrivingGo` act as well: Close boot and bonnet and Close doors when driving off close them. It is skipped while the handbrake lever is not at its applied position (the wheel's click would stop driving then), with `preventHandBrake`, and at the border (`Director.isSatAtBorder`), where the wheel plays its error sound.
-- Nothing happens when the engine already runs, the key is not inserted (an `ObjectPickup` under the key's drop-off point, as `QolExtraButtons.KeyChild` tests), hand slot 1 holds an item, the ignition is busy (key not at position 0), or `preventIgnition` is set. Insert the key when getting in puts the key in when the player sits down, so the first press can start the engine.
-- With debug messages on, the lines start with `Automatic ignition:`: `turning the key`, `engine started`, `driving mode on`, `the engine did not start`, `start attempt ended, key released`, `the ignition did not react` (no turn within 1 s), and the reasons for doing nothing: `not in the driver's seat`, `the engine is running` (seated, not driving), `the ignition is busy`, `the ignition is blocked (border)`, `no key inserted`, `hand not empty`, `driving mode not entered (…)`.
+- Once the engine runs with the key still held, the mod sends the steering wheel its `Trigger`, so the car drives off at once. The wheel's click then does what it always does: `CarLogic.DrivingGo` releases the handbrake (lever animation and sound), lets the camera follow the car, hides the exit sign, sets driving mode, lets the uncle react as to a handbrake release, and takes a car jack under the car out. The mods that hook `DrivingGo` act as well: Close boot and bonnet and Doors close when driving off close them. It is skipped while the handbrake lever is not at its applied position (the wheel's click would stop driving then), with `preventHandBrake`, and at the border (`Director.isSatAtBorder`), where the wheel plays its error sound.
+- Nothing happens when the engine already runs, the key is not inserted (an `ObjectPickup` under the key's drop-off point, as `QolExtraButtons.KeyChild` tests), hand slot 1 holds an item, the ignition is busy (key not at position 0), or `preventIgnition` is set. Key inserted when getting in puts the key in when the player sits down, so the first press can start the engine.
+- With debug messages on, the lines start with `Engine starts when accelerating:`: `turning the key`, `engine started`, `driving mode on`, `the engine did not start`, `start attempt ended, key released`, `the ignition did not react` (no turn within 1 s), and the reasons for doing nothing: `not in the driver's seat`, `the engine is running` (seated, not driving), `the ignition is busy`, `the ignition is blocked (border)`, `no key inserted`, `hand not empty`, `driving mode not entered (…)`.
 - Gamepads are not covered: the mod reads only the keyboard keys of the game's binding, not the gamepad's axes.
-- Implementation: `src/Game/Car/QolAutoIgnition.cs` (the wheel's click and its checks in `src/Game/Shared/Lookups/SteeringWheel.cs`, shared with Drive on after border control), a prefix `QolAutoIgnition.Tick(this)` in `IgnitionLogic.Update`. It changes no speed, odometer, achievement, or route logic; the car drives with the game's own torque.
+- Implementation: `src/Game/Car/QolAutoIgnition.cs` (the wheel's click and its checks in `src/Game/Shared/Lookups/SteeringWheel.cs`, shared with Handbrake released after border control), a prefix `QolAutoIgnition.Tick(this)` in `IgnitionLogic.Update`. It changes no speed, odometer, achievement, or route logic; the car drives with the game's own torque.
 
-## Close boot and bonnet when driving off, Close doors when driving off
+## Boot and bonnet close when driving off, Doors close when driving off
 
 Source: `src/Game/Car/QolCloseBootAndBonnet.cs`, `src/Game/Car/QolCloseDoors.cs`, `src/Game/Car/HelperCloseDoor.cs` with their `.Info.cs` files; the shared hook is `src/Game/Shared/Hooks/CarDrivingGo.cs`.
 
-- Driving off: the handbrake lever (`HandbrakeLogic.Trigger`) and the handbrake key (`WheelLogic.Trigger`) both end in `CarLogic.DrivingGo`. Close boot and bonnet and Close doors when driving off send `Trigger` to the parts there (`SendMessage`, as the game closes the boot at the border). `Trigger` is a coroutine that toggles, so it is sent only to a part that is open: `DoorLogic.open`, and `BonnetLogic.open`, which is private and read by reflection (a closed but popped bonnet is opened by `Trigger`). Locked doors (`isLocked`) only rattle and are skipped; the passenger's door may be missing before the replacement door is fitted. The closing coroutines also fold the tool rack in the boot and the water tank lid under the bonnet. Works in game.
+- Driving off: the handbrake lever (`HandbrakeLogic.Trigger`) and the handbrake key (`WheelLogic.Trigger`) both end in `CarLogic.DrivingGo`. Close boot and bonnet and Doors close when driving off send `Trigger` to the parts there (`SendMessage`, as the game closes the boot at the border). `Trigger` is a coroutine that toggles, so it is sent only to a part that is open: `DoorLogic.open`, and `BonnetLogic.open`, which is private and read by reflection (a closed but popped bonnet is opened by `Trigger`). Locked doors (`isLocked`) only rattle and are skipped; the passenger's door may be missing before the replacement door is fitted. The closing coroutines also fold the tool rack in the boot and the water tank lid under the bonnet. Works in game.
 
-## Insert the key when getting in
+## Key inserted when getting in
 
 Source: `src/Game/Car/QolInsertKey.cs`, `src/Game/Car/QolInsertKey.Patch.cs`.
 
-- Getting in: `SeatLogic.Trigger` (the click on the driver's seat) first runs `DragRigidbody.DropAllItems`, which throws everything out of the hands except a car key in slot 1, then seats the player. Insert the key when getting in is a postfix there and moves the car key (the pick-up named `CarKey`, `objectID` 0) into the ignition from the hand or from the sun visor: the visor (`Frame/L_Sunguard/L_Door_001`, `MirrorLogic`) holds it in its child `CarKey Holder` and keeps it in `MirrorLogic.keyHolder`, which picking the key up clears (`ObjectPickup`); the mod clears it too. The ignition's holder is the drop-off point `IgnitionLogic` tests, `transform.parent.GetChild(1)` ([controls.md](controls.md)). The mod clears the hand slot and sets the end state of `ObjectPickup.DropOffSecure` directly: layers `Default`, parent the ignition holder at its `posAdjust`/`rotAdjust`, `targetDropOff` and the holder's `targetObject` set, the holder's `DropOff` message (occupied, collider off, `placedAt`), `AllowFunctionality`. Sending the key the `DropOff` message instead made its 0.2 s iTween fail on every physics step (`NullReferenceException` in `iTween.ApplyMoveToTargets`), so it stayed in the hand. A key already in the ignition, or neither in the hand nor at the visor, is left alone (with debug messages the log says where it is). The ignition is not triggered, so the engine does not start.
+- Getting in: `SeatLogic.Trigger` (the click on the driver's seat) first runs `DragRigidbody.DropAllItems`, which throws everything out of the hands except a car key in slot 1, then seats the player. Key inserted when getting in is a postfix there and moves the car key (the pick-up named `CarKey`, `objectID` 0) into the ignition from the hand or from the sun visor: the visor (`Frame/L_Sunguard/L_Door_001`, `MirrorLogic`) holds it in its child `CarKey Holder` and keeps it in `MirrorLogic.keyHolder`, which picking the key up clears (`ObjectPickup`); the mod clears it too. The ignition's holder is the drop-off point `IgnitionLogic` tests, `transform.parent.GetChild(1)` ([controls.md](controls.md)). The mod clears the hand slot and sets the end state of `ObjectPickup.DropOffSecure` directly: layers `Default`, parent the ignition holder at its `posAdjust`/`rotAdjust`, `targetDropOff` and the holder's `targetObject` set, the holder's `DropOff` message (occupied, collider off, `placedAt`), `AllowFunctionality`. Sending the key the `DropOff` message instead made its 0.2 s iTween fail on every physics step (`NullReferenceException` in `iTween.ApplyMoveToTargets`), so it stayed in the hand. A key already in the ignition, or neither in the hand nor at the visor, is left alone (with debug messages the log says where it is). The ignition is not triggered, so the engine does not start.
 
-## Keep cockpit settings
+## Cockpit settings are saved
 
 Source: `src/Game/Car/QolKeepCockpit.cs`, `src/Game/Car/QolKeepCockpit.Rules.cs`, `src/Game/Car/QolKeepCockpit.Patch.cs`.
 
@@ -153,11 +153,11 @@ Source: `src/Game/Car/QolKeepCockpit.cs`, `src/Game/Car/QolKeepCockpit.Rules.cs`
 - Saving: at the end of `mainMenu.SaveData` (every save) the mod writes one string to the save key `norasCockpit`: `name=1` or `name=0` per window (`window.driver`, `window.passenger`) and per `MirrorLogic` under the car (`mirror.` plus the name of the flap's object, `currentPos` 1 or 0). The flaps are `WingMirror`, `RV_Mirror_001`, `L_Sunguard`, and `R_Sunguard`. The save editor shows each state on its "Mod values" tab ([save-editor.md](../save-editor.md)). With the mod off the key stays as it was. `MainMenuClickers.EraseSaveData` (a new game) deletes the key, also with the mod off.
 - Loading: at the end of `WindowLogic.Start` an open window is set as `WindowLogic.Trigger` leaves it (`isOpen`, window position, handle turn); at the end of `MirrorLogic.Start` a flap of the car gets its saved position (`positionRotation`, `currentPos`). Both without animation and sound.
 
-## Paint the whole car
+## Paint covers the whole car
 
 Source: `src/Game/Car/QolPaintWholeCar.cs`, `src/Game/Car/QolPaintWholeCar.Patch.cs`.
 
-- Paint: `PaintCan.Update` writes the sprayed part's `material.color` and `_SpecColor` (metallic cans only `_SpecColor`) every painting frame, plus those of the targets of its `paintCanRelay`. Paint the whole car copies the result to the part's group, right after `ammo` is reduced (ammo use unchanged). Outside: the car object and its relay targets (frame), and the meshes of bonnet, boot lid, both doors (the parents of `bonnetObj`, `bootLid`, `leftDoor`, `rightDoor`), roof, and both headlights. Interior: floor (`carInterior`), `lDoorInterior`, `rDoorInterior`, `trunkInterior`. The groups follow the paint parts of the save code, so the saved colours are uniform too. The headlights are saved as paint parts of their own; their only material is the custom paint `Trabbi_CustomPaintLHLight`/`RHLight` on the housing mesh (`FR_HeadLight_005`, scene data), the glass and the light colour are not painted, so they count as body parts (the frame yes, not the glass). Works in game, headlight housings included.
+- Paint: `PaintCan.Update` writes the sprayed part's `material.color` and `_SpecColor` (metallic cans only `_SpecColor`) every painting frame, plus those of the targets of its `paintCanRelay`. Paint covers the whole car copies the result to the part's group, right after `ammo` is reduced (ammo use unchanged). Outside: the car object and its relay targets (frame), and the meshes of bonnet, boot lid, both doors (the parents of `bonnetObj`, `bootLid`, `leftDoor`, `rightDoor`), roof, and both headlights. Interior: floor (`carInterior`), `lDoorInterior`, `rDoorInterior`, `trunkInterior`. The groups follow the paint parts of the save code, so the saved colours are uniform too. The headlights are saved as paint parts of their own; their only material is the custom paint `Trabbi_CustomPaintLHLight`/`RHLight` on the housing mesh (`FR_HeadLight_005`, scene data), the glass and the light colour are not painted, so they count as body parts (the frame yes, not the glass). Works in game, headlight housings included.
 
 ## Laika driver
 
@@ -237,7 +237,7 @@ Game behavior behind the mod Fix: Flickering lights option for the headlight (`F
 
 - The game's option to prevent flickering lights (options book, `MainMenuBook.preventFlickeringLights`) is saved as `preventFlickeringLights`; the street lights (`StreetLight.FlickerLight`) read that key.
 - Each time the headlights are switched on (`CarLogic.HeadLightOn`), the right front headlight (`lightFrontRHeadlight`) flickers for a random 0 to 4 s (`CarLogic.FlickerLight`, a random on or off every `flickerSpeed` 0.07 s). That coroutine reads the key `preventFlickerLight`, which is never saved, so the headlight flickers with the option on as with it off (debug console `obj watch RFLight Light enabled` counts the changes).
-- With the fix the coroutine reads `preventFlickeringLights` (`FixFlickerOption.Key` after both strings), so with the option on the headlight comes on once and stays on (one change). [Repaired headlights](#repaired-headlights) stops the flicker without the option.
+- With the fix the coroutine reads `preventFlickeringLights` (`FixFlickerOption.Key` after both strings), so with the option on the headlight comes on once and stays on (one change). [Headlights repaired](#headlights-repaired) stops the flicker without the option.
 
 ## Fix: Original carburettor in the save
 

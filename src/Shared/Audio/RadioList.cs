@@ -5,7 +5,7 @@ using System.Text;
 
 namespace NorasJalopyMods
 {
-    // The radio's track list as the app writes it for the game (Own radio music): radio.m3u8 next to
+    // The radio's track list as the app writes it for the game (Radio plays your own music): radio.m3u8 next to
     // mods.ini, UTF-8, one absolute file path per line, lines starting with '#' are comments. The app
     // builds it at Apply from the chosen playlist (any supported format) or folder; the game reads
     // only this file, so the source cannot change in the game.
@@ -28,7 +28,7 @@ namespace NorasJalopyMods
 
         public static string Format(IEnumerable<string> paths)
         {
-            var sb = new StringBuilder("#EXTM3U\r\n# Noras Jalopy Mods: tracks of Own radio music, written by NorasJalopyMods.exe at Apply.\r\n");
+            var sb = new StringBuilder("#EXTM3U\r\n# Noras Jalopy Mods: tracks of Radio plays your own music, written by NorasJalopyMods.exe at Apply.\r\n");
             foreach (string p in paths) { sb.Append(p).Append("\r\n"); }
             return sb.ToString();
         }

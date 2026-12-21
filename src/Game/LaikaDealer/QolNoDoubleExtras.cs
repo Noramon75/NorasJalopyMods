@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // Can't buy extras twice (HelperLaikaCatalogue, hook CataloguePage). docs/game/laika-dealer.md.
+    // Extras cannot be bought twice (HelperLaikaCatalogue, hook CataloguePage). docs/game/laika-dealer.md.
     public static class QolNoDoubleExtras
     {
         static readonly ModSwitch noTwice = new ModSwitch(ModKeys.NoDoubleExtras);

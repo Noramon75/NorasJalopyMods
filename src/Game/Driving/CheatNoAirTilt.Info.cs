@@ -5,7 +5,7 @@ namespace NorasJalopyMods
     {
         internal static readonly ModInfo Info = new ModInfo
         {
-            Key = ModKeys.NoAirTilt, Name = "No tilt in mid-air", Tab = ModTab.Cheats, Category = "Driving",
+            Key = ModKeys.NoAirTilt, Name = "Car does not tilt in mid-air", Tab = ModTab.Cheats, Category = "Driving",
             Description = "While no wheel touches the ground, the car cannot pitch or roll any further: it keeps the tilt of the take-off and does not tumble.",
             Applies = ModApplies.NextScene,
         };

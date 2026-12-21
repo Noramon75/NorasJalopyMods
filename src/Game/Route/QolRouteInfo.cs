@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // Route info: names the route that Automatic route selection chose (QolAutoRoute.ChooseRoute).
+    // Route info: names the route that Route selected automatically chose (QolAutoRoute.ChooseRoute).
     public static class QolRouteInfo
     {
         // Route info: a white text for 6 seconds naming the route that was just

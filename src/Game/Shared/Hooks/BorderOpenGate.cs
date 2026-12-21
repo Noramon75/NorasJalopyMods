@@ -3,7 +3,7 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Prefix of BorderLogic.OpenGate: Automatic route selection and World info.
+    // Prefix of BorderLogic.OpenGate: Route selected automatically and World info.
     public static class BorderOpenGate
     {
         // Start of BorderLogic.OpenGate: without a selected route the first one on the map is chosen,

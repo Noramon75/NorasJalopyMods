@@ -3,7 +3,7 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // High acceleration (cheat): multiplies the game's torque forwards and in reverse by the chosen
+    // Acceleration boosted (cheat): multiplies the game's torque forwards and in reverse by the chosen
     // factor (HelperSlopeBoost), and the force of pushing the car by hand (PushPower).
     public static class CheatHighAcceleration
     {
@@ -24,7 +24,7 @@ namespace NorasJalopyMods
 
         internal static bool Active { get { return Factor > 1f; } }
 
-        // High acceleration: the game sets positive torque only below its speed limit and negative
+        // Acceleration boosted: the game sets positive torque only below its speed limit and negative
         // torque only above its reverse limit (WheelScriptPC.TorqueControle: topSpeed,
         // maxReverseSpeed), so neither top speed changes and the engine sound table is not overrun
         // (an uphill assist without a limit would overrun it).
@@ -43,21 +43,21 @@ namespace NorasJalopyMods
                 Rigidbody body = collider == null ? null : collider.attachedRigidbody;
                 CarControleScript car = body == null ? null : body.transform.root.GetComponent(typeof(CarControleScript)) as CarControleScript;
                 if (car == null || car.currentSpeed > 0.5f) { return 0f; }
-                if (!reverseShown) { reverseShown = true; Log(Level.Info, "High acceleration: reverse torque x" + Factor); }
+                if (!reverseShown) { reverseShown = true; Log(Level.Info, "Acceleration boosted: reverse torque x" + Factor); }
                 return extra;
             }
-            if (!forwardShown) { forwardShown = true; Log(Level.Info, "High acceleration: torque x" + Factor); }
+            if (!forwardShown) { forwardShown = true; Log(Level.Info, "Acceleration boosted: torque x" + Factor); }
             return extra;
         }
 
         // Prefix of DragRigidbody.Start: a click on the car pushes it with
-        // AddForce(forward * pushPower) (DragRigidbody.Update); with High acceleration the force is
+        // AddForce(forward * pushPower) (DragRigidbody.Update); with Acceleration boosted the force is
         // as many times stronger as the torque.
         public static void PushPower(DragRigidbody hands)
         {
             if (!Active || (object)hands == null) { return; }
             hands.pushPower *= Factor;
-            Log(Level.Trace, "High acceleration: push force " + hands.pushPower);
+            Log(Level.Trace, "Acceleration boosted: push force " + hands.pushPower);
         }
     }
 }

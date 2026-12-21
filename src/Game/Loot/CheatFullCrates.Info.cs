@@ -5,7 +5,7 @@ namespace NorasJalopyMods
     {
         internal static readonly ModInfo Info = new ModInfo
         {
-            Key = ModKeys.FullCrates, Name = "Fully stocked crates", Tab = ModTab.Cheats, Category = "Loot",
+            Key = ModKeys.FullCrates, Name = "Crates always full", Tab = ModTab.Cheats, Category = "Loot",
             Description = "Boxes and crates along the road are always filled with goods to the top.",
             Applies = ModApplies.NextGeneration,
         };

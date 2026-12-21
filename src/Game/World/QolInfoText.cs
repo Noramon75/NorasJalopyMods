@@ -126,7 +126,7 @@ namespace NorasJalopyMods
         // Searching the scene for these types costs about 100 ms with all four (game 1.0, a town
         // scene of about 7000 objects), so it is pushed, not polled: the baseline is taken when a
         // route is locked (BeforeLock, a prefix on MapRelay.LockMap, which every way of choosing a
-        // route runs: the travel book, Automatic route selection, the debug console), and the leg is
+        // route runs: the travel book, Route selected automatically, the debug console), and the leg is
         // counted at a few moments after its spawn (CountAt), not at every refresh. Region and
         // economy are only fields of the RouteGenerator and are read at every refresh.
         static readonly float[] CountAt = { 1f, 3f, CountWindow };

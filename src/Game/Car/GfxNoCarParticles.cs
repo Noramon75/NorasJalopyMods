@@ -3,7 +3,7 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // No particles from the car (key NoCarParticles): the clouds the player's car makes are not drawn.
+    // Car particles removed (key NoCarParticles): the clouds the player's car makes are not drawn.
     // - Dust and grass: SkiddingScript.Update starts the mud smoke of a wheel on dirt roads and the
     //   grass smoke on grass with ParticleSystem.Play(); the patch calls Play here instead.
     // - Tyre smoke: the white clouds when a wheel skids (braking, spinning) come from the legacy
@@ -20,7 +20,7 @@ namespace NorasJalopyMods
         public static void Play(ParticleSystem ps)
         {
             if (!on.On) { ps.Play(); return; }
-            Log(Level.Trace, "No particles from the car: dust or grass smoke left out");
+            Log(Level.Trace, "Car particles removed: dust or grass smoke left out");
         }
 
         // From SceneStart.Attach (start of RouteGenerator.Start).
@@ -37,7 +37,7 @@ namespace NorasJalopyMods
                 off += Hide(skid.skidSmoke) + Hide(skid.skidWetSmoke);
             }
             off += Hide(car.exhaust);
-            Log(Level.Info, "No particles from the car: " + off + " tyre smoke and exhaust renderers off");
+            Log(Level.Info, "Car particles removed: " + off + " tyre smoke and exhaust renderers off");
         }
 
         static int Hide(GameObject go)

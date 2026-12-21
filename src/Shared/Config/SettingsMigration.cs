@@ -11,7 +11,7 @@ namespace NorasJalopyMods
         // Keys renamed since an earlier version: old key, current key.
         internal static readonly string[,] RenamedKeys =
         {
-            // No dust clouds became No particles from the car when it took in tyre smoke and exhaust.
+            // No dust clouds became Car particles removed when it took in tyre smoke and exhaust.
             { "NoDustClouds", ModKeys.NoCarParticles },
             // Always room 1A became Motel room with a choice of the room.
             { "MotelRoom1A", ModKeys.MotelRoom },
@@ -22,7 +22,7 @@ namespace NorasJalopyMods
         // Values of a switch that became a mod with options: key, old value (case-insensitive), current value.
         internal static readonly string[,] MappedValues =
         {
-            // Automatic route selection became a three-way switch; on chose routes both ways.
+            // Route selected automatically became a three-way switch; on chose routes both ways.
             { ModKeys.AutoRoute, "1", QolAutoRouteInfo.Both },
             { ModKeys.AutoRoute, "true", QolAutoRouteInfo.Both },
             { ModKeys.AutoRoute, "0", "game" },
@@ -32,7 +32,7 @@ namespace NorasJalopyMods
             { ModKeys.MotelRoom, "true", "1a" },
             { ModKeys.MotelRoom, "0", "game" },
             { ModKeys.MotelRoom, "false", "game" },
-            // High acceleration: on meant three times the torque.
+            // Acceleration boosted: on meant three times the torque.
             { ModKeys.HighAcceleration, "1", CheatHighAccelerationRules.Default },
             { ModKeys.HighAcceleration, "true", CheatHighAccelerationRules.Default },
             { ModKeys.HighAcceleration, "0", "game" },

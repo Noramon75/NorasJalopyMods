@@ -552,7 +552,7 @@ namespace NorasJalopyMods
         static readonly System.Collections.Generic.List<Behaviour> camLooks = new System.Collections.Generic.List<Behaviour>();
 
         // dialogs <seconds> | dialogs off: finished dialog lines continue after that many seconds
-        // (Auto dialogs, whether or not the mod is on), so tests do not wait for clicks.
+        // (Dialogs continue by themselves, whether or not the mod is on), so tests do not wait for clicks.
         static string Dialogs(string[] a)
         {
             if (a.Length < 2) { return QolAutoDialogs.TestWait < 0f ? "dialogs: as the mods say" : "dialogs: lines continue after " + QolAutoDialogs.TestWait.ToString("0.0#", CultureInfo.InvariantCulture) + " s"; }
@@ -1237,7 +1237,7 @@ namespace NorasJalopyMods
             return hub == null ? null : hub.gateObj;
         }
 
-        // As Fixed time of day sets the clock; the light follows with the game's own transitions.
+        // As Time of day fixed sets the clock; the light follows with the game's own transitions.
         static string SetTime(float hour)
         {
             DNC_DayNight cycle = UnityEngine.Object.FindObjectOfType(typeof(DNC_DayNight)) as DNC_DayNight;
@@ -1559,7 +1559,7 @@ namespace NorasJalopyMods
         // door pocket; MagazineLogic.dropOffPoint, Frame/LaikaDropOff), and item and place in the
         // axes of the car's rigidbody (FrameHolder). An item left behind its place shows as an offset
         // from it; a place that moves in the car shows in its car position.
-        // Keep cockpit settings: the windows and flaps now and in the save; "toggle" clicks each once
+        // Cockpit settings are saved: the windows and flaps now and in the save; "toggle" clicks each once
         // through the game's own methods (WindowLogic.Trigger, the MirrorLogic.Trigger coroutine).
         static string Cockpit(string act)
         {

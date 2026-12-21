@@ -6,7 +6,7 @@ using System.Linq;
 namespace NorasJalopyMods
 {
     // What a row of the in-game mod menu holds: a category header, a mod's switch, the hour
-    // slider of a switch with a list (Fixed time of day), which takes the row below its switch, or
+    // slider of a switch with a list (Time of day fixed), which takes the row below its switch, or
     // the one switch of the fixes ("S.C.R.E.W. Bugs", ModViewTab.SelectAllKeys), right below their
     // header and instead of a row per fix.
     public enum ModMenuItemKind { Header, Mod, Slider, SelectAll }

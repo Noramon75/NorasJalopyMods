@@ -45,7 +45,7 @@ Regular ranges over all countries and economy states 1 to 5, after rounding:
 | Tobacco | 5.0 | 22.5 | 2.5 | 30.0 |
 | Meat | 1.5 | 8.2 | 0.8 | 11.0 |
 
-The mod Narrower trade prices narrows each good's base range to its middle 60 % ([game/economy.md](game/economy.md#narrower-trade-prices)); the regular ranges then are, before the rounding to 0.1:
+The mod Trade prices narrower narrows each good's base range to its middle 60 % ([game/economy.md](game/economy.md#trade-prices-narrower)); the regular ranges then are, before the rounding to 0.1:
 
 | Good | Buy min | Buy max | Sell min | Sell max |
 |---|---:|---:|---:|---:|

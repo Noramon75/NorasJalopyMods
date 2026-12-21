@@ -4,7 +4,7 @@ namespace NorasJalopyMods
     // No Wear (part condition) and No Drain (fluids, battery charge): the patch replaces each wear
     // or consumption "sub" (or "add") in the game with a call here; the last argument is the
     // category (index into ModKeys.NoWear). With the category on, the value stays unchanged. The
-    // float "sub" sites go through the hook WearSites (also No battery drain while the engine runs).
+    // float "sub" sites go through the hook WearSites (also Battery does not drain while the engine runs).
     public static class CheatNoWearAndDrain
     {
         static readonly string[] Names = { "No Wear kept the tyres", "No Drain kept the fuel and oil", "No Drain kept the water", "No Wear kept the engine parts", "No Drain kept the battery charge" };

@@ -1,6 +1,6 @@
 # Decorations
 
-Additions to the look of the car (`src/Game/Decorations`): the Mini Laika, the boot sticker, and Hide back seat bundle. Facts are derived from the code and the scene data of game 1.0.
+Additions to the look of the car (`src/Game/Decorations`): the Mini Laika, the boot sticker, and Back seat bundle hidden. Facts are derived from the code and the scene data of game 1.0.
 
 ## Mini Laika
 
@@ -57,8 +57,8 @@ A cream oval with a grey rim on the boot lid of the player's car reads "Powered 
 
 - Shown while `AnyModActive` is 1 (at least one mod set differently from the game); Reset writes 0, so the patched DLL stays installed without the sticker (the Mini Laika still shows). Without the patched DLL neither is shown.
 
-## Hide back seat bundle
+## Back seat bundle hidden
 
 Source: `src/Game/Decorations/GfxRemoveBackSeatBundle.cs`, `src/Game/Decorations/GfxRemoveBackSeatBundle.Patch.cs`.
 
-- Back seat: the covered bundle is the object `backseatJunk` in the game scene, a mesh below the car's frame without collider or script; nothing in the code refers to it. Hide back seat bundle deactivates it once per car (prefix in `CarLogic.Update`).
+- Back seat: the covered bundle is the object `backseatJunk` in the game scene, a mesh below the car's frame without collider or script; nothing in the code refers to it. Back seat bundle hidden deactivates it once per car (prefix in `CarLogic.Update`).

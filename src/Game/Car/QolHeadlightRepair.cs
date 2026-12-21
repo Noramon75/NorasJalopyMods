@@ -4,7 +4,7 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Repaired headlights (QoL > Car), docs/game/car.md. Two flaws of the old car in game 1.0:
+    // Headlights repaired (QoL > Car), docs/game/car.md. Two flaws of the old car in game 1.0:
     // - The object that holds all four light sources (FR_LightCap, the parent of LFlight, RFLight,
     //   LRLight, RRLight) is also a half-transparent glass cap (material TestMat_Glass_Diamond)
     //   that sits in front of the left headlight only. With the headlights on both lenses get the
@@ -13,8 +13,8 @@ namespace NorasJalopyMods
     //   (CarLogic.FlickerLight), also with the game's option against flickering lights (see Fix:
     //   Flickering lights option for the headlight).
     // The mod hides the cap's mesh (its renderer only; the light sources below it stay), so both
-    // lenses look alike; the game's headlights and hazard lights and the indicators of Extra key
-    // bindings (HelperIndicators) switch the two lenses as before, each on its own side. Switched
+    // lenses look alike; the game's headlights and hazard lights and the indicators of
+    // Key bindings extended (HelperIndicators) switch the two lenses as before, each on its own side. Switched
     // off, the cap comes back. The flicker value goes through Flicker, which keeps the light on;
     // the game's random numbers are drawn as without the mod.
     public static class QolHeadlightRepair

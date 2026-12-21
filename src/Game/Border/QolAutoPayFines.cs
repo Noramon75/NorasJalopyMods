@@ -5,7 +5,7 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Automatic fine payment (HelperBorderWindow, hook BorderUpdate): the wallet is handed over
+    // Border fines paid automatically (HelperBorderWindow, hook BorderUpdate): the wallet is handed over
     // the way the player does it. docs/game/border.md.
     public static class QolAutoPayFines
     {

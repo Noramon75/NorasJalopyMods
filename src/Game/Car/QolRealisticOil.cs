@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // Realistic oil (docs/game/car.md): postfixes on CarPerformance's fuel economy, top speed, and
+    // Oil behaves more realistically (docs/game/car.md): postfixes on CarPerformance's fuel economy, top speed, and
     // acceleration take the game's factor for the oil mix out of the computed value and put the
     // mod's in (QolRealisticOilRules). Each applies under the same condition as the game's own
     // factor: the fuel economy only with a tank and the engine running at that moment, top speed

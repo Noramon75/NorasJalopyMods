@@ -3,7 +3,7 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Auto dialogs (key AutoDialogs): a finished dialog line continues by itself after Wait seconds,
+    // Dialogs continue by themselves (key AutoDialogs): a finished dialog line continues by itself after Wait seconds,
     // as if the player had clicked (docs/game/dialogs.md). Every speaker (the uncle, the tutorial,
     // the motel, its guests, the border guard, the shops, the Laika dealer) shows its line and, once
     // it is typed, the left-click icon (DialogueStuffs.LeftClickAnim) and polls
@@ -26,14 +26,14 @@ namespace NorasJalopyMods
         public static bool Click(bool clicked)
         {
             if (clicked) { since = -1f; return true; }
-            // A line hidden by No dialogs continues on its own, whatever this mod's switch.
+            // A line hidden by Dialogs hidden continues on its own, whatever this mod's switch.
             bool hidden = QolNoDialogs.Hidden;
             if (!(on.On || TestWait >= 0f || hidden) || !ClickIconShown()) { since = -1f; return false; }
             if (since < 0f) { since = Time.time; }
             float wait = hidden ? QolNoDialogs.HiddenWait : TestWait >= 0f ? TestWait : Wait;
             if (Time.time - since < wait) { return false; }
             since = -1f;
-            Log(Level.Debug, "Auto dialogs: line continued");
+            Log(Level.Debug, "Dialogs continue by themselves: line continued");
             return true;
         }
 

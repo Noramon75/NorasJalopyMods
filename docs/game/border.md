@@ -1,11 +1,11 @@
 # Border
 
-Mods of the border control (`src/Game/Border`): No border search, No border fines, Ignore stolen goods, the border automation (Automatic passport handover, Automatic fine payment, Drive on after border control), Fix: Roof rack baskets in the border search, Fix: Roof rack baskets for the Bootlegger achievement, Fix: Unpaid items in baskets in the border search, Fix: Bootlegger achievement after a border fine, and Fix: Error at the border window with empty hands. Facts are derived from the code and the scene data of game 1.0. No illegal goods and Stolen goods stay change the world rather than the border control and are in [world.md](world.md); the automatic route choice at the border is in [route.md](route.md); the wallet in [economy.md](economy.md).
+Mods of the border control (`src/Game/Border`): Car search is skipped, Fines are nullified, Stolen goods are ignored, the border automation (Passport handed over automatically, Border fines paid automatically, Handbrake released after border control), Fix: Roof rack baskets in the border search, Fix: Roof rack baskets for the Bootlegger achievement, Fix: Unpaid items in baskets in the border search, Fix: Bootlegger achievement after a border fine, and Fix: Error at the border window with empty hands. Facts are derived from the code and the scene data of game 1.0. Goods never banned and Stolen goods stay change the world rather than the border control and are in [world.md](world.md); the automatic route choice at the border is in [route.md](route.md); the wallet in [economy.md](economy.md).
 
 ## Fines and searches in the game
 
 - Driving fines: `CarLogic.penaltyFare` rises by 10 for each red light (`TrafficLightPenalty`) and each collision with another car faster than `CarCollisions.fineVelocity`; the border charges it (`DrivingFine`), also when the guard does not search. It also raises the chance of a search. It is not saved.
-- Goods: the boot and crate searches (`PerformBootSearch`, `PerformCrateSearch`) take away banned trade goods and unpaid items and count them (an item that is not a trade good and has `ObjectPickup.isPurchased` false counts as stolen; Ignore stolen goods makes the searches read it as paid, so stolen goods stay, cost nothing, and the guard says nothing about them); `BannedGoodsSearch` then charges 10 per item. Without enough money the fine is owed at the next border (`RepayFine`, not saved).
+- Goods: the boot and crate searches (`PerformBootSearch`, `PerformCrateSearch`) take away banned trade goods and unpaid items and count them (an item that is not a trade good and has `ObjectPickup.isPurchased` false counts as stolen; Stolen goods are ignored makes the searches read it as paid, so stolen goods stay, cost nothing, and the guard says nothing about them); `BannedGoodsSearch` then charges 10 per item. Without enough money the fine is owed at the next border (`RepayFine`, not saved).
 - What the boot search sees: `PerformBootSearch` looks only at the items lying directly in the boot's single slots (`InventoryLogic.inventorySlots`) and, in the large slots (`slot3x2x3`), only into baskets (object ID 210). An item that takes a larger slot is never checked, whether stolen or banned.
 - With a roof rack fitted (`ExtraUpgrades.roofRackInstalled`) it checks the roof's single slots the same way; its loop over the roof's baskets reads the boot's large slots instead ([Fix: Roof rack baskets in the border search](#fix-roof-rack-baskets-in-the-border-search)).
 
@@ -13,7 +13,7 @@ Mods of the border control (`src/Game/Border`): No border search, No border fine
 
 Karma, the overnight swap of stolen goods, is separate from the border: [world.md](world.md#stolen-goods-stay).
 
-## No border search
+## Car search is skipped
 
 Source: `src/Game/Border/CheatNoBorderSearch.cs`, `src/Game/Border/CheatNoBorderSearch.Patch.cs`.
 
@@ -35,13 +35,13 @@ The achievement logic is unchanged. `WineAchievementCheck` runs on the no-search
 
 - Without a driving fine the roll is 0 to 99 plus 5 per annoyed motel guest (`Director.guestAnnoyance`, capped at 100), and up to 75 means no search, so 16 or more annoyed guests make every roll a search.
 
-## No border fines
+## Fines are nullified
 
 Source: `src/Game/Border/CheatNoBorderFines.cs`, `src/Game/Border/CheatNoBorderFines.Patch.cs`.
 
-- No border fines keeps `penaltyFare` at 0 and clears both counters before the charge; found items are still taken away.
+- Fines are nullified keeps `penaltyFare` at 0 and clears both counters before the charge; found items are still taken away.
 
-## Ignore stolen goods
+## Stolen goods are ignored
 
 Source: `src/Game/Border/CheatIgnoreStolenGoods.cs`, `src/Game/Border/CheatIgnoreStolenGoods.Patch.cs`.
 
@@ -53,30 +53,30 @@ Source: `src/Game/Border/HelperBorderWindow.cs` (handing an item to the border w
 
 Derived from the code of game 1.0. The passport and the fine are handed over the way the player does it: the item is put into `DragRigidbody.isHolding1` and `BorderLogic.ActionRelay` (the click on the window) runs, so the search, the speech, and the gate continue as in the game. The check runs every frame in a prefix on `BorderLogic.Update`.
 
-### Automatic passport handover
+### Passport handed over automatically
 
 Source: `src/Game/Border/QolAutoPassport.cs`, `src/Game/Border/QolAutoPassport.Info.cs`.
 
-- Automatic passport handover (`AutoPassport`): when `readyToTakePapers` is set (after the greeting) and no fine is pending, the object `PassportStuff` is handed over, unless the player holds another item (the automation waits until the hand is free). It happens once per border visit.
+- Passport handed over automatically (`AutoPassport`): when `readyToTakePapers` is set (after the greeting) and no fine is pending, the object `PassportStuff` is handed over, unless the player holds another item (the automation waits until the hand is free). It happens once per border visit.
 
-### Automatic fine payment
+### Border fines paid automatically
 
 Source: `src/Game/Border/QolAutoPayFines.cs`, `src/Game/Border/QolAutoPayFines.Info.cs`.
 
-- Automatic fine payment (`AutoPayFines`): when `readyToTakeWallet` is set, the speech is finished (or 6 seconds passed), the car is within 25 m of the window, and the wallet holds at least the fine (found goods times 10, otherwise `penaltyFare`, as `FinePaid` computes it), the wallet is handed over. With too little money nothing happens and the game's flow stays: you click the wallet yourself and get the game's "cannot pay" scene (`FinePaidInsufficiantFunds`). Handing it over would not help: that scene sets `readyToTakeWallet` again, and the automation would repeat it every frame. No fine (0) is never paid.
+- Border fines paid automatically (`AutoPayFines`): when `readyToTakeWallet` is set, the speech is finished (or 6 seconds passed), the car is within 25 m of the window, and the wallet holds at least the fine (found goods times 10, otherwise `penaltyFare`, as `FinePaid` computes it), the wallet is handed over. With too little money nothing happens and the game's flow stays: you click the wallet yourself and get the game's "cannot pay" scene (`FinePaidInsufficiantFunds`). Handing it over would not help: that scene sets `readyToTakeWallet` again, and the automation would repeat it every frame. No fine (0) is never paid.
 
-### Drive on after border control
+### Handbrake released after border control
 
 Source: `src/Game/Border/QolBorderDriveOn.cs`, `src/Game/Border/QolBorderDriveOn.Info.cs`.
 
-- Drive on after border control (`BorderDriveOn`): enters driving mode once when the border lets the car pass, so the player need not click the steering wheel or the handbrake. Derived from the code of game 1.0:
+- Handbrake released after border control (`BorderDriveOn`): enters driving mode once when the border lets the car pass, so the player need not click the steering wheel or the handbrake. Derived from the code of game 1.0:
   - At the border: when the car enters the border's trigger, `BorderLogic.OnTriggerEnter` starts `PapersPlease`, which sets `Director.isSatAtBorder`, and `RestrictCarControl`, whose `CarLogic.BorderControlState` runs `DrivingStop` (handbrake applied, driving mode off), locks the driver's door, and sets `IgnitionLogic.preventIgnition`. The engine keeps running: the key cannot be turned while `preventIgnition` is set. While `isSatAtBorder` is set, the steering wheel and the handbrake lever only play their error sound.
   - The controls: greeting, passport (`ReadThroughPapers`), the search roll, the guard walking to the boot and the search (`GuardToBoot`, `PerformBootSearch`, `BannedGoodsSearch`), the fines (`FinePaid`), then `NoSearch`, which hands the passport back and calls `OpenGate` when that tween completes.
   - The release is the main branch of `BorderLogic.OpenGate`, which runs only with a route chosen (otherwise it asks for one, and `Update` calls it again once a route exists): it clears `isSatAtBorder`, starts the gate's 5 s opening tween, sets `borderCrossed`, and calls `BorderControlStateOff` (door unlocked, `preventIgnition` cleared). `borderCrossed` is set nowhere else and never cleared. Without enough money for the fine (`FinePaidInsufficiantFunds`) `BorderControlStateOff` runs but `isSatAtBorder` stays set and the gate stays shut; that is no release.
-  - The mod watches `borderCrossed` of each border in the prefix on `BorderLogic.Update` and, on the frame it turns true, sends the steering wheel its `Trigger`, as a click does (`WheelLogic.Trigger` -> `CarLogic.DrivingGo`: handbrake released with its animation and sound, camera following the car, driving mode on; Close boot and bonnet and Close doors when driving off act as well). The gate is still opening then; the car only moves when the player accelerates.
+  - The mod watches `borderCrossed` of each border in the prefix on `BorderLogic.Update` and, on the frame it turns true, sends the steering wheel its `Trigger`, as a click does (`WheelLogic.Trigger` -> `CarLogic.DrivingGo`: handbrake released with its animation and sound, camera following the car, driving mode on; Close boot and bonnet and Doors close when driving off act as well). The gate is still opening then; the car only moves when the player accelerates.
   - It does nothing when the player is not in the driver's seat, the engine is off, or the player already drives. When the wheel's click would fail for another reason (`isSatAtBorder` still set, `preventHandBrake`, the handbrake lever not at its applied position), it tries again on each frame for 3 seconds, then gives up. It acts once per border.
   - It works with or without the other border automation mods, since it only reads the result of `OpenGate`, whoever triggered it.
-  - With debug messages on, the lines start with `Drive on after border control:`: `border released the car`, `driving mode entered`, and `driving mode not entered (…)` with the reason (`not in the driver's seat`, `engine off`, `already driving`, `border`, `handbrake blocked`, `handbrake lever busy`); while it waits, the log gets `waiting (…)`.
+  - With debug messages on, the lines start with `Handbrake released after border control:`: `border released the car`, `driving mode entered`, and `driving mode not entered (…)` with the reason (`not in the driver's seat`, `engine off`, `already driving`, `border`, `handbrake blocked`, `handbrake lever busy`); while it waits, the log gets `waiting (…)`.
 
 - Search odds, fine amounts, achievements, and the other border mods are untouched.
 

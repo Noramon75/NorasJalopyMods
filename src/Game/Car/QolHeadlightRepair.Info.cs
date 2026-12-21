@@ -5,7 +5,7 @@ namespace NorasJalopyMods
     {
         internal static readonly ModInfo Info = new ModInfo
         {
-            Key = ModKeys.HeadlightRepair, Name = "Repaired headlights", Tab = ModTab.QualityOfLife, Category = "Car",
+            Key = ModKeys.HeadlightRepair, Name = "Headlights repaired", Tab = ModTab.QualityOfLife, Category = "Car",
             Description = "Both headlights light up alike: the glass cap that dims the left one is gone, and the right one no longer flickers when switched on.",
         };
     }

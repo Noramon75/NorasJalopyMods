@@ -2,7 +2,7 @@ using System.Linq;
 
 namespace NorasJalopyMods.Core.Tests
 {
-    // Mods set in the app only (ModInfo.AppOnly): Own radio music.
+    // Mods set in the app only (ModInfo.AppOnly): Radio plays your own music.
     public class AppOnlyTests
     {
         [Fact]
@@ -36,7 +36,7 @@ namespace NorasJalopyMods.Core.Tests
         public void The_sound_tab_shows_own_radio_music_and_uncle_knows_it_all_without_select_all()
         {
             var radio = new ModView(ModCatalog.Current).Tabs.Single(t => t.Tab == ModTab.Sound).Categories.Single(c => c.Name == "Radio");
-            Assert.Equal(new[] { "Own radio music", "Uncle knows it all" }, radio.Mods.Select(m => m.Name));
+            Assert.Equal(new[] { "Radio plays your own music", "Uncle knows it all" }, radio.Mods.Select(m => m.Name));
             Assert.Empty(radio.SelectAllKeys);
         }
 

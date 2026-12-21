@@ -66,7 +66,7 @@ namespace NorasJalopyMods
         }
 
         // onoff, inverted (1 = the switch off, the game's behavior left out), threeway, list
-        // (Fixed time of day: off is the first option).
+        // (Time of day fixed: off is the first option).
         static string Kind(ModInfo mod)
         {
             if (mod.ThreeWay) { return "threeway"; }

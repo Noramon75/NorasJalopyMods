@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // Narrower trade prices (docs/game/economy.md#narrower-trade-prices): every market and petrol
+    // Trade prices narrower (docs/game/economy.md#trade-prices-narrower): every market and petrol
     // station draws one base price per trade good in Store.RandomizeBasePrices,
     // Random.Range(lo, hi) from the good's base range, and derives all its buy and sell prices
     // from it (tier factor, then the game's rounding to 0.1 in Store.PriceRounding). The patch

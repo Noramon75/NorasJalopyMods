@@ -3,7 +3,7 @@ using System.Text;
 
 namespace NorasJalopyMods
 {
-    // Keep cockpit settings: the saved value. Engine-free so the app-side tests can check it.
+    // Cockpit settings are saved: the saved value. Engine-free so the app-side tests can check it.
     // One string in the game's save (ES2 key SaveKey): "name=1;name=0;…", 1 for an open window or a
     // flap (MirrorLogic) in its second position. Names: DriverWindow, PassengerWindow, and
     // MirrorPrefix plus the name of the flap's object, the parent of its MirrorLogic ("WingMirror",

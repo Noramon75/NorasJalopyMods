@@ -1,6 +1,6 @@
 namespace NorasJalopyMods
 {
-    // Pure rules of No tipping (docs/game/driving.md#no-tipping).
+    // Pure rules of Car never tips over (docs/game/driving.md#car-never-tips-over).
     internal static class QolNoTippingRules
     {
         // The pull back towards the roll limit may be stronger than Less tipping's (rad/s^2).

@@ -102,7 +102,7 @@ namespace NorasJalopyMods.Core
         }
     }
 
-    // app.ini: "GamePath=<folder>", "RadioSource=<playlist or folder>" (Own radio music). Settings of
+    // app.ini: "GamePath=<folder>", "RadioSource=<playlist or folder>" (Radio plays your own music). Settings of
     // the app only; the game never reads them.
     public static class AppSettings
     {

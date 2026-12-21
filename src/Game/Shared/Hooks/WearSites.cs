@@ -1,7 +1,7 @@
 namespace NorasJalopyMods
 {
     // The float wear and consumption sites ("sub") of No Wear and No Drain
-    // (Car/CheatNoWearAndDrain); the battery sites also serve No battery drain while the engine runs.
+    // (Car/CheatNoWearAndDrain); the battery sites also serve Battery does not drain while the engine runs.
     public static class WearSites
     {
         public static float SubF(float value, float amount, int category)

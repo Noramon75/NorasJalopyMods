@@ -302,10 +302,10 @@ namespace NorasJalopyMods.Core.Tests
         {
             Assert.Equal(new[]
             {
-                "High acceleration", "Less slope braking", "Minimum uphill speed", "Less tipping in fast bends", "No tipping", "No tilt in mid-air",
-                "Weightless items", "No engine wear or window cracks", "No tyre wear", "Unlimited fuel and oil", "Unlimited water",
-                "Unlimited battery charge", "No battery drain while the engine runs", "Super repair kit", "Unlimited repair kit",
-                "Unlimited tyre repair kit", "Tyre repair kit always repairs", "Car never dirty",
+                "Acceleration boosted", "Slopes brake less", "Uphill speed kept at about 30 km/h", "Tipping reduced in fast bends", "Car never tips over", "Car does not tilt in mid-air",
+                "Items in the car weigh nothing", "Engine does not wear out, windows do not crack", "Tyres do not wear out", "Fuel and oil do not deplete", "Water does not deplete",
+                "Battery does not run down", "Battery does not drain while the engine runs", "Repair kit restores fully", "Repair kit is never used up",
+                "Tyre repair kit is never used up", "Tyre repair kit always repairs", "Car never dirty",
                 "Weather: Sun", "Weather: Light rain", "Weather: Heavy rain", "Weather: Fog", "Road: Good", "Road: Poor", "Road: Bad",
             }, QolTimeTrialRules.BlockingKeys.Select(k => ModCatalog.Current.Find(k).Name));
         }

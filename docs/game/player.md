@@ -1,12 +1,12 @@
 # Player
 
-Mods of the player figure (`src/Game/Player`): Keep items when getting into the car, Fix: Car key kept when getting into the car, Fix: D-pad left with a gamepad, and Fix: Error on a gamepad click with empty hands. Camera views acts on the car and is in [car.md](car.md#camera-views). Facts are derived from the code and the scene data of game 1.0.
+Mods of the player figure (`src/Game/Player`): Items stay in hand when getting into the car, Fix: Car key kept when getting into the car, Fix: D-pad left with a gamepad, and Fix: Error on a gamepad click with empty hands. Camera views acts on the car and is in [car.md](car.md#camera-views). Facts are derived from the code and the scene data of game 1.0.
 
-## Keep items when getting into the car
+## Items stay in hand when getting into the car
 
 Source: `src/Game/Player/QolKeepItemsInCar.cs`, `src/Game/Player/QolKeepItemsInCar.Patch.cs`.
 
-- Keep items when getting into the car: `DragRigidbody.DropAllItems` does nothing but drop what is held: slots 1 (not a car key), 2 and 3 are unregistered from their drop-off points, get layer `Default` and a rigidbody, `ThrowLogic`, a throw force, and unpurchased shop goods return to the shelf; no other state is reset. `SeatLogic.Trigger` starts it by name (`StartCoroutine("DropAllItems")`); the mod replaces that call by `QolKeepItemsInCar.Start`, which starts nothing with the mod on, so everything the player holds stays in the hands and the rest of `Trigger` (seating, tween, mouse look, `DragRigidbody` disabled until `RestoreControl`) is unchanged. `BedLogic` and `MagazineLogic` start the same coroutine and are left alone. Insert the key when getting in works with it on: the key is found in any of the three hand slots .
+- Items stay in hand when getting into the car: `DragRigidbody.DropAllItems` does nothing but drop what is held: slots 1 (not a car key), 2 and 3 are unregistered from their drop-off points, get layer `Default` and a rigidbody, `ThrowLogic`, a throw force, and unpurchased shop goods return to the shelf; no other state is reset. `SeatLogic.Trigger` starts it by name (`StartCoroutine("DropAllItems")`); the mod replaces that call by `QolKeepItemsInCar.Start`, which starts nothing with the mod on, so everything the player holds stays in the hands and the rest of `Trigger` (seating, tween, mouse look, `DragRigidbody` disabled until `RestoreControl`) is unchanged. `BedLogic` and `MagazineLogic` start the same coroutine and are left alone. Key inserted when getting in works with it on: the key is found in any of the three hand slots .
 
 ## Fix: Car key kept when getting into the car
 
@@ -16,7 +16,7 @@ Game behavior behind the mod Fix: Car key kept when getting into the car (`KeyIn
 
 - `DragRigidbody.DropAllItems` throws everything the player holds: sitting down in the car (`SeatLogic.Trigger`), going to bed (`BedLogic`), and the magazine (`MagazineLogic`) start it. The car key (the held object named `CarKey`) is spared, but only in hand 1; the blocks for hand 2 and hand 3 have no such test.
 - The key is picked up like any item and goes to the first free hand, so with hand 1 taken it is in hand 2 or 3, and is thrown into the car or the room when the player sits down or goes to bed.
-- With the fix, `FixKeyInHand.Before` (prefix of `DropAllItems`) takes a key out of hand 2 or 3 and `FixKeyInHand.After` (postfix) puts it back into hand 1 with the game's own `Holding2ToHands`, which is where the game keeps a key in hand 1 through the same method. The other items are thrown as before. Keep items when getting into the car replaces the call of `DropAllItems` in `SeatLogic.Trigger`, so it is unaffected; the key in hand through the bed and the magazine is kept with either mod.
+- With the fix, `FixKeyInHand.Before` (prefix of `DropAllItems`) takes a key out of hand 2 or 3 and `FixKeyInHand.After` (postfix) puts it back into hand 1 with the game's own `Holding2ToHands`, which is where the game keeps a key in hand 1 through the same method. The other items are thrown as before. Items stay in hand when getting into the car replaces the call of `DropAllItems` in `SeatLogic.Trigger`, so it is unaffected; the key in hand through the bed and the magazine is kept with either mod.
 
 ## Fix: D-pad left with a gamepad
 

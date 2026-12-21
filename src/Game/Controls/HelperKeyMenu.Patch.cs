@@ -31,7 +31,7 @@ namespace NorasJalopyMods.Core
                 + SkipPrefix(module, "mainMenu", "ResetKeyInputToDefault", refs.Get("HelperKeyMenu", "ResetPause"));
         }
 
-        // Extra key bindings pages on the game's key binding page, title menu (MainMenuBook) and pause
+        // Key bindings extended pages on the game's key binding page, title menu (MainMenuBook) and pause
         // menu (mainMenu): postfix on the open methods, prefix on SaveKeyBindings (Accept) and
         // ResetKeyBindingsToPrevSetting (Back), "if (HelperKeyMenu.Reset*(this)) return;" in front of
         // ResetKeyInputToDefault (Reset to default on the mod's pages resets only the mod's keys).

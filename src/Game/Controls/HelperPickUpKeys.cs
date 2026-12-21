@@ -4,7 +4,7 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Travel book, Laika manual, passport, and wallet keys of Extra key bindings:
+    // Travel book, Laika manual, passport, and wallet keys of Key bindings extended:
     // in the driver's seat with driving mode off, the key does what a click on the item in the car
     // does. All four are tagged "Pickup"; on a click DragRigidbody.Update sets its pickingUp flag and
     // sends the item "PickUp" (MapLogic.PickUp opens the travel book, MagazineLogic.PickUp the

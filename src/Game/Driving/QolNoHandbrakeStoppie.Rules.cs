@@ -1,6 +1,6 @@
 namespace NorasJalopyMods
 {
-    // Pure rules of No handbrake stoppie (docs/game/driving.md#no-handbrake-stoppie): when the hold
+    // Pure rules of Handbrake does not tip the car (docs/game/driving.md#handbrake-does-not-tip-the-car): when the hold
     // starts, and the pitch rate the car may keep while it lasts.
     internal static class QolNoHandbrakeStoppieRules
     {

@@ -6,15 +6,15 @@ using NorasJalopyMods.Core;
 
 namespace NorasJalopyMods.App
 {
-    // The music source of Own radio music.
+    // The music source of Radio plays your own music.
     internal sealed partial class MainWindow
     {
-        // Own radio music (ModInfo.MusicSource): null when Windows can decode MP3, else why the mod
+        // Radio plays your own music (ModInfo.MusicSource): null when Windows can decode MP3, else why the mod
         // cannot be switched on. Asked once at the start.
         readonly string decoderMissing = RadioMusic.DecoderMissing();
         bool readingSource;
 
-        // The music source below Own radio music: the saved source and the tracks of the list written
+        // The music source below Radio plays your own music: the saved source and the tracks of the list written
         // for the game.
         void SetUpMusicSource()
         {
@@ -60,7 +60,7 @@ namespace NorasJalopyMods.App
             UpdateControls();
         }
 
-        // Why Apply cannot install the selection because of Own radio music, or null.
+        // Why Apply cannot install the selection because of Radio plays your own music, or null.
         string RadioProblem(ModSettings current)
         {
             var mod = Catalog.Mods.FirstOrDefault(m => m.MusicSource);

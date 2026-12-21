@@ -976,7 +976,7 @@ namespace NorasJalopyMods
         }
 
         // CarLogic.exhaust (the exhaust smoke, active while the engine runs) and how many of its
-        // renderers draw (No particles from the car switches them off).
+        // renderers draw (Car particles removed switches them off).
         static string Exhaust(CarLogic car)
         {
             if (car.exhaust == null) { return "-"; }

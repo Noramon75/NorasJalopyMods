@@ -1,6 +1,6 @@
 # World
 
-Mods of the world around the car (`src/Game/World`): World info, Weekdays, Door icons, Open all doors, Scrapyard gate always works, No illegal goods, Stolen goods stay, Weather, Road, Fixed time of day, Longer view distance, "???", Fix: Home storage after a theft, and Fix: Gate stops opening when hit. Facts are derived from the code and the scene data of game 1.0.
+Mods of the world around the car (`src/Game/World`): World info, Weekdays, Door icons, Doors open without a key, Scrapyard gate always works, Goods never banned, Stolen goods stay, Weather, Road, Time of day fixed, View distance doubled, "???", Fix: Home storage after a theft, and Fix: Gate stops opening when hit. Facts are derived from the code and the scene data of game 1.0.
 
 ## World info
 
@@ -21,12 +21,12 @@ Wrecks: 1
 ### Region and economy
 
 - Town: while the player is in a town, Region also names it and takes the country from it: `Region: Hungary, Letenye`, at home `Region: Germany, Berlin`. A town is a `Hub_CitySpawn` whose `countryHUBCode` is 1 (Dresden) to 6 (Istanbul); home is the part of Berlin with the `HomeLogic` (code 0 for the mod). The mod knows the town of the night (`RouteGenerator.startingEnvironment`, which `BedLogic` sets to the town slept in; `spawnedHub`, which the town sets when the game is loaded there), home (searched once per scene start), and the leg's destination (searched with the leg's crates and wrecks, see below). Each town's area is the rectangle around its origin, streets (`Hub_CitySpawn.roadTargets`), gate, and motel, widened by 30 units; home's around the origin of its part of Berlin, the bed, the car's and the uncle's start, the storage, the gate, and the start of the road (`HomeLogic.continueTarget`), since the way home ends at that origin, about 300 units from the courtyard. Outside every area Region shows the country only.
-- Region: the game counts `RouteGenerator.routeLevel` up when the player sleeps in a town on the way out (`BedLogic`), so it names the destination of the next leg, and that leg starts with the border at the town's exit. The mod therefore shows country `routeLevel - 1` until the border of the leg is crossed and `routeLevel` afterwards; the crossing is noted when a border gate opens with a route chosen (`BorderLogic.OpenGate`, the prefix of Automatic route selection, `QolInfoText.Crossed`), and a new level or direction resets it. On the way home it shows `routeLevel - 1`, as `Store.SetValues` prices the shops After loading a save the crossing is not known, so on a leg loaded after its border the previous country shows until the next border. Codes: 0 Germany, 1 Czechoslovakia, 2 Hungary, 3 Yugoslavia, 4 Bulgaria, 5 Turkey.
+- Region: the game counts `RouteGenerator.routeLevel` up when the player sleeps in a town on the way out (`BedLogic`), so it names the destination of the next leg, and that leg starts with the border at the town's exit. The mod therefore shows country `routeLevel - 1` until the border of the leg is crossed and `routeLevel` afterwards; the crossing is noted when a border gate opens with a route chosen (`BorderLogic.OpenGate`, the prefix of Route selected automatically, `QolInfoText.Crossed`), and a new level or direction resets it. On the way home it shows `routeLevel - 1`, as `Store.SetValues` prices the shops. After loading a save the crossing is not known, so on a leg loaded after its border the previous country shows until the next border. Codes: 0 Germany, 1 Czechoslovakia, 2 Hungary, 3 Yugoslavia, 4 Bulgaria, 5 Turkey.
 - Economy: `RouteGenerator.economyState`, one value for the whole trip, `Random.Range(1, 6)`, so 1 to 5 (`GenerateMarketEconomies`). `RouteGenerator.Start` (every start of the game scene) loads the saved value when there is one and the route level is above 0, otherwise it rolls: so a new game (`MainMenuClickers` deletes the key) and every start at home (route level 0, including loading a save made at home) give a new value, while on the road it stays, also across loading and borders. It is saved with the game (`mainMenu.SaveData`, for example when sleeping). [Economy changes on Mondays](economy.md#economy-changes-on-mondays) keeps the saved value at home too and rolls it only when a Monday begins. It selects the table of tiers per trade good in `Store.Set<Country>Values`: which good is not stocked, scarce and dear, or plentiful and cheap in the shops and petrol stations of the country ([trade-prices.md](../trade-prices.md), tiers per country and state in [economy-states.md](../economy-states.md)). The code gives no ranking of the levels, so the app's "?" help makes no claim about better or worse.
 
 ### Route lines
 
-A leg is the drive from one town (or home) to the next, chosen on the map page of the travel book (or by Automatic route selection, [route.md](route.md#automatic-route-selection)).
+A leg is the drive from one town (or home) to the next, chosen on the map page of the travel book (or by Route selected automatically, [route.md](route.md#route-selected-automatically)).
 
 - When a route is known: `RouteGenerator.routeGenerated` is false from the night's sleep (`BedLogic` calls `DeleteRoute`) and at every start of the game scene, also after loading a save (a new `RouteGenerator` starts with it false), until a route is chosen. In that time (at home, in town, before the choice) every route line shows a dash (`–`), so the block keeps its height. The map's `MapRelay.LockMap` sets `routeGenerated` before the route spawns (the spawn waits for the map's circle animation, `MapRelay.SpawnRoute`), so the mod waits for the road segments themselves: the leg counts as spawned at the first refresh that finds a road segment (`SpawnContinue`) that was not there while no route was chosen, and the lines show the route from the refresh after that.
 - The whole leg spawns at once: `SpawnRoute1..3` place the first segment, and each segment's `SpawnContinue.Start` instantiates the next one (`ContinueRoute1..3`, counting `routeAmmo` up to `routeChosenLength`) and finally the destination town. In the same `Start` each segment rolls its crates and its wreck. So the counts below are totals of the whole leg, known a few frames after the route spawns; nothing of the leg spawns later while driving.
@@ -34,12 +34,12 @@ A leg is the drive from one town (or home) to the next, chosen on the map page o
 - Fuel stations and Scrapyards: a leg has at most one stop-off, only with more than 3 segments (`GetRoute1..3`); `SpawnContinue.SpawnStopOff` spawns `stopOffObjectsK[routeNStopOff]`, the array chosen by route level and direction (on the way out level 0..5 uses `stopOffObjects` to `stopOffObjects6`, on the way home level 1..6 the same six, any other level the first). Before the leg is spawned, World info and Route info pick the array as the game does and identify the prefab by its scripts (`src/Game/Shared/Lookups/StopOffs.cs`): `ScrapYard` for the scrapyard (checked first), `RefuelLogic`, `PetrolStationDistanceCheck`, or `Store` for a petrol station (`PetrolStation`, `PetrolStation_CSFR`, …); a prefab with none of them shows a dash in both lines. Once the leg is spawned, World info shows the stop-off the game built instead: the first object `SpawnStopOff` added to `RouteGenerator.spawnedRouteSegments` since the route was locked (not a town) with `ScrapYard`, or with `RefuelLogic` or `PetrolStationDistanceCheck`; when its kind differs from the chosen route's index, the log has a warning with the prefab's name. The destination towns have no petrol station of their own (`Hub_CitySpawn.petrolStation` is never used), so each line is 0 or 1.
 - Crates: `SpawnContinue.SpawnCrates` places 0 to 2 crates per segment (0 to 4 at route level 1 on the way out and route level 2 on the way home) on the segment's crate nodes, each a random entry of `RouteGenerator.cratePrefabs`: three cardboard boxes with `BoxLogic` and three wooden boxes with `padLock`, the locked crates. The line shows normal + locked.
 - Wrecks: `SpawnContinue.Start` spawns a wreck (`abandonCar`) on a segment with wreck nodes when a roll of 0 to 100 is at most `abandonCarSpawnChance` (10, so about 11 %) while `abandonCarSpawnAmmo` is above 0; it starts at 2 and `BedLogic` resets it every night, so a leg has at most 2 wrecks.
-- Counting: when a route is locked (prefix `QolInfoText.BeforeLock` on `MapRelay.LockMap`, which the travel book, Automatic route selection, and the debug console all run) the mod notes the instance IDs of every `BoxLogic`, `padLock`, `abandonCar`, and `SpawnContinue` in the scene (crates in the boot, at home, or left from the last leg). From the spawn of the leg on (the first road segment not noted, looked for once per second for up to 30 seconds after the lock) it counts those not noted 1, 3, and 10 seconds after the spawn and keeps the largest count. Searching the scene for these types takes about 100 ms (game 1.0, a town of about 7000 objects); done every second, it would make the game stutter once a second, so it runs only at these moments. Region, economy, and the route's own values are fields of the `RouteGenerator`, read at every refresh (once per second) at no cost; a town change, a load, or the night resets the leg there. The counts are the leg's totals: opening, taking, or emptying a crate or wreck does not change them. Only reading; world generation and the rolls are untouched. Not excluded: a crate that a destination prefab brings itself, which only the home's starting area has (one cardboard box), so the last leg home counts it.
+- Counting: when a route is locked (prefix `QolInfoText.BeforeLock` on `MapRelay.LockMap`, which the travel book, Route selected automatically, and the debug console all run) the mod notes the instance IDs of every `BoxLogic`, `padLock`, `abandonCar`, and `SpawnContinue` in the scene (crates in the boot, at home, or left from the last leg). From the spawn of the leg on (the first road segment not noted, looked for once per second for up to 30 seconds after the lock) it counts those not noted 1, 3, and 10 seconds after the spawn and keeps the largest count. Searching the scene for these types takes about 100 ms (game 1.0, a town of about 7000 objects); done every second, it would make the game stutter once a second, so it runs only at these moments. Region, economy, and the route's own values are fields of the `RouteGenerator`, read at every refresh (once per second) at no cost; a town change, a load, or the night resets the leg there. The counts are the leg's totals: opening, taking, or emptying a crate or wreck does not change them. Only reading; world generation and the rolls are untouched. Not excluded: a crate that a destination prefab brings itself, which only the home's starting area has (one cardboard box), so the last leg home counts it.
 
 ### Display
 
 - The counts of the lines Crates and Wrecks are drawn in the colours of Crate and wreck markers ([loot.md](loot.md#crate-and-wreck-markers)), whether that mod is on or not, as they name the kinds: crates yellow (`#ffd133`), locked crates light blue (`#59bfff`), wrecks orange (`#ff8026`); the overlay draws them as rich text (`GUIStyle.richText`) and its black shadow from the text without the colour tags.
-- Debug messages (yellow): at the top left as always; with the mod on they start below these lines. The corner shows the newest 10 messages. The overlay (`MessageOverlay`) exists without any message: `QolInfoText.Attach()` creates it at the start of the game scene, from the prefix on `RouteGenerator.Start` that Longer view distance already uses. The lines are rebuilt once per second from the Director's `RouteGenerator` (found by tag).
+- Debug messages (yellow): at the top left as always; with the mod on they start below these lines. The corner shows the newest 10 messages. The overlay (`MessageOverlay`) exists without any message: `QolInfoText.Attach()` creates it at the start of the game scene, from the prefix on `RouteGenerator.Start` that View distance doubled already uses. The lines are rebuilt once per second from the Director's `RouteGenerator` (found by tag).
 
 ## Weekdays
 
@@ -59,7 +59,7 @@ Shows the game's animated exit sign (the running-man sign above the car door whe
 
 ### Behavior
 
-- Icons appear above closed, unlocked doors (`EnvironmentDoors` with `open` and `isLocked` false) within 30 m of the camera. With [Open all doors](#open-all-doors) in the same build, locked doors get one too.
+- Icons appear above closed, unlocked doors (`EnvironmentDoors` with `open` and `isLocked` false) within 30 m of the camera. With [Doors open without a key](#doors-open-without-a-key) in the same build, locked doors get one too.
 - The icon sits 0.3 m above the top of the door's collider (2.2 m above the door's origin without collider), turns to the camera, and plays the sign's frames.
 - `EnvironmentDoors` sits on the door handle, in the plane of the door, so the frame or the wall could hide the icon. The icon is pulled 0.4 m toward the camera horizontally (at most half the distance).
 - Doors without `EnvironmentDoors` cannot be opened in the game and get no icon.
@@ -70,7 +70,7 @@ Shows the game's animated exit sign (the running-man sign above the car door whe
 - The sign is the sprite object `DoorExitLogic.spriteTarget` of the car's exit trigger (`DoorExit`), animated by `DoorExitLogic` with `sprites` and `spriteTimerCheck`. `DoorExit` is inactive most of the time, so the template is searched with `Resources.FindObjectsOfTypeAll` (at most every 2 s until found).
 - Each icon is a clone named `JalopyModDoorIcon`, a child of its door, so it disappears with the building. It copies the sign's orientation trick (`LookAt` with down as up, negative y scale) and compensates the door's scale.
 
-## Open all doors
+## Doors open without a key
 
 Source: `src/Game/World/CheatOpenDoors.cs`, `src/Game/World/CheatOpenDoors.Patch.cs`.
 
@@ -94,18 +94,18 @@ Source: `src/Game/World/CheatScrapyardGate.cs`, `src/Game/World/CheatScrapyardGa
 - `ScrapYard.DefineLockSystem` breaks one thing at random with `Random.Range(0, 8)`: no fuel, no charge, fuel tank, battery, carburettor, or engine missing, engine or carburettor at condition 0 (its case 8 is never rolled).
 - Scrapyard gate always works: the roll goes through `CheatScrapyardGate.GateLock`, which returns a value that matches no case and gives the four parts what one opening needs: condition 1, 1 litre fuel, 10 % charge.
 
-## No illegal goods
+## Goods never banned
 
 Source: `src/Game/World/CheatNoIllegalGoods.cs`, `src/Game/World/CheatNoIllegalGoods.Patch.cs`. The border searches it acts on are in [border.md](border.md#fines-and-searches-in-the-game).
 
 - `BorderLogic.bannedNumber` is the banned trade good (`supplyNumber` 0..5) of the border, set from the route level and the economy state; the border shows its sign (`SpawnSignage`), and the searches compare each good with it.
-- No illegal goods makes the comparisons of the boot and crate search match no good and leaves out the sign. It also hides the "(X)" card on the shelf of the good without stock (`BannedCard`, see [shops.md](shops.md)). The smuggler achievement check (`WineAchievementCheck`) is left as it is.
+- Goods never banned makes the comparisons of the boot and crate search match no good and leaves out the sign. It also hides the "(X)" card on the shelf of the good without stock (`BannedCard`, see [shops.md](shops.md)). The smuggler achievement check (`WineAchievementCheck`) is left as it is.
 
 ## Stolen goods stay
 
 Source: `src/Game/World/CheatNoKarma.cs`, `src/Game/World/CheatNoKarma.Patch.cs`.
 
-- Karma, separate from the border (code): on every save (sleeping), `mainMenu.SavingStolenGoods` adds up the value of unpaid items in the boot and roof inventories (`AddToStolenGoodsValue`) and rolls: up to 10 a 10 % chance, up to 25 40 %, up to 50 80 %, above 100 %. On a hit it clears boot and roof, puts junk there (object IDs 171 and 172), and saves `savedStolenGoods`; opening the boot afterwards (`DoorLogic`) sends `ThiefAchieve`, the achievement "Garbage Cannot" ("Experienced karma"). Ignore stolen goods only changes the border searches, so it neither prevents the karma nor this achievement. The cheat Stolen goods stay (`NoKarma`, Cheat > World) replaces the call `this.SavingStolenGoods()` in `mainMenu.SaveInventory` with `CheatNoKarma.SavingStolenGoods(this)`, which calls it only with the cheat off: the goods stay and the achievement cannot be earned while it is on.
+- Karma, separate from the border (code): on every save (sleeping), `mainMenu.SavingStolenGoods` adds up the value of unpaid items in the boot and roof inventories (`AddToStolenGoodsValue`) and rolls: up to 10 a 10 % chance, up to 25 40 %, up to 50 80 %, above 100 %. On a hit it clears boot and roof, puts junk there (object IDs 171 and 172), and saves `savedStolenGoods`; opening the boot afterwards (`DoorLogic`) sends `ThiefAchieve`, the achievement "Garbage Cannot" ("Experienced karma"). Stolen goods are ignored only changes the border searches, so it neither prevents the karma nor this achievement. The cheat Stolen goods stay (`NoKarma`, Cheat > World) replaces the call `this.SavingStolenGoods()` in `mainMenu.SaveInventory` with `CheatNoKarma.SavingStolenGoods(this)`, which calls it only with the cheat off: the goods stay and the achievement cannot be earned while it is on.
 
 ## Weather
 
@@ -144,11 +144,11 @@ Game behavior behind the mod Road, derived from the code of game 1.0.
 - One switch per road quality (good, poor, bad), all on by default; all on is the game's roads. At least one stays on; Road and Weather are separate keep-one groups in the category World. A switched-off quality is stored as `Road.NoGood`, `Road.NoPoor`, `Road.NoBad` = 1 in `mods.ini`. While Time trial is on, all three stay on and cannot be switched off ([route.md](route.md#time-trial)).
 - `CheatRoad.Roll` sets new thresholds before the roll with `CheatWeatherRules.Thresholds` (bands good, poor, bad, the last ending at 100): left-out qualities get an empty band, the allowed ones share the 101 rolls in the proportion the game gives them on this level. Map icon, Route info, and the road agree, because the code of the roll is what the drive uses.
 
-## Fixed time of day
+## Time of day fixed
 
 Source: `src/Game/World/GfxFixedTime.cs`, `src/Game/World/GfxFixedTime.Info.cs`.
 
-Game behavior behind the mod Fixed time of day and its implementation, derived from the code of game 1.0.
+Game behavior behind the mod Time of day fixed and its implementation, derived from the code of game 1.0.
 
 ### How the game runs its clock
 
@@ -170,7 +170,7 @@ Game behavior behind the mod Fixed time of day and its implementation, derived f
 - Light: once after the start, and whenever the set of enabled transitions changes (weather), the driver picks the last enabled transition that started before the hour and the one before it. It sets them as the game's current transition and source (private fields, by reflection), and lets the game's `ApplyCurrentTransition` blend. With the clock held, the light then stays the same every frame: inside a window the game keeps blending to the same point, outside it the transition ends at its target.
 - All readers above see the held hour. At 23:00 the game's late-night stop applies as usual.
 
-## Longer view distance
+## View distance doubled
 
 Source: `src/Game/World/GfxViewDistance.cs`, `src/Game/World/GfxViewDistance.Info.cs`. A Graphics mod: it changes only what is drawn.
 

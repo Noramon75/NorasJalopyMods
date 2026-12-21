@@ -222,7 +222,7 @@ namespace NorasJalopyMods
             return false;
         }
 
-        // Automatic ignition uses the same three ignition hooks for the accelerate and reverse keys
+        // Engine starts when accelerating uses the same three ignition hooks for the accelerate and reverse keys
         // (QolAutoIgnition.Held/Released), with or without this mod switched on.
         public static bool IgnitionHeld(string original) { return Input.GetKey(original) || Held("Ignition") || QolAutoIgnition.Held(); }
         public static bool IgnitionReleased(string original) { return Input.GetKeyUp(original) || Released("Ignition") || QolAutoIgnition.Released(); }

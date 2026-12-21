@@ -86,7 +86,7 @@ namespace NorasJalopyMods.Core
         public const string Other = "Other";
         public const string ModMoneyCents = "Money with cents";
         public const string ModCameraViews = "Camera views";
-        public const string ModCockpit = "Keep cockpit settings";
+        public const string ModCockpit = "Cockpit settings are saved";
 
         public const string CentsKey = "norasMoneyInCents";
         public const string MoneyKey = "moneyAmount";

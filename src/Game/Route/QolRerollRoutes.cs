@@ -3,7 +3,7 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Reroll routes (QoL > Route): a die on the travel book's route page; a
+    // Routes can be rerolled (QoL > Route): a die on the travel book's route page; a
     // click on it rolls the three routes anew. In the game the only reroll is the direction switch
     // ("head back", MapRelay route 8, which calls MapLogic.ChangeMap1/ChangeMap2), and that switch
     // refuses in Berlin (no way back) and has nothing to switch to in Istanbul (no way on).
@@ -86,13 +86,13 @@ namespace NorasJalopyMods
             Transform t1 = Text(generator.mapText1), t2 = Text(generator.mapText2), t3 = Text(generator.mapText3);
             if (t1 == null || t2 == null || t3 == null)
             {
-                Log(Level.Warn, "Reroll routes: the route texts of the travel book are missing");
+                Log(Level.Warn, "Routes can be rerolled: the route texts of the travel book are missing");
                 return;
             }
             Shader shader = Shader.Find("Unlit/Transparent Colored");
             if (shader == null)
             {
-                Log(Level.Warn, "Reroll routes: shader Unlit/Transparent Colored not found");
+                Log(Level.Warn, "Routes can be rerolled: shader Unlit/Transparent Colored not found");
                 return;
             }
             // The scene's spacing of the route texts (QolTimeTrialRules.Book.RouteSpacing local units),
@@ -129,7 +129,7 @@ namespace NorasJalopyMods
             dice.Highlight(false);
             go.SetActive(false);
             failed = false;
-            Log(Level.Debug, "Reroll routes: die at " + go.transform.localPosition.ToString("F3") + " under " + (t1.parent != null ? t1.parent.name : "none") + ", size " + size.ToString("0.###"));
+            Log(Level.Debug, "Routes can be rerolled: die at " + go.transform.localPosition.ToString("F3") + " under " + (t1.parent != null ? t1.parent.name : "none") + ", size " + size.ToString("0.###"));
         }
 
         // On the right page in the free space right of the middle route: the route texts start at
@@ -165,7 +165,7 @@ namespace NorasJalopyMods
                 RouteLines(relay);
             }
             if (map.audio != null && map.audioPageTurn != null) { map.audio.PlayOneShot(map.audioPageTurn, 1f); }
-            Log(Level.Info, "Reroll routes: routes rolled anew, " + Length(relays[0]) + ", " + Length(relays[1]) + ", " + Length(relays[2]) + " segments");
+            Log(Level.Info, "Routes can be rerolled: routes rolled anew, " + Length(relays[0]) + ", " + Length(relays[1]) + ", " + Length(relays[2]) + " segments");
         }
 
         void StopOffIcon(MapRelay relay, int stopOff)

@@ -1,7 +1,7 @@
 namespace NorasJalopyMods
 {
-    // Hook after WheelScriptPC.TorqueControle() in WheelScriptPC.FixedUpdate, shared by Less slope
-    // braking, Minimum uphill speed, and High acceleration (Driving/HelperSlopeBoost).
+    // Hook after WheelScriptPC.TorqueControle() in WheelScriptPC.FixedUpdate, shared by
+    // Slopes brake less, Uphill speed kept at about 30 km/h, and Acceleration boosted (Driving/HelperSlopeBoost).
     public static class WheelFixedUpdate
     {
         // Right after WheelScriptPC.TorqueControle() in WheelScriptPC.FixedUpdate.
