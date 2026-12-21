@@ -250,6 +250,7 @@ namespace NorasJalopyMods
             FixGateOpeningInfo.Info,
             FixUncleHomeInfo.Info,
             FixBerlinWallInfo.Info,
+            FixBannedGoodsInfo.Info,
             QolAutoDialogsInfo.Info,
             QolNoDialogsInfo.Infos[0],
             QolNoDialogsInfo.Infos[1],
