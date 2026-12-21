@@ -51,6 +51,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | [Fix: Heavier car uses more fuel](game/car.md#fix-heavier-car-uses-more-fuel) | fixes the game making a heavier car use less fuel: weight now costs range |
 | [Fix: Odometer](game/car.md#fix-odometer) 🏆 | fixes the odometer at high total distances (green trophy: It's a Classic) |
 | [Fix: Oil mix of a refilled petrol can](game/items.md#fix-oil-mix-of-a-refilled-petrol-can) | a petrol can filled up at the pump loses one mix step per three litres, as the car's tank does; the game takes one step per litre after the first three |
+| [Fix: Unpaid oil, petrol, and water usable](game/items.md#fix-unpaid-oil-petrol-and-water-usable) | an oil bottle, petrol can, or water bottle that is not paid for yet cannot be poured into the car; the game lets it, and putting the item back keeps the contents in the car |
 | [Fix: Water tank wear warning](game/car.md#fix-water-tank-wear-warning) | a worn water tank shows the orange warning on the digital dash and keeps it; the game turns it back to green |
 
 #### Economy, items, and motel
