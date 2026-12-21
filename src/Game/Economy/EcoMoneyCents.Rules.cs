@@ -9,6 +9,12 @@ namespace NorasJalopyMods
     // whole part -7 with 50 cents, which is what Pay gives when a price takes the wallet below 0.
     internal static class EcoMoneyCentsRules
     {
+        // The save key of the cents: the whole amount in cents (whole * 100 + cents), so that a value
+        // left from a save made while the mod was off is recognised by its whole part and ignored.
+        public const string SaveKey = "norasMoneyInCents";
+        // The game's save key of the whole part (Wallet.totalWealth).
+        public const string WholeKey = "moneyAmount";
+
         // Added to the funds in the affordability check: the game sums prices as floats, so a total
         // that is exactly what the player holds can come out a few millionths too high. Well below
         // half a cent, which is what a payment is rounded to.

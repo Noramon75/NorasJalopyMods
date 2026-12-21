@@ -9,6 +9,10 @@ namespace NorasJalopyMods
     {
         static readonly ModSwitch on = new ModSwitch(ModKeys.EconomyState6Fix);
 
+        // Also read by the economy rotation of Economy changes on Mondays and Hard mode, which then
+        // draws among 1 to 6.
+        internal static bool On { get { return on.On; } }
+
         // Behind the "ldc.i4.6" of the roll in GenerateMarketEconomies: the exclusive upper bound.
         public static int RollEnd(int gameEnd) => on.On ? 7 : gameEnd;
 

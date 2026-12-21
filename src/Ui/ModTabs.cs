@@ -27,6 +27,8 @@ namespace NorasJalopyMods.App
             public ModTab Tab;
             public string Title;
             public FrameworkElement Content;
+            // The groups of the tab without the scroll viewer, for a page that embeds them (Debug).
+            public Panel Body;
         }
 
         // A mod with options: a drop-down list or a three-way switch (ThreeWaySwitch).
@@ -40,7 +42,7 @@ namespace NorasJalopyMods.App
             public int SelectedIndex { get { return Get(); } set { Set(value); } }
         }
 
-        // The stopwatch signs of the mods that Locks or LockRequires name (Time trial), by key.
+        // The lock signs of the mods that a lock rule can lock, limit, or require (ModCatalog.MayLock), by key.
         internal readonly Dictionary<string, IconView> TrialSigns = new Dictionary<string, IconView>(StringComparer.OrdinalIgnoreCase);
 
         internal readonly Dictionary<string, ToggleSwitch> Boxes = new Dictionary<string, ToggleSwitch>(StringComparer.OrdinalIgnoreCase);
@@ -65,10 +67,15 @@ namespace NorasJalopyMods.App
         readonly Action<List<string>> toggleAll;
         readonly Action<List<string>, int> setAll;
 
+        // Shows the mods of the debug console build (ModInfo.DebugOnly).
+        readonly bool debugBuild;
+
         // changed: a mod's control changed; toggleAll: a "Select all" was clicked (with its keys);
-        // setAll: a three-way "Select all" was set to a position (with its keys).
-        internal ModTabs(Window owner, ModCatalog catalog, Action changed, Action<List<string>> toggleAll, Action<List<string>, int> setAll)
+        // setAll: a three-way "Select all" was set to a position (with its keys); debugBuild: the
+        // debug console build, which shows the mods marked ModInfo.DebugOnly.
+        internal ModTabs(Window owner, ModCatalog catalog, Action changed, Action<List<string>> toggleAll, Action<List<string>, int> setAll, bool debugBuild)
         {
+            this.debugBuild = debugBuild;
             this.owner = owner;
             this.catalog = catalog;
             this.changed = changed;
@@ -79,7 +86,7 @@ namespace NorasJalopyMods.App
         // The pages of the view (ModView); extraGroup gives a group to add at the end of a tab, or null.
         internal IEnumerable<Page> Build(Func<ModTab, FrameworkElement> extraGroup)
         {
-            foreach (var viewTab in new ModView(catalog).Tabs)
+            foreach (var viewTab in new ModView(catalog, debugBuild: debugBuild).Tabs)
             {
                 var list = new StackPanel();
                 foreach (var viewCategory in viewTab.Categories)
@@ -116,8 +123,8 @@ namespace NorasJalopyMods.App
                     }
                     foreach (var mod in inCategory)
                     {
-                        // Shown below the mod it goes with (AddMusic).
-                        if (mod.OnlyWith != null) { continue; }
+                        // Shown below Radio plays your own music with its other controls (AddMusic).
+                        if (mod.OnlyWith != null && catalog.Find(mod.OnlyWith).MusicSource) { continue; }
                         // A line before each keep-one group (Road, Weather).
                         if (viewCategory.StartsBlock(mod)) { inner.Children.Add(Visuals.Rule(new Thickness(3, 6, 3, 6))); }
                         string heading = viewCategory.GroupHeading(mod);
@@ -133,8 +140,12 @@ namespace NorasJalopyMods.App
                 }
                 FrameworkElement extra = extraGroup(viewTab.Tab);
                 if (extra != null) { list.Children.Add(extra); }
-                yield return new Page { Tab = viewTab.Tab, Title = viewTab.Title, Content = Scrolling(list) };
+                yield return new Page { Tab = viewTab.Tab, Title = viewTab.Title, Content = Scrolling(list), Body = list };
             }
+            // The mods the release build does not show still get their switch, outside every page,
+            // so the window's rules switch them as they switch the shown ones (a lock rule's
+            // requirements, ModInfo.OnlyWith) and the selection writes them.
+            foreach (var mod in catalog.Mods.Where(m => m.DebugOnly && !debugBuild && !m.HasOptions)) { AddSwitch(new StackPanel(), mod); }
         }
 
         // A page that scrolls when its content is taller than the window.
@@ -167,6 +178,15 @@ namespace NorasJalopyMods.App
             }
             var line = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(3, 3, 3, 0) };
             line.Children.Add(all);
+            if (keys.Count > 0 && catalog.MayLock(keys[0]))
+            {
+                // Lock sign of the whole bundle (Hard mode requires it), kept under the first fix's key:
+                // the fixes go together, so one fix stands for all (UpdateTrialSigns).
+                var sign = Visuals.Sign(Icons.Trial, Visuals.Red, null);
+                sign.Visibility = Visibility.Collapsed;
+                TrialSigns[keys[0]] = sign;
+                line.Children.Add(sign);
+            }
             var bugs = new Button { Content = new IconView(Icons.Bugs, Visuals.SignSize) { Foreground = Visuals.Blue }, Width = 26, Height = 24, Margin = new Thickness(6, 0, 3, 0), VerticalAlignment = VerticalAlignment.Center, Style = (Style)Application.Current.FindResource("BlueFlatButton") };
             AutomationProperties.SetName(bugs, "List of the bug fixes");
             Visuals.Tip(bugs, "List of the bug fixes");
@@ -203,15 +223,15 @@ namespace NorasJalopyMods.App
         // (for example the default keys).
         FrameworkElement WithHelp(FrameworkElement box, ModInfo mod)
         {
-            var conflicts = catalog.ConflictsWith(mod.Key);
-            bool trial = catalog.Mods.Any(m => m.Locks.Contains(mod.Key) || m.LockRequires.Contains(mod.Key));
+            var conflicts = catalog.ConflictsWith(mod.Key, debugBuild);
+            bool trial = catalog.MayLock(mod.Key);
             if (!mod.Warning && conflicts.Count == 0 && string.IsNullOrEmpty(mod.Help) && string.IsNullOrEmpty(mod.Achievements) && !trial) { return box; }
             var line = new StackPanel { Orientation = Orientation.Horizontal, Margin = box.Margin };
             box.Margin = new Thickness(0);
             line.Children.Add(box);
             if (trial)
             {
-                // Stopwatch: Time trial locks the mod off or keeps it on; shown by UpdateTrialSigns.
+                // Lock sign: a lock rule locks the mod off or keeps it on; set and shown by UpdateTrialSigns.
                 var sign = Visuals.Sign(Icons.Trial, Visuals.Red, null);
                 sign.Visibility = Visibility.Collapsed;
                 TrialSigns[mod.Key] = sign;
@@ -273,6 +293,11 @@ namespace NorasJalopyMods.App
                 AddSwitchWithList(inner, mod);
                 return;
             }
+            if (mod.SwitchPerOption)
+            {
+                AddOptionSwitches(inner, mod);
+                return;
+            }
             if (mod.ThreeWay)
             {
                 bool described = !string.IsNullOrEmpty(mod.Description);
@@ -330,6 +355,57 @@ namespace NorasJalopyMods.App
             foreach (var with in inCategory.Where(m => m.OnlyWith == mod.Key)) { AddSwitch(inner, with); }
             MusicSource = new MusicSourcePanel(indent);
             inner.Children.Add(MusicSource);
+        }
+
+        // A mod whose options after the game's are competing switches (ModInfo.SwitchPerOption: Hard
+        // and Hard+): each option a switch with its own name, description, and "?"; switching one on
+        // switches the others off, all off is the game. The lock and conflict signs follow the first
+        // switch (they belong to the mod's key), the trophy follows each. The switches carry no
+        // ModInfo tag: they are not on/off mods.
+        void AddOptionSwitches(StackPanel inner, ModInfo mod)
+        {
+            var switches = new List<KeyValuePair<int, ToggleSwitch>>();
+            var panel = new StackPanel();
+            bool setting = false;
+            for (int i = 1; i < mod.Options.Count; i++)
+            {
+                ModOption option = mod.Options[i];
+                bool described = !string.IsNullOrEmpty(option.Description);
+                var sw = NewSwitch(option.Label);
+                sw.Margin = new Thickness(3, 3, 3, described ? 0 : 6);
+                sw.CheckedChanged += (s, e) =>
+                {
+                    if (setting) { return; }
+                    if (sw.Checked)
+                    {
+                        setting = true;
+                        foreach (var other in switches) { if (other.Value != sw) { other.Value.Checked = false; } }
+                        setting = false;
+                    }
+                    changed();
+                };
+                switches.Add(new KeyValuePair<int, ToggleSwitch>(i, sw));
+                // The first switch carries the mod's key and so its lock and conflict signs; each its own "?".
+                var shown = new ModInfo { Key = i == 1 ? mod.Key : mod.Key + "/" + option.Value, Name = option.Label, Help = option.Help, Achievements = mod.Achievements };
+                panel.Children.Add(WithHelp(sw, shown));
+                if (described) { panel.Children.Add(Visuals.Description(option.Description, SwitchBase.TextIndent)); }
+            }
+            Choices[mod.Key] = new Choice
+            {
+                Mod = mod, Control = panel,
+                Get = () => switches.Where(e => e.Value.Checked).Select(e => e.Key).FirstOrDefault(),
+                // Like the other controls, a change made from code reports itself once.
+                Set = index =>
+                {
+                    int before = switches.Where(e => e.Value.Checked).Select(e => e.Key).FirstOrDefault();
+                    setting = true;
+                    foreach (var e in switches) { e.Value.Checked = e.Key == index; }
+                    setting = false;
+                    if (before != index) { changed(); }
+                },
+                Block = b => { foreach (var e in switches) { e.Value.Blocked = b; } },
+            };
+            inner.Children.Add(panel);
         }
 
         // A switch plus a drop-down list (Time of day fixed): off = the game (option

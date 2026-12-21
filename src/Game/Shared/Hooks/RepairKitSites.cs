@@ -20,13 +20,24 @@ namespace NorasJalopyMods
             return spent;
         }
 
-        // Start of RepairKit.Action(target), diagnostics only (mod messages on): what the kit was
+        // Start of RepairKit.Action(target), diagnostics (mod messages on): what the kit was
         // used on and the values the game checks there. DragRigidbody calls Action only for a
         // "Pickup" with an EngineComponent whose condition is below its durability.
+        // With Fix: Unpaid oil, petrol, and water usable on, the game's refusal of an unpaid kit
+        // (Action returns at once) also shows "Pay for it first.", as the fix's own refusals do.
         public static void Inspect(RepairKit kit, GameObject target)
         {
+            if (FixUnpaidItems.On) { Unpaid(kit); }
             if (!ModLog.On(Level.Debug)) { return; }
             Describe(kit, target);
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void Unpaid(RepairKit kit)
+        {
+            if (kit == null || kit.restrictAction) { return; }
+            ObjectPickup own = kit.GetComponent(typeof(ObjectPickup)) as ObjectPickup;
+            if (own != null && !own.isPurchased) { HelperUnpaidTool.Note(); }
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]

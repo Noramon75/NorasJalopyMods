@@ -11,8 +11,8 @@ namespace NorasJalopyMods
     // as they were (docs/game/economy.md). With the fix SaveAndReturnHome first adds the days
     // of FixReturnHomeRules: half a day per town from Berlin, rounded up, for the town the player
     // is in, else the destination of the road he is on. Each added day passes EcoMondayEconomy.NewDay
-    // as a night does, so Economy changes on Mondays rolls its change days in
-    // between; the roll is saved with the days by SaveData(3) right afterwards.
+    // as a night does, so Economy changes on Mondays and Hard mode's rotation roll their change days
+    // in between; the roll is saved with the days by SaveData(3) right afterwards.
     //
     // mainMenu.ReloadLevel1 (the travel book's restart) counts its own day and then calls
     // SaveAndReturnHome too; RestartDemo, which starts it, sets a flag so that call adds nothing.
@@ -25,6 +25,8 @@ namespace NorasJalopyMods
         // Prefix of mainMenu.RestartDemo.
         public static void Restart(mainMenu menu)
         {
+            // Hard+ refuses the restart in a prefix that runs after this one; no day is counted then.
+            if (!BigHardModeRules.ReturnHomeAllowed(BigHardMode.HardLevel)) { return; }
             gameCountsDay = true;
         }
 
@@ -53,7 +55,7 @@ namespace NorasJalopyMods
 
         // The code of the town (or Berlin's home) whose area holds the player, else InfoStrings.NoTown.
         // Searched afresh: the scene holds the towns it has spawned.
-        static int TownOfPlayer()
+        internal static int TownOfPlayer()
         {
             if (Player.Controller(ref player) == null) { return InfoStrings.NoTown; }
             Vector3 at = player.transform.position;

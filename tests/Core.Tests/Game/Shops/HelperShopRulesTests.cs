@@ -5,6 +5,18 @@ namespace NorasJalopyMods.Core.Tests
     public class HelperShopRulesTests
     {
         [Theory]
+        [InlineData("PetrolStation", true)]
+        [InlineData("PetrolStation_CSFR(Clone)", true)]
+        [InlineData("Market", false)]
+        [InlineData("Market_TURK(Clone)", false)]
+        [InlineData("", false)]
+        [InlineData(null, false)]
+        public void Petrol_station_is_told_by_the_prefab_name(string name, bool petrol)
+        {
+            Assert.Equal(petrol, HelperShopRules.IsPetrolStation(name));
+        }
+
+        [Theory]
         [InlineData("Road_Tyre_1", 1)]
         [InlineData("Wet_Tyre_2", 2)]
         [InlineData("off_Tyre_3", 3)]
@@ -34,6 +46,20 @@ namespace NorasJalopyMods.Core.Tests
         public void Stock_keeps_the_roll_makes_it_at_least_one_or_fills_every_place(string value, int roll, int places, int expected)
         {
             Assert.Equal(expected, HelperShopRules.Stock(value, roll, places));
+        }
+
+        [Theory]
+        [InlineData(1, 2, 1, 6, 1)]
+        [InlineData(1, 2, 2, 6, 2)]
+        [InlineData(1, 2, 2, 1, 1)]        // never more than the places
+        [InlineData(1, 3, 3, 0, 0)]        // a kind without places stays empty
+        [InlineData(0, 1, 0, 4, 0)]        // Hard+: none possible
+        [InlineData(0, 2, 5, 4, 2)]        // a draw outside the range is kept inside it
+        [InlineData(1, 2, -1, 4, 1)]
+        [InlineData(1, 2, 2, -1, 0)]
+        public void Hard_stock_stays_in_the_range_and_the_places(int min, int max, int draw, int places, int expected)
+        {
+            Assert.Equal(expected, HelperShopRules.HardStock(min, max, draw, places));
         }
 
         [Fact]

@@ -405,7 +405,10 @@ namespace NorasJalopyMods
         // to be classified here.
         internal static readonly string[] AllowedKeys =
         {
-            ModKeys.TimeTrial,
+            ModKeys.TimeTrial, ModKeys.HardMode,
+            // Usable only with Hard mode, which is never on together with Time trial.
+            ModKeys.BorderAlwaysSearch, ModKeys.BorderGroundSearch, ModKeys.BorderBarrierSpeed, ModKeys.BorderCloseBehind, ModKeys.BorderZone, ModKeys.BorderBoxes,
+            ModKeys.HardUnpaidCrowbar, ModKeys.HardUnpaidJack,
             ModKeys.PriceInfo, ModKeys.PriceBothValues, ModKeys.DoorIcons, ModKeys.LootMarkers, ModKeys.ExtraButtons,
             ModKeys.LaikaBerlin, ModKeys.NoBorderSearch,
             ModKeys.NoBorderFines, ModKeys.MoneyCents, ModKeys.FuelPrice, ModKeys.PartPrices, ModKeys.NarrowTrade, ModKeys.MondayEconomy, ModKeys.LaikaFan, ModKeys.RepairedPartsValue,
@@ -416,7 +419,7 @@ namespace NorasJalopyMods
             ModKeys.UnpaidGoodsFix, ModKeys.EngineRemovedFix, ModKeys.BonnetNoEngineFix, ModKeys.CanOilMixFix, ModKeys.ThrottleFuelFix,
             ModKeys.BulkSellCashFix, ModKeys.WalletDelayFix, ModKeys.ParkedGripFix, ModKeys.BorderBasketUnpaidFix, ModKeys.BootleggerFineFix,
             ModKeys.TradeTrackerFix, ModKeys.NewGameSaveFix, ModKeys.RouteWeatherFix, ModKeys.LowTrafficFix, ModKeys.FuelLeakFix, ModKeys.PumpReleaseFix,
-            ModKeys.PadItemSwitchFix, ModKeys.PadClickFix, ModKeys.EmptyCrateFix, ModKeys.GateOpeningFix, ModKeys.BootleggerRoofFix, ModKeys.UncleHomeFix, ModKeys.BerlinWallFix, ModKeys.BannedGoodsFix, ModKeys.EconomyState6Fix, ModKeys.MotelSignFix, ModKeys.UnpaidItemsFix, ModKeys.EmptyTankFix, ModKeys.TyreCleaningFix, ModKeys.MenuClickFix, ModKeys.UncleHeadFix, ModKeys.UncleCrashFix, ModKeys.UncleStoryFix, ModKeys.ReturnHomeFix, ModKeys.BorderFineSpeechFix,
+            ModKeys.PadItemSwitchFix, ModKeys.PadClickFix, ModKeys.EmptyCrateFix, ModKeys.GateOpeningFix, ModKeys.BootleggerRoofFix, ModKeys.UncleHomeFix, ModKeys.BerlinWallFix, ModKeys.EconomyState6Fix, ModKeys.BannedGoodsFix, ModKeys.MotelSignFix, ModKeys.UnpaidItemsFix, ModKeys.EmptyTankFix, ModKeys.TyreCleaningFix, ModKeys.MenuClickFix, ModKeys.UncleHeadFix, ModKeys.UncleCrashFix, ModKeys.UncleStoryFix, ModKeys.ReturnHomeFix, ModKeys.BorderFineSpeechFix, ModKeys.BorderEverySlotFix,
             ModKeys.AutoDialogs, ModKeys.NoDialogsUncle, ModKeys.NoDialogsReception, ModKeys.NoDialogsGuests, ModKeys.NoDialogsBorder,
             ModKeys.NoDialogsShops, ModKeys.NoDialogsLaikaDealer,
             ModKeys.KeepCockpit, ModKeys.IgnoreStolenGoods, ModKeys.ViewDistance,

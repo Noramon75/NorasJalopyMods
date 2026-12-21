@@ -22,6 +22,7 @@ namespace NorasJalopyMods
         // the wheels are turned relatively, as the game turns them.
         static readonly Dictionary<int, int> shown = new Dictionary<int, int>();
 
+        // Hard mode requires the mod and adds its surcharge to every step (BigHardModeRules.FuelSurcharge).
         internal static bool On { get { return on.On; } }
 
         // Called from SceneStart.Attach (start of RouteGenerator.Start), so no patch site of its own.
@@ -33,19 +34,22 @@ namespace NorasJalopyMods
         }
 
         // The price per litre in cents at a store (Store.countryCode in the trip's economy state);
-        // the game's 1.00 while the mod is off or the country is unknown.
+        // the game's 1.00 while the mod is off or for an unknown country; plus Hard mode's surcharge
+        // while that is on.
         internal static int PriceCents(Store store)
         {
-            if (!on.On || store == null) { return HelperEconomyStepRules.GameFuelCents; }
+            if (!On || store == null) { return HelperEconomyStepRules.GameFuelCents; }
             RouteGenerator route = Scene.Route();
-            return route == null ? HelperEconomyStepRules.GameFuelCents : HelperEconomyStepRules.FuelPriceCents(HelperEconomyStepRules.Step(store.countryCode, route.economyState));
+            int stepCents = route == null ? HelperEconomyStepRules.GameFuelCents : HelperEconomyStepRules.FuelPriceCents(HelperEconomyStepRules.Step(store.countryCode, route.economyState));
+            return BigHardModeRules.FuelPriceCents(BigHardMode.HardLevel, stepCents);
         }
 
-        // The price per litre in cents at this pump; the game's 1.00 while the mod is off.
+        // The price per litre in cents at this pump; the game's 1.00 while the mod is off, plus Hard
+        // mode's surcharge while that is on.
         internal static int PriceCents(RefuelLogic pump)
         {
-            if (!on.On) { return HelperEconomyStepRules.GameFuelCents; }
-            return HelperEconomyStepRules.FuelPriceCents(Step(pump));
+            if (!On) { return HelperEconomyStepRules.GameFuelCents; }
+            return BigHardModeRules.FuelPriceCents(BigHardMode.HardLevel, HelperEconomyStepRules.FuelPriceCents(Step(pump)));
         }
 
         // The step of the pump's country in the trip's economy state (0: unknown, the game's price).
@@ -69,7 +73,7 @@ namespace NorasJalopyMods
         // conv.r4 follows).
         public static float Litre(RefuelLogic pump)
         {
-            if (!on.On) { return 1f; }
+            if (!On) { return 1f; }
             try { return PriceCents(pump) / 100f; }
             catch (Exception e) { Log(Level.Error, "Fuel price: " + e.Message); return 1f; }
         }
@@ -77,7 +81,7 @@ namespace NorasJalopyMods
         // The till's text after each counted litre, in place of TextMesh.text = totalPrice + ".00".
         public static void TillText(TextMesh text, string gameText, RefuelLogic pump)
         {
-            if (on.On)
+            if (On)
             {
                 try
                 {
@@ -93,7 +97,7 @@ namespace NorasJalopyMods
         // litres the money covers at this pump's price (with the cents of Money with cents).
         public static float Limit(int wealth, RefuelLogic pump)
         {
-            if (!on.On) { return wealth; }
+            if (!On) { return wealth; }
             try { return HelperEconomyStepRules.LitreLimit(wealth, EcoMoneyCents.Cents, PriceCents(pump)); }
             catch (Exception e) { Log(Level.Error, "Fuel price: limit: " + e.Message); return wealth; }
         }
@@ -102,7 +106,7 @@ namespace NorasJalopyMods
         // reads it (0 in every shop of the game).
         public static float LogPrice(Shop shop)
         {
-            if (!on.On || shop == null) { return shop == null ? 0f : shop.fuelPrice; }
+            if (!On || shop == null) { return shop == null ? 0f : shop.fuelPrice; }
             try
             {
                 RefuelLogic pump = shop.fuelHandle == null ? null : shop.fuelHandle.GetComponent(typeof(RefuelLogic)) as RefuelLogic;
@@ -116,7 +120,7 @@ namespace NorasJalopyMods
         // skips the game's wheels.
         public static bool Wheels(RefuelLogic pump)
         {
-            if (!on.On) { return false; }
+            if (!On) { return false; }
             try
             {
                 GameObject[] wheels = pump.priceObjs;

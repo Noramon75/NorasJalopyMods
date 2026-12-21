@@ -21,8 +21,8 @@ namespace NorasJalopyMods
     // (HomeLogic.GateClose), and on a morning after a night without him in another town. When the car
     // reaches the motel of his town before 10:00 (MotelLogic.CarEnter), or after a night there, he stands where a load puts him, with the
     // join question of a loaded game, so the player picks him up. A new game deletes the entry, so
-    // does the app's Reset story; its Port to city keeps it. After the story (uncleGoneForever)
-    // nothing is done.
+    // does the app's Reset story and Hard mode's reset; its Port to city keeps it. After the story
+    // (uncleGoneForever) nothing is done.
     public static class FixUncleStory
     {
         static readonly ModSwitch on = new ModSwitch(ModKeys.UncleStoryFix);
@@ -126,8 +126,8 @@ namespace NorasJalopyMods
             return FixUncleStoryRules.WithPlayer(uncle.uncleAtHome, uncle.transform.position.y, bedTime, inCar, uncle.withinRangeOfMotel);
         }
 
-        // Prefix of mainMenu.SaveAndReturnHome (the pause menu's Return home, the travel book's
-        // restart), before the save at home: an uncle who is with the player comes
+        // Prefix of mainMenu.SaveAndReturnHome (the pause menu's Return home, the travel book's restart,
+        // and Hard+'s total loss), before the save at home: an uncle who is with the player comes
         // along, so his town is Berlin again and the trip starts over with him.
         public static void ReturnsHome(mainMenu menu)
         {

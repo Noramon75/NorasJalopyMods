@@ -98,21 +98,21 @@ namespace NorasJalopyMods
         {
             // Reference comparison: UnityEngine.Object's == is an engine call.
             if ((!rating.On && !both.On) || (object)pickup == null || !pickup.isTradeGood) { return text; }
-            return QolPriceInfoRules.Left(GameLabel("ui_pickup_15"), pickup.buyValue, pickup.supplyNumber, pickup.isPurchased, rating.On, both.On, EcoNarrowTrade.On) ?? text;
+            return QolPriceInfoRules.Left(GameLabel("ui_pickup_15"), pickup.buyValue, pickup.supplyNumber, pickup.isPurchased, rating.On, both.On, EcoNarrowTrade.Share) ?? text;
         }
 
         // The game's text, or buy and sell value of a part with Buy and sell value on.
         public static string TextPart(string text, ObjectPickup pickup)
         {
             if (!both.On || (object)pickup == null) { return text; }
-            return QolPriceInfoRules.Part(GameLabel("ui_pickup_15"), GameLabel("ui_pickup_14"), pickup.buyValue, pickup.sellValue, true) ?? text;
+            return QolPriceInfoRules.Part(GameLabel("ui_pickup_15"), GameLabel("ui_pickup_14"), pickup.buyValue, CheatShopsBuyEverything.SellValue(pickup), true) ?? text;
         }
 
         // The game's text (empty for pickups), or the mods' sell column for a trade good.
         public static string TextRight(string text, ObjectPickup pickup)
         {
             if ((!rating.On && !both.On) || (object)pickup == null || !pickup.isTradeGood) { return text; }
-            return QolPriceInfoRules.Right(GameLabel("ui_pickup_14"), pickup.sellValue, pickup.supplyNumber, pickup.isPurchased, rating.On, both.On, EcoNarrowTrade.On) ?? text;
+            return QolPriceInfoRules.Right(GameLabel("ui_pickup_14"), pickup.sellValue, pickup.supplyNumber, pickup.isPurchased, rating.On, both.On, EcoNarrowTrade.Share) ?? text;
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]

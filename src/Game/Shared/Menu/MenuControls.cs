@@ -123,11 +123,14 @@ namespace NorasJalopyMods
             if (Label.overflowMethod == UILabel.Overflow.ResizeFreely) { NGUITools.UpdateWidgetCollider(Go); }
         }
 
+        // The alpha of a row that cannot be used.
+        internal const float Faded = 0.4f;
+
         // A blocked row is faded (the game's rows are grey already); it still gets clicks and
         // hovers, so that it can say why it is blocked.
         public void Blocked(bool blocked)
         {
-            Color c = blocked ? new Color(normal.r, normal.g, normal.b, normal.a * 0.4f) : normal;
+            Color c = blocked ? new Color(normal.r, normal.g, normal.b, normal.a * Faded) : normal;
             Color h = blocked ? c : hover;
             if (button != null)
             {

@@ -35,7 +35,8 @@ namespace NorasJalopyMods
         // runs only when the language is not English.
         public static void Keep(UnityEngine.Object paper)
         {
-            if (!on.On) { UnityEngine.Object.Destroy(paper); return; }
+            // Hard mode needs the newspaper in every language: it tells the banned goods (BigHardMode.AttachNewspaper).
+            if (!on.On && !BigHardMode.On) { UnityEngine.Object.Destroy(paper); return; }
             Log(Level.Debug, "Newspaper in every language: kept in " + Language.CurrentLanguage());
         }
 

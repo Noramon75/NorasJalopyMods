@@ -53,5 +53,12 @@ namespace NorasJalopyMods.Core.Tests
         {
             Assert.Equal(expected, QolStableMotelPricesRules.TownSurcharge(country));
         }
+
+        [Fact]
+        public void Hard_mode_requires_the_mod_in_both_levels()
+        {
+            Assert.Contains(ModKeys.StableMotelPrices, BigHardModeRules.Required(BigHardModeRules.Hard));
+            Assert.Contains(ModKeys.StableMotelPrices, BigHardModeRules.Required(BigHardModeRules.HardPlus));
+        }
     }
 }

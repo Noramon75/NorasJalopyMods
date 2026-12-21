@@ -120,6 +120,8 @@ namespace NorasJalopyMods.Windows.Tests
             Assert.Equal(7f, Call(mods, "WearSites", "SubF", 10f, 3f, 0));        // tyres off
             Assert.Equal(10f, Call(mods, "WearSites", "SubF", 10f, 3f, 4));       // battery on
             Assert.Equal(7, Call(mods, "CheatNoWearAndDrain", "SubI", 10, 3, 2));  // water off
+            Assert.Equal(2, Call(mods, "CheatNoWearAndDrain", "SubState", 2, 1, 1)); // oil mix, fuel and oil on
+            Assert.Equal(1, Call(mods, "CheatNoWearAndDrain", "SubState", 2, 1, 2)); // oil mix step, water category off
             Assert.Equal(13f, Call(mods, "CheatNoWearAndDrain", "AddF", 10f, 3f, 3)); // engine parts off (add site)
 
             Assert.Equal("NoSearch", Call(mods, "CheatNoBorderSearch", "Guard", "GuardToBoot"));
@@ -131,7 +133,7 @@ namespace NorasJalopyMods.Windows.Tests
             Assert.Equal(0f, Call(mods, "CheatCarNeverDirty", "Level", 0.4f));
             Assert.Equal(true, Call(mods, "CheatCarNeverDirty", "Skip"));
             Assert.Equal(0, Call(mods, "CheatNoBorderFines", "Penalty", 20));
-            Assert.Equal(-1, Call(mods, "CheatNoIllegalGoods", "BannedNumber", 3));
+            Assert.Equal(false, Call(mods, "CheatNoIllegalGoods", "IsBanned", 3, 3, null));
             Assert.Equal(10000, Call(mods, "CheatInfiniteMoney", "Add", 250, -40));
             // An unpaid item counts as paid in the search.
             Assert.Equal(true, Call(mods, "CheatIgnoreStolenGoods", "Purchased", false));
@@ -147,12 +149,12 @@ namespace NorasJalopyMods.Windows.Tests
             Assembly mods = loaded.Mods;
             Settings(mods, "NoBorderFines", "OpenDoors", "PriceInfo");
 
-            // Fines are nullified: nothing to charge for found goods.
+            // Fines are nullified through the hook at the end of the search: nothing to charge for found goods.
             Type borderType = loaded.Game.GetType("BorderLogic");
             object border = RuntimeHelpers.GetUninitializedObject(borderType);
             borderType.GetField("bannedGoodsFound").SetValue(border, 2);
             borderType.GetField("stolenGoodsFound").SetValue(border, 1);
-            Call(mods, "CheatNoBorderFines", "Search", border);
+            Call(mods, "BorderSearchDone", "Search", border);
             Assert.Equal(0, (int)borderType.GetField("bannedGoodsFound").GetValue(border) + (int)borderType.GetField("stolenGoodsFound").GetValue(border));
 
             // Doors open without a key unlocks a locked door.

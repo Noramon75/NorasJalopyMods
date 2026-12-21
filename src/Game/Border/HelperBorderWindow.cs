@@ -15,7 +15,7 @@ namespace NorasJalopyMods
         {
             int id = border.GetInstanceID();
             if (!border.readyToTakePapers) { QolAutoPassport.handed.Remove(id); }
-            if (!border.readyToTakeWallet) { QolAutoPayFines.walletSince.Remove(id); }
+            if (!border.readyToTakeWallet) { QolAutoPayFines.walletSince.Remove(id); QolAutoPayFines.spoke.Remove(id); QolAutoPayFines.farLogged.Remove(id); }
             if (!border.readyToTakePapers && !border.readyToTakeWallet) { return; }
 
             Camera camera = Camera.main;

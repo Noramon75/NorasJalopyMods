@@ -20,6 +20,8 @@ The mod is split by what is kept, using the sites and their categories (`src/Gam
 
 The quality-of-life mod "Battery does not drain while the engine runs" uses the battery sites too and cannot be combined with Battery does not run down. Not covered: `Shop.ReturnAllToShelf` subtracts the fuel used during a shop's test drive (left as it is).
 
+[Hard mode](world.md#hard-mode) scales the same sites: for a category whose mod is off, every amount that lowers the value is multiplied by 1.10 (Hard) or 1.25 (Hard+), through `BigHardMode.WearFactor`; the fuel-oil mix is a state and stays as it is. The mods of this section are locked in Hard mode.
+
 ### What it does not touch
 
 All the sites store into `EngineComponent` consumption fields only: `condition`, `charge`, `currentFuelAmount`, `fuelMix`, `fuelTillOilDown`, and `currentWaterCharges`. The day-night clock is `DNC_DayNight` in `Assembly-CSharp.dll`, which the patcher does not change. In game 1.0 the clock stops at 7:30 in the morning (`isMorning`, `isPaused`) until a new route is started (`RouteGenerator.SetWeather`) or a border gate opens (`BorderLogic.OpenGate`); the day counter grows when the player sleeps (`BedLogic`) or the running clock passes midnight.

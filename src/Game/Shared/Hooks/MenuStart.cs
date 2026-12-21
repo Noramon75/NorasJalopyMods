@@ -11,6 +11,9 @@ namespace NorasJalopyMods
     {
         public static void Attach(MainMenuBook menu)
         {
+            // First, so that every other title-screen mod and the book itself read the reset save.
+            Start("hard mode reset", () => BigHardMode.Reset());
+            Start("hard mode traffic", () => BigHardMode.LockTraffic(menu));
             Start("pre-compile", () => FixPreCompile.Menu(menu));
             Start("menu revving", () => SfxMenuRevving.Attach(menu));
             Start("own radio music", () => SfxRadioMusic.Attach());

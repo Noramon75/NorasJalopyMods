@@ -9,7 +9,7 @@ namespace NorasJalopyMods
     // Istanbul (level 6) the motels on the way home are dearer than Istanbul's. A prefix changes
     // roomPrice by the difference to the way-out surcharge of the town's own country
     // (Hub_CitySpawn.countryHUBCode of the motel's root), so after the game's addition the price is
-    // the town's.
+    // the town's. Being a prefix, it comes before Hard mode's postfix, which raises the result.
     public static class QolStableMotelPrices
     {
         static readonly ModSwitch on = new ModSwitch(ModKeys.StableMotelPrices);

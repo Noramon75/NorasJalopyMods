@@ -46,7 +46,9 @@ namespace NorasJalopyMods.Windows.Tests
         }
 
         static List<ToggleSwitch> Switches(IEnumerable<DependencyObject> all, string text) => all.OfType<ToggleSwitch>().Where(s => s.Text == text).ToList();
-        static List<ModInfo> SwitchMods => Catalog.Mods.Where(m => !m.HasOptions).ToList();
+        // The mods the release window shows (ModInfo.DebugOnly: only the debug console build's).
+        static List<ModInfo> ShownMods => Catalog.Mods.Where(m => !m.DebugOnly).ToList();
+        static List<ModInfo> SwitchMods => ShownMods.Where(m => !m.HasOptions).ToList();
         static List<string> FixNames => Catalog.Mods.Where(m => Catalog.FixKeys.Contains(m.Key)).Select(m => m.Name).ToList();
 
         const string AllowAll = "Allow all mods in Time trial";
@@ -76,6 +78,20 @@ namespace NorasJalopyMods.Windows.Tests
             WithMain((main, all) => Assert.True(Switches(all, AllowAll).Single().Checked), devOptions: true, settingsText: "TimeTrialAllowAll=1\r\n");
         }
 
+        const string HardAllowAll = "Allow all mods in Hard mode";
+
+        [Fact]
+        public void The_release_window_has_no_option_to_allow_all_mods_in_Hard_mode()
+        {
+            WithMain((main, all) => Assert.Empty(Switches(all, HardAllowAll)), devOptions: false, settingsText: "HardModeAllowAll=1\r\n");
+        }
+
+        [Fact]
+        public void The_dev_window_reads_the_Hard_mode_option_on_the_tab_Debug()
+        {
+            WithMain((main, all) => Assert.True(Switches(All(main.Pages[main.Pages.Count - 2].Value), HardAllowAll).Single().Checked), devOptions: true, settingsText: "HardModeAllowAll=1\r\n");
+        }
+
         // Explanations are in the "?" help; only icons and buttons have tooltips, and a blocked switch its reason.
         // The rows of the pages App and Game need none.
         [Fact]
@@ -91,7 +107,7 @@ namespace NorasJalopyMods.Windows.Tests
                     Assert.DoesNotContain(All(page.Value).OfType<Button>(), b => AutomationProperties.GetName(b).StartsWith("Help for "));
                 }
                 var debug = All(main.Pages[main.Pages.Count - 2].Value).ToList();
-                foreach (var name in new[] { "Debug messages & logs", "More details", AllowAll })
+                foreach (var name in new[] { "Debug messages & logs", "More details", AllowAll, "Allow all mods in Hard mode" })
                 {
                     Assert.Null(Switches(debug, name).Single().ToolTip);
                     Assert.NotNull(ButtonNamed(debug, "Help for " + name));
@@ -187,17 +203,24 @@ namespace NorasJalopyMods.Windows.Tests
                 Assert.DoesNotContain(modSwitches, s => fixKeys.Contains(((ModInfo)s.Tag).Key));
                 Assert.DoesNotContain(Texts((DependencyObject)main.Content).Concat(main.Pages.SelectMany(p => Texts(p.Value))), FixNames.Contains);
                 // Crossed swords after every mod that cannot be on together with another (either direction).
-                var conflicting = Catalog.Mods.Where(m => Catalog.ConflictsWith(m.Key).Count > 0).ToList();
+                var conflicting = ShownMods.Where(m => Catalog.ConflictsWith(m.Key, false).Count > 0).ToList();
                 Assert.NotEmpty(conflicting);
                 Assert.Equal(conflicting.Count, all.OfType<IconView>().Count(i => i.Shape == Icons.Conflict));
                 // One three-way switch per three-way mod (Radio plays your own music, MusicSource, shows as two
-                // switches), one drop-down list per other mod with options.
+                // switches; Hard mode, SwitchPerOption, as one switch per level), one drop-down list
+                // per other mod with options.
                 var threeWays = all.OfType<ThreeWaySwitch>().Where(s => s.Tag is ModInfo).ToList();
-                int threeWayMods = Catalog.Mods.Count(m => m.ThreeWay && !m.MusicSource);
+                int threeWayMods = Catalog.Mods.Count(m => m.ThreeWay && !m.MusicSource && !m.SwitchPerOption);
                 Assert.True(threeWayMods > 0);
                 Assert.Equal(threeWayMods, threeWays.Count);
                 int music = Catalog.Mods.Count(m => m.MusicSource);
-                Assert.Equal(Catalog.Mods.Count - SwitchMods.Count - threeWayMods - music, all.OfType<ComboBox>().Count(c => c.Tag is ModInfo));
+                int perOption = ShownMods.Count(m => m.SwitchPerOption);
+                Assert.Equal(1, perOption);
+                Assert.Equal(ShownMods.Count - SwitchMods.Count - threeWayMods - music - perOption, all.OfType<ComboBox>().Count(c => c.Tag is ModInfo));
+                // Hard mode: the switches Hard and Hard+, each with its own "?".
+                Assert.Single(all.OfType<ToggleSwitch>(), s => s.Text == "Hard");
+                Assert.Single(all.OfType<ToggleSwitch>(), s => s.Text == "Hard+");
+                Assert.Single(all.OfType<System.Windows.Controls.Button>(), b => System.Windows.Automation.AutomationProperties.GetName(b) == "Help for Hard+");
                 // A three-way switch starts at the game's option and shows the chosen one.
                 var guests = threeWays.Single(s => ((ModInfo)s.Tag).Key == "MotelGuestMoney");
                 Assert.Equal("Motel guests give money: at random", guests.Text);
@@ -387,6 +410,204 @@ namespace NorasJalopyMods.Windows.Tests
                 Assert.Equal(System.Windows.Visibility.Collapsed, noWearSign.Visibility);
                 Assert.Equal(System.Windows.Visibility.Collapsed, oilSign.Visibility);
             });
+        }
+
+        [Fact]
+        public void Hard_mode_asks_once_when_switched_on_and_locks_the_other_mods()
+        {
+            WithMain((main, all) =>
+            {
+                ShowOffScreen(main);
+                var boxes = main.Tabs.Boxes;
+                var hard = main.Tabs.Choices["HardMode"];
+                var kitSign = main.Tabs.TrialSigns["SuperRepairKit"];
+                boxes["SuperRepairKit"].Checked = true;
+                // Without an answer the question counts as No: Hard mode stays off, nothing changes.
+                hard.SelectedIndex = 1;
+                Assert.Single(wpf.Dialogs);
+                Assert.Contains("Hard mode resets the Laika, its cargo, your money and home storage, and the story, takes you to Berlin, and may turn off some mods. The save is not backed up. Read the mod's help (?) for more information. Turn it on?", wpf.Dialogs[0]);
+                wpf.Dialogs.Clear();
+                Assert.Equal(0, hard.SelectedIndex);
+                Assert.True(boxes["SuperRepairKit"].Checked);
+                // Yes: the locked mod goes off and is blocked, the required ones go on.
+                wpf.AnswerWith = title => title == "Hard mode" ? MsgResult.Yes : null;
+                hard.SelectedIndex = 1;
+                wpf.AnswerWith = null;
+                Assert.Single(wpf.Dialogs);
+                wpf.Dialogs.Clear();
+                Assert.Equal(1, hard.SelectedIndex);
+                Assert.False(boxes["SuperRepairKit"].Checked);
+                Assert.True(boxes["SuperRepairKit"].Blocked);
+                Assert.Equal(System.Windows.Visibility.Visible, kitSign.Visibility);
+                Assert.Same(Visuals.Red, kitSign.Foreground);
+                Assert.Same(Icons.Hard, kitSign.Shape);
+                Assert.Equal(IconMark.Struck, kitSign.Mark);
+                PictureOf(main, "Cheat", "hard-mode-locks");
+                PictureOf(main, "Economy", "hard-mode-required");
+                Assert.True(boxes["MoneyCents"].Checked);
+                Assert.True(boxes["MoneyCents"].Blocked);
+                Assert.Same(Visuals.ForestGreen, main.Tabs.TrialSigns["MoneyCents"].Foreground);
+                // S.C.R.E.W. Bugs is required: every fix on, its switch blocked, with the green sign.
+                string fix = ModCatalog.Current.FixKeys[0];
+                Assert.All(ModCatalog.Current.FixKeys, k => Assert.True(main.Tabs.Boxes[k].Checked));
+                var bugs = main.Tabs.AllBoxes.First(e => e.Value.Contains(fix));
+                Assert.True(bugs.Key.Blocked);
+                var bugsSign = main.Tabs.TrialSigns[bugs.Value[0]];
+                Assert.Equal(System.Windows.Visibility.Visible, bugsSign.Visibility);
+                Assert.Same(Visuals.ForestGreen, bugsSign.Foreground);
+                Assert.Equal(IconMark.Required, bugsSign.Mark);
+                // Hard to Hard+ asks the reset's question (it resets too); No stays at Hard.
+                boxes["HeadlightRepair"].Checked = true;
+                Assert.True(boxes["HeadlightRepair"].Checked);
+                hard.SelectedIndex = 2;
+                Assert.Single(wpf.Dialogs);
+                Assert.Contains("Read the mod's help (?) for more information. Turn it on?", wpf.Dialogs[0]);
+                wpf.Dialogs.Clear();
+                Assert.Equal(1, hard.SelectedIndex);
+                Assert.True(boxes["HeadlightRepair"].Checked);
+                // Yes: Hard+ turns off the Hard-only mods.
+                wpf.AnswerWith = title => title == "Hard mode" ? MsgResult.Yes : null;
+                hard.SelectedIndex = 2;
+                Assert.Single(wpf.Dialogs);
+                wpf.Dialogs.Clear();
+                Assert.Equal(2, hard.SelectedIndex);
+                Assert.Same(Icons.HardPlus, kitSign.Shape);
+                Assert.Equal(IconMark.Struck, kitSign.Mark);
+                Assert.False(boxes["HeadlightRepair"].Checked);
+                Assert.Equal(0, main.Tabs.Choices["AutoRoute"].SelectedIndex);
+                // Hard+ forbids returning home: the one-time actions that move the save are greyed.
+                var story = ButtonNamed(all, "Reset story");
+                var port = ButtonNamed(all, "Port to city");
+                Assert.False(story.IsEnabled);
+                Assert.False(port.IsEnabled);
+                // Hard+ to Hard asks its own short question (no reset); No stays at Hard+.
+                wpf.AnswerWith = null;
+                hard.SelectedIndex = 1;
+                Assert.Single(wpf.Dialogs);
+                Assert.Contains("Hard applies from the next game start; the save is not reset. Switch to Hard?", wpf.Dialogs[0]);
+                wpf.Dialogs.Clear();
+                Assert.Equal(2, hard.SelectedIndex);
+                Assert.False(story.IsEnabled);
+                wpf.AnswerWith = title => title == "Hard mode" ? MsgResult.Yes : null;
+                hard.SelectedIndex = 1;
+                Assert.True(story.IsEnabled);
+                Assert.True(port.IsEnabled);
+                hard.SelectedIndex = 2;
+                wpf.AnswerWith = null;
+                wpf.Dialogs.Clear();
+                // Off and on again asks again.
+                hard.SelectedIndex = 0;
+                Assert.Empty(wpf.Dialogs);
+                Assert.True(story.IsEnabled);
+                Assert.False(boxes["SuperRepairKit"].Blocked);
+                Assert.Equal(System.Windows.Visibility.Collapsed, kitSign.Visibility);
+                hard.SelectedIndex = 1;
+                Assert.Single(wpf.Dialogs);
+                wpf.Dialogs.Clear();
+                Assert.Equal(0, hard.SelectedIndex);
+            });
+        }
+
+        // Reset switches Hard mode off; the next switch-on resets the save again, so it asks again.
+        [Fact]
+        public void Hard_mode_asks_again_after_Reset()
+        {
+            WithMain((main, all) =>
+            {
+                var hard = main.Tabs.Choices["HardMode"];
+                Assert.Equal(1, hard.SelectedIndex);
+                Assert.Empty(wpf.Dialogs);
+                wpf.AnswerWith = title => title == "Reset" ? MsgResult.Ok : null;
+                all.OfType<Button>().Single(b => Equals(b.Content, "Reset")).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                // Written in the background; the wait cursor goes at the end.
+                for (int i = 0; i < 500 && System.Windows.Input.Mouse.OverrideCursor != null; i++) { System.Threading.Thread.Sleep(10); WpfThread.Pump(); }
+                Assert.Null(System.Windows.Input.Mouse.OverrideCursor);
+                wpf.AnswerWith = null;
+                Assert.Equal(0, hard.SelectedIndex);
+                Assert.Single(wpf.Dialogs);
+                wpf.Dialogs.Clear();
+                hard.SelectedIndex = 1;
+                Assert.Single(wpf.Dialogs);
+                Assert.Contains("The save is not backed up.", wpf.Dialogs[0]);
+                wpf.Dialogs.Clear();
+                Assert.Equal(0, hard.SelectedIndex);
+            }, settingsText: "HardMode=hard\r\n");
+        }
+
+        // The parts of Hard+ (required there, locked in Hard) and of the border control (required in both).
+        static readonly string[] HardPlusKeys = { "HardUnpaidCrowbar", "HardUnpaidJack" };
+        static List<string> PartKeys => Catalog.Mods.Where(m => m.DebugOnly).Select(m => m.Key).ToList();
+        // The display of the boxes is usable with Hard mode but not turned on by it.
+        static readonly string[] DisplayKeys = { "BorderBoxes" };
+        static List<string> KeptKeys => PartKeys.Except(DisplayKeys).ToList();
+        static List<string> BorderKeys => KeptKeys.Except(HardPlusKeys).ToList();
+
+        // The parts of Hard mode's border control: the release window does not show them, but
+        // switches them with Hard mode, so the selection writes them.
+        [Fact]
+        public void The_release_window_hides_the_border_control_parts_and_switches_them_with_Hard_mode()
+        {
+            WithMain((main, all) =>
+            {
+                ShowOffScreen(main);
+                Assert.Equal(8, PartKeys.Count);
+                Assert.DoesNotContain(all.OfType<ToggleSwitch>(), s => s.Tag is ModInfo m && m.DebugOnly);
+                var names = Catalog.Mods.Where(m => m.DebugOnly).Select(m => m.Name).ToList();
+                Assert.DoesNotContain(main.Pages.SelectMany(p => Texts(p.Value)), names.Contains);
+                var hard = main.Tabs.Choices["HardMode"];
+                wpf.AnswerWith = title => title == "Hard mode" ? MsgResult.Yes : null;
+                hard.SelectedIndex = 2;
+                wpf.AnswerWith = null;
+                Assert.Single(wpf.Dialogs);
+                wpf.Dialogs.Clear();
+                Assert.All(KeptKeys, k => Assert.True(main.Tabs.Boxes[k].Checked, k));
+                hard.SelectedIndex = 0;
+                Assert.All(PartKeys, k => Assert.False(main.Tabs.Boxes[k].Checked, k));
+            }, devOptions: false);
+        }
+
+        // The debug build shows them below Hard mode, kept on by it unless its rules are lifted.
+        [Fact]
+        public void The_dev_window_shows_the_border_control_parts_kept_on_by_Hard_mode()
+        {
+            WithMain((main, all) =>
+            {
+                ShowOffScreen(main);
+                Assert.Equal(PartKeys.OrderBy(k => k), all.OfType<ToggleSwitch>().Where(s => s.Tag is ModInfo m && m.DebugOnly).Select(s => ((ModInfo)s.Tag).Key).OrderBy(k => k));
+                Assert.All(PartKeys, k => Assert.True(main.Tabs.Boxes[k].Blocked, k));
+                // They are a section of the page Debug, not of Big Mods.
+                var onDebug = All(main.Pages.Single(p => p.Key == "Debug").Value).OfType<ToggleSwitch>().Where(s => s.Tag is ModInfo m && m.DebugOnly).Select(s => ((ModInfo)s.Tag).Key);
+                Assert.Equal(PartKeys.OrderBy(k => k), onDebug.OrderBy(k => k));
+                Assert.DoesNotContain(All(main.Pages.Single(p => p.Key == "Big Mods").Value).OfType<ToggleSwitch>(), s => s.Tag is ModInfo m && m.DebugOnly);
+                var hard = main.Tabs.Choices["HardMode"];
+                wpf.AnswerWith = title => title == "Hard mode" ? MsgResult.Yes : null;
+                hard.SelectedIndex = 1;
+                // Hard keeps the border parts on; the parts of Hard+ stay off and locked.
+                Assert.All(BorderKeys, k => Assert.True(main.Tabs.Boxes[k].Checked && main.Tabs.Boxes[k].Blocked, k));
+                Assert.All(HardPlusKeys, k => Assert.True(!main.Tabs.Boxes[k].Checked && main.Tabs.Boxes[k].Blocked, k));
+                hard.SelectedIndex = 2;
+                Assert.All(KeptKeys, k => Assert.True(main.Tabs.Boxes[k].Checked && main.Tabs.Boxes[k].Blocked, k));
+                hard.SelectedIndex = 1;
+                Assert.All(HardPlusKeys, k => Assert.False(main.Tabs.Boxes[k].Checked, k));
+                wpf.AnswerWith = null;
+                wpf.Dialogs.Clear();
+            }, devOptions: true);
+        }
+
+        // With "Allow all mods in Hard mode" each can be switched alone, still only with Hard mode.
+        [Fact]
+        public void The_dev_window_lets_the_border_control_parts_be_switched_with_the_debug_option()
+        {
+            WithMain((main, all) =>
+            {
+                var hard = main.Tabs.Choices["HardMode"];
+                hard.SelectedIndex = 1;
+                Assert.All(PartKeys, k => Assert.False(main.Tabs.Boxes[k].Blocked, k));
+                main.Tabs.Boxes["BorderZone"].Checked = true;
+                Assert.True(main.Tabs.Boxes["BorderZone"].Checked);
+                hard.SelectedIndex = 0;
+                Assert.False(main.Tabs.Boxes["BorderZone"].Checked);
+            }, devOptions: true, settingsText: "HardModeAllowAll=1\r\n");
         }
 
         [Fact]

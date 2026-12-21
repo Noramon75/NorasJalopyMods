@@ -3,13 +3,41 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Prefix of BorderLogic.Update: Handbrake released after border control, Passport handed over automatically, and
-    // Border fines paid automatically.
+    // Prefix of BorderLogic.Update: Hard mode's banned signs, the scenery of Border search includes the ground, the closed place of the barrier, Barrier closes behind the car, Border zone, Handbrake released after border control,
+    // Passport handed over automatically, and Border fines paid automatically.
     public static class BorderUpdate
     {
         // Start of BorderLogic.Update (every frame, every border).
         public static void Tick(BorderLogic border)
         {
+            if (BigHardMode.On)
+            {
+                try { BigHardMode.NewspaperSigns(border); }
+                catch (Exception e) { Log(Level.Error, "Hard mode: banned signs: " + e.Message); }
+            }
+            if (BigBorderGroundSearch.On)
+            {
+                try { BigBorderGroundSearch.Baseline(border); }
+                catch (Exception e) { Log(Level.Error, "Border search includes the ground: " + e.Message); }
+            }
+            // Before the two mods that close an outbound barrier: the first border's closed place.
+            if (BigBorderCloseBehind.On || BigBorderZone.On)
+            {
+                try { HelperBorderGate.Repair(border); }
+                catch (Exception e) { Log(Level.Error, "Border barrier: " + e.Message); }
+            }
+            if (BigBorderCloseBehind.On)
+            {
+                try { BigBorderCloseBehind.Watch(border); }
+                catch (Exception e) { Log(Level.Error, "Barrier closes behind the car: " + e.Message); }
+            }
+            // After the closing behind the car, so its watcher sees borderCrossed drop when the
+            // zone re-arms the post; before the automation, so it sees the re-armed post at once.
+            if (BigBorderZone.On)
+            {
+                try { BigBorderZone.Watch(border); }
+                catch (Exception e) { Log(Level.Error, "Border zone: " + e.Message); }
+            }
             if (QolBorderDriveOn.DriveOn)
             {
                 try { QolBorderDriveOn.WatchRelease(border); }

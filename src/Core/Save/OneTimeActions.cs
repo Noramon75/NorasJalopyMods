@@ -14,6 +14,15 @@ namespace NorasJalopyMods.Core
             public CityPort.Result? Port { get; internal set; }
         }
 
+        // The reason the two actions cannot be marked with these settings (Hard+ forbids returning
+        // home, so no action may put the save at home or in a town), or null.
+        public static string BlockedReason(ModSettings settings)
+        {
+            string value;
+            if (settings == null || !settings.Choices.TryGetValue(ModKeys.HardMode, out value)) { return null; }
+            return BigHardModeRules.OneTimeActionsAllowed(BigHardModeRules.LevelOf(value)) ? null : BigHardModeRules.OneTimeActionsBlocked;
+        }
+
         public static Outcome Run(string saveDir, string backupRoot, DateTime now, bool resetStory, int? portTo)
         {
             if (portTo.HasValue && (portTo.Value < 0 || portTo.Value >= CityPort.Towns.Length)) { throw new ArgumentOutOfRangeException(nameof(portTo)); }

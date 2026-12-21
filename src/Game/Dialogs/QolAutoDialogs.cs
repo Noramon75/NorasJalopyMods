@@ -38,8 +38,9 @@ namespace NorasJalopyMods
         }
 
         // The left-click icon below the line: LeftClickIcon and LeftClickIcon2 alternate sprites 0 and 1
-        // of DialogueStuffs.sprites on its spriteHolder; LeftClickAnimStop clears it.
-        static bool ClickIconShown()
+        // of DialogueStuffs.sprites on its spriteHolder; LeftClickAnimStop clears it. Also the debug
+        // console's "await line".
+        internal static bool ClickIconShown()
         {
             if (stuffs == null)
             {

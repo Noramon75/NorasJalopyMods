@@ -18,20 +18,32 @@ namespace NorasJalopyMods
     // "Return home" (SaveAndReturnHome alone) counts no day in the game; Fix: Returning home takes
     // no time adds its days through NewDay.
     //
+    // Hard mode drives the same mechanism with its own period (BigHardMode.RotationDays: every 5
+    // days in Hard, every 4 in Hard+, from day 1) and wins over the mod's Mondays. The states drawn
+    // are 1 to 6 while Fix: Economy state 6 never rolled is on, else 1 to 5.
+    //
     // Debug log: every day the game counts (rolled or kept), and a few seconds after each start of
     // the game scene the day, route level, state, and the saved state (EconomyLog).
     public static class EcoMondayEconomy
     {
         static readonly ModSwitch on = new ModSwitch(ModKeys.MondayEconomy);
 
-        internal static bool On { get { return on.On; } }
+        internal static bool On { get { return on.On || BigHardMode.On; } }
+
+        // Who drives the change, for the log.
+        static string Name { get { return BigHardMode.On ? "Hard mode economy rotation" : "Economy changes on Mondays"; } }
+
+        // Days between changes: Hard mode's rotation, else a week.
+        static int Period { get { return BigHardMode.On ? BigHardMode.RotationDays : EcoMondayEconomyRules.Week; } }
+
+        static int LastState { get { return FixEconomyState6.On ? EcoMondayEconomyRules.LastWithState6 : EcoMondayEconomyRules.Last; } }
 
         // RouteGenerator.Start: the route level in "ES2.Exists(\"economyState\") && routeLevel != 0"
         // (read only when the save holds the key).
         public static int LoadLevel(int routeLevel)
         {
             if (!On) { return routeLevel; }
-            Log(Level.Debug, "Economy changes on Mondays: scene start, route level " + routeLevel + ", saved economy state "
+            Log(Level.Debug, Name + ": scene start, route level " + routeLevel + ", saved economy state "
                 + Saved() + (routeLevel == 0 ? " kept at home (the game would roll)" : " loaded as in the game"));
             return routeLevel != 0 ? routeLevel : 1;
         }
@@ -44,18 +56,21 @@ namespace NorasJalopyMods
             {
                 RouteGenerator rg = Scene.Route();
                 string weekday = QolWeekdaysRules.Weekday(day) + ", " + Source();
-                if (rg == null) { Log(Level.Warn, "Economy changes on Mondays: day " + day + " (" + weekday + "), no RouteGenerator"); return day; }
+                if (rg == null) { Log(Level.Warn, Name + ": day " + day + " (" + weekday + "), no RouteGenerator"); return day; }
                 int before = rg.economyState;
-                if (!QolWeekdaysRules.IsMonday(day))
+                int period = Period;
+                if (!EcoMondayEconomyRules.IsChangeDay(day, period))
                 {
-                    Log(Level.Debug, "Economy changes on Mondays: day " + day + " (" + weekday + "), economy state " + before + " stays");
+                    Log(Level.Debug, Name + ": day " + day + " (" + weekday + "), economy state " + before + " stays");
                     return day;
                 }
-                int next = EcoMondayEconomyRules.Next(before, UnityEngine.Random.Range(0, EcoMondayEconomyRules.Draws(before)));
+                int last = LastState;
+                int next = EcoMondayEconomyRules.Next(before, UnityEngine.Random.Range(0, EcoMondayEconomyRules.Draws(before, last)), last);
                 SetState(rg, next);
-                Log(Level.Debug, "Economy changes on Mondays: day " + day + " is a Monday, economy state " + before + " -> " + rg.economyState + " (rolled, never the old one)");
+                Log(Level.Debug, Name + ": day " + day + " is a change day (every " + period + " days), economy state " + before + " -> " + rg.economyState
+                    + " (rolled among 1 to " + last + ", never the old one)");
             }
-            catch (Exception e) { Log(Level.Error, "Economy changes on Mondays: " + e.Message); }
+            catch (Exception e) { Log(Level.Error, Name + ": " + e.Message); }
             return day;
         }
 
@@ -74,7 +89,7 @@ namespace NorasJalopyMods
         }
 
         // The state as RouteGenerator.GenerateMarketEconomies sets it after its draw: the number and
-        // the state's tables (EconomyState1..5).
+        // the state's tables (EconomyState1..6).
         static void SetState(RouteGenerator rg, int state)
         {
             rg.economyState = state;
@@ -85,6 +100,7 @@ namespace NorasJalopyMods
                 case 3: rg.EconomyState3(); break;
                 case 4: rg.EconomyState4(); break;
                 case 5: rg.EconomyState5(); break;
+                case 6: rg.EconomyState6(); break;
             }
         }
 
@@ -119,11 +135,11 @@ namespace NorasJalopyMods
                     Director d = GetComponent(typeof(Director)) as Director;
                     if (rg != null && d != null)
                     {
-                        Log(Level.Debug, "Economy changes on Mondays: day " + d.daysPassed + " (" + QolWeekdaysRules.Weekday(d.daysPassed) + "), route level "
+                        Log(Level.Debug, Name + ": day " + d.daysPassed + " (" + QolWeekdaysRules.Weekday(d.daysPassed) + "), route level "
                             + rg.routeLevel + (rg.drivingTowardsHome ? " (home)" : " (out)") + ", economy state " + rg.economyState + ", saved " + Saved());
                     }
                 }
-                catch (Exception e) { Log(Level.Error, "Economy changes on Mondays: " + e.Message); }
+                catch (Exception e) { Log(Level.Error, Name + ": " + e.Message); }
                 Destroy(this);
             }
         }

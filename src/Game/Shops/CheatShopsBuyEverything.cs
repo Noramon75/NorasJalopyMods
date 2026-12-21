@@ -21,10 +21,14 @@ namespace NorasJalopyMods
         // fuel cans); the shop refuses those at "sellValue == 0". With the mod such a good has the lowest
         // value of the rule in HelperShopRules.SellValue instead. The field itself is not
         // changed, so the game's own tiers and the other mods that read it stay as they are.
+        // Hard mode's part prices (BigHardModeRules.PartSellValue: Hard+ a fixed price for a tyre or
+        // engine part, Hard half the value of a tyre) and the goods Hard+ shops refuse go through the same reads.
         public static float SellValue(ObjectPickup pickup)
         {
             if ((object)pickup == null) { return 0f; }
             float sell = pickup.sellValue;
+            if (BigHardMode.On && BigHardMode.Unsellable(pickup)) { return 0f; }
+            if (BigHardMode.On && sell > 0f) { sell = BigHardModeRules.PartSellValue(BigHardMode.HardLevel, sell, pickup.engineString, BigHardMode.IsTyre(pickup)); }
             if (!BuyAll || sell > 0f) { return sell; }
             float value = HelperShopRules.SellValue(sell, pickup.originalSellValue, pickup.buyValue);
             Log(Level.Trace, "Shops buy every good: " + pickup.name + " is worth " + value);

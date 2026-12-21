@@ -14,18 +14,21 @@ namespace NorasJalopyMods
     // SelectPaintDecals, ExtrasGo and PaintDecalsGo) add the missing picks and fill the extra
     // slots exactly like the game fills the first ones. The page has seven slots (Icon1..Icon7),
     // so seven is the maximum for both lists. docs/game/laika-dealer.md. Used by
-    // extras in every Laika shop, Paints and decals: more per shop, and Extras cannot be bought twice (hook CataloguePage).
+    // Laika shops stock all extras, Paints and decals: more per shop, Extras cannot be bought twice, and Hard+'s tool
+    // rack and digital dash limits (hook CataloguePage).
     public static class HelperLaikaCatalogue
     {
         internal const int Slots = 7;
         const int GameExtras = 3;
         internal const string ToolRack = "Upgrade06_ToolRack";
+        const int DigitalDashId = 3;
         // Per page (instance id): how many of the first three extra slots hold a real offer; the
         // rest only pad the game's three-entry lists and are hidden in ExtrasGo.
         static readonly Dictionary<int, int> realExtras = new Dictionary<int, int>();
 
         [MethodImpl(MethodImplOptions.NoInlining)]
-        internal static void SelectExtras(EngineComponentsCataloguePage page, bool all, bool once)
+        // once: Extras cannot be bought twice; rack: Hard+ (BigHardModeRules.ToolRackOffered).
+        internal static void SelectExtras(EngineComponentsCataloguePage page, bool all, bool once, bool rack)
         {
             var sel = page.prefabExtrasSelected;
             var spr = page.prefabExtrasSprites;
@@ -38,23 +41,28 @@ namespace NorasJalopyMods
 
             var spareItems = new List<GameObject>();
             var spareSprites = new List<Sprite>();
-            if (once)
+            if (once || rack)
             {
                 GameObject car = Scene.CarObject();
                 ExtraUpgrades upgrades = car == null ? null : car.GetComponent(typeof(ExtraUpgrades)) as ExtraUpgrades;
                 CarPerformance performance = car == null ? null : car.GetComponent(typeof(CarPerformance)) as CarPerformance;
-                int removed = 0;
                 for (int i = sel.Count - 1; i >= 0; i--)
                 {
-                    if (!QolNoDoubleExtras.Owned(sel[i], upgrades, performance)) { continue; }
-                    spareItems.Add(sel[i]); spareSprites.Add(spr[i]); sel.RemoveAt(i); spr.RemoveAt(i); removed++;
+                    if (!Withheld(page, sel[i], upgrades, performance, once, rack)) { continue; }
+                    spareItems.Add(sel[i]); spareSprites.Add(spr[i]); sel.RemoveAt(i); spr.RemoveAt(i);
                 }
                 for (int i = lib.Count - 1; i >= 0; i--)
                 {
-                    if (!QolNoDoubleExtras.Owned(lib[i], upgrades, performance)) { continue; }
-                    spareItems.Add(lib[i]); spareSprites.Add(libSpr[i]); lib.RemoveAt(i); libSpr.RemoveAt(i); removed++;
+                    if (!Withheld(page, lib[i], upgrades, performance, once, rack)) { continue; }
+                    spareItems.Add(lib[i]); spareSprites.Add(libSpr[i]); lib.RemoveAt(i); libSpr.RemoveAt(i);
                 }
-                if (removed > 0) { Log(Level.Info, "Laika: " + removed + " installed extra(s) not offered"); }
+                // The prefab names, so a log shows which extras a page held back (Hard+'s digital dash).
+                if (spareItems.Count > 0)
+                {
+                    var names = new List<string>();
+                    foreach (GameObject item in spareItems) { names.Add(item != null ? item.name : "null"); }
+                    Log(Level.Info, "Laika: " + spareItems.Count + " extra(s) not offered: " + string.Join(", ", names.ToArray()));
+                }
             }
 
             int target = all ? Slots : GameExtras;
@@ -72,6 +80,29 @@ namespace NorasJalopyMods
 
             ToolRackLevel(page, sel);
             if (all) { Log(Level.Info, "Laika: " + offered + " extras offered"); }
+        }
+
+        // An extra the page does not offer: installed already (Extras cannot be bought twice), or the tool
+        // rack and the digital dash Hard+ withholds. The game's SelectExtras has already put the next level's prefab
+        // (prefabExtrasUpgradeLvls) in place of the base tool rack, so those count as the tool rack.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static bool Withheld(EngineComponentsCataloguePage page, GameObject prefab, ExtraUpgrades upgrades, CarPerformance performance, bool once, bool rack)
+        {
+            if (once && QolNoDoubleExtras.Owned(prefab, upgrades, performance)) { return true; }
+            if (!rack || prefab == null) { return false; }
+            if (IsDigitalDash(prefab) && !BigHardModeRules.DashOffered(BigHardMode.HardLevel)) { return true; }
+            if (upgrades == null) { return false; }
+            bool toolRack = prefab.transform.name == ToolRack || (page.prefabExtrasUpgradeLvls != null && page.prefabExtrasUpgradeLvls.Contains(prefab));
+            return toolRack && !BigHardModeRules.ToolRackOffered(BigHardMode.HardLevel, upgrades.toolRackInstalled ? upgrades.toolRackLevel : 0);
+        }
+
+        // The digital dash extra: the prefab whose ExtraComponent.componentID is 3, the number the game's
+        // fitting code uses (ExtraComponent.ActionPart2 calls the dash's Fitted method).
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static bool IsDigitalDash(GameObject prefab)
+        {
+            ExtraComponent extra = prefab.GetComponent(typeof(ExtraComponent)) as ExtraComponent;
+            return extra != null && extra.componentID == DigitalDashId;
         }
 
         // Same substitution as the game (level 1 -> upgrade to level 2, level 2 -> level 3; at level

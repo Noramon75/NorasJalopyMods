@@ -26,6 +26,7 @@ namespace NorasJalopyMods.Core
             ["NoDialogs.Voice"] = 4,
             ["NoDialogs.BorderHints"] = 10,
             ["NoDialogs.ShopHints"] = 6,
+            ["NoDialogs.FineTogether"] = 1,
         };
 
         // The lines a hint replaces: the guard's greeting that asks for the papers (greet_01), his fine lines (15, 24, 33), and "choose a route" (19),
@@ -89,6 +90,9 @@ namespace NorasJalopyMods.Core
             // through QolNoDialogs.BorderLine / ShopLine, same arguments and result.
             counts["NoDialogs.BorderHints"] = SwapLines(module, "BorderLogic", BorderKeys, refs.Get("QolNoDialogs", "BorderLine"));
             counts["NoDialogs.ShopHints"] = SwapLines(module, "Shop", ShopKeys, refs.Get("QolNoDialogs", "ShopLine"));
+            // Prefix QolNoDialogs.BeforeFinePaid(this) in BorderLogic.FinePaid: the goods fine and an
+            // owed driving fine as one payment while the guard's lines are hidden.
+            counts["NoDialogs.FineTogether"] = Prefix(module, "BorderLogic", "FinePaid", refs.Get("QolNoDialogs", "BeforeFinePaid"));
         }
 
         static int SwapLines(ModuleDefinition module, string typeName, string[] keys, MethodReference hook)

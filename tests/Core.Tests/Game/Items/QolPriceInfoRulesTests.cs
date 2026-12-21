@@ -90,11 +90,11 @@ namespace NorasJalopyMods.Core.Tests
         {
             // Alcohol buy: 20 - 82.5 regularly, 21.5 - 78 narrowed (base 43 - 52).
             Assert.Equal(-2, QolPriceInfoRules.Goodness(0, 72f, true));
-            Assert.Equal(-3, QolPriceInfoRules.Goodness(0, 72f, true, true));
+            Assert.Equal(-3, QolPriceInfoRules.Goodness(0, 72f, true, EcoNarrowTradeRules.Share));
             Assert.Equal("\u00D851.25", QolPriceInfoRules.Mean(0, true));
-            Assert.Equal("\u00D849.75", QolPriceInfoRules.Mean(0, true, true));
+            Assert.Equal("\u00D849.75", QolPriceInfoRules.Mean(0, true, EcoNarrowTradeRules.Share));
             // Pharmaceuticals buy: average 18.75 regularly, 18.25 narrowed.
-            Assert.Equal("Buy:\n18.25 |   \u00D818.25  ", QolPriceInfoRules.Left("Buy", 18.25f, 1, false, true, false, true));
+            Assert.Equal("Buy:\n18.25 |   \u00D818.25  ", QolPriceInfoRules.Left("Buy", 18.25f, 1, false, true, false, EcoNarrowTradeRules.Share));
             Assert.Equal("Buy:\n18.25 |   \u00D818.75  ", QolPriceInfoRules.Left("Buy", 18.25f, 1, false, true, false));
         }
 
@@ -115,10 +115,19 @@ namespace NorasJalopyMods.Core.Tests
         [Fact]
         public void The_base_range_is_narrowed_only_on_request()
         {
-            QolPriceInfoRules.BaseRange(3, false, out float lo, out float hi);
+            QolPriceInfoRules.BaseRange(3, 0f, out float lo, out float hi);
             Assert.Equal((0.5f, 1.25f), (lo, hi));
-            QolPriceInfoRules.BaseRange(3, true, out lo, out hi);
+            QolPriceInfoRules.BaseRange(3, EcoNarrowTradeRules.Share, out lo, out hi);
             Assert.Equal((0.65f, 1.1f), (lo, hi));
+        }
+
+        [Fact]
+        public void Hard_plus_rates_against_the_quarter_narrowed_range()
+        {
+            // Alcohol base 40 - 55 narrowed by 0.25: 43.75 - 51.25; buy range 21.875 - 76.875.
+            QolPriceInfoRules.BaseRange(0, 0.25f, out float lo, out float hi);
+            Assert.Equal((43.75f, 51.25f), (lo, hi));
+            Assert.Equal("\u00D849.38", QolPriceInfoRules.Mean(0, true, 0.25f));
         }
 
         [Fact]

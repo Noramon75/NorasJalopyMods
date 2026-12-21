@@ -122,7 +122,7 @@ namespace NorasJalopyMods
         bool textDone;
         const float BubbleGone = 0.3f;
         RigidbodyController player;
-        readonly LaikaFanQuestion question = new LaikaFanQuestion();
+        readonly YesNoQuestion question = new YesNoQuestion("Laika fan", "NJM_LaikaFanQuestion");
 
         void Awake() { Instance = this; }
 
@@ -136,7 +136,7 @@ namespace NorasJalopyMods
         {
             // Real time: the question stops the game's clock.
             float now = Time.realtimeSinceStartup;
-            if (releaseAt >= 0f && now >= releaseAt) { releaseAt = -1f; LaikaFanTalk.ReleaseInput(); }
+            if (releaseAt >= 0f && now >= releaseAt) { releaseAt = -1f; SpeechBubble.ReleaseInput(); }
             if (now >= nextCheck)
             {
                 nextCheck = now + 1f;
@@ -147,7 +147,7 @@ namespace NorasJalopyMods
             if (State == Phase.Asking) { question.Refresh(); return; }
             if (State == Phase.Talking)
             {
-                if (textDone) { LaikaFanTalk.ClickIcon(this); State = Phase.Waiting; }
+                if (textDone) { SpeechBubble.ClickIcon(this); State = Phase.Waiting; }
                 return;
             }
             if (State == Phase.Waiting)
@@ -156,7 +156,7 @@ namespace NorasJalopyMods
                 // question would freeze half done, so the question comes a little later.
                 if (askAt < 0f)
                 {
-                    if (LaikaFanTalk.Clicked()) { LaikaFanTalk.Clear(this); askAt = now + BubbleGone; }
+                    if (SpeechBubble.Clicked()) { SpeechBubble.Clear(this); askAt = now + BubbleGone; }
                 }
                 else if (now >= askAt) { askAt = -1f; AskNow(); }
                 return;
@@ -226,7 +226,7 @@ namespace NorasJalopyMods
         bool CanTalk()
         {
             if (Time.timeScale < 1f || player == null || player.isSat) { return false; }
-            return !LaikaFanTalk.InputRestricted();
+            return !SpeechBubble.InputRestricted();
         }
 
         static Vector3 Flat(Vector3 v) { v.y = 0f; return v; }
@@ -253,7 +253,7 @@ namespace NorasJalopyMods
                 return State == Phase.Asking ? "asks " + Offer.Price + " (line left out: Dialogs hidden)" : "no question panel";
             }
             string line = EcoLaikaFanRules.OfferText(Offer.Price);
-            if (!LaikaFanTalk.Say(this, head != null ? head : Fan.transform, line, Fan))
+            if (!SpeechBubble.Say(this, head != null ? head : Fan.transform, line, Fan, EcoLaikaFanRules.NameText(EcoLaikaFan.Sales)))
             {
                 State = Phase.Declined;
                 return "no speech bubble";
@@ -271,7 +271,7 @@ namespace NorasJalopyMods
         {
             if (question.Open(EcoLaikaFanRules.QuestionText(Offer.Price), Answer)) { State = Phase.Asking; return; }
             Log(Level.Warn, "Laika fan: no question panel");
-            LaikaFanTalk.Clear(this);
+            SpeechBubble.Clear(this);
             releaseAt = Time.realtimeSinceStartup + 0.5f;
             State = Phase.Declined;
         }
@@ -281,7 +281,7 @@ namespace NorasJalopyMods
         {
             if (State != Phase.Asking) { return "no open question"; }
             question.Close();
-            LaikaFanTalk.Clear(this);
+            SpeechBubble.Clear(this);
             State = Phase.Declined;
             if (!yes)
             {
@@ -604,193 +604,6 @@ namespace NorasJalopyMods
         }
     }
 
-    // The fan's speech bubble: the game's shared bubble and typewriter (Director.BubbleOn,
-    // DialogueStuffs.StartTypeText), as every speaker uses them; cleared as Scene1_Logic.ClearDialogue
-    // clears the uncle's lines.
-    internal static class LaikaFanTalk
-    {
-        // The bubble's name line: the name with his level (EcoLaikaFanRules.NameText).
-        internal static string Name { get { return EcoLaikaFanRules.NameText(EcoLaikaFan.Sales); } }
-
-        static DragRigidbody Hands()
-        {
-            Camera cam = Camera.main;
-            return cam != null ? cam.GetComponent(typeof(DragRigidbody)) as DragRigidbody : null;
-        }
-
-        internal static bool InputRestricted()
-        {
-            DragRigidbody hands = Hands();
-            return hands != null && hands.inputRestrict;
-        }
-
-        internal static void RestrictInput()
-        {
-            DragRigidbody hands = Hands();
-            if (hands != null) { hands.inputRestrict = true; }
-        }
-
-        internal static void ReleaseInput()
-        {
-            DragRigidbody hands = Hands();
-            if (hands != null) { hands.inputRestrict = false; }
-        }
-
-        static DialogueStuffs Stuffs(Component at, out Director director)
-        {
-            director = at.GetComponent(typeof(Director)) as Director;
-            return director != null && director.dialogueHolder != null ? director.dialogueHolder.GetComponent(typeof(DialogueStuffs)) as DialogueStuffs : null;
-        }
-
-        internal static bool Say(Component at, Transform mouth, string line, GameObject speaker)
-        {
-            Director director;
-            DialogueStuffs stuffs = Stuffs(at, out director);
-            if (stuffs == null) { return false; }
-            // Any name key; the name is set right after (TypeText writes it when it starts).
-            director.BubbleOn(mouth, "ui_name_06");
-            stuffs._name = Name;
-            stuffs.word = line;
-            stuffs.StartTypeText(speaker);
-            return true;
-        }
-
-        // The game's click icon below a typed line (as every speaker shows it before waiting).
-        internal static void ClickIcon(Component at)
-        {
-            Director director;
-            DialogueStuffs stuffs = Stuffs(at, out director);
-            if (stuffs != null) { stuffs.LeftClickAnim(); }
-        }
-
-        // The click that ends a typed line, polled as the game's speakers poll it (Fire1 or the two
-        // dialog keys of the key binding page, mainMenu.assignedInputStrings 16 and 17), through
-        // Dialogs continue by themselves; not in the pause menu.
-        internal static bool Clicked()
-        {
-            if (Time.timeScale < 1f) { return false; }
-            bool clicked = Input.GetButtonDown("Fire1");
-            Camera cam = Camera.main;
-            mainMenu menu = cam != null ? cam.GetComponent(typeof(mainMenu)) as mainMenu : null;
-            string[] keys = menu != null ? menu.assignedInputStrings : null;
-            if (!clicked && keys != null && keys.Length > 17)
-            {
-                clicked = Key(keys[16]) || Key(keys[17]);
-            }
-            return QolAutoDialogs.Click(clicked);
-        }
-
-        static bool Key(string name)
-        {
-            if (string.IsNullOrEmpty(name)) { return false; }
-            try { return Input.GetKeyDown(name); }
-            catch (ArgumentException) { return false; }
-        }
-
-        internal static void Clear(Component at)
-        {
-            Director director;
-            DialogueStuffs stuffs = Stuffs(at, out director);
-            if (stuffs == null) { return; }
-            UILabel label = director.dialogueHolder.GetComponent(typeof(UILabel)) as UILabel;
-            if (label != null) { label.text = string.Empty; }
-            UILabel name = stuffs._nameHolder != null ? stuffs._nameHolder.GetComponent(typeof(UILabel)) as UILabel : null;
-            if (name != null) { name.text = string.Empty; }
-            stuffs.LeftClickAnimStop();
-            director.BubbleOff();
-            stuffs.StopTypeText();
-            stuffs.word = string.Empty;
-        }
-    }
-
-    // The yes/no question: a clone of the uncle's question before the journey (mainMenu.pauseUI[15],
-    // "UI Root/UncleStuff": the label "Restart" and the buttons "Accept" and "Back", whose UIButton
-    // calls Scene1_Logic.UncleJoinJourney or UncleDontJoinJourney). The clone's buttons answer the
-    // fan instead, and it stops the game the same way: Time.timeScale 0, both MouseLooks off, the
-    // cursor free, the pause menu blocked; the answer undoes it as UncleJoinJourney does.
-    internal sealed class LaikaFanQuestion
-    {
-        const int UncleQuestion = 15;
-        GameObject panel;
-        UILabel text, yes, no;
-        string line = "";
-        mainMenu menu;
-        Action<bool> answer;
-
-        internal bool Open(string offer, Func<bool, string> onAnswer)
-        {
-            answer = b => onAnswer(b);
-            if (panel == null && !Build()) { return false; }
-            line = offer;
-            Texts();
-            panel.SetActive(true);
-            menu.restrictPause = true;
-            Time.timeScale = 0f;
-            Look(false);
-            menu.lockCursor = false;
-            Screen.lockCursor = false;
-            return true;
-        }
-
-        internal void Close()
-        {
-            if (panel != null) { panel.SetActive(false); }
-            if (menu == null) { return; }
-            Time.timeScale = 1f;
-            Look(true);
-            menu.lockCursor = true;
-            Screen.lockCursor = true;
-            menu.restrictPause = false;
-        }
-
-        // The texts again every frame the panel is shown, in case a script of the cloned widgets
-        // writes its own.
-        internal void Refresh()
-        {
-            if (panel != null && panel.activeSelf) { Texts(); }
-        }
-
-        void Texts()
-        {
-            if (text != null && text.text != line) { text.text = line; }
-            if (yes != null && yes.text != "Yes") { yes.text = "Yes"; }
-            if (no != null && no.text != "No") { no.text = "No"; }
-        }
-
-        void Look(bool on)
-        {
-            Camera cam = Camera.main;
-            if (cam == null) { return; }
-            MouseLook look = cam.GetComponent(typeof(MouseLook)) as MouseLook;
-            if (look != null) { look.enabled = on; }
-            MouseLook body = cam.transform.parent != null ? cam.transform.parent.GetComponent(typeof(MouseLook)) as MouseLook : null;
-            if (body != null) { body.enabled = on; }
-        }
-
-        bool Build()
-        {
-            menu = UnityEngine.Object.FindObjectOfType(typeof(mainMenu)) as mainMenu;
-            if (menu == null || menu.pauseUI == null || menu.pauseUI.Length <= UncleQuestion || menu.pauseUI[UncleQuestion] == null) { return false; }
-            Transform template = menu.pauseUI[UncleQuestion].transform;
-            if (template.name != "UncleStuff") { Log(Level.Warn, "Laika fan: question template is " + template.name); }
-            panel = MenuKit.Clone(template, template.parent);
-            panel.name = "NJM_LaikaFanQuestion";
-            MenuKit.StripTree(panel);
-            Transform label = MenuKit.Child(panel.transform, "Restart");
-            Transform accept = MenuKit.Child(panel.transform, "Accept");
-            Transform back = MenuKit.Child(panel.transform, "Back");
-            text = label != null ? label.GetComponent(typeof(UILabel)) as UILabel : null;
-            yes = accept != null ? accept.GetComponentInChildren(typeof(UILabel)) as UILabel : null;
-            no = back != null ? back.GetComponentInChildren(typeof(UILabel)) as UILabel : null;
-            if (text != null) { text.supportEncoding = false; }
-            if (accept != null) { MenuClick.On(accept.gameObject).Clicked = () => answer(true); }
-            if (back != null) { MenuClick.On(back.gameObject).Clicked = () => answer(false); }
-            panel.SetActive(false);
-            Log(Level.Debug, "Laika fan: question built (label " + (text != null) + ", yes " + (accept != null) + ", no " + (back != null) + ")");
-            return accept != null && back != null;
-        }
-    }
-
     // The car's value to the fan: the seven installed parts (CarPerformance) and the fitted extras
     // (ExtraUpgrades, the replacement door by CarPerformance.carDoorRepaired), priced from the
     // catalogue prefabs in memory; the cargo is what lies in the boot's and the roof rack's slots.
@@ -950,7 +763,7 @@ namespace NorasJalopyMods
 
         static IEnumerator Run(EcoLaikaFanRules.Offer offer, mainMenu menu)
         {
-            LaikaFanTalk.RestrictInput();
+            SpeechBubble.RestrictInput();
             Time.timeScale = 1f;
             Vector3 top = menu.topEyeLid != null ? menu.topEyeLid.transform.localPosition : Vector3.zero;
             Vector3 bottom = menu.bottomEyeLid != null ? menu.bottomEyeLid.transform.localPosition : Vector3.zero;
@@ -971,7 +784,7 @@ namespace NorasJalopyMods
             if (menu.topEyeLid != null) { iTween.MoveTo(menu.topEyeLid, iTween.Hash("y", top.y, "time", CloseSeconds, "islocal", true)); }
             if (menu.bottomEyeLid != null) { iTween.MoveTo(menu.bottomEyeLid, iTween.Hash("y", bottom.y, "time", CloseSeconds, "islocal", true)); }
             if (menu.loadingText != null) { menu.loadingText.SetActive(false); }
-            LaikaFanTalk.ReleaseInput();
+            SpeechBubble.ReleaseInput();
         }
 
         static string Execute(EcoLaikaFanRules.Offer offer, mainMenu menu)

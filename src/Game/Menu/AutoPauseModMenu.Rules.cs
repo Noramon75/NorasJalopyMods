@@ -149,37 +149,44 @@ namespace NorasJalopyMods
             return mod.HasOptions ? mod.Options.IndexOf(Chosen(mod, settings)) : 0;
         }
 
-        // Why a click on the switch does nothing, as the app's tooltip says it, or null: a mod
-        // another active mod requires cannot be switched off; a mod at the game's behavior cannot
-        // be switched on while a conflict or its keep-one group blocks it.
+        public const string AppSetOnlyText = "Change it in the app.";
+
+        // Why a click on the switch does nothing, as the app's tooltip says it, or null: a mod set in
+        // the app only (ModInfo.AppSetOnly) never changes in the game; a mod another active mod
+        // requires cannot be switched off; a mod at the game's behavior cannot be switched on while
+        // a conflict or its keep-one group blocks it.
         public static string Blocked(ModCatalog catalog, ModInfo mod, ModSettings settings)
         {
+            if (mod.AppSetOnly) { return AppSetOnlyText; }
             string required = catalog.RequiredBy(mod.Key, settings);
             if (required != null) { return "Cannot be switched off: " + required; }
             bool keySet = mod.HasOptions ? settings.IsActive(mod) : settings.Selected.Contains(mod.Key);
             if (keySet) { return null; }
-            string reason = catalog.BlockReason(mod.Key, settings.Selected, settings.LocksLifted);
+            string reason = catalog.BlockReason(mod.Key, settings);
             if (reason == null) { return null; }
             return (mod.Inverted ? "Cannot be switched off: " : "Not possible because ") + reason;
         }
 
-        // The mods that a click setting this value turns off (ModInfo.Locks): the locked mods that are
-        // on, when the click switches the mod on; empty otherwise.
+        // The mods that a click setting this value turns off (ModInfo.Rule): the locked mods that are
+        // on and those at a value the rule does not allow, when the click switches the mod on or to
+        // another level (Hard to Hard+); empty otherwise.
         public static List<ModInfo> TurnedOff(ModCatalog catalog, ModInfo mod, ModSettings settings, string value)
         {
-            if (mod.Locks.Count == 0 || settings.IsActive(mod)) { return new List<ModInfo>(); }
-            bool on = mod.HasOptions ? !string.Equals(value, mod.Options[0].Value, StringComparison.OrdinalIgnoreCase) : value == "1";
-            return on ? catalog.LockedOn(mod.Key, settings.Selected, settings.LocksLifted) : new List<ModInfo>();
+            if (mod.Rule == null || !SwitchesOn(mod, value)) { return new List<ModInfo>(); }
+            return catalog.LockedOn(mod.Key, settings, mod.HasOptions ? value : "1");
         }
 
-        // Whether a click setting this value asks first: it turns off locked mods that are on or
-        // turns on required ones (ModInfo.Locks, LockRequires).
+        // Whether a click setting this value asks first: it switches the mod on (not from one level
+        // to another) and that turns off locked mods that are on, turns on required ones, or its
+        // rule always asks (ModCatalog.AsksOnSwitchOn).
         public static bool Asks(ModCatalog catalog, ModInfo mod, ModSettings settings, string value)
         {
-            if (mod.Locks.Count == 0 || settings.IsActive(mod)) { return false; }
-            bool on = mod.HasOptions ? !string.Equals(value, mod.Options[0].Value, StringComparison.OrdinalIgnoreCase) : value == "1";
-            return on && catalog.ChangesOthers(mod.Key, settings.Selected, settings.LocksLifted);
+            if (mod.Rule == null || settings.IsActive(mod) || !SwitchesOn(mod, value)) { return false; }
+            return catalog.AsksOnSwitchOn(mod.Key, settings, mod.HasOptions ? value : "1");
         }
+
+        static bool SwitchesOn(ModInfo mod, string value) =>
+            mod.HasOptions ? !string.Equals(value, mod.Options[0].Value, StringComparison.OrdinalIgnoreCase) : value == "1";
 
         // The status line's question before such a click: a second click on the mod is the yes.
         public static string LockQuestion(ModInfo mod)
@@ -223,9 +230,9 @@ namespace NorasJalopyMods
         // NGUI colour codes (the catalog's texts hold no square brackets).
         public static string RowText(ModInfo mod, ModSettings settings, bool titleScreen)
         {
-            // A mod another active mod locks (ModInfo.Locks, Time trial) is struck through (NGUI's
-            // [s] code); Blocked greys the row.
-            ModInfo locker = ModCatalog.Current.LockedBy(mod.Key, settings.Selected, settings.LocksLifted);
+            // A mod another active mod locks (ModInfo.Rule: Time trial, Hard mode) is struck through
+            // (NGUI's [s] code); Blocked greys the row.
+            ModInfo locker = ModCatalog.Current.LockedBy(mod.Key, settings);
             string text = locker != null ? "[s]" + mod.Name + "[/s]" : mod.Name;
             if (mod.Warning) { text += " [ffb000](!)[-]"; }
             if (mod.Achievements != null)

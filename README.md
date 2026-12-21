@@ -21,7 +21,7 @@ Use:
 
 At start the app asks GitHub (`api.github.com`) in the background for the latest release of this project and, when it is newer than the running version, shows a link to it at the row App Version of the tab App. The request carries no user data; when it fails, the app shows nothing.
 
-The mods, by tab: [docs/mods.md](docs/mods.md); the game behavior behind them, by game entity: [docs/game/README.md](docs/game/README.md). Mods with a warning sign (⚠) can cause bugs; save before trying them. Mods with crossed swords (⚔) cannot be on together with the mod named in their row. Saves stay loadable without the mods. The package's `README.txt` has the details for players.
+The mods, by tab: [docs/mods.md](docs/mods.md); the game behavior behind them, by game entity: [docs/game/README.md](docs/game/README.md); the difficulties Normal, Hard, and Hard+ compared: [docs/difficulties.md](docs/difficulties.md). Mods with a warning sign (⚠) can cause bugs; save before trying them. Mods with crossed swords (⚔) cannot be on together with the mod named in their row. Saves stay loadable without the mods. The package's `README.txt` has the details for players.
 
 Changes per version: [CHANGELOG.md](CHANGELOG.md).
 
@@ -73,7 +73,7 @@ scripts/package.sh
 | `tests/Windows` | xUnit tests on Windows (.NET 10, WPF) |
 | `scripts` | gate and package |
 | `third-party/unity-mono` | the patches to Unity's Mono source for the rebuilt runtime, and the runtime's license text |
-| `docs` | architecture ([docs/architecture.md](docs/architecture.md), with the folders, the naming of the mod files, and how to add a mod), the mods by tab and by game entity, the Mono runtime, the debug console, the one-time actions, trade prices and economy states, the save editor, and the save format ([docs/save-format.md](docs/save-format.md)) |
+| `docs` | architecture ([docs/architecture.md](docs/architecture.md), with the folders, the naming of the mod files, and how to add a mod), the mods by tab and by game entity, the difficulties, the Mono runtime, the debug console, the one-time actions, trade prices and economy states, the save editor, and the save format ([docs/save-format.md](docs/save-format.md)) |
 
 ## License
 

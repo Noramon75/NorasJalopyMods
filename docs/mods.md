@@ -10,6 +10,7 @@ Large mods that change a whole part of the game.
 
 | Mod | What it does |
 |---|---|
+| [Hard mode](game/world.md#hard-mode) 🏆 | Hard or Hard+, two competing switches: only the mods that fit the challenge stay on, a few are required, the rest is turned off and locked (red trophy: Bootlegger); all differences: [difficulties.md](difficulties.md) |
 | [Time trial](game/route.md#time-trial) | after the story every leg is timed: the running time at the top, the best time per leg and length (from, to, length; with the weather, road, and traffic of the run that set it) kept for all saves and shown under each route in the travel book and on six records spreads of the book, one per leg, between the stats and the stamps; some mods are not allowed: they are turned off and locked while it is on, and Oil behaves more realistically is turned on and kept on |
 
 ## Stability & Fix
@@ -81,6 +82,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 |---|---|
 | [Fix: Alcohol always banned at the last borders](game/border.md#fix-alcohol-always-banned-at-the-last-borders) | the border into Turkey and the first two borders on the way home ban a good that depends on the economy state, as all other borders do; the game always bans alcohol there |
 | [Fix: Bootlegger achievement after a border fine](game/border.md#fix-bootlegger-achievement-after-a-border-fine) 🏆 | the goods a guard has just taken from the car no longer count as smuggled through the border once you have paid the fine (green trophy: Bootlegger) |
+| [Fix: Border search checks every slot size](game/border.md#fix-border-search-checks-every-slot-size) | the border's boot search checks every item in the boot and on the roof rack, whatever its size or slot, including the wheel holders and everything in baskets and crates; the game checks only the small slots, so a stolen tyre or repair kit passes |
 | [Fix: Crate pick-up after a route change](game/route.md#fix-crate-pick-up-after-a-route-change) | items and crates that stay behind when the route is cleared at night can be picked up again; the game can fail to take them or take another one off its cleanup list |
 | [Fix: Economy state 6 never rolled](game/world.md#fix-economy-state-6-never-rolled) | the trip's economy state is rolled from 1 to 6, so the game's complete sixth state of shop stock, prices, banned goods, and newspaper headlines occurs; the game rolls only 1 to 5 |
 | [Fix: Error at the border window with empty hands](game/border.md#fix-error-at-the-border-window-with-empty-hands) | clicking the guard's window with empty hands while he waits for the papers or the fine no longer causes an error |
@@ -386,7 +388,7 @@ Buttons at the end of the tab, not mods: they change the save once.
 | Addition | What it does |
 |---|---|
 | [Mini Laika](game/decorations.md#mini-laika) | while the mods are installed, a miniature Laika hangs from the rear-view mirror |
-| [Boot sticker](game/decorations.md#boot-sticker) | while any mod is on, a "Powered By Nora's Mods" oval sits on the boot lid, right of the lock; "Cheater Edition" is added while a cheat is on |
+| [Boot sticker](game/decorations.md#boot-sticker) | while any mod is on, a "Powered By Nora's Mods" oval sits on the boot lid, right of the lock; "Cheater Edition" is added while a cheat is on, "Hard Mode" or "Hard+ Mode" while Hard mode is on and no cheat is |
 | [Mod menu in the pause menu](game/menu.md#mod-menu-in-the-pause-menu) | "Nora's Mods" below "Optionen" in the pause menu, and in the title screen's options book, switches the mods while playing, with the app's rules; some changes take effect at the next load |
 | [Pause menu layout](game/menu.md#pause-menu-layout) | the pause menu's title sits higher and the buttons of the option and key binding pages lower, inside the black bars, so the pages have more room |
 

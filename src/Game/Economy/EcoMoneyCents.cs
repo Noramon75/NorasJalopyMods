@@ -17,12 +17,11 @@ namespace NorasJalopyMods
     // so nothing stale is added when the mod is switched on again after other payments.
     public static class EcoMoneyCents
     {
-        // The save key of the cents: the whole amount in cents (whole * 100 + cents), so that a value
-        // left from a save made while the mod was off is recognised by its whole part and ignored.
-        const string SaveKey = "norasMoneyInCents";
-        const string WholeKey = "moneyAmount";
+        const string SaveKey = EcoMoneyCentsRules.SaveKey;
+        const string WholeKey = EcoMoneyCentsRules.WholeKey;
 
         static readonly ModSwitch on = new ModSwitch(ModKeys.MoneyCents);
+        internal static bool On { get { return on.On; } }
         static int cents;
         // The cents after a payment, taken over at the end of Wallet.ChangeMoneyPart2 (Show), where
         // the game adds the whole part (incomingFunds) after the note's 0.75 s animation; until then
@@ -69,7 +68,7 @@ namespace NorasJalopyMods
 
         // Replaces the call of ReturnMoney at the end of Wallet.ChangeMoneyPart2, which has added
         // incomingFunds and set the note's text, and which this hook then calls itself. Below 0 (a
-        // debt) the game sets no text and leaves the note as it was, so the
+        // debt, Hard mode's border fines) the game sets no text and leaves the note as it was, so the
         // mod shows the amount itself, on one note, in red.
         public static void Show(Wallet wallet)
         {

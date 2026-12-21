@@ -17,6 +17,12 @@ namespace NorasJalopyMods.App
         // The town (index = routeLevel); locked while the port is marked, so Apply ports to the
         // town the question named.
         readonly ComboBox portTown = new ComboBox { Width = 160, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
+        Button resetStoryButton;
+        Button portButton;
+        // Hard+'s sign after each action, as a mod row shows it while Hard mode locks the mod
+        // (UpdateTrialSigns): shown while Hard+ is selected.
+        readonly IconView storyHardSign = HardPlusLockSign();
+        readonly IconView portHardSign = HardPlusLockSign();
         bool storyResetPending;
         bool portPending;
 
@@ -28,25 +34,60 @@ namespace NorasJalopyMods.App
         {
             var group = new GroupBox("One time actions");
 
-            var reset = Visuals.IconButton(Icons.ResetStory, "Reset story");
+            var reset = resetStoryButton = Visuals.IconButton(Icons.ResetStory, "Reset story");
             reset.Click += async (s, e) => await ResetStory();
-            AddOneTimeAction(group.Body, reset, storyName, null,
+            AddOneTimeAction(group.Body, reset, storyName, null, storyHardSign,
                 "The button marks the reset; Apply does it. The next time the game is loaded, the uncle is back and you start at home in Berlin. With Port to city you start in the chosen town, and the uncle waits in Berlin.\n\nThe save is backed up first; Restore on the page Save Editor brings it back.",
                 "Lets you play the uncle's story again from home: he is back and the game starts in Berlin. The diary keeps its stamps.");
 
             portTown.ItemsSource = CityPort.Towns;
             portTown.SelectedIndex = 0;
             AutomationProperties.SetName(portTown, "Town");
-            var port = Visuals.IconButton(Icons.Location, "Port to city");
+            var port = portButton = Visuals.IconButton(Icons.Location, "Port to city");
             port.Click += async (s, e) => await PortToCity();
-            AddOneTimeAction(group.Body, port, portName, portTown,
+            AddOneTimeAction(group.Body, port, portName, portTown, portHardSign,
                 "The button marks the port; Apply does it. The next time the game is loaded, you wake up in that town's motel, and the trip goes on away from home. Car, money, inventory, and diary stay. Needs a save past the uncle's tutorial at home.\n\nThe uncle does not come along: he waits in the town where he was, and his story goes on once you have picked him up. Without the S.C.R.E.W. fixes he comes along.\n\nThe letters of the towns skipped are not shown on this trip. The uncle's farewell in Istanbul comes only after a drive from Malko Tarnovo.\n\nThe story letters, the shop achievements of a country, and Purist can be earned without the whole trip.\n\nThe save is backed up first; Restore on the page Save Editor brings it back.",
                 "Moves the save once to the town chosen: the game starts in its motel, with the car in front.");
             return group;
         }
 
-        // A row of button, name, optional list, warning sign, and "?", with the description below.
-        void AddOneTimeAction(StackPanel inner, Button button, TextBlock name, FrameworkElement list, string help, string description)
+        // Hard+ forbids returning home, so the two actions that put the save at home or in a town are
+        // greyed with the reason while it is selected, and a mark made before is dropped. Called from
+        // UpdateControls; it does not call it back.
+        void UpdateOneTimeBlock(ModSettings current)
+        {
+            if (resetStoryButton == null || portButton == null) { return; }
+            string blocked = OneTimeActions.BlockedReason(current);
+            bool allowed = blocked == null;
+            if (!allowed)
+            {
+                storyResetPending = false;
+                portPending = false;
+                storyName.Text = "Reset story";
+                storyName.FontWeight = FontWeights.Normal;
+                portName.Text = "Port to city";
+                portName.FontWeight = FontWeights.Normal;
+                portTown.IsEnabled = true;
+            }
+            foreach (var button in new[] { resetStoryButton, portButton })
+            {
+                button.IsEnabled = allowed;
+                Visuals.Tip(button, allowed ? AutomationProperties.GetName(button) : blocked);
+            }
+            portTown.IsEnabled = allowed && !portPending;
+            storyHardSign.Visibility = portHardSign.Visibility = allowed ? Visibility.Collapsed : Visibility.Visible;
+        }
+
+        static IconView HardPlusLockSign()
+        {
+            var sign = Visuals.Sign(Icons.HardPlus, Visuals.Red, "Not allowed while Hard+ is on.");
+            sign.Mark = IconMark.Struck;
+            sign.Visibility = Visibility.Collapsed;
+            return sign;
+        }
+
+        // A row of button, name, optional list, Hard+ sign, warning sign, and "?", with the description below.
+        void AddOneTimeAction(StackPanel inner, Button button, TextBlock name, FrameworkElement list, IconView hardSign, string help, string description)
         {
             var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 3, 3, 0) };
             button.Margin = new Thickness(0, 0, 8, 0);
@@ -55,6 +96,7 @@ namespace NorasJalopyMods.App
             row.Children.Add(button);
             row.Children.Add(name);
             if (list != null) { row.Children.Add(list); }
+            row.Children.Add(hardSign);
             row.Children.Add(Visuals.Sign(Icons.Warning, Visuals.Warning, "Changes your save game. The whole save is backed up in the settings folder (save-backups) first."));
             row.Children.Add(modTabs.HelpButton(actionName, help));
             inner.Children.Add(row);

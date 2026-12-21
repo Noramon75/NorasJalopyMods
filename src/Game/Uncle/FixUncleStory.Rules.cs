@@ -28,8 +28,8 @@ namespace NorasJalopyMods
             return !atHome && height > HiddenBelow && (bedTime || inCar || nearMotel);
         }
 
-        // Whether the uncle comes along when the player returns home from the pause menu or by the
-        // travel book's restart: only when he travels with the player. Waiting to be asked along, also in the
+        // Whether the uncle comes along when the player returns home from the pause menu or after a
+        // total loss: only when he travels with the player. Waiting to be asked along, also in the
         // player's town, he stays there.
         public static bool ComesHome(bool goneForever, bool withPlayer)
         {

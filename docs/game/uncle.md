@@ -69,7 +69,7 @@ With the fix:
 
 Source: `src/Game/Uncle/FixUncleStory.cs`, `src/Game/Uncle/FixUncleStory.Rules.cs`, `src/Game/Uncle/FixUncleStory.Patch.cs`, `src/Game/Uncle/FixUncleStory.Info.cs`.
 
-One of the bundled fixes (Fix > Save, menus, and story), key `UncleStoryFix`. Game behavior behind it, derived from the code of game 1.0:
+One of the bundled fixes (Fix > Save, menus, and story), key `UncleStoryFix`; like every bundled fix it is required in Hard mode. Game behavior behind it, derived from the code of game 1.0:
 
 - The uncle is one object of the scene, not part of a town. Nothing about where he is goes into the save: the only story entries are `routeLevel`, `uncleStoryCompleted`, and `uncleTutorialCompleted` ([one-time-actions.md](../one-time-actions.md#how-the-game-keeps-the-story)).
 - After every load `UncleLogic.uncleAtHome` is true (he waits for the join question, `Scene1_Logic.UncleJoinJourney`), and `BedLogic.WakeUpFromLoad` puts him next to the car in whatever town the save is in.
@@ -84,9 +84,9 @@ With the fix:
 - With the fix off a save deletes the entry, so a town from before cannot hide him once the fix is on again.
 - A missing entry changes nothing: the uncle is where the game puts him, and the first save writes the save's town (`routeLevel` at the load), or the town of a night or motel arrival with him since.
 - Outside that town the uncle is parked below the map (y -1000, as the game parks him) with `uncleAtHome` set, so he neither boards nor speaks: after a load (postfixes of `Scene1_Logic.Start` and `MotelLogic.WakeUpInTown`, which follows `WakeUpFromLoad`), on arriving home (postfix of `HomeLogic.GateClose`), and on a morning after a night without him in another town (the skip prefix replaces the seating). Home counts as a town: an uncle left in Sturovo is not at home either.
-- Returning home (prefix of `mainMenu.SaveAndReturnHome`: the pause menu and the travel book's restart) takes him along only when he travels with the player: his town is Berlin again, so the trip starts over with him. While he waits to be asked along he stays in his town, also when the player is there.
+- Returning home (prefix of `mainMenu.SaveAndReturnHome`: the pause menu, the travel book's restart, and Hard+'s total loss) takes him along only when he travels with the player: his town is Berlin again, so the trip starts over with him. While he waits to be asked along he stays in his town, also when the player is there.
 - When the car parks at the motel of his town before 10:00 (postfix of `MotelLogic.CarEnter`, `FixUncleStoryRules.LatestHour`) he stands where a load puts him (`BedLogic.uncleLoadTransform` of the motel's first room), with the introduction and join question of a loaded game (`Scene1_Logic.standardUncleIntroductionFinished` cleared); the player can always drive back there. Later in the day he does not come out; after a night at that motel he stands there in the morning (`BedLogic.UncleReadyForNextDay`). Once he is out he stays, whatever the hour. While Time of day fixed holds the clock, the fixed hour counts.
 - In Istanbul without him the player has arrived and nothing more: the story ends only with him on the bed, so no letter, stamp, or achievement is reachable without him, and no achievement code is touched.
-- A new game deletes the entry and forgets the town (postfix of `MainMenuClickers.EraseSaveData`, also with the fix off, so a stale town cannot hide him later), and so do the app's Reset story ([one-time-actions.md](../one-time-actions.md)). After the story (`uncleGoneForever`) the fix does nothing.
+- A new game deletes the entry and forgets the town (postfix of `MainMenuClickers.EraseSaveData`, also with the fix off, so a stale town cannot hide him later), and so do Hard mode's reset ([world.md](world.md#hard-mode)) and the app's Reset story ([one-time-actions.md](../one-time-actions.md)). After the story (`uncleGoneForever`) the fix does nothing.
 - The prefix on `BedLogic.UncleReadyForNextDay` is patched before the one of Fix: Uncle stuck after a crash, so that fix's reset runs first.
 

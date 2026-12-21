@@ -25,7 +25,7 @@ Behavior:
 - `totalWealth` stays the whole part of the wallet. The mod keeps the cents (0 to 99) beside it. At the two places above, the price is rounded to cents and the wallet pays exactly: the cents are carried across the unit boundary in both directions, and only the whole units go into `incomingFunds`. A purchase costs its price, a sale pays its price, and a net payout of a cent crossing a unit adds one unit. The new cents take effect together with the whole units, when `Wallet.ChangeMoneyPart2` adds `incomingFunds` after the wallet note's 0.75 s animation; until then the checks and a save see the old amount.
 - The affordability checks count whole units plus cents, plus a tolerance of 0.004 (below half a cent, the rounding of a payment) so that float noise in a summed price cannot refuse a purchase the wallet covers.
 - The wallet note shows the amount with two decimals and a point, whatever the system language (`123.45`), in a text a quarter smaller than the game's (`TextMesh.characterSize` times 0.75), so the longer amount stays on the note. With 0 units and some cents the note stays visible (`0.05`), where the game hides it.
-- Below 0 (a debt) the amount is the whole part plus the cents, as the payments give it: the whole part -7 with 50 cents is -6.50. The note shows it without a minus sign (`6.50`, the texture already carries a small struck-through "1" in front) in red on one note (the colour of the text's material, `_Color`, which the note's font uses instead of the text's vertex colour; the game's colour again at 0 and above), where the game would leave the last positive amount on it.
+- Below 0 (a debt, which Hard mode's border fines can cause) the amount is the whole part plus the cents, as the payments give it: the whole part -7 with 50 cents is -6.50. The note shows it without a minus sign (`6.50`, the texture already carries a small struck-through "1" in front) in red on one note (the colour of the text's material, `_Color`, which the note's font uses instead of the text's vertex colour; the game's colour again at 0 and above), where the game would leave the last positive amount on it.
 - Other changes of the wallet (rooms, storage, fines, found cash) change the whole part and leave the cents.
 - Save: `moneyAmount` stays the whole part, so a save loads without the mod and loses only the cents. The cents are stored in the key `norasMoneyInCents` as the whole amount in cents (units times 100 plus cents, negative for a debt: -650 for -6.50). Loading uses the value only when its whole part (rounded down) equals the loaded `moneyAmount`; a value left from a save made while the mod was off, or a new game, gives 0 cents. Saving with the mod off removes the key.
 - The cents exist only while the mod is on: with it off, every hook sets them to 0 and acts like the game (no cents, no decimals); switching it on again starts at 0 cents.
@@ -67,6 +67,7 @@ Source: `src/Game/Economy/EcoFuelPrice.cs`, `src/Game/Economy/EcoFuelPrice.Patch
 - The pump stops when the money would not cover another litre: the test `fuelWatcher == money` compares the litre counter with the litres the money (with its cents) covers at that price, so, as in the game, one litre's price stays spare. With less money than one litre the pump stops at once.
 - The event log's line about the fuel bought uses the price per litre instead of the game's `Shop.fuelPrice` of 0.
 - The price board above every petrol station and market (`PetrolStationSignage_01`, a child of the object with the `Store`) shows the price per litre in the board's own format (`00,50`, `01,25`, `02,00`). In the game its TextMeshPro texts are fixed in the scene data: the country's words ("PREIS MARK LITER", "CIJENA MARK LITRA", "Litre fiyat", …) and the price `01,00`, the same in every country. A component on the `RouteGenerator` object (`FuelPriceBoards`, attached from `SceneStart.Attach`, no patch site of its own) sets the price text of every board in the scene once a second, so a store spawned with the route or a new economy state shows up within a second; with the mod off the board gets its own text back.
+- [Hard mode](world.md#hard-mode) requires the mod and adds 0.25 (Hard) or 0.75 (Hard+) per litre to every step (`BigHardModeRules.FuelSurcharge`): 0.75 to 2.00 and 1.25 to 2.50. The till, the wheels, the board, and the pump's stop use that price.
 - With the mod off every hook gives the game's value: 1 per litre, the till's `.00` text, the game's wheels, the board's `01,00`, and the game's stop test.
 - When goods are added at the counter after the fuel, the till's text is the game's again (`Shop.PlaceObjectIntoShoppingBag` and `PlaceObjectIntoShoppingBagConvertToMoney`), which writes a `0` after a total with two decimals (`01.250`).
 
@@ -87,7 +88,7 @@ Patch sites (game 1.0): every read of `ObjectPickup.buyValue` in `EngineComponen
 
 ## Laika fan
 
-Source: `src/Game/Economy/EcoLaikaFan.cs`, `src/Game/Economy/EcoLaikaFan.Rules.cs` (value, offer, factor, sales file). The catalogue's prices: [Part prices by economy](#part-prices-by-economy).
+Source: `src/Game/Economy/EcoLaikaFan.cs`, `src/Game/Economy/EcoLaikaFan.Rules.cs` (value, offer, factor, sales file), the speech bubble `src/Game/Shared/Speech/SpeechBubble.cs`. The catalogue's prices: [Part prices by economy](#part-prices-by-economy).
 
 Game facts:
 
@@ -137,6 +138,7 @@ Behavior:
 - The mod only narrows the draw: the tiers, their factors, the anomalies of the price tables, and the game's rounding to 0.1 stay as they are. The draw is still one `Random.Range` call per good, so the random numbers the game draws afterwards are the same with the mod on or off.
 - A store keeps the prices it drew; a change of the mod acts on stores spawned afterwards.
 - Price ratings ([items.md](items.md#rating)) rate against the narrowed ranges and show their averages while the mod is on.
+- [Hard mode](world.md#hard-mode) switches the mod on with its own share: each end moves 20 % (Hard) or 25 % (Hard+) of the range towards the middle (`BigHardMode.TradeShare`).
 - With the mod off the draw is the game's.
 
 Patch sites (game 1.0): the six `Random.Range(float, float)` calls of `Store.RandomizeBasePrices` (6).
@@ -157,6 +159,7 @@ Behavior:
 - A saved state is always loaded, also at home: the route level the start coroutine checks reads as not 0 while the mod is on. A new game has no saved state and rolls as in the game.
 - When a day is counted and the new day is a Monday (day 1, 8, 15, …; day 1 is a Monday as in Weekdays), the mod rolls the state anew: one of the four states other than the old one, each equally likely (`EcoMondayEconomyRules`, `src/Game/Economy/EcoMondayEconomy.Rules.cs`), set as `GenerateMarketEconomies` sets its draw (the number and the state's `EconomyState1..5`). Both places save right afterwards, so the new day and the new state are saved together, and loading that save keeps them; a save from before the night has the old day and the old state, and the next Monday rolls again.
 - Shops spawned after the roll (the next leg, the next town) use the new state; shops that already stand keep their prices.
+- [Hard mode](world.md#hard-mode) runs the same mechanism with its own period instead of the Mondays: a change day is day 1 and then every 5 days (Hard) or every 4 days (Hard+) (`BigHardMode.RotationDays`, `EcoMondayEconomyRules.IsChangeDay`), whether or not the mod's own switch is on.
 - With the mod off the game rolls as described above.
 
 Patch sites (game 1.0): in the start coroutine of `RouteGenerator`, the read of `routeLevel` in `ES2.Exists("economyState") && routeLevel != 0` is followed by `EcoMondayEconomy.LoadLevel` (1); in `BedLogic.Trigger` and `mainMenu.ReloadLevel1`, the new value of `daysPassed + 1` passes `EcoMondayEconomy.NewDay` before it is stored (2).
@@ -167,14 +170,14 @@ Source: `src/Game/Economy/FixReturnHome.cs`, `src/Game/Economy/FixReturnHome.Rul
 
 One of the bundled fixes (Fix > Economy, items, and motel), key `ReturnHomeFix`. Game behavior behind it, from the code of game 1.0:
 
-- The pause menu's "Return home" calls `mainMenu.SaveAndReturnHome`: `SaveData(3)` (which saves `daysPassed` and `economyState` with everything else, then `routeLevel` 0 and deletes `hubSpawn.txt`), the reset of the There-and-back achievement progress, and a reload of the game scene at home. No day is counted, so the day counter stays and nothing that follows it (the weekday, [Economy changes on Mondays](#economy-changes-on-mondays)) moves, however far the player had come.
-- The game's own economy roll happens at every start of the game scene at home (see above); only with Economy changes on Mondays, which keeps the saved state at home, does the economy depend on the day counter alone.
+- The pause menu's "Return home" calls `mainMenu.SaveAndReturnHome`: `SaveData(3)` (which saves `daysPassed` and `economyState` with everything else, then `routeLevel` 0 and deletes `hubSpawn.txt`), the reset of the There-and-back achievement progress, and a reload of the game scene at home. No day is counted, so the day counter stays and nothing that follows it (the weekday, [Economy changes on Mondays](#economy-changes-on-mondays), Hard mode's rotation) moves, however far the player had come.
+- The game's own economy roll happens at every start of the game scene at home (see above); only with Economy changes on Mondays or Hard mode, which keep the saved state at home, does the economy depend on the day counter alone.
 - `RouteGenerator.routeLevel` is the town a leg starts from; the leg goes to `routeLevel + 1` on the way out and `routeLevel - 1` on the way home (`drivingTowardsHome`, [route.md](route.md)).
 
 With the fix:
 
 - A prefix of `SaveAndReturnHome` adds days to `Director.daysPassed`: half a day per town from Berlin, rounded up (`FixReturnHomeRules`): Berlin 0, Dresden and Sturovo 1, Letenye and Dubrovnik 2, Malko Tarnovo and Istanbul 3. The town counts where the player is: the area of a spawned town or of home (`QolInfoText.TownArea`, as the Region line of World info) that holds the player; on the road between two towns the destination of the leg counts.
-- Each added day passes `EcoMondayEconomy.NewDay` as a night does, one value at a time, so every change day among them (Mondays with Economy changes on Mondays) rolls the state; `SaveData(3)` saves days and state together right afterwards. With it off nothing rolls, as for a night, and the game's own roll at home applies.
+- Each added day passes `EcoMondayEconomy.NewDay` as a night does, one value at a time, so every change day among them (Mondays with Economy changes on Mondays, every few days with Hard mode) rolls the state; `SaveData(3)` saves days and state together right afterwards. With both off nothing rolls, as for a night, and the game's own roll at home applies.
 - `mainMenu.ReloadLevel1` (started by `RestartDemo`) counts its own day and calls `SaveAndReturnHome`; a prefix of `RestartDemo` sets a flag so that call adds nothing.
 
 Patch sites (game 1.0): prefix `FixReturnHome.Home(this)` in `mainMenu.SaveAndReturnHome` and prefix `FixReturnHome.Restart(this)` in `mainMenu.RestartDemo` (2).

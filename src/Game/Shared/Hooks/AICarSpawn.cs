@@ -7,8 +7,9 @@ namespace NorasJalopyMods
     // The AI cars of a road piece: SpawnContinue.Start calls SpawnAICars (when the RouteGenerator
     // has AI car prefabs); the patch calls Spawn instead. Without Fix: No traffic at density Low and
     // Autobahn traffic increased, or where neither changes the count, the game's
-    // SpawnAICars runs. Otherwise the count comes from AICarSpawnRules and Place puts the cars as the
-    // game does: a random prefab on a random free traffic node, as the node's child, 2 units up,
+    // SpawnAICars runs. Hard mode holds the density at the menu's maximum whatever the save says,
+    // so while it is on the count always comes from here. Otherwise the count comes from
+    // AICarSpawnRules and Place puts the cars as the game does: a random prefab on a random free traffic node, as the node's child, 2 units up,
     // facing along it. The game uses each node once, so a piece gets at most as many cars as nodes
     // (4 on the Hungarian and Turkish pieces, 8 on the German ones); the Autobahn mod puts further
     // cars on the nodes again, each 30 units further back in the node's lane.
@@ -32,7 +33,8 @@ namespace NorasJalopyMods
             if (piece.trafficAINodes == null || piece.trafficAINodes.Count == 0) { return -1; }
             RouteGenerator rg = piece.spawnDirector == null ? null : piece.spawnDirector.GetComponent(typeof(RouteGenerator)) as RouteGenerator;
             if (rg == null) { return -1; }
-            int setting = ES2.Exists("aiCount") ? ES2.Load<int>("aiCount") : -1;
+            bool hard = BigHardMode.On && BigHardModeRules.HoldsTraffic(BigHardMode.HardLevel);
+            int setting = AICarSpawnRules.Density(ES2.Exists("aiCount") ? ES2.Load<int>("aiCount") : -1, hard);
             if (QolAutobahnTraffic.On && AICarSpawnRules.Germany(rg.routeLevel, rg.drivingTowardsHome))
             {
                 int min, max;
@@ -46,6 +48,15 @@ namespace NorasJalopyMods
                 // The game's Random.Range(0, 1) as meant: none or one.
                 int n = UnityEngine.Random.Range(0, 2);
                 Log(Level.Debug, "Fix: No traffic at density Low: " + n + " cars on " + piece.name);
+                return n;
+            }
+            if (hard)
+            {
+                // The game's SpawnAICars reads aiCount itself, so Hard+'s density is rolled here.
+                int min, max;
+                AICarSpawnRules.GameCount(setting, rg.routeLevel, rg.drivingTowardsHome, out min, out max);
+                int n = UnityEngine.Random.Range(min, max + 1);
+                Log(Level.Debug, "Hard+ traffic: " + n + " cars (density " + setting + ", " + piece.trafficAINodes.Count + " nodes) on " + piece.name);
                 return n;
             }
             return -1;

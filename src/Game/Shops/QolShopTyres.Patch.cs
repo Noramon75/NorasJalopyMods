@@ -20,7 +20,7 @@ namespace NorasJalopyMods.Core
         internal static void Patch(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
         {
             // Store.Spawn{OnRoad,Wet,OffRoad}Tyres: prefix QolShopTyres.Tyres(this, kind), and the first
-            // Random.Range (the tyre count, before the loop) becomes QolShopTyres.TyreCount.
+            // Random.Range (the tyre count, before the loop) becomes QolShopTyres.TyreCount(min, max, this).
             var kinds = new[] { "SpawnOnRoadTyres", "SpawnWetTyres", "SpawnOffRoadTyres" };
             int prefixes = 0, ranges = 0;
             for (int kind = 0; kind < kinds.Length; kind++)
@@ -29,6 +29,7 @@ namespace NorasJalopyMods.Core
                 var il = spawn.Body.GetILProcessor();
                 var first = spawn.Body.Instructions[0];
                 var range = spawn.Body.Instructions.FirstOrDefault(i => IsCall(i, IntRange)) ?? throw new PatchException($"Store.{kinds[kind]}: no Random.Range.");
+                il.InsertBefore(range, il.Create(OpCodes.Ldarg_0));   // the store, after the roll's two arguments
                 range.Operand = refs.Get("QolShopTyres", "TyreCount");
                 ranges++;
                 il.InsertBefore(first, il.Create(OpCodes.Ldarg_0));

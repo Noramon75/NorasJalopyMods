@@ -184,12 +184,12 @@ namespace NorasJalopyMods
 
         static string TradePrices(Store store, float distance)
         {
-            bool narrow = EcoNarrowTrade.On;
+            float share = EcoNarrowTrade.Share;
             RouteGenerator g = Scene.Route();
             var sb = new StringBuilder("trade prices of " + (store.transform.root == store.transform ? store.name : store.transform.root.name + "/" + store.name)
                 + ", " + distance.ToString("0", CultureInfo.InvariantCulture) + " units, country " + store.countryCode
                 + ", economy " + (g == null ? "?" : g.economyState.ToString(CultureInfo.InvariantCulture))
-                + ", narrower trade prices " + (narrow ? "on" : "off"));
+                + ", narrower trade prices " + (share > 0f ? "share " + share.ToString(CultureInfo.InvariantCulture) : "off"));
             int count = store.supplyCatalogueBasePrices == null ? 0 : store.supplyCatalogueBasePrices.Length;
             for (int index = 0; index < count; index++)
             {
@@ -198,14 +198,14 @@ namespace NorasJalopyMods
                 if (good < 0) { sb.Append("\nindex ").Append(index).Append(": base ").Append(Num(basePrice)).Append(" in no good's range"); continue; }
                 int tier = store.supplyCatalogueState != null && good < store.supplyCatalogueState.Length ? store.supplyCatalogueState[good] : -1;
                 float lo, hi, bLo, bHi, sLo, sHi;
-                QolPriceInfoRules.BaseRange(good, narrow, out lo, out hi);
+                QolPriceInfoRules.BaseRange(good, share, out lo, out hi);
                 EcoNarrowTradeRules.TierRange(lo, hi, tier, true, out bLo, out bHi);
                 // Coffee sells at its buy price (Store.PriceRounding), so its sell range is the buy range.
                 EcoNarrowTradeRules.TierRange(lo, hi, tier, good == 2, out sLo, out sHi);
                 sb.Append('\n').Append(TradeGoods[good]).Append(" tier ").Append(tier).Append(": base ").Append(Num(basePrice)).Append(' ').Append(Span(lo, hi, basePrice, 0f))
                     .Append(", buy ").Append(Num(buy)).Append(tier == 0 ? " (none)" : " " + Span(bLo, bHi, buy, 0.051f))
                     .Append(", sell ").Append(Num(sell)).Append(good == 2 && tier == 0 ? " (pays 0)" : " " + Span(sLo, sHi, sell, 0.051f))
-                    .Append(", rating ").Append(QolPriceInfoRules.Mean(good, true, narrow)).Append('/').Append(QolPriceInfoRules.Mean(good, false, narrow));
+                    .Append(", rating ").Append(QolPriceInfoRules.Mean(good, true, share)).Append('/').Append(QolPriceInfoRules.Mean(good, false, share));
             }
             return sb.ToString();
         }
@@ -773,7 +773,7 @@ namespace NorasJalopyMods
             for (int c = 0; c < names.Length; c++)
             {
                 int step = HelperEconomyStepRules.Step(c, state);
-                sb.Append("\n  ").Append(names[c]).Append(": step ").Append(step).Append(", fuel ").Append(HelperEconomyStepRules.Money(HelperEconomyStepRules.FuelPriceCents(step)))
+                sb.Append("\n  ").Append(names[c]).Append(": step ").Append(step).Append(", fuel ").Append(HelperEconomyStepRules.Money(BigHardModeRules.FuelPriceCents(BigHardMode.HardLevel, HelperEconomyStepRules.FuelPriceCents(step))))
                     .Append(" per litre, parts x").Append(HelperEconomyStepRules.PartFactor(step).ToString(CultureInfo.InvariantCulture));
             }
             return sb.ToString();

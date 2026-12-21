@@ -36,6 +36,8 @@ namespace NorasJalopyMods.Core
         public string ModSettingsFile => Path.Combine(Root, SettingsFormat.FileName);
         public string KeyBindingsFile => Path.Combine(Root, SettingsFormat.KeysFileName);
         public string AppSettingsFile => Path.Combine(Root, "app.ini");
+        // Hard mode's pending reset of the save (HardModeMarker), read and deleted by the game.
+        public string HardModeResetFile => Path.Combine(Root, BigHardModeRules.MarkerFile);
         public string LogDir => Path.Combine(Root, SettingsFormat.LogFolderName);
 
         // The game's log files ("*.log" in LogDir).

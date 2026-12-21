@@ -87,6 +87,7 @@ namespace NorasJalopyMods.Core
         public const string ModMoneyCents = "Money with cents";
         public const string ModCameraViews = "Camera views";
         public const string ModCockpit = "Cockpit settings are saved";
+        public const string ModHardMode = "Hard mode";
 
         public const string CentsKey = "norasMoneyInCents";
         public const string MoneyKey = "moneyAmount";
@@ -116,7 +117,7 @@ namespace NorasJalopyMods.Core
         static readonly Dictionary<string, SaveField> ByKey = Fields.ToDictionary(f => f.Key, StringComparer.Ordinal);
 
         // The groups in display order: the game's values first, then the mods'.
-        public static IList<string> Groups => new[] { Money, Statistics, Story, Parts, Tyres, Extras, Body, Dirt, Town, Inventory, Settings, Other, ModMoneyCents, ModCameraViews, ModCockpit };
+        public static IList<string> Groups => new[] { Money, Statistics, Story, Parts, Tyres, Extras, Body, Dirt, Town, Inventory, Settings, Other, ModMoneyCents, ModCameraViews, ModCockpit, ModHardMode };
 
         // The field of a key: the known one, or a read-only one for a key the schema does not list.
         public static SaveField Describe(string key, Es2Record record)
@@ -403,6 +404,11 @@ namespace NorasJalopyMods.Core
             view.Choices = new[] { "Driver's seat", "Behind the car", "Bumper" };
             // One string of "name=1;name=0" entries; the editor shows one switch per entry (SaveCockpit).
             Add(SaveCockpit.Key, ModCockpit, "Cockpit settings", SaveKind.String, false).IsMod = true;
+            // Read only: Hard mode resets a save that lacks it, so editing it would undo that check.
+            var hard = Add(BigHardModeRules.SaveMarkKey, ModHardMode, "Level of the run", SaveKind.Int, false, 1, 2,
+                "Written by Hard mode's reset and a new game in Hard mode; read only.");
+            hard.IsMod = true;
+            hard.Choices = new[] { "Hard", "Hard+" };
             return f;
         }
 

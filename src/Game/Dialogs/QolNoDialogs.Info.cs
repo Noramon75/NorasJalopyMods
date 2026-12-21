@@ -29,7 +29,7 @@ namespace NorasJalopyMods
             {
                 Key = ModKeys.NoDialogsBorder, Name = "Dialogs hidden: border guard", Tab = ModTab.QualityOfLife, Category = "Dialogs",
                 Description = "The border guard's lines are not shown.",
-                Help = "When he would ask for something, a short note appears at the top instead, for example:\n- \"Hand over your passport at the guard's window.\"\n- \"Fine to pay: hold your wallet and click the guard's window.\"\n- \"Choose a route in the travel book first.\"",
+                Help = "When he would ask for something, a short note appears at the top instead, for example:\n- \"Hand over your passport at the guard's window.\"\n- \"Fine to pay: 50 (4 banned, 1 stolen)\"\n- \"Choose a route in the travel book first.\"\n\nPay fines with the wallet at the guard's window. A fine for goods and a driving fine are paid together when the wallet covers both.",
                 Applies = ModApplies.Now,
             },
             new ModInfo

@@ -14,7 +14,7 @@ namespace NorasJalopyMods
     // a block of its own. The app's mod tabs are built from it; the game's menus use the same.
     public sealed class ModView
     {
-        public static readonly ModTab[] Order = { ModTab.BigMods, ModTab.Fix, ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats, ModTab.Graphics, ModTab.Sound };
+        public static readonly ModTab[] Order = { ModTab.BigMods, ModTab.Fix, ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats, ModTab.Graphics, ModTab.Sound, ModTab.Debug };
 
         static readonly string[] Pinned = { ModKeys.PreCompile };
 
@@ -64,13 +64,14 @@ namespace NorasJalopyMods
         static readonly StringComparer Alphabetical = StringComparer.OrdinalIgnoreCase;
 
         // inGame: the view of the in-game mod menus, without the mods set in the app only
-        // (ModInfo.AppOnly).
-        public ModView(ModCatalog catalog, bool inGame = false)
+        // (ModInfo.AppOnly). debugBuild: the debug console build, which also shows the mods marked
+        // ModInfo.DebugOnly.
+        public ModView(ModCatalog catalog, bool inGame = false, bool debugBuild = false)
         {
             Tabs = new List<ModViewTab>();
             foreach (ModTab tab in Order)
             {
-                var mods = catalog.Mods.Where(m => m.Tab == tab && !(inGame && m.AppOnly)).ToList();
+                var mods = catalog.Mods.Where(m => m.Tab == tab && !(inGame && m.AppOnly) && (debugBuild || !m.DebugOnly)).ToList();
                 if (mods.Count == 0) { continue; }
                 var categories = new List<ModViewCategory>();
                 Func<ModInfo, string> categoryOf = m => catalog.IsBundledFix(m.Key) ? FixesCategory : m.Category;
