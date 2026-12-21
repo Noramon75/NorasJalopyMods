@@ -154,6 +154,7 @@ namespace NorasJalopyMods.Core
             FixUnpaidItemsPatch.Patch,
             FixEmptyTankPatch.Patch,
             FixTyreCleaningPatch.Patch,
+            FixUncleCrashPatch.Patch,
         };
 
         // Expected number of sites per count key in game 1.0; any other count aborts the patch.
@@ -274,7 +275,8 @@ namespace NorasJalopyMods.Core
             QolStableMotelPricesPatch.Counts,
             FixUnpaidItemsPatch.Counts,
             FixEmptyTankPatch.Counts,
-            FixTyreCleaningPatch.Counts);
+            FixTyreCleaningPatch.Counts,
+            FixUncleCrashPatch.Counts);
 
         static Dictionary<string, int> Collect(params Dictionary<string, int>[] parts)
         {

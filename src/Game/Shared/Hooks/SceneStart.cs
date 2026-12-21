@@ -32,6 +32,7 @@ namespace NorasJalopyMods
             Start("uncle rides along", () => QolUncleRidesAlong.Attach());
             Start("uncle home fix", () => FixUncleHome.Attach(rg));
             Start("uncle head fix", () => FixUncleHead.Attach(rg));
+            Start("uncle crash fix", () => FixUncleCrash.Attach(rg));
             Start("berlin wall fix", () => FixBerlinWall.Attach(rg));
             Start("no particles from the car", () => GfxNoCarParticles.Attach());
             Start("view distance", () => GfxViewDistance.Attach());

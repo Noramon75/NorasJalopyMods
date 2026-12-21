@@ -1,6 +1,6 @@
 # Uncle
 
-Mods of the uncle (`src/Game/Uncle`): Uncle rides along, Fix: Uncle back at home after the story, Fix: Uncle keeps looking at the player while driving. Facts are derived from the code and the scene data of game 1.0.
+Mods of the uncle (`src/Game/Uncle`): Uncle rides along, Fix: Uncle back at home after the story, Fix: Uncle keeps looking at the player while driving, Fix: Uncle stuck after a crash. Facts are derived from the code and the scene data of game 1.0.
 
 ## Uncle rides along
 
@@ -46,3 +46,21 @@ One of the bundled fixes (Fix > Save, menus, and story), key `UncleHeadFix`. Gam
 - `UncleLogic.HeadLookOn` and `HeadLookOff` send `HeadLookControllerOn` and `HeadLookControllerOff`, which set `headLookOff`; `LateUpdate` returns at once while it is set. When he is seated, `UncleLogic.Update` sends the off message once and the on message never, so the bones keep the last bend toward the cursor unless the seated animation keys head and neck.
 
 Implementation: `FixUncleHead.Attach` (called from `SceneStart.Attach`, no patch site of its own) adds a component to the `RouteGenerator` object. When `UncleLogic.isSat` turns true it sets `headLookOff` false and `overrideAnimation` true and lowers `effect` from its value to 0 over one second, then sets `headLookOff` true. When he gets out (or the switch goes off) it restores `effect` and `overrideAnimation` and sets `headLookOff` to what the game's own state (`UncleLogic.headLookOn`) expects. `HeadLookController` is read by reflection, since `Assembly-CSharp` and `Assembly-UnityScript` both contain some of the same game types and the mod assembly can reference only one of them.
+
+## Fix: Uncle stuck after a crash
+
+Source: `src/Game/Uncle/FixUncleCrash.cs`, `src/Game/Uncle/FixUncleCrash.Rules.cs`, `src/Game/Uncle/FixUncleCrash.Patch.cs`, `src/Game/Uncle/FixUncleCrash.Info.cs`.
+
+One of the bundled fixes (Fix > Save, menus, and story), key `UncleCrashFix`. Game behavior behind it, derived from the code of game 1.0:
+
+- `CarControleScript.OnCollisionEnter` starts `UncleLogic.CarCollisionLight`, `CarCollisionMed`, or `CarCollisionHeavy` by name on every contact (car speed 10 to 30, 30 to 60, and 100 and up), whether the uncle talks or not. Each sets `interruptChecker`, starts `InterruptCheck` (which stops a running story item and queues it again), clears `speechStack`, and starts `InterruptSpeech`, which types the line and waits for a click.
+- Nothing serialises the speech coroutines. Two collision lines a few frames apart, or a route line (`DialogueCheck` tests `dialogueConvoItem` only, not `interruptConvoItem`) that starts while a collision line waits for its click, run two speeches at once: each types into the same label, and they share `speechStack`, `textFinished`, `canSpeak`, and `DragRigidbody.inputRestrict`. The text is garbled and the click that should end it can be taken by the other speech.
+- An interrupting line (crash, speeding, loud radio, open window, ...) sets `interruptChecker`, starts `InterruptCheck`, and looks 0.2 seconds later whether he can speak. `InterruptCheck` needs two to three frames, so below about 15 frames per second the line can look too early: it ends without a word, or the late check stops its `InterruptSpeech`. The check then sets `interruptConvoItem`, which only the end of `InterruptSpeech` clears, so it stays set.
+- The speech state lives in memory only (`isTalking`, `canSpeak`, `dialogueConvoItem`, `interruptConvoItem`, `textQueue`, ...). Sleeping does not reset it (`BedLogic.UncleReadyForNextDay` resets only the route dialogue level and seats him); loading a save does.
+
+With the fix:
+
+- `FixUncleCrash.Collision` replaces the three `StartCoroutine` calls in `OnCollisionEnter`. A collision starts the uncle's reaction only while he is not talking and no collision line is pending (`interruptConvoItem` and `interruptChecker` empty), and not within one second of the last reaction (`FixUncleCrashRules.Reacts`). A dropped collision does nothing else; the game's other collision effects are unchanged.
+- `FixUncleCrash.Route` is a prefix of `UncleLogic.DialogueCheck`. While `interruptConvoItem` is set it sets `canSpeak` false (the calling story coroutine then ends, as it does when the uncle is busy), puts the pending route line (`dialogueChecker`) at the front of `textQueue`, and refuses; `ResumeTalkingFromList` starts it when the collision line is over.
+- `UncleCrashWatch` (a component on the RouteGenerator, started by `SceneStart`) gives up an interrupting line that never speaks: when `interruptConvoItem` or `interruptChecker` is set and no speech bubble shows (`Director.dialogueBubble` inactive) for 2 seconds and 10 frames (`FixUncleCrashRules.Stuck`), it stops `InterruptCheck` and `InterruptSpeech`, clears both strings, and starts `ResumeTalkingFromList`, so the queued lines go on, among them `CarStoppedAtMotel`, which makes him get out at the motel. The bubble object is active while any line is spoken, also with the dialogs hidden; a line that waits for its click keeps it.
+- `FixUncleCrash.Reset` is a prefix of `BedLogic.UncleReadyForNextDay`, so it clears the state before the game seats him and starts the day's first speech: it stops the speech coroutines (`InterruptCheck`, `InterruptSpeech`, `DialogueCheck`, `DialogueSpeech`, `ResumeTalkingFromList`, `ClearDialogue`), clears the flags and strings listed above, `textQueue`, and `speechStack`, releases `inputRestrict`, stops the typing (`DialogueStuffs.StopTypeText`), clears the label, and hides the bubble (`Director.BubbleOff`).
