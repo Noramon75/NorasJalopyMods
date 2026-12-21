@@ -7,12 +7,11 @@ namespace NorasJalopyMods
     // (docs/game/economy.md#price-step-per-country-and-economy-state), engine-free so the app-side
     // tests can check them.
     //
-    // Every country has its own order of the trip's five economy states: the state in which
-    // alcohol is plentiful there (tier 5) is step 1, the cheapest, the state in which the country
-    // only buys alcohol (tier 0) is step 5, the dearest, and the states between follow the
-    // alcohol tier (docs/economy-states.md). Bulgaria has no tier 0 and Turkey no tier 5 for
-    // alcohol in the states 1 to 5, so their order fills those ends. Each country has each step
-    // exactly once.
+    // Every country has its own order of the trip's six economy states: step = 6 minus the
+    // alcohol tier of the country in that state (docs/economy-states.md). The state in which
+    // alcohol is plentiful (tier 5) is step 1, the cheapest, the state in which the country only
+    // buys alcohol (tier 0) is step 6, the dearest. Over the six states each country has every
+    // alcohol tier once, so it has each step exactly once.
     internal static class HelperEconomyStepRules
     {
         // The game's countries in the order of Store.countryCode: Germany, Czechoslovakia,
@@ -20,30 +19,30 @@ namespace NorasJalopyMods
         public const int Countries = 6;
         public const int Germany = 0;
 
-        // Step per country (row, Store.countryCode) and economy state (column, state 1 to 5).
+        // Step per country (row, Store.countryCode) and economy state (column, state 1 to 6).
         static readonly int[,] Steps =
         {
-            { 3, 2, 4, 1, 5 },
-            { 4, 3, 5, 2, 1 },
-            { 5, 4, 1, 3, 2 },
-            { 1, 5, 2, 4, 3 },
-            { 2, 1, 3, 5, 4 },
-            { 2, 1, 3, 5, 4 },
+            { 4, 3, 5, 1, 6, 2 },
+            { 5, 4, 6, 2, 1, 3 },
+            { 6, 5, 1, 3, 2, 4 },
+            { 1, 6, 2, 4, 3, 5 },
+            { 2, 1, 3, 5, 4, 6 },
+            { 3, 2, 4, 6, 5, 1 },
         };
 
-        // Fuel per litre in cents, per step 1 to 5; the game charges 1.00 everywhere.
-        static readonly int[] FuelCents = { 50, 100, 125, 150, 200 };
+        // Fuel per litre in cents, per step 1 to 6; the game charges 1.00 everywhere.
+        static readonly int[] FuelCents = { 50, 75, 100, 125, 150, 175 };
 
-        // Factor on the catalogue price of parts and extras, per step 1 to 5.
-        static readonly decimal[] PartFactors = { 0.8m, 1.0m, 1.25m, 1.5m, 1.75m };
+        // Factor on the catalogue price of parts and extras, per step 1 to 6.
+        static readonly decimal[] PartFactors = { 0.8m, 0.9m, 1.0m, 1.15m, 1.4m, 1.75m };
 
         public const int GameFuelCents = 100;
 
-        // The step (1 to 5) of a country (0 to 5) in an economy state (1 to 5); 0 when either is
+        // The step (1 to 6) of a country (0 to 5) in an economy state (1 to 6); 0 when either is
         // outside the game's range, which the prices below read as the game's own price.
         public static int Step(int country, int state)
         {
-            if (country < 0 || country >= Countries || state < 1 || state > 5) { return 0; }
+            if (country < 0 || country >= Countries || state < 1 || state > 6) { return 0; }
             return Steps[country, state - 1];
         }
 
