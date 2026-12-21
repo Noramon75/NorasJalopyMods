@@ -29,14 +29,14 @@ namespace NorasJalopyMods
             {
                 Key = ModKeys.NoDialogsBorder, Name = "Dialogs hidden: border guard", Tab = ModTab.QualityOfLife, Category = "Dialogs",
                 Description = "The border guard's lines are not shown.",
-                Help = "When he would ask for something, a short note appears at the top instead, for example:\n- \"Fine to pay: hold your wallet and click the guard's window.\"\n- \"Choose a route in the travel book first.\"",
+                Help = "When he would ask for something, a short note appears at the top instead, for example:\n- \"Hand over your passport at the guard's window.\"\n- \"Fine to pay: hold your wallet and click the guard's window.\"\n- \"Choose a route in the travel book first.\"",
                 Applies = ModApplies.Now,
             },
             new ModInfo
             {
                 Key = ModKeys.NoDialogsShops, Name = "Dialogs hidden: shopkeepers", Tab = ModTab.QualityOfLife, Category = "Dialogs",
                 Description = "The shopkeepers' lines (markets, petrol stations) are not shown.",
-                Help = "When a shop cannot pay for what you sell, a short note appears at the top instead.",
+                Help = "When a shop cannot pay for what you sell, or does not buy it, a short note appears at the top instead.",
                 Applies = ModApplies.Now,
             },
             new ModInfo

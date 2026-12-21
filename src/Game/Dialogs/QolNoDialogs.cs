@@ -64,25 +64,27 @@ namespace NorasJalopyMods
         }
 
         // Hints instead of hidden lines that tell the player what to do, as white notes in the upper
-        // centre (like Route info): the border guard's fine and route lines, a shopkeeper's "I can't
-        // afford that". The patch passes the Language.Get calls of these lines through BorderLine
+        // centre (like Route info): the border guard's papers, fine, and route lines, a shopkeeper's "I can't
+        // afford that" and "we do not buy that". The patch passes the Language.Get calls of these lines through BorderLine
         // and ShopLine, so the note comes when the guard or shopkeeper would say it.
         const string FineHint = "Fine to pay: hold your wallet and click the guard's window.";
+        const string PapersHint = "Hand over your passport at the guard's window.";
         const string RouteHint = "Choose a route in the travel book first.";
         const string ShopHint = "The shop does not have enough money for that.";
+        const string ShopRefusal = "The shop does not buy that.";
         const float HintRepeat = 8f;
         static string lastHint;
         static float lastHintAt = -100f;
 
         public static string BorderLine(string key, string sheet)
         {
-            if (off[Border].On) { Hint(key == "ba_gen_journ_19" ? RouteHint : FineHint); }
+            if (off[Border].On) { Hint(key == "ba_gen_journ_19" ? RouteHint : key == "ba_gen_greet_01" ? PapersHint : FineHint); }
             return Language.Get(key, sheet);
         }
 
         public static string ShopLine(string key, string sheet)
         {
-            if (off[Shops].On) { Hint(ShopHint); }
+            if (off[Shops].On) { Hint(key.StartsWith("sk_nonesell") ? ShopRefusal : ShopHint); }
             return Language.Get(key, sheet);
         }
 
