@@ -1,6 +1,6 @@
 # Uncle
 
-Mods of the uncle (`src/Game/Uncle`): Uncle rides along, Fix: Uncle back at home after the story. Facts are derived from the code and the scene data of game 1.0.
+Mods of the uncle (`src/Game/Uncle`): Uncle rides along, Fix: Uncle back at home after the story, Fix: Uncle keeps looking at the player while driving. Facts are derived from the code and the scene data of game 1.0.
 
 ## Uncle rides along
 
@@ -35,3 +35,14 @@ One of the bundled fixes (Fix > Save, menus, and story), key `UncleHomeFix`. Gam
 
 Implementation: `FixUncleHome.Attach` (called from `SceneStart.Attach`, no patch site of its own) adds a component to the `RouteGenerator` object. Twice a second, at route level 0 or 1 (where a start area exists; the story ends in Turkey, far from there), with the story over (`uncleGoneForever`) and the uncle above y -500, it moves him back to (-1000, -1000, 0), the game's own place for him, and logs it. His flags stay as they are.
 
+
+## Fix: Uncle keeps looking at the player while driving
+
+Source: `src/Game/Uncle/FixUncleHead.cs`, `src/Game/Uncle/FixUncleHead.Info.cs`.
+
+One of the bundled fixes (Fix > Save, menus, and story), key `UncleHeadFix`. Game behavior behind it, derived from the code of game 1.0:
+
+- The uncle's head follows the player's cursor through a `HeadLookController` (`Assembly-CSharp`) on his object: its `LateUpdate` bends the head and neck bones toward `target`, which `CursorHit` writes every frame, by `effect`; with `overrideAnimation` the bones start from their rest pose each frame.
+- `UncleLogic.HeadLookOn` and `HeadLookOff` send `HeadLookControllerOn` and `HeadLookControllerOff`, which set `headLookOff`; `LateUpdate` returns at once while it is set. When he is seated, `UncleLogic.Update` sends the off message once and the on message never, so the bones keep the last bend toward the cursor unless the seated animation keys head and neck.
+
+Implementation: `FixUncleHead.Attach` (called from `SceneStart.Attach`, no patch site of its own) adds a component to the `RouteGenerator` object. When `UncleLogic.isSat` turns true it sets `headLookOff` false and `overrideAnimation` true and lowers `effect` from its value to 0 over one second, then sets `headLookOff` true. When he gets out (or the switch goes off) it restores `effect` and `overrideAnimation` and sets `headLookOff` to what the game's own state (`UncleLogic.headLookOn`) expects. `HeadLookController` is read by reflection, since `Assembly-CSharp` and `Assembly-UnityScript` both contain some of the same game types and the mod assembly can reference only one of them.
