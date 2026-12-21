@@ -244,6 +244,7 @@ namespace NorasJalopyMods
             FixRouteWeatherInfo.Info,
             FixLowTrafficInfo.Info,
             FixFuelLeakInfo.Info,
+            FixPumpReleaseInfo.Info,
             FixPadItemSwitchInfo.Info,
             FixPadClickInfo.Info,
             FixEmptyCrateInfo.Info,

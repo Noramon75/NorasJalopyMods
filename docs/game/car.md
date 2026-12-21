@@ -1,6 +1,6 @@
 # Car
 
-Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the cockpit settings, paint, the Laika driver, the camera views, the headlights, the right wiper, Fix: Removed tyres in the save, Fix: Flickering lights option for the headlight, Fix: Original carburettor in the save, Fix: Water tank wear warning, Fix: Error with a flat battery, Fix: Error when pulling the running engine, Fix: Error when closing the bonnet without an engine, Fix: Fuel taken while pushing or with the engine off, Fix: Grip of the parked car, and Fix: Fuel leak of a broken tank. Facts are derived from the code and the scene data of game 1.0.
+Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the cockpit settings, paint, the Laika driver, the camera views, the headlights, the right wiper, Fix: Removed tyres in the save, Fix: Flickering lights option for the headlight, Fix: Original carburettor in the save, Fix: Water tank wear warning, Fix: Error with a flat battery, Fix: Error when pulling the running engine, Fix: Error when closing the bonnet without an engine, Fix: Fuel taken while pushing or with the engine off, Fix: Grip of the parked car, Fix: Fuel leak of a broken tank, and Fix: Error when releasing the pump at the car. Facts are derived from the code and the scene data of game 1.0.
 
 ## Engine does not wear out, windows do not crack, Tyres do not wear out, Fuel and oil do not deplete, Water does not deplete, Battery does not run down
 
@@ -315,3 +315,12 @@ Game behavior behind the mod Fix: Fuel leak of a broken tank (`FuelLeakFix`), fr
 
 - A fuel tank whose condition is 0 starts `InvokeRepeating("LeakFuel", 0, 1)` in `EngineComponent.FuelTankDurabilityCalc`, so `LeakFuel` runs once per second. Each run takes `0.001 * Time.deltaTime` litres from `currentFuelAmount`: the length of the frame the call lands in, not the second since the last call. At 60 frames per second that is about 0.001 litre per minute, and the loss depends on the frame rate.
 - With the fix the factor is the interval of the invoke, 1 second (`FixFuelLeak.Seconds` in place of the `Time.get_deltaTime` call), so a broken tank loses 0.001 litre per second (0.06 litre per minute) at any frame rate. The subtraction is the one No wear and drain switches off, so with it on nothing is lost.
+
+## Fix: Error when releasing the pump at the car
+
+Source: `src/Game/Car/FixPumpRelease.cs`, `src/Game/Car/FixPumpRelease.Patch.cs`.
+
+Game behavior behind the mod Fix: Error when releasing the pump at the car (`PumpReleaseFix`), from the code of game 1.0.
+
+- When the fire button (or one of its two assigned keys) is released while the pump runs, `RefuelLogic.Update` calls `ActionPart2`, clears `isTriggered`, enables the player's `RigidbodyController` again, and then closes the lid of the petrol can it filled: `if ((PortableFuel)fuelTarget.GetComponent(...)) LidClose()`. `fuelTarget` is set only when the nozzle goes into a petrol can; filling the car leaves it null, so every refuel of the car ends with a NullReferenceException in `RefuelLogic.Update` at the release. Nothing visible goes wrong: the rest of that frame's `Update` would return anyway.
+- With the fix that lookup is `FixPumpRelease.CanLookup`, which gives no component while `fuelTarget` is null, so the lid test is false and nothing is thrown; with a petrol can it is the game's lookup.
