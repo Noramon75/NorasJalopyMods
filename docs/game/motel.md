@@ -1,6 +1,6 @@
 # Motel
 
-Mods of the motel (`src/Game/Motel`): Motel room, Motel prices stable per town, Fix: Motel sign in the wrong language, and Motel guests give money ("???" acts at the motel doors too; it is in [world.md](world.md)). Facts are derived from the code and the scene data of game 1.0.
+Mods of the motel (`src/Game/Motel`): Motel room, Motel prices stable per town, Newspaper in every language, Fix: Motel sign in the wrong language, and Motel guests give money ("???" acts at the motel doors too; it is in [world.md](world.md)). Facts are derived from the code and the scene data of game 1.0.
 
 ## The motel in the game
 
@@ -22,6 +22,17 @@ Source: `src/Game/Motel/QolStableMotelPrices.cs`, `src/Game/Motel/QolStableMotel
 - The prefix also writes the sign's price, since the game writes it only at levels 2 to 6.
 - It acts when the game builds a town, so a motel already standing keeps its price until the town is built again.
 - With debug messages on, the line starts with `Motel prices stable per town:`.
+
+## Newspaper in every language
+
+Source: `src/Game/Motel/QolNewspaperLanguages.cs`, `src/Game/Motel/QolNewspaperLanguages.Patch.cs`, `src/Game/Motel/QolNewspaperLanguages.Rules.cs`.
+
+- The motel has a newspaper (`Newspaper`, its headline is the `title` TextMeshPro). Its `Start` coroutine destroys the whole object when `Language.CurrentLanguage()` is not English, although all 180 headlines (`nws_*`, sheet `Inspector_UI`, per economy state, route level, and good) exist in every language. In English the headline is set by `EconomyState1` to `EconomyState6` (and the `_FromStart` variants for a morning at the motel) from the economy state and the route level.
+- A headline sets the text and also `fontSize[i]` and `characterSpacing[i]`, tuned per headline for the English text; this TextMeshPro version (`Assembly-CSharp-firstpass`) has no auto-sizing, only `fontSize`, `lineLength` (the wrap width), `bounds` (the mesh), and `ForceMeshUpdate`.
+- The mod: the `Object.Destroy` of that language check goes through `QolNewspaperLanguages.Keep`, which skips it. Every `Language.Get` of the twelve headline methods goes through `QolNewspaperLanguages.Headline`, which remembers the key, and a postfix of each method calls `QolNewspaperLanguages.Fit`. For a language other than English, `Fit` measures the English text of the key (`EN_Inspector_UI`, read once) at the game's size as the box, then the translation, and shrinks `fontSize` (at most 8 attempts, never below half the game's size) until the translation takes no more width and height than the English text times `QolNewspaperLanguages.Slack` (1). The debug console's `world newspaper` shows the paper's measurements and sets the factor live ([dev-console.md](../dev-console.md)).
+- Letters the title's font lacks are written as their base letter where the font has it, as on the motel sign (the same rule as [Fix: Motel sign in the wrong language](#fix-motel-sign-in-the-wrong-language)); scripts it lacks entirely stay as the font's missing-glyph mark.
+- The newspaper belongs to the motel scene, so the mod acts when the next scene is built. In English nothing changes.
+- With debug messages on, the lines start with `Newspaper in every language:`.
 
 ## Fix: Motel sign in the wrong language
 

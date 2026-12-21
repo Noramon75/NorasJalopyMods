@@ -131,6 +131,7 @@ namespace NorasJalopyMods
         public const string MotelRoom = "MotelRoom";
         public const string StableMotelPrices = "StableMotelPrices";
         public const string MotelNeighbours = "MotelNeighbours";
+        public const string NewspaperLanguages = "NewspaperLanguages";
         // Three-way: "game" (default), "always", "never".
         public const string MotelGuestMoney = "MotelGuestMoney";
         // Three-way: "game" (default), "half", "all".
