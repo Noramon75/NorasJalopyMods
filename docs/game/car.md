@@ -352,3 +352,14 @@ Game behavior behind the mod Fix: Error when releasing the pump at the car (`Pum
 
 - When the fire button (or one of its two assigned keys) is released while the pump runs, `RefuelLogic.Update` calls `ActionPart2`, clears `isTriggered`, enables the player's `RigidbodyController` again, and then closes the lid of the petrol can it filled: `if ((PortableFuel)fuelTarget.GetComponent(...)) LidClose()`. `fuelTarget` is set only when the nozzle goes into a petrol can; filling the car leaves it null, so every refuel of the car ends with a NullReferenceException in `RefuelLogic.Update` at the release. Nothing visible goes wrong: the rest of that frame's `Update` would return anyway.
 - With the fix that lookup is `FixPumpRelease.CanLookup`, which gives no component while `fuelTarget` is null, so the lid test is false and nothing is thrown; with a petrol can it is the game's lookup.
+
+## Radio stays on with the engine off
+
+Source: `src/Game/Car/QolRadioKeyOff.cs`, `src/Game/Car/QolRadioKeyOff.Rules.cs`, `src/Game/Car/QolRadioKeyOff.Patch.cs`, `src/Game/Car/QolRadioKeyOff.Info.cs`.
+
+QoL > Car, key `RadioKeyOff`. Game behavior behind the mod, from the code of game 1.0.
+
+- The radio needs no key: `RadioFreqLogic.TurnRadioOn` needs an installed battery with condition above 0 and charge above 0 (or the engine running). It also works with the ignition key in the off position.
+- With the engine off, `CarLogic.Update` drains the battery by 0.025 per second while `radioOn` (the same rate as the lights, the wipers, and the ceiling light, each on its own); with the engine running the radio costs nothing. When charge or condition reaches 0, `EngineComponent` calls `CarLogic.ElectricsOff`, which switches the radio off.
+- `IgnitionLogic.TurnBack` turns the ignition back to the off position and, in that step, switches the radio off when `radioOn`. It runs when the engine is turned off by the key, after a failed start, and from `CarPerformance.EngineRemoved`, `CarburettorRemoved`, and `FuelTankRemoved` while the engine runs. It is the only place where the ignition switches the radio off.
+- With the mod, `QolRadioKeyOff.TurnOff` replaces the `TurnRadioOff` call in `TurnBack`: it returns an empty enumerator while the installed battery has charge and condition above 0, and the game's own `TurnRadioOff` otherwise. A radio that played on a battery at charge 0 while the engine ran (allowed by the game) is still switched off when the engine stops, as the game's switch-off for the flat battery has already happened. The knob, the Key bindings extended key, and `ElectricsOff` still switch the radio off; starting the engine keeps the radio on as in the game.
