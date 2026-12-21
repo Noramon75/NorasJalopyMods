@@ -276,6 +276,7 @@ namespace NorasJalopyMods
             QolLaikaMorePaintsInfo.Info,
             QolNoDoubleExtrasInfo.Info,
             QolMotelRoomInfo.Info,
+            QolStableMotelPricesInfo.Info,
             QolShopTyresInfo.Info,
             QolShopPetrolCansInfo.Info,
             QolShopRepairKitsInfo.Info,

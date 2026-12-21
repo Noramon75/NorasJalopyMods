@@ -150,6 +150,7 @@ namespace NorasJalopyMods.Core
             FixEconomyState6Patch.Patch,
             FixPumpReleasePatch.Patch,
             FixMotelSignPatch.Patch,
+            QolStableMotelPricesPatch.Patch,
         };
 
         // Expected number of sites per count key in game 1.0; any other count aborts the patch.
@@ -266,7 +267,8 @@ namespace NorasJalopyMods.Core
             FixBannedGoodsPatch.Counts,
             FixEconomyState6Patch.Counts,
             FixMotelSignPatch.Counts,
-            FixPumpReleasePatch.Counts);
+            FixPumpReleasePatch.Counts,
+            QolStableMotelPricesPatch.Counts);
 
         static Dictionary<string, int> Collect(params Dictionary<string, int>[] parts)
         {

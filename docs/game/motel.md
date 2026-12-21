@@ -1,11 +1,11 @@
 # Motel
 
-Mods of the motel (`src/Game/Motel`): Motel room, Fix: Motel sign in the wrong language, and Motel guests give money ("???" acts at the motel doors too; it is in [world.md](world.md)). Facts are derived from the code and the scene data of game 1.0.
+Mods of the motel (`src/Game/Motel`): Motel room, Motel prices stable per town, Fix: Motel sign in the wrong language, and Motel guests give money ("???" acts at the motel doors too; it is in [world.md](world.md)). Facts are derived from the code and the scene data of game 1.0.
 
 ## The motel in the game
 
 - Guests: `MotelLogic.SetGuests` rolls `Random.Range(0, 100)` for every door but the player's, at the start and after every load: up to 20 the guest is shady, 21 to 75 angry, above that silent. Knocking (`doorKnocking`) on a shady guest's door once gives money (`SlideCashUnderDoor`, 20 to 45 by route level), later knocks annoy; an angry guest always annoys. Annoyed guests (`Director.guestAnnoyance`) raise the chance of a border search by 5 % each.
-- Room price: one motel prefab (`Motel_01`, `MotelLogic.roomPrice` 20 in the scene data) for every town. `Hub_CitySpawn` calls `MotelLogic.SetMotelPrice` once when it spawns the town (on the way into it, and again after a load there), which adds 5 per `RouteGenerator.routeLevel` above 1 (level 2 +5 up to level 6 +25; levels 0 and 1 add nothing) and sets the sign's two lines in the language of that level. `routeLevel` is the town the leg started from (see [route.md](route.md)), so the price follows the town the player came from, not the town the motel stands in: on the way out Dresden 20, Sturovo 20, Letenye 25, Dubrovnik 30, Malko Tarnovo 35, Istanbul 40; after the night in Istanbul `routeLevel` is 6, so on the way home Malko Tarnovo 45, Dubrovnik 40, Letenye 35, Sturovo 30, Dresden 25. The sign speaks the language of the previous town (Sturovo German, Letenye Czech, ...; on the way home the town ahead's; Dresden on the way out keeps the prefab's text; in German both lines are empty in every town), see [Fix: Motel sign in the wrong language](#fix-motel-sign-in-the-wrong-language). After the night, the town is spawned again with the next `routeLevel`, so the sign in the morning already shows the next price.
+- Room price: one motel prefab (`Motel_01`, `MotelLogic.roomPrice` 20 in the scene data) for every town. `Hub_CitySpawn` calls `MotelLogic.SetMotelPrice` once when it spawns the town (on the way into it, and again after a load there), which adds 5 per `RouteGenerator.routeLevel` above 1 (level 2 +5 up to level 6 +25; levels 0 and 1 add nothing) and sets the sign's two lines in the language of that level. `routeLevel` is the town the leg started from (see [route.md](route.md)), so the price follows the town the player came from, not the town the motel stands in: on the way out Dresden 20, Sturovo 20, Letenye 25, Dubrovnik 30, Malko Tarnovo 35, Istanbul 40; after the night in Istanbul `routeLevel` is 6, so on the way home Malko Tarnovo 45, Dubrovnik 40, Letenye 35, Sturovo 30, Dresden 25. The sign speaks the language of the previous town (Sturovo German, Letenye Czech, ...; on the way home the town ahead's; Dresden on the way out keeps the prefab's text; in German both lines are empty in every town), see [Fix: Motel sign in the wrong language](#fix-motel-sign-in-the-wrong-language). [Motel prices stable per town](#motel-prices-stable-per-town) gives every town its price of the way out in both directions. After the night, the town is spawned again with the next `routeLevel`, so the sign in the morning already shows the next price.
 - Knocking: `doorKnocking.Trigger` knocks when the door is locked and closed (an unlocked or open door is opened or closed instead) and its private `knockTimerRestrict` is off: it plays `knockAudio`, starts the restriction, and lets the guest answer by `personalityType` (1 shady, 2 angry, 0 silent).
 
 ## Motel room
@@ -13,6 +13,15 @@ Mods of the motel (`src/Game/Motel`): Motel room, Fix: Motel sign in the wrong l
 Source: `src/Game/Motel/QolMotelRoom.cs`, `src/Game/Motel/QolMotelRoom.Patch.cs`, `src/Game/Motel/QolMotelRoom.Rules.cs`.
 
 - The motel (`MotelLogic`, one in the game data) has five rooms; `roomKey`, `roomDoors`, `roomBeds`, `doorNodes`, and `roomNodes` list them in the order 1A, 1B, 2A, 2B, 2C (scene: `Motel_Key_1_A` …). The start coroutine picks `roomNumber = Random.Range(0, roomKey.Length)` until the room is paid; the room is saved (`motelRoomAssigned`), and `WakeUpInTown` uses the saved room or, without one, another random roll. Motel room (`MotelRoom`: `game`, or a room `1a`, `1b`, `2a`, `2b`, `2c`) turns both rolls into the chosen room's index; in the app a switch with a list, in the in-game menu a slider. The earlier switch Always room 1A (`MotelRoom1A=1`) is read as `MotelRoom=1a`.
+
+## Motel prices stable per town
+
+Source: `src/Game/Motel/QolStableMotelPrices.cs`, `src/Game/Motel/QolStableMotelPrices.Patch.cs`, `src/Game/Motel/QolStableMotelPrices.Rules.cs`.
+
+- A prefix of `MotelLogic.SetMotelPrice` changes `roomPrice` by the town's surcharge minus the one the game is about to add, so after the game's addition the price is the town's: the game's surcharge for `routeLevel` is 5 per level above 1 (levels 2 to 6), the town's is 5 per country above 2 (`countryHUBCode` of the motel's root: Letenye 5, Dubrovnik 10, Malko Tarnovo 15, Istanbul 20). On the way out the two are equal and nothing changes; on the way home the motels cost Malko Tarnovo 35, Dubrovnik 30, Letenye 25, Sturovo 20, Dresden 20.
+- The prefix also writes the sign's price, since the game writes it only at levels 2 to 6.
+- It acts when the game builds a town, so a motel already standing keeps its price until the town is built again.
+- With debug messages on, the line starts with `Motel prices stable per town:`.
 
 ## Fix: Motel sign in the wrong language
 
