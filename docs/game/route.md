@@ -1,6 +1,6 @@
 # Route
 
-Mods of the route choice in the travel book (`src/Game/Route`; Time trial in `src/Game/World`): Route selected automatically, Map closes after route selection, Route info, Routes can be rerolled, Time trial, Route marks on the titles, Autobahn traffic increased, Fix: Crate pick-up after a route change, Fix: Heavy rain on route 2 and in Turkey, and Fix: No traffic at density Low. Facts are derived from the code and the scene data of game 1.0. The border control itself is in [border.md](border.md).
+Mods of the route choice in the travel book (`src/Game/Route`; Time trial in `src/Game/World`): Route selected automatically, Map closes after route selection, Route info, Routes can be rerolled, Time trial, Route marks on the titles, Autobahn traffic increased, AI cars removed when stuck, Fix: Crate pick-up after a route change, Fix: Heavy rain on route 2 and in Turkey, and Fix: No traffic at density Low. Facts are derived from the code and the scene data of game 1.0. The border control itself is in [border.md](border.md).
 
 ## Route selected automatically
 
@@ -153,3 +153,10 @@ Game behavior, derived from the code and the scene data of game 1.0:
 ### Autobahn traffic increased
 
 - Autobahn traffic increased (`AutobahnTraffic`, QoL > Route): on the German legs density d gives d to 3 × d cars per piece (`Random.Range(d, 3d + 1)`; 0, 1-3, 2-6, 3-9, 4-12; no saved density counts as 2). Beyond the 8 nodes, further rounds put one more car on each node, 30 units behind the previous one in the node's lane (the node's local −z). It takes precedence over the fix on the German legs.
+
+### AI cars removed when stuck
+
+Source: `src/Game/Route/QolStuckTraffic.cs`, `src/Game/Route/QolStuckTraffic.Rules.cs`, `src/Game/Route/QolStuckTraffic.Info.cs`
+
+- The game removes an AI car only when `SmartAICar.Speed` is exactly 0 for over 10 s ([traffic.md](traffic.md#life-cycle)); a car pushing against a wall or rocking in a jam never reaches 0 and stays for good.
+- AI cars removed when stuck (`StuckTraffic`, QoL > Route): a component on the `RouteGenerator` (started with the scene, `SceneStart`) checks the route's AI cars (`RouteGenerator.aiDrivers`, the objects tagged `AICar`) once a second. A car below 3 km/h for 30 s in a row is destroyed as the game's own removal destroys it, also in the player's view; a faster second starts its count again (`QolStuckTrafficRules`). Allowed in Time trial.

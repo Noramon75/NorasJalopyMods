@@ -425,7 +425,7 @@ namespace NorasJalopyMods
             ModKeys.MotelRoom, ModKeys.MotelNeighbours, ModKeys.StableMotelPrices, ModKeys.NewspaperLanguages,
             ModKeys.NoHandbrakeStoppie, ModKeys.OdometerFix, ModKeys.OdometerMapKm,
             ModKeys.LaikaAllExtras, ModKeys.LaikaMorePaints, ModKeys.NoDoubleExtras, ModKeys.AutoPassport, ModKeys.AutoPayFines,
-            ModKeys.AutobahnTraffic, ModKeys.RouteInfo, ModKeys.RerollRoutes, ModKeys.InfoText, ModKeys.Weekdays,
+            ModKeys.AutobahnTraffic, ModKeys.StuckTraffic, ModKeys.RouteInfo, ModKeys.RerollRoutes, ModKeys.InfoText, ModKeys.Weekdays,
             ModKeys.ShopTyres, ModKeys.ShopPetrolCans, ModKeys.ShopRepairKits, ModKeys.ShopTyreRepairKits, ModKeys.ShopWater, ModKeys.ShopOil,
             ModKeys.ShopTradeGoods, ModKeys.ShopsBuyEverything, ModKeys.CloseBootAndBonnet, ModKeys.CloseDoors, ModKeys.InsertKey,
             ModKeys.KeepItemsInCar, ModKeys.PaintWholeCar, ModKeys.BasketCollects, ModKeys.AutoIgnition, ModKeys.CloseMapAfterRoute,
