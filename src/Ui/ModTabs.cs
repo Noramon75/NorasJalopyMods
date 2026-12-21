@@ -40,6 +40,9 @@ namespace NorasJalopyMods.App
             public int SelectedIndex { get { return Get(); } set { Set(value); } }
         }
 
+        // The stopwatch signs of the mods that Locks or LockRequires name (Time trial), by key.
+        internal readonly Dictionary<string, IconView> TrialSigns = new Dictionary<string, IconView>(StringComparer.OrdinalIgnoreCase);
+
         internal readonly Dictionary<string, ToggleSwitch> Boxes = new Dictionary<string, ToggleSwitch>(StringComparer.OrdinalIgnoreCase);
         // "Select all" switches of categories with several mods, with the keys they switch.
         internal readonly Dictionary<ToggleSwitch, List<string>> AllBoxes = new Dictionary<ToggleSwitch, List<string>>();
@@ -195,16 +198,25 @@ namespace NorasJalopyMods.App
             return new Dialog(ModView.BugsName, Icons.Bugs) { Content = list };
         }
 
-        // The control, followed by the warning sign (its text in the sign's own tooltip), the
+        // The control, followed by the stopwatch of a mod Time trial locks or requires, the warning sign (its text in the sign's own tooltip), the
         // crossed swords of conflicting mods, the trophy, and a "?" that shows the mod's help text
         // (for example the default keys).
         FrameworkElement WithHelp(FrameworkElement box, ModInfo mod)
         {
             var conflicts = catalog.ConflictsWith(mod.Key);
-            if (!mod.Warning && conflicts.Count == 0 && string.IsNullOrEmpty(mod.Help) && string.IsNullOrEmpty(mod.Achievements)) { return box; }
+            bool trial = catalog.Mods.Any(m => m.Locks.Contains(mod.Key) || m.LockRequires.Contains(mod.Key));
+            if (!mod.Warning && conflicts.Count == 0 && string.IsNullOrEmpty(mod.Help) && string.IsNullOrEmpty(mod.Achievements) && !trial) { return box; }
             var line = new StackPanel { Orientation = Orientation.Horizontal, Margin = box.Margin };
             box.Margin = new Thickness(0);
             line.Children.Add(box);
+            if (trial)
+            {
+                // Stopwatch: Time trial locks the mod off or keeps it on; shown by UpdateTrialSigns.
+                var sign = Visuals.Sign(Icons.Trial, Visuals.Red, null);
+                sign.Visibility = Visibility.Collapsed;
+                TrialSigns[mod.Key] = sign;
+                line.Children.Add(sign);
+            }
             if (mod.Warning) { line.Children.Add(Visuals.Sign(Icons.Warning, Visuals.Warning, mod.WarningText)); }
             if (conflicts.Count > 0)
             {

@@ -76,7 +76,7 @@ namespace NorasJalopyMods.Core
         {
             var active = catalog.Mods.Where(s.IsActive).Select(m => m.HasOptions ? m.Key + "=" + s.Choice(m) : m.Key).ToList();
             return active.Count + " mods" + (active.Count > 0 ? " (" + string.Join(", ", active) + ")" : "")
-                + (s.DebugMessages ? ", debug messages" : "") + (s.MoreDetails ? ", more details" : "");
+                + (s.DebugMessages ? ", debug messages" : "") + (s.MoreDetails ? ", more details" : "") + (s.TimeTrialAllowAll ? ", all mods allowed in Time trial" : "");
         }
     }
 }

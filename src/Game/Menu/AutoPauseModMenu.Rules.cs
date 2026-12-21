@@ -158,7 +158,7 @@ namespace NorasJalopyMods
             if (required != null) { return "Cannot be switched off: " + required; }
             bool keySet = mod.HasOptions ? settings.IsActive(mod) : settings.Selected.Contains(mod.Key);
             if (keySet) { return null; }
-            string reason = catalog.BlockReason(mod.Key, settings.Selected, settings.DebugMessages);
+            string reason = catalog.BlockReason(mod.Key, settings.Selected, settings.LocksLifted);
             if (reason == null) { return null; }
             return (mod.Inverted ? "Cannot be switched off: " : "Not possible because ") + reason;
         }
@@ -169,13 +169,22 @@ namespace NorasJalopyMods
         {
             if (mod.Locks.Count == 0 || settings.IsActive(mod)) { return new List<ModInfo>(); }
             bool on = mod.HasOptions ? !string.Equals(value, mod.Options[0].Value, StringComparison.OrdinalIgnoreCase) : value == "1";
-            return on ? catalog.LockedOn(mod.Key, settings.Selected, settings.DebugMessages) : new List<ModInfo>();
+            return on ? catalog.LockedOn(mod.Key, settings.Selected, settings.LocksLifted) : new List<ModInfo>();
+        }
+
+        // Whether a click setting this value asks first: it turns off locked mods that are on or
+        // turns on required ones (ModInfo.Locks, LockRequires).
+        public static bool Asks(ModCatalog catalog, ModInfo mod, ModSettings settings, string value)
+        {
+            if (mod.Locks.Count == 0 || settings.IsActive(mod)) { return false; }
+            bool on = mod.HasOptions ? !string.Equals(value, mod.Options[0].Value, StringComparison.OrdinalIgnoreCase) : value == "1";
+            return on && catalog.ChangesOthers(mod.Key, settings.Selected, settings.LocksLifted);
         }
 
         // The status line's question before such a click: a second click on the mod is the yes.
-        public static string LockQuestion(ModInfo mod, IList<ModInfo> turnedOff)
+        public static string LockQuestion(ModInfo mod)
         {
-            return ModCatalog.LockQuestion(mod, turnedOff, 3) + " Click it again for yes.";
+            return ModCatalog.LockQuestion(mod) + " Click it again for yes.";
         }
 
         // Shown after the value when a change in the running game takes effect later than at once.
@@ -214,7 +223,10 @@ namespace NorasJalopyMods
         // NGUI colour codes (the catalog's texts hold no square brackets).
         public static string RowText(ModInfo mod, ModSettings settings, bool titleScreen)
         {
-            string text = mod.Name;
+            // A mod another active mod locks (ModInfo.Locks, Time trial) is struck through (NGUI's
+            // [s] code); Blocked greys the row.
+            ModInfo locker = ModCatalog.Current.LockedBy(mod.Key, settings.Selected, settings.LocksLifted);
+            string text = locker != null ? "[s]" + mod.Name + "[/s]" : mod.Name;
             if (mod.Warning) { text += " [ffb000](!)[-]"; }
             if (mod.Achievements != null)
             {

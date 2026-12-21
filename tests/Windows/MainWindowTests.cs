@@ -25,7 +25,7 @@ namespace NorasJalopyMods.Windows.Tests
 
         public void Dispose() => temp.Dispose();
 
-        void WithMain(Action<MainWindow, List<DependencyObject>> test)
+        void WithMain(Action<MainWindow, List<DependencyObject>> test, bool? devOptions = null, string settingsText = null)
         {
             TestEnvironment.RequireGame();
             string game = temp.MakeGame();
@@ -34,7 +34,8 @@ namespace NorasJalopyMods.Windows.Tests
                 var paths = new AppPaths(temp.Sub("appdata"), saveDir: temp.Sub("save"));
                 var folder = GameFolder.Inspect(game, paths);
                 Assert.Equal(DllState.Original, folder.State);
-                var main = new MainWindow(paths, folder, gameRunning: () => false);
+                if (settingsText != null) { Directory.CreateDirectory(Path.GetDirectoryName(paths.ModSettingsFile)); File.WriteAllText(paths.ModSettingsFile, settingsText); }
+                var main = new MainWindow(paths, folder, devOptions, gameRunning: () => false);
                 try
                 {
                     test(main, All(main).ToList());
@@ -47,6 +48,33 @@ namespace NorasJalopyMods.Windows.Tests
         static List<ToggleSwitch> Switches(IEnumerable<DependencyObject> all, string text) => all.OfType<ToggleSwitch>().Where(s => s.Text == text).ToList();
         static List<ModInfo> SwitchMods => Catalog.Mods.Where(m => !m.HasOptions).ToList();
         static List<string> FixNames => Catalog.Mods.Where(m => Catalog.FixKeys.Contains(m.Key)).Select(m => m.Name).ToList();
+
+        const string AllowAll = "Allow all mods in Time trial";
+
+        // The option exists only in the debug console build: the release window has no such switch
+        // and ignores the key in its mods.ini; the dev window has it on the tab Debug, set from the file.
+        [Fact]
+        public void The_release_window_has_no_option_to_allow_all_mods_in_Time_trial_and_ignores_its_key()
+        {
+            WithMain((main, all) => Assert.Empty(Switches(all, AllowAll)), devOptions: false, settingsText: "TimeTrialAllowAll=1\r\n");
+        }
+
+        [Fact]
+        public void The_dev_window_has_the_option_on_the_tab_Debug_off_by_default()
+        {
+            WithMain((main, all) =>
+            {
+                var onDebugPage = Switches(All(main.Pages[main.Pages.Count - 2].Value), AllowAll);
+                Assert.Single(onDebugPage);
+                Assert.False(onDebugPage[0].Checked);
+            }, devOptions: true);
+        }
+
+        [Fact]
+        public void The_dev_window_reads_the_option_from_its_mods_ini()
+        {
+            WithMain((main, all) => Assert.True(Switches(all, AllowAll).Single().Checked), devOptions: true, settingsText: "TimeTrialAllowAll=1\r\n");
+        }
 
         // Explanations are in the "?" help; only icons and buttons have tooltips, and a blocked switch its reason.
         // The rows of the pages App and Game need none.
@@ -63,12 +91,12 @@ namespace NorasJalopyMods.Windows.Tests
                     Assert.DoesNotContain(All(page.Value).OfType<Button>(), b => AutomationProperties.GetName(b).StartsWith("Help for "));
                 }
                 var debug = All(main.Pages[main.Pages.Count - 2].Value).ToList();
-                foreach (var name in new[] { "Debug messages & logs", "More details" })
+                foreach (var name in new[] { "Debug messages & logs", "More details", AllowAll })
                 {
                     Assert.Null(Switches(debug, name).Single().ToolTip);
                     Assert.NotNull(ButtonNamed(debug, "Help for " + name));
                 }
-            });
+            }, devOptions: true);
         }
 
         [Fact]
@@ -79,7 +107,7 @@ namespace NorasJalopyMods.Windows.Tests
                 // The title is the app name only; the version is a row of the tab App.
                 Assert.Matches(new Regex(@"^Noras Jalopy Mods( \[debug console\])?$"), main.Title);
                 var titles = main.Pages.Select(p => p.Key).ToList();
-                Assert.Equal(new[] { "App", "Game", "Stability & Fix", "QoL", "Economy", "Cheat", "Graphics", "Sound", "Save Editor", "Debug", "About" }, titles);
+                Assert.Equal(new[] { "App", "Game", "Big Mods", "Stability & Fix", "QoL", "Economy", "Cheat", "Graphics", "Sound", "Save Editor", "Debug", "About" }, titles);
                 var mod = Texts(main.Pages[0].Value).ToList();
                 var game = Texts(main.Pages[1].Value).ToList();
                 // The tab Game holds the game and the save, the tab App the mod file, the backup, the
@@ -119,7 +147,7 @@ namespace NorasJalopyMods.Windows.Tests
                 double Top(ListBoxItem i) => i.TransformToAncestor(main).Transform(new Point(0, 0)).Y;
                 // Half a line between App/Game and the mod tabs, and before Save Editor.
                 var gaps = Enumerable.Range(1, items.Count - 1).Where(i => Top(items[i]) - (Top(items[i - 1]) + items[i - 1].ActualHeight) > 1).Select(i => TitleOf(items[i])).ToList();
-                Assert.Contains("Stability & Fix", gaps);
+                Assert.Contains("Big Mods", gaps);
                 Assert.Contains("Save Editor", gaps);
                 Assert.DoesNotContain("QoL", gaps);
                 // Debug directly above About, at the bottom of the column.
@@ -309,21 +337,55 @@ namespace NorasJalopyMods.Windows.Tests
         }
 
         [Fact]
-        public void Time_trial_locks_the_mods_that_block_a_record()
+        public void Time_trial_asks_and_then_locks_the_mods_that_block_a_record()
         {
             WithMain((main, all) =>
             {
+                ShowOffScreen(main);
                 var boxes = main.Tabs.Boxes;
                 var noWear = boxes.Values.Where(b => ((ModInfo)b.Tag).Tab == ModTab.Cheats && ((ModInfo)b.Tag).Category == "Car").ToList()[1];
-                // With none of them on it switches on without a question, and they stay blocked (and
-                // off) until it is off again.
+                // They stay blocked (and off) until it is off again.
+                var noWearSign = main.Tabs.TrialSigns[((ModInfo)noWear.Tag).Key];
+                var oilSign = main.Tabs.TrialSigns["RealisticOil"];
+                Assert.Equal(System.Windows.Visibility.Collapsed, noWearSign.Visibility);
+                // The question names no mods; Yes switches Time trial on.
+                wpf.AnswerWith = title => title == "Time trial" ? MsgResult.Yes : null;
                 boxes["TimeTrial"].Checked = true;
+                Assert.Single(wpf.Dialogs);
+                Assert.Contains("Time trial may turn off some mods; turn it on?", wpf.Dialogs[0]);
+                wpf.Dialogs.Clear();
+                wpf.AnswerWith = null;
                 Assert.True(boxes["TimeTrial"].Checked);
                 Assert.True(noWear.Blocked);
                 Assert.False(noWear.Checked);
+                // The stopwatch signs: red and struck through on the locked mod, green with a "!" on the oil Time trial keeps on.
+                Assert.Equal(System.Windows.Visibility.Visible, noWearSign.Visibility);
+                Assert.Same(Visuals.Red, noWearSign.Foreground);
+                Assert.Same(Icons.Trial, noWearSign.Shape);
+                Assert.Equal(IconMark.Struck, noWearSign.Mark);
+                Assert.Equal(System.Windows.Visibility.Visible, oilSign.Visibility);
+                Assert.Same(Visuals.ForestGreen, oilSign.Foreground);
+                Assert.Equal(IconMark.Required, oilSign.Mark);
+                PictureOf(main, "Cheat", "time-trial-locks");
+                Assert.True(boxes["RealisticOil"].Checked);
+                Assert.True(boxes["RealisticOil"].Blocked);
                 boxes["TimeTrial"].Checked = false;
                 Assert.False(noWear.Blocked);
                 Assert.False(noWear.Checked);
+                // With the oil on already and nothing locked on, nothing changes and nothing is asked.
+                boxes["TimeTrial"].Checked = true;
+                Assert.Empty(wpf.Dialogs);
+                Assert.True(boxes["TimeTrial"].Checked);
+                boxes["TimeTrial"].Checked = false;
+                // Without an answer the question counts as No: Time trial goes off again.
+                boxes["RealisticOil"].Checked = false;
+                boxes["TimeTrial"].Checked = true;
+                Assert.Single(wpf.Dialogs);
+                Assert.False(boxes["TimeTrial"].Checked);
+                Assert.False(boxes["RealisticOil"].Checked);
+                wpf.Dialogs.Clear();
+                Assert.Equal(System.Windows.Visibility.Collapsed, noWearSign.Visibility);
+                Assert.Equal(System.Windows.Visibility.Collapsed, oilSign.Visibility);
             });
         }
 

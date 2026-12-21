@@ -17,8 +17,8 @@ namespace NorasJalopyMods.Core.Tests
             var shown = View.Tabs.SelectMany(t => t.Categories).SelectMany(c => c.Mods).Select(m => m.Key).ToList();
             Assert.Equal(ModCatalog.Current.Mods.Count, shown.Count);
             Assert.Equal(ModCatalog.Current.Mods.Select(m => m.Key).OrderBy(k => k), shown.OrderBy(k => k));
-            Assert.Equal(new[] { ModTab.Fix, ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats, ModTab.Graphics, ModTab.Sound }, View.Tabs.Select(t => t.Tab));
-            Assert.Equal(new[] { "Stability & Fix", "QoL", "Economy", "Cheat", "Graphics", "Sound" }, View.Tabs.Select(t => t.Title));
+            Assert.Equal(new[] { ModTab.BigMods, ModTab.Fix, ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats, ModTab.Graphics, ModTab.Sound }, View.Tabs.Select(t => t.Tab));
+            Assert.Equal(new[] { "Big Mods", "Stability & Fix", "QoL", "Economy", "Cheat", "Graphics", "Sound" }, View.Tabs.Select(t => t.Title));
         }
 
         [Theory]
@@ -163,14 +163,14 @@ namespace NorasJalopyMods.Core.Tests
         {
             var tabs = new Dictionary<string, string>
             {
-                ["Fix"] = "Fix", ["Qol"] = "QualityOfLife", ["Eco"] = "Economy", ["Cheat"] = "Cheats", ["Gfx"] = "Graphics", ["Sfx"] = "Sound",
+                ["Big"] = "BigMods", ["Fix"] = "Fix", ["Qol"] = "QualityOfLife", ["Eco"] = "Economy", ["Cheat"] = "Cheats", ["Gfx"] = "Graphics", ["Sfx"] = "Sound",
             };
             var files = Directory.GetFiles(Path.Combine(RepoRoot(), "src", "Game"), "*.Info.cs", SearchOption.AllDirectories);
             Assert.NotEmpty(files);
             foreach (string file in files)
             {
                 string text = File.ReadAllText(file);
-                string kind = Regex.Match(Path.GetFileName(file), "^(Fix|Qol|Eco|Cheat|Gfx|Sfx)").Value;
+                string kind = Regex.Match(Path.GetFileName(file), "^(Big|Fix|Qol|Eco|Cheat|Gfx|Sfx)").Value;
                 Assert.True(kind.Length > 0, file + " has no kind prefix");
                 string folder = Path.GetFileName(Path.GetDirectoryName(file));
                 string category = Regex.Replace(folder, "(?<=[a-z])(?=[A-Z])", " ");

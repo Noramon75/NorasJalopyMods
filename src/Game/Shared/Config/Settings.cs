@@ -30,11 +30,18 @@ namespace NorasJalopyMods
             return (SettingsFormat.Get(values, key) ?? "").ToLowerInvariant();
         }
 
+        // Only the debug console build reads the options that exist only there (ModKeys.TimeTrialAllowAll).
+#if DEV_CONSOLE
+        internal const bool DevBuild = true;
+#else
+        internal const bool DevBuild = false;
+#endif
+
         // The selection as the app sees it (the in-game mod menu shows and checks it).
         public static ModSettings Current()
         {
             Load();
-            return ModSettings.FromValues(values, ModCatalog.Current);
+            return ModSettings.FromValues(values, ModCatalog.Current, DevBuild);
         }
 
         // Reads mods.ini once; ModLog calls it before its first line, so that the log levels are set.
@@ -69,7 +76,7 @@ namespace NorasJalopyMods
             Load();
             ModCatalog catalog = ModCatalog.Current;
             ModSettings changed;
-            ModSettings current = ModSettings.FromValues(values, catalog);
+            ModSettings current = ModSettings.FromValues(values, catalog, DevBuild);
             string refused = lockedOff ? current.WithLockedOff(catalog, key, value, out changed) : current.With(catalog, key, value, out changed);
             if (refused != null) { return refused; }
             string text = changed.Format(catalog);

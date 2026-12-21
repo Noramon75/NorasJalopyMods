@@ -41,7 +41,7 @@ namespace NorasJalopyMods.Core.Tests
                 .Where(m => m.DeclaringType.Scope.Name == PatchInfo.ModAssemblyName).ToList();
             var expected = new[]
             {
-                "AICarSpawn.Spawn", "AutoDialogLog.Line", "BorderOpenGate.EnsureRoute", "BorderUpdate.Tick", "CarDrivingGo.DrivingGo", "CataloguePage.AfterExtrasGo", "CataloguePage.AfterPaintDecalsGo", "CataloguePage.AfterSelectExtras",
+                "AICarSpawn.Spawn", "AutoDialogLog.Line", "BigTimeTrial.PageTurn", "BorderOpenGate.EnsureRoute", "BorderUpdate.Tick", "CarDrivingGo.DrivingGo", "CataloguePage.AfterExtrasGo", "CataloguePage.AfterPaintDecalsGo", "CataloguePage.AfterSelectExtras",
                 "CataloguePage.BeforeComponentGo", "CheatCarNeverDirty.Level", "CheatCarNeverDirty.Rate", "CheatCarNeverDirty.Skip", "CheatFullCrates.ItemCount", "CheatHighAcceleration.PushPower",
                 "CheatIgnoreStolenGoods.Purchased", "CheatInfiniteMoney.Add", "CheatMotelGuestMoney.GuestRoll", "CheatNoBorderFines.Penalty", "CheatNoBorderFines.Search", "CheatNoBorderSearch.Guard",
                 "CheatNoIllegalGoods.BannedNumber", "CheatNoIllegalGoods.Signage", "CheatNoKarma.SavingStolenGoods", "CheatNoWearAndDrain.AddF", "CheatNoWearAndDrain.SubI", "CheatOpenDoors.Trigger", "CheatRoad.Roll",
@@ -56,7 +56,7 @@ namespace NorasJalopyMods.Core.Tests
                 "QolExtraButtons.InsertKeyPressed", "QolExtraButtons.KeyChild", "QolExtraButtons.WalkSpeed", "QolExtraButtons.WiperSpray", "QolHeadlightRepair.Flicker", "QolHornNeverBreaks.BreakSeconds", "QolInfoText.BeforeLock",
                 "QolInsertKey.Seated", "QolKeepCockpit.Erase", "QolKeepCockpit.Mirror", "QolKeepCockpit.Saved", "QolKeepCockpit.Window", "QolKeepItemsInCar.Start", "QolLaikaMorePaints.AfterSelectPaintDecals", "QolLootMarkers.Crate", "QolLootMarkers.LockedCrate", "QolLootMarkers.Wreck",
                 "QolMotelRoom.Room", "QolNoDialogs.BorderLine", "QolNoDialogs.Bubble", "QolNoDialogs.MuteUncle", "QolNoDialogs.ShopLine", "QolNoDialogs.Voice", "QolOdometerMapKm.Divisor", "QolPaintWholeCar.Apply", "QolPriceInfo.Notepad", "QolPriceInfo.NotepadPart", "QolPriceInfo.NotepadRight", "QolRealisticOil.AfterAcceleration", "QolRealisticOil.AfterFuelEconomy", "QolRealisticOil.AfterTopSpeed", "QolRealisticOil.RichMix", "QolRepairedPartsValue.Repaired",
-                "QolShopOil.Count", "QolShopPetrolCans.Count", "QolShopRepairKits.Count", "QolShopTradeGoods.Count", "QolShopTyreRepairKits.Count", "QolShopTyres.TyreCount", "QolShopTyres.Tyres", "QolShopWater.Count", "QolTimeTrial.PageTurn", "QolWipersNeverStick.FailChance",
+                "QolShopOil.Count", "QolShopPetrolCans.Count", "QolShopRepairKits.Count", "QolShopTradeGoods.Count", "QolShopTyreRepairKits.Count", "QolShopTyres.TyreCount", "QolShopTyres.Tyres", "QolShopWater.Count", "QolWipersNeverStick.FailChance",
                 "RepairKitSites.Inspect", "RepairKitSites.TyreLimit", "RepairKitSites.TyreRepaired", "RepairKitSites.Use", "SceneStart.Attach", "SfxMotelNeighbours.BeforeKnock", "SfxSilentAlarmClock.Alarm", "StoreSpawnSupplies.AfterSupplies", "WearSites.SubF",
                 "WheelFixedUpdate.After",
             };

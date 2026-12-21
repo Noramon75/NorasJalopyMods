@@ -30,6 +30,10 @@ namespace NorasJalopyMods
                 {
                     if (!keys.Contains(r)) { throw new ArgumentException($"{m.Key}: unknown requirement {r}"); }
                 }
+                foreach (var r in m.LockRequires)
+                {
+                    if (!keys.Contains(r)) { throw new ArgumentException($"{m.Key}: unknown requirement {r}"); }
+                }
                 if (m.OnlyWith != null && !keys.Contains(m.OnlyWith)) { throw new ArgumentException($"{m.Key}: unknown mod {m.OnlyWith}"); }
                 if (m.Options.Count == 1) { throw new ArgumentException($"{m.Key}: a mod with options needs at least two"); }
                 if (m.Options.Any(o => o.Position >= 0) && !(m.Options.Count == 3 && m.Options.Select(o => o.Position).OrderBy(p => p).SequenceEqual(new[] { 0, 1, 2 })))
@@ -82,10 +86,11 @@ namespace NorasJalopyMods
             return result;
         }
 
-        // Why the mod cannot be selected together with the current selection, or null. debug:
-        // "Debug messages & logs" is on, which lifts every ModInfo.Locks (so a locking mod can be
-        // tested together with the mods it locks); the same for LockedBy, LockedOn, and Violations.
-        public string BlockReason(string key, ICollection<string> selected, bool debug = false)
+        // Why the mod cannot be selected together with the current selection, or null. locksLifted:
+        // the debug console build's option "Allow all mods in Time trial" (ModSettings.LocksLifted)
+        // lifts every ModInfo.Locks, so a locking mod can be tested together with the mods it
+        // locks; the same for LockedBy, LockedOn, and Violations.
+        public string BlockReason(string key, ICollection<string> selected, bool locksLifted = false)
         {
             var mod = Find(key);
             if (mod == null) { return null; }
@@ -103,37 +108,43 @@ namespace NorasJalopyMods
                     if (string.Equals(c.OtherKey, key, StringComparison.OrdinalIgnoreCase)) { return c.Reason; }
                 }
             }
-            var locker = LockedBy(key, selected, debug);
+            var locker = LockedBy(key, selected, locksLifted);
             if (locker != null) { return LockReason(locker); }
             return null;
         }
 
         // The selected mod that locks this one (ModInfo.Locks), or null.
-        public ModInfo LockedBy(string key, ICollection<string> selected, bool debug = false) =>
-            debug ? null : Mods.FirstOrDefault(m => selected.Contains(m.Key) && m.Locks.Contains(key, StringComparer.OrdinalIgnoreCase));
+        public ModInfo LockedBy(string key, ICollection<string> selected, bool locksLifted = false) =>
+            locksLifted ? null : Mods.FirstOrDefault(m => selected.Contains(m.Key) && m.Locks.Contains(key, StringComparer.OrdinalIgnoreCase));
 
         static string LockReason(ModInfo locker) => locker.Name + " is on.";
 
         // The selected mods that switching this one on turns off (its ModInfo.Locks), in the
         // catalog's order.
-        public List<ModInfo> LockedOn(string key, ICollection<string> selected, bool debug = false)
+        public List<ModInfo> LockedOn(string key, ICollection<string> selected, bool locksLifted = false)
         {
             var mod = Find(key);
-            if (mod == null || debug) { return new List<ModInfo>(); }
+            if (mod == null || locksLifted) { return new List<ModInfo>(); }
             return Mods.Where(m => selected.Contains(m.Key) && mod.Locks.Contains(m.Key, StringComparer.OrdinalIgnoreCase)).ToList();
         }
 
-        // The question before a mod with ModInfo.Locks is switched on while some of them are set
-        // (the app's dialog and the in-game menu's status line; names listed up to maxNames). An
-        // inverted switch is set when it shows off (Weather: Sun off), so the question speaks of
-        // the default, not of on and off.
-        public static string LockQuestion(ModInfo mod, IList<ModInfo> turnedOff, int maxNames)
+        // The mods this one needs on (ModInfo.LockRequires) that are not on yet, in the catalog's
+        // order; none when the locks are lifted.
+        public List<ModInfo> LockRequiresOff(string key, ICollection<string> selected, bool locksLifted = false)
         {
-            string names = turnedOff.Count <= maxNames
-                ? string.Join(", ", turnedOff.Select(m => m.Inverted ? m.Name + " off" : m.Name).ToArray())
-                : turnedOff.Count + " mods";
-            return "Some mods have to be at their default for " + mod.Name + " (changed now: " + names + "). Turn on " + mod.Name + " and reset those mods?";
+            var mod = Find(key);
+            if (mod == null || locksLifted) { return new List<ModInfo>(); }
+            return mod.LockRequires.Where(r => !selected.Contains(r)).Select(Find).ToList();
         }
+
+        // Switching the mod on changes other mods (turns off locked ones that are on, turns on
+        // required ones): the case for LockQuestion.
+        public bool ChangesOthers(string key, ICollection<string> selected, bool locksLifted = false) =>
+            LockedOn(key, selected, locksLifted).Count > 0 || LockRequiresOff(key, selected, locksLifted).Count > 0;
+
+        // The question before such a switch-on (the app's dialog and the in-game menu's status
+        // line); it does not list the mods.
+        public static string LockQuestion(ModInfo mod) => mod.Name + " may turn off some mods; turn it on?";
 
         IEnumerable<ModInfo> KeepOneGroup(ModInfo mod) => Mods.Where(m => m.KeepOne != null && m.Category == mod.Category && m.KeepOne == mod.KeepOne);
 
@@ -144,6 +155,7 @@ namespace NorasJalopyMods
             {
                 if (!settings.IsActive(m)) { continue; }
                 if (m.Requires.Any(r => string.Equals(r, key, StringComparison.OrdinalIgnoreCase))) { return "required by " + m.Name + "."; }
+                if (!settings.LocksLifted && m.LockRequires.Any(r => string.Equals(r, key, StringComparison.OrdinalIgnoreCase))) { return "required by " + m.Name + "."; }
             }
             return null;
         }
@@ -151,7 +163,7 @@ namespace NorasJalopyMods
         // Every pair of selected mods that conflict or of which one locks the other, as
         // "<name> + <name>: <reason>", and every
         // keep-one group that is selected completely, as "<category>: <reason>".
-        public IList<string> Violations(ICollection<string> selected, bool debug = false)
+        public IList<string> Violations(ICollection<string> selected, bool locksLifted = false)
         {
             var result = new List<string>();
             foreach (var first in Mods.Where(m => m.KeepOne != null).GroupBy(m => m.Category + "\n" + m.KeepOne).Select(g => g.First()))
@@ -165,11 +177,11 @@ namespace NorasJalopyMods
                 {
                     if (selected.Contains(c.OtherKey)) { result.Add($"{m.Name} + {Find(c.OtherKey).Name}: {c.Reason}"); }
                 }
-                foreach (var l in debug ? new List<string>() : m.Locks)
+                foreach (var l in locksLifted ? new List<string>() : m.Locks)
                 {
                     if (selected.Contains(l)) { result.Add($"{m.Name} + {Find(l).Name}: {Find(l).Name} has to be off while {m.Name} is on."); }
                 }
-                foreach (var r in m.Requires)
+                foreach (var r in locksLifted ? m.Requires : m.Requires.Concat(m.LockRequires).ToList())
                 {
                     if (!selected.Contains(r)) { result.Add($"{m.Name} needs {Find(r).Name}."); }
                 }
@@ -273,7 +285,7 @@ namespace NorasJalopyMods
             QolAutoRouteInfo.Info,
             QolRouteInfoInfo.Info,
             QolRerollRoutesInfo.Info,
-            QolTimeTrialInfo.Info,
+            BigTimeTrialInfo.Info,
             QolAutobahnTrafficInfo.Info,
             QolBorderDriveOnInfo.Info,
             EcoMoneyCentsInfo.Info,

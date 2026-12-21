@@ -16,7 +16,7 @@ namespace NorasJalopyMods.Core
         // mono.dll shipped with the app (PatchInfo.RuntimePackageFile, docs/mono-runtime.md).
         public static void Apply(GameFolder game, ModSettings settings, ModCatalog catalog, AppPaths paths, string modAssemblySource, string runtimeSource)
         {
-            var violations = catalog.Violations(settings.Selected, settings.DebugMessages);
+            var violations = catalog.Violations(settings.Selected, settings.LocksLifted);
             if (violations.Count > 0) { throw new InvalidOperationException("These mods cannot be combined:\n" + string.Join("\n", violations)); }
             if (game.State == DllState.Unsupported) { throw new InvalidOperationException("This game version is not supported."); }
 

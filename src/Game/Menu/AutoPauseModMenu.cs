@@ -44,6 +44,9 @@ namespace NorasJalopyMods
         // other rows takes half a row more, AutoPauseModMenuRules.HeaderGap), the status line at -245,
         // the buttons at AutoPauseLayout.ButtonsY: all inside the black bars (+-289).
         const float TopRow = 235f;
+        // The overview's first area row: the rows go down 1.5 rows each and end above the legend at
+        // y -120 also with seven areas.
+        const float OverviewTop = 160f;
         const int Rows = 19;
         const float StatusY = -245f;
         const int Columns = 2;
@@ -247,7 +250,7 @@ namespace NorasJalopyMods
             {
                 int index = a;
                 MenuRow row = MenuRow.Button(invert, overview.transform, "NJM_Area" + a);
-                row.Centred(100f - a * RowStep * 1.5f, 600);
+                row.Centred(OverviewTop - a * RowStep * 1.5f, 600);
                 row.Click.Clicked = () => ShowArea(index, 0);
                 areaRows.Add(row);
             }
@@ -338,21 +341,15 @@ namespace NorasJalopyMods
             string blocked = AutoPauseModMenuRules.Blocked(ModCatalog.Current, mod, settings);
             if (blocked != null) { SetStatus(message = blocked); return; }
             string value = AutoPauseModMenuRules.NextValue(mod, settings, Remembered(mod));
-            // A mod that locks others (ModInfo.Locks) asks first while some of them are on; a
+            // A mod that locks others (ModInfo.Locks) asks first while that changes other mods; a
             // second click on it is the yes, anything else leaves it off.
-            List<ModInfo> turnedOff = AutoPauseModMenuRules.TurnedOff(ModCatalog.Current, mod, settings, value);
-            if (turnedOff.Count > 0)
+            if (AutoPauseModMenuRules.Asks(ModCatalog.Current, mod, settings, value) && asked != mod.Key)
             {
-                if (asked != mod.Key)
-                {
-                    confirming = mod.Key;
-                    SetStatus(message = AutoPauseModMenuRules.LockQuestion(mod, turnedOff));
-                    return;
-                }
-                Change(mod, value, true);
+                confirming = mod.Key;
+                SetStatus(message = AutoPauseModMenuRules.LockQuestion(mod));
                 return;
             }
-            Change(mod, value);
+            Change(mod, value, AutoPauseModMenuRules.TurnedOff(ModCatalog.Current, mod, settings, value).Count > 0);
         }
 
         // "S.C.R.E.W. Bugs": every fix on or off (ModSettings.With switches them all through one key).
