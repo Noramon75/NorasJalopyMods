@@ -37,6 +37,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | [Fix: Removed tyres in the save](game/car.md#fix-removed-tyres-in-the-save) | a tyre taken off the car stays off after loading (the car stands on bricks there); the game puts a new one back |
 | [Fix: Uncle back at home after the story](game/uncle.md#fix-uncle-back-at-home-after-the-story) | after the story the uncle stays gone when the player drives home or sleeps at home; the game puts him back in front of the garage, where he stands without a word |
 | [Fix: Uncle keeps looking at the player while driving](game/uncle.md#fix-uncle-keeps-looking-at-the-player-while-driving) | while the uncle sits in the car his head looks straight ahead; the game leaves it bent toward the player's cursor |
+| [Fix: Uncle's story skipped by leaving him](game/uncle.md#fix-uncles-story-skipped-by-leaving-him) | the uncle waits in the town where he was last at the motel with you until you drive back there (he comes out before 10:00 or after a night at that motel); driving on without him, saving, and loading no longer skips his story |
 | [Fix: Uncle stuck after a crash](game/uncle.md#fix-uncle-stuck-after-a-crash) | a crash while the uncle talks no longer garbles his speech or leaves him silent; when one of his remarks hangs, he goes on after 2 seconds, for example gets out at the motel |
 | [Fix: Statistics and parts kept by a new game](game/menu.md#fix-statistics-and-parts-kept-by-a-new-game) 🏆 | a new game starts with empty statistics, a cleaning counter of zero, no original-part flags, and a new licence plate; the game keeps those of the old game (green trophy: Proud Owner, Purist) |
 
@@ -321,7 +322,7 @@ Buttons at the end of the tab, not mods: they change the save once.
 
 | Mod | What it does |
 |---|---|
-| [Port to city](one-time-actions.md#port-to-city) ⚠ (button and list) | the save moves once to home or a town of the route; with Reset story the story starts again there |
+| [Port to city](one-time-actions.md#port-to-city) ⚠ (button and list) | the save moves once to home or a town of the route; the uncle stays where he was |
 | [Reset story](one-time-actions.md#reset-story) ⚠ (button) | the uncle's story can be played again; the diary keeps its stamps |
 
 ## Graphics

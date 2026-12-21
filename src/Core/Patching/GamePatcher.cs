@@ -156,6 +156,9 @@ namespace NorasJalopyMods.Core
             FixUnpaidItemsPatch.Patch,
             FixEmptyTankPatch.Patch,
             FixTyreCleaningPatch.Patch,
+            // Before Fix: Uncle stuck after a crash: both put a prefix on BedLogic.UncleReadyForNextDay,
+            // and the later one runs first, so the crash fix's Reset runs before the story fix may skip.
+            FixUncleStoryPatch.Patch,
             FixUncleCrashPatch.Patch,
             FixReturnHomePatch.Patch,
             QolNewspaperLanguagesPatch.Patch,
@@ -290,7 +293,8 @@ namespace NorasJalopyMods.Core
             QolNewspaperLanguagesPatch.Counts,
             QolRadioKeyOffPatch.Counts,
             FixBorderFineSpeechPatch.Counts,
-            QolJackOnBricksPatch.Counts);
+            QolJackOnBricksPatch.Counts,
+            FixUncleStoryPatch.Counts);
 
         static Dictionary<string, int> Collect(params Dictionary<string, int>[] parts)
         {

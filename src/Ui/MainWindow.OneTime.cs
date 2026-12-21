@@ -31,7 +31,7 @@ namespace NorasJalopyMods.App
             var reset = Visuals.IconButton(Icons.ResetStory, "Reset story");
             reset.Click += async (s, e) => await ResetStory();
             AddOneTimeAction(group.Body, reset, storyName, null,
-                "The button marks the reset; Apply does it. The next time the game is loaded, the uncle is back and you start at home in Berlin. With Port to city his story starts in the chosen town instead.\n\nThe save is backed up first; Restore on the page Save Editor brings it back.",
+                "The button marks the reset; Apply does it. The next time the game is loaded, the uncle is back and you start at home in Berlin. With Port to city you start in the chosen town, and the uncle waits in Berlin.\n\nThe save is backed up first; Restore on the page Save Editor brings it back.",
                 "Lets you play the uncle's story again from home: he is back and the game starts in Berlin. The diary keeps its stamps.");
 
             portTown.ItemsSource = CityPort.Towns;
@@ -40,7 +40,7 @@ namespace NorasJalopyMods.App
             var port = Visuals.IconButton(Icons.Location, "Port to city");
             port.Click += async (s, e) => await PortToCity();
             AddOneTimeAction(group.Body, port, portName, portTown,
-                "The button marks the port; Apply does it. The next time the game is loaded, you wake up in that town's motel, and the trip goes on away from home. Car, money, inventory, and diary stay. Needs a save past the uncle's tutorial at home.\n\nThe letters of the towns skipped are not shown on this trip. The uncle's farewell in Istanbul comes only after a drive from Malko Tarnovo.\n\nThe story letters, the shop achievements of a country, and Purist can be earned without the whole trip.\n\nThe save is backed up first; Restore on the page Save Editor brings it back.",
+                "The button marks the port; Apply does it. The next time the game is loaded, you wake up in that town's motel, and the trip goes on away from home. Car, money, inventory, and diary stay. Needs a save past the uncle's tutorial at home.\n\nThe uncle does not come along: he waits in the town where he was, and his story goes on once you have picked him up. Without the S.C.R.E.W. fixes he comes along.\n\nThe letters of the towns skipped are not shown on this trip. The uncle's farewell in Istanbul comes only after a drive from Malko Tarnovo.\n\nThe story letters, the shop achievements of a country, and Purist can be earned without the whole trip.\n\nThe save is backed up first; Restore on the page Save Editor brings it back.",
                 "Moves the save once to the town chosen: the game starts in its motel, with the car in front.");
             return group;
         }

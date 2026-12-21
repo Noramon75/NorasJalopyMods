@@ -34,6 +34,8 @@ namespace NorasJalopyMods.Core
         {
             if (!save.FileExists(Entry)) { return Result.NotFinished; }
             save.DeleteFile(Entry);
+            // The town Fix: Uncle's story skipped by leaving him keeps: the story starts at home.
+            if (save.FileExists(FixUncleStoryRules.Key)) { save.DeleteFile(FixUncleStoryRules.Key); }
             return SetRouteLevel(save, 0) ? Result.Reset : Result.ResetNotHome;
         }
 

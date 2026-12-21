@@ -23,8 +23,12 @@ namespace NorasJalopyMods.Core.Tests
             File.WriteAllBytes(Path.Combine(saves, StoryReset.TownLayout), new byte[] { 9 });
             File.WriteAllBytes(Path.Combine(saves, "stampSave5"), new byte[] { 3 });
             File.WriteAllBytes(Path.Combine(saves, "uncleTutorialCompleted"), new byte[] { 4 });
+            File.WriteAllBytes(Path.Combine(saves, FixUncleStoryRules.Key), Dresden);
 
             Assert.Equal(StoryReset.Result.Reset, StoryReset.Run(saves, backups, Now));
+
+            // The uncle's town of Fix: Uncle's story skipped by leaving him goes too.
+            Assert.False(File.Exists(Path.Combine(saves, FixUncleStoryRules.Key)));
 
             Assert.False(File.Exists(Path.Combine(saves, StoryReset.Entry)));
             Assert.False(File.Exists(Path.Combine(saves, StoryReset.TownLayout)));

@@ -57,6 +57,29 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
+        public void A_port_leaves_the_uncle_in_his_town()
+        {
+            using var dir = new TempDir();
+            string saves = Saves(dir, 3), backups = dir.Sub("backups");
+            File.WriteAllBytes(Path.Combine(saves, FixUncleStoryRules.Key), Level(2));
+
+            Assert.Equal(CityPort.Result.Ported, CityPort.Run(saves, backups, Now, 5));
+
+            Assert.Equal(Level(2), File.ReadAllBytes(Path.Combine(saves, FixUncleStoryRules.Key)));
+        }
+
+        [Fact]
+        public void A_save_without_the_uncles_town_gets_the_town_left()
+        {
+            using var dir = new TempDir();
+            string saves = Saves(dir, 3), backups = dir.Sub("backups");
+
+            Assert.Equal(CityPort.Result.Ported, CityPort.Run(saves, backups, Now, 5));
+
+            Assert.Equal(Level(3), File.ReadAllBytes(Path.Combine(saves, FixUncleStoryRules.Key)));
+        }
+
+        [Fact]
         public void A_port_keeps_a_finished_story()
         {
             using var dir = new TempDir();
@@ -133,6 +156,8 @@ namespace NorasJalopyMods.Core.Tests
             Assert.Equal(Level(5), File.ReadAllBytes(Path.Combine(saves, StoryReset.RouteLevel)));
             Assert.False(File.Exists(Path.Combine(saves, StoryReset.TownLayout)));
             Assert.True(File.Exists(Path.Combine(saves, "stampSave5")));
+            // The reset puts the uncle at home, and the port leaves him there.
+            Assert.Equal(Level(0), File.ReadAllBytes(Path.Combine(saves, FixUncleStoryRules.Key)));
             // The backup holds the save before the reset, not the routeLevel 0 the reset wrote.
             string backup = Path.Combine(backups, BackupName);
             Assert.Equal(new byte[] { 0x7E, 1 }, File.ReadAllBytes(Path.Combine(backup, StoryReset.Entry)));

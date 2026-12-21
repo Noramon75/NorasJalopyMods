@@ -3,7 +3,7 @@ using System;
 namespace NorasJalopyMods.Core
 {
     // The one-time actions of one Apply, in a fixed order: Reset story first (it moves the save
-    // home), then Port to city, so the chosen town wins and the story starts again from there.
+    // home), then Port to city, so the player starts in the chosen town and the uncle at home.
     // Both change the save in memory and are written once, with one backup of the save as it was
     // before the first action.
     public static class OneTimeActions

@@ -12,6 +12,9 @@ namespace NorasJalopyMods.Core
     // does for home: the town layouts and the motel room in that file belong to the town left (a
     // stale room number could point past the new motel's rooms), and the game builds the new town
     // afresh. Everything else (car, money, inventory, day, story entries) stays.
+    // The uncle does not come along: his town (Fix: Uncle's story skipped by leaving him) stays, and
+    // a save without one gets the town it was in, so the player has to pick him up there. Otherwise a
+    // port to the last town and one drive would finish his story.
     public static class CityPort
     {
         // Indexed by routeLevel.
@@ -38,7 +41,10 @@ namespace NorasJalopyMods.Core
             if (routeLevel < 0 || routeLevel >= Towns.Length) { throw new ArgumentOutOfRangeException(nameof(routeLevel)); }
             Es2Record tutorial = save.Get(TutorialEntry);
             if (tutorial == null || !tutorial.IsSingle || tutorial.Type != Es2ValueType.Boolean || !tutorial.AsBool()) { return Result.TutorialNotDone; }
-            return StoryReset.SetRouteLevel(save, routeLevel) ? Result.Ported : Result.UnknownRouteLevel;
+            int left = StoryReset.RouteLevelWritable(save) ? save.Get(StoryReset.RouteLevel).AsInt() : 0;
+            if (!StoryReset.SetRouteLevel(save, routeLevel)) { return Result.UnknownRouteLevel; }
+            if (!save.FileExists(FixUncleStoryRules.Key)) { save.Set(FixUncleStoryRules.Key, Es2Record.Create("", left)); }
+            return Result.Ported;
         }
     }
 }
