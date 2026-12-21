@@ -63,6 +63,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 
 | Mod | What it does |
 |---|---|
+| [Fix: Returning home takes no time](game/economy.md#fix-returning-home-takes-no-time) | returning to Berlin from the pause menu lets days pass, half a day per town from Berlin rounded up (Dresden and Czechoslovakia 1, Hungary and Yugoslavia 2, Bulgaria and Turkey 3), so the economy changes follow; the game counts no day |
 | [Fix: Basket full after selling](game/items.md#fix-basket-full-after-selling) | a shop basket whose contents were sold at a shop counter takes items again; the game keeps counting it as full until the next load |
 | [Fix: Car key kept when getting into the car](game/player.md#fix-car-key-kept-when-getting-into-the-car) | the car key stays in the hand when you sit down or go to bed, also from the second or third hand; the game throws it away from there |
 | [Fix: Country trade statistics counted twice](game/economy.md#fix-country-trade-statistics-counted-twice) | the trade statistics of the countries after Germany count the value of a sale once; the game adds it twice |

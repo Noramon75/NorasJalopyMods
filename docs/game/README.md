@@ -21,7 +21,7 @@ One document per entity folder of `src/Game`: the game behavior the entity's mod
 | [controls.md](controls.md) | `src/Game/Controls` | Key bindings extended |
 | [dialogs.md](dialogs.md) | `src/Game/Dialogs` | Dialogs continue by themselves, Dialogs hidden |
 | [uncle.md](uncle.md) | `src/Game/Uncle` | Uncle rides along, Fix: Uncle back at home after the story, Fix: Uncle keeps looking at the player while driving, Fix: Uncle stuck after a crash |
-| [economy.md](economy.md) | `src/Game/Economy` | Money never runs out, Money with cents, Fuel price by economy, Part prices by economy, Trade prices narrower, Economy changes on Mondays, Laika fan, Fix: Country trade statistics counted twice, Fix: Money after quick purchases |
+| [economy.md](economy.md) | `src/Game/Economy` | Money never runs out, Money with cents, Fuel price by economy, Part prices by economy, Trade prices narrower, Economy changes on Mondays, Laika fan, Fix: Country trade statistics counted twice, Fix: Money after quick purchases, Fix: Returning home takes no time |
 | [radio.md](radio.md) | `src/Game/Radio` | Radio plays your own music, Uncle knows it all |
 | [menu.md](menu.md) | `src/Game/Menu` | Pre-compile game code, Fix: Oil mix when skipping the tutorial, Fix: Statistics and parts kept by a new game, Fix: Menu entries react only in the middle, Main menu Laika revs, Pause menu layout and Mod menu in the pause menu (no switch) |
 
