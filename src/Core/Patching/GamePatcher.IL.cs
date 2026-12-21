@@ -160,6 +160,32 @@ namespace NorasJalopyMods.Core
             return n;
         }
 
+        // Every "stfld owner::field" in the type and its nested types becomes "call hook": the hook
+        // takes the owner and the value, so the stack stays the same.
+        internal static int FieldStoreToHook(ModuleDefinition module, string type, string owner, string field, MethodReference hook)
+        {
+            var root = module.GetType(type) ?? throw new PatchException($"Type {type} not found.");
+            int n = 0;
+            var pending = new Stack<TypeDefinition>();
+            pending.Push(root);
+            while (pending.Count > 0)
+            {
+                var t = pending.Pop();
+                foreach (var nested in t.NestedTypes) { pending.Push(nested); }
+                foreach (var m in t.Methods.Where(m => m.HasBody))
+                {
+                    foreach (var ins in m.Body.Instructions)
+                    {
+                        if (!IsField(ins, OpCodes.Stfld, owner, field)) { continue; }
+                        ins.OpCode = OpCodes.Call;
+                        ins.Operand = hook;
+                        n++;
+                    }
+                }
+            }
+            return n;
+        }
+
         // Replaces every "callvirt Type::Method" (an instance method without arguments) in a method
         // by a static hook taking the instance; the stack stays the same.
         internal static int ReplaceCall(MethodDefinition method, string type, string name, MethodReference hook)

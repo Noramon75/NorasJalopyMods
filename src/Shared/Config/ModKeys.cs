@@ -96,6 +96,7 @@ namespace NorasJalopyMods
         public const string MotelSignFix = "MotelSignFix";
         public const string UnpaidItemsFix = "UnpaidItemsFix";
         public const string EmptyTankFix = "EmptyTankFix";
+        public const string TyreCleaningFix = "TyreCleaningFix";
         public const string AutoDialogs = "AutoDialogs";
         public const string NoDialogsUncle = "NoDialogs.Uncle";
         public const string NoDialogsReception = "NoDialogs.Reception";

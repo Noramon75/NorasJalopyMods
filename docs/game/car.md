@@ -1,6 +1,6 @@
 # Car
 
-Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the cockpit settings, paint, the Laika driver, the camera views, the headlights, the right wiper, Fix: Removed tyres in the save, Fix: Flickering lights option for the headlight, Fix: Original carburettor in the save, Fix: Water tank wear warning, Fix: Error with a flat battery, Fix: Error when pulling the running engine, Fix: Error when closing the bonnet without an engine, Fix: Fuel taken while pushing or with the engine off, Fix: Grip of the parked car, Fix: Fuel leak of a broken tank, Fix: Error when releasing the pump at the car, and Fix: Oil stays in an empty tank. Facts are derived from the code and the scene data of game 1.0.
+Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the cockpit settings, paint, the Laika driver, the camera views, the headlights, the right wiper, Fix: Removed tyres in the save, Fix: Flickering lights option for the headlight, Fix: Original carburettor in the save, Fix: Water tank wear warning, Fix: Error with a flat battery, Fix: Error when pulling the running engine, Fix: Error when closing the bonnet without an engine, Fix: Fuel taken while pushing or with the engine off, Fix: Grip of the parked car, Fix: Fuel leak of a broken tank, Fix: Error when releasing the pump at the car, Fix: Oil stays in an empty tank, and Fix: Tyres cannot be cleaned. Facts are derived from the code and the scene data of game 1.0.
 
 ## Engine does not wear out, windows do not crack, Tyres do not wear out, Fuel and oil do not deplete, Water does not deplete, Battery does not run down
 
@@ -325,6 +325,17 @@ Game behavior behind the mod Fix: Oil stays in an empty tank (`EmptyTankFix`), f
 - The mix of a fuel tank (`EngineComponent.fuelMix`, 0 none to 3 rich, with `fuelTillOilDown`, the litres until the next step) is a state of its own, not a share of the fuel. Burning fuel (`CarControleScript.Update`, `IgnitionLogic`, `EngineComponent.LeakFuel`) never changes it; only an oil bottle (+1 step) and the pump or a can (one step down per 3 litres) do. A tank that runs empty therefore keeps its mix, and the next litres from a can or the pump are mixed for free.
 - The game finds the installed tank empty in four places: `CarLogic.OutOfFuel` (called by `CarControleScript.Update` every frame while the car is driven with a tank at 0 or below) and the clamps `currentFuelAmount = 0` of `CarControleScript.Update` (the key boost), and of two `IgnitionLogic` coroutines (starting the engine with an empty tank, the handbrake stop). A leak (`LeakFuel`) only stops at 0; the driving script then finds the tank empty.
 - With the fix `FixEmptyTank.Empty` (a prefix of `OutOfFuel`) and `FixEmptyTank.Clamp` (replacing the clamps' store) set the installed tank's `fuelMix` to 0 and `fuelTillOilDown` to 3, and call `UpdateFuelEconomy`, `UpdatePerformanceAcceleration`, and `UpdatePerformanceTopSpeed` of the car, as `FuelSupplyRelay` does after a mix change. A tank already at mix 0 is left alone. Spare tanks and petrol cans keep their mix.
+
+## Fix: Tyres cannot be cleaned
+
+Source: `src/Game/Car/FixTyreCleaning.cs`, `src/Game/Car/FixTyreCleaning.Patch.cs`.
+
+Game behavior behind the mod Fix: Tyres cannot be cleaned (`TyreCleaningFix`), from the code of game 1.0.
+
+- A tyre's dirt is the alpha of its second child, referenced by `CarLogic.flWheelDirt`, `frWheelDirt`, `rlWheelDirt`, or `rrWheelDirt`. The sponge (`Sponge.Action`) picks the tyre by the position flags of the tyre's `FrameDirt` (`leftFrontTyre`, `rightFrontTyre`, `leftRearTyre`, `rightRearTyre`) to read how dirty it is, and `FrameDirt.Clean` tells the `Director` (the `director` field of the `FrameDirt`) to wash that position.
+- The flags and the `director` are set only when the car is loaded (`CarPerformance.LoadTyreComponents`). `HoldingLogic`, which fits a tyre, sets only the `CarLogic` reference of the position. A tyre that is fitted to a position other than the one of its flags keeps those flags, so the sponge reads and washes the dirt of that other position; a tyre that had no `director` washes nothing.
+- The sponge's branch for the front right tyre reads `rlWheelDirt` instead of `frWheelDirt`, so a clean rear left tyre makes the sponge refuse the front right one however dirty it is.
+- With the fix the four fitting branches of `HoldingLogic` store through `FixTyreCleaning.FitFL`, `FitFR`, `FitRL`, and `FitRR`, which also set the tyre's flags (only the new position true) and its `director`, and the sponge's front right branch reads `frWheelDirt` (`FixTyreCleaning.FrontRightDirt`).
 
 ## Fix: Error when releasing the pump at the car
 
