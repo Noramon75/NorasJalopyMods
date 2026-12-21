@@ -68,6 +68,7 @@ namespace NorasJalopyMods
         public const string BorderRoofSearchFix = "BorderRoofSearchFix";
         public const string RouteCratesFix = "RouteCratesFix";
         public const string BorderWindowFix = "BorderWindowFix";
+        public const string BorderFineSpeechFix = "BorderFineSpeechFix";
         public const string StolenGoodsSaveFix = "StolenGoodsSaveFix";
         public const string KeyInHandFix = "KeyInHandFix";
         public const string UnpaidGoodsFix = "UnpaidGoodsFix";

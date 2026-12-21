@@ -1,6 +1,6 @@
 # Border
 
-Mods of the border control (`src/Game/Border`): Car search is skipped, Fines are nullified, Stolen goods are ignored, the border automation (Passport handed over automatically, Border fines paid automatically, Handbrake released after border control), Fix: Roof rack baskets in the border search, Fix: Roof rack baskets for the Bootlegger achievement, Fix: Unpaid items in baskets in the border search, Fix: Bootlegger achievement after a border fine, Fix: Error at the border window with empty hands, and Fix: Alcohol always banned at the last borders. Facts are derived from the code and the scene data of game 1.0. Goods never banned and Stolen goods stay change the world rather than the border control and are in [world.md](world.md); the automatic route choice at the border is in [route.md](route.md); the wallet in [economy.md](economy.md).
+Mods of the border control (`src/Game/Border`): Car search is skipped, Fines are nullified, Stolen goods are ignored, the border automation (Passport handed over automatically, Border fines paid automatically, Handbrake released after border control), Fix: Roof rack baskets in the border search, Fix: Roof rack baskets for the Bootlegger achievement, Fix: Unpaid items in baskets in the border search, Fix: Bootlegger achievement after a border fine, Fix: Error at the border window with empty hands, Fix: Fine paid during the guard's speech, and Fix: Alcohol always banned at the last borders. Facts are derived from the code and the scene data of game 1.0. Goods never banned and Stolen goods stay change the world rather than the border control and are in [world.md](world.md); the automatic route choice at the border is in [route.md](route.md); the wallet in [economy.md](economy.md).
 
 ## Fines and searches in the game
 
@@ -153,6 +153,16 @@ Game behavior behind the mod Fix: Error at the border window with empty hands (`
 - A click on the guard's window (`ActionRelay`, which sends `ActionRelay` to the `BorderLogic`) hands over what the player holds: with `readyToTakePapers` set (after the greeting) the item in hand 1 named `PassportStuff`, with `readyToTakeWallet` set (a fine is due) the item named `Wallet`.
 - Both tests read `DragRigidbody.isHolding1.name` without testing for an empty hand. With the flag set and nothing in hand 1 the click throws a `NullReferenceException` (logged; the click does nothing else, and the window handles the next click as usual).
 - With the fix, `FixBorderWindow.HeldName` replaces the two reads and gives an empty hand the name "", which matches neither item.
+
+## Fix: Fine paid during the guard's speech
+
+Source: `src/Game/Border/FixBorderFineSpeech.cs`, `src/Game/Border/FixBorderFineSpeech.Rules.cs`, `src/Game/Border/FixBorderFineSpeech.Patch.cs`, `src/Game/Border/FixBorderFineSpeech.Info.cs`.
+
+Game behavior behind the mod Fix: Fine paid during the guard's speech (`BorderFineSpeechFix`), from the code of game 1.0.
+
+- The speeches for a driving fine (`DrivingFine`), stolen goods, and banned goods start `DialogueCheck`, which sets `isTalking` and `dialogueConvoItem`, then queue their lines and start `DialogueSpeech`, and set `readyToTakeWallet` and enable the window's collider at that same moment. Each line waits for a click, so the speech takes as long as the player needs; the last line asks for the money. `isTalking` and `dialogueConvoItem` are cleared together when the last line is dismissed (`dialogueSpeechComplete` is set then).
+- A wallet handed over in between (`ActionRelay`, then `FinePaid`) clears `readyToTakeWallet`, disables the window, takes the money, and starts `NoSearch`. Its `DialogueCheck` sees the running speech, queues itself behind it, and `NoSearch` ends without `OpenGate`. Nothing starts it again: the barrier stays shut, neither the passport nor the wallet is accepted, and the car stays locked.
+- With the fix, `FixBorderFineSpeech.Refuse` skips `ActionRelay` when `readyToTakeWallet` and `isTalking` are set and the wallet is in hand 1: nothing is taken, the wallet stays in the hand, and the click shows no note. After the speech the click works as usual. A passport handed over is not affected. Border fines paid automatically waits for the end of the speech anyway.
 
 ## Fix: Unpaid items in baskets in the border search
 
