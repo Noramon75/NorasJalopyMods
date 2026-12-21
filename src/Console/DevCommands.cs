@@ -101,7 +101,7 @@ namespace NorasJalopyMods
                 case "speed": return DevCar.Speed(Shift(a));
                 case "ahead": return Ahead(a.Length > 2 ? Number(a[2]) : 300f, a.Length > 3 ? Number(a[3]) : 20f);
                 case "driver": return Driver(Shift(a));
-                case "dump": return MiniLaikaModel.DumpParts(Path.Combine(Path.GetDirectoryName(Settings.FilePath), "minilaika-parts.txt"));
+                case "dump": return MiniLaikaModel.DumpParts(SettingsFolder.File("minilaika-parts.txt"));
                 default: return DevCar.Run(a);
             }
         }
@@ -301,7 +301,7 @@ namespace NorasJalopyMods
 
         static string Screenshot(string name)
         {
-            string dir = Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), SettingsFormat.FolderName), "screens");
+            string dir = SettingsFolder.File("screens");
             Directory.CreateDirectory(dir);
             string file = Path.Combine(dir, (string.IsNullOrEmpty(name) ? "shot-" + DateTime.Now.ToString("HHmmss") : name) + ".png");
             // Written at the end of the frame.

@@ -1,15 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- App-side logic without UI: catalog, settings, game folder, backups, patcher. The app runs it
-       on .NET Framework 4.8; the tests run it on .NET 10. -->
+       on Windows, the tests under Linux as well. -->
   <PropertyGroup>
-    <TargetFrameworks>net48;net10.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>NorasJalopyMods.Core</AssemblyName>
     <RootNamespace>NorasJalopyMods.Core</RootNamespace>
     <Nullable>disable</Nullable>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Mono.Cecil" Version="0.11.6" />
-    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>
   <!-- Shared code, and the app side of each mod next to its game code (src/Game/<Entity>/X.Patch.cs)
        with the catalog entries and rules both sides use (X.Info.cs, X.Rules.cs); see src/Game/NorasJalopyMods.Game.csproj. -->

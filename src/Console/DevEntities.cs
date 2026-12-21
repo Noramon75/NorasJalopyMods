@@ -324,7 +324,7 @@ namespace NorasJalopyMods
         // The game's save folder (Unity's persistentDataPath) and the console's copy of it.
         static string SaveBackupFolder()
         {
-            return Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), SettingsFormat.FolderName), "dev-save-backup");
+            return SettingsFolder.File("dev-save-backup");
         }
 
         static string SaveBackup()

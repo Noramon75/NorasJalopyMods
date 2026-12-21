@@ -1,44 +1,43 @@
 using System;
-using System.Drawing;
-using System.Windows.Forms;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using Microsoft.Win32;
 
 namespace NorasJalopyMods.App
 {
     // The music source of Own radio music below its switch: the chosen playlist file or folder, the
-    // icon buttons to choose one (playlist, folder) or to read it again (search), and a status line (tracks found, left out). The form
-    // reads the source and writes the track list (RadioMusic.Read); this panel only shows and asks.
-    internal sealed class MusicSourcePanel : FlowLayoutPanel
+    // icon buttons to choose one (playlist, folder) or to read it again (search), and a status line
+    // (tracks found, left out). The window reads the source and writes the track list
+    // (RadioMusic.Read); this panel only shows and asks.
+    internal sealed class MusicSourcePanel : StackPanel
     {
-        internal const string PlaylistFilter = "Playlists (*.m3u;*.m3u8;*.pls;*.xspf;*.wpl;*.zpl;*.asx)|*.m3u;*.m3u8;*.pls;*.xspf;*.wpl;*.zpl;*.asx|All files (*.*)|*.*";
-
-        readonly Label path = new Label { AutoSize = false, AutoEllipsis = true, Width = 420, Margin = new Padding(0, 6, 0, 0) };
+                readonly TextBlock path = new TextBlock { Width = 420, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, };
         // Icon buttons like those of the tab Game; the tooltips name the actions.
-        readonly Button playlist = MainForm.IconButton(MainForm.GlyphPlaylist, "Choose a playlist");
-        readonly Button folder = MainForm.IconButton(MainForm.GlyphFolder, "Choose a folder");
-        readonly Button reread = MainForm.IconButton(MainForm.GlyphSearch, "Read the source again");
-        readonly Label status = new Label { AutoSize = true, ForeColor = SystemColors.GrayText, Margin = new Padding(0, 2, 3, 0) };
+        readonly Button playlist = Visuals.IconButton(Visuals.GlyphPlaylist, "Choose a playlist");
+        readonly Button folder = Visuals.IconButton(Visuals.GlyphFolder, "Choose a folder");
+        readonly Button reread = Visuals.IconButton(Visuals.GlyphSearch, "Read the source again");
+        readonly TextBlock status = Visuals.Text("", Visuals.DescriptionFontSize, brush: Visuals.GrayText, margin: new Thickness(0, 2, 3, 0));
         string source;
 
         // A source was chosen (a playlist file or a folder) or is to be read again.
         internal event EventHandler<string> Read;
 
-        internal MusicSourcePanel(ToolTip tips, int indent)
+        internal MusicSourcePanel(double indent)
         {
-            FlowDirection = FlowDirection.TopDown;
-            WrapContents = false;
-            AutoSize = true;
-            Margin = new Padding(3 + indent, 0, 3, 6);
-            var row = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, WrapContents = false, AutoSize = true, Margin = Padding.Empty };
-            row.Controls.Add(new Label { Text = "Source:", AutoSize = true, Margin = new Padding(0, 6, 3, 0) });
-            row.Controls.Add(path);
-            row.Controls.Add(playlist);
-            row.Controls.Add(folder);
-            row.Controls.Add(reread);
-            Controls.Add(row);
-            Controls.Add(status);
-            tips.SetToolTip(playlist, "Choose a playlist file: M3U, M3U8, PLS, XSPF, WPL, ZPL, or ASX.");
-            tips.SetToolTip(folder, "Choose a folder: its MP3, WAV, and OGG files and those of its subfolders.");
-            tips.SetToolTip(reread, "Reads the source again, for example after adding music.");
+                        Margin = new Thickness(3 + indent, 0, 3, 6);
+            var row = new StackPanel { Orientation = Orientation.Horizontal };
+            row.Children.Add(new TextBlock { Text = "Source:", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 6, 0) });
+            row.Children.Add(path);
+            row.Children.Add(playlist);
+            row.Children.Add(folder);
+            row.Children.Add(reread);
+            Children.Add(row);
+            Children.Add(status);
+            Visuals.Tip(playlist, "Choose a playlist file: M3U, M3U8, PLS, XSPF, WPL, ZPL, or ASX.");
+            Visuals.Tip(folder, "Choose a folder: its MP3, WAV, and OGG files and those of its subfolders.");
+            Visuals.Tip(reread, "Reads the source again, for example after adding music.");
             playlist.Click += (s, e) => ChoosePlaylist();
             folder.Click += (s, e) => ChooseFolder();
             reread.Click += (s, e) => { if (source != null) { Read?.Invoke(this, source); } };
@@ -53,34 +52,34 @@ namespace NorasJalopyMods.App
             source = chosen;
             path.Text = chosen ?? "none";
             status.Text = text;
-            status.ForeColor = error ? Color.Firebrick : SystemColors.GrayText;
-            reread.Enabled = chosen != null;
+            status.Foreground = error ? Visuals.Red : Visuals.GrayText;
+            reread.IsEnabled = chosen != null;
         }
 
-        // While the form reads the source (it can take a while on a network drive).
+        // While the window reads the source (it can take a while on a network drive).
         internal void Busy(bool busy)
         {
-            playlist.Enabled = folder.Enabled = !busy;
-            reread.Enabled = !busy && source != null;
-            if (busy) { status.Text = "Reading..."; status.ForeColor = SystemColors.GrayText; }
+            playlist.IsEnabled = folder.IsEnabled = !busy;
+            reread.IsEnabled = !busy && source != null;
+            if (busy) { status.Text = "Reading..."; status.Foreground = Visuals.GrayText; }
         }
 
         void ChoosePlaylist()
         {
-            using (var dialog = new OpenFileDialog { Filter = PlaylistFilter, Title = "Playlist for Own radio music" })
+            var dialog = new OpenFileDialog
             {
-                if (source != null && System.IO.File.Exists(source)) { dialog.InitialDirectory = System.IO.Path.GetDirectoryName(source); }
-                if (dialog.ShowDialog(FindForm()) == DialogResult.OK) { Read?.Invoke(this, dialog.FileName); }
-            }
+                Title = "Playlist for Own radio music",
+                Filter = "Playlists (*.m3u;*.m3u8;*.pls;*.xspf;*.wpl;*.zpl;*.asx)|*.m3u;*.m3u8;*.pls;*.xspf;*.wpl;*.zpl;*.asx|All files (*.*)|*.*",
+            };
+            if (source != null && File.Exists(source)) { dialog.InitialDirectory = Path.GetDirectoryName(source); }
+            if (dialog.ShowDialog(Window.GetWindow(this)) == true) { Read?.Invoke(this, dialog.FileName); }
         }
 
         void ChooseFolder()
         {
-            using (var dialog = new FolderBrowserDialog { Description = "Folder with music for Own radio music (subfolders included)", ShowNewFolderButton = false })
-            {
-                if (source != null && System.IO.Directory.Exists(source)) { dialog.SelectedPath = source; }
-                if (dialog.ShowDialog(FindForm()) == DialogResult.OK) { Read?.Invoke(this, dialog.SelectedPath); }
-            }
+            var dialog = new OpenFolderDialog { Title = "Folder with music for Own radio music (subfolders included)" };
+            if (source != null && Directory.Exists(source)) { dialog.InitialDirectory = source; }
+            if (dialog.ShowDialog(Window.GetWindow(this)) == true) { Read?.Invoke(this, dialog.FolderName); }
         }
     }
 }

@@ -8,7 +8,7 @@ namespace NorasJalopyMods
 {
     // Fast start of a test build (debug console only): continues the save from the title screen
     // without the book and the "Continue" click. Opt in with the file
-    // %APPDATA%\NorasJalopyMods\autostart.txt; without it the title screen stays as it is.
+    // autostart.txt in the settings folder (%APPDATA%\NorasJalopyMods\debug); without it the title screen stays as it is.
     // The file is deleted when it is read, so it works for one game start; its content is a list of
     // words, empty meaning "continue":
     // - continue: loads the game scene as the "Continue" page of the book does (MainMenuClickers.
@@ -32,7 +32,7 @@ namespace NorasJalopyMods
 
         internal static void Menu(MainMenuBook menu)
         {
-            string path = Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), SettingsFormat.FolderName), FileName);
+            string path = SettingsFolder.File(FileName);
             if (!File.Exists(path)) { return; }
             string text;
             try

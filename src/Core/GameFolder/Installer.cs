@@ -12,8 +12,8 @@ namespace NorasJalopyMods.Core
 
         // With at least one mod selected: back up the originals, install the patched DLL, the mod
         // assembly, and the rebuilt Mono runtime. With none: restore the originals. Then write mods.ini.
-        // modAssemblySource: NorasJalopyMods.Game.dll shipped next to the app; runtimeSource:
-        // Mono\mono.dll shipped next to the app (docs/mono-runtime.md).
+        // modAssemblySource: NorasJalopyMods.Game.dll shipped with the app; runtimeSource: the rebuilt
+        // mono.dll shipped with the app (PatchInfo.RuntimePackageFile, docs/mono-runtime.md).
         public static void Apply(GameFolder game, ModSettings settings, ModCatalog catalog, AppPaths paths, string modAssemblySource, string runtimeSource)
         {
             var violations = catalog.Violations(settings.Selected, settings.DebugMessages);
@@ -58,9 +58,9 @@ namespace NorasJalopyMods.Core
                 throw new InvalidOperationException("The game's Jalopy_Data\\Mono\\mono.dll is " + (game.MonoHash == null ? "missing" : "not the one of Jalopy 1.0")
                     + "; nothing was changed. Verify the game files in Steam and try again.");
             }
-            if (!File.Exists(runtimeSource)) { throw new InvalidOperationException(PatchInfo.RuntimePackageFolder + "\\" + PatchInfo.MonoDllName + " is missing next to the app. Unpack the whole package again."); }
+            if (!File.Exists(runtimeSource)) { throw new InvalidOperationException(PatchInfo.RuntimePackageFile + " is missing in the app's folder. Unpack the whole package again."); }
             byte[] runtime = File.ReadAllBytes(runtimeSource);
-            if (Hashes.Sha256(runtime) != PatchInfo.RuntimeMonoHash) { throw new InvalidOperationException(PatchInfo.RuntimePackageFolder + "\\" + PatchInfo.MonoDllName + " next to the app is not the expected file. Unpack the whole package again."); }
+            if (Hashes.Sha256(runtime) != PatchInfo.RuntimeMonoHash) { throw new InvalidOperationException(PatchInfo.RuntimePackageFile + " in the app's folder is not the expected file. Unpack the whole package again."); }
             return runtime;
         }
 
@@ -74,8 +74,10 @@ namespace NorasJalopyMods.Core
             RemoveObsolete(game);
             if (game.MonoIsRuntime)
             {
-                string backup = MonoBackupPath(game, paths);
-                if (!File.Exists(backup) || Hashes.Sha256File(backup) != PatchInfo.OriginalMonoHash)
+                // This build's backup, else the other build's.
+                string backup = new[] { MonoBackupPath(game, paths), OtherMonoBackupPath(game, paths) }
+                    .FirstOrDefault(b => b != null && File.Exists(b) && Hashes.Sha256File(b) == PatchInfo.OriginalMonoHash);
+                if (backup == null)
                 {
                     throw new InvalidOperationException("The original game DLL is back, but the backup of the original mono.dll is missing. Verify the game files in Steam to get it back.");
                 }
@@ -84,6 +86,12 @@ namespace NorasJalopyMods.Core
         }
 
         static string MonoBackupPath(GameFolder game, AppPaths paths) => Path.Combine(paths.BackupDir(game.Dir), PatchInfo.MonoDllName);
+
+        static string OtherMonoBackupPath(GameFolder game, AppPaths paths)
+        {
+            string dir = paths.OtherBackupDir(game.Dir);
+            return dir == null ? null : Path.Combine(dir, PatchInfo.MonoDllName);
+        }
 
         // Stores the game's original mono.dll in the backup folder when not there yet.
         static void EnsureMonoBackup(GameFolder game, AppPaths paths)

@@ -4,7 +4,7 @@ using System.IO;
 
 namespace NorasJalopyMods
 {
-    // Mod settings from %APPDATA%\NorasJalopyMods\mods.ini (written by the app), read at the first
+    // Mod settings from mods.ini in the settings folder (SettingsFolder; written by the app), read at the first
     // hook call of a game session and again by Reload; Apply changes one mod while the game runs
     // and writes the file as the app would. The file is never polled. Missing file or key = off.
     // After the values change, every ModSwitch reads its key again.
@@ -14,16 +14,7 @@ namespace NorasJalopyMods
 
         public static string FilePath
         {
-            get
-            {
-                string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), SettingsFormat.FolderName);
-#if DEV_CONSOLE
-                // The debug console build has a selection of its own (SettingsFormat.DebugFileName).
-                return Path.Combine(dir, SettingsFormat.DebugFileName);
-#else
-                return Path.Combine(dir, SettingsFormat.FileName);
-#endif
-            }
+            get { return SettingsFolder.File(SettingsFormat.FileName); }
         }
 
         public static bool On(string key)

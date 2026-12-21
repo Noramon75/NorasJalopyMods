@@ -11,9 +11,6 @@ namespace NorasJalopyMods
     internal static class QolTimeTrialRules
     {
         internal const string FileName = "timetrial.txt";
-        // The file of the debug console build, so test runs leave the player's records alone (as
-        // mod-debug.ini does for mods.ini).
-        internal const string DebugFileName = "timetrial-debug.txt";
 
         internal const int FormatVersion = 1;
         const string HeaderStart = "# Noras Jalopy Mods time trial records, format ";

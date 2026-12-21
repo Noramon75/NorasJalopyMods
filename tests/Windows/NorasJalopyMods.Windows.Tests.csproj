@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Tests that need Windows: the patched game DLL binding to the mod assembly, and the app's WPF
+       windows. Built under WSL like the app (EnableWindowsTargeting) and run on Windows by
+       scripts/gate.sh; not in the solution, whose tests run under Linux. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <Nullable>disable</Nullable>
+    <RootNamespace>NorasJalopyMods.Windows.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="4.0.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The app with its build output: Core, Mono.Cecil, and v1.0 with the mod assembly. -->
+    <ProjectReference Include="../../src/Ui/NorasJalopyMods.csproj" />
+  </ItemGroup>
+</Project>

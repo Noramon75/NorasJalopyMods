@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace NorasJalopyMods
 {
-    // The F7 shortcut of the debug console (DevConsole): the file %APPDATA%\NorasJalopyMods\shortcut.txt
+    // The F7 shortcut of the debug console (DevConsole): the file shortcut.txt in the debug folder (%APPDATA%\NorasJalopyMods\debug)
     // holds one command per line, run in order as if appended to commands.txt; empty lines and lines
     // starting with # are skipped. Linked into the tests; no Unity calls.
     internal static class DevShortcutRules

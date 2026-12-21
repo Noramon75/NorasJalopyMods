@@ -12,7 +12,7 @@ namespace NorasJalopyMods
     // - the console: ^ (or F8, see TogglePressed) opens a line at the bottom of the screen; while
     //   it is open the game is paused (Time.timeScale 0) and mouse look and the player's clicks
     //   (MouseLook, DragRigidbody) are off, so typing does not act in the game;
-    // - the file %APPDATA%\NorasJalopyMods\commands.txt: lines appended to it while the game runs
+    // - the file commands.txt in the debug folder (%APPDATA%\NorasJalopyMods\debug): lines appended to it while the game runs
     //   are run in order (read four times a second; what the file held at the start is skipped);
     // - F7 (console closed): the lines of shortcut.txt next to it, in order (DevShortcutRules).
     // Every command and its result go to the log (Info, "dev: ") and to dev-output.txt next to it.
@@ -80,7 +80,7 @@ namespace NorasJalopyMods
 
         void Awake()
         {
-            string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), SettingsFormat.FolderName);
+            string folder = SettingsFolder.Path;
             Directory.CreateDirectory(folder);
             inbox = Path.Combine(folder, "commands.txt");
             outbox = Path.Combine(folder, "dev-output.txt");

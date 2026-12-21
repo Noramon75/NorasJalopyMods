@@ -67,13 +67,16 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
-        public void The_debug_console_build_keeps_its_selection_in_mod_debug_ini()
+        public void The_debug_console_build_keeps_the_same_files_in_the_debug_folder()
         {
-            using var dir = new TempDir();
-            Assert.Equal("mods.ini", System.IO.Path.GetFileName(new AppPaths(dir.Path).ModSettingsFile));
-            var debug = new AppPaths(dir.Path, true);
-            Assert.Equal("mod-debug.ini", System.IO.Path.GetFileName(debug.ModSettingsFile));
-            Assert.Equal(new AppPaths(dir.Path).KeyBindingsFile, debug.KeyBindingsFile);
+            var release = AppPaths.Default;
+            var debug = AppPaths.DebugConsole;
+            Assert.Equal(System.IO.Path.Combine(release.Root, "debug"), debug.Root);
+            Assert.Equal("mods.ini", System.IO.Path.GetFileName(debug.ModSettingsFile));
+            Assert.Equal(System.IO.Path.Combine(debug.Root, "keys.ini"), debug.KeyBindingsFile);
+            Assert.Equal(System.IO.Path.Combine(debug.Root, "backups"), System.IO.Path.GetDirectoryName(debug.BackupDir("/games/Jalopy")));
+            Assert.Equal(release.BackupDir("/games/Jalopy"), debug.OtherBackupDir("/games/Jalopy"));
+            Assert.Equal(debug.BackupDir("/games/Jalopy"), release.OtherBackupDir("/games/Jalopy"));
         }
     }
 }
