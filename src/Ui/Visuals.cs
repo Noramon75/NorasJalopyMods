@@ -49,7 +49,6 @@ namespace NorasJalopyMods.App
         internal const string GlyphDelete = "";    // Delete
         internal const string GlyphRewind = "";    // Rewind
         internal const string GlyphLocation = "";  // Location
-        internal const string GlyphEditSave = "";  // Edit (the save editor)
         internal const string GlyphPlaylist = "";  // MusicInfo (Own radio music: choose a playlist)
         internal const string GlyphFolder = GlyphOpen;
         internal const string GlyphSearch = "";    // Search (Own radio music: read the source again)

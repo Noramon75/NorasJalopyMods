@@ -21,7 +21,8 @@ namespace NorasJalopyMods.App
     // (GameCatalogue); without them the IDs are shown as numbers. With them the car can be changed
     // too (parts, tyres, extras, sticker, fluids: CarEdit); such a change rebuilds the tab, since it
     // brings other values along. The page reads the save each time it is shown (Refresh), unless it
-    // holds changes that are not saved.
+    // holds changes that are not saved. Reading (the save and the game's catalogue) runs in the
+    // background while the page says "Analyzing save ..."; the tabs are built afterwards on the UI thread.
     internal sealed class SaveEditorPage : UserControl
     {
         // The catalogue of the last game folder, kept while the app runs: the data files do not
@@ -29,6 +30,7 @@ namespace NorasJalopyMods.App
         static string catalogueDir;
         static GameCatalogue catalogueCache;
         static string catalogueError;
+        static readonly object catalogueLock = new object();
 
         const double LabelWidth = 340;
         const double ValueWidth = 420;
@@ -46,6 +48,8 @@ namespace NorasJalopyMods.App
         bool supported;
         readonly TabControl tabs = new TabControl();
         readonly TabItem originalTab = new TabItem { Header = "Original values" };
+        // The cockpit states as read from the folder, to mark the ones changed.
+        Dictionary<string, bool> cockpitLoaded = new Dictionary<string, bool>();
         readonly TabItem modTab = new TabItem { Header = "Mod values" };
         readonly TextBlock notice = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8, 6, 8, 6) };
         readonly TextBlock problems = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8, 0, 8, 6), Foreground = Visuals.Red };
@@ -57,6 +61,17 @@ namespace NorasJalopyMods.App
         readonly HashSet<string> edited = new HashSet<string>(StringComparer.Ordinal);
         SaveGame save;
         bool building;
+        // The newest read; an older one that finishes later is dropped.
+        int readId;
+        readonly TextBlock analyzing = new TextBlock
+        {
+            Text = "Analyzing save \u2026", FontSize = Visuals.BaseFontSize * 1.3, HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed,
+        };
+        readonly Grid bottomBar = new Grid { Margin = new Thickness(12, 8, 12, 8) };
+
+        // The read that is running or ran last (completed when the tabs are built); the tests wait for it.
+        internal Task Loading { get; private set; } = Task.CompletedTask;
 
         public const string Warning = SaveValueText.EditorWarning;
 
@@ -80,7 +95,7 @@ namespace NorasJalopyMods.App
 
             var left = Visuals.Row(8, saveButton, discardButton);
             var right = Visuals.Row(8, backupButton, restoreButton);
-            var bottom = new Grid { Margin = new Thickness(12, 8, 12, 8) };
+            var bottom = bottomBar;
             Visuals.Columns(bottom, "Auto,*,Auto");
             bottom.Children.Add(left);
             Grid.SetColumn(status, 1);
@@ -95,7 +110,10 @@ namespace NorasJalopyMods.App
             DockPanel.SetDock(bottom, Dock.Bottom);
             root.Children.Add(top);
             root.Children.Add(bottom);
-            root.Children.Add(tabs);
+            var body = new Grid();
+            body.Children.Add(tabs);
+            body.Children.Add(analyzing);
+            root.Children.Add(body);
             Content = root;
         }
 
@@ -112,7 +130,13 @@ namespace NorasJalopyMods.App
 
         static GameCatalogue Catalogue => catalogueCache;
 
+        // Runs on a background thread; one read at a time fills the cache.
         static void LoadCatalogue(string gameDir)
+        {
+            lock (catalogueLock) { LoadCatalogueLocked(gameDir); }
+        }
+
+        static void LoadCatalogueLocked(string gameDir)
         {
             if (string.IsNullOrEmpty(gameDir)) { catalogueError = "there is no game folder"; catalogueCache = null; catalogueDir = null; return; }
             if (string.Equals(gameDir, catalogueDir, StringComparison.OrdinalIgnoreCase)) { return; }
@@ -131,19 +155,51 @@ namespace NorasJalopyMods.App
             catalogueDir = gameDir;
         }
 
-        // Reads the save again and rebuilds both tabs.
+        // Reads the save again and rebuilds both tabs: the read runs in the background behind
+        // "Analyzing save ...", the tabs are built on the UI thread when it is done. The changes
+        // not saved are dropped at once (every caller has saved, discarded, or restored them).
         void Reload(string message)
         {
-            var folder = gameFolder();
-            LoadCatalogue(folder.Key);
-            supported = folder.Value;
-            try { save = SaveGame.Load(saveDir); }
-            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
-            {
-                save = SaveGame.Empty(saveDir);
-                message = "The save could not be read: " + e.Message;
-            }
             edited.Clear();
+            Loading = ReloadAsync(message);
+        }
+
+        async Task ReloadAsync(string message)
+        {
+            int id = ++readId;
+            var folder = gameFolder();
+            tabs.Visibility = Visibility.Hidden;
+            analyzing.Visibility = Visibility.Visible;
+            bottomBar.IsEnabled = false;
+            SaveGame loaded;
+            string readError = null;
+            try
+            {
+                loaded = await Task.Run(() =>
+                {
+                    LoadCatalogue(folder.Key);
+                    try { return SaveGame.Load(saveDir); }
+                    catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+                    {
+                        readError = "The save could not be read: " + e.Message;
+                        return SaveGame.Empty(saveDir);
+                    }
+                });
+            }
+            catch (Exception e)
+            {
+                AppLog.Log(Level.Error, "save editor: reading failed: " + e);
+                loaded = SaveGame.Empty(saveDir);
+                readError = "The save could not be read: " + e.Message;
+            }
+            if (id != readId) { return; }
+            save = loaded;
+            supported = folder.Value;
+            if (readError != null) { message = readError; }
+            cockpitLoaded = SaveCockpit.Entries(save).ToDictionary(c => c.Name, c => c.On);
+            analyzing.Visibility = Visibility.Collapsed;
+            tabs.Visibility = Visibility.Visible;
+            bottomBar.IsEnabled = true;
             Build();
             status.Text = message ?? "";
         }
@@ -168,7 +224,7 @@ namespace NorasJalopyMods.App
 
             var entries = save.Exists ? SaveSchema.EditorEntries(save) : SaveSchema.Entries(save);
             Fill(originalTab, entries.Where(e => !e.Key.IsMod).ToList(), "The save holds no values yet.");
-            Fill(modTab, entries.Where(e => e.Key.IsMod).ToList(), "No mod keeps a value in this save. Money with cents and Camera views do once they are on and the game saves.");
+            Fill(modTab, entries.Where(e => e.Key.IsMod).ToList(), "No mod keeps a value in this save. Money with cents, Camera views, and Keep cockpit settings do once they are on and the game saves.");
             building = false;
             UpdateButtons();
         }
@@ -196,6 +252,11 @@ namespace NorasJalopyMods.App
                 {
                     group = entry.Key.Group;
                     flow.Children.Add(Visuals.Text(group, Visuals.BaseFontSize, FontWeights.Bold, margin: new Thickness(3, flow.Children.Count == 0 ? 4 : 14, 3, 4)));
+                }
+                if (entry.Key.Key == SaveCockpit.Key && entry.Value != null && entry.Key.Matches(entry.Value))
+                {
+                    foreach (SaveCockpit.Entry state in SaveCockpit.Entries(save)) { flow.Children.Add(CockpitRow(state, edit)); }
+                    continue;
                 }
                 flow.Children.Add(Row(entry.Key, entry.Value, edit));
             }
@@ -270,6 +331,45 @@ namespace NorasJalopyMods.App
         // Labels sit at the top of their row (beside a list of several lines); beside a control that is
         // taller than a line of text the label drops by half the difference to meet its middle.
         static double LabelDrop(FrameworkElement value) => value is TextBlock ? 0 : value is NumberBox || value is ComboBox ? 6 : 3;
+
+        // One cockpit state of Keep cockpit settings: a switch with its label; the tooltip names the
+        // entry in the mod's string and says what on and off mean.
+        FrameworkElement CockpitRow(SaveCockpit.Entry state, bool edit)
+        {
+            var row = new Grid { Margin = new Thickness(3, 2, 3, 2) };
+            Visuals.Columns(row, LabelWidth + ",Auto");
+            var label = new TextBlock
+            {
+                Text = state.Label, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Top,
+                MaxWidth = LabelWidth - 12,
+                FontWeight = cockpitLoaded.TryGetValue(state.Name, out bool was) && was != state.On ? FontWeights.Bold : FontWeights.Normal,
+            };
+            string tip = SaveCockpit.Key + ": " + state.Name + "\n" + state.Note;
+            Visuals.Tip(label, tip);
+            var labelCell = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top, Children = { label } };
+            row.Children.Add(labelCell);
+            FrameworkElement value;
+            if (edit)
+            {
+                var box = BoolSwitch(state.On);
+                box.CheckedChanged += (s, e) =>
+                {
+                    Edit(SaveCockpit.Key, label, () => SaveCockpit.Set(save, state.Name, box.Checked));
+                    label.FontWeight = cockpitLoaded.TryGetValue(state.Name, out bool before) && before != box.Checked ? FontWeights.Bold : FontWeights.Normal;
+                };
+                value = box;
+            }
+            else
+            {
+                value = new TextBlock { Text = state.On ? "on" : "off", Foreground = Visuals.GrayText };
+            }
+            Visuals.Tip(value, tip);
+            value.VerticalAlignment = VerticalAlignment.Top;
+            labelCell.Margin = new Thickness(12, LabelDrop(value), 0, 0);
+            Grid.SetColumn(value, 1);
+            row.Children.Add(value);
+            return row;
+        }
 
         // The key bindings as a small table: action, first key, second key.
         static FrameworkElement KeyTable(IList<string[]> rows)

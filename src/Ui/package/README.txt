@@ -59,7 +59,7 @@ Files
 - "Restore original" (tab App, the arrow button next to the backup) puts the original game files back and
   removes the mods from the game. Applying with no mod selected does the same.
 - Your save games are in AppData\LocalLow\MinskWorks\Jalopy (folder button on the tab Game).
-- The pencil button next to it goes to the page Save Editor: it shows the values of your save and changes
+- The page Save Editor shows the values of your save and changes
   the ones it knows. Wrong values can break the save, and changed values can unlock achievements
   you have not earned. The whole save is backed up first, in %APPDATA%\NorasJalopyMods\save-backups;
   Restore in the editor puts a backup back.
