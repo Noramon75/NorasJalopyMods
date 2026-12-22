@@ -23,6 +23,9 @@ namespace NorasJalopyMods.Core
         public bool Editable { get; internal set; }
         public double Min { get; internal set; } = double.NaN;
         public double Max { get; internal set; } = double.NaN;
+        // The game itself writes values below Min and loads them without trouble (dirt wiped past
+        // clean, a debt, a wrecked ignition coil): Min limits only what the editor accepts.
+        public bool GameGoesBelowMin { get; internal set; }
         // Names of the int values 0, 1, 2, ... (or from Min on); empty for plain numbers.
         public IList<string> Choices { get; internal set; } = new string[0];
         // Shown with the value: achievements it can trigger, or why it is read only.
@@ -55,6 +58,12 @@ namespace NorasJalopyMods.Core
                 case SaveKind.StringList: return record.IsList && record.Type == Es2ValueType.String;
                 default: return false;
             }
+        }
+
+        // CheckRange for a value found in the save: null also below Min where the game goes there.
+        public string CheckStored(double value)
+        {
+            return GameGoesBelowMin && value < Min ? null : CheckRange(value);
         }
 
         // Null when the number fits the field's range, otherwise the reason.
@@ -205,8 +214,8 @@ namespace NorasJalopyMods.Core
                 if (record == null || field.PresenceOnly) { continue; }
                 if (!field.Matches(record)) { problems.Add(field.Label + " (" + field.Key + ") is stored as another type than the game reads."); continue; }
                 string range = null;
-                if (field.Kind == SaveKind.Int) { range = field.CheckRange(record.AsInt()); }
-                else if (field.Kind == SaveKind.Float) { range = field.CheckRange(record.AsFloat()); }
+                if (field.Kind == SaveKind.Int) { range = field.CheckStored(record.AsInt()); }
+                else if (field.Kind == SaveKind.Float) { range = field.CheckStored(record.AsFloat()); }
                 if (range != null) { problems.Add(range); }
             }
             Need(save, problems, "waterTankWaterCharges", "a fitted water tank", () => IntOf(save, "waterTankID") > 0);
@@ -279,7 +288,7 @@ namespace NorasJalopyMods.Core
             }
 
             // Money and progress
-            Add(MoneyKey, Money, "Money", SaveKind.Int, true, 0, int.MaxValue);
+            Add(MoneyKey, Money, "Money", SaveKind.Int, true, 0, int.MaxValue).GameGoesBelowMin = true;
             Add("daysPassed", Money, "Days passed", SaveKind.Int, true, 0, 100000);
             Add("routeLevel", Money, "Position on the route", SaveKind.Int, true, 0, 6, RouteNote).Choices =
                 new[] { "Home (Berlin)", "Dresden", "Sturovo", "Letenye", "Dubrovnik", "Malko Tarnovo", "Istanbul" };
@@ -317,7 +326,7 @@ namespace NorasJalopyMods.Core
             foreach (var part in new[] { ("carEngine", "Engine"), ("ignitionCoil", "Ignition coil"), ("fuelTank", "Fuel tank"), ("carburettor", "Carburettor"), ("airFilter", "Air filter"), ("waterTank", "Water tank"), ("battery", "Battery") })
             {
                 ByCatalogue(Add(part.Item1 + "ID", Parts, part.Item2 + ": part", SaveKind.Int, false, 0, double.NaN, NoCatalogue), part.Item1 == "battery" ? "A new battery comes in full condition and charged, and is no original part. The four batteries differ only in their maker." : NewPart);
-                Add(part.Item1 + "Condition", Parts, part.Item2 + ": condition", SaveKind.Float, true, 0, MaxCondition);
+                Add(part.Item1 + "Condition", Parts, part.Item2 + ": condition", SaveKind.Float, true, 0, MaxCondition).GameGoesBelowMin = part.Item1 == "ignitionCoil";
                 Add(part.Item1 + "Purist", Parts, part.Item2 + ": original part", SaveKind.Bool, true, note: part.Item1 == "carburettor" ? DeadNote : PuristNote);
             }
             ByCatalogue(Add("fuelTankFuelAmount", Parts, "Fuel tank: litres", SaveKind.Float, false, 0, double.NaN, NoCapacity), "Up to the capacity of the fitted tank.");
@@ -332,7 +341,7 @@ namespace NorasJalopyMods.Core
                 ByCatalogue(Add(wheel.Item1 + "CompoundID", Tyres, wheel.Item2 + ": compound", SaveKind.Int, false, 0, 3, NoCatalogue), "The condition stays up to the durability of the tyre with this compound.");
                 Add(wheel.Item1 + "WheelCondition", Tyres, wheel.Item2 + ": condition", SaveKind.Float, true, 0, MaxCondition);
                 Add(wheel.Item1 + "TyrePurist", Tyres, wheel.Item2 + ": original tyre", SaveKind.Bool, true, note: PuristNote);
-                Add(wheel.Item1 + "WheelDirt", Tyres, wheel.Item2 + ": dirt", SaveKind.Float, true, 0, 1);
+                Add(wheel.Item1 + "WheelDirt", Tyres, wheel.Item2 + ": dirt", SaveKind.Float, true, 0, 1).GameGoesBelowMin = true;
             }
 
             // Extras
@@ -362,7 +371,7 @@ namespace NorasJalopyMods.Core
             // Dirt
             foreach (var dirt in new[] { ("frntDirt", "Front"), ("rearDirt", "Rear"), ("frntlsideDirt", "Front left side"), ("frntrsideDirt", "Front right side"), ("rearlsideDirt", "Rear left side"), ("rearrsideDirt", "Rear right side"), ("doorlsideDirt", "Left door"), ("doorlsideDirt2", "Left door, lower"), ("doorrsideDirt", "Right door"), ("doorrsideDirt2", "Right door, lower"), ("frontWindowDirtRim", "Windscreen rim"), ("frontWindowDirtWipers", "Windscreen wiper area"), ("frontWindowDirtSmudge", "Windscreen smudge"), ("frontLeftWindowDirt", "Front left window"), ("frontRightWindowDirt", "Front right window"), ("rearLeftWindowDirt", "Rear left window"), ("rearRightWindowDirt", "Rear right window"), ("rearWindowDirt", "Rear window") })
             {
-                Add(dirt.Item1, Dirt, dirt.Item2, SaveKind.Float, true, 0, 1);
+                Add(dirt.Item1, Dirt, dirt.Item2, SaveKind.Float, true, 0, 1).GameGoesBelowMin = true;
             }
 
             // Town
@@ -397,8 +406,10 @@ namespace NorasJalopyMods.Core
             Add("newMonitorIndex", Settings, "Monitor", SaveKind.Int, false, note: DeadNote);
 
             // Mod values
-            Add(CentsKey, ModMoneyCents, "Money in cents", SaveKind.Int, true, 0, int.MaxValue,
-                "The whole amount in cents; it counts only while its whole part equals Money.").IsMod = true;
+            var cents = Add(CentsKey, ModMoneyCents, "Money in cents", SaveKind.Int, true, 0, int.MaxValue,
+                "The whole amount in cents; it counts only while its whole part equals Money.");
+            cents.IsMod = true;
+            cents.GameGoesBelowMin = true;
             var view = Add("norasCameraView", ModCameraViews, "Camera view after loading", SaveKind.Int, true, 0, 2);
             view.IsMod = true;
             view.Choices = new[] { "Driver's seat", "Behind the car", "Bumper" };

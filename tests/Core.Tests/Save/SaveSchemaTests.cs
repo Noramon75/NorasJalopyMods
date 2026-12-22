@@ -123,6 +123,40 @@ namespace NorasJalopyMods.Core.Tests
             Assert.Empty(SaveSchema.Check(save));
         }
 
+        // The game wipes dirt past 0, Hard mode's fines leave a debt, and a crash can take the
+        // ignition coil below 0; the game loads all of them.
+        [Fact]
+        public void Values_the_game_writes_below_zero_are_no_problems()
+        {
+            using var dir = new TempDir();
+            SaveGame save = Save(dir,
+                ("moneyAmount", Int(-7)),
+                ("norasMoneyInCents", Int(-650)),
+                ("frntDirt", Es2Record.Create("", -0.16f)),
+                ("frontWindowDirtSmudge", Es2Record.Create("", -0.33f)),
+                ("flWheelDirt", Es2Record.Create("", -0.1f)),
+                ("ignitionCoilCondition", Es2Record.Create("", -0.4f)));
+
+            Assert.Empty(SaveSchema.Check(save));
+        }
+
+        [Fact]
+        public void Other_values_out_of_range_stay_problems_and_typing_keeps_the_limits()
+        {
+            using var dir = new TempDir();
+            SaveGame save = Save(dir,
+                ("frntDirt", Es2Record.Create("", 1.5f)),
+                ("carEngineCondition", Es2Record.Create("", -0.4f)),
+                ("daysPassed", Int(-1)));
+
+            var problems = SaveSchema.Check(save);
+
+            Assert.Equal(3, problems.Count);
+            SaveField dirt = SaveSchema.Fields.Single(f => f.Key == "frntDirt");
+            Assert.NotNull(dirt.CheckRange(-0.1));
+            Assert.Null(dirt.CheckStored(-0.1));
+        }
+
         // Local copies of real save folders (SaveSamples), when present: the game's own saves pass
         // the load checks, so the schema's types and ranges match what the game writes. Read only.
         [Fact]
