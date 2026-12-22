@@ -196,7 +196,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 |---|---|
 | [Route selected automatically](game/route.md#route-selected-automatically) ⚠ | without a selected route the border, the home gate, and the town gates pick the first one; only on the way out, or both ways |
 | [Map closes after route selection](game/route.md#map-closes-after-route-selection) | the travel book closes a moment after you choose a route in it |
-| [Autobahn traffic increased](game/route.md#autobahn-traffic-increased) | on the roads through Germany the AI traffic density gives more cars per road piece: low 1-3, medium 2-6, high 3-9, max 4-12 |
+| [Autobahn traffic increased](game/route.md#autobahn-traffic-increased) ⚠ | on the roads through Germany the AI traffic density gives more cars per road piece: low 1-3, medium 2-6, high 3-9, max 4-12; can lower the frame rate massively |
 | [Routes can be rerolled](game/route.md#routes-can-be-rerolled) | a die in the travel book rolls the three routes anew while none is chosen, also in Berlin and Istanbul |
 | [Route info](game/route.md#route-info) | a white text for 6 seconds names the automatically chosen route: length, stop, weather, road |
 | [AI cars removed when stuck](game/route.md#ai-cars-removed-when-stuck) | an AI car that stands or barely moves for 30 seconds disappears, also in view, so a car stuck against a wall or in a jam does not block the road for good |

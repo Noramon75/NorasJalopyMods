@@ -155,6 +155,7 @@ Game behavior, derived from the code and the scene data of game 1.0:
 ### Autobahn traffic increased
 
 - Autobahn traffic increased (`AutobahnTraffic`, QoL > Route): on the German legs density d gives d to 3 × d cars per piece (`Random.Range(d, 3d + 1)`; 0, 1-3, 2-6, 3-9, 4-12; no saved density counts as 2). Beyond the 8 nodes, further rounds put one more car on each node, 30 units behind the previous one in the node's lane (the node's local −z). It takes precedence over the fix on the German legs.
+- It can lower the frame rate massively, above all at a high density (the app warns): every car drives with its own physics and AI.
 
 ### AI cars removed when stuck
 
