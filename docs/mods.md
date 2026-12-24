@@ -159,6 +159,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 |---|---|
 | [Game keeps running in the background](game/game.md#game-keeps-running-in-the-background) | the game goes on while another window is in front, instead of standing still |
 | [Language selected automatically](game/game.md#language-selected-automatically) | leaves out the flags at the game start and uses the last language or a chosen one; the developer's logo stays until the title screen is loaded |
+| [Full screen does not minimise](game/game.md#full-screen-does-not-minimise) | a click on another monitor or window no longer minimises the game: its full screen stays visible behind that window; resolution and video options stay as they are |
 
 ### Items
 

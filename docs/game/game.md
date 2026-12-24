@@ -1,6 +1,6 @@
 # Game
 
-Mods of the game as a program, its start and its window (`src/Game/Game`): Game keeps running in the background, Language selected automatically. Facts are derived from the code of game 1.0.
+Mods of the game as a program, its start and its window (`src/Game/Game`): Game keeps running in the background, Language selected automatically, Full screen does not minimise. Facts are derived from the code of game 1.0.
 
 ## Game keeps running in the background
 
@@ -15,3 +15,13 @@ Source: `src/Game/Game/QolAutoLanguage.cs`, `src/Game/Game/QolAutoLanguage.Rules
 
 - The language page (`TitleFadeIn`, the scene before the title screen) shows the developer's logo for about 4 seconds and then 19 flags, at every start. A flag calls `Language.SwitchLanguage(code)` and `TitleFadeIn.StartGame`, which loads the title screen. The game keeps the language in the player preference `M2H_lastLanguage` and starts the class `Language` from it, but asks all the same.
 - With the mod (`AutoLanguage`, QoL > Game, a switch with a list) the page does what the flag does as soon as the logo has faded in (`LogoWait`; the engine shows the last picture of a scene until the next one is loaded, so the logo stays meanwhile), with the last language (`last`) or a chosen one (`de`, `fr`, `pt_br`, ...). Without a last language, or when the language is not available, the game asks.
+
+## Full screen does not minimise
+
+Source: `src/Game/Game/QolNoMinimize.cs`, `src/Game/Game/QolNoMinimize.Rules.cs`, `src/Game/Game/QolNoMinimize.Info.cs`, started from `LanguagePage` and `MenuStart`.
+
+- The game's full screen is a window over the monitor (Direct3D 9, "fullscreen window"). The engine's window procedure minimises it whenever it loses the activation (`WM_ACTIVATE`) while `Screen.fullScreen` is true. No setting and no start option controls that, and `Application.runInBackground` does not change it. In a window the engine does not minimise.
+- With the mod (`NoMinimize`, QoL > Game) an object that outlives the scenes sets a `WH_CBT` hook for the window's own thread. Windows asks it before a window is minimised (`HCBT_MINMAX`), and it refuses the engine's `SW_MINIMIZE` (`QolNoMinimizeRules.Refuses`). A minimising the player asks for on the taskbar comes with the system command `SC_MINIMIZE` first and is let through. The window, its size, and the resolution chosen in the video options stay the engine's. The hook is removed when the mod is switched off and when the game ends.
+- The engine's full screen window lies above all others, so on refusing the mod also takes it out of that layer and puts it behind the window in front (above the desktop); otherwise it would cover that window on the same monitor.
+- A window without a border over the whole monitor is no way around the minimising: the engine gives its window the border back at every change of its size.
+- The game stands still while it is not in front unless [Game keeps running in the background](#game-keeps-running-in-the-background) is on; the two are independent.

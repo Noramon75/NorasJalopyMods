@@ -10,6 +10,7 @@ namespace NorasJalopyMods
         public static void Attach(TitleFadeIn page)
         {
             Start("running in the background", () => QolRunInBackground.Attach());
+            Start("full screen window", () => QolNoMinimize.Attach());
             bool skipped = false;
 #if DEV_CONSOLE
             // A test run's language wins over the mod's.
