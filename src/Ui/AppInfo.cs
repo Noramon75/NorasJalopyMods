@@ -13,11 +13,14 @@ namespace NorasJalopyMods.App
         public const string ModAssemblySourceFile = "NorasJalopyMods.Game.dev.dll";
         const string DevMark = " [debug console]";
         public static AppPaths Paths => AppPaths.DebugConsole;
+        // Only one instance runs per name (SingleInstance).
+        public const string InstanceName = "NorasJalopyMods-dev";
 #else
         public const bool DevBuild = false;
         public const string ModAssemblySourceFile = PatchInfo.ModAssemblyFile;
         const string DevMark = "";
         public static AppPaths Paths => AppPaths.Default;
+        public const string InstanceName = "NorasJalopyMods";
 #endif
 
         public static string Title => GameChoice.Title(DevMark);

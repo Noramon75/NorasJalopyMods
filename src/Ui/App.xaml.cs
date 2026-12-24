@@ -11,12 +11,17 @@ namespace NorasJalopyMods.App
         // the single instance's place, read the real settings, and show the main window.
         internal bool StylesOnly { get; set; }
 
+        readonly SingleInstance instance = new SingleInstance(AppInfo.InstanceName);
+
         protected override async void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
             if (StylesOnly) { return; }
             try
             {
+                SingleInstance.Start start = instance.Enter(() => Dispatcher.BeginInvoke(() => SingleInstance.ShowApp(this)));
+                if (start == SingleInstance.Start.NotReachable) { await MessageBox.Show(ShowStartWindow(), "Already running", "The app is already running, as administrator."); }
+                if (start != SingleInstance.Start.First) { Shutdown(); return; }
                 var paths = AppInfo.Paths;
                 AppLog.Init(paths.LogDir);
                 AppLog.Log(Level.Info, AppInfo.Title + " started, " + Environment.OSVersion + ", .NET " + Environment.Version);
@@ -45,6 +50,12 @@ namespace NorasJalopyMods.App
             var window = new StartWindow();
             window.Show();
             return window;
+        }
+
+        protected override void OnExit(ExitEventArgs e)
+        {
+            instance.Dispose();
+            base.OnExit(e);
         }
     }
 }
