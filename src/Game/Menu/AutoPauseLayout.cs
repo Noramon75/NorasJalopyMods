@@ -1,3 +1,4 @@
+using System.Reflection;
 using UnityEngine;
 using static NorasJalopyMods.ModLog;
 
@@ -37,6 +38,7 @@ namespace NorasJalopyMods
                 SetY(MenuKit.Child(keys, "Default"), ButtonsY + DefaultAboveButtons);
             }
             PauseBackdrop.Attach(menu);
+            PauseNotepad.Attach(menu);
             Log(Level.Debug, "pause layout: title at " + TitleY + ", buttons at " + ButtonsY);
         }
 
@@ -50,6 +52,35 @@ namespace NorasJalopyMods
             if (t == null) { return; }
             Vector3 p = t.localPosition;
             t.localPosition = new Vector3(p.x, y, p.z);
+        }
+    }
+
+    // Puts the inspector notepad away while the pause menu is open. DragRigidbody.Update shows and hides
+    // it (componentUI) by what the player aims at, and mainMenu.Pause disables that script, so an open
+    // notepad would stay over the right side of the menu.
+    public class PauseNotepad : MonoBehaviour
+    {
+        static readonly FieldInfo shownPart = typeof(DragRigidbody).GetField("hitEngineComponent", BindingFlags.NonPublic | BindingFlags.Instance);
+        mainMenu menu;
+
+        internal static void Attach(mainMenu menu)
+        {
+            if (menu.GetComponent(typeof(PauseNotepad)) != null) { return; }
+            ((PauseNotepad)menu.gameObject.AddComponent(typeof(PauseNotepad))).menu = menu;
+        }
+
+        void Update()
+        {
+            // 0 running, 2 resuming (the script is on again and may show the notepad).
+            if (menu.isPaused == 0 || menu.isPaused == 2) { return; }
+            DragRigidbody hands = PlayerHands.Get();
+            if (hands == null || hands.enabled || hands.componentUI == null || !hands.componentUI.activeSelf) { return; }
+            iTween.Stop(hands.componentUI);
+            hands.ComponentUIOff();
+            // The game opens the notepad of a car part only when the part aimed at changes; forgotten,
+            // the same part opens it again when the game goes on.
+            if (shownPart != null) { shownPart.SetValue(hands, null); }
+            ModLog.Log(Level.Debug, "pause layout: notepad put away");
         }
     }
 

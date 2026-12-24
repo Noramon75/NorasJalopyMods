@@ -49,6 +49,8 @@ The pause menu's pages get more room: the title ("Pausiert") moves from y 260 up
 
 Behind the pause menu a light, half-transparent white field lies between the black bars, so the menu's grey text with its dark outline stays readable over a dark or busy scene. It fades in when the game pauses and out when it goes on. It is a copy of the top eyelid (the bars are the eyelids `mainMenu.topEyeLid` and `bottomEyeLid`, flat meshes in front of the main camera that the pause menu squints to local y ±0.65), sized to the gap between the squinted lids and placed a little behind them, so the lids cover it where they meet; it uses NGUI's shader `Unlit/Transparent Colored` with a 1×1 white texture. The menu's text is drawn by the UI camera afterwards and lies on top. (An NGUI texture widget in the menu's panel was not drawn in game 1.0.)
 
+The inspector notepad is put away while the pause menu is open (`PauseNotepad`). `DragRigidbody.Update` shows and hides it (`componentUI`) by what the player aims at, and `mainMenu.Pause` disables that script, so the game leaves an open notepad over the right side of the menu. When the game goes on, the notepad opens again if the player still aims at the same thing.
+
 ### Game behavior it relies on
 
 Measured in game 1.0 (16:9):
