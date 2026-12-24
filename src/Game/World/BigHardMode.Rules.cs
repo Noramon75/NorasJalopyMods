@@ -25,7 +25,7 @@ namespace NorasJalopyMods
             ModKeys.LaikaFan, ModKeys.RerollRoutes,
             ModKeys.LaikaBerlin, ModKeys.SuperCleaner, ModKeys.SpongeUnlimited,
             ModKeys.NoCarParticles, ModKeys.RemoveBackSeatBundle, ModKeys.CentredRouteMarks,
-            ModKeys.DurabilityDecimals, ModKeys.SilentAlarmClock, ModKeys.MenuRevving, ModKeys.RadioMusic, ModKeys.RadioUncle, ModKeys.RadioKeyOff, ModKeys.KeepCockpit, ModKeys.MotelNeighbours,
+            ModKeys.DurabilityDecimals, ModKeys.FuelDecimals, ModKeys.SilentAlarmClock, ModKeys.MenuRevving, ModKeys.RadioMusic, ModKeys.RadioUncle, ModKeys.RadioKeyOff, ModKeys.KeepCockpit, ModKeys.MotelNeighbours,
             ModKeys.JackOnBricks, ModKeys.AutobahnTraffic, ModKeys.StuckTraffic,
         };
 
