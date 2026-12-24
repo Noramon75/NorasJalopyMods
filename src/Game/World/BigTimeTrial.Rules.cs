@@ -409,7 +409,7 @@ namespace NorasJalopyMods
             // Usable only with Hard mode, which is never on together with Time trial.
             ModKeys.BorderAlwaysSearch, ModKeys.BorderGroundSearch, ModKeys.BorderBarrierSpeed, ModKeys.BorderCloseBehind, ModKeys.BorderZone, ModKeys.BorderBoxes,
             ModKeys.HardUnpaidCrowbar, ModKeys.HardUnpaidJack,
-            ModKeys.PriceInfo, ModKeys.PriceBothValues, ModKeys.DoorIcons, ModKeys.LootMarkers, ModKeys.ExtraButtons, ModKeys.RunInBackground,
+            ModKeys.PriceInfo, ModKeys.PriceBothValues, ModKeys.DoorIcons, ModKeys.LootMarkers, ModKeys.ExtraButtons, ModKeys.RunInBackground, ModKeys.AutoLanguage,
             ModKeys.LaikaBerlin, ModKeys.NoBorderSearch,
             ModKeys.NoBorderFines, ModKeys.MoneyCents, ModKeys.FuelPrice, ModKeys.PartPrices, ModKeys.NarrowTrade, ModKeys.MondayEconomy, ModKeys.LaikaFan, ModKeys.RepairedPartsValue,
             ModKeys.SilentAlarmClock, ModKeys.RemoveBackSeatBundle, ModKeys.HornNeverBreaks, ModKeys.HeadlightRepair, ModKeys.WipersNeverStick, ModKeys.NoWindowCracks, ModKeys.DurabilityDecimals, ModKeys.FuelDecimals,

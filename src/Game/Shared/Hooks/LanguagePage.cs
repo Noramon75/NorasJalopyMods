@@ -10,6 +10,7 @@ namespace NorasJalopyMods
         public static void Attach(TitleFadeIn page)
         {
             Start("running in the background", () => QolRunInBackground.Attach());
+            Start("language selected automatically", () => QolAutoLanguage.Attach(page));
         }
 
         static void Start(string name, Action attach)
