@@ -275,6 +275,8 @@ namespace NorasJalopyMods
             public GameObject Root;
             public int Code;
             public QolInfoTextRules.Area Area;
+            // Where the root stood when the area was measured.
+            public Vector3 At;
         }
 
         static readonly List<Town> towns = new List<Town>();
@@ -292,6 +294,7 @@ namespace NorasJalopyMods
                 NoteAll(typeof(HomeLogic));
             }
             towns.RemoveAll(t => t.Root == null);
+            foreach (Town t in towns) { Follow(t); }
             if (Player.Controller(ref player) == null) { return InfoStrings.NoTown; }
             Vector3 at = player.transform.position;
             foreach (Town t in towns)
@@ -310,6 +313,20 @@ namespace NorasJalopyMods
             }
         }
 
+        // A night in a town's motel puts the town, reached by car far away, at the world's origin
+        // (BedLogic): its area is measured again there.
+        static void Follow(Town town)
+        {
+            Vector3 now = town.Root.transform.position;
+            if ((now - town.At).sqrMagnitude < 1f) { return; }
+            int code;
+            QolInfoTextRules.Area area = TownArea(town.Root, out code);
+            if (area == null) { return; }
+            town.Area = area;
+            town.At = now;
+            Log(Level.Debug, "world info: town " + InfoStrings.Town(code) + " was moved, now at " + area);
+        }
+
         // A town's area: around its origin, streets (Hub_CitySpawn.roadTargets), gate, and motel;
         // home's around the origin of the home's part of Berlin, the bed, the car's and the uncle's
         // start, the storage, the gate, and the start of the road (HomeLogic.continueTarget). The
@@ -322,7 +339,7 @@ namespace NorasJalopyMods
             int code;
             QolInfoTextRules.Area area = TownArea(root, out code);
             if (area == null) { return; }
-            towns.Add(new Town { Root = root, Code = code, Area = area });
+            towns.Add(new Town { Root = root, Code = code, Area = area, At = root.transform.position });
             Log(Level.Debug, "world info: town " + InfoStrings.Town(code) + " at " + area);
         }
 
