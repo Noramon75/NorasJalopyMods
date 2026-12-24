@@ -1,12 +1,19 @@
 # Home
 
-Mods of the player's home in Berlin (`src/Game/Home`): Alarm clock silent and Laika shop in Berlin; the home cabinets, which Laika fan ([economy.md](economy.md#laika-fan)) relies on. Facts are derived from the code and the scene data of game 1.0.
+Mods of the player's home in Berlin (`src/Game/Home`): Alarm clock silent, Home storage fills from the back, and Laika shop in Berlin; the home cabinets, which Laika fan ([economy.md](economy.md#laika-fan)) relies on. Facts are derived from the code and the scene data of game 1.0.
 
 ## Alarm clock silent
 
 Source: `src/Game/Home/SfxSilentAlarmClock.cs`, `src/Game/Home/SfxSilentAlarmClock.Patch.cs`.
 
 - Alarm clock: `AlarmClock.Start` starts the alarm (`AlarmGo`) on the clock at home unless the saved `alarmSilent` is set; it rings for 7 seconds or until the button is pressed, which saves `alarmSilent`. Alarm clock silent skips `AlarmGo`; nothing is saved, the button stays in its position.
+
+## Home storage fills from the back
+
+Source: `src/Game/Home/QolStorageFromBack.cs`, `src/Game/Home/QolStorageFromBack.Rules.cs`, `src/Game/Home/QolStorageFromBack.Info.cs`, `src/Game/Home/QolStorageFromBack.Patch.cs`.
+
+- A storage shelf (the prefab `ShelfInventory`, `HomeStorageClipboard.storagePrefab`) is one `InventoryLogic` with two boxes, one on each side of the tyres. Its places are `InventoryRelay` objects directly below the shelf or below a group per size: 48 small ones (24 per box) and markers for the larger sizes. The game takes the first free place in their order, which begins at the front, and saves an item with the index of its place.
+- With the mod (`StorageFromBack`, QoL > Home) the places of each box are turned by 180 degrees about the vertical axis through the middle of the box's small places, when the shelf starts (`ShelfInventoryTweens.Start`, for bought and loaded shelves). Order, sizes, and the save stay as they are; the first places are now at the back. Items turn with their places. The shelf, the boxes' meshes with their fly-in, and the four tyre holders are not touched.
 
 ## The home cabinets
 

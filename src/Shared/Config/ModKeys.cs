@@ -59,6 +59,7 @@ namespace NorasJalopyMods
         public const string RunInBackground = "RunInBackground";
         public const string AutoLanguage = "AutoLanguage";
         public const string NoMinimize = "NoMinimize";
+        public const string StorageFromBack = "StorageFromBack";
         public const string FuelWeightFix = "FuelWeightFix";
         public const string TutorialOilFix = "TutorialOilFix";
         public const string ItemStateSaveFix = "ItemStateSaveFix";

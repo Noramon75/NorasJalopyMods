@@ -17,7 +17,7 @@ namespace NorasJalopyMods
         // game code changes nothing in the game, it only loads it faster.
         internal static readonly string[] AllowedKeys =
         {
-            ModKeys.PreCompile, ModKeys.BorderBoxes, ModKeys.LaikaDriver, ModKeys.OdometerMapKm, ModKeys.ExtraButtons, ModKeys.RunInBackground, ModKeys.AutoLanguage, ModKeys.NoMinimize,
+            ModKeys.PreCompile, ModKeys.BorderBoxes, ModKeys.LaikaDriver, ModKeys.OdometerMapKm, ModKeys.ExtraButtons, ModKeys.RunInBackground, ModKeys.AutoLanguage, ModKeys.NoMinimize, ModKeys.StorageFromBack,
             ModKeys.AutoDialogs, ModKeys.NoDialogsUncle, ModKeys.NoDialogsReception, ModKeys.NoDialogsGuests, ModKeys.NoDialogsBorder,
             ModKeys.NoDialogsShops, ModKeys.NoDialogsLaikaDealer,
             ModKeys.PriceBothValues, ModKeys.NoDoubleExtras, ModKeys.LaikaMorePaints, ModKeys.MotelRoom, ModKeys.UncleRidesAlong,

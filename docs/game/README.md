@@ -12,7 +12,7 @@ One document per entity folder of `src/Game`: the game behavior the entity's mod
 | [world.md](world.md) | `src/Game/World` | Hard mode, World info, Door icons, Doors open without a key, Scrapyard gate always works, Goods never banned, Stolen goods stay, Weather, Road, Time of day fixed, Weekdays, View distance doubled, ???, Fix: Home storage after a theft, Fix: Gate stops opening when hit, Fix: Economy state 6 never rolled |
 | [loot.md](loot.md) | `src/Game/Loot` | Crate and wreck markers, Scrapyard parts, Wrecks hold every engine part, Crates always full, Fix: Error in wreck generation, Fix: Empty crate does not unfold when opened |
 | [motel.md](motel.md) | `src/Game/Motel` | Motel room, Motel prices stable per town, Newspaper in every language, Fix: Motel sign in the wrong language, Motel guests give money |
-| [home.md](home.md) | `src/Game/Home` | Alarm clock silent, Laika shop in Berlin |
+| [home.md](home.md) | `src/Game/Home` | Alarm clock silent, Home storage fills from the back, Laika shop in Berlin |
 | [shops.md](shops.md) | `src/Game/Shops` | Shop stock switches (tyres, petrol cans, repair kits, water, oil, trade goods), Shops buy every good, Fix: Goods falling behind the shop counter, Fix: Shop cash for bulk sales, Fix: Shop gate after paying or returning goods |
 | [laika-dealer.md](laika-dealer.md) | `src/Game/LaikaDealer` | Laika shops stock all extras, Paints and decals: more per shop, Extras cannot be bought twice |
 | [decorations.md](decorations.md) | `src/Game/Decorations` | Mini Laika and Boot sticker (no switch), Back seat bundle hidden |
