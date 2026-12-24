@@ -40,7 +40,7 @@ namespace NorasJalopyMods.App
         readonly TextBlock modFileValue = NewValue();
         readonly TextBlock appVersionValue = NewValue();
         // The dot behind "App" in the navigation column while an update is offered.
-        readonly TextBlock updateDot = new TextBlock { Text = "●", Foreground = Visuals.Blue, FontSize = 10, Visibility = Visibility.Collapsed, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) };
+        readonly IconView updateDot = new IconView(Icons.Dot, 12) { Foreground = Visuals.Blue, Visibility = Visibility.Collapsed, Margin = new Thickness(6, 0, 0, 0) };
         // "<version> available" linking to the release page; shown only when GitHub has a newer release.
         readonly TextBlock updateLink = new TextBlock { Visibility = Visibility.Collapsed, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 3, 0) };
         readonly TextBlock backupValue = NewValue();
@@ -51,11 +51,11 @@ namespace NorasJalopyMods.App
         // The status line at the bottom: what Apply would change, or the result of the last action.
         readonly TextBlock pendingLabel = new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, Foreground = Visuals.Warning };
         readonly ToggleSwitch debugBox = new ToggleSwitch { Text = "Debug messages & logs (for testing)", FontSize = Visuals.BaseFontSize, VerticalAlignment = VerticalAlignment.Center };
-        readonly Button deleteLogsButton = Visuals.IconButton(Visuals.GlyphDelete, "Delete the log files");
+        readonly Button deleteLogsButton = Visuals.IconButton(Icons.Delete, "Delete the log files");
         readonly ToggleSwitch moreDetailsBox = new ToggleSwitch { Text = "More details", FontSize = Visuals.BaseFontSize, VerticalAlignment = VerticalAlignment.Center };
         readonly Button applyButton = FooterButton("Apply");
         readonly Button resetButton = FooterButton("Reset");
-        readonly Button restoreButton = Visuals.IconButton(Visuals.GlyphRestore, "Restore original");
+        readonly Button restoreButton = Visuals.IconButton(Icons.Restore, "Restore original");
         readonly Button startButton = FooterButton("Start game");
         readonly ListBox nav = new ListBox { Style = (Style)Application.Current.FindResource("NavList") };
         readonly ContentControl pageHost = new ContentControl { HorizontalContentAlignment = HorizontalAlignment.Stretch, VerticalContentAlignment = VerticalAlignment.Stretch };
@@ -68,16 +68,15 @@ namespace NorasJalopyMods.App
         bool updating;
         string startupProblem;
 
-        // An entry of the navigation column: its text, an optional icon glyph (Segoe Fluent Icons,
-        // not used yet), and the page it shows.
+        // An entry of the navigation column: its text, an optional icon (not used yet), and the page it shows.
         sealed class NavPage
         {
             public string Title;
-            public string Icon;
+            public IconShape Icon;
             // Half a line of space above the entry (a group boundary of the column).
             public bool GapBefore;
             // The dot behind the text, shown while the app has an update to offer (App only).
-            public TextBlock Marker;
+            public FrameworkElement Marker;
             public FrameworkElement Content;
         }
 
@@ -192,7 +191,7 @@ namespace NorasJalopyMods.App
             grid.Children.Add(control);
         }
 
-        void AddPage(string title, FrameworkElement content, bool gapBefore = false, string icon = null) =>
+        void AddPage(string title, FrameworkElement content, bool gapBefore = false, IconShape icon = null) =>
             pages.Add(new NavPage { Title = title, Icon = icon, Content = content, GapBefore = gapBefore, Marker = title == "App" ? updateDot : null });
 
         // The navigation column: the text of each page, with its icon in front once it has one. The
@@ -226,7 +225,7 @@ namespace NorasJalopyMods.App
             var row = new StackPanel { Orientation = Orientation.Horizontal };
             if (page.Icon != null)
             {
-                row.Children.Add(new TextBlock { Text = page.Icon, FontFamily = Visuals.IconFont, FontSize = 16, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) });
+                row.Children.Add(new IconView(page.Icon, 20) { Margin = new Thickness(0, 0, 10, 0) });
             }
             row.Children.Add(new TextBlock { Text = page.Title, VerticalAlignment = VerticalAlignment.Center });
             if (page.Marker != null) { row.Children.Add(page.Marker); }
@@ -275,12 +274,13 @@ namespace NorasJalopyMods.App
                 Visuals.Text(text, Visuals.BaseFontSize, weight, margin: new Thickness(3, top, 3, 6));
             TextBlock Head(string text) => Para(text, FontWeights.Bold, 10);
             // A list item: the wrapped lines start below the text, not below the bullet.
-            FrameworkElement Bullet(string text)
+            FrameworkElement Bullet(string text, IconShape icon = null, string after = null)
             {
                 var row = new Grid { Margin = new Thickness(3, 0, 3, 4) };
                 Visuals.Columns(row, "Auto,*");
                 row.Children.Add(new TextBlock { Text = "•", Margin = new Thickness(0, 0, 8, 0) });
                 var body = Visuals.Text(text);
+                if (icon != null) { body.Inlines.Add(Visuals.InText(icon)); body.Inlines.Add(after); }
                 Grid.SetColumn(body, 1);
                 row.Children.Add(body);
                 return row;
@@ -290,13 +290,14 @@ namespace NorasJalopyMods.App
             flow.Children.Add(Head("Use at your own risk"));
             flow.Children.Add(Para("The mods change the game's code. Back up your saves (folder button on the tab Game) before you use them."));
             flow.Children.Add(Head("Good to know"));
-            flow.Children.Add(Bullet("Save before trying a mod with a warning sign (" + Visuals.WarningSign + "); hover the sign to see why."));
+            flow.Children.Add(Bullet("Save before trying a mod with a warning sign (", Icons.Warning, "); hover the sign to see why."));
             flow.Children.Add(Bullet("Every game start writes a log file to the folder logs of the settings folder; the tab Debug makes it log more."));
             flow.Children.Add(Bullet("Saves stay loadable without the mods. What a cheat did in the game (money, repaired parts) stays in the save."));
             flow.Children.Add(Bullet("Only game version 1.0 is supported; the app checks the game file before it changes anything and keeps a backup of the original."));
             flow.Children.Add(Head("License"));
             flow.Children.Add(Para("MIT License, see LICENSE.txt. An unofficial fan project, not connected to the makers of Jalopy. " +
-                "The game file is patched with Mono.Cecil (MIT License, Jb Evain), see THIRD-PARTY-NOTICES.txt."));
+                "The game file is patched with Mono.Cecil (MIT License, Jb Evain), see THIRD-PARTY-NOTICES.txt. " +
+                "The icons are Google's Material Symbols (Apache License 2.0), see the same file."));
             return new ScrollViewer { Content = new Border { Padding = new Thickness(12), Child = flow } };
         }
 
@@ -304,10 +305,10 @@ namespace NorasJalopyMods.App
         // tab App.
         FrameworkElement BuildGameTab()
         {
-            var select = Visuals.IconButton(Visuals.GlyphSelect, "Select another game folder");
+            var select = Visuals.IconButton(Icons.Select, "Select another game folder");
             select.Click += async (s, e) => await ChangeFolder();
             Visuals.Tip(select, "Choose another Jalopy folder.");
-            var openSaves = Visuals.IconButton(Visuals.GlyphOpen, "Open the save folder");
+            var openSaves = Visuals.IconButton(Icons.Folder, "Open the save folder");
             Visuals.Tip(openSaves, "Opens the folder with your save games in the file manager.");
             openSaves.Click += async (s, e) => await OpenFolder(paths.SaveDir);
             return InfoTab(new (string, FrameworkElement, string, FrameworkElement)?[]
@@ -333,7 +334,7 @@ namespace NorasJalopyMods.App
         FrameworkElement BuildAppTab()
         {
             appVersionValue.Text = AppInfo.Version;
-            var openSettings = Visuals.IconButton(Visuals.GlyphOpen, "Open the settings folder");
+            var openSettings = Visuals.IconButton(Icons.Folder, "Open the settings folder");
             Visuals.Tip(openSettings, "Opens the folder with mods.ini and the backups in the file manager.");
             openSettings.Click += async (s, e) => await OpenFolder(paths.Root);
             return InfoTab(new (string, FrameworkElement, string, FrameworkElement)?[]

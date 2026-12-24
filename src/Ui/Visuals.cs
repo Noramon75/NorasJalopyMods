@@ -2,6 +2,7 @@ using System;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 
@@ -37,25 +38,9 @@ namespace NorasJalopyMods.App
         internal const double SubHeaderFontSize = 1.25 * BaseFontSize;
         internal const double DescriptionFontSize = 14;
 
-        // Segoe Fluent Icons (Windows 11) with Segoe MDL2 Assets (Windows 10) as fallback: the same code
-        // points.
-        internal static readonly FontFamily IconFont = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets");
-        internal static readonly FontFamily SymbolFont = new FontFamily("Segoe UI Symbol, Segoe UI Emoji");
-
-        // The glyphs of the icon buttons; the tooltip names the action.
-        internal const string GlyphSelect = "";    // FolderOpen (choose another game folder)
-        internal const string GlyphRestore = "";   // Undo
-        internal const string GlyphOpen = "";      // Folder
-        internal const string GlyphDelete = "";    // Delete
-        internal const string GlyphRewind = "";    // Rewind
-        internal const string GlyphLocation = "";  // Location
-        internal const string GlyphPlaylist = "";  // MusicInfo (Radio plays your own music: choose a playlist)
-        internal const string GlyphFolder = GlyphOpen;
-        internal const string GlyphSearch = "";    // Search (Radio plays your own music: read the source again)
-
-        internal const string WarningSign = "⚠";
-        internal const string TrophySign = "\U0001F3C6";
-        internal const string ConflictSign = "⚔";
+        // The icons after a mod's name, and those of the buttons.
+        internal const double SignSize = 20;
+        const double ButtonIconSize = 20;
 
         // The window stays resizable by its edges, but has no maximize button.
         internal static void WithoutMaximize(Window window)
@@ -96,27 +81,26 @@ namespace NorasJalopyMods.App
         // A thin horizontal rule.
         internal static Border Rule(Thickness margin) => new Border { Height = 1, Background = Line, Margin = margin, HorizontalAlignment = HorizontalAlignment.Stretch };
 
-        // A sign after a mod's name: a glyph in a fixed-height cell with its own tooltip.
-        internal static TextBlock Sign(string glyph, Brush brush, string tip, bool symbolFont)
+        // A sign after a mod's name: an icon with its own tooltip.
+        internal static IconView Sign(IconShape shape, Brush brush, string tip)
         {
-            var sign = new TextBlock
-            {
-                Text = glyph, Foreground = brush, FontSize = BaseFontSize + 1, VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(0, 0, 4, 0), Cursor = Cursors.Help, Background = Brushes.Transparent,
-            };
-            if (symbolFont) { sign.FontFamily = SymbolFont; }
+            var sign = new IconView(shape, SignSize) { Foreground = brush, Margin = new Thickness(3, 0, 3, 0), Cursor = Cursors.Help };
             Tip(sign, tip);
             return sign;
         }
 
+        // An icon inside a text.
+        internal static Inline InText(IconShape shape) =>
+            new InlineUIContainer(new IconView(shape, BaseFontSize + 2)) { BaselineAlignment = BaselineAlignment.Center };
+
         static Style FlatStyle(string key) => (Style)Application.Current.FindResource(key);
 
-        // A small flat icon button (Segoe glyph); the name is its tooltip and accessible name.
-        internal static Button IconButton(string glyph, string name)
+        // A small flat icon button; the name is its tooltip and accessible name.
+        internal static Button IconButton(IconShape shape, string name)
         {
             var button = new Button
             {
-                Content = new TextBlock { Text = glyph, FontFamily = IconFont, FontSize = 16, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+                Content = new IconView(shape, ButtonIconSize),
                 Width = 32, Height = 30, Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
                 Style = FlatStyle("FlatButton"),
             };
@@ -124,12 +108,12 @@ namespace NorasJalopyMods.App
             return button;
         }
 
-        // The blue "?" button of a mod: the whole area reacts.
+        // The blue help button ("?") of a mod: the whole area reacts.
         internal static Button HelpButton(string name)
         {
             var help = new Button
             {
-                Content = new TextBlock { Text = "?", FontWeight = FontWeights.Bold, Foreground = Blue, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+                Content = new IconView(Icons.Help, SignSize) { Foreground = Blue },
                 Width = 26, Height = 24, Margin = new Thickness(0, 0, 3, 0), VerticalAlignment = VerticalAlignment.Center,
                 Style = FlatStyle("BlueFlatButton"),
             };

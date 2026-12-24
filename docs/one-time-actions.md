@@ -11,7 +11,7 @@ The group One time actions at the end of the tab Cheat holds actions that change
 
 ## Reset story
 
-- A button with the rewind glyph in the group One time actions of the tab Cheat, with a warning sign. It is a one-time action, so it is not a mod: no `mods.ini` key, and not counted under Mods active.
+- A button with the history icon in the group One time actions of the tab Cheat, with a warning sign. It is a one-time action, so it is not a mod: no `mods.ini` key, and not counted under Mods active.
 - A "?" next to it explains the effect. A click asks a short "Are you sure?" with the warning that the move home cannot be undone after Apply, and then only marks the reset ("Reset story (on Apply)", the status line says it waits for Apply; a second click drops the mark). Apply does it, refusing while Jalopy runs (`src/Core/Save/StoryReset.cs`):
   - backs up the whole save folder into `%APPDATA%\NorasJalopyMods\save-backups\<date>_<time>\` with a manifest of the files (`SaveBackup`, [save-format.md](save-format.md#how-the-app-treats-a-save)); copying the files back undoes it;
   - deletes `uncleStoryCompleted`;
@@ -26,7 +26,7 @@ The group One time actions at the end of the tab Cheat holds actions that change
 
 ## Port to city
 
-- A button with the location glyph in the group One time actions, followed by a list of home (Berlin) and the six towns (Dresden, Sturovo, Letenye, Dubrovnik, Malko Tarnovo, Istanbul; `routeLevel` 0 to 6), a warning sign, and a "?". A click asks a short "Are you sure?" naming the town and then only marks the port ("Port to city (on Apply)", the list is locked, the status line says it waits for Apply; a second click drops the mark). Apply does it, refusing while Jalopy runs (`src/Core/Save/CityPort.cs`):
+- A button with the location icon in the group One time actions, followed by a list of home (Berlin) and the six towns (Dresden, Sturovo, Letenye, Dubrovnik, Malko Tarnovo, Istanbul; `routeLevel` 0 to 6), a warning sign, and a "?". A click asks a short "Are you sure?" naming the town and then only marks the port ("Port to city (on Apply)", the list is locked, the status line says it waits for Apply; a second click drops the mark). Apply does it, refusing while Jalopy runs (`src/Core/Save/CityPort.cs`):
   - only on a save past the uncle's tutorial at home (`uncleTutorialCompleted` a Boolean record holding true; before the tutorial the game does not save the car) and with `routeLevel` in the record shape described above; otherwise nothing changes and the app says so;
   - backs up the whole save folder in the same way;
   - writes `routeLevel` = the town and deletes `hubSpawn.txt`. When the game is loaded next, the player wakes in that town's motel with the car in front, as after a night there; for home this is what "save and return home" does.

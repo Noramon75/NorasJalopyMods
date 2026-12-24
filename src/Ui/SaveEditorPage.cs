@@ -102,7 +102,8 @@ namespace NorasJalopyMods.App
             bottom.Children.Add(status);
             Grid.SetColumn(right, 2);
             bottom.Children.Add(right);
-            var warning = Visuals.Text(Visuals.WarningSign + " " + Warning, Visuals.BaseFontSize, FontWeights.Bold, Visuals.Orange, new Thickness(8, 8, 8, 4));
+            var warning = Visuals.Text(" " + Warning, Visuals.BaseFontSize, FontWeights.Bold, Visuals.Orange, new Thickness(8, 8, 8, 4));
+            warning.Inlines.InsertBefore(warning.Inlines.FirstInline, Visuals.InText(Icons.Warning));
             var top = new StackPanel { Children = { warning, notice, problems } };
 
             var root = new DockPanel();
@@ -292,7 +293,7 @@ namespace NorasJalopyMods.App
             if (trophy)
             {
                 // The trophy as on the mod tabs, orange because the value may unlock an achievement.
-                var sign = Visuals.Sign(Visuals.TrophySign, Visuals.Orange, field.Note, true);
+                var sign = Visuals.Sign(Icons.Trophy, Visuals.Orange, field.Note);
                 sign.Margin = new Thickness(4, 0, 0, 0);
                 labelCell.Children.Add(sign);
             }

@@ -13,8 +13,8 @@ namespace NorasJalopyMods.App
     internal sealed class NumberBox : Grid
     {
         readonly TextBox box = new TextBox { VerticalContentAlignment = VerticalAlignment.Center, Padding = new Thickness(4, 2, 4, 2) };
-        readonly RepeatButton up = Arrow("▲");
-        readonly RepeatButton down = Arrow("▼");
+        readonly RepeatButton up = Arrow(Icons.Up);
+        readonly RepeatButton down = Arrow(Icons.Down);
         readonly decimal minimum, maximum, increment;
         readonly int decimals;
         decimal value;
@@ -64,9 +64,9 @@ namespace NorasJalopyMods.App
             set => Set(value);
         }
 
-        static RepeatButton Arrow(string glyph) => new RepeatButton
+        static RepeatButton Arrow(IconShape shape) => new RepeatButton
         {
-            Content = new TextBlock { Text = glyph, FontSize = 6, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+            Content = new IconView(shape, 12),
             Width = 18, Focusable = false, Padding = new Thickness(0),
         };
 

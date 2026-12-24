@@ -17,7 +17,6 @@ namespace NorasJalopyMods.App
     // logic and reads the state of the controls through Boxes, AllBoxes, and Choices.
     internal sealed class ModTabs
     {
-        const string WarningMark = " " + Visuals.WarningSign;
         const string MayPrevent = "May prevent: ";
         const string Helps = "Helps: ";
         const double ChoiceWidth = 150;
@@ -165,7 +164,7 @@ namespace NorasJalopyMods.App
             }
             var line = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(3, 3, 3, 0) };
             line.Children.Add(all);
-            var bugs = new Button { Content = new BugGlyph(), Width = 26, Height = 24, Margin = new Thickness(6, 0, 3, 0), VerticalAlignment = VerticalAlignment.Center, Style = (Style)Application.Current.FindResource("BlueFlatButton") };
+            var bugs = new Button { Content = new IconView(Icons.Bugs, Visuals.SignSize) { Foreground = Visuals.Blue }, Width = 26, Height = 24, Margin = new Thickness(6, 0, 3, 0), VerticalAlignment = VerticalAlignment.Center, Style = (Style)Application.Current.FindResource("BlueFlatButton") };
             AutomationProperties.SetName(bugs, "List of the bug fixes");
             Visuals.Tip(bugs, "List of the bug fixes");
             // Built when opened: the list only shows the catalog, its state is the switch's.
@@ -220,13 +219,13 @@ namespace NorasJalopyMods.App
             var line = new StackPanel { Orientation = Orientation.Horizontal, Margin = box.Margin };
             box.Margin = new Thickness(0);
             line.Children.Add(box);
-            if (mod.Warning) { line.Children.Add(Visuals.Sign(Visuals.WarningSign, Visuals.Warning, mod.WarningText, false)); }
+            if (mod.Warning) { line.Children.Add(Visuals.Sign(Icons.Warning, Visuals.Warning, mod.WarningText)); }
             if (conflicts.Count > 0)
             {
                 // Crossed swords: the mod cannot be selected together with the named ones (both
                 // directions of ModInfo.Conflicts), shown before a conflict blocks a switch.
-                line.Children.Add(Visuals.Sign(Visuals.ConflictSign, Visuals.DimGray,
-                    "Not together with:\n" + string.Join("\n", conflicts.Select(c => c.Key.Name + ": " + c.Value)), true));
+                line.Children.Add(Visuals.Sign(Icons.Conflict, Visuals.DimGray,
+                    "Not together with:\n" + string.Join("\n", conflicts.Select(c => c.Key.Name + ": " + c.Value))));
             }
             if (!string.IsNullOrEmpty(mod.Achievements))
             {
@@ -235,7 +234,7 @@ namespace NorasJalopyMods.App
                 // (ModInfo.Achievements); the tooltip names them.
                 Brush tone = mod.Achievements.StartsWith(Helps, StringComparison.Ordinal) ? Visuals.ForestGreen
                     : mod.Achievements.StartsWith(MayPrevent, StringComparison.Ordinal) ? Visuals.Orange : Visuals.Red;
-                line.Children.Add(Visuals.Sign(Visuals.TrophySign, tone, mod.Achievements, true));
+                line.Children.Add(Visuals.Sign(Icons.Trophy, tone, mod.Achievements));
             }
             if (!string.IsNullOrEmpty(mod.Help)) { line.Children.Add(HelpButton(mod.Name, mod.Help, helpOwner)); }
             return line;
@@ -290,10 +289,11 @@ namespace NorasJalopyMods.App
             var combo = new ComboBox { Width = ChoiceWidth, Tag = mod, Margin = new Thickness(3, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center, ItemsSource = mod.Options.Select(o => o.Label).ToList() };
             combo.SelectedIndex = 0;
             combo.SelectionChanged += (s, e) => changed();
-            var name = Visuals.Text(mod.Name + (mod.Warning ? WarningMark : ""), Visuals.NameFontSize, wrap: false);
+            var name = Visuals.Text(mod.Name, Visuals.NameFontSize, wrap: false);
             name.VerticalAlignment = VerticalAlignment.Center;
             row.Children.Add(combo);
             row.Children.Add(name);
+            if (mod.Warning) { var sign = Visuals.Sign(Icons.Warning, Visuals.Warning, mod.WarningText); sign.Margin = new Thickness(4, 0, 0, 0); row.Children.Add(sign); }
             Choices[mod.Key] = new Choice { Mod = mod, Control = combo, Get = () => combo.SelectedIndex, Set = i => combo.SelectedIndex = i, Block = b => combo.IsEnabled = !b };
             inner.Children.Add(row);
             inner.Children.Add(Visuals.Description(mod.Description, ChoiceWidth + 8));

@@ -140,7 +140,7 @@ namespace NorasJalopyMods.Windows.Tests
                 // Crossed swords after every mod that cannot be on together with another (either direction).
                 var conflicting = Catalog.Mods.Where(m => Catalog.ConflictsWith(m.Key).Count > 0).ToList();
                 Assert.NotEmpty(conflicting);
-                Assert.Equal(conflicting.Count, all.OfType<TextBlock>().Count(t => t.Text == "⚔"));
+                Assert.Equal(conflicting.Count, all.OfType<IconView>().Count(i => i.Shape == Icons.Conflict));
                 // One three-way switch per three-way mod (Radio plays your own music, MusicSource, shows as two
                 // switches), one drop-down list per other mod with options.
                 var threeWays = all.OfType<ThreeWaySwitch>().Where(s => s.Tag is ModInfo).ToList();
@@ -436,6 +436,12 @@ namespace NorasJalopyMods.Windows.Tests
                 Assert.Same(LogicalTreeHelper.GetParent(port), LogicalTreeHelper.GetParent(town));
                 Assert.Equal(2, all.OfType<Button>().Count(b => AutomationProperties.GetName(b) is "Help for Reset story" or "Help for Port to city"));
             });
+        }
+
+        static void PictureOf(MainWindow main, string page, string name)
+        {
+            main.SelectPage(main.Pages.Select(p => p.Key).ToList().IndexOf(page));
+            Picture(main, name);
         }
 
         // Pictures of every page (NJM_PICTURES), a long one also scrolled to its end.

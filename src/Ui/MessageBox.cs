@@ -89,23 +89,18 @@ namespace NorasJalopyMods.App
 
         static string Caption(MsgResult result) => result == MsgResult.Ok ? "OK" : result.ToString();
 
-        // A round badge with a letter, in the colour of the kind of message.
+        // The icon of the kind of message, in its colour.
         static FrameworkElement Symbol(MsgIcon icon)
         {
-            string glyph; Color color;
+            IconShape shape; Color color;
             switch (icon)
             {
-                case MsgIcon.Question: glyph = "?"; color = Color.FromRgb(0, 102, 204); break;
-                case MsgIcon.Warning: glyph = "!"; color = Color.FromRgb(0xD9, 0x8E, 0x00); break;
-                case MsgIcon.Error: glyph = "×"; color = Color.FromRgb(0xC4, 0x30, 0x30); break;
-                default: glyph = "i"; color = Color.FromRgb(0, 102, 204); break;
+                case MsgIcon.Question: shape = Icons.Help; color = Color.FromRgb(0, 102, 204); break;
+                case MsgIcon.Warning: shape = Icons.Warning; color = Color.FromRgb(0xD9, 0x8E, 0x00); break;
+                case MsgIcon.Error: shape = Icons.Error; color = Color.FromRgb(0xC4, 0x30, 0x30); break;
+                default: shape = Icons.Information; color = Color.FromRgb(0, 102, 204); break;
             }
-            return new Border
-            {
-                Width = 32, Height = 32, CornerRadius = new CornerRadius(16), Background = new SolidColorBrush(color),
-                Margin = new Thickness(0, 0, 16, 0), VerticalAlignment = VerticalAlignment.Top,
-                Child = new TextBlock { Text = glyph, Foreground = Brushes.White, FontWeight = FontWeights.Bold, FontSize = 18, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
-            };
+            return new IconView(shape, 40) { Foreground = new SolidColorBrush(color), Margin = new Thickness(0, 0, 16, 0), VerticalAlignment = VerticalAlignment.Top };
         }
     }
 

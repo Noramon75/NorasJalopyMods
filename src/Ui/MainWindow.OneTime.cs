@@ -28,7 +28,7 @@ namespace NorasJalopyMods.App
         {
             var group = new GroupBox("One time actions");
 
-            var reset = Visuals.IconButton(Visuals.GlyphRewind, "Reset story");
+            var reset = Visuals.IconButton(Icons.ResetStory, "Reset story");
             reset.Click += async (s, e) => await ResetStory();
             AddOneTimeAction(group.Body, reset, storyName, null,
                 "The button marks the reset; Apply does it. Then the uncle is back when the game is loaded next, and his story can be played again from home: the save is also put at home in Berlin, as the pause menu's \"save and return home\" does. The diary keeps its stamps. With Port to city the reset comes first, and the story starts again in the chosen town.\n\nThe whole save is backed up in the settings folder (save-backups) before it changes.",
@@ -37,7 +37,7 @@ namespace NorasJalopyMods.App
             portTown.ItemsSource = CityPort.Towns;
             portTown.SelectedIndex = 0;
             AutomationProperties.SetName(portTown, "Town");
-            var port = Visuals.IconButton(Visuals.GlyphLocation, "Port to city");
+            var port = Visuals.IconButton(Icons.Location, "Port to city");
             port.Click += async (s, e) => await PortToCity();
             AddOneTimeAction(group.Body, port, portName, portTown,
                 "The button marks the port to the town in the list; Apply does it. When the game is loaded next, you wake up in that town's motel with the car in front, as after a night there, and the trip goes on away from home. Car, money, inventory, and diary stay; the uncle is there unless his story is over. Needs a save past the uncle's tutorial at home.\n\nThe letters of the towns skipped are not shown on this trip. The uncle's farewell comes in the night in Istanbul after a drive from Malko Tarnovo.\n\nAchievements: the story letters, the shop achievements of a country, and Purist can be earned without the whole trip.\n\nThe whole save is backed up in the settings folder (save-backups) before it changes.",
@@ -55,7 +55,7 @@ namespace NorasJalopyMods.App
             row.Children.Add(button);
             row.Children.Add(name);
             if (list != null) { row.Children.Add(list); }
-            row.Children.Add(Visuals.Sign(Visuals.WarningSign, Visuals.Warning, "Changes your save game. The whole save is backed up in the settings folder (save-backups) first.", false));
+            row.Children.Add(Visuals.Sign(Icons.Warning, Visuals.Warning, "Changes your save game. The whole save is backed up in the settings folder (save-backups) first."));
             row.Children.Add(modTabs.HelpButton(actionName, help));
             inner.Children.Add(row);
             inner.Children.Add(Visuals.Description(description, button.Width + 8));

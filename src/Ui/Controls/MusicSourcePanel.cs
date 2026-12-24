@@ -8,16 +8,16 @@ using Microsoft.Win32;
 namespace NorasJalopyMods.App
 {
     // The music source of Radio plays your own music below its switch: the chosen playlist file or folder, the
-    // icon buttons to choose one (playlist, folder) or to read it again (search), and a status line
+    // icon buttons to choose one (playlist, folder) or to read it again (refresh), and a status line
     // (tracks found, left out). The window reads the source and writes the track list
     // (RadioMusic.Read); this panel only shows and asks.
     internal sealed class MusicSourcePanel : StackPanel
     {
                 readonly TextBlock path = new TextBlock { Width = 420, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, };
         // Icon buttons like those of the tab Game; the tooltips name the actions.
-        readonly Button playlist = Visuals.IconButton(Visuals.GlyphPlaylist, "Choose a playlist");
-        readonly Button folder = Visuals.IconButton(Visuals.GlyphFolder, "Choose a folder");
-        readonly Button reread = Visuals.IconButton(Visuals.GlyphSearch, "Read the source again");
+        readonly Button playlist = Visuals.IconButton(Icons.Playlist, "Choose a playlist");
+        readonly Button folder = Visuals.IconButton(Icons.Folder, "Choose a folder");
+        readonly Button reread = Visuals.IconButton(Icons.Reread, "Read the source again");
         readonly TextBlock status = Visuals.Text("", Visuals.DescriptionFontSize, brush: Visuals.GrayText, margin: new Thickness(0, 2, 3, 0));
         string source;
 
