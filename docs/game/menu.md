@@ -1,6 +1,6 @@
 # Menu
 
-Mods of the game's menus (`src/Game/Menu`): Pre-compile game code, Fix: Oil mix when skipping the tutorial, Fix: Statistics and parts kept by a new game, Fix: Menu entries react only in the middle, Main menu Laika revs, and the mod menu in the options book (no switch) on the title screen, started from the shared hook `src/Game/Shared/Hooks/MenuStart.cs`; Fix: Menu entries react only in the middle, the pause menu layout, and the mod menu in the pause menu (the last two without a switch), started from `src/Game/Shared/Hooks/SceneStart.cs`.
+Mods of the game's menus (`src/Game/Menu`): Pre-compile game code, Fix: Oil mix when skipping the tutorial, Fix: Statistics and parts kept by a new game, Fix: Menu entries react only in the middle, Fix: Monitor choice forgotten, Main menu Laika revs, and the mod menu in the options book (no switch) on the title screen, started from the shared hook `src/Game/Shared/Hooks/MenuStart.cs`; Fix: Menu entries react only in the middle, the pause menu layout, and the mod menu in the pause menu (the last two without a switch), started from `src/Game/Shared/Hooks/SceneStart.cs`.
 
 ## Pre-compile game code
 
@@ -145,3 +145,14 @@ Game behavior behind the mod Fix: Menu entries react only in the middle (`MenuCl
 
 - The entries of the pause menu (`mainMenu.pauseUI`) and of the options and key binding pages (`mainMenu.localisationPickup`) are NGUI `UILabel`s, each with a `BoxCollider` on the same object as its click area. The game only sets the label's text (`Language.Get`); NGUI resizes a collider to the text only when the label's `autoResizeBoxCollider` is set, and the font swap of a language does not. The areas keep the size of the scene, so a text that is longer than it (German "Nach Hause zurückkehren", "Speichern & Beenden", "AUF STANDARD ZURÜCKSETZEN") reacts only on a part.
 - With the fix a component on the `mainMenu` object (`MenuClickAreas`, from `SceneStart`) checks every such label about three times a second and sets the collider to the union of the area the scene gave it and the label's printed size (`UILabel.printedSize`), which hangs on the label's pivot: both ways around a centred pivot, to the right of a left pivot, to the left of a right one; the same for the height. The area never gets smaller than the scene's, and with the switch off the scene's size is restored.
+
+## Fix: Monitor choice forgotten
+
+Source: `src/Game/Menu/FixMonitorChoice.cs`, `src/Game/Menu/FixMonitorChoice.Rules.cs`, `src/Game/Menu/FixMonitorChoice.Patch.cs`, `src/Game/Menu/FixMonitorChoice.Info.cs`.
+
+One of the bundled fixes (Fix > Save, menus, and story), key `MonitorChoiceFix`. Game behavior behind it, derived from the code of game 1.0:
+
+- The video options of the title screen's book offer monitor 1 to 3 (`MainMenuBook.ChangeMonitor`; a monitor that `Display.displays` does not have falls back to 1). Accept (`SaveVideoValues`) saves the index as `newMonitorIndex` and writes it to the engine's setting `UnitySelectMonitor`, which the engine reads when it starts.
+- `MainMenuBook.SetLists`, which runs on every title screen, writes the field `newMonitorIndex` to `UnitySelectMonitor` when the save entry exists, but no code loads the entry into the field. The field is 0, so every title screen sets monitor 1 again, and the options show "1".
+
+With the fix a prefix of `SetLists` loads the entry into the field first (`FixMonitorChoiceRules.Index`), so the game's own code sets and shows the chosen monitor. A monitor that is not connected counts as monitor 1; the save entry stays, so the choice counts again once the monitor is back.

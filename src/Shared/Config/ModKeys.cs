@@ -103,6 +103,7 @@ namespace NorasJalopyMods
         public const string EmptyTankFix = "EmptyTankFix";
         public const string TyreCleaningFix = "TyreCleaningFix";
         public const string MenuClickFix = "MenuClickFix";
+        public const string MonitorChoiceFix = "MonitorChoiceFix";
         public const string UncleHeadFix = "UncleHeadFix";
         public const string UncleCrashFix = "UncleCrashFix";
         public const string UncleStoryFix = "UncleStoryFix";

@@ -165,6 +165,7 @@ namespace NorasJalopyMods.Core
             BigHardUnpaidJackPatch.Patch,
             FixEmptyTankPatch.Patch,
             FixTyreCleaningPatch.Patch,
+            FixMonitorChoicePatch.Patch,
             // Before Fix: Uncle stuck after a crash: both put a prefix on BedLogic.UncleReadyForNextDay,
             // and the later one runs first, so the crash fix's Reset runs before the story fix may skip.
             FixUncleStoryPatch.Patch,
@@ -307,6 +308,7 @@ namespace NorasJalopyMods.Core
             FixEmptyTankPatch.Counts,
             FixTyreCleaningPatch.Counts,
             FixUncleCrashPatch.Counts,
+            FixMonitorChoicePatch.Counts,
             FixUncleStoryPatch.Counts,
             FixReturnHomePatch.Counts,
             QolNewspaperLanguagesPatch.Counts,
