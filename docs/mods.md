@@ -177,7 +177,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | Mod | What it does |
 |---|---|
 | [Laika shops stock all extras](game/laika-dealer.md#laika-shops-stock-all-extras) | all 7 extras in the Laika catalogue instead of 3 |
-| [Extras cannot be bought twice](game/laika-dealer.md#extras-cannot-be-bought-twice) | installed extras and the fitted replacement door are not offered again |
+| [Extras cannot be bought twice](game/laika-dealer.md#extras-cannot-be-bought-twice) | installed extras and the fitted replacement door are not offered again, and a bought extra leaves the shop at once |
 | [Paints and decals: more per shop](game/laika-dealer.md#paints-and-decals-more-per-shop) | 2 paints, 2 pearl paints, and 3 decals in the Laika catalogue instead of 4 offers (the page's maximum) |
 
 ### Loot

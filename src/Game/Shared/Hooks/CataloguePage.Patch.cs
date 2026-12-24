@@ -17,6 +17,8 @@ namespace NorasJalopyMods.Core
             ["Laika.ExtrasGo"] = 1,
             ["Laika.PaintDecalsGo"] = 1,
             ["Laika.ComponentGo"] = 1,
+            ["Laika.SpawnGo"] = 1,
+            ["Laika.AddExtra"] = 1,
         };
 
         internal static void PatchSelect(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
@@ -35,6 +37,17 @@ namespace NorasJalopyMods.Core
             cil.InsertBefore(cfirst, cil.Create(OpCodes.Ldarg_0));
             cil.InsertBefore(cfirst, cil.Create(OpCodes.Call, refs.Get("CataloguePage", "BeforeComponentGo")));
             counts["Laika.ComponentGo"] = 1;
+            counts["Laika.SpawnGo"] = Postfix(module, "EngineComponentsCataloguePage", "SpawnGo", refs.Get("CataloguePage", "AfterSpawnGo"));
+            // "if (QolNoDoubleExtras.Ordered(this, selected)) return;" in AddToShoppingListExtras(int).
+            var add = FindMethodByName(module, "EngineComponentsCataloguePage", "AddToShoppingListExtras");
+            var ail = add.Body.GetILProcessor();
+            var afirst = add.Body.Instructions[0];
+            ail.InsertBefore(afirst, ail.Create(OpCodes.Ldarg_0));
+            ail.InsertBefore(afirst, ail.Create(OpCodes.Ldarg_1));
+            ail.InsertBefore(afirst, ail.Create(OpCodes.Call, refs.Get("QolNoDoubleExtras", "Ordered")));
+            ail.InsertBefore(afirst, ail.Create(OpCodes.Brfalse, afirst));
+            ail.InsertBefore(afirst, ail.Create(OpCodes.Ret));
+            counts["Laika.AddExtra"] = 1;
         }
     }
 }
