@@ -46,7 +46,7 @@ src/
       Speech/     SpeechBubble: the game's speech bubble for the mods' own speakers
       Hooks/      hook targets that serve several mods, each with its .Patch.cs
     Car/ Driving/ Border/ Route/ World/ Loot/ Motel/ Home/ Shops/ LaikaDealer/
-    Decorations/ Items/ Player/ Controls/ Uncle/ Economy/ Menu/ Radio/
+    Decorations/ Items/ Player/ Controls/ Uncle/ Economy/ Menu/ Radio/ Game/
                   one folder per game entity, one file per mod
     Stability/    the game's runtime (Pre-compile game code)
   Console/        debug console (only with -p:DevConsole=true)
@@ -149,6 +149,7 @@ Counts are those of game 1.0; any other count aborts the patch.
 | Route selected automatically (`AutoRoute` = `game`, `forwards`, `both`) at the gates | prefix `QolAutoRoute.Approach(this)` in `CarLogic.Update` ([game/route.md](game/route.md#route-selected-automatically)) | 1 |
 | Time trial (`TimeTrial`), its records pages in the travel book | prefix `if (BigTimeTrial.PageTurn(this)) return;` in `mapPageTurner.Trigger`: a corner click from the stats onwards turns through the records spreads ([game/route.md](game/route.md#time-trial)) | 1 |
 | Mods that start with the title screen: Hard mode (`HardMode`, the reset of the save and the AI traffic lock), Pre-compile game code (`PreCompile`), Main menu Laika revs (`MenuRevving`), and the mod menu in the options book (no switch) | prefix `MenuStart.Attach(this)` in `MainMenuBook.Start`. It starts, in this order and each in its own try/catch (an exception is logged and stops neither the others nor the game's `MainMenuBook.Start`), `BigHardMode.Reset()`, which carries out a pending reset of the save before anything reads it ([game/world.md](game/world.md#hard-mode)), `BigHardMode.LockTraffic(menu)`, which holds the title book's AI traffic density at its maximum in Hard+ ([game/menu.md](game/menu.md#ai-traffic-density-in-hard-mode)), `FixPreCompile.Menu(menu)` ([game/menu.md](game/menu.md#pre-compile-game-code)), `SfxMenuRevving.Attach(menu)` ([game/menu.md](game/menu.md#main-menu-laika-revs)), and `AutoTitleModMenu.Attach(menu)`, which adds "Nora's Mods" to the options book ([game/menu.md](game/menu.md#mod-menu-in-the-options-book)). A new mod that only needs the title screen is added there | 1 |
+| What starts on the language page: Game keeps running in the background (`RunInBackground`) | prefix `LanguagePage.Attach(this)` in `TitleFadeIn.Start`, the scene before the title screen, built like `MenuStart` ([game/game.md](game/game.md#game-keeps-running-in-the-background)) | 1 |
 | Slopes brake less (`SlopeAssist`), Uphill speed kept at about 30 km/h (`MinUphillSpeed`) | in `WheelScriptPC.FixedUpdate`, after `TorqueControle()`: `WheelFixedUpdate.After(this)` ([game/driving.md](game/driving.md)) | 1 |
 | Acceleration boosted (`HighAcceleration`), push by hand | prefix `CheatHighAcceleration.PushPower(this)` in `DragRigidbody.Start` ([game/driving.md](game/driving.md)) | 1 |
 | Fix: Odometer (`OdometerFix`) | in `CarControleScript.CalculateOdometer`, the `add` of `totalDistance + step` becomes `FixOdometer.Add` (sum kept in a double) | 1 |

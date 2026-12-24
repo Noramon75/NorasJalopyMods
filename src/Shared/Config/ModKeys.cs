@@ -56,6 +56,7 @@ namespace NorasJalopyMods
         public const string NoWindowCracks = "NoWindowCracks";
         public const string DurabilityDecimals = "DurabilityDecimals";
         public const string FuelDecimals = "FuelDecimals";
+        public const string RunInBackground = "RunInBackground";
         public const string FuelWeightFix = "FuelWeightFix";
         public const string TutorialOilFix = "TutorialOilFix";
         public const string ItemStateSaveFix = "ItemStateSaveFix";

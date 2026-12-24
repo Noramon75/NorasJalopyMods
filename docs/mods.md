@@ -153,6 +153,12 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | [Car never tips over](game/driving.md#car-never-tips-over) ⚔ | the car never rolls over in a bend: beyond a lean of 5 degrees against the road it leans no further; not together with Tipping reduced in fast bends |
 | [Handbrake does not tip the car](game/driving.md#handbrake-does-not-tip-the-car) | pulling the handbrake at speed no longer tips the car onto its nose: while it stops, it is held level with the road; the stop itself unchanged |
 
+### Game
+
+| Mod | What it does |
+|---|---|
+| [Game keeps running in the background](game/game.md#game-keeps-running-in-the-background) | the game goes on while another window is in front, instead of standing still |
+
 ### Items
 
 | Mod | What it does |

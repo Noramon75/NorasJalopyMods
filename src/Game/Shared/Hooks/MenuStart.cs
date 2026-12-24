@@ -15,6 +15,7 @@ namespace NorasJalopyMods
             Start("hard mode reset", () => BigHardMode.Reset());
             Start("hard mode traffic", () => BigHardMode.LockTraffic(menu));
             Start("pre-compile", () => FixPreCompile.Menu(menu));
+            Start("running in the background", () => QolRunInBackground.Attach());
             Start("menu revving", () => SfxMenuRevving.Attach(menu));
             Start("own radio music", () => SfxRadioMusic.Attach());
             Start("mod menu", () => AutoTitleModMenu.Attach(menu));

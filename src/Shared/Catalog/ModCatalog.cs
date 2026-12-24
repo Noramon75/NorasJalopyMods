@@ -372,6 +372,7 @@ namespace NorasJalopyMods
             QolInfoTextInfo.Info,
             QolWeekdaysInfo.Info,
             QolExtraButtonsInfo.Info,
+            QolRunInBackgroundInfo.Info,
             QolKeepCockpitInfo.Info,
             QolCloseBootAndBonnetInfo.Info,
             QolCloseDoorsInfo.Info,
