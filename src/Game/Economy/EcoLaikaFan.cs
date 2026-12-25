@@ -293,6 +293,7 @@ namespace NorasJalopyMods
             // The sale keeps the input restricted until the reload (or gives it back if it fails).
             releaseAt = -1f;
             LastSale = LaikaFanSale.Sell(Offer);
+            if (!LaikaFanSale.Running) { releaseAt = Time.realtimeSinceStartup + 0.5f; }
             Log(Level.Info, "Laika fan: " + LastSale);
             return LastSale;
         }
@@ -750,7 +751,10 @@ namespace NorasJalopyMods
     internal static class LaikaFanSale
     {
         const float CloseSeconds = 1f;
+        // From the answer to the reload; static, so it outlives the scene and is cleared before that.
         static bool running;
+
+        internal static bool Running { get { return running; } }
 
         internal static string Sell(EcoLaikaFanRules.Offer offer)
         {
@@ -780,9 +784,9 @@ namespace NorasJalopyMods
             float until = Time.realtimeSinceStartup + CloseSeconds + 0.1f;
             while (Time.realtimeSinceStartup < until) { yield return null; }
             string error = Execute(offer, menu);
+            running = false;
             if (error == null) { yield break; }
             // Nothing was reset: the eyes open again.
-            running = false;
             Log(Level.Error, "Laika fan: sale failed: " + error);
             if (menu.topEyeLid != null) { iTween.MoveTo(menu.topEyeLid, iTween.Hash("y", top.y, "time", CloseSeconds, "islocal", true)); }
             if (menu.bottomEyeLid != null) { iTween.MoveTo(menu.bottomEyeLid, iTween.Hash("y", bottom.y, "time", CloseSeconds, "islocal", true)); }
