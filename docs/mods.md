@@ -75,6 +75,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | [Fix: Goods falling behind the shop counter](game/shops.md#fix-goods-falling-behind-the-shop-counter) | an invisible wall along the back of the market counter keeps traded goods on it; the game lets them fall behind it, out of reach |
 | [Fix: Goods stuck on the shelf after the reset lever](game/shops.md#fix-goods-stuck-on-the-shelf-after-the-reset-lever) | goods the shop takes out of your hands, by its reset lever or when your money is short, can be taken from the shelf again |
 | [Fix: Money after quick purchases](game/economy.md#fix-money-after-quick-purchases) | a payment is taken from the wallet at once, so two quick purchases cannot take it below zero; the game does it only after the wallet note has finished moving (0.75 s) |
+| [Fix: Odd digits on notepad and till](game/items.md#fix-odd-digits-on-notepad-and-till) | the notepad, the till, and the price tags show numbers without stray digits, e.g. `0.002` for `0.001999999` and `1.25` for `1.250` |
 | [Fix: Shop cash for bulk sales](game/shops.md#fix-shop-cash-for-bulk-sales) | a shop does not pay more for the larger goods in a basket than the cash it has, as it does for small ones; the game checks only the small goods |
 | [Fix: Shop gate after paying or returning goods](game/shops.md#fix-shop-gate-after-paying-or-returning-goods) | a shop keeps track of the goods you took and have not paid for correctly when you pay for or return the second one first, so its gate opens only when everything is paid |
 

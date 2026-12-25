@@ -1,6 +1,6 @@
 # Items
 
-Mods of the items the player carries and uses (`src/Game/Items`): the repair kits, Durability with decimals, Fuel with decimals, the sponge, Items in the car weigh nothing, Basket collects, Price ratings, Buy and sell value, Fix: Item states in the save, Fix: Basket full after selling, Fix: Oil mix of a refilled petrol can, and Fix: Unpaid oil, petrol, and water usable. Facts are derived from the code and the scene data of game 1.0.
+Mods of the items the player carries and uses (`src/Game/Items`): the repair kits, Durability with decimals, Fuel with decimals, the sponge, Items in the car weigh nothing, Basket collects, Price ratings, Buy and sell value, Fix: Item states in the save, Fix: Odd digits on notepad and till, Fix: Basket full after selling, Fix: Oil mix of a refilled petrol can, and Fix: Unpaid oil, petrol, and water usable. Facts are derived from the code and the scene data of game 1.0.
 
 ## Repair kits: Repair kit is never used up, Repair kit restores fully, Tyre repair kit is never used up, Tyre repair kit always repairs, Repaired parts gain value
 
@@ -216,6 +216,17 @@ Game behavior behind the mod Fix: Unpaid oil, petrol, and water usable (`UnpaidI
 - `RepairKit.Action` returns at once for an unpaid kit. `OilBottle.Action`, `PortableFuel.Action` (pouring a can into the tank), and `WaterBottleLogic.Action` do not check the flag: an unpaid bottle or can can be emptied into the car and then be put back on the shelf, and the oil, petrol, or water stays in the car for free. Filling a can at a pump (`RefuelLogic`) is another path: the litres are billed.
 - The three `Action` methods are UnityScript coroutine starters: the method itself only returns the enumerator Unity runs, and the item's pose, `isInAction`, and parent change inside that enumerator. The game's own refusal (a full tank) therefore runs after the item has moved and calls `UnAction`.
 - With the fix, `FixUnpaidItems.Refuse` is a prefix of the three methods that returns an empty enumerator for an unpaid item (the original is not run), so the item stays in the hand untouched; a paid item gets `null` and runs the original. A refused use shows the note "Pay for it first." at the top of the screen, also without mod messages (`HelperUnpaidTool.Note`, at most once in 3 seconds, `HelperUnpaidToolRules.ShowsNote`). While the fix is on, the game's own refusal of an unpaid repair kit shows the same note (`RepairKitSites.Inspect`, prefix of `RepairKit.Action`, for an unpaid kit that is not busy). The crowbar and the jack are covered by two parts of Hard+, [Unpaid crowbar unusable and Unpaid jack unusable](#unpaid-crowbar-unusable-and-unpaid-jack-unusable).
+
+## Fix: Odd digits on notepad and till
+
+Source: `src/Game/Items/FixOddDigits.cs`, `src/Game/Items/FixOddDigits.Rules.cs`, `src/Game/Items/FixOddDigits.Patch.cs`.
+
+Game behavior behind the mod Fix: Odd digits on notepad and till (`OddDigitsFix`), from the code of game 1.0.
+
+- The notepad of a part (`DragRigidbody.SetEngineCompUI1` to `5`) prints the difference to the fitted part with a bare `float.ToString()`, so the binary remainder of the subtraction shows. The fitted part's value is lowered or raised by its condition (`CarPerformance`), so a worn part differs from an equal one: an ignition coil of 0.01 l at 80 % shows `+ 0.001999999`.
+- The till (`Shop.visualPrice`) and the price tags (`ObjectPickup.SetPriceTag`) append `0` to a broken value and `.00` to a whole one, which fits values with one decimal only: 1.25 reads `1.250`, a cup sold for 0.05 reads `-0.050`. The petrol pump always appends `.00`, so with goods on the counter the till reads `6.3.00`.
+- With the fix the notepad's numbers have at most four decimals without trailing zeros (`FixOddDigitsRules.Number`; every real part value keeps its digits), and prices have two decimals (`FixOddDigitsRules.Price`), written like the till's own `00.00` with a leading zero below 10 and a point. Only the texts change, no value and no price.
+- Price ratings, Durability with decimals, and Fuel with decimals write their own texts; this fix takes the `ToString()` calls they leave. The pump's text goes through `EcoFuelPrice.TillText`, which uses the fix's text while Fuel price by economy is off.
 
 ## Unpaid crowbar unusable and Unpaid jack unusable
 

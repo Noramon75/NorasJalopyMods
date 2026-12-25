@@ -90,7 +90,7 @@ namespace NorasJalopyMods
                 }
                 catch (Exception e) { Log(Level.Error, "Fuel price: till text: " + e.Message); }
             }
-            text.text = gameText;
+            text.text = FixOddDigits.PriceText(gameText);
         }
 
         // The money in "fuelWatcher == (float)totalWealth", the test that stops the pump: the
