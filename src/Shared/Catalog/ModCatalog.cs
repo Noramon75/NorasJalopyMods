@@ -393,6 +393,7 @@ namespace NorasJalopyMods
             QolDoorNeverSticksInfo.Info,
             QolNoWindowCracksInfo.Info,
             QolJackOnBricksInfo.Info,
+            QolPushTurnedInfo.Info,
             QolDurabilityDecimalsInfo.Info,
             QolFuelDecimalsInfo.Info,
             QolRefillPetrolInfo.Info,

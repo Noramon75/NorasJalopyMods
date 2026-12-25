@@ -127,6 +127,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | [Horn never breaks](game/car.md#horn-never-breaks) 🏆 | the horn sounds as long as it is held and never burns out (red trophy: Hear me Roar) |
 | [Key inserted when getting in](game/car.md#key-inserted-when-getting-in) | sitting down in the driver's seat puts the key into the ignition, without starting the engine |
 | [Jack lowers without a tyre](game/car.md#jack-lowers-without-a-tyre) | the jack can be lowered while a tyre of the raised side is off; the car then rests on bricks under the empty hub until the tyre is back |
+| [Car can be pushed with the wheels turned](game/car.md#car-can-be-pushed-with-the-wheels-turned) | the car can be pushed at the steering wheel round a corner, forwards and backwards; pushing backwards is as strong as forwards |
 | [Cockpit settings are saved](game/car.md#cockpit-settings-are-saved) | the windows, the wing mirror, the rear-view mirror, and both sun visors stay as you left them over night |
 | [Laika driver](game/car.md#laika-driver) | a Laika driver sits in the driver's seat while you sit in the car (or only in the view from behind the car), hands in his lap and on the steering wheel while driving |
 | [Odometer count improved](game/car.md#odometer-count-improved) | a route adds about its map distance to the odometer |

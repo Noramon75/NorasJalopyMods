@@ -26,7 +26,7 @@ namespace NorasJalopyMods
             ModKeys.LaikaBerlin, ModKeys.SuperCleaner, ModKeys.SpongeUnlimited,
             ModKeys.NoCarParticles, ModKeys.RemoveBackSeatBundle, ModKeys.CentredRouteMarks,
             ModKeys.DurabilityDecimals, ModKeys.FuelDecimals, ModKeys.RefillPetrol, ModKeys.RefillWater, ModKeys.SilentAlarmClock, ModKeys.MenuRevving, ModKeys.RadioMusic, ModKeys.RadioUncle, ModKeys.RadioKeyOff, ModKeys.KeepCockpit, ModKeys.MotelNeighbours,
-            ModKeys.JackOnBricks, ModKeys.AutobahnTraffic, ModKeys.StuckTraffic,
+            ModKeys.JackOnBricks, ModKeys.PushTurned, ModKeys.AutobahnTraffic, ModKeys.StuckTraffic,
         };
 
         // Allowed in Hard only: helpers that Hard+ takes away.
