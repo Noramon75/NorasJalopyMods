@@ -3,10 +3,10 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Draws the markers above crates and wrecks after the player camera's image
+    // Draws the markers above crates, wrecks, and town buildings after the player camera's image
     // effects. The game's fog (GlobalFog) is laid over the finished picture by the distance of what
     // stands behind a marker, since a text writes no depth: against the night sky it would turn a
-    // marker almost black. The markers therefore have a layer of their own, which the player camera
+    // letter almost black. The markers therefore have a layer of their own, which the player camera
     // leaves out and this camera alone draws on top of its picture.
     public class MarkerCamera : MonoBehaviour
     {

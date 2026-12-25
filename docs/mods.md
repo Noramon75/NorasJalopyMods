@@ -247,6 +247,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | Mod | What it does |
 |---|---|
 | [Door icons](game/world.md#door-icons) | an exit sign marks every door that can be opened |
+| [Town markers](game/world.md#town-markers) | letters mark the motel (H), the Laika dealer (L), and the shop (S) of the town you are in until you are within 15 m |
 | [World info](game/world.md#world-info) | region (and the town you are in), economy level, and the current route (length, road, petrol stations, scrapyards, crates, wrecks) at the top left, above the debug messages |
 | [Weekdays](game/world.md#weekdays) | the weekday with the day, such as "Monday (Day 1)", at the top right and in the travel book; day 1 is a Monday |
 

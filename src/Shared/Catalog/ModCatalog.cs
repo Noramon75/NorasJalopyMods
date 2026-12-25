@@ -368,6 +368,7 @@ namespace NorasJalopyMods
             QolPriceInfoInfo.Infos[0],
             QolPriceInfoInfo.Infos[1],
             QolDoorIconsInfo.Info,
+            QolTownMarkersInfo.Info,
             QolLootMarkersInfo.Info,
             QolInfoTextInfo.Info,
             QolWeekdaysInfo.Info,

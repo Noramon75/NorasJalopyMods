@@ -10,6 +10,7 @@ namespace NorasJalopyMods
         public const string PriceInfo = "PriceInfo";
         public const string PriceBothValues = "PriceBothValues";
         public const string DoorIcons = "DoorIcons";
+        public const string TownMarkers = "TownMarkers";
         public const string LootMarkers = "LootMarkers";
         public const string ExtraButtons = "ExtraButtons";
 

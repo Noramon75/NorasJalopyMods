@@ -112,6 +112,18 @@ Shows the game's animated exit sign (the running-man sign above the car door whe
 - The sign is the sprite object `DoorExitLogic.spriteTarget` of the car's exit trigger (`DoorExit`), animated by `DoorExitLogic` with `sprites` and `spriteTimerCheck`. `DoorExit` is inactive most of the time, so the template is searched with `Resources.FindObjectsOfTypeAll` (at most every 2 s until found).
 - Each icon is a clone named `JalopyModDoorIcon`, a child of its door, so it disappears with the building. It copies the sign's orientation trick (`LookAt` with down as up, negative y scale) and compensates the door's scale.
 
+## Town markers
+
+Source: `src/Game/World/QolTownMarkers.cs`, `src/Game/World/QolTownMarkers.Rules.cs`, `src/Game/World/QolTownMarkers.Info.cs`, `src/Game/World/QolTownMarkers.Patch.cs`.
+
+Game behavior behind the mod Town markers (`TownMarkers`), from the code of game 1.0.
+
+- A town (`Hub_CitySpawn`) is spawned with the leg that leads to it. `Hub_CitySpawn.Start` puts the Laika dealer, the market, and the motel on random building places (`Hub_BuildingSpawn`) and keeps the choice for later visits.
+- `QolTownMarkers.Town` (postfix of `Start`) adds a `TownMarkers` component to the town. While the player is in the town's area (`QolInfoText.TownArea`, the one World info uses) it shows a letter with an arrow above the roof: H above the motel (`MotelLogic`), L above the Laika dealer (`LaikaBuilding`), S above the market and its petrol station (`Shop`).
+- The markers are drawn like [Crate and wreck markers](loot.md#crate-and-wreck-markers), by the same `MarkerCamera`: through everything in front of them and untouched by the fog, at about the same size on the screen, but without fading. Outside the town they are hidden.
+- A marker is there to find the building: it is hidden while the player is less than 15 m from the building's outline (`QolTownMarkersRules.Shown`, 2.5 game units per metre, height ignored) and comes back farther away. The outline is the bounding box of the building's meshes within 40 units of its middle (a building place is 60 units wide): its particle systems lie at the world's origin until they play, and the shop's sale sign hangs on a rope and may swing far off.
+- A night in the motel moves the town to the world's origin; the area is measured again then, and the markers are children of their buildings. Berlin is not such a town and has no markers.
+
 ## Doors open without a key
 
 Source: `src/Game/World/CheatOpenDoors.cs`, `src/Game/World/CheatOpenDoors.Patch.cs`.
