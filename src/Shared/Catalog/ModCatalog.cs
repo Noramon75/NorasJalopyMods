@@ -435,6 +435,7 @@ namespace NorasJalopyMods
             FixEconomyState6Info.Info,
             FixBannedGoodsInfo.Info,
             FixMotelSignInfo.Info,
+            FixMorningNewspaperInfo.Info,
             FixUnpaidItemsInfo.Info,
             FixEmptyTankInfo.Info,
             FixTyreCleaningInfo.Info,

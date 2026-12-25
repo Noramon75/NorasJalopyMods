@@ -1,6 +1,6 @@
 # Motel
 
-Mods of the motel (`src/Game/Motel`): Motel room, Motel prices stable per town, Newspaper in every language, Fix: Motel sign in the wrong language, and Motel guests give money ("???" acts at the motel doors too; it is in [world.md](world.md)). Facts are derived from the code and the scene data of game 1.0.
+Mods of the motel (`src/Game/Motel`): Motel room, Motel prices stable per town, Newspaper in every language, Fix: Motel sign in the wrong language, Fix: No newspaper in the morning, and Motel guests give money ("???" acts at the motel doors too; it is in [world.md](world.md)). Facts are derived from the code and the scene data of game 1.0.
 
 ## The motel in the game
 
@@ -45,6 +45,17 @@ Source: `src/Game/Motel/FixMotelSign.cs`, `src/Game/Motel/FixMotelSign.Patch.cs`
 - The sign's font lacks some letters of these texts (the "ć" of Dubrovnik's "noćenju", shown as the font's missing-glyph mark in the game); a letter the font (`TextMeshProFont.characterDictionary`) lacks is written as its base letter when the font has that one.
 - It acts when the game builds a town, so a motel already standing keeps its sign until the town is built again.
 - With debug messages on, the line starts with `Fix: Motel sign in the wrong language:`.
+
+## Fix: No newspaper in the morning
+
+Source: `src/Game/Motel/FixMorningNewspaper.cs`, `src/Game/Motel/FixMorningNewspaper.Patch.cs`.
+
+Game behavior behind the mod Fix: No newspaper in the morning (`MorningNewspaperFix`), from the code of game 1.0.
+
+- While the player sleeps, `BedLogic.Trigger` moves the town to the world's origin and takes the car, the player, and everything that belongs to the town along. A dropped item belongs to nothing (`ObjectPickup.ThrowLogic` clears its parent) and stays at the old place, so a newspaper read and dropped in the evening is gone in the morning.
+- `Newspaper.Start` sets the headline once, 2.5 s after the newspaper appears, with separate texts for the morning (`EconomyState1_FromStart` and its siblings). An untouched newspaper therefore keeps the evening's headline overnight.
+- With the fix, `FixMorningNewspaper.Appears` keeps an inactive copy of every new motel newspaper at its place, as a part of the motel. When the player opens the eyes (`mainMenu.WakeUpGeneric` in `BedLogic.Trigger`) the copy becomes the new newspaper, and an old one still at its place is removed. A newspaper in the hands, the boot, or a storage stays there.
+- Only the newspaper is renewed; other items left on the ground overnight stay behind as in the game. Outside English the newspaper exists only with Newspaper in every language or Hard mode.
 
 ## Motel guests give money
 
