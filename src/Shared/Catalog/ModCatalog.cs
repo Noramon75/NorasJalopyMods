@@ -395,6 +395,8 @@ namespace NorasJalopyMods
             QolJackOnBricksInfo.Info,
             QolDurabilityDecimalsInfo.Info,
             QolFuelDecimalsInfo.Info,
+            QolRefillPetrolInfo.Info,
+            QolRefillWaterInfo.Info,
             FixFuelWeightInfo.Info,
             FixTutorialOilInfo.Info,
             FixItemStateSaveInfo.Info,

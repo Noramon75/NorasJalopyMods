@@ -86,6 +86,7 @@ namespace NorasJalopyMods
                 case "aim": return a.Length > 2 ? Aim(string.Join(" ", a, 2, a.Length - 2)) : DevHelp.Usage("player aim");
                 case "click": return a.Length > 2 ? ClickArgs(Shift(a)) : DevHelp.Usage("player click");
                 case "use": return DevCar.Use(Shift(a));
+                case "pour": return Pour(a.Length > 2 ? a[2] : "1", a.Length > 3 ? string.Join(" ", a, 3, a.Length - 3) : null);
                 case "sleep": return Sleep();
                 case "drop": return DropAll();
                 default: return DevHelp.Usage("player");
@@ -919,9 +920,63 @@ namespace NorasJalopyMods
         // only a short way. Then the player's
         // yaw (its MouseLook turns the player) and the camera's pitch, which the camera's MouseLook
         // rebuilds every frame from its private rotationY, so that field is set too.
+        // The click of Refill petrol and Refill water on what the crosshair is on, or on the object named
+        // like the text (aimed at in the same frame, so a moving mouse cannot turn the view away), n times.
+        static string Pour(string times, string name)
+        {
+            int n;
+            Camera cam = Camera.main;
+            DragRigidbody hands = PlayerHands.Get();
+            if (!int.TryParse(times, out n) || n < 1) { return DevHelp.Usage("player pour"); }
+            if (cam == null || hands == null || hands.isHolding1 == null) { return "nothing in the hand"; }
+            string aimed = name == null ? "" : Aim(name) + "; ";
+            Ray ray = new Ray(cam.transform.position, cam.transform.forward);
+            RaycastHit hit;
+            if (!Physics.Raycast(ray, out hit, hands.maxRayDistance, hands.myLayerMask)) { return aimed + "nothing in the crosshair"; }
+            GameObject target = hit.collider.gameObject;
+            string before = Content(hands.isHolding1) + " -> " + Content(target);
+            int poured = 0;
+            while (poured < n && !HandClick.Raycast(ray, out hit, hands.maxRayDistance, hands.myLayerMask)) { poured++; }
+            string answer = aimed + "poured " + poured + " of " + n + ": " + before + "; now " + Content(hands.isHolding1) + " -> " + Content(target);
+            return poured > 0 ? answer : answer + "; hands busy " + hands.pickingUp + ", held by " + hands.isHolding1.transform.parent + ", paid " + Paid(hands.isHolding1) + " -> " + Paid(target);
+        }
+
+        // The held item go is a part of (its mesh, its lid), else go itself.
+        static GameObject HeldRoot(DragRigidbody hands, GameObject go)
+        {
+            foreach (GameObject held in new[] { hands.isHolding1, hands.isHolding2, hands.isHolding3 })
+            {
+                if (held != null && go.transform.IsChildOf(held.transform)) { return held; }
+            }
+            return go;
+        }
+
+        static string Paid(GameObject item)
+        {
+            ObjectPickup pickup = item.GetComponent(typeof(ObjectPickup)) as ObjectPickup;
+            EngineComponent part = item.GetComponent(typeof(EngineComponent)) as EngineComponent;
+            return pickup == null ? "no pickup" : pickup.isPurchased + (part != null && part.totalFuelAmount > 0f && part.fuelLid == null ? " (no fuel lid)" : "");
+        }
+
+        static string Content(GameObject item)
+        {
+            PortableFuel can = item.GetComponent(typeof(PortableFuel)) as PortableFuel;
+            WaterBottleLogic bottle = item.GetComponent(typeof(WaterBottleLogic)) as WaterBottleLogic;
+            EngineComponent part = item.GetComponent(typeof(EngineComponent)) as EngineComponent;
+            string text = can != null ? can.fuelLevel + " l, mix " + can.fuelMix
+                : bottle != null ? bottle.waterLevel + "/3" + (bottle.isDirty ? ", dirty" : "")
+                : part != null && part.totalFuelAmount > 0f ? part.currentFuelAmount.ToString("0.00") + "/" + part.totalFuelAmount.ToString("0.00") + " l, mix " + part.fuelMix
+                : part != null && part.totalWaterCharges > 0 ? part.currentWaterCharges + "/" + part.totalWaterCharges + " units" : "nothing to pour";
+            return item.name + " (" + text + ")";
+        }
+
         static string Aim(string text)
         {
-            GameObject target = Named(text, 1);
+            // Not what the hands hold: with a can in the hand "GasCan" means the one on the ground.
+            DragRigidbody hands = PlayerHands.Get();
+            int n = 1;
+            GameObject target = Named(text, n);
+            while (target != null && hands != null && PlayerHands.Holds(hands, HeldRoot(hands, target))) { target = Named(text, ++n); }
             if (target == null) { return "no object named like " + text; }
             Camera cam = Camera.main;
             if (cam == null || cam.transform.parent == null) { return "no player camera"; }
@@ -931,7 +986,18 @@ namespace NorasJalopyMods
             Vector3 dir = point - cam.transform.position;
             Vector3 flat = new Vector3(dir.x, 0f, dir.z);
             if (flat.sqrMagnitude < 1e-6f) { return "the object is straight above or below the camera"; }
-            if (flat.magnitude > AimDistance && target.rigidbody != null)
+            // A loose item comes closer; to a part in the car the player steps up.
+            ObjectPickup part = target.GetComponent(typeof(ObjectPickup)) as ObjectPickup;
+            if (part != null && part.isInEngine)
+            {
+                if (flat.magnitude > PartDistance)
+                {
+                    player.position += flat.normalized * (flat.magnitude - PartDistance);
+                    dir = point - cam.transform.position;
+                    flat = new Vector3(dir.x, 0f, dir.z);
+                }
+            }
+            else if (flat.magnitude > AimDistance && target.rigidbody != null)
             {
                 Vector3 step = flat.normalized * AimDistance - flat;
                 Move(target.transform, target.rigidbody, target.transform.position + step);
@@ -953,6 +1019,8 @@ namespace NorasJalopyMods
         }
 
         const float AimDistance = 1.5f;
+        // Within the click's reach (4.25 units), outside the car.
+        const float PartDistance = 3f;
 
         static GameObject Named(string text, int n)
         {

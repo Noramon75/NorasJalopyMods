@@ -184,6 +184,8 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | [Buy and sell value](game/items.md#buy-and-sell-value) | the notepad of a trade good shows buy and sell value side by side, a car part or tyre both on two lines, also in a shop |
 | [Durability with decimals](game/items.md#durability-with-decimals) | the notepad shows the condition of a car part or tyre with one decimal, e.g. `Condition : 73.4/100`, and a repair kit's remaining budget as `remaining: 2.4` |
 | [Fuel with decimals](game/items.md#fuel-with-decimals) | the notepad and the Laika catalogue show the litres in a fuel tank with one decimal, e.g. `0.4 / 10`; the game shows 0 below half a litre although the car still runs |
+| [Refill petrol from a loose tank](game/items.md#refill-petrol-from-a-loose-tank) | with a loose fuel tank in the hand, a click on the tank in the car pours the petrol over, a litre at a time |
+| [Refill water from a loose tank](game/items.md#refill-water-from-a-loose-tank) | with a loose water tank in the hand, a click on the water tank in the car pours the water over, a third of a bottle at a time |
 | [Price ratings](game/items.md#price-ratings) | a price rating and the average price for trade goods in the inspector notepad, e.g. `7.30 |   Ø13.75 ⋙` under `Buy:` |
 | [Repaired parts gain value](game/items.md#repair-kits-repair-kit-is-never-used-up-repair-kit-restores-fully-tyre-repair-kit-is-never-used-up-tyre-repair-kit-always-repairs-repaired-parts-gain-value) | a repaired part's sell value follows its new condition |
 

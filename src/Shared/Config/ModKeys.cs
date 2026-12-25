@@ -58,6 +58,8 @@ namespace NorasJalopyMods
         public const string NoWindowCracks = "NoWindowCracks";
         public const string DurabilityDecimals = "DurabilityDecimals";
         public const string FuelDecimals = "FuelDecimals";
+        public const string RefillPetrol = "RefillPetrol";
+        public const string RefillWater = "RefillWater";
         public const string RunInBackground = "RunInBackground";
         public const string AutoLanguage = "AutoLanguage";
         public const string NoMinimize = "NoMinimize";

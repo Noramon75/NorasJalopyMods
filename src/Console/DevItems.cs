@@ -112,6 +112,9 @@ namespace NorasJalopyMods
             if (pickup == null) { UnityEngine.Object.Destroy(go); return null; }
             lastGiven = pickup;
             pickup.isPurchased = true;
+            // The prefab found for a car part can be the one fitted in the car.
+            pickup.isInEngine = false;
+            pickup.placedAt = null;
             pickup.forceCollision = true;
             foreach (Collider c in go.GetComponents<Collider>()) { c.isTrigger = false; c.enabled = true; }
             if (go.rigidbody == null) { go.AddComponent(typeof(Rigidbody)); }

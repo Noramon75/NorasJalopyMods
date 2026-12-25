@@ -1,6 +1,6 @@
 # Items
 
-Mods of the items the player carries and uses (`src/Game/Items`): the repair kits, Durability with decimals, Fuel with decimals, the sponge, Items in the car weigh nothing, Basket collects, Price ratings, Buy and sell value, Fix: Item states in the save, Fix: Odd digits on notepad and till, Fix: Basket full after selling, Fix: Oil mix of a refilled petrol can, and Fix: Unpaid oil, petrol, and water usable. Facts are derived from the code and the scene data of game 1.0.
+Mods of the items the player carries and uses (`src/Game/Items`): the repair kits, Durability with decimals, Fuel with decimals, Refill petrol from a loose tank, Refill water from a loose tank, the sponge, Items in the car weigh nothing, Basket collects, Price ratings, Buy and sell value, Fix: Item states in the save, Fix: Odd digits on notepad and till, Fix: Basket full after selling, Fix: Oil mix of a refilled petrol can, and Fix: Unpaid oil, petrol, and water usable. Facts are derived from the code and the scene data of game 1.0.
 
 ## Repair kits: Repair kit is never used up, Repair kit restores fully, Tyre repair kit is never used up, Tyre repair kit always repairs, Repaired parts gain value
 
@@ -34,6 +34,27 @@ Source: `src/Game/Items/QolFuelDecimals.cs` with its `.Info.cs`, `.Rules.cs`, an
 - The game prints a fuel tank's litres rounded to a whole number (`Mathf.Round(EngineComponent.currentFuelAmount)`), so below 0.5 litres the notepad reads 0 while the car still runs; the engine stops only at an empty tank (`IgnitionLogic`). The places are the notepad's five value columns (`DragRigidbody.SetEngineCompUI1` to `SetEngineCompUI5`: "x / y", and for a tank that is not fitted the difference to the fitted one) and the tank page of the Laika catalogue (`MagazineComponentRelay.FuelTankSelected`). The cockpit has a needle, no number.
 - With the mod (`FuelDecimals`, QoL > Items) the rounding is left out and the litres are printed with one decimal (`QolFuelDecimalsRules.Litres`): at least 0.1 while there is any fuel, and a plain 0 for an empty tank. The capacity stays as the game prints it.
 - Petrol cans hold whole litres (`PortableFuel.fuelLevel` is an int) and are not changed.
+
+## Refill petrol from a loose tank
+
+Source: `src/Game/Items/QolRefillPetrol.cs` with its `.Info.cs` and `.Rules.cs` files, `src/Game/Items/HelperRefill.cs`; the shared hook is `src/Game/Shared/Hooks/HandClick.cs`.
+
+QoL > Items, key `RefillPetrol`. Game behavior behind the mod, from the code of game 1.0.
+
+- The game fills the fitted fuel tank (`EngineComponent` with `totalFuelAmount`) from a petrol can (`PortableFuel.Action`), a litre per click and on while the button is held. A loose tank in the hand can only be fitted, so the petrol in it is out of reach while another tank is in the car.
+- With the mod the raycast of the click in `DragRigidbody.Update` goes through `HandClick.Raycast`. With a paid loose tank in hand 1 and the fitted tank clicked, a litre moves and the click ends there; the last portion is what is left or still fits (`QolRefillPetrolRules.Portion`). Otherwise the click stays the game's. `RefillPouring` repeats the portion every 0.6 s while the button is held, the tank stays in hand 1, and the car stays in reach.
+- The filler and the lid are children of the tank with colliders of their own; a click on them counts as one on the tank.
+- Oil mix: the fitted tank takes the litre through the game's own messages (`FuelSupplyRelay.PortableFuelActionNoOil` to `RichOil`), so its mix changes as with a can.
+
+## Refill water from a loose tank
+
+Source: `src/Game/Items/QolRefillWater.cs` with its `.Info.cs` and `.Rules.cs` files, `src/Game/Items/HelperRefill.cs`; the shared hook is `src/Game/Shared/Hooks/HandClick.cs`.
+
+QoL > Items, key `RefillWater`. Game behavior behind the mod, from the code of game 1.0.
+
+- The game fills the fitted water tank (`EngineComponent` with `totalWaterCharges`) from a water bottle, one of its three levels per click, which is four units of the tank (`WaterSupplyRelay.Action`). A loose water tank in the hand can only be fitted.
+- With the mod a loose tank in the hand pours four units into the fitted one, with the same click and repeat as Refill petrol; the last portion is what is left or still fits (`QolRefillWaterRules.Portion`).
+- The fitted tank takes the water through the game's own `EngineComponent.Action`, which opens the lid and updates the dashboard's warning.
 
 ## Sponge never gets dry, Sponge cleans with one wipe
 
