@@ -444,6 +444,7 @@ namespace NorasJalopyMods
             FixUncleHeadInfo.Info,
             FixUncleCrashInfo.Info,
             FixUncleStoryInfo.Info,
+            FixUncleShopStopInfo.Info,
             FixReturnHomeInfo.Info,
             FixBorderFineSpeechInfo.Info,
             FixBorderEverySlotInfo.Info,

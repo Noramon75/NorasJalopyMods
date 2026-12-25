@@ -1,6 +1,6 @@
 # Uncle
 
-Mods of the uncle (`src/Game/Uncle`): Uncle rides along, Fix: Uncle back at home after the story, Fix: Uncle keeps looking at the player while driving, Fix: Uncle stuck after a crash, Fix: Uncle's story skipped by leaving him. Facts are derived from the code and the scene data of game 1.0.
+Mods of the uncle (`src/Game/Uncle`): Uncle rides along, Fix: Uncle back at home after the story, Fix: Uncle keeps looking at the player while driving, Fix: Uncle gets out at the shop, Fix: Uncle stuck after a crash, Fix: Uncle's story skipped by leaving him. Facts are derived from the code and the scene data of game 1.0.
 
 ## Uncle rides along
 
@@ -64,6 +64,18 @@ With the fix:
 - `FixUncleCrash.Route` is a prefix of `UncleLogic.DialogueCheck`. While `interruptConvoItem` is set it sets `canSpeak` false (the calling story coroutine then ends, as it does when the uncle is busy), puts the pending route line (`dialogueChecker`) at the front of `textQueue`, and refuses; `ResumeTalkingFromList` starts it when the collision line is over.
 - `UncleCrashWatch` (a component on the RouteGenerator, started by `SceneStart`) gives up an interrupting line that never speaks: when `interruptConvoItem` or `interruptChecker` is set and no speech bubble shows (`Director.dialogueBubble` inactive) for 2 seconds and 10 frames (`FixUncleCrashRules.Stuck`), it stops `InterruptCheck` and `InterruptSpeech`, clears both strings, and starts `ResumeTalkingFromList`, so the queued lines go on, among them `CarStoppedAtMotel`, which makes him get out at the motel. The bubble object is active while any line is spoken, also with the dialogs hidden; a line that waits for its click keeps it.
 - `FixUncleCrash.Reset` is a prefix of `BedLogic.UncleReadyForNextDay`, so it clears the state before the game seats him and starts the day's first speech: it stops the speech coroutines (`InterruptCheck`, `InterruptSpeech`, `DialogueCheck`, `DialogueSpeech`, `ResumeTalkingFromList`, `ClearDialogue`), clears the flags and strings listed above, `textQueue`, and `speechStack`, releases `inputRestrict`, stops the typing (`DialogueStuffs.StopTypeText`), clears the label, and hides the bubble (`Director.BubbleOff`).
+
+## Fix: Uncle gets out at the shop
+
+Source: `src/Game/Uncle/FixUncleShopStop.cs`, `src/Game/Uncle/FixUncleShopStop.Rules.cs`, `src/Game/Uncle/FixUncleShopStop.Patch.cs`.
+
+Game behavior behind the mod Fix: Uncle gets out at the shop (`UncleShopStopFix`), from the code of game 1.0.
+
+- Every stop of the car (handbrake, ignition off, a click on the steering wheel, the end of pushing) calls `UncleLogic.HandBrakeCarStopped`. Within `motelDistanceCheck` (80 units) of the motel it starts `CarStoppedAtMotel`, and the uncle gets out and walks to the lobby. In most towns that reaches into a shop's yard.
+- Outside the motel's parking trigger (`MotelLogic.carParked`) he first asks to park at the motel (`NotParkedAtMotel`). `hasToldPlayerToParkAtMotel` remembers that until the game is restarted, so afterwards every stop in reach makes him get out.
+- The path nodes stand at the motel only. From a shop he walks straight to the nearest one (`AIFollow`), into the shop's gate or fence, and tries for ever. He misses the motel of that town; in Istanbul that is the end of his story.
+- With the fix he gets out only while the car is on the motel's plot or the street in front of it (`FixUncleShopStopRules.AtMotel`, measured from the parking trigger), and asks once per town. When he does not get on for 6 s on his way, `UncleWalkWatch` puts him on the next node of his path.
+- A stop at a shop no longer counts as an arrival at the motel for Fix: Uncle's story skipped by leaving him, because `CarStoppedAtMotel` does not run.
 
 ## Fix: Uncle's story skipped by leaving him
 

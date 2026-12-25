@@ -180,6 +180,7 @@ namespace NorasJalopyMods.Core
             FixReturnedGoodsPatch.Patch,
             FixOddDigitsPatch.Patch,
             FixMorningNewspaperPatch.Patch,
+            FixUncleShopStopPatch.Patch,
         };
 
         // Expected number of sites per count key in game 1.0; any other count aborts the patch.
@@ -324,6 +325,7 @@ namespace NorasJalopyMods.Core
             FixReturnedGoodsPatch.Counts,
             FixOddDigitsPatch.Counts,
             FixMorningNewspaperPatch.Counts,
+            FixUncleShopStopPatch.Counts,
             QolJackOnBricksPatch.Counts);
 
         static Dictionary<string, int> Collect(params Dictionary<string, int>[] parts)
