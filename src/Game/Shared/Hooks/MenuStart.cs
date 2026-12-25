@@ -20,6 +20,7 @@ namespace NorasJalopyMods
             Start("menu revving", () => SfxMenuRevving.Attach(menu));
             Start("own radio music", () => SfxRadioMusic.Attach());
             Start("mod menu", () => AutoTitleModMenu.Attach(menu));
+            Start("performance display", () => AutoStats.Attach());
 #if DEV_CONSOLE
             Start("dev console", () => DevConsole.Attach());
             Start("dev auto start", () => DevAutoStart.Menu(menu));

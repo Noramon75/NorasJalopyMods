@@ -25,3 +25,17 @@ Source: `src/Game/Game/QolNoMinimize.cs`, `src/Game/Game/QolNoMinimize.Rules.cs`
 - The engine's full screen window lies above all others, so on refusing the mod also takes it out of that layer and puts it behind the window in front (above the desktop); otherwise it would cover that window on the same monitor.
 - A window without a border over the whole monitor is no way around the minimising: the engine gives its window the border back at every change of its size.
 - The game stands still while it is not in front unless [Game keeps running in the background](#game-keeps-running-in-the-background) is on; the two are independent.
+
+## Performance display
+
+Source: `src/Game/Game/AutoStats.cs`, `src/Game/Game/AutoStats.Rules.cs` (no switch and no patch site of its own).
+
+F9 switches a display at the top right through its levels, also in the main menu: the first press shows the versions and the frame rate, the second everything, the third hides it.
+
+- Refreshed every 0.1 s, one value per line, at 1.5 times the default label font. A section without entries, such as Places in the main menu, is left out.
+- Level 1: game and mod version; frame rate, mean frame time, and the slowest frame of the last second, in real time.
+- Level 2 adds:
+  - Memory: the managed heap (`Profiler.GetMonoUsedSize`, which is 0 in this player, so `GC.GetTotalMemory`) and the number of collections; Unity's allocated and reserved memory; the process's working set, private bytes, and used address space, and the system's memory load from Windows (`K32GetProcessMemoryInfo`, `GlobalMemoryStatusEx`; Mono's `Process` reports 0).
+  - Display and system: screen, quality, and vertical sync; Windows version (`RtlGetVersion`: Windows gives Jalopy 6.3, Windows 8.1, as it lacks a Windows 10 manifest), processor, memory, and graphics card with its total video memory (Unity 4.5 cannot read how much is in use).
+  - Places and scene: the player's place and heading with the camera's pitch and whether they sit, the car's place and heading; the scene, its number of objects (counted every 2 s, as that searches the scene), and the time scale.
+- `AutoStats.Attach` is called from the start of the title screen and of the game scene; the display lives on an object of its own for the whole game session.

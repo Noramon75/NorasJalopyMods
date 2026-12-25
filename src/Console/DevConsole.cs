@@ -90,7 +90,6 @@ namespace NorasJalopyMods
             GameObject go = new GameObject("NorasJalopyMods.DevConsole");
             DontDestroyOnLoad(go);
             instance = go.AddComponent(typeof(DevConsole)) as DevConsole;
-            go.AddComponent(typeof(DevStats));
             go.AddComponent(typeof(DevTestStatus));
         }
 

@@ -8,9 +8,10 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // Debug overlay at the top right, switched with F9 (also in the main menu): versions, frame
-    // rate, memory, and the system, refreshed every 0.1 s (the object count every 2 s, it searches
-    // the scene). On the console's object, so it lives for the whole game session.
+    // Performance display at the top right (docs/game/game.md), switched with F9, also in the main
+    // menu: the first press shows the versions and the frame rate, the second also memory, screen,
+    // system, place, and scene, the third hides it. Refreshed every 0.1 s (the object count every
+    // 2 s, it searches the scene). It has no switch and lives for the whole game session.
     //
     // What Unity 4.5 offers: Profiler.GetMonoUsedSize / GetMonoHeapSize (the managed heap) and
     // GetTotalAllocatedMemory / GetTotalReservedMemory (Unity's own allocations; 0 in a player
@@ -18,9 +19,20 @@ namespace NorasJalopyMods
     // card's total memory; how much video memory is in use this Unity version cannot tell. The
     // process counters come from Windows (kernel32 K32GetProcessMemoryInfo, GlobalMemoryStatusEx):
     // Mono's System.Diagnostics.Process reports 0 there. The used address space matters for the
-    // code-distance crash in docs/game/menu.md.
-    public class DevStats : MonoBehaviour
+    // code-distance crash in docs/mono-runtime.md.
+    public class AutoStats : MonoBehaviour
     {
+        // Called from MenuStart and SceneStart, so no patch site of its own.
+        public static void Attach()
+        {
+            if (Instance != null) { return; }
+            GameObject go = new GameObject("NorasJalopyMods.Stats");
+            DontDestroyOnLoad(go);
+            Instance = go.AddComponent(typeof(AutoStats)) as AutoStats;
+        }
+
+        internal static AutoStats Instance { get; private set; }
+
         const float Refresh = 0.1f;
         const float ObjectRefresh = 2f;
         const float MinWidth = 300f;
@@ -28,7 +40,7 @@ namespace NorasJalopyMods
         const float Margin = 8f;
         const double MB = 1024.0 * 1024.0;
 
-        bool shown;
+        int level;
         string text = "";
         float nextRefresh;
         float nextObjects;
@@ -41,33 +53,24 @@ namespace NorasJalopyMods
         readonly Queue<float> frames = new Queue<float>();
         float lastFrame = -1f;
 
-        // Set by the autostart word "stats": shown from the first frame on.
-        internal static bool ShowAtStart;
-
-        void Start()
+        // 0 hidden, 1 versions and frame rate, 2 everything (AutoStatsRules).
+        internal int Level
         {
-            if (ShowAtStart && !shown) { Toggle(); }
-        }
-
-        // Also the console command "stats".
-        internal bool Toggle()
-        {
-            shown = !shown;
-            nextRefresh = 0f;
-            return shown;
+            get { return level; }
+            set { level = value; nextRefresh = 0f; }
         }
 
         void Update()
         {
-            if (Input.GetKeyDown(KeyCode.F9)) { Toggle(); }
-            // Frame times in real time (the console pauses the game with timeScale 0).
+            if (Input.GetKeyDown(KeyCode.F9)) { Level = AutoStatsRules.Next(level); }
+            // Frame times in real time (the pause menu stops the game's time).
             float now = Time.realtimeSinceStartup;
             if (lastFrame >= 0f) { frames.Enqueue(now - lastFrame); }
             lastFrame = now;
             while (frames.Count > 0 && Sum() > 1f) { frames.Dequeue(); }
-            if (!shown || now < nextRefresh) { return; }
+            if (level == AutoStatsRules.Hidden || now < nextRefresh) { return; }
             nextRefresh = now + Refresh;
-            try { text = Build(now); }
+            try { text = Build(now, level); }
             catch (Exception e) { text = "stats failed: " + e.Message; }
         }
 
@@ -80,14 +83,19 @@ namespace NorasJalopyMods
             if (player != null)
             {
                 Transform p = player.transform;
-                sb.Append("player ").Append(DevCommands.At(p.position)).Append(" h").Append(p.eulerAngles.y.ToString("0", CultureInfo.InvariantCulture));
+                sb.Append("player ").Append(At(p.position)).Append(" h").Append(p.eulerAngles.y.ToString("0", CultureInfo.InvariantCulture));
                 if (Camera.main != null) { sb.Append(" c").Append(Camera.main.transform.eulerAngles.x.ToString("0", CultureInfo.InvariantCulture)); }
                 if (player.driving || Player.IsSat(player.seatObj)) { sb.Append(" seated"); }
             }
             CarLogic car = Scene.LogicOf(Scene.CarObject());
             Rigidbody body = car == null ? null : Scene.Body(car.transform);
-            if (body != null) { sb.Append(sb.Length > 0 ? " | " : "").Append("car ").Append(DevCommands.At(body.position)).Append(" h").Append(body.rotation.eulerAngles.y.ToString("0", CultureInfo.InvariantCulture)); }
+            if (body != null) { sb.Append(sb.Length > 0 ? " | " : "").Append("car ").Append(At(body.position)).Append(" h").Append(body.rotation.eulerAngles.y.ToString("0", CultureInfo.InvariantCulture)); }
             return sb.ToString();
+        }
+
+        static string At(Vector3 p)
+        {
+            return p.x.ToString("0.0", CultureInfo.InvariantCulture) + " " + p.y.ToString("0.0", CultureInfo.InvariantCulture) + " " + p.z.ToString("0.0", CultureInfo.InvariantCulture);
         }
 
         float Sum()
@@ -98,12 +106,12 @@ namespace NorasJalopyMods
         }
 
         // The overview as plain text with the objects counted now, plus the counts that make a scene
-        // slow (rigidbodies, lights switched on, renderers): debug console "stats print", for
+        // slow (rigidbodies, lights switched on, renderers): the debug console's "perf stats print", for
         // following a session's cost over a long test run.
         internal string Snapshot()
         {
             nextObjects = 0f;
-            string text = Build(Time.realtimeSinceStartup).Replace("<b>", "").Replace("</b>", "");
+            string text = Build(Time.realtimeSinceStartup, AutoStatsRules.Full).Replace("<b>", "").Replace("</b>", "");
             int bodies = FindObjectsOfType(typeof(Rigidbody)).Length;
             int lights = 0;
             foreach (Light l in FindObjectsOfType(typeof(Light))) { if (l.enabled) { lights++; } }
@@ -113,10 +121,9 @@ namespace NorasJalopyMods
 
         // Sections with one value per line (short lines), in the order of a check: what runs, how
         // fast, how much memory, on what screen, on what machine, then where and in which scene.
-        string Build(float now)
+        string Build(float now, int shownLevel)
         {
             if (versions == null) { versions = Versions(); }
-            if (system == null) { system = SystemLines(); }
             var sb = new StringBuilder(versions);
 
             float total = 0f, max = 0f;
@@ -126,6 +133,7 @@ namespace NorasJalopyMods
             Line(sb, "FPS", count > 0 && total > 0f ? (count / total).ToString("0.0", CultureInfo.InvariantCulture) : "-");
             Line(sb, "Frame", count > 0 ? (total / count * 1000f).ToString("0.0", CultureInfo.InvariantCulture) + " ms" : "-");
             Line(sb, "Slowest", (max * 1000f).ToString("0.0", CultureInfo.InvariantCulture) + " ms (last second)");
+            if (shownLevel != AutoStatsRules.Full) { return sb.ToString(); }
 
             Section(sb, "Memory");
             uint monoUsed = Profiler.GetMonoUsedSize();
@@ -139,6 +147,7 @@ namespace NorasJalopyMods
             Line(sb, "Screen", Screen.width + " x " + Screen.height);
             Line(sb, "Quality", QualityName());
             Line(sb, "vSync", QualitySettings.vSyncCount.ToString(CultureInfo.InvariantCulture));
+            if (system == null) { system = SystemLines(); }
             sb.Append(system);
 
             // Where the player is comes last: it changes most and is absent in the main menu.
@@ -249,7 +258,7 @@ namespace NorasJalopyMods
         // The game version is 1.0: the app patches no other (hash check).
         static string Versions()
         {
-            Assembly own = typeof(DevStats).Assembly;
+            Assembly own = typeof(AutoStats).Assembly;
             string product = Attribute<AssemblyInformationalVersionAttribute>(own) == null ? null : Attribute<AssemblyInformationalVersionAttribute>(own).InformationalVersion;
             string file = Attribute<AssemblyFileVersionAttribute>(own) == null ? null : Attribute<AssemblyFileVersionAttribute>(own).Version;
             string comment = Attribute<AssemblyDescriptionAttribute>(own) == null ? null : Attribute<AssemblyDescriptionAttribute>(own).Description;
@@ -334,7 +343,7 @@ namespace NorasJalopyMods
 
         void OnGUI()
         {
-            if (!shown) { return; }
+            if (level == AutoStatsRules.Hidden) { return; }
             if (style == null)
             {
                 style = new GUIStyle(GUI.skin.label);

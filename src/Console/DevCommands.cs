@@ -1142,14 +1142,15 @@ namespace NorasJalopyMods
 
         static string Stats()
         {
-            DevStats stats = DevConsole.Instance == null ? null : DevConsole.Instance.GetComponent(typeof(DevStats)) as DevStats;
+            AutoStats stats = AutoStats.Instance;
             if (stats == null) { return "no stats overlay"; }
-            return stats.Toggle() ? "stats shown (top right)" : "stats hidden";
+            stats.Level = stats.Level == AutoStatsRules.Hidden ? AutoStatsRules.Full : AutoStatsRules.Hidden;
+            return stats.Level == AutoStatsRules.Hidden ? "stats hidden" : "stats shown (top right)";
         }
 
         static string StatsPrint()
         {
-            DevStats stats = DevConsole.Instance == null ? null : DevConsole.Instance.GetComponent(typeof(DevStats)) as DevStats;
+            AutoStats stats = AutoStats.Instance;
             return stats == null ? "no stats overlay" : stats.Snapshot();
         }
 

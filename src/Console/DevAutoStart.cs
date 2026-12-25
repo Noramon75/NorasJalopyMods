@@ -71,7 +71,7 @@ namespace NorasJalopyMods
             bool load = words.Length == 0 || Has(words, "continue");
             // "gamewake": this game session wakes the player with the game's own animations (to compare).
             // "stats": the F9 overview is on from the start.
-            if (Has(words, "stats")) { DevStats.ShowAtStart = true; }
+            if (Has(words, "stats")) { AutoStats.Attach(); AutoStats.Instance.Level = AutoStatsRules.Full; }
             // "jit": the console's jit log (DevJit) runs from the title screen on, so the methods the
             // game scene's start compiles are in it.
             if (Has(words, "jit")) { DevConsole.Say(DevJit.Run(new[] { "jit", "on" })); }

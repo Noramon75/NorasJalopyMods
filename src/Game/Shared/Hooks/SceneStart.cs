@@ -44,6 +44,7 @@ namespace NorasJalopyMods
             Start("free mouse fix", () => FixFreeMouse.Attach(rg));
             Start("pause layout", () => AutoPauseLayout.Attach());
             Start("mod menu", () => AutoPauseModMenu.Attach());
+            Start("performance display", () => AutoStats.Attach());
             Start("own radio music", () => SfxRadioMusic.Attach());
 #if DEV_CONSOLE
             Start("dev console", () => DevConsole.Attach());
