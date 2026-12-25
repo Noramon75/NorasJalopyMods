@@ -197,7 +197,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 
 | Mod | What it does |
 |---|---|
-| [Crate and wreck markers](game/loot.md#crate-and-wreck-markers) | an arrow marks unopened crates and wrecks that still have parts |
+| [Crate and wreck markers](game/loot.md#crate-and-wreck-markers) | an arrow marks unopened crates and wrecks that still have parts; it fades with the distance and shows less far in Hard mode |
 
 ### Motel
 

@@ -134,7 +134,7 @@ In Normal every mod is free to choose. Hard and Hard+ allow only the mods that f
 | Passenger door never sticks | allowed | locked |
 | Windows do not crack | allowed | locked |
 | Price ratings | allowed | locked |
-| Crate and wreck markers | allowed | locked |
+| Crate and wreck markers | allowed, shown up to 150 m instead of 500 m | locked |
 | Door icons | allowed | locked |
 | Camera views | allowed | locked |
 | Camera views: instruments | allowed | locked |

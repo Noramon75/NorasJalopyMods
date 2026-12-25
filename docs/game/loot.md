@@ -4,7 +4,7 @@ Mods of what lies along the road (`src/Game/Loot`): Crate and wreck markers, Scr
 
 ## Crate and wreck markers
 
-Source: `src/Game/Loot/QolLootMarkers.cs`, `src/Game/Loot/QolLootMarkers.Patch.cs`.
+Source: `src/Game/Loot/QolLootMarkers.cs`, `src/Game/Loot/QolLootMarkers.Rules.cs`, `src/Game/Loot/QolLootMarkers.Patch.cs`.
 
 Shows a bobbing arrow above the crates and wrecks along the road, like [Door icons](world.md#door-icons) above doors. Derived from the code of game 1.0.
 
@@ -16,8 +16,9 @@ Shows a bobbing arrow above the crates and wrecks along the road, like [Door ico
 
 ### Behavior
 
-- An arrow (the character ▼ of the built-in Arial font as a `TextMesh`) appears above every crate that is not opened and lies free in the world, and above every wreck with at least one engine part or tyre still on it, fully visible within 250 game units (about 100 m) of the camera and faint (alpha 0.25) up to 750 (about 300 m); 100 and then 200 units were too short. Crates get a yellow arrow, locked crates a light blue one, wrecks an orange one.
+- An arrow (the character ▼ of the built-in Arial font as a `TextMesh`) appears above every crate that is not opened and lies free in the world, and above every wreck with at least one engine part or tyre still on it. Crates get a yellow arrow, locked crates a light blue one, wrecks an orange one.
 - The arrow sits 0.4 units above the top of the object's renderers, faces the camera, bobs slowly, and grows with the distance so it keeps about the same size on the screen (at least 0.6 units high).
+- It fades with the distance in steps of 5 % (`QolLootMarkersRules.Alpha`, 2.5 game units per metre): full up to 50 m, gone from 500 m, a step every 22.5 m; in Hard mode full up to 20 m, gone from 150 m, a step every 6.5 m. Below 3 m it is hidden.
 - Locked crates get the same arrow. It disappears when the crate is opened or picked up, and when the last part or tyre is taken from the wreck; a wreck's boot is not counted.
 
 ### How it works
@@ -26,6 +27,7 @@ Shows a bobbing arrow above the crates and wrecks along the road, like [Door ico
 - `QolLootMarkers.LockedCrate(this)` runs at the start of `padLock.Update` and does the same for the lock's crate while it still has its rigidbody.
 - `QolLootMarkers.Wreck(this)` runs at the start of `abandonCar.Start` and adds a `WreckMarker` component to the wreck; its `Update` checks once a second for `EngineComponent`s below the wreck and measures the wreck's top once.
 - The markers are children of their object, so they disappear with the road segment.
+- The game's fog (`GlobalFog`, an image effect of the player camera) colours the finished picture by the distance of what stands behind a marker, because a text writes no depth. The markers are therefore on layer 30, which the game does not use; the player camera leaves it out, and `MarkerCamera` (`src/Game/Loot/MarkerCamera.cs`), a second camera at the same place, draws only that layer on top of the finished picture. It runs only while a marker shows, the game is not paused, and the player's eyes are open.
 
 ## Scrapyard parts
 
