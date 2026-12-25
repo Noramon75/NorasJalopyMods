@@ -162,6 +162,8 @@ namespace NorasJalopyMods
         public static void DriverDoor(DoorLogic door)
         {
             if (!Pressed("DriverDoor") || !OwnCar(door) || !IsDriverDoor(door.gameObject)) { return; }
+            // In driving mode the key closes a door left open and never opens one.
+            if (player.driving && !door.open) { return; }
             Log(Level.Info, "Extra buttons: driver's door");
             door.gameObject.SendMessage("Trigger");
         }

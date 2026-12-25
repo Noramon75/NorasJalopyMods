@@ -24,9 +24,9 @@ Each action acts only in its mode: on foot (outside the driver's seat), in the c
 | H | Horn (`Horn`) | in the car | `CarHorn` | sounds while held; the game breaks the horn after 15 s of continuous use |
 | J | Wipers (`Wipers`) | in the car | `WindowWipersLogic` | like a click |
 | U | Wiper spray (`WiperSpray`) | in the car | `WindowWiperSprayLogic` | like a click (`Trigger`, a coroutine: the game's battery check and error sound apply) |
+| G | Driver's door (`DriverDoor`) | in the car | `DoorLogic` | like a click on the door: opens or closes it; a locked door plays its locked sound. With driving mode on it only closes the door |
 | K | Insert the key (`InsertKey`) | driving mode off | `IgnitionLogic` | puts the key from the hand or the sun visor into the ignition (the routine of [Key inserted when getting in](car.md#key-inserted-when-getting-in)); the ignition is not turned. The ignition's error sound plays when the engine is on or no key is within reach. Pulling the key out is not built (open) |
 | I | Ignition (`Ignition`) | driving mode off | `IgnitionLogic` | like holding the mouse on the key: hold to crank, release to let go |
-| G | Driver's door (`DriverDoor`) | driving mode off | `DoorLogic` | like a click on the door: opens or closes it; a locked door plays its locked sound |
 | E | Get out (`GetOut`) | driving mode off | `DoorExitLogic` | like a click on the exit sign, which the game shows only while the driver's door is open |
 | M, Z, P, C | Travel book, Laika manual, Passport, Wallet (`TravelBook`, `Manual`, `Passport`, `Wallet`) | driving mode off | `MapLogic`, `MagazineLogic`, `ObjectPickup` | like a click on the item in the car; see [Travel book, manual, passport, wallet](#travel-book-manual-passport-wallet) |
 
@@ -71,8 +71,8 @@ With Key bindings extended on, the game's key binding page (title menu: Options,
 | Page | Column 1 | Column 2 | Column 3 |
 |---|---|---|---|
 | `KEYS 1/3` | the game's own page, unchanged | | |
-| `KEYS 2/3` | On foot: Run | In the car: Handbrake / driving mode, Radio, Driver's window, Lights, Left indicator, Right indicator | In the car (cont.): Hazard lights, Horn, Wipers, Wiper spray |
-| `KEYS 3/3` | Driving mode off: Insert the key, Ignition, Driver's door, Get out, Travel book, Laika manual | Driving mode off (cont.): Passport, Wallet | Conflicts |
+| `KEYS 2/3` | On foot: Run | In the car: Handbrake / driving mode, Radio, Driver's window, Lights, Left indicator, Right indicator | In the car (cont.): Hazard lights, Horn, Wipers, Wiper spray, Driver's door |
+| `KEYS 3/3` | Driving mode off: Insert the key, Ignition, Get out, Travel book, Laika manual | Driving mode off (cont.): Passport, Wallet | Conflicts |
 
 The layout is `KeyBindingsFormat.PageHeaders` and `PageColumns`; no column has more than six rows, the room of the pause menu's page.
 

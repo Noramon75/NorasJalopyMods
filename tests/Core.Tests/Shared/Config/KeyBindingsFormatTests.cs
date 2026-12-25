@@ -185,6 +185,16 @@ namespace NorasJalopyMods.Core.Tests
             Assert.Equal(new[] { "Radio", "Wipers" }, KeyBindingsFormat.Changed(before, after));
         }
 
+        // The key closes the door in driving mode too, so it may clash with the game's driving keys.
+        [Fact]
+        public void The_door_key_acts_in_every_driving_mode()
+        {
+            Assert.Equal(KeyMode.InCar, KeyBindingsFormat.Find("DriverDoor").Mode);
+            var keys = KeyBindingsFormat.Defaults();
+            keys["DriverDoor"] = new[] { "w", "" };
+            Assert.Contains(KeyBindingsFormat.Conflicts(keys), c => c.First == "Driver's door" && c.Second == "Accelerate");
+        }
+
         [Fact]
         public void Indicators_are_built_and_take_part_in_conflicts()
         {
