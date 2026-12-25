@@ -1,6 +1,6 @@
 # Uncle
 
-Mods of the uncle (`src/Game/Uncle`): Uncle rides along, Fix: Uncle back at home after the story, Fix: Uncle keeps looking at the player while driving, Fix: Uncle gets out at the shop, Fix: Uncle falls silent in Bulgaria and Turkey, Fix: Uncle stuck after a crash, Fix: Uncle's story skipped by leaving him. Facts are derived from the code and the scene data of game 1.0.
+Mods of the uncle (`src/Game/Uncle`): Uncle rides along, Fix: Uncle back at home after the story, Fix: Uncle keeps looking at the player while driving, Fix: Uncle gets out at the shop, Fix: Uncle falls silent in Bulgaria and Turkey, Fix: Uncle waits in the lobby with the room open, Fix: Uncle stuck after a crash, Fix: Uncle's story skipped by leaving him. Facts are derived from the code and the scene data of game 1.0.
 
 ## Uncle rides along
 
@@ -87,6 +87,16 @@ Game behavior behind the mod Fix: Uncle falls silent in Bulgaria and Turkey (`Un
 - `UncleLogic.dialogueSelected` (0 to 2, random at every scene start) picks the variant of the second route line. In `BULDialogueA1` and `TURKDialogueA1` the variant 0 starts `DialogueCheck` twice. The second check finds the turn taken by the line itself and refuses, so the line ends without speaking and keeps the turn.
 - From then on every route and motel line is refused, among them `CarStoppedAtMotel`, which starts `UncleToMotelLobby`: he stays in the car at the motel. An interrupting line (a crash, speeding) clears the turn but then starts the stuck line again. In Istanbul his story cannot end that way.
 - With the fix the second check is left out (`FixUncleSilent.SecondCheck`): the line keeps the turn it has, speaks, and gives it back.
+
+## Fix: Uncle waits in the lobby with the room open
+
+Source: `src/Game/Uncle/FixUncleRoomDoor.cs`, `src/Game/Uncle/FixUncleRoomDoor.Patch.cs`, `src/Game/Uncle/FixUncleRoomDoor.Info.cs`.
+
+Game behavior behind the mod Fix: Uncle waits in the lobby with the room open (`UncleRoomDoorFix`), from the code of game 1.0.
+
+- Opening the door of the rented room (`EnvironmentDoors.Trigger`) sets the uncle's `AIFollow.target` to the room's node (`MotelLogic.roomNodes[roomNumber]`). Nothing else sends him there.
+- When he gets out of the car, `UncleLogic.UncleToMotelLobby` sets the target to `MotelLogic.lobbyNode` and does not look at the door. With the room rented and its door opened while he still sits in the car, he waits in the lobby until the door is closed and opened again; a night without him on the bed does not count for his story.
+- With the fix the target is the room's node when the door of the rented room is open at that moment (`FixUncleRoomDoor.Target`).
 
 ## Fix: Uncle's story skipped by leaving him
 
