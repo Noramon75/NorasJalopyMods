@@ -41,6 +41,7 @@ namespace NorasJalopyMods.App
             catch (Exception ex)
             {
                 AppLog.Log(Level.Error, "start failed: " + ex);
+                await MessageBox.Show(ShowStartWindow(), "Start failed", "The app could not start:\n" + ex.Message, icon: MsgIcon.Error);
                 Shutdown(1);
             }
         }

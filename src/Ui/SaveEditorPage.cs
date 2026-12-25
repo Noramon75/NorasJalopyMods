@@ -604,12 +604,12 @@ namespace NorasJalopyMods.App
         async Task SaveChanges()
         {
             if (!CanEdit) { return; }
-            IList<string> before = SaveSchema.Check(SaveGame.Load(saveDir));
-            IList<string> after = SaveSchema.Check(save);
-            var added = after.Except(before).ToList();
-            if (added.Count > 0 && await MessageBox.Show(Window.GetWindow(this), DialogTitle, "After these changes the game may stop loading the save:\n- " + string.Join("\n- ", added) + "\n\nSave anyway?", MsgButtons.YesNo, MsgIcon.Warning) != MsgResult.Yes) { return; }
             try
             {
+                IList<string> before = SaveSchema.Check(SaveGame.Load(saveDir));
+                IList<string> after = SaveSchema.Check(save);
+                var added = after.Except(before).ToList();
+                if (added.Count > 0 && await MessageBox.Show(Window.GetWindow(this), DialogTitle, "After these changes the game may stop loading the save:\n- " + string.Join("\n- ", added) + "\n\nSave anyway?", MsgButtons.YesNo, MsgIcon.Warning) != MsgResult.Yes) { return; }
                 SaveWriter.Result result = SaveWriter.Write(save, backupRoot, DateTime.Now, gameRunning);
                 AppLog.Log(Level.Info, "save editor: wrote " + string.Join(", ", result.Written) + ", backup " + result.Backup);
                 Reload("Saved (" + result.Written.Count + " files). Backup: " + Path.GetFileName(result.Backup));

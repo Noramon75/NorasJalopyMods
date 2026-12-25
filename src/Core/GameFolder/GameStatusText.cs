@@ -14,7 +14,7 @@ namespace NorasJalopyMods.Core
         {
             switch (game.State)
             {
-                case DllState.Original: return "original, no mods installed";
+                case DllState.Original: return game.MonoIsRuntime ? "original, but with the rebuilt Mono runtime; Restore original brings back the original one" : "original, no mods installed";
                 case DllState.Patched: return game.MonoIsRuntime ? "mods installed (patched by this app version, with the rebuilt Mono runtime)" : "mods installed (patched by this app version)";
                 case DllState.Modified: return "changed by another version of this app or another tool; Apply replaces it, Restore original brings back the original";
                 default: return "not supported";

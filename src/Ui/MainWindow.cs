@@ -79,6 +79,8 @@ namespace NorasJalopyMods.App
         GameFolder game;
         ModSettings saved;
         bool updating;
+        // While Run changes the game files or the settings.
+        bool changing;
         string startupProblem;
         // The window's content below the dialogs.
         FrameworkElement windowBody;
@@ -113,6 +115,7 @@ namespace NorasJalopyMods.App
             BuildLayout();
             LoadSelection();
             ShowGame(game);
+            Activated += (s, e) => ReloadChangedSelection();
             // Shown once the window is up.
             ContentRendered += (s, e) =>
             {
@@ -373,6 +376,8 @@ namespace NorasJalopyMods.App
         protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
         {
             base.OnClosing(e);
+            // Not in the middle of writing the game files.
+            if (changing) { e.Cancel = true; return; }
             if (e.Cancel || closeAnyway || !saveEditor.HasUnsavedChanges) { return; }
             // The question is a dialog in this window, so the window stays open for it and is closed
             // again with the answer Yes.
@@ -476,6 +481,17 @@ namespace NorasJalopyMods.App
             moreDetailsBox.Checked = saved.MoreDetails;
             moreDetailsBox.IsEnabled = saved.DebugMessages;
             updating = false;
+        }
+
+        // The in-game mod menus write mods.ini too. When the player comes back to the app, it shows what
+        // they changed, unless the app holds changes of its own that are not applied yet.
+        void ReloadChangedSelection()
+        {
+            if (updating || changing || !Current().SameAs(saved)) { return; }
+            try { if (ModSettings.Load(paths.ModSettingsFile, Catalog, devOptions).SameAs(saved)) { return; } }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { return; }
+            LoadSelection();
+            UpdateControls();
         }
 
         string Selection(ModSettings s) => GameStatusText.Selection(Catalog, s);
@@ -722,7 +738,7 @@ namespace NorasJalopyMods.App
             string pending = PendingText(current);
             SetStatus(pending ?? "", Visuals.Warning);
             applyButton.IsEnabled = pending != null;
-            restoreButton.IsEnabled = game.State != DllState.Original || game.ModAssemblyPresent;
+            restoreButton.IsEnabled = game.State != DllState.Original || game.ModAssemblyPresent || game.MonoIsRuntime;
             resetButton.IsEnabled = current.AnyMod || saved.AnyMod;
         }
 
@@ -854,6 +870,7 @@ namespace NorasJalopyMods.App
         // are; with all keys off the patched game behaves like the original.
         async Task ResetMods()
         {
+            if (!await GameNotRunning()) { return; }
             if (await Msg("Reset", "Switch all mods off now?",
                 MsgButtons.OkCancel, MsgIcon.Question) != MsgResult.Ok) { return; }
             updating = true;
@@ -882,9 +899,10 @@ namespace NorasJalopyMods.App
         {
             Mouse.OverrideCursor = Cursors.Wait;
             windowBody.IsEnabled = false;
+            changing = true;
             try
             {
-                await Task.Run(action);
+                try { await Task.Run(action); } finally { changing = false; }
                 onSuccess?.Invoke();
                 AppLog.Log(Level.Info, "done: " + done);
                 AppLog.Debug = saved.DebugMessages;
