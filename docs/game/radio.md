@@ -29,7 +29,7 @@ Sound > Radio, key `RadioMusic`: `game` (the game's music), `shuffle` (own music
 
 ### Playback (game)
 
-- Started from `SceneStart` and `MenuStart` (car radio and title screen radio). With `RadioMusic` at `shuffle` or `list` and at least one playable entry in `radio.m3u8`, a component is added to the `RadioFreqLogic` object.
+- Started from `SceneStart`, for the car radio only; the title screen's radio keeps the game's music. With `RadioMusic` at `shuffle` or `list` and at least one playable entry in `radio.m3u8`, a component is added to the `RadioFreqLogic` object.
 - The play order is built once per game session (`SfxRadioMusicRules.Order`): the files shuffled or in the list's order. A new scene goes on with the same order. In list order the file started last is saved in `radio-position.txt` next to `mods.ini`, and a new game start resumes after it (`Resume`). Shuffled starts a new random order when one is used up, never with the file that just played.
 - The component loads the first entry while the game's song plays; once it is ready it disables `RadioFreqLogic` (whose `Update` would start the next game song whenever the source stops) and plays its clips on the same `AudioSource`, so the knobs, the battery, the fade, and the time speed-up act on them as on the game's songs. Clicks and the knob's material swap still reach the disabled component through `SendMessage`; the glow pulse and the Extra buttons key (which its `Update` handled) are handled by the mod.
 - A track has ended when the source stopped at the end of its clip (a paused source keeps its time). The next entry is prepared while one plays. The entry prepared but not played when a scene ends is the first of the next scene.

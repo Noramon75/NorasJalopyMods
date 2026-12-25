@@ -7,8 +7,9 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Radio plays your own music: the car radio (and the one of the Laika on the title screen) plays the files of
-    // radio.m3u8, which the app writes when the source is chosen (RadioList). Started from SceneStart and MenuStart.
+    // Radio plays your own music: the car radio plays the files of radio.m3u8, which the app writes when
+    // the source is chosen (RadioList). Started from SceneStart only: the radio of the Laika on the title
+    // screen keeps the game's music.
     //
     // The radio is one AudioSource on the RadioFreqLogic object (docs/game/radio.md). The mod puts its
     // clips on that same source, so the knobs (RadioVolLogic fades its volume), the battery, and the
@@ -175,7 +176,7 @@ namespace NorasJalopyMods
 
         void OnDestroy()
         {
-            // The scene ends (a new town, the title screen left): the next scene's radio starts with
+            // The scene ends (a new town, back to the title screen): the next scene's radio starts with
             // the item this one had prepared but not played.
             if (pendingIndex >= 0 && order != null && pendingIndex < order.Count) { next = pendingIndex; }
             if (playing != null) { Destroy(playing); }

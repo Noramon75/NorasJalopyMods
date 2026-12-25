@@ -15,7 +15,7 @@ namespace NorasJalopyMods
             },
             MusicSource = true,
             AppOnly = true,
-            Help = "Source: a playlist (M3U, M3U8, PLS, XSPF, WPL, ZPL, ASX) or a folder with its subfolders, with MP3, WAV, and OGG files. After adding music, read the source again with the button beside it.\n\nWith Shuffle on, the tracks play in random order; with it off, as listed, going on where they stopped. The radio in the main menu plays your music too.\n\nFiles that cannot be read are skipped; when none can be read, the radio plays the game's music. Windows N editions need the Media Feature Pack.",
+            Help = "Source: a playlist (M3U, M3U8, PLS, XSPF, WPL, ZPL, ASX) or a folder with its subfolders, with MP3, WAV, and OGG files. After adding music, read the source again with the button beside it.\n\nWith Shuffle on, the tracks play in random order; with it off, as listed, going on where they stopped. The radio in the main menu keeps the game's music.\n\nFiles that cannot be read are skipped; when none can be read, the radio plays the game's music. Windows N editions need the Media Feature Pack.",
             Applies = ModApplies.NextScene,
         };
     }
