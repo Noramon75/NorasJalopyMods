@@ -1,6 +1,6 @@
 # Uncle
 
-Mods of the uncle (`src/Game/Uncle`): Uncle rides along, Fix: Uncle back at home after the story, Fix: Uncle keeps looking at the player while driving, Fix: Uncle gets out at the shop, Fix: Uncle stuck after a crash, Fix: Uncle's story skipped by leaving him. Facts are derived from the code and the scene data of game 1.0.
+Mods of the uncle (`src/Game/Uncle`): Uncle rides along, Fix: Uncle back at home after the story, Fix: Uncle keeps looking at the player while driving, Fix: Uncle gets out at the shop, Fix: Uncle falls silent in Bulgaria and Turkey, Fix: Uncle stuck after a crash, Fix: Uncle's story skipped by leaving him. Facts are derived from the code and the scene data of game 1.0.
 
 ## Uncle rides along
 
@@ -76,6 +76,17 @@ Game behavior behind the mod Fix: Uncle gets out at the shop (`UncleShopStopFix`
 - The path nodes stand at the motel only. From a shop he walks straight to the nearest one (`AIFollow`), into the shop's gate or fence, and tries for ever. He misses the motel of that town; in Istanbul that is the end of his story.
 - With the fix he gets out only while the car is on the motel's plot or the street in front of it (`FixUncleShopStopRules.AtMotel`, measured from the parking trigger), and asks once per town. When he does not get on for 6 s on his way, `UncleWalkWatch` puts him on the next node of his path.
 - A stop at a shop no longer counts as an arrival at the motel for Fix: Uncle's story skipped by leaving him, because `CarStoppedAtMotel` does not run.
+
+## Fix: Uncle falls silent in Bulgaria and Turkey
+
+Source: `src/Game/Uncle/FixUncleSilent.cs`, `src/Game/Uncle/FixUncleSilent.Patch.cs`, `src/Game/Uncle/FixUncleSilent.Info.cs`.
+
+Game behavior behind the mod Fix: Uncle falls silent in Bulgaria and Turkey (`UncleSilentFix`), from the code of game 1.0.
+
+- A route line takes its turn with `UncleLogic.DialogueCheck`: when no line has it (`dialogueConvoItem` empty), the line in `dialogueChecker` gets it and `canSpeak` is set; otherwise `canSpeak` is cleared and the line ends. The end of `DialogueSpeech` gives the turn back.
+- `UncleLogic.dialogueSelected` (0 to 2, random at every scene start) picks the variant of the second route line. In `BULDialogueA1` and `TURKDialogueA1` the variant 0 starts `DialogueCheck` twice. The second check finds the turn taken by the line itself and refuses, so the line ends without speaking and keeps the turn.
+- From then on every route and motel line is refused, among them `CarStoppedAtMotel`, which starts `UncleToMotelLobby`: he stays in the car at the motel. An interrupting line (a crash, speeding) clears the turn but then starts the stuck line again. In Istanbul his story cannot end that way.
+- With the fix the second check is left out (`FixUncleSilent.SecondCheck`): the line keeps the turn it has, speaks, and gives it back.
 
 ## Fix: Uncle's story skipped by leaving him
 

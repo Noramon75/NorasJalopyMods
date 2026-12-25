@@ -83,6 +83,7 @@ namespace NorasJalopyMods
         public const string FreeMouseFix = "FreeMouseFix";
         public const string FordFenceFix = "FordFenceFix";
         public const string UncleShopStopFix = "UncleShopStopFix";
+        public const string UncleSilentFix = "UncleSilentFix";
         public const string MorningNewspaperFix = "MorningNewspaperFix";
         public const string OddDigitsFix = "OddDigitsFix";
         public const string ReturnedGoodsFix = "ReturnedGoodsFix";
