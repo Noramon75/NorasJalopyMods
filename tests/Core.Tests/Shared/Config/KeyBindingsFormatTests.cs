@@ -22,8 +22,10 @@ namespace NorasJalopyMods.Core.Tests
             Assert.Equal("h", Keys(keys, "Horn")[0]);
             Assert.Equal("t", Keys(keys, "DriverWindow")[0]);
             Assert.Equal("g", Keys(keys, "DriverDoor")[0]);
-            // No default key is shared between two actions.
-            var all = KeyBindingsFormat.Actions.Select(a => Keys(keys, a.Id)[0]).ToList();
+            Assert.Equal("f", Keys(keys, "Torch")[0]);
+            // No default key is shared between two actions, but for the torch's on foot with the
+            // hazard lights' in the car.
+            var all = KeyBindingsFormat.Actions.Where(a => a.Id != "Torch").Select(a => Keys(keys, a.Id)[0]).ToList();
             Assert.Equal(all.Count, all.Distinct().Count());
             Assert.Empty(KeyBindingsFormat.Conflicts(keys));
         }

@@ -15,6 +15,7 @@ Each action acts only in its mode: on foot (outside the driver's seat), in the c
 | Default key | Action (id) | Mode | Control (class) | Behavior |
 |---|---|---|---|---|
 | Left Shift | Run (`Run`) | on foot | `RigidbodyController` | walking speed 16 instead of 8 while held; crouching stays at 3 |
+| F | Torch (`Torch`) | on foot | none | belongs to the mod [Torch](player.md#torch) |
 | Space | Handbrake / driving mode (`Handbrake`) | in the car | `HandbrakeLogic` | like a click: apply or release |
 | R | Radio (`Radio`) | in the car; on the title screen too | `RadioFreqLogic` | like a click on the radio knob (on the title screen the radio of the Laika there, for example to switch it off and hear Main menu Laika revs) |
 | T | Driver's window (`DriverWindow`) | in the car | `WindowLogic` | like a click on the window handle (the game's chance of a stuck handle applies) |
@@ -71,7 +72,7 @@ With Key bindings extended on, the game's key binding page (title menu: Options,
 | Page | Column 1 | Column 2 | Column 3 |
 |---|---|---|---|
 | `KEYS 1/3` | the game's own page, unchanged | | |
-| `KEYS 2/3` | On foot: Run | In the car: Handbrake / driving mode, Radio, Driver's window, Lights, Left indicator, Right indicator | In the car (cont.): Hazard lights, Horn, Wipers, Wiper spray, Driver's door |
+| `KEYS 2/3` | On foot: Run, Torch (with the mod [Torch](player.md#torch) on) | In the car: Handbrake / driving mode, Radio, Driver's window, Lights, Left indicator, Right indicator | In the car (cont.): Hazard lights, Horn, Wipers, Wiper spray, Driver's door |
 | `KEYS 3/3` | Driving mode off: Insert the key, Ignition, Get out, Travel book, Laika manual | Driving mode off (cont.): Passport, Wallet | Conflicts |
 
 The layout is `KeyBindingsFormat.PageHeaders` and `PageColumns`; no column has more than six rows, the room of the pause menu's page.

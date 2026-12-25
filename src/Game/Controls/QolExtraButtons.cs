@@ -123,7 +123,10 @@ namespace NorasJalopyMods
         // the instance first, so a door that is not the driver's stays silent). Also used by Indicators.
         internal static bool Enabled { get { return On; } }
 
-        internal static bool Pressed(string action) { return On && AnyKey(action, true) && ModeActive(action); }
+        internal static bool Pressed(string action) { return On && KeyDown(action); }
+
+        // The same with the mod off: for a key of another mod (Torch).
+        internal static bool KeyDown(string action) { return AnyKey(action, true) && ModeActive(action); }
 
         public static bool Down(string action)
         {

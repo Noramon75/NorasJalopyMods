@@ -191,6 +191,7 @@ namespace NorasJalopyMods
         public const string CloseDoors = "CloseDoors";
         public const string InsertKey = "InsertKey";
         public const string KeepItemsInCar = "KeepItemsInCar";
+        public const string Torch = "Torch";
         public const string WeightlessItems = "WeightlessItems";
         public const string PaintWholeCar = "PaintWholeCar";
         public const string BasketCollects = "BasketCollects";

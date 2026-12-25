@@ -60,6 +60,8 @@ namespace NorasJalopyMods
         public static readonly KeyAction[] Actions =
         {
             new KeyAction("Run", "Run", KeyMode.OnFoot, "left shift", true),
+            // Belongs to the mod Torch; the key page shows it only while that mod is on.
+            new KeyAction("Torch", "Torch", KeyMode.OnFoot, "f", true),
 
             new KeyAction("Handbrake", "Handbrake / driving mode", KeyMode.InCar, "space", true),
             new KeyAction("Radio", "Radio", KeyMode.InCar, "r", true),
@@ -122,7 +124,7 @@ namespace NorasJalopyMods
         {
             new[]
             {
-                new[] { "Run" },
+                new[] { "Run", "Torch" },
                 new[] { "Handbrake", "Radio", "DriverWindow", "Lights", "IndicatorLeft", "IndicatorRight" },
                 new[] { "HazardLights", "Horn", "Wipers", "WiperSpray", "DriverDoor" },
             },

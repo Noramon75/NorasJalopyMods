@@ -384,6 +384,7 @@ namespace NorasJalopyMods
             QolCloseMapAfterRouteInfo.Info,
             QolInsertKeyInfo.Info,
             QolKeepItemsInCarInfo.Info,
+            QolTorchInfo.Info,
             QolPaintWholeCarInfo.Info,
             QolBatteryWhileEngineRunsInfo.Info,
             QolHornNeverBreaksInfo.Info,

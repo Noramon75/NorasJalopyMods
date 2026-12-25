@@ -40,6 +40,7 @@ namespace NorasJalopyMods
             Start("no particles from the car", () => GfxNoCarParticles.Attach());
             Start("view distance", () => GfxViewDistance.Attach());
             Start("menu click areas", () => FixMenuClicks.Attach());
+            Start("torch", () => QolTorch.Attach(rg));
             Start("free mouse fix", () => FixFreeMouse.Attach(rg));
             Start("pause layout", () => AutoPauseLayout.Attach());
             Start("mod menu", () => AutoPauseModMenu.Attach());

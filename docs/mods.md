@@ -212,6 +212,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | Mod | What it does |
 |---|---|
 | [Items stay in hand when getting into the car](game/player.md#items-stay-in-hand-when-getting-into-the-car) ⚠ | getting into the car does not drop the items in your hands |
+| [Torch](game/player.md#torch) | a key (F) switches a light in your hand on and off when you are on foot |
 
 ### Route
 

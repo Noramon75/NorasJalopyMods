@@ -431,7 +431,7 @@ namespace NorasJalopyMods
             ModKeys.AutobahnTraffic, ModKeys.StuckTraffic, ModKeys.RouteInfo, ModKeys.RerollRoutes, ModKeys.InfoText, ModKeys.Weekdays,
             ModKeys.ShopTyres, ModKeys.ShopPetrolCans, ModKeys.ShopRepairKits, ModKeys.ShopTyreRepairKits, ModKeys.ShopWater, ModKeys.ShopOil,
             ModKeys.ShopTradeGoods, ModKeys.ShopsBuyEverything, ModKeys.CloseBootAndBonnet, ModKeys.CloseDoors, ModKeys.InsertKey,
-            ModKeys.KeepItemsInCar, ModKeys.PaintWholeCar, ModKeys.BasketCollects, ModKeys.AutoIgnition, ModKeys.CloseMapAfterRoute,
+            ModKeys.KeepItemsInCar, ModKeys.Torch, ModKeys.PaintWholeCar, ModKeys.BasketCollects, ModKeys.AutoIgnition, ModKeys.CloseMapAfterRoute,
             ModKeys.BorderDriveOn,
         };
 

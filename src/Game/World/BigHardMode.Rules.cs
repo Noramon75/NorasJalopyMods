@@ -36,6 +36,7 @@ namespace NorasJalopyMods
             ModKeys.ThirdPerson, ModKeys.CameraHud, ModKeys.NoWindowCracks,
             ModKeys.DoorNeverSticks,
             ModKeys.TownMarkers,
+            ModKeys.Torch,
         };
 
         // Turned on and kept on in both levels: helpers Hard mode builds on, and the parts of its

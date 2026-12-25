@@ -1,6 +1,6 @@
 # Player
 
-Mods of the player figure (`src/Game/Player`): Items stay in hand when getting into the car, Fix: Car key kept when getting into the car, Fix: D-pad left with a gamepad, and Fix: Error on a gamepad click with empty hands. Camera views acts on the car and is in [car.md](car.md#camera-views). Facts are derived from the code and the scene data of game 1.0.
+Mods of the player figure (`src/Game/Player`): Items stay in hand when getting into the car, Torch, Fix: Car key kept when getting into the car, Fix: D-pad left with a gamepad, and Fix: Error on a gamepad click with empty hands. Camera views acts on the car and is in [car.md](car.md#camera-views). Facts are derived from the code and the scene data of game 1.0.
 
 ## Items stay in hand when getting into the car
 
@@ -36,3 +36,12 @@ Game behavior behind the mod Fix: Error on a gamepad click with empty hands (`Pa
 - In gamepad mode (`mainMenu.padInput` 1, set in the game's options) `DragRigidbody.Update` sends `UnAction` to the item in hand 1 when the pad's click button goes down (`Fire1`, which the game's input manager maps to joystick button 0 only). Unlike the mouse and key branches beside it, that branch does not test whether hand 1 holds anything, so every pad click with empty hands throws a `NullReferenceException` (logged; the rest of that frame's `Update` is skipped).
 - With the fix the button read of that branch is `FixPadClick.Down`, which reads the button through `PadInput.ButtonDown` and, while the mod is on, counts the press only when hand 1 holds an item. With empty hands the click goes on to the other branches, which test the hand and do nothing.
 
+## Torch
+
+Source: `src/Game/Player/QolTorch.cs`, `src/Game/Player/QolTorch.Info.cs`.
+
+Game behavior behind the mod Torch (`Torch`), from the code of game 1.0.
+
+- A spotlight (`TorchLight` on the scene's director, about 20 m of reach, 55 degrees) hangs on the player's camera, a little to the right of and below the eyes.
+- The key is the action `Torch` of `keys.ini` (default F, on foot; [controls.md](controls.md#key-bindings)). In the car F is the key of the hazard lights; the two never act at the same time. The key works with Key bindings extended off; its row on the game's key page needs both mods.
+- In the driver's seat the torch goes off and stays off after getting out. It uses no battery and nothing is saved.

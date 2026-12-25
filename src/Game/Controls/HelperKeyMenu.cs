@@ -277,7 +277,12 @@ namespace NorasJalopyMods
                         for (int k = 0; k < KeyBindingsFormat.MaxRows; k++) { page.hints.Add(HintLine(rowTemplates[c], pageGo.transform, Y(ys, k))); }
                         if (page.hints.Count > 0 && page.hints[0] != null) { page.hintColor = page.hints[0].color; }
                     }
-                    for (int k = 0; k < ids.Length; k++) { page.AddRow(rowTemplates[c], pageGo.transform, Y(ys, k), ids[k]); }
+                    for (int k = 0; k < ids.Length; k++)
+                    {
+                        // The last row of its column, so it leaves no gap.
+                        if (ids[k] == "Torch" && !QolTorch.On) { continue; }
+                        page.AddRow(rowTemplates[c], pageGo.transform, Y(ys, k), ids[k]);
+                    }
                 }
                 page.pages.Add(pageGo);
             }
