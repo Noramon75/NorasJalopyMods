@@ -6,7 +6,7 @@ namespace NorasJalopyMods
         internal static readonly ModInfo Info = new ModInfo
         {
             Key = ModKeys.IgnoreStolenGoods, Name = "Stolen goods are ignored", Tab = ModTab.Cheats, Category = "Border",
-            Description = "Excludes stolen goods from border searches.",
+            Description = "The border guard overlooks stolen goods.",
         };
     }
 }

@@ -22,7 +22,7 @@ namespace NorasJalopyMods.App
 
         // The one-time actions: buttons instead of switches, each with a warning sign, a "?", and a
         // question before it marks the action. Not mods: no mods.ini key, not counted under Mods
-        // active. A click only marks the action; Apply does it (the change cannot be undone after
+        // active. A click only marks the action; Apply does it (only a restored backup undoes it after
         // that), and a second click drops the mark.
         FrameworkElement BuildOneTimeGroup()
         {
@@ -31,7 +31,7 @@ namespace NorasJalopyMods.App
             var reset = Visuals.IconButton(Icons.ResetStory, "Reset story");
             reset.Click += async (s, e) => await ResetStory();
             AddOneTimeAction(group.Body, reset, storyName, null,
-                "The button marks the reset; Apply does it. Then the uncle is back when the game is loaded next, and his story can be played again from home: the save is also put at home in Berlin, as the pause menu's \"save and return home\" does. The diary keeps its stamps. With Port to city the reset comes first, and the story starts again in the chosen town.\n\nThe whole save is backed up in the settings folder (save-backups) before it changes.",
+                "The button marks the reset; Apply does it. The next time the game is loaded, the uncle is back and you start at home in Berlin. With Port to city his story starts in the chosen town instead.\n\nThe save is backed up first; Restore on the page Save Editor brings it back.",
                 "Lets you play the uncle's story again from home: he is back and the game starts in Berlin. The diary keeps its stamps.");
 
             portTown.ItemsSource = CityPort.Towns;
@@ -40,7 +40,7 @@ namespace NorasJalopyMods.App
             var port = Visuals.IconButton(Icons.Location, "Port to city");
             port.Click += async (s, e) => await PortToCity();
             AddOneTimeAction(group.Body, port, portName, portTown,
-                "The button marks the port to the town in the list; Apply does it. When the game is loaded next, you wake up in that town's motel with the car in front, as after a night there, and the trip goes on away from home. Car, money, inventory, and diary stay; the uncle is there unless his story is over. Needs a save past the uncle's tutorial at home.\n\nThe letters of the towns skipped are not shown on this trip. The uncle's farewell comes in the night in Istanbul after a drive from Malko Tarnovo.\n\nAchievements: the story letters, the shop achievements of a country, and Purist can be earned without the whole trip.\n\nThe whole save is backed up in the settings folder (save-backups) before it changes.",
+                "The button marks the port; Apply does it. The next time the game is loaded, you wake up in that town's motel, and the trip goes on away from home. Car, money, inventory, and diary stay. Needs a save past the uncle's tutorial at home.\n\nThe letters of the towns skipped are not shown on this trip. The uncle's farewell in Istanbul comes only after a drive from Malko Tarnovo.\n\nThe story letters, the shop achievements of a country, and Purist can be earned without the whole trip.\n\nThe save is backed up first; Restore on the page Save Editor brings it back.",
                 "Moves the save once to the town chosen: the game starts in its motel, with the car in front.");
             return group;
         }
@@ -69,7 +69,7 @@ namespace NorasJalopyMods.App
                 return;
             }
             // Short on purpose; the details are in the "?".
-            if (await Msg("Reset story", "Reset the uncle's story on Apply? Are you sure?\nThe save is moved home to Berlin; this cannot be undone after Apply.", MsgButtons.YesNo, MsgIcon.Warning, 1) != MsgResult.Yes) { return; }
+            if (await Msg("Reset story", "Reset the uncle's story on Apply?\nThe save is moved home to Berlin; it is backed up first.", MsgButtons.YesNo, MsgIcon.Warning, 1) != MsgResult.Yes) { return; }
             SetStoryResetPending(true);
         }
 
@@ -89,7 +89,7 @@ namespace NorasJalopyMods.App
                 return;
             }
             string town = portTown.SelectedItem as string ?? "";
-            if (await Msg("Port to city", "Port the save to " + town + " on Apply? Are you sure?\nThis cannot be undone after Apply.", MsgButtons.YesNo, MsgIcon.Warning, 1) != MsgResult.Yes) { return; }
+            if (await Msg("Port to city", "Port the save to " + town + " on Apply?\nThe save is backed up first.", MsgButtons.YesNo, MsgIcon.Warning, 1) != MsgResult.Yes) { return; }
             SetPortPending(true);
         }
 

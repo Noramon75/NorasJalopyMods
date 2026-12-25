@@ -10,7 +10,7 @@ namespace NorasJalopyMods
         {
             Key = ModKeys.FixedTime, Name = "Time of day fixed", Tab = ModTab.Graphics, Category = "World", Warning = true,
             WarningText = "Untested combinations of time and weather may light the scene oddly.",
-            Description = "Stops the clock at the chosen hour: sun, light, sky, and the clocks stay there. Sleeping still counts the days.",
+            Description = "Stops the clock at the chosen hour.",
             SwitchWithList = true,
             DefaultOption = "12",
             Options = FixedTimeOptions(),

@@ -72,7 +72,7 @@ namespace NorasJalopyMods.Core
 
         public static string UnsupportedText(GameFolder game) =>
             "This Jalopy version is not supported.\n\n" +
-            "Noras Jalopy Mods works only with game version 1.0 (Steam: Properties > Betas > original_jalopy). " +
+            "Noras Jalopy Mods works only with game version 1.0 (original_jalopy on Steam, 1.09 on GOG). Check the internet for how to switch the version. " +
             "The game file Assembly-UnityScript.dll in this folder is not the one of version 1.0, and no backup of it was found.\n\n" +
             (game.BuildInfo != null ? game.BuildInfo + "\n" : "") + "SHA-256: " + game.DllHash;
 

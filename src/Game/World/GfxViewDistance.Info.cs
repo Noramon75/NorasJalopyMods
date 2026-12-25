@@ -7,7 +7,7 @@ namespace NorasJalopyMods
         {
             Key = ModKeys.ViewDistance, Name = "View distance doubled", Tab = ModTab.Graphics, Category = "World", Warning = true,
             WarningText = "May lower the frame rate.",
-            Description = "Doubles the far view distance, halves the fog, and keeps object detail at greater distances.",
+            Description = "You see farther, with less fog and more detail in the distance.",
             Applies = ModApplies.NextScene,
         };
     }

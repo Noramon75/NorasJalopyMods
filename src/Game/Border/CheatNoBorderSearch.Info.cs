@@ -6,7 +6,7 @@ namespace NorasJalopyMods
         internal static readonly ModInfo Info = new ModInfo
         {
             Key = ModKeys.NoBorderSearch, Name = "Car search is skipped", Tab = ModTab.Cheats, Category = "Border",
-            Description = "Makes the border guard let you through without searching the car.",
+            Description = "The border guard lets you through without searching the car.",
         };
     }
 }

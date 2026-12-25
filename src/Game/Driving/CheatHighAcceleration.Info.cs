@@ -9,7 +9,7 @@ namespace NorasJalopyMods
         {
             Key = ModKeys.HighAcceleration, Name = "Acceleration boosted", Tab = ModTab.Cheats, Category = "Driving", Warning = true,
             WarningText = "Wheels may spin, and the car is hard to control on wet roads.",
-            Description = "The car accelerates as many times as fast as chosen (1.5 to 5), forwards and in reverse, and a push by hand moves it as many times as hard; the top speeds stay the same.",
+            Description = "The car accelerates faster, forwards and in reverse, and is easier to push. The top speed stays the same.",
             SwitchWithList = true,
             DefaultOption = CheatHighAccelerationRules.Default,
             Options = FactorOptions(),

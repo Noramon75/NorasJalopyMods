@@ -6,7 +6,7 @@ namespace NorasJalopyMods
         internal static readonly ModInfo Info = new ModInfo
         {
             Key = ModKeys.LowTrafficFix, Name = "Fix: No traffic at density Low", Tab = ModTab.Fix, Category = "Route", Group = FixGroup.World,
-            Description = "At the AI traffic density Low the game spawns no cars at all in Germany and Hungary; with the fix a road piece there gets none or one, as Low is meant.",
+            Description = "Germany and Hungary have a few cars at the AI traffic density Low, not none at all.",
             // Acts on the road pieces spawned afterwards.
             Applies = ModApplies.NextGeneration,
         };

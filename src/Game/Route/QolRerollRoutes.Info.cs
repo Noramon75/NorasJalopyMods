@@ -6,7 +6,7 @@ namespace NorasJalopyMods
         internal static readonly ModInfo Info = new ModInfo
         {
             Key = ModKeys.RerollRoutes, Name = "Routes can be rerolled", Tab = ModTab.QualityOfLife, Category = "Route",
-            Description = "A die in the travel book rolls the three routes anew while none is chosen.",
+            Description = "Lets you reroll the routes at the route selection without flipping pages.",
         };
     }
 }

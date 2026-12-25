@@ -18,7 +18,7 @@ namespace NorasJalopyMods
             };
         }
 
-        public const string StockHelp = "game: as many as the game rolls, often none.\nat least 1: the game's roll, but at least one where the shop has a place for it.\nfull: every place of the shop is filled.\n\nApplies to shops stocked afterwards (the next town or petrol station, or after a load).";
+        public const string StockHelp = "game: as many as the game rolls, often none.\nat least 1: at least one where the shop has a place for it.\nfull: every place of the shop is filled.\n\nApplies to shops you reach afterwards, or after a load.";
 
         // How many of one kind a shop is stocked with: roll is the game's count, places the shop's
         // places for that kind. "game" keeps the roll as it is, "min" makes it at least one (never

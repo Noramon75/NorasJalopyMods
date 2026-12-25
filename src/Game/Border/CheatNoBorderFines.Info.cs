@@ -6,7 +6,7 @@ namespace NorasJalopyMods
         internal static readonly ModInfo Info = new ModInfo
         {
             Key = ModKeys.NoBorderFines, Name = "Fines are nullified", Tab = ModTab.Cheats, Category = "Border",
-            Description = "Disables border fines for driving offences and illegal goods.",
+            Description = "No more fines at the border, neither for driving offences nor for illegal goods.",
         };
     }
 }

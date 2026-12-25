@@ -48,6 +48,29 @@ namespace NorasJalopyMods.Windows.Tests
         static List<ModInfo> SwitchMods => Catalog.Mods.Where(m => !m.HasOptions).ToList();
         static List<string> FixNames => Catalog.Mods.Where(m => Catalog.FixKeys.Contains(m.Key)).Select(m => m.Name).ToList();
 
+        // Explanations are in the "?" help; only icons and buttons have tooltips, and a blocked switch its reason.
+        // The rows of the pages App and Game need none.
+        [Fact]
+        public void The_switches_of_the_page_Debug_have_a_help_button_and_the_rows_of_App_and_Game_none()
+        {
+            WithMain((main, all) =>
+            {
+                foreach (var page in main.Pages.Take(2))
+                {
+                    var titles = All(page.Value).OfType<TextBlock>().Where(t => t.FontWeight == System.Windows.FontWeights.Bold).ToList();
+                    Assert.NotEmpty(titles);
+                    Assert.All(titles, t => Assert.Null(t.ToolTip));
+                    Assert.DoesNotContain(All(page.Value).OfType<Button>(), b => AutomationProperties.GetName(b).StartsWith("Help for "));
+                }
+                var debug = All(main.Pages[main.Pages.Count - 2].Value).ToList();
+                foreach (var name in new[] { "Debug messages & logs", "More details" })
+                {
+                    Assert.Null(Switches(debug, name).Single().ToolTip);
+                    Assert.NotNull(ButtonNamed(debug, "Help for " + name));
+                }
+            });
+        }
+
         [Fact]
         public void The_window_has_the_title_and_the_pages_in_order()
         {
@@ -62,7 +85,7 @@ namespace NorasJalopyMods.Windows.Tests
                 // The tab Game holds the game and the save, the tab App the mod file, the backup, the
                 // settings, and Mods active; the tab Debug the logging switches.
                 var debug = main.Pages[titles.Count - 2].Value;
-                Assert.Single(Switches(All(debug), "Debug messages & logs (for testing)"));
+                Assert.Single(Switches(All(debug), "Debug messages & logs"));
                 Assert.Single(Switches(All(debug), "More details"));
                 Assert.Contains("Save folder", game);
                 Assert.Contains("Game file", game);

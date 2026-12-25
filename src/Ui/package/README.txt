@@ -1,7 +1,8 @@
 Noras Jalopy Mods
 =================
 
-A mod collection for Jalopy, game version 1.0 (Steam: Properties > Betas > original_jalopy).
+A mod collection for Jalopy, game version 1.0 (original_jalopy on Steam, 1.09 on GOG).
+Check the internet for how to switch the version on Steam or GOG.
 
 Requirements: Windows 10 or 11 with the .NET 10 Desktop Runtime (x64), from
 https://dotnet.microsoft.com/download/dotnet/10.0 ("Run desktop apps"). Without it,
@@ -34,9 +35,9 @@ Most changes act at once; some act at the next load or for places the game creat
 later, as the menu says. The menu is there while the mods are installed.
 
 "Debug messages & logs" (tab Debug) shows a short line on the screen whenever a mod acts, for
-testing; the same lines go to Jalopy_Data\output_log.txt, and everything the game logs
-goes to a new file per game start in the folder logs of the settings folder. The icon
-button next to the switch deletes these files.
+testing, and adds these lines and everything the game logs to the log file. Every game
+start writes such a file to the folder logs of the settings folder, also without the
+switch. The icon button next to it deletes these files.
 
 Mods marked with a warning sign can cause bugs or break a game; save before using them.
 Mods marked with crossed swords cannot be on together with another mod; the sign's

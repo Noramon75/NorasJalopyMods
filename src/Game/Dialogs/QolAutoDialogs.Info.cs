@@ -6,7 +6,7 @@ namespace NorasJalopyMods
         internal static readonly ModInfo Info = new ModInfo
         {
             Key = ModKeys.AutoDialogs, Name = "Dialogs continue by themselves", Tab = ModTab.QualityOfLife, Category = "Dialogs",
-            Description = "A finished dialog line continues by itself after 5 seconds, as if you had clicked.",
+            Description = "A finished dialog line continues by itself after 5 seconds.",
             Applies = ModApplies.Now,
         };
     }

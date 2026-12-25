@@ -51,7 +51,7 @@ namespace NorasJalopyMods.App
         readonly StackPanel modsValue = new StackPanel { Margin = new Thickness(15, 0, 3, 8) };
         // The status line at the bottom: what Apply would change, or the result of the last action.
         readonly TextBlock pendingLabel = new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, Foreground = Visuals.Warning };
-        readonly ToggleSwitch debugBox = new ToggleSwitch { Text = "Debug messages & logs (for testing)", FontSize = Visuals.BaseFontSize, VerticalAlignment = VerticalAlignment.Center };
+        readonly ToggleSwitch debugBox = new ToggleSwitch { Text = "Debug messages & logs", FontSize = Visuals.BaseFontSize, VerticalAlignment = VerticalAlignment.Center };
         readonly Button deleteLogsButton = Visuals.IconButton(Icons.Delete, "Delete the log files");
         readonly ToggleSwitch moreDetailsBox = new ToggleSwitch { Text = "More details", FontSize = Visuals.BaseFontSize, VerticalAlignment = VerticalAlignment.Center };
         readonly Button applyButton = FooterButton("Apply");
@@ -134,9 +134,6 @@ namespace NorasJalopyMods.App
             // Footer: Apply, Reset, and Start game in one row on the right; the status line is below.
             debugBox.CheckedChanged += (s, e) => { moreDetailsBox.IsEnabled = debugBox.Checked; SelectionChanged(); };
             moreDetailsBox.CheckedChanged += (s, e) => SelectionChanged();
-            Visuals.Tip(moreDetailsBox, "Also logs what repeats while playing, such as the wear and drain of No Wear and No Drain, to the log file and the screen.");
-            Visuals.Tip(debugBox, "Logs more: the mods' debug lines go to the log file and on the screen, and the log file also gets " +
-                "everything the game logs itself. Without it the log file of each game start (folder logs of the settings folder) has only what the mods did and what went wrong.");
             Visuals.Tip(deleteLogsButton, "Delete the log files");
             deleteLogsButton.Click += async (s, e) => await DeleteLogs();
             var footer = new Grid { Margin = new Thickness(10, 6, 10, 6) };
@@ -252,16 +249,19 @@ namespace NorasJalopyMods.App
         FrameworkElement BuildDebugTab()
         {
             var flow = new StackPanel { MaxWidth = 760, HorizontalAlignment = HorizontalAlignment.Left };
+            var logging = new GroupBox("Logging");
             var debugRow = new StackPanel { Orientation = Orientation.Horizontal };
             debugRow.Children.Add(debugBox);
             debugRow.Children.Add(deleteLogsButton);
-            flow.Children.Add(debugRow);
-            moreDetailsBox.Margin = new Thickness(0, 6, 0, 0);
+            debugRow.Children.Add(modTabs.HelpButton("Debug messages & logs",
+                "off: the log file has only what the mods did and what went wrong.\non: the mods' debug lines go to the log file and on the screen, and the log file also gets everything the game logs itself.\n\nEvery game start writes a log file to the folder logs of the settings folder (tab App). Please attach it to a bug report."));
+            logging.Body.Children.Add(debugRow);
+            var detailsRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
             moreDetailsBox.HorizontalAlignment = HorizontalAlignment.Left;
-            flow.Children.Add(moreDetailsBox);
-            flow.Children.Add(Visuals.Text("Every game start writes a log file to the folder logs of the settings folder (tab App). " +
-                "\"Debug messages & logs\" logs more and also shows the lines on the screen, handy to see that a mod works; " +
-                "\"More details\" adds what repeats while playing. Please attach the log file to a bug report.", margin: new Thickness(0, 14, 0, 0)));
+            detailsRow.Children.Add(moreDetailsBox);
+            detailsRow.Children.Add(modTabs.HelpButton("More details", "Also logs what repeats while playing, such as the wear and drain that the cheats prevent, to the log file and the screen.\n\nOnly available while Debug messages & logs is on."));
+            logging.Body.Children.Add(detailsRow);
+            flow.Children.Add(logging);
             return new ScrollViewer { Content = new Border { Padding = new Thickness(12), Child = flow } };
         }
 
@@ -284,8 +284,8 @@ namespace NorasJalopyMods.App
                 row.Children.Add(body);
                 return row;
             }
-            flow.Children.Add(Para("A mod collection for Jalopy, game version 1.0 (Steam: Properties > Betas > original_jalopy): " +
-                "quality-of-life tweaks, cheats, and a few graphics options, switched on and off in this app."));
+            flow.Children.Add(Para("A mod collection for Jalopy: bug fixes, quality-of-life tweaks, cheats, and more, switched on and off in this app."));
+            flow.Children.Add(Para("It needs game version 1.0 (original_jalopy on Steam, 1.09 on GOG). Check the internet for how to switch the version on Steam or GOG."));
             flow.Children.Add(Head("Use at your own risk"));
             flow.Children.Add(Para("The mods change the game's code. Back up your saves (folder button on the tab Game) before you use them."));
             flow.Children.Add(Head("Good to know"));
@@ -294,9 +294,11 @@ namespace NorasJalopyMods.App
             flow.Children.Add(Bullet("Saves stay loadable without the mods. What a cheat did in the game (money, repaired parts) stays in the save."));
             flow.Children.Add(Bullet("Only game version 1.0 is supported; the app checks the game file before it changes anything and keeps a backup of the original."));
             flow.Children.Add(Head("License"));
-            flow.Children.Add(Para("MIT License, see LICENSE.txt. An unofficial fan project, not connected to the makers of Jalopy. " +
-                "The game file is patched with Mono.Cecil (MIT License, Jb Evain), see THIRD-PARTY-NOTICES.txt. " +
-                "The icons are Google's Material Symbols (Apache License 2.0), see the same file."));
+            flow.Children.Add(Para("MIT License, see LICENSE.txt. An unofficial fan project, not connected to the makers of Jalopy."));
+            flow.Children.Add(Para("Third-party components (details in THIRD-PARTY-NOTICES.txt):"));
+            flow.Children.Add(Bullet("Mono.Cecil by Jb Evain, MIT License: patches the game file."));
+            flow.Children.Add(Bullet("Mono runtime, GNU LGPL 2: the repaired version that fixes the game's random crashes."));
+            flow.Children.Add(Bullet("Material Symbols by Google, Apache License 2.0: the icons of this app."));
             return new ScrollViewer { Content = new Border { Padding = new Thickness(12), Child = flow } };
         }
 
@@ -310,13 +312,13 @@ namespace NorasJalopyMods.App
             var openSaves = Visuals.IconButton(Icons.Folder, "Open the save folder");
             Visuals.Tip(openSaves, "Opens the folder with your save games in the file manager.");
             openSaves.Click += async (s, e) => await OpenFolder(paths.SaveDir);
-            return InfoTab(new (string, FrameworkElement, string, FrameworkElement)?[]
+            return InfoTab(new (string, FrameworkElement, FrameworkElement)?[]
             {
-                ("Game version", versionValue, "Identified by the SHA-256 of Assembly-UnityScript.dll; only game version 1.0 is supported.", null),
-                ("Store", storeValue, "Where the game folder comes from, for information: build and branch from Steam's app manifest, or the build from GOG's info file in the game folder.", null),
-                ("Game folder", folderValue, "The Jalopy folder the app works on (the one with Jalopy.exe).", select),
-                ("Save folder", savesValue, "The game's own save folder; the page Save Editor shows and changes its values.", openSaves),
-                ("Game file", gameFileValue, "State of Jalopy_Data\\Managed\\Assembly-UnityScript.dll: original or patched for the mods.", null),
+                ("Game version", versionValue, null),
+                ("Store", storeValue, null),
+                ("Game folder", folderValue, select),
+                ("Save folder", savesValue, openSaves),
+                ("Game file", gameFileValue, null),
             });
         }
 
@@ -348,19 +350,19 @@ namespace NorasJalopyMods.App
             var openSettings = Visuals.IconButton(Icons.Folder, "Open the settings folder");
             Visuals.Tip(openSettings, "Opens the folder with mods.ini and the backups in the file manager.");
             openSettings.Click += async (s, e) => await OpenFolder(paths.Root);
-            return InfoTab(new (string, FrameworkElement, string, FrameworkElement)?[]
+            return InfoTab(new (string, FrameworkElement, FrameworkElement)?[]
             {
-                ("App Version", appVersionValue, "The version of this app. A newer release on GitHub shows a link here (the app asks GitHub for the latest release at its start).", updateLink),
-                ("Installed Mod", modFileValue, "NorasJalopyMods.Game.dll next to the game file, compared with the one that came with this app.", null),
-                ("Backup", backupValue, "The app's copies of the original game files, used by Restore original.", restoreButton),
-                ("Settings", settingsValue, "Folder with mods.ini (the mod selection the game reads at its start), app.ini, and the backups.", openSettings),
-                ("Mods active", modsValue, "Mods set differently from the game, per tab, as selected in the app now (Apply installs them). A mod with several settings counts once.", null),
+                ("App Version", appVersionValue, updateLink),
+                ("Installed Mod", modFileValue, null),
+                ("Backup", backupValue, restoreButton),
+                ("Settings", settingsValue, openSettings),
+                ("Mods active", modsValue, null),
             });
         }
 
-        // A page of rows: each title in bold with its value below and an optional icon button on the
-        // right; null marks a separator line.
-        static FrameworkElement InfoTab((string Title, FrameworkElement Value, string Tip, FrameworkElement Action)?[] rows)
+        // A page of rows: each title in bold with its value below, and an
+        // optional icon button on the right; null marks a separator line.
+        FrameworkElement InfoTab((string Title, FrameworkElement Value, FrameworkElement Action)?[] rows)
         {
             var table = new Grid { MaxWidth = 900, HorizontalAlignment = HorizontalAlignment.Stretch };
             Visuals.Columns(table, "*,Auto");
@@ -381,7 +383,6 @@ namespace NorasJalopyMods.App
                 table.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
                 table.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
                 var title = Visuals.Text(row.Title, Visuals.BaseFontSize, FontWeights.Bold, margin: new Thickness(3, 2, 3, 2));
-                Visuals.Tip(title, row.Tip);
                 Grid.SetRow(title, r);
                 table.Children.Add(title);
                 Grid.SetRow(row.Value, r + 1);
@@ -733,7 +734,7 @@ namespace NorasJalopyMods.App
         // are; with all keys off the patched game behaves like the original.
         async Task ResetMods()
         {
-            if (await Msg("Reset", "Switch all mods off now?\nThe game stays prepared for the mods; switch them on again and press Apply to use them.",
+            if (await Msg("Reset", "Switch all mods off now?",
                 MsgButtons.OkCancel, MsgIcon.Question) != MsgResult.Ok) { return; }
             updating = true;
             foreach (var e in boxes) { e.Value.Checked = ((ModInfo)e.Value.Tag).Inverted; }
@@ -747,7 +748,7 @@ namespace NorasJalopyMods.App
         async Task RestoreOriginal()
         {
             if (!await GameNotRunning() || !await Reinspect()) { return; }
-            if (await Msg("Restore original", "Put the original game files back and remove the mods from the game?\nYour mod selection is kept for the next Apply.",
+            if (await Msg("Restore original", "Remove the mods from the game?\nYour mod selection is kept for the next Apply.",
                 MsgButtons.OkCancel, MsgIcon.Question) != MsgResult.Ok) { return; }
             AppLog.Log(Level.Info, "Restore original");
             await Run("Restore original", () => Installer.Restore(game, paths), null, "The original game files are back.");

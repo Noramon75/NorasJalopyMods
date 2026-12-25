@@ -1,6 +1,6 @@
 # Noras Jalopy Mods
 
-A mod collection for [Jalopy](https://store.steampowered.com/app/446020/Jalopy/) (Steam App 446020), game version 1.0 (Steam beta branch `original_jalopy`): fixes for the game's bugs, quality-of-life changes, economy tweaks, cheats, and graphics and sound tweaks, switched on and off in a small Windows app. The mods change the game's `Jalopy_Data/Managed/Assembly-UnityScript.dll`; there is no mod loader.
+A mod collection for [Jalopy](https://store.steampowered.com/app/446020/Jalopy/) (Steam App 446020), game version 1.0 (`original_jalopy` on Steam, 1.09 on GOG): fixes for the game's bugs, quality-of-life changes, economy tweaks, cheats, and graphics and sound tweaks, switched on and off in a small Windows app. The mods change the game's `Jalopy_Data/Managed/Assembly-UnityScript.dll`; there is no mod loader.
 
 An unofficial fan project, not connected to the makers of Jalopy. The game and its files are not part of this repository.
 
@@ -10,7 +10,7 @@ An unofficial fan project, not connected to the makers of Jalopy. The game and i
 
 `NorasJalopyMods.exe` installs the mods into the game and switches them on and off. It patches the game DLL once, puts the mod assembly `NorasJalopyMods.Game.dll` next to it (both it and the runtime come from the package's folder `v1.0`), and replaces the game's Mono runtime `Jalopy_Data/Mono/mono.dll` with a rebuild that fixes the random crashes of the game's 64-bit runtime ([docs/mono-runtime.md](docs/mono-runtime.md)); which mods act is read at game start from `%APPDATA%\NorasJalopyMods\mods.ini`, the keys of Key bindings extended from `keys.ini` next to it. Before it changes anything, the app checks that the game files are the originals of version 1.0 and keeps backups of them. How it works: [docs/architecture.md](docs/architecture.md).
 
-Requirements: Windows 10 or 11 with the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (x64); Jalopy 1.0 (in Steam: Properties, Betas, `original_jalopy`).
+Requirements: Windows 10 or 11 with the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (x64); Jalopy 1.0: the beta branch `original_jalopy` on Steam (Properties, Betas) or version 1.09 on GOG.
 
 Use:
 

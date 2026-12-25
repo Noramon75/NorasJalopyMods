@@ -6,7 +6,7 @@ namespace NorasJalopyMods
         internal static readonly ModInfo Info = new ModInfo
         {
             Key = ModKeys.RepairKitUnlimited, Name = "Repair kit is never used up", Tab = ModTab.Cheats, Category = "Items",
-            Description = "Prevents the repair kit from being used up.",
+            Description = "The repair kit can be used as often as you like.",
         };
     }
 }

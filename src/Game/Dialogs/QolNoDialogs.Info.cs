@@ -9,40 +9,40 @@ namespace NorasJalopyMods
             new ModInfo
             {
                 Key = ModKeys.NoDialogsUncle, Name = "Dialogs hidden: uncle", Tab = ModTab.QualityOfLife, Category = "Dialogs",
-                Description = "The uncle's lines are not shown or heard, also in the tutorial and when he complains.",
+                Description = "The uncle's lines are not shown, also in the tutorial.",
                 Warning = true, WarningText = "No storytelling: the uncle's story and the tutorial's instructions are not shown.",
                 Applies = ModApplies.Now,
             },
             new ModInfo
             {
                 Key = ModKeys.NoDialogsReception, Name = "Dialogs hidden: motel reception", Tab = ModTab.QualityOfLife, Category = "Dialogs",
-                Description = "The motel receptionist's lines are not shown or heard; checking in works as before.",
+                Description = "The motel receptionist's lines are not shown.",
                 Applies = ModApplies.Now,
             },
             new ModInfo
             {
                 Key = ModKeys.NoDialogsGuests, Name = "Dialogs hidden: motel guests", Tab = ModTab.QualityOfLife, Category = "Dialogs",
-                Description = "The motel guests' answers to a knock are not shown; their money still comes under the door.",
+                Description = "The motel guests' answers to a knock are not shown.",
                 Applies = ModApplies.Now,
             },
             new ModInfo
             {
                 Key = ModKeys.NoDialogsBorder, Name = "Dialogs hidden: border guard", Tab = ModTab.QualityOfLife, Category = "Dialogs",
-                Description = "The border guard's lines are not shown or heard; papers, fines, and searches work as before.",
-                Help = "The border guard's lines run hidden: the papers, the search, fines, and the gate work as before.\n\nWhen he would ask for something, a short note appears at the top instead:\n- \"Fine to pay: hold your wallet and click the guard's window.\"\n- \"Choose a route in the travel book first.\"",
+                Description = "The border guard's lines are not shown.",
+                Help = "When he would ask for something, a short note appears at the top instead, for example:\n- \"Fine to pay: hold your wallet and click the guard's window.\"\n- \"Choose a route in the travel book first.\"",
                 Applies = ModApplies.Now,
             },
             new ModInfo
             {
                 Key = ModKeys.NoDialogsShops, Name = "Dialogs hidden: shopkeepers", Tab = ModTab.QualityOfLife, Category = "Dialogs",
-                Description = "The shopkeepers' lines (markets, petrol stations) are not shown or heard; buying and selling work as before.",
-                Help = "The shopkeepers' lines run hidden; buying and selling work as before.\n\nWhen a shop cannot pay for what you sell, a short note appears at the top instead: \"The shop does not have enough money for that.\"",
+                Description = "The shopkeepers' lines (markets, petrol stations) are not shown.",
+                Help = "When a shop cannot pay for what you sell, a short note appears at the top instead.",
                 Applies = ModApplies.Now,
             },
             new ModInfo
             {
                 Key = ModKeys.NoDialogsLaikaDealer, Name = "Dialogs hidden: Laika dealer", Tab = ModTab.QualityOfLife, Category = "Dialogs",
-                Description = "The Laika dealer's lines are not shown or heard, nor the Laika fan's offer line.",
+                Description = "The Laika dealer's and the Laika fan's lines are not shown.",
                 Applies = ModApplies.Now,
             },
         };
