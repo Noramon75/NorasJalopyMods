@@ -19,7 +19,7 @@ namespace NorasJalopyMods.App
     // App shows what the mod collection installs (with Restore original), the tab Game the game
     // folder and its state (with the save folder), the page Save Editor the
     // save's values (SaveEditorPage), the tab Debug the logging switches; the other pages are the mods (ModTabs).
-    internal sealed partial class MainWindow : Window
+    internal sealed partial class MainWindow : DialogWindow
     {
         static readonly ModCatalog Catalog = ModCatalog.Current;
 
@@ -68,6 +68,9 @@ namespace NorasJalopyMods.App
         ModSettings saved;
         bool updating;
         string startupProblem;
+        // The window's content below the dialogs.
+        FrameworkElement windowBody;
+        bool askingToClose, closeAnyway;
 
         // An entry of the navigation column: its text, an optional icon (not used yet), and the page it shows.
         sealed class NavPage
@@ -88,15 +91,6 @@ namespace NorasJalopyMods.App
             this.gameRunning = gameRunning ?? Installer.GameRunning;
             this.paths = paths;
             this.game = game;
-            Title = AppInfo.Title;
-            FontSize = Visuals.BaseFontSize;
-            Width = 1020;
-            Height = 840;
-            MinWidth = 800;
-            MinHeight = 560;
-            UseLayoutRounding = true;
-            WindowStartupLocation = WindowStartupLocation.CenterScreen;
-
             // Editing needs a game folder identified as game 1.0 (its save values are the ones the
             // editor knows); the folder can change while the app runs, so it is asked at every read.
             saveEditor = new SaveEditorPage(paths.SaveDir, paths.SaveBackupDir,
@@ -105,10 +99,10 @@ namespace NorasJalopyMods.App
             BuildLayout();
             LoadSelection();
             ShowGame(game);
-            // Shown once the window is up, so that the box has the window as its owner.
+            // Shown once the window is up.
             ContentRendered += (s, e) =>
             {
-                if (startupProblem != null) { string problem = startupProblem; startupProblem = null; Msg(problem, MsgButtons.Ok, MsgIcon.Warning); }
+                if (startupProblem != null) { string problem = startupProblem; startupProblem = null; _ = Msg("Mod settings", problem, icon: MsgIcon.Warning); }
             };
         }
 
@@ -120,8 +114,8 @@ namespace NorasJalopyMods.App
         static Button FooterButton(string text) =>
             new Button { Content = text, Width = 110, Height = 32, Margin = new Thickness(4), HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center };
 
-        Task<MsgResult> Msg(string text, MsgButtons buttons = MsgButtons.Ok, MsgIcon icon = MsgIcon.Information, string title = null, int defaultButton = 0) =>
-            MessageBox.Show(this, text, title ?? Title, buttons, icon, defaultButton);
+        Task<MsgResult> Msg(string title, string text, MsgButtons buttons = MsgButtons.None, MsgIcon icon = MsgIcon.Information, int defaultButton = 0) =>
+            MessageBox.Show(this, title, text, buttons, icon, defaultButton);
 
         void BuildLayout()
         {
@@ -185,7 +179,8 @@ namespace NorasJalopyMods.App
             DockPanel.SetDock(status, Dock.Bottom);
             root.Children.Add(status);
             root.Children.Add(body);
-            Content = root;
+            windowBody = root;
+            SetContent(root, pageHost);
         }
 
         static void Place(Grid grid, UIElement control, int column, int row)
@@ -329,8 +324,20 @@ namespace NorasJalopyMods.App
         protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
         {
             base.OnClosing(e);
-            if (e.Cancel || !saveEditor.HasUnsavedChanges) { return; }
-            if (MessageBox.Ask(this, "Drop the changes that are not saved?", Title + " - Save editor", MsgButtons.YesNo, MsgIcon.Question) != MsgResult.Yes) { e.Cancel = true; }
+            if (e.Cancel || closeAnyway || !saveEditor.HasUnsavedChanges) { return; }
+            // The question is a dialog in this window, so the window stays open for it and is closed
+            // again with the answer Yes.
+            e.Cancel = true;
+            if (!askingToClose) { AskToClose(); }
+        }
+
+        async void AskToClose()
+        {
+            askingToClose = true;
+            closeAnyway = await Msg("Save editor", "Drop the changes that are not saved?", MsgButtons.YesNo, MsgIcon.Question) == MsgResult.Yes;
+            askingToClose = false;
+            // Not at once: Close fails while the window still handles the first attempt.
+            if (closeAnyway) { _ = Dispatcher.BeginInvoke(new Action(Close)); }
         }
 
         // The tab App: what the mod collection installs and keeps. Restore original sits at the
@@ -475,7 +482,7 @@ namespace NorasJalopyMods.App
                 if (!current.IsActive(mod)) { continue; }
                 var on = Catalog.LockedOn(mod.Key, current.Selected, current.DebugMessages);
                 if (on.Count == 0) { continue; }
-                bool yes = await Msg(ModCatalog.LockQuestion(mod, on, 8), MsgButtons.YesNo, MsgIcon.Question, mod.Name) == MsgResult.Yes;
+                bool yes = await Msg(mod.Name, ModCatalog.LockQuestion(mod, on, 8), MsgButtons.YesNo, MsgIcon.Question) == MsgResult.Yes;
                 AppLog.Log(Level.Info, mod.Key + " switched on with " + string.Join(", ", on.Select(m => m.Key)) + ": " + (yes ? "those turned off" : "switched off again"));
                 updating = true;
                 if (yes) { foreach (var m in on) { SetOff(m); } } else { SetOff(mod); }
@@ -668,7 +675,7 @@ namespace NorasJalopyMods.App
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
                 AppLog.Log(Level.Error, "game folder could not be read: " + e.Message);
-                await Msg("The game folder could not be read:\n" + e.Message, MsgButtons.Ok, MsgIcon.Error);
+                await Msg("Game folder", "The game folder could not be read:\n" + e.Message, icon: MsgIcon.Error);
                 return false;
             }
         }
@@ -677,7 +684,7 @@ namespace NorasJalopyMods.App
         {
             if (!gameRunning()) { return true; }
             AppLog.Log(Level.Info, "refused: Jalopy is running");
-            await Msg("Jalopy is running. Quit the game first.");
+            await Msg("Jalopy is running", "Quit the game first.");
             return false;
         }
 
@@ -690,20 +697,20 @@ namespace NorasJalopyMods.App
             if (violations.Count > 0)
             {
                 AppLog.Log(Level.Warn, "Apply refused, mods cannot be combined: " + string.Join("; ", violations));
-                await Msg("These mods cannot be combined:\n\n" + string.Join("\n", violations), MsgButtons.Ok, MsgIcon.Error);
+                await Msg("Apply", "These mods cannot be combined:\n- " + string.Join("\n- ", violations), icon: MsgIcon.Error);
                 return false;
             }
             string radio = RadioProblem(current);
             if (radio != null)
             {
                 AppLog.Log(Level.Warn, "Apply refused: " + radio);
-                await Msg(radio, MsgButtons.Ok, MsgIcon.Error);
+                await Msg("Apply", radio, icon: MsgIcon.Error);
                 return false;
             }
             if (!File.Exists(modAssemblySource))
             {
                 AppLog.Log(Level.Error, "Apply refused: " + modAssemblySource + " is missing");
-                await Msg(PatchInfo.GameFilesFolder + "\\" + AppInfo.ModAssemblySourceFile + " is missing in the app's folder. Unpack the whole package again.", MsgButtons.Ok, MsgIcon.Error);
+                await Msg("Apply", PatchInfo.GameFilesFolder + "\\" + AppInfo.ModAssemblySourceFile + " is missing in the app's folder. Unpack the whole package again.", icon: MsgIcon.Error);
                 return false;
             }
             if (storyResetPending || portPending)
@@ -718,7 +725,7 @@ namespace NorasJalopyMods.App
                 }
             }
             AppLog.Log(Level.Info, "Apply: " + Selection(current));
-            return await Run(() => Installer.Apply(game, current, Catalog, paths, modAssemblySource, runtimeSource), () => saved = current,
+            return await Run("Apply", () => Installer.Apply(game, current, Catalog, paths, modAssemblySource, runtimeSource), () => saved = current,
                 current.AnyMod ? "Applied. The changes take effect at the next game start." : "No mod selected: the original game files are back.");
         }
 
@@ -726,7 +733,7 @@ namespace NorasJalopyMods.App
         // are; with all keys off the patched game behaves like the original.
         async Task ResetMods()
         {
-            if (await Msg("Switch all mods off now?\nThe game stays prepared for the mods; switch them on again and press Apply to use them.",
+            if (await Msg("Reset", "Switch all mods off now?\nThe game stays prepared for the mods; switch them on again and press Apply to use them.",
                 MsgButtons.OkCancel, MsgIcon.Question) != MsgResult.Ok) { return; }
             updating = true;
             foreach (var e in boxes) { e.Value.Checked = ((ModInfo)e.Value.Tag).Inverted; }
@@ -734,23 +741,24 @@ namespace NorasJalopyMods.App
             updating = false;
             var current = Current();
             AppLog.Log(Level.Info, "Reset: all mods off");
-            await Run(() => current.Save(paths.ModSettingsFile, Catalog), () => saved = current, "All mods are off.");
+            await Run("Reset", () => current.Save(paths.ModSettingsFile, Catalog), () => saved = current, "All mods are off.");
         }
 
         async Task RestoreOriginal()
         {
             if (!await GameNotRunning() || !await Reinspect()) { return; }
-            if (await Msg("Put the original game files back and remove the mods from the game?\nYour mod selection is kept for the next Apply.",
+            if (await Msg("Restore original", "Put the original game files back and remove the mods from the game?\nYour mod selection is kept for the next Apply.",
                 MsgButtons.OkCancel, MsgIcon.Question) != MsgResult.Ok) { return; }
             AppLog.Log(Level.Info, "Restore original");
-            await Run(() => Installer.Restore(game, paths), null, "The original game files are back.");
+            await Run("Restore original", () => Installer.Restore(game, paths), null, "The original game files are back.");
         }
 
-        // Runs a change of the game files or settings in the background with the window disabled.
-        async Task<bool> Run(Action action, Action onSuccess, string done)
+        // Runs a change of the game files or settings in the background with the window's
+        // content disabled (the dialog layer above it stays usable for an error).
+        async Task<bool> Run(string title, Action action, Action onSuccess, string done)
         {
             Mouse.OverrideCursor = Cursors.Wait;
-            IsEnabled = false;
+            windowBody.IsEnabled = false;
             try
             {
                 await Task.Run(action);
@@ -763,13 +771,13 @@ namespace NorasJalopyMods.App
             {
                 AppLog.Log(Level.Error, "failed: " + e);
                 Mouse.OverrideCursor = null;
-                await Msg(e.Message, MsgButtons.Ok, MsgIcon.Error);
+                await Msg(title, e.Message, icon: MsgIcon.Error);
                 done = null;
                 return false;
             }
             finally
             {
-                IsEnabled = true;
+                windowBody.IsEnabled = true;
                 Mouse.OverrideCursor = null;
                 await Reinspect();
                 if (done != null && pendingLabel.Text.Length == 0) { SetStatus(done, Visuals.DarkGreen); }
@@ -780,12 +788,12 @@ namespace NorasJalopyMods.App
         {
             if (gameRunning())
             {
-                await Msg("Jalopy is already running.");
+                await Msg("Start game", "Jalopy is already running.");
                 return;
             }
             if (applyButton.IsEnabled)
             {
-                var answer = await Msg("Apply the changes before starting the game?", MsgButtons.YesNoCancel, MsgIcon.Question);
+                var answer = await Msg("Start game", "Apply the changes before starting the game?", MsgButtons.YesNoCancel, MsgIcon.Question);
                 if (answer == MsgResult.Cancel) { return; }
                 if (answer == MsgResult.Yes && !await Apply()) { return; }
             }
@@ -797,7 +805,7 @@ namespace NorasJalopyMods.App
             catch (Exception e) when (e is System.ComponentModel.Win32Exception || e is FileNotFoundException)
             {
                 AppLog.Log(Level.Error, "game could not be started: " + e.Message);
-                await Msg("Jalopy could not be started:\n" + e.Message, MsgButtons.Ok, MsgIcon.Error);
+                await Msg("Start game", "Jalopy could not be started:\n" + e.Message, icon: MsgIcon.Error);
             }
         }
 
@@ -806,15 +814,15 @@ namespace NorasJalopyMods.App
             int count = paths.LogFiles().Length;
             if (count == 0)
             {
-                await Msg("There are no log files.");
+                await Msg("Delete the log files", "There are no log files.");
                 return;
             }
-            if (await Msg("Delete " + count + " log file(s) in\n" + paths.LogDir + "?", MsgButtons.OkCancel, MsgIcon.Question) != MsgResult.Ok) { return; }
+            if (await Msg("Delete the log files", "Delete " + count + " log file(s) in\n" + paths.LogDir + "?", MsgButtons.OkCancel, MsgIcon.Question) != MsgResult.Ok) { return; }
             int deleted = paths.DeleteLogFiles();
             AppLog.Log(Level.Info, "deleted " + deleted + " of " + count + " log files");
             if (deleted < count)
             {
-                await Msg((count - deleted) + " log file(s) could not be deleted; a running game keeps its file open.");
+                await Msg("Delete the log files", (count - deleted) + " log file(s) could not be deleted; a running game keeps its file open.");
             }
         }
 
@@ -849,13 +857,13 @@ namespace NorasJalopyMods.App
         {
             if (!Directory.Exists(dir))
             {
-                await Msg("The folder does not exist (yet):\n" + dir);
+                await Msg("Open folder", "The folder does not exist (yet):\n" + dir);
                 return;
             }
             try { Process.Start(new ProcessStartInfo(dir) { UseShellExecute = true }); }
             catch (System.ComponentModel.Win32Exception e)
             {
-                await Msg("The folder could not be opened:\n" + e.Message, MsgButtons.Ok, MsgIcon.Error);
+                await Msg("Open folder", "The folder could not be opened:\n" + e.Message, icon: MsgIcon.Error);
             }
         }
 

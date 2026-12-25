@@ -12,7 +12,7 @@ namespace NorasJalopyMods.Windows.Tests
 {
     // One STA thread with a running dispatcher and the app's Application object (its styles), for all
     // window tests: WPF allows one Application per process. Dialogs are answered without being shown
-    // (DialogHost.Answer): closed without an answer and recorded in Dialogs.
+    // (Dialog.Answer): closed without an answer and recorded in Dialogs.
     public sealed class WpfThread : IDisposable
     {
         readonly Thread thread;
@@ -30,9 +30,9 @@ namespace NorasJalopyMods.Windows.Tests
                     dispatcher = Dispatcher.CurrentDispatcher;
                     var app = new App.App { StylesOnly = true, ShutdownMode = ShutdownMode.OnExplicitShutdown };
                     app.InitializeComponent();
-                    DialogHost.Answer = dialog =>
+                    Dialog.Answer = answer = dialog =>
                     {
-                        Dialogs.Add(dialog.Title + ": " + string.Join(" ", UiTree.All(dialog).OfType<System.Windows.Controls.TextBox>().Select(t => t.Text)));
+                        Dialogs.Add(dialog.Title + ": " + string.Join(" ", UiTree.All(dialog.Content).OfType<System.Windows.Controls.TextBox>().Select(t => t.Text)));
                         return null;
                     };
                 }
@@ -49,6 +49,18 @@ namespace NorasJalopyMods.Windows.Tests
 
         // The dialogs asked for since the last Run (title and text).
         public readonly List<string> Dialogs = new List<string>();
+
+        Func<Dialog, object> answer;
+
+        // Runs the action with dialogs that really open in their window instead of being answered.
+        public void WithRealDialogs(Action action)
+        {
+            Dialog.Answer = null;
+            try { action(); } finally { Dialog.Answer = answer; }
+        }
+
+        // Lets the WPF thread do its waiting work: layout, focus, and code after an await.
+        public static void Pump() => Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
 
         // Runs the action on the WPF thread; its exceptions reach the caller.
         public void Run(Action action)

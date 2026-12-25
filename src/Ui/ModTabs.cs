@@ -168,7 +168,7 @@ namespace NorasJalopyMods.App
             AutomationProperties.SetName(bugs, "List of the bug fixes");
             Visuals.Tip(bugs, "List of the bug fixes");
             // Built when opened: the list only shows the catalog, its state is the switch's.
-            bugs.Click += (s, e) => BugsDialog(category.Mods).ShowDialog();
+            bugs.Click += async (s, e) => await BugsDialog(category.Mods).Show<object>(owner);
             line.Children.Add(bugs);
             inner.Children.Add(line);
             inner.Children.Add(Visuals.Description(ModView.BugsDescription, SwitchBase.TextIndent));
@@ -176,15 +176,8 @@ namespace NorasJalopyMods.App
 
         // The list of the fixes, one box per area of the game (ModView.FixGroups) as the tabs show
         // their categories: each fix with its name, signs, "?", and description, without a switch.
-        internal Window BugsDialog(IEnumerable<ModInfo> fixes)
+        internal Dialog BugsDialog(IEnumerable<ModInfo> fixes)
         {
-            var dialog = new Window
-            {
-                Title = ModView.BugsName, ShowInTaskbar = false, ResizeMode = ResizeMode.CanResize, Owner = owner,
-                WindowStartupLocation = WindowStartupLocation.CenterOwner, FontSize = Visuals.BaseFontSize,
-                Width = Math.Max(480, owner.ActualWidth * 0.9), Height = Math.Max(360, owner.ActualHeight * 0.9), MinWidth = 400, MinHeight = 300,
-            };
-            Visuals.WithoutMaximize(dialog);
             var list = new StackPanel();
             foreach (var area in ModView.FixGroups(fixes))
             {
@@ -194,25 +187,18 @@ namespace NorasJalopyMods.App
                     bool described = !string.IsNullOrEmpty(mod.Description);
                     var name = Visuals.Text(mod.Name, Visuals.NameFontSize, margin: new Thickness(3, 3, 3, described ? 0 : 6), wrap: false);
                     name.VerticalAlignment = VerticalAlignment.Center;
-                    group.Body.Children.Add(WithHelp(name, mod, dialog));
+                    group.Body.Children.Add(WithHelp(name, mod));
                     if (described) { group.Body.Children.Add(Visuals.Description(mod.Description, 0)); }
                 }
                 list.Children.Add(group);
             }
-            var close = new Button { Content = "Close", MinWidth = 84, HorizontalAlignment = HorizontalAlignment.Right, IsDefault = true, IsCancel = true, Margin = new Thickness(12) };
-            close.Click += (s, e) => dialog.Close();
-            var root = new DockPanel();
-            DockPanel.SetDock(close, Dock.Bottom);
-            root.Children.Add(close);
-            root.Children.Add(Scrolling(list));
-            dialog.Content = root;
-            return dialog;
+            return new Dialog(ModView.BugsName, Icons.Bugs) { Content = list };
         }
 
         // The control, followed by the warning sign (its text in the sign's own tooltip), the
         // crossed swords of conflicting mods, the trophy, and a "?" that shows the mod's help text
         // (for example the default keys).
-        FrameworkElement WithHelp(FrameworkElement box, ModInfo mod, Window helpOwner = null)
+        FrameworkElement WithHelp(FrameworkElement box, ModInfo mod)
         {
             var conflicts = catalog.ConflictsWith(mod.Key);
             if (!mod.Warning && conflicts.Count == 0 && string.IsNullOrEmpty(mod.Help) && string.IsNullOrEmpty(mod.Achievements)) { return box; }
@@ -236,15 +222,15 @@ namespace NorasJalopyMods.App
                     : mod.Achievements.StartsWith(MayPrevent, StringComparison.Ordinal) ? Visuals.Orange : Visuals.Red;
                 line.Children.Add(Visuals.Sign(Icons.Trophy, tone, mod.Achievements));
             }
-            if (!string.IsNullOrEmpty(mod.Help)) { line.Children.Add(HelpButton(mod.Name, mod.Help, helpOwner)); }
+            if (!string.IsNullOrEmpty(mod.Help)) { line.Children.Add(HelpButton(mod.Name, mod.Help)); }
             return line;
         }
 
         // The blue "?" of a mod or one-time action: opens its help text.
-        internal Button HelpButton(string name, string text, Window helpOwner = null)
+        internal Button HelpButton(string name, string text)
         {
             var help = Visuals.HelpButton(name);
-            help.Click += (s, e) => MessageBox.Ask(helpOwner ?? owner, text, name, MsgButtons.Ok, MsgIcon.Information);
+            help.Click += async (s, e) => await MessageBox.Show(owner, name, text);
             return help;
         }
 

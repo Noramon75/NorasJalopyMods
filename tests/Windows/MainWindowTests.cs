@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Windows;
@@ -42,9 +43,6 @@ namespace NorasJalopyMods.Windows.Tests
                 finally { main.Close(); }
             });
         }
-
-        [System.Runtime.InteropServices.DllImport("user32.dll")]
-        static extern int GetWindowLong(IntPtr window, int index);
 
         static List<ToggleSwitch> Switches(IEnumerable<DependencyObject> all, string text) => all.OfType<ToggleSwitch>().Where(s => s.Text == text).ToList();
         static List<ModInfo> SwitchMods => Catalog.Mods.Where(m => !m.HasOptions).ToList();
@@ -386,12 +384,13 @@ namespace NorasJalopyMods.Windows.Tests
             {
                 var button = all.OfType<Button>().Single(b => AutomationProperties.GetName(b) == "List of the bug fixes");
                 Assert.Equal("Bugs", Title(GroupOf(button)));
-                // The dialog's owner must have been shown.
                 ShowOffScreen(main);
-                var dialog = main.Tabs.BugsDialog(Catalog.Mods.Where(m => Catalog.FixKeys.Contains(m.Key)).ToList());
-                try
+                wpf.WithRealDialogs(() =>
                 {
-                    var inDialog = All(dialog).ToList();
+                    button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                    WpfThread.Pump();
+                    var box = main.Dialogs.CurrentBox;
+                    var inDialog = All(box).ToList();
                     var areas = inDialog.OfType<App.GroupBox>().Select(Title).ToList();
                     var order = new[] { "Save, menus, and story", "Car, driving, and parts", "Remaining", "Economy, items, and motel", "World, routes, and borders" };
                     Assert.True(areas.Count >= 3);
@@ -401,23 +400,112 @@ namespace NorasJalopyMods.Windows.Tests
                     Assert.Empty(inDialog.OfType<SwitchBase>());
                     // Opened, the list stands at its start, and scrolled to its end the last box shows
                     // its bottom line.
-                    ShowOffScreen(dialog);
                     var list = inDialog.OfType<ScrollViewer>().Single();
                     Assert.Equal(0, list.VerticalOffset);
-                    Picture(dialog, "bug-list");
-                    // The headers use the header size, and the dialog cannot be maximized.
+                    Picture(main, "dialog-bug-list");
                     var header = ((StackPanel)inDialog.OfType<App.GroupBox>().First().Child).Children.OfType<TextBlock>().First();
                     Assert.Equal(Visuals.HeaderFontSize, header.FontSize);
-                    Assert.True(dialog.ResizeMode == ResizeMode.CanResize);
-                    var style = GetWindowLong(new System.Windows.Interop.WindowInteropHelper(dialog).Handle, -16);
-                    Assert.Equal(0, style & 0x10000);
                     list.ScrollToEnd();
-                    dialog.UpdateLayout();
+                    main.UpdateLayout();
                     var last = inDialog.OfType<App.GroupBox>().Last();
                     double bottom = last.TransformToAncestor(list).TransformBounds(new Rect(last.RenderSize)).Bottom;
                     Assert.True(bottom <= list.ViewportHeight + 0.5, "last box ends at " + bottom + " of " + list.ViewportHeight);
-                }
-                finally { dialog.Close(); }
+                    // The help of a fix opens over the list, which is back where it was afterwards.
+                    double offset = list.VerticalOffset;
+                    var help = inDialog.OfType<Button>().Last(b => AutomationProperties.GetName(b).StartsWith("Help for "));
+                    help.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                    WpfThread.Pump();
+                    Assert.NotSame(box, main.Dialogs.CurrentBox);
+                    main.Dialogs.Current.Finish(null);
+                    WpfThread.Pump();
+                    Assert.Same(box, main.Dialogs.CurrentBox);
+                    Assert.True(box.IsVisible);
+                    Assert.Equal(offset, list.VerticalOffset);
+                    main.Dialogs.Current.Finish(null);
+                    Assert.Null(main.Dialogs.Current);
+                });
+            });
+        }
+
+        // The dialogs of the main window over the page they are opened from.
+        [Fact]
+        public void The_dialogs_open_inside_the_window()
+        {
+            WithMain((main, all) =>
+            {
+                ShowOffScreen(main);
+                wpf.WithRealDialogs(() =>
+                {
+                    void Shown(Dialog dialog, string picture)
+                    {
+                        _ = main.Dialogs.Show(dialog);
+                        WpfThread.Pump();
+                        var box = main.Dialogs.CurrentBox;
+                        Assert.All(All(box).OfType<Button>(), b => Assert.True(b.IsVisible && b.ActualWidth > 0));
+                        Assert.All(All(box).OfType<Slider>(), s => Assert.True(s.ActualWidth >= 200));
+                        Picture(main, picture);
+                        dialog.Finish(null);
+                        WpfThread.Pump();
+                        Assert.Null(main.Dialogs.Current);
+                    }
+                    void Help(string key, string picture)
+                    {
+                        var mod = Catalog.Mods.Single(m => m.Key == key);
+                        Shown(App.MessageBox.Create(mod.Name, mod.Help), picture);
+                    }
+                    main.SelectPage(4);
+                    Help("InfoText", "dialog-help-long");
+                    Help("PriceInfo", "dialog-help-table");
+                    Help("LaikaDriver", "dialog-help-labels");
+                    Shown(App.MessageBox.Create("Reset", "Switch all mods off now?\nThe game stays prepared for the mods; switch them on again and press Apply to use them.", MsgButtons.OkCancel, MsgIcon.Question), "dialog-question");
+                    Shown(App.MessageBox.Create("Apply", "These mods cannot be combined:\n- One and two\n- Three and four", icon: MsgIcon.Error), "dialog-error");
+                    Shown(new GameFolderDialog(new[] { @"C:\Program Files (x86)\Steam\steamapps\common\Jalopy" }, null), "dialog-game-folder");
+                    Shown(new ColorSwatch.ColorDialog(System.Windows.Media.Colors.SteelBlue), "dialog-colour");
+                    Shown(new SaveEditorPage.RestoreDialog(new[] { @"C:\b\2026-12-24_120000", @"C:\b\2026-12-23_120000" }), "dialog-restore");
+                    // At the smallest size of the window too.
+                    main.Width = main.MinWidth;
+                    main.Height = main.MinHeight;
+                    main.UpdateLayout();
+                    Help("InfoText", "dialog-help-small");
+                });
+            });
+        }
+
+        [Fact]
+        public void Closing_the_window_with_unsaved_changes_asks_first()
+        {
+            string save = temp.Sub("save");
+            Directory.CreateDirectory(save);
+            File.WriteAllBytes(Path.Combine(save, "moneyAmount"), Es2Record.Create("", 923).ToBytes());
+            WithMain((main, all) =>
+            {
+                ShowOffScreen(main);
+                bool gone = false;
+                main.Closed += (s, e) => gone = true;
+                var editor = (SaveEditorPage)main.Pages.Single(p => p.Value is SaveEditorPage).Value;
+                main.SelectPage(main.Pages.ToList().FindIndex(p => p.Value == editor));
+                while (!editor.Loading.IsCompleted) { WpfThread.Pump(); }
+                WpfThread.Pump();
+                All(editor).OfType<NumberBox>().Single(n => n.Value == 923).Value = 5000;
+                Assert.True(editor.HasUnsavedChanges);
+                wpf.WithRealDialogs(() =>
+                {
+                    main.Close();
+                    main.Close();
+                    WpfThread.Pump();
+                    // Asked once; No keeps the window.
+                    var question = main.Dialogs.Current;
+                    Assert.Equal("Save editor", question.Title);
+                    question.Finish(MsgResult.No);
+                    WpfThread.Pump();
+                    Assert.Null(main.Dialogs.Current);
+                    Assert.False(gone);
+                    main.Close();
+                    WpfThread.Pump();
+                    main.Dialogs.Current.Finish(MsgResult.Yes);
+                    WpfThread.Pump();
+                    Assert.True(gone);
+                });
             });
         }
 

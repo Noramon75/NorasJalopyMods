@@ -37,7 +37,7 @@ namespace NorasJalopyMods.App
         const double NumberWidth = 130;
 
         // The page's title in the dialogs.
-        static readonly string DialogTitle = AppInfo.Title + " - Save editor";
+        static readonly string DialogTitle = "Save editor";
 
         readonly string saveDir;
         readonly string backupRoot;
@@ -525,7 +525,7 @@ namespace NorasJalopyMods.App
                     {
                         if (building) { return; }
                         if (!box.Checked && extra == "roofRack" && InventoryValues.HasItems(save, "roof")
-                            && await MessageBox.Show(Window.GetWindow(this), "All items on the roof rack are deleted with it. Take the roof rack off?", DialogTitle, MsgButtons.YesNo, MsgIcon.Warning) != MsgResult.Yes)
+                            && await MessageBox.Show(Window.GetWindow(this), DialogTitle, "All items on the roof rack are deleted with it. Take the roof rack off?", MsgButtons.YesNo, MsgIcon.Warning) != MsgResult.Yes)
                         {
                             building = true;
                             box.Checked = true;
@@ -607,7 +607,7 @@ namespace NorasJalopyMods.App
             IList<string> before = SaveSchema.Check(SaveGame.Load(saveDir));
             IList<string> after = SaveSchema.Check(save);
             var added = after.Except(before).ToList();
-            if (added.Count > 0 && await MessageBox.Show(Window.GetWindow(this), "After these changes the game may stop loading the save:\n- " + string.Join("\n- ", added) + "\n\nSave anyway?", DialogTitle, MsgButtons.YesNo, MsgIcon.Warning) != MsgResult.Yes) { return; }
+            if (added.Count > 0 && await MessageBox.Show(Window.GetWindow(this), DialogTitle, "After these changes the game may stop loading the save:\n- " + string.Join("\n- ", added) + "\n\nSave anyway?", MsgButtons.YesNo, MsgIcon.Warning) != MsgResult.Yes) { return; }
             try
             {
                 SaveWriter.Result result = SaveWriter.Write(save, backupRoot, DateTime.Now, gameRunning);
@@ -617,7 +617,7 @@ namespace NorasJalopyMods.App
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is InvalidOperationException)
             {
                 AppLog.Log(Level.Error, "save editor: " + e.Message);
-                await MessageBox.Show(Window.GetWindow(this), "The save was not changed:\n" + e.Message, DialogTitle, MsgButtons.Ok, MsgIcon.Error);
+                await MessageBox.Show(Window.GetWindow(this), DialogTitle, "The save was not changed:\n" + e.Message, icon: MsgIcon.Error);
             }
         }
 
@@ -631,7 +631,7 @@ namespace NorasJalopyMods.App
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
-                await MessageBox.Show(Window.GetWindow(this), "The backup failed:\n" + e.Message, DialogTitle, MsgButtons.Ok, MsgIcon.Error);
+                await MessageBox.Show(Window.GetWindow(this), DialogTitle, "The backup failed:\n" + e.Message, icon: MsgIcon.Error);
             }
             UpdateButtons();
         }
@@ -639,9 +639,9 @@ namespace NorasJalopyMods.App
         async Task RestoreBackup()
         {
             IList<string> backups = SaveBackup.List(backupRoot);
-            string selected = DialogHost.ShowModal<string>(new RestoreWindow(backups) { Owner = Window.GetWindow(this) });
+            string selected = await new RestoreDialog(backups).Show<string>(Window.GetWindow(this));
             if (selected == null) { return; }
-            if (edited.Count > 0 && await MessageBox.Show(Window.GetWindow(this), "Drop the changes that are not saved?", DialogTitle, MsgButtons.YesNo, MsgIcon.Question) != MsgResult.Yes) { return; }
+            if (edited.Count > 0 && await MessageBox.Show(Window.GetWindow(this), DialogTitle, "Drop the changes that are not saved?", MsgButtons.YesNo, MsgIcon.Question) != MsgResult.Yes) { return; }
             try
             {
                 string before = SaveBackup.Restore(selected, saveDir, backupRoot, DateTime.Now, gameRunning);
@@ -651,40 +651,28 @@ namespace NorasJalopyMods.App
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is InvalidOperationException || e is InvalidDataException)
             {
-                await MessageBox.Show(Window.GetWindow(this), "The save was not restored:\n" + e.Message, DialogTitle, MsgButtons.Ok, MsgIcon.Error);
+                await MessageBox.Show(Window.GetWindow(this), DialogTitle, "The save was not restored:\n" + e.Message, icon: MsgIcon.Error);
             }
         }
 
         static Color ToColor(Es2Color c) => Color.FromRgb((byte)SaveValueText.Byte(c.R), (byte)SaveValueText.Byte(c.G), (byte)SaveValueText.Byte(c.B));
 
-        // The list of backups to restore, newest first. The result (DialogHost) is the chosen backup
-        // folder, or null.
-        sealed class RestoreWindow : Window
+        // The list of backups to restore, newest first. The result is the chosen backup folder, or null.
+        internal sealed class RestoreDialog : Dialog
         {
-            readonly ListBox list = new ListBox { MinHeight = 200 };
-            readonly IList<string> backups;
-
-            public RestoreWindow(IList<string> backups)
+            internal RestoreDialog(IList<string> backups) : base("Restore the save", Icons.Restore)
             {
-                this.backups = backups;
-                Title = AppInfo.Title + " - Restore the save";
-                ResizeMode = ResizeMode.NoResize;
-                ShowInTaskbar = false;
-                Width = 460;
-                SizeToContent = SizeToContent.Height;
-                WindowStartupLocation = WindowStartupLocation.CenterOwner;
-                FontSize = Visuals.BaseFontSize;
                 var info = Visuals.Text("Choose the backup to put back. The save as it is now is backed up first.", margin: new Thickness(0, 0, 0, 8));
-                list.ItemsSource = backups.Select(SaveValueText.BackupTitle).ToList();
+                var list = new ListBox { ItemsSource = backups.Select(SaveValueText.BackupTitle).ToList() };
                 if (backups.Count > 0) { list.SelectedIndex = 0; }
-                var ok = new Button { Content = "Restore", MinWidth = 88, IsDefault = true, Padding = new Thickness(10, 3, 10, 3) };
-                ok.Click += (s, e) => DialogHost.Finish(this, list.SelectedIndex >= 0 ? backups[list.SelectedIndex] : null);
-                var cancel = new Button { Content = "Cancel", MinWidth = 88, IsCancel = true, Padding = new Thickness(10, 3, 10, 3) };
-                cancel.Click += (s, e) => DialogHost.Finish(this, null);
-                var buttons = Visuals.Row(8, ok, cancel);
-                buttons.HorizontalAlignment = HorizontalAlignment.Right;
-                buttons.Margin = new Thickness(0, 12, 0, 0);
-                Content = new StackPanel { Margin = new Thickness(16), Children = { info, list, buttons } };
+                var body = new DockPanel();
+                DockPanel.SetDock(info, Dock.Top);
+                body.Children.Add(info);
+                body.Children.Add(list);
+                Content = body;
+                Scrolls = false;
+                AddButton("Restore", () => list.SelectedIndex >= 0 ? backups[list.SelectedIndex] : null, true);
+                AddButton("Cancel", () => null);
             }
         }
     }

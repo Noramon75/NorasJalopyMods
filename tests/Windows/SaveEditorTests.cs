@@ -113,20 +113,31 @@ namespace NorasJalopyMods.Windows.Tests
         }
 
         [Fact]
-        public void The_game_folder_window_offers_the_steam_installs()
+        public void The_game_folder_dialog_offers_the_steam_installs()
         {
             Assert.SkipUnless(OperatingSystem.IsWindows(), "needs Windows");
             wpf.Run(() =>
             {
                 const string install = @"C:\Program Files (x86)\Steam\steamapps\common\Jalopy";
-                var window = new GamePathWindow(new[] { install }, null);
+                // Asked before the main window exists, in a window of its own.
+                var window = new StartWindow();
                 try
                 {
-                    var path = All(window).OfType<ComboBox>().Single();
+                    ShowOffScreen(window);
+                    var dialog = new GameFolderDialog(new[] { install }, null);
+                    var answer = window.Dialogs.Show(dialog);
+                    WpfThread.Pump();
+                    var path = All(window.Dialogs.CurrentBox).OfType<ComboBox>().Single();
                     Assert.Equal(install, path.Text);
                     Assert.Single(path.Items);
-                    ShowOffScreen(window);
-                    Picture(window, "game-path");
+                    Picture(window, "start-game-folder");
+                    All(window.Dialogs.CurrentBox).OfType<Button>().Single(b => (b.Content as string) == "OK").RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                    Assert.Equal(install, answer.Result);
+                    // The window closed with a question open, and a question after that: cancelled.
+                    var open = window.Dialogs.Show(new GameFolderDialog(new[] { install }, null));
+                    window.Close();
+                    Assert.Null(open.Result);
+                    Assert.Null(window.Dialogs.Show(new GameFolderDialog(new[] { install }, null)).Result);
                 }
                 finally { window.Close(); }
             });

@@ -21,13 +21,16 @@ namespace NorasJalopyMods.App
                 AppLog.Init(paths.LogDir);
                 AppLog.Log(Level.Info, AppInfo.Title + " started, " + Environment.OSVersion + ", .NET " + Environment.Version);
                 // The game folder may have to be asked for before a main window exists, so the app
-                // does not end with the first dialog (ShutdownMode in App.xaml).
-                GameFolder game = GameChoice.LoadSaved(paths) ?? await GameFolderDialog.Ask(paths, null, initial: true);
+                // does not end with the start window (ShutdownMode in App.xaml).
+                GameFolder game = GameChoice.LoadSaved(paths);
+                StartWindow asking = null;
+                if (game == null) { game = await GameFolderDialog.Ask(paths, asking = ShowStartWindow(), initial: true); }
                 if (game == null) { Shutdown(); return; }
                 var main = new MainWindow(paths, game);
                 MainWindow = main;
                 ShutdownMode = ShutdownMode.OnMainWindowClose;
                 main.Show();
+                asking?.Close();
                 main.StartUpdateCheck();
             }
             catch (Exception ex)
@@ -35,6 +38,13 @@ namespace NorasJalopyMods.App
                 AppLog.Log(Level.Error, "start failed: " + ex);
                 Shutdown(1);
             }
+        }
+
+        static StartWindow ShowStartWindow()
+        {
+            var window = new StartWindow();
+            window.Show();
+            return window;
         }
     }
 }

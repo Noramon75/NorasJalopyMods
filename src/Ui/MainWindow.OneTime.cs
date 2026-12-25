@@ -69,8 +69,7 @@ namespace NorasJalopyMods.App
                 return;
             }
             // Short on purpose; the details are in the "?".
-            if (await Msg("Reset the uncle's story on Apply? Are you sure?\nThe save is moved home to Berlin; this cannot be undone after Apply.",
-                MsgButtons.YesNo, MsgIcon.Warning, "Reset story", 1) != MsgResult.Yes) { return; }
+            if (await Msg("Reset story", "Reset the uncle's story on Apply? Are you sure?\nThe save is moved home to Berlin; this cannot be undone after Apply.", MsgButtons.YesNo, MsgIcon.Warning, 1) != MsgResult.Yes) { return; }
             SetStoryResetPending(true);
         }
 
@@ -90,8 +89,7 @@ namespace NorasJalopyMods.App
                 return;
             }
             string town = portTown.SelectedItem as string ?? "";
-            if (await Msg("Port the save to " + town + " on Apply? Are you sure?\nThis cannot be undone after Apply.",
-                MsgButtons.YesNo, MsgIcon.Warning, "Port to city", 1) != MsgResult.Yes) { return; }
+            if (await Msg("Port to city", "Port the save to " + town + " on Apply? Are you sure?\nThis cannot be undone after Apply.", MsgButtons.YesNo, MsgIcon.Warning, 1) != MsgResult.Yes) { return; }
             SetPortPending(true);
         }
 
@@ -117,19 +115,19 @@ namespace NorasJalopyMods.App
                 AppLog.Log(Level.Info, "one-time actions: reset story " + (outcome.Reset?.ToString() ?? "-") + ", port to city " + (outcome.Port?.ToString() ?? "-") + (port ? " (" + town + ")" : ""));
                 if (outcome.Reset == StoryReset.Result.NotFinished)
                 {
-                    await Msg("The story is not finished in this save; it was not reset.", MsgButtons.Ok, MsgIcon.Information, "Reset story");
+                    await Msg("Reset story", "The story is not finished in this save; it was not reset.", icon: MsgIcon.Information);
                 }
                 else if (outcome.Reset == StoryReset.Result.ResetNotHome)
                 {
-                    await Msg("The story is reset, but the save could not be moved home.", MsgButtons.Ok, MsgIcon.Warning, "Reset story");
+                    await Msg("Reset story", "The story is reset, but the save could not be moved home.", icon: MsgIcon.Warning);
                 }
                 if (outcome.Port == CityPort.Result.TutorialNotDone)
                 {
-                    await Msg("The save is not past the uncle's tutorial at home; it was not ported.", MsgButtons.Ok, MsgIcon.Information, "Port to city");
+                    await Msg("Port to city", "The save is not past the uncle's tutorial at home; it was not ported.", icon: MsgIcon.Information);
                 }
                 else if (outcome.Port == CityPort.Result.UnknownRouteLevel)
                 {
-                    await Msg("The save's route entry is missing or has an unknown form; it was not ported.", MsgButtons.Ok, MsgIcon.Warning, "Port to city");
+                    await Msg("Port to city", "The save's route entry is missing or has an unknown form; it was not ported.", icon: MsgIcon.Warning);
                 }
                 if (storyResetPending) { SetStoryResetPending(false); }
                 if (portPending) { SetPortPending(false); }
@@ -146,7 +144,7 @@ namespace NorasJalopyMods.App
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is InvalidOperationException)
             {
                 AppLog.Log(Level.Error, "one-time actions: the save could not be changed: " + e.Message);
-                await Msg("The save could not be changed:\n" + e.Message, MsgButtons.Ok, MsgIcon.Error, "One time actions");
+                await Msg("One time actions", "The save could not be changed:\n" + e.Message, icon: MsgIcon.Error);
                 return null;
             }
         }

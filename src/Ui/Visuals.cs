@@ -42,20 +42,6 @@ namespace NorasJalopyMods.App
         internal const double SignSize = 20;
         const double ButtonIconSize = 20;
 
-        // The window stays resizable by its edges, but has no maximize button.
-        internal static void WithoutMaximize(Window window)
-        {
-            const int GWL_STYLE = -16, WS_MAXIMIZEBOX = 0x10000;
-            window.SourceInitialized += (s, e) =>
-            {
-                var handle = new System.Windows.Interop.WindowInteropHelper(window).Handle;
-                SetWindowLong(handle, GWL_STYLE, GetWindowLong(handle, GWL_STYLE) & ~WS_MAXIMIZEBOX);
-            };
-        }
-
-        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern int GetWindowLong(IntPtr window, int index);
-        [System.Runtime.InteropServices.DllImport("user32.dll")] static extern int SetWindowLong(IntPtr window, int index, int value);
-
         // A tooltip that wraps long text; null removes it. Shown on disabled controls too.
         internal static void Tip(FrameworkElement control, string text)
         {

@@ -6,8 +6,8 @@ using System.Windows.Media;
 
 namespace NorasJalopyMods.App
 {
-    // A colour field: a swatch that opens a small window with a slider per channel (WPF has no
-    // colour picker of its own). ColorChanged fires when the window is confirmed with a new colour.
+    // A colour field: a swatch that opens a dialog with a slider per channel (WPF has no colour
+    // picker of its own). ColorChanged fires when the dialog is confirmed with a new colour.
     internal sealed class ColorSwatch : Border
     {
         Color color;
@@ -31,9 +31,9 @@ namespace NorasJalopyMods.App
 
         public Color Color => color;
 
-        void Choose()
+        async void Choose()
         {
-            var chosen = ColorWindow.Ask(Window.GetWindow(this), color);
+            var chosen = await new ColorDialog(color).Show<Color?>(Window.GetWindow(this));
             if (chosen == null || chosen.Value == color) { return; }
             color = chosen.Value;
             Background = new SolidColorBrush(color);
@@ -41,23 +41,16 @@ namespace NorasJalopyMods.App
         }
 
         // Red, green, and blue sliders with a preview.
-        sealed class ColorWindow : Window
+        internal sealed class ColorDialog : Dialog
         {
             readonly Slider[] sliders = new Slider[3];
             readonly Border preview = new Border { Height = 36, BorderBrush = Visuals.DimGray, BorderThickness = new Thickness(1), Margin = new Thickness(0, 0, 0, 10) };
             readonly TextBlock[] values = new TextBlock[3];
 
-            ColorWindow(Window owner, Color start)
+            internal ColorDialog(Color start) : base("Colour")
             {
-                Title = "Colour";
-                Owner = owner;
-                ResizeMode = ResizeMode.NoResize;
-                ShowInTaskbar = false;
-                SizeToContent = SizeToContent.WidthAndHeight;
-                WindowStartupLocation = owner != null ? WindowStartupLocation.CenterOwner : WindowStartupLocation.CenterScreen;
-                FontSize = Visuals.BaseFontSize;
                 var table = new Grid();
-                Visuals.Columns(table, "Auto,260,Auto");
+                Visuals.Columns(table, "Auto,300,Auto");
                 string[] names = { "Red", "Green", "Blue" };
                 byte[] initial = { start.R, start.G, start.B };
                 for (int i = 0; i < 3; i++)
@@ -76,12 +69,9 @@ namespace NorasJalopyMods.App
                     table.Children.Add(sliders[i]);
                     table.Children.Add(values[i]);
                 }
-                var ok = new Button { Content = "OK", MinWidth = 84, IsDefault = true, Padding = new Thickness(10, 3, 10, 3) };
-                ok.Click += (s, e) => DialogHost.Finish(this, (Color?)Current());
-                var cancel = new Button { Content = "Cancel", MinWidth = 84, IsCancel = true, Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(10, 3, 10, 3) };
-                cancel.Click += (s, e) => DialogHost.Finish(this, null);
-                var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0), Children = { ok, cancel } };
-                Content = new StackPanel { Margin = new Thickness(16), Children = { preview, table, buttons } };
+                Content = new StackPanel { HorizontalAlignment = HorizontalAlignment.Left, Children = { preview, table } };
+                AddButton("OK", () => (Color?)Current(), true);
+                AddButton("Cancel", () => null);
                 Update();
             }
 
@@ -92,8 +82,6 @@ namespace NorasJalopyMods.App
                 for (int i = 0; i < 3; i++) { values[i].Text = ((int)sliders[i].Value).ToString(); }
                 preview.Background = new SolidColorBrush(Current());
             }
-
-            internal static Color? Ask(Window owner, Color start) => DialogHost.ShowModal<Color?>(new ColorWindow(owner, start));
         }
     }
 }
