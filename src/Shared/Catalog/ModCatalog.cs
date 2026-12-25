@@ -405,6 +405,7 @@ namespace NorasJalopyMods
             FixBorderRoofSearchInfo.Info,
             FixBootleggerRoofInfo.Info,
             FixRouteCratesInfo.Info,
+            FixFordFenceInfo.Info,
             FixBorderWindowInfo.Info,
             FixStolenGoodsSaveInfo.Info,
             FixKeyInHandInfo.Info,

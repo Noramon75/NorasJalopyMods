@@ -1,6 +1,6 @@
 # Route
 
-Mods of the route choice in the travel book (`src/Game/Route`; Time trial in `src/Game/World`): Route selected automatically, Map closes after route selection, Route info, Routes can be rerolled, Time trial, Route marks on the titles, Autobahn traffic increased, AI cars removed when stuck, Fix: Crate pick-up after a route change, Fix: Heavy rain on route 2 and in Turkey, and Fix: No traffic at density Low. Facts are derived from the code and the scene data of game 1.0. The border control itself is in [border.md](border.md).
+Mods of the route choice in the travel book (`src/Game/Route`; Time trial in `src/Game/World`): Route selected automatically, Map closes after route selection, Route info, Routes can be rerolled, Time trial, Route marks on the titles, Autobahn traffic increased, AI cars removed when stuck, Fix: Crate pick-up after a route change, Fix: Heavy rain on route 2 and in Turkey, Fix: Stuck in the fence at the ford, and Fix: No traffic at density Low. Facts are derived from the code and the scene data of game 1.0. The border control itself is in [border.md](border.md).
 
 ## Route selected automatically
 
@@ -125,6 +125,15 @@ Game behavior behind the mod Fix: Invisible wall before Berlin (`BerlinWallFix`)
 - The diagonal boxes along the exit's edges follow the road's edge within a unit outside the asphalt and block nothing on the road.
 
 Implementation: `FixBerlinWall.Attach` (called from `SceneStart.Attach`, no patch site of its own) adds a component to the `RouteGenerator` object. Twice a second at route level 0 or 1 it looks for `Road_Hills_Roundabout_2-2(Clone)` and `Road_Hills_Roundabout_2-3(Clone)` and changes each new one once: every solid box without a renderer that runs along the road (at most 4 units wide, at least 150 long, starting between z -230 and -181) gets its near end moved to z -180.5, 3 units before the drawn rail, by shortening the box along its own axis. These figures are in the prefab's space; the roundabout's root scales its content by 2 (and shifts it by about 2.8 along z), so the code works with half of them in the root's own space. The log names the roundabout and how many boxes changed. The debug console's `world roundabout 2-2|2-3` builds either roundabout for a test ([../dev-console.md](../dev-console.md)).
+
+## Fix: Stuck in the fence at the ford
+
+Source: `src/Game/Route/FixFordFence.cs`, `src/Game/Route/FixFordFence.Rules.cs`, `src/Game/Route/FixFordFence.Patch.cs`.
+
+Game behavior behind the mod Fix: Stuck in the fence at the ford (`FordFenceFix`), from the code of game 1.0.
+
+- The fence along the track to the ford on the road piece `CSFR_1-1_02` has no collider of its own; an invisible wall (`Cube_735`, layer 9) stands in its place. The mesh of that wall is inside out. A mesh collider works from one side only, so the wall lets a body in and holds it from within: the player, who is wider than the wall is thick, is jammed and cannot jump out.
+- The mesh cannot be read at run time. With the fix, `FixFordFence.Piece` (prefix of `SpawnContinue.Start`) switches the wall's collider off when the piece appears and places 47 boxes along the same line (`FixFordFenceRules.Line`). Their side to the track is where the wall's is; they are thicker to the far side.
 
 ## AI traffic
 

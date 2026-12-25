@@ -101,6 +101,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | [Fix: No traffic at density Low](game/route.md#fix-no-traffic-at-density-low) | at the AI traffic density Low a road piece in Germany and Hungary gets none or one AI car instead of always none |
 | [Fix: Roof rack baskets for the Bootlegger achievement](game/border.md#fix-roof-rack-baskets-for-the-bootlegger-achievement) 🏆 | wine in baskets on the roof rack counts for the Bootlegger achievement, and wine in the boot's baskets counts once; the game counts the boot's baskets twice and never the roof's (green trophy: Bootlegger) |
 | [Fix: Roof rack baskets in the border search](game/border.md#fix-roof-rack-baskets-in-the-border-search) | the border search looks into the baskets on the roof rack and counts the baskets in the boot once; the game searches the boot's baskets twice (twice the fine) and never the roof's |
+| [Fix: Stuck in the fence at the ford](game/route.md#fix-stuck-in-the-fence-at-the-ford) | the fence along the track to the ford in the CSFR stops you and the car instead of holding you fast |
 | [Fix: Unpaid items in baskets in the border search](game/border.md#fix-unpaid-items-in-baskets-in-the-border-search) | the border search takes unpaid items such as oil out of baskets in the boot and on the roof rack, as it does when they lie in the boot; the game checks only trade goods there |
 
 ## QoL
