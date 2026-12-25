@@ -409,6 +409,7 @@ namespace NorasJalopyMods
             FixStolenGoodsSaveInfo.Info,
             FixKeyInHandInfo.Info,
             FixUnpaidGoodsInfo.Info,
+            FixReturnedGoodsInfo.Info,
             FixEngineRemovedInfo.Info,
             FixBonnetNoEngineInfo.Info,
             FixCanOilMixInfo.Info,

@@ -1,6 +1,6 @@
 # Shops
 
-Mods of the markets and petrol stations (`src/Game/Shops`): the shop stock switches (Tyres, Petrol cans, Engine repair kits, Tyre repair kits, Water, Oil, and Trade goods in shops), Shops buy every good, Fix: Goods falling behind the shop counter, Fix: Shop gate after paying or returning goods, and Fix: Shop cash for bulk sales. Derived from the code and the scene data of game 1.0. The Laika dealer is in [laika-dealer.md](laika-dealer.md). The fuel pump is described below; its price per litre is changed by Fuel price by economy ([economy.md](economy.md#fuel-price-by-economy)).
+Mods of the markets and petrol stations (`src/Game/Shops`): the shop stock switches (Tyres, Petrol cans, Engine repair kits, Tyre repair kits, Water, Oil, and Trade goods in shops), Shops buy every good, Fix: Goods falling behind the shop counter, Fix: Goods stuck on the shelf after the reset lever, Fix: Shop gate after paying or returning goods, and Fix: Shop cash for bulk sales. Derived from the code and the scene data of game 1.0. The Laika dealer is in [laika-dealer.md](laika-dealer.md). The fuel pump is described below; its price per litre is changed by Fuel price by economy ([economy.md](economy.md#fuel-price-by-economy)).
 
 ## Shop stock
 
@@ -54,6 +54,17 @@ Game behavior behind the mod Fix: Shop gate after paying or returning goods (`Un
 - Putting a good on the counter to pay (`Shop.Trigger`) or putting the goods of a basket there (`Shop.BulkTransaction`), and returning a good to its shelf (`ObjectPickup.ReturnToShelf`) remove the list's first entry (`RemoveAt(0)`), whichever good it is: the order of the list is the order of taking the goods, the order of paying is the player's.
 - With two goods taken (list: first, second), paying or returning the second one removes the first one's entry. The list then holds the second good, which is paid or back on its shelf, and not the first one, which the player still carries unpaid: the gate opens once the second good is paid although the first is not, or stays shut over a good that is back on the shelf.
 - With the fix, `FixUnpaidGoods.Remove` replaces the `RemoveAt(0)` in those seven places and removes the entry of the good being paid or returned (a good that is not in the list removes nothing).
+
+## Fix: Goods stuck on the shelf after the reset lever
+
+Source: `src/Game/Shops/FixReturnedGoods.cs`, `src/Game/Shops/FixReturnedGoods.Patch.cs`.
+
+Game behavior behind the mod Fix: Goods stuck on the shelf after the reset lever (`ReturnedGoodsFix`), from the code of game 1.0.
+
+- Taking a good switches its collider off (`ObjectPickup.PickUp`). Dropping an unpaid good switches it on again before `ObjectPickup.ReturnToShelf` puts the good back on its shelf.
+- The reset lever and a wallet that cannot cover the sum call `Shop.ReturnAllToShelf`, which returns the goods in the hands with `ReturnToShelf` alone: the collider stays off, the player's aim goes through the good on the shelf, and it cannot be taken again. Goods on the counter are not affected (`Shop.PlaceObjectIntoShoppingBag` switches the collider on).
+- For a good in the second or third hand `DragRigidbody.Swap2With1` or `Swap3With1` also starts `ObjectPickup.MoveToSlot1`, whose last part runs a frame later: it turns the good on the shelf and marks its drop-off points as if it were held.
+- With the fix, `FixReturnedGoods.Returned` (postfix of `ReturnToShelf`) switches the collider on and releases the drop-off points, and does so again two frames later, with the good's place and rotation, unless it was taken in the meantime.
 
 ## Fix: Shop cash for bulk sales
 

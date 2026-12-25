@@ -78,6 +78,7 @@ namespace NorasJalopyMods
         public const string StolenGoodsSaveFix = "StolenGoodsSaveFix";
         public const string KeyInHandFix = "KeyInHandFix";
         public const string UnpaidGoodsFix = "UnpaidGoodsFix";
+        public const string ReturnedGoodsFix = "ReturnedGoodsFix";
         public const string EngineRemovedFix = "EngineRemovedFix";
         public const string BonnetNoEngineFix = "BonnetNoEngineFix";
         public const string CanOilMixFix = "CanOilMixFix";

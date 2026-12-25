@@ -177,6 +177,7 @@ namespace NorasJalopyMods.Core
             QolRadioKeyOffPatch.Patch,
             FixBorderFineSpeechPatch.Patch,
             QolJackOnBricksPatch.Patch,
+            FixReturnedGoodsPatch.Patch,
         };
 
         // Expected number of sites per count key in game 1.0; any other count aborts the patch.
@@ -318,6 +319,7 @@ namespace NorasJalopyMods.Core
             QolNewspaperLanguagesPatch.Counts,
             QolRadioKeyOffPatch.Counts,
             FixBorderFineSpeechPatch.Counts,
+            FixReturnedGoodsPatch.Counts,
             QolJackOnBricksPatch.Counts);
 
         static Dictionary<string, int> Collect(params Dictionary<string, int>[] parts)
