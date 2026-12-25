@@ -441,6 +441,7 @@ namespace NorasJalopyMods
             FixEmptyTankInfo.Info,
             FixTyreCleaningInfo.Info,
             FixMenuClicksInfo.Info,
+            FixFreeMouseInfo.Info,
             FixMonitorChoiceInfo.Info,
             FixUncleHeadInfo.Info,
             FixUncleCrashInfo.Info,

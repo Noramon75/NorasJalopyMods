@@ -1,6 +1,6 @@
 # Controls
 
-Mods of the controls (`src/Game/Controls`): Key bindings extended with its key page, indicators, and pick-up keys. Facts are derived from the code and the scene data of game 1.0.
+Mods of the controls (`src/Game/Controls`): Key bindings extended with its key page, indicators, and pick-up keys, Fix: Mouse comes loose after switching windows. Facts are derived from the code and the scene data of game 1.0.
 
 ## Key bindings extended
 
@@ -101,3 +101,12 @@ The layout is `KeyBindingsFormat.PageHeaders` and `PageColumns`; no column has m
 ### Drop item follows the game's binding
 
 The game drops the held item on `assignedInputStrings[18]` and `[19]` (the key page's "drop item" keys) and also on `Input.GetButtonDown("Drop")` (`DragRigidbody`, `MapLogic`, `MagazineLogic`, `Scene1_Logic`), an input manager button that is not part of the key page. Q would keep dropping the item after rebinding it. With Key bindings extended on, every `GetButtonDown("Drop")` call goes through `QolExtraButtons.DropButton`, which ignores that button, so only the game's binding drops the item. With the switch off the game is unchanged. That the "Drop" button is fixed to Q is concluded from behavior; the input manager's settings were not read.
+
+## Fix: Mouse comes loose after switching windows
+
+Source: `src/Game/Controls/FixFreeMouse.cs`.
+
+Game behavior behind the mod Fix: Mouse comes loose after switching windows (`FreeMouseFix`), from the code of game 1.0.
+
+- Windows releases the mouse when the game's window loses the focus. `mainMenu.Update` holds it again at the next key or click, but only while `mainMenu.lockCursor` is set. `MagazineLogic` sets that off when the Laika catalogue is opened and leaves it off when it is closed, so after a look into the catalogue the mouse stays loose.
+- With the fix, `FreeMouseWatch` remembers whether the mouse was held before the focus was lost and holds it again in the first frames after the return, unless the pause menu is open. `Screen.lockCursor` is set off and on for that, because setting it to the value it has does nothing.
