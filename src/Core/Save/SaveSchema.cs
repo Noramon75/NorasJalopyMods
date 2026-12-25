@@ -98,6 +98,7 @@ namespace NorasJalopyMods.Core
         public const string ModCockpit = "Cockpit settings are saved";
         public const string ModHardMode = "Hard mode";
         public const string ModStoryVignettes = "Story vignettes";
+        public const string ModStoryRestart = "Restart story";
 
         public const string CentsKey = "norasMoneyInCents";
         public const string MoneyKey = "moneyAmount";
@@ -106,9 +107,9 @@ namespace NorasJalopyMods.Core
         const string NoCapacity = "Read only without the game's data files: the capacity comes from the fitted part.";
         const string NewPart = "A new part comes in full condition and is no original part; fuel and water stay up to its capacity.";
         const string TutorialNote = "Read only: before the tutorial is done the game does not save the car, so a save without it cannot go on.";
-        const string StoryNote = "Off: the uncle comes along again from the next load on, as after a new game. Reset story in the Cheat tab also puts the save at home.";
+        const string StoryNote = "Off: the uncle comes along again from the next load on, as after a new game. Restart story in the pause menu also starts the trip again at home and gives a reward.";
         const string StampNote = "The stamp in the diary; the game only tests whether it is saved.";
-        const string RouteNote = "Moves the save to that town as Port to city in the Cheat tab does: the player wakes in its motel, and the town is built afresh (hubSpawn.txt is deleted). Needs the tutorial done.";
+        const string RouteNote = "Moves the save to that town as Port to city in the Cheat tab does: the player wakes in its motel, and the town is built afresh. The uncle stays where he was. Needs the tutorial done.";
         const string PuristNote = "The achievement Purist checks this flag of all parts and tyres when sleeping in Turkey.";
         const string DeadNote = "The game writes this value but never reads it.";
 
@@ -127,7 +128,7 @@ namespace NorasJalopyMods.Core
         static readonly Dictionary<string, SaveField> ByKey = Fields.ToDictionary(f => f.Key, StringComparer.Ordinal);
 
         // The groups in display order: the game's values first, then the mods'.
-        public static IList<string> Groups => new[] { Money, Statistics, Story, Parts, Tyres, Extras, Body, Dirt, Town, Inventory, Settings, Other, ModMoneyCents, ModCameraViews, ModCockpit, ModHardMode, ModStoryVignettes };
+        public static IList<string> Groups => new[] { Money, Statistics, Story, Parts, Tyres, Extras, Body, Dirt, Town, Inventory, Settings, Other, ModMoneyCents, ModCameraViews, ModCockpit, ModHardMode, ModStoryVignettes, ModStoryRestart };
 
         // The field of a key: the known one, or a read-only one for a key the schema does not list.
         public static SaveField Describe(string key, Es2Record record)
@@ -424,7 +425,12 @@ namespace NorasJalopyMods.Core
             string[] levels = { "Normal", "Hard", "Hard+" };
             for (int i = 0; i < levels.Length; i++)
             {
-                Add(AutoStoryVignettesRules.Keys[i], ModStoryVignettes, "Story finished on " + levels[i], SaveKind.Int, true, 0, 999).IsMod = true;
+                // Read only: the points of Restart story follow from them.
+                Add(AutoStoryVignettesRules.Keys[i], ModStoryVignettes, "Story finished on " + levels[i], SaveKind.Int, false, note: "How often the story was finished; read only.").IsMod = true;
+                int restart = AutoStoryRestartRules.KeyIndex(i);
+                if (restart < 0) { continue; }
+                Add(AutoStoryRestartRules.UsedKeys[restart], ModStoryRestart, "Points spent up to restart on " + levels[i], SaveKind.Int, false, note: "The restart whose points are spent; read only.").IsMod = true;
+                Add(AutoStoryRestartRules.UpgradeKeys[restart], ModStoryRestart, "Permanent upgrades on " + levels[i], SaveKind.Int, false, note: "Ones: tyres in Berlin (1 medium, 2 hard). Tens: digital dash. Hundreds: tool rack level. Thousands: roof rack. Ten thousands: start money (1 to 4 for x2 to x5). Read only.").IsMod = true;
             }
             return f;
         }

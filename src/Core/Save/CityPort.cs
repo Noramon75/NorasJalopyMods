@@ -24,6 +24,9 @@ namespace NorasJalopyMods.Core
         // the car (SaveData), so a port would skip the tutorial without a car to drive on with.
         public const string TutorialEntry = "uncleTutorialCompleted";
 
+        public const string RouteLevel = "routeLevel";
+        public const string TownLayout = "hubSpawn.txt";
+
         public enum Result { Ported, TutorialNotDone, UnknownRouteLevel }
 
         // Writes through SaveWriter: refused while Jalopy runs, a full backup of the save folder
@@ -41,10 +44,35 @@ namespace NorasJalopyMods.Core
             if (routeLevel < 0 || routeLevel >= Towns.Length) { throw new ArgumentOutOfRangeException(nameof(routeLevel)); }
             Es2Record tutorial = save.Get(TutorialEntry);
             if (tutorial == null || !tutorial.IsSingle || tutorial.Type != Es2ValueType.Boolean || !tutorial.AsBool()) { return Result.TutorialNotDone; }
-            int left = StoryReset.RouteLevelWritable(save) ? save.Get(StoryReset.RouteLevel).AsInt() : 0;
-            if (!StoryReset.SetRouteLevel(save, routeLevel)) { return Result.UnknownRouteLevel; }
-            if (!save.FileExists(FixUncleStoryRules.Key)) { save.Set(FixUncleStoryRules.Key, Es2Record.Create("", left)); }
+            int left = RouteLevelWritable(save) ? save.Get(RouteLevel).AsInt() : 0;
+            if (!SetRouteLevel(save, routeLevel)) { return Result.UnknownRouteLevel; }
+            KeepUncle(save, left);
             return Result.Ported;
+        }
+
+        // The uncle stays where he was: a save without his town gets the one it was in.
+        internal static void KeepUncle(SaveGame save, int left)
+        {
+            if (!save.FileExists(FixUncleStoryRules.Key)) { save.Set(FixUncleStoryRules.Key, Es2Record.Create("", left)); }
+        }
+
+        // Whether routeLevel is a file holding one Int32 record with the empty tag, as the game writes it.
+        internal static bool RouteLevelWritable(SaveGame save)
+        {
+            Es2File file = save.GetFile(RouteLevel);
+            return file != null && file.Records.Count == 1 && file.Records[0].Tag == "" && file.Records[0].IsSingle && file.Records[0].Type == Es2ValueType.Int32;
+        }
+
+        // Puts the save in the town of the route level (0 home .. 6 Istanbul) as the game's own
+        // "save and return home" does for 0: routeLevel is written, and hubSpawn.txt (the saved town
+        // layouts and the motel room, which belong to the town left) is deleted, so the game builds
+        // the town afresh. False, with nothing changed, when routeLevel is missing or of another shape.
+        internal static bool SetRouteLevel(SaveGame save, int level)
+        {
+            if (!RouteLevelWritable(save)) { return false; }
+            save.Set(RouteLevel, save.Get(RouteLevel).With(level));
+            if (save.FileExists(TownLayout)) { save.DeleteFile(TownLayout); }
+            return true;
         }
     }
 }

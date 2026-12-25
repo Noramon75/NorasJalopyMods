@@ -24,6 +24,8 @@ namespace NorasJalopyMods
             Start("mini laika", () => AutoMiniLaika.Attach(rg));
             Start("boot sticker", () => AutoBootSticker.Attach(rg));
             Start("story vignettes", () => AutoStoryVignettes.Attach(rg));
+            // After the vignettes, which read whether the story is finished.
+            Start("story restart", () => AutoStoryRestart.Attach(rg));
             Start("close map", () => QolCloseMapAfterRoute.Attach(rg));
             Start("reroll routes", () => QolRerollRoutes.Attach(rg));
             Start("stuck traffic", () => QolStuckTraffic.Attach(rg));
@@ -45,6 +47,8 @@ namespace NorasJalopyMods
             Start("free mouse fix", () => FixFreeMouse.Attach(rg));
             Start("pause layout", () => AutoPauseLayout.Attach());
             Start("mod menu", () => AutoPauseModMenu.Attach());
+            // After the mod menu, whose entry this one goes below.
+            Start("story restart menu", () => AutoStoryRestartMenu.Attach());
             Start("performance display", () => AutoStats.Attach());
             Start("own radio music", () => SfxRadioMusic.Attach());
 #if DEV_CONSOLE

@@ -68,8 +68,8 @@ On the windscreen, at the bottom of the passenger's side, sits a vignette for ev
 
 - The story ends in the night in Istanbul on the way out (`UncleLogic.uncleGoneForever`, see [uncle.md](uncle.md)). On the wake-up `BedLogic.Trigger` saves `uncleStoryCompleted` and then the game (`mainMenu.SaveData`), and it repeats both on every later wake-up. `AutoStoryVignettes.Saved` (postfix of `SaveData`) counts only the first save with the entry since the scene was loaded without it, and shows the new vignette at once.
 - The difficulty is Hard mode's level at that moment. Switching to a stricter level resets the save, so it is the lowest level of the run.
-- The counts are the save entries `norasStoryN`, `norasStoryH`, and `norasStoryHPlus`. A new game, Hard mode's reset, and Reset story leave them.
-- A finished story without any count was finished before anything counted it: it becomes the first on Normal, at the title screen (`KeepFinished`, before Hard mode's reset can delete it) or by Reset story in the app.
+- The counts are the save entries `norasStoryN`, `norasStoryH`, and `norasStoryHPlus`. A new game, Hard mode's reset, and a restart of the story leave them. [Restart story](uncle.md#restart-story) takes its points from them.
+- A finished story without any count was finished before anything counted it: it becomes the first on Normal, at the title screen (`KeepFinished`, before Hard mode's reset can delete it).
 
 ### How it works
 

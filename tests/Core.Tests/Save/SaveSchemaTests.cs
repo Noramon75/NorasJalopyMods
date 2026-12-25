@@ -216,6 +216,10 @@ namespace NorasJalopyMods.Core.Tests
             SaveEdit.Set(save, "routeLevel", 5);
             Assert.Equal(5, save.Get("routeLevel").AsInt());
             Assert.False(save.FileExists("hubSpawn.txt"));
+            // The uncle stays in the town left, also after another move.
+            Assert.Equal(2, save.Get(FixUncleStoryRules.Key).AsInt());
+            SaveEdit.Set(save, "routeLevel", 4);
+            Assert.Equal(2, save.Get(FixUncleStoryRules.Key).AsInt());
             Assert.Throws<ArgumentException>(() => SaveEdit.Set(save, "routeLevel", 7));
         }
 

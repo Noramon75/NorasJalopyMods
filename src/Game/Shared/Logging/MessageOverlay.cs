@@ -51,20 +51,23 @@ namespace NorasJalopyMods
             if (lines.Count > MaxLines) { lines.RemoveAt(0); }
         }
 
-        // A white text for Duration seconds, independent of the debug switch and without prefix
-        // (Route info).
         // A note shown for the given time instead of the usual six seconds.
         public static void AddNote(string text, float now, float seconds)
         {
             AddNote(text, now + seconds - Duration);
         }
 
+        // A white text for Duration seconds, independent of the debug switch and without prefix
+        // (Route info).
         public static void AddNote(string text, float now)
         {
             Ensure();
             notes.Add(new KeyValuePair<string, float>(text, now));
             if (notes.Count > MaxNotes) { notes.RemoveAt(0); }
         }
+
+        // Takes a note away before its time is up.
+        public static void RemoveNote(string text) { notes.RemoveAll(n => n.Key == text); }
 
         void OnGUI()
         {

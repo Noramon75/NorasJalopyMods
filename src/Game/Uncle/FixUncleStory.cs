@@ -20,8 +20,8 @@ namespace NorasJalopyMods
     // no speech): after a load (Scene1_Logic.Start, MotelLogic.WakeUpInTown), on arriving home
     // (HomeLogic.GateClose), and on a morning after a night without him in another town. When the car
     // reaches the motel of his town before 10:00 (MotelLogic.CarEnter), or after a night there, he stands where a load puts him, with the
-    // join question of a loaded game, so the player picks him up. A new game deletes the entry, so
-    // does the app's Reset story and Hard mode's reset; its Port to city keeps it. After the story
+    // join question of a loaded game, so the player picks him up. A new game deletes the entry, and so
+    // do Restart story and Hard mode's reset; the app's Port to city keeps it. After the story
     // (uncleGoneForever) nothing is done.
     public static class FixUncleStory
     {

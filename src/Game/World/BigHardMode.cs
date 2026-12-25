@@ -643,7 +643,7 @@ namespace NorasJalopyMods
             failed = 0;
             int storages = ResetInventory(ref failed);
             int changed = 0;
-            foreach (EcoLaikaFanRules.KeyChange k in BigHardModeRules.ResetKeys(on.Value))
+            foreach (EcoLaikaFanRules.KeyChange k in BigHardModeRules.ResetKeys(on.Value, AutoStoryRestart.StartMoney(BigHardModeRules.LevelOf(on.Value))))
             {
                 // The mark, the last key, only for a complete reset: without it the next title screen tries again.
                 if (failed > 0 && k.Key == BigHardModeRules.SaveMarkKey) { continue; }
@@ -669,8 +669,8 @@ namespace NorasJalopyMods
 
         // Empties boot, roof rack, baskets, and the home storages: the whole inventory file goes,
         // then the flags of the bought home storages are written back, so the shelves stay (the
-        // boot's load starts their loads on the flag and finds no items). Returns the storages kept.
-        static int ResetInventory(ref int failed)
+        // boot's load starts their loads on the flag and finds no items). Returns the storages kept. Restart story empties them the same way.
+        internal static int ResetInventory(ref int failed)
         {
             var kept = new System.Collections.Generic.List<string>();
             try
@@ -682,7 +682,7 @@ namespace NorasJalopyMods
                 if (ES2.Exists(BigHardModeRules.InventoryFile)) { ES2.Delete(BigHardModeRules.InventoryFile); }
                 foreach (string flag in kept) { ES2.Save(true, flag); }
             }
-            catch (Exception e) { failed++; Log(Level.Error, "Hard mode: reset of the inventory: " + e.Message); }
+            catch (Exception e) { failed++; Log(Level.Error, "reset of the inventory: " + e.Message); }
             return kept.Count;
         }
 
@@ -697,8 +697,8 @@ namespace NorasJalopyMods
             if (keeper != null) { keeper.Book = book; }
         }
 
-        // Postfix of MainMenuClickers.EraseSaveData (both ways to start a new game): in Hard+ the
-        // new game starts with Hard+'s money instead of the game's 100 (the scene loads moneyAmount
+        // Postfix of MainMenuClickers.EraseSaveData (both ways to start a new game): the new game
+        // starts with the level's money instead of the game's 100 (the scene loads moneyAmount
         // only when it exists). The cents key of Money with cents is written with it, so both agree.
         // The new game carries the level (BigHardModeRules.SaveMarkKey), so it is not reset at the
         // next title screen.
@@ -710,10 +710,9 @@ namespace NorasJalopyMods
             if (!On) { return; }
             try { ES2.Save(BigHardModeRules.LevelOf(on.Value), BigHardModeRules.SaveMarkKey); }
             catch (Exception e) { Log(Level.Error, "Hard mode: new game's level mark: " + e.Message); }
-            int money;
-            if (!BigHardModeRules.NewGameMoney(on.Value, out money)) { return; }
             try
             {
+                int money = AutoStoryRestart.StartMoney(BigHardModeRules.LevelOf(on.Value));
                 ES2.Save(money, EcoMoneyCentsRules.WholeKey);
                 ES2.Save(EcoMoneyCentsRules.Encode(money, 0), EcoMoneyCentsRules.SaveKey);
                 Log(Level.Info, "Hard mode: new game starts with " + money);

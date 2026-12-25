@@ -625,14 +625,17 @@ namespace NorasJalopyMods
             Part(items, "water tank", perf.waterTankObj);
             Part(items, "battery", perf.installedBattery);
             ExtraPrices prices = ExtraPrices.Find();
-            if (up.roofRackInstalled) { items.Add(EcoLaikaFanRules.ExtraItem("roof rack", prices.ById(0))); }
+            // The permanent upgrades of Restart story are not for sale: they are back on the car after
+            // the reload, so paying for them would pay again at every sale.
+            AutoStoryRestartRules.Upgrades owned = AutoStoryRestart.Owned();
+            if (up.roofRackInstalled && !owned.HasRoof) { items.Add(EcoLaikaFanRules.ExtraItem("roof rack", prices.ById(0))); }
             if (up.bullBarInstalled) { items.Add(EcoLaikaFanRules.ExtraItem("bull bar", prices.ById(1))); }
             if (up.mudGuardsInstalled) { items.Add(EcoLaikaFanRules.ExtraItem("mud guards", prices.ById(2))); }
-            if (up.dashUIInstalled) { items.Add(EcoLaikaFanRules.ExtraItem("digital dash", prices.ById(3))); }
+            if (up.dashUIInstalled && !owned.HasDash) { items.Add(EcoLaikaFanRules.ExtraItem("digital dash", prices.ById(3))); }
             if (up.lightRackInstalled) { items.Add(EcoLaikaFanRules.ExtraItem("light rack", prices.ById(4))); }
-            if (up.toolRackInstalled && up.toolRackLevel > 0)
+            if (up.toolRackInstalled && up.toolRackLevel > owned.Rack)
             {
-                items.Add(EcoLaikaFanRules.ExtraItem("tool rack level " + up.toolRackLevel, EcoLaikaFanRules.ToolRackPrice(up.toolRackLevel, prices.ToolRack)));
+                items.Add(EcoLaikaFanRules.ExtraItem("tool rack level " + up.toolRackLevel, EcoLaikaFanRules.ToolRackPrice(up.toolRackLevel, prices.ToolRack, owned.Rack)));
             }
             if (perf.carDoorRepaired) { items.Add(EcoLaikaFanRules.ExtraItem("replacement door", prices.Door)); }
             CarLogic logic = car.GetComponent(typeof(CarLogic)) as CarLogic;

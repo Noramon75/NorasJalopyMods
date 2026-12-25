@@ -760,8 +760,6 @@ namespace NorasJalopyMods.App
         // What Apply would change, or null when the game already matches the selection.
         string PendingText(ModSettings current)
         {
-            if (storyResetPending && portPending) { return "Reset story and Port to city wait for Apply."; }
-            if (storyResetPending) { return "Reset story waits for Apply."; }
             if (portPending) { return "Port to city waits for Apply."; }
             return ModsPendingText(current);
         }
@@ -834,11 +832,11 @@ namespace NorasJalopyMods.App
                 await Msg("Apply", PatchInfo.GameFilesFolder + "\\" + AppInfo.ModAssemblySourceFile + " is missing in the app's folder. Unpack the whole package again.", icon: MsgIcon.Error);
                 return false;
             }
-            if (storyResetPending || portPending)
+            if (portPending)
             {
                 string done = await RunOneTimeActions();
                 if (done == null) { return false; }
-                // Only one-time actions were pending: the game files stay as they are.
+                // Only the port was pending: the game files stay as they are.
                 if (ModsPendingText(current) == null)
                 {
                     SetStatus(done, Visuals.DarkGreen);

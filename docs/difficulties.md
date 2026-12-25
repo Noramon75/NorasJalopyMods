@@ -18,10 +18,13 @@ The column Normal shows the game without other mods.
 
 | | Normal | Hard | Hard+ |
 |---|---|---|---|
-| Money after switching on | unchanged | 100 | 50 |
-| Money of a new game | 100 | 100 | 50 |
+| Money after switching on | unchanged | 100, up to 500 with Restart story's upgrades | 50, up to 250 with the upgrades |
+| Money of a new game | 100 | as after switching on | as after switching on |
 | Return home (pause menu) | yes | yes | no |
-| Reset story and Port to city (app) | yes | yes | no |
+| Port to city (app) | yes | yes | no |
+| [Restart story](game/uncle.md#restart-story) (pause menu): money | kept | reset, as after switching on | reset, as after switching on |
+| Restart story: car and storages | kept | emptied, except what the points buy | emptied, except what the points buy |
+| Restart story: points and permanent upgrades | no | yes | yes |
 | Total loss: return to Berlin with a car whose engine, ignition coil, or battery is worn out | no | no | yes |
 
 ### Economy and shops
@@ -155,7 +158,7 @@ The difficulty is set in the app only and applies from the next game start.
 The reset is not backed up:
 
 - **Reset:** the story, the Laika (no parts, no tyres, no extras, no paint or sticker), everything in the boot, on the roof rack, and in the home storage, and the money. You wake up in Berlin; a starter set of parts and tyres is in the garage.
-- **Kept:** bought shelves of the home storage, the odometer, the statistics, the day counter, the diary stamps, the number plate, and the settings.
+- **Kept:** the permanent upgrades from Restart story, bought shelves of the home storage, the odometer, the statistics, the day counter, the diary stamps, the number plate, and the settings.
 
 A save from before the reset that is put back while Hard mode is on is reset again.
 

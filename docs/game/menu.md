@@ -74,7 +74,7 @@ The pause menu's list has the entry "Nora's Mods" below "Optionen" (the entries 
 - Blocked rows are faded, as the app greys them; hovering or clicking one shows the app's reason ("Not possible because ...", "Cannot be switched off: ..."). Hovering any other row shows its description. Switching on a mod that locks others (Time trial) while some of them are on puts the question on the status line; a second click on the mod turns them off and it on, any other click leaves it off. Hard mode is set in the app only: its row is greyed and says "Change it in the app."
 - Markers after the name: "(!)" in amber for a mod with a warning in the app, "(achievement)" in red (prevents or endangers), orange (may prevent), or green (helps to get it) for the trophy; after the value "(next load)" or "(new places)" for a mod whose change takes effect at the next load or for what the game generates from now on (`ModInfo.Applies`).
 - The fixes are one category BUGS with a single row "S.C.R.E.W. Bugs: On/Off": a click switches every fix on or off (`ModSettings.With` switches all of them through one key). The fixes are not listed, since switching one shows nothing in the game; the app lists them.
-- Not in the menu: the one-time actions (Reset story, Port to city), the debug switches, and the "Select all" of the other categories.
+- Not in the menu: the one-time action Port to city, the debug switches, and the "Select all" of the other categories.
 
 ### Game behavior it relies on
 
@@ -91,6 +91,16 @@ From the code of game 1.0 (`mainMenu`) and the measurements in [Pause menu layou
 - A click on the entry while the list shows (`isPaused` 1, fully faded in) builds the pages once, sets `isPaused` to 8, a value the game ignores, hides the title and the list like the game's confirmation pages, and shows the overview. Back and Escape are handled in `LateUpdate`, after `mainMenu.Update` has read the same Escape, so one press never closes two levels; leaving the overview restores exactly the hidden objects and sets `isPaused` to 1.
 - The pages are clones of the option page's widgets: rows of "Invertierte Sicht", headers, status line, and legend of the "Mausempfindlichkeit" label, the slider of its `UIScrollBar` (one step per option, the game's `onChange` and step handlers replaced), the title of "Pausiert", Back and Page of Zurück and Akzeptieren at their places on every page. Rows sit at y 235 to -215, the status line at -245, the buttons at -275 (inside the bars, at 16:9). The columns take the UI root's width minus 60 units margin on each side and 80 units between them, at most 620 units each (540 at 16:9).
 - Debug messages log the build ("mod menu built: 5 areas, ...") and every change or refusal.
+
+## Restart story
+
+Source: `src/Game/Menu/AutoStoryRestartMenu.cs`; what it does and the rules are in [uncle.md](uncle.md#restart-story). No switch.
+
+- While the save holds the finished story, the pause menu's list has the entry "Restart story" below "Nora's Mods"; the entries below it move down one row more. It mirrors the "Optionen" entry as the mod menu's entry does.
+- The entry opens one page: three lines on what the restart does on this difficulty. On Normal the third says that Hard and Hard+ have special bonuses, and there is nothing else. On Hard and Hard+ follow the engine parts with what is fitted (left) and the extras (right), below them the permanent upgrades in two columns (tyres and start money left; dash, roof rack, and tool rack right), the points left, and on a line of its own the number of finished stories that brings the next one. Only parts and extras the car has are listed; an empty list says "<none>". The permanent upgrades are all shown from the first restart on, of tyres, start money, and tool rack only the next level, or the owned one when there is no next. The first line names the money the run starts with and follows the picked upgrade. The page is built afresh at every opening.
+- A click on a row picks or drops it, never for more than the points left. A row that cannot be picked is faded; hovering it says why (from which restart on it can be bought, owned already, stays anyway as a permanent upgrade), hovering any other describes it; a click on one that costs more than the points left says so. An extra that a picked upgrade replaces is dropped.
+- Restart, at the place of the option page's Akzeptieren, restarts at once. While the points left would still buy something, the first click asks on the status line and the second goes on. Back and Escape lead back to the list and change nothing.
+- `mainMenu.isPaused` is 9 while the page shows (the mod menu uses 8); the game does nothing at that value.
 
 ## Mod menu in the options book
 

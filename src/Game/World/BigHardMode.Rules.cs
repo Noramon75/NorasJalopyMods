@@ -97,7 +97,7 @@ namespace NorasJalopyMods
             Sign = ModLockSign.HardLevel,
         };
 
-        internal const string ResetQuestion = "Hard mode resets the Laika, its cargo, your money and home storage, and the story, takes you to Berlin, and may turn off some mods. The save is not backed up. Read the mod's help (?) for more information. Turn it on?";
+        internal const string ResetQuestion = "Hard mode resets the Laika, its cargo, your money and home storage, and the story, takes you to Berlin, and may turn off some mods. Your permanent upgrades are kept. The save is not backed up. Read the mod's help (?) for more information. Turn it on?";
         internal const string ToHardQuestion = "Hard applies from the next game start; the save is not reset. Switch to Hard?";
 
         // The question before a change of level while Hard mode stays on: Hard to Hard+ resets the
@@ -344,11 +344,11 @@ namespace NorasJalopyMods
                 && (engine <= 0f || coil <= 0f || battery <= 0f);
         }
 
-        // Whether the app's one-time actions that put the save at home or in a town (Reset story,
-        // Port to city) may be marked: not in Hard+, which forbids returning home.
+        // Whether the app's Port to city, which puts the save at home or in a town, may be marked:
+        // not in Hard+, which forbids returning home.
         internal static bool OneTimeActionsAllowed(int level) => ReturnHomeAllowed(level);
 
-        // The tooltip of those two buttons while Hard+ is selected.
+        // The tooltip of its button while Hard+ is selected.
         internal const string OneTimeActionsBlocked = "Not possible because Hard+ is on: returning home is forbidden.";
 
         // The line shown when the entry is clicked in Hard+.
@@ -662,18 +662,10 @@ namespace NorasJalopyMods
 
         // ---- The reset of the save ----
 
-        // The money after the reset; also a new game's money in Hard+.
+        // The money a run starts with, before the start money upgrades of Restart story
+        // (AutoStoryRestartRules.StartMoney); the game's own is 100.
         internal const int HardMoney = 100;
         internal const int HardPlusMoney = 50;
-
-        internal static int StartMoney(string level) => IsHard(level) ? HardMoney : HardPlusMoney;
-
-        // The money a new game starts with when it is not the game's 100: Hard+ only.
-        internal static bool NewGameMoney(string value, out int money)
-        {
-            money = HardPlusMoney;
-            return string.Equals(value, HardPlus, StringComparison.OrdinalIgnoreCase);
-        }
 
         // The AI traffic density (ES2 "aiCount") Hard+ holds: the title menu's maximum.
         internal const int TrafficDensity = 4;
@@ -712,7 +704,7 @@ namespace NorasJalopyMods
         // and the cents of Money with cents together, so both agree. Not among them: the odometer,
         // the statistics, the settings and key bindings, the plate, the day counter, the diary stamps,
         // and the country trade statistics.
-        internal static List<EcoLaikaFanRules.KeyChange> ResetKeys(string level)
+        internal static List<EcoLaikaFanRules.KeyChange> ResetKeys(string level, int money)
         {
             var list = EcoLaikaFanRules.ResetKeys();
             foreach (string key in DirtKeys) { list.Add(new EcoLaikaFanRules.KeyChange(key, EcoLaikaFanRules.KeyOp.Delete, 0)); }
@@ -725,7 +717,6 @@ namespace NorasJalopyMods
             list.Add(new EcoLaikaFanRules.KeyChange("savedStolenGoods", EcoLaikaFanRules.KeyOp.Delete, 0));
             list.Add(new EcoLaikaFanRules.KeyChange(NewsReadKey, EcoLaikaFanRules.KeyOp.Delete, 0));
             if (!IsHard(level)) { list.Add(new EcoLaikaFanRules.KeyChange("aiCount", EcoLaikaFanRules.KeyOp.Int, TrafficDensity)); }
-            int money = StartMoney(level);
             list.Add(new EcoLaikaFanRules.KeyChange(EcoMoneyCentsRules.WholeKey, EcoLaikaFanRules.KeyOp.Int, money));
             list.Add(new EcoLaikaFanRules.KeyChange(EcoMoneyCentsRules.SaveKey, EcoLaikaFanRules.KeyOp.Int, EcoMoneyCentsRules.Encode(money, 0)));
             list.Add(new EcoLaikaFanRules.KeyChange(SaveMarkKey, EcoLaikaFanRules.KeyOp.Int, LevelOf(level)));

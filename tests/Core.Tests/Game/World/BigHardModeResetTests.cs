@@ -123,7 +123,7 @@ namespace NorasJalopyMods.Core.Tests
         [InlineData(HP, 50)]
         public void The_reset_writes_the_car_story_traffic_and_money(string level, int money)
         {
-            var keys = BigHardModeRules.ResetKeys(level);
+            var keys = BigHardModeRules.ResetKeys(level, money);
             // Laika fan's fresh Laika is part of it, unchanged.
             foreach (var k in EcoLaikaFanRules.ResetKeys()) { Assert.Contains(keys, x => x.Key == k.Key && x.Op == k.Op && x.Value == k.Value); }
             foreach (string dirt in BigHardModeRules.DirtKeys) { Assert.Contains(keys, x => x.Key == dirt && x.Op == EcoLaikaFanRules.KeyOp.Delete); }
@@ -149,7 +149,7 @@ namespace NorasJalopyMods.Core.Tests
         [Fact]
         public void The_reset_keeps_progress_counters_settings_and_statistics()
         {
-            var keys = BigHardModeRules.ResetKeys(H).Select(k => k.Key).ToList();
+            var keys = BigHardModeRules.ResetKeys(H, 100).Select(k => k.Key).ToList();
             string[] kept =
             {
                 "odometerTotalDistance", "daysPassed", "stampSave0", "stampSave5", "gerGoodTracker", "turkGoodTracker",
@@ -195,16 +195,12 @@ namespace NorasJalopyMods.Core.Tests
             Assert.Equal(want, question);
         }
 
-        [Theory]
-        [InlineData(HP, true)]
-        [InlineData(H, false)]
-        [InlineData("game", false)]
-        [InlineData("", false)]
-        public void A_new_game_starts_with_50_in_Hard_plus_only(string value, bool own)
+        [Fact]
+        public void A_run_starts_with_the_levels_money_times_the_upgrade()
         {
-            int money;
-            Assert.Equal(own, BigHardModeRules.NewGameMoney(value, out money));
-            if (own) { Assert.Equal(50, money); }
+            Assert.Equal(100, AutoStoryRestartRules.StartMoney(1, new AutoStoryRestartRules.Upgrades()));
+            Assert.Equal(50, AutoStoryRestartRules.StartMoney(2, new AutoStoryRestartRules.Upgrades()));
+            Assert.Equal(250, AutoStoryRestartRules.StartMoney(2, new AutoStoryRestartRules.Upgrades { Money = 4 }));
         }
     }
 }

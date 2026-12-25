@@ -30,7 +30,7 @@ namespace NorasJalopyMods.Core.Tests
         [InlineData("hardplus")]
         public void Hard_modes_reset_keeps_the_counts(string level)
         {
-            Assert.Empty(BigHardModeRules.ResetKeys(level).Select(k => k.Key).Intersect(AutoStoryVignettesRules.Keys));
+            Assert.Empty(BigHardModeRules.ResetKeys(level, 100).Select(k => k.Key).Intersect(AutoStoryVignettesRules.Keys));
         }
 
         // With a sheet of solid glyphs every text is a bar in its field.

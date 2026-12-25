@@ -1,6 +1,6 @@
 # Uncle
 
-Mods of the uncle (`src/Game/Uncle`): Uncle rides along, Fix: Uncle back at home after the story, Fix: Uncle keeps looking at the player while driving, Fix: Uncle gets out at the shop, Fix: Uncle falls silent in Bulgaria and Turkey, Fix: Uncle waits in the lobby with the room open, Fix: Uncle stuck after a crash, Fix: Uncle's story skipped by leaving him. Facts are derived from the code and the scene data of game 1.0.
+Mods of the uncle (`src/Game/Uncle`): Uncle rides along, Fix: Uncle back at home after the story, Fix: Uncle keeps looking at the player while driving, Fix: Uncle gets out at the shop, Fix: Uncle falls silent in Bulgaria and Turkey, Fix: Uncle waits in the lobby with the room open, Fix: Uncle stuck after a crash, Fix: Uncle's story skipped by leaving him, Restart story. Facts are derived from the code and the scene data of game 1.0.
 
 ## Uncle rides along
 
@@ -120,6 +120,53 @@ With the fix:
 - Returning home (prefix of `mainMenu.SaveAndReturnHome`: the pause menu, the travel book's restart, and Hard+'s total loss) takes him along only when he travels with the player: his town is Berlin again, so the trip starts over with him. While he waits to be asked along he stays in his town, also when the player is there.
 - When the car parks at the motel of his town before 10:00 (postfix of `MotelLogic.CarEnter`, `FixUncleStoryRules.LatestHour`) he stands where a load puts him (`BedLogic.uncleLoadTransform` of the motel's first room), with the introduction and join question of a loaded game (`Scene1_Logic.standardUncleIntroductionFinished` cleared); the player can always drive back there. Later in the day he does not come out; after a night at that motel he stands there in the morning (`BedLogic.UncleReadyForNextDay`). Once he is out he stays, whatever the hour. While Time of day fixed holds the clock, the fixed hour counts.
 - In Istanbul without him the player has arrived and nothing more: the story ends only with him on the bed, so no letter, stamp, or achievement is reachable without him, and no achievement code is touched.
-- A new game deletes the entry and forgets the town (postfix of `MainMenuClickers.EraseSaveData`, also with the fix off, so a stale town cannot hide him later), and so do Hard mode's reset ([world.md](world.md#hard-mode)) and the app's Reset story ([one-time-actions.md](../one-time-actions.md)), whose Port to city keeps it. After the story (`uncleGoneForever`) the fix does nothing.
+- A new game deletes the entry and forgets the town (postfix of `MainMenuClickers.EraseSaveData`, also with the fix off, so a stale town cannot hide him later), and so do Hard mode's reset ([world.md](world.md#hard-mode)) and [Restart story](#restart-story); the app's Port to city ([one-time-actions.md](../one-time-actions.md)) keeps it. After the story (`uncleGoneForever`) the fix does nothing.
 - The prefix on `BedLogic.UncleReadyForNextDay` is patched before the one of Fix: Uncle stuck after a crash, so that fix's reset runs first.
 
+## Restart story
+
+Source: `src/Game/Uncle/AutoStoryRestart.cs`, `src/Game/Uncle/AutoStoryRestart.Rules.cs`; the page in the pause menu is `src/Game/Menu/AutoStoryRestartMenu.cs` ([menu.md](menu.md#restart-story)). No switch.
+
+Once the uncle's story is finished it can be started again from the pause menu, anywhere and on every difficulty. On Hard and Hard+ the points of the finished stories buy what the player takes along and permanent upgrades; on Normal the player keeps everything, and the page only names these bonuses. A message ("The uncle's story is over. You can restart it from the pause menu.") appears once after the wake-up in Istanbul and once after every load of a save with the finished story, when the player has been free for 5 seconds.
+
+### What a restart does
+
+| | Normal | Hard | Hard+ |
+|---|---|---|---|
+| Place | Berlin, the uncle waits at home | the same | the same |
+| Money | kept | reset to 100, more with the start money upgrade | reset to 50, more with the upgrade |
+| Car | kept | engine parts, tyres, and extras gone, except what is taken along; replacement door, paint, and sticker stay | as Hard |
+| Dirt on the car | washed off | the same | the same |
+| Boot, roof rack, baskets, home storage | kept | emptied; the bought shelves stay | as Hard |
+| For sale | nothing | engine parts, extras, permanent upgrades | as Hard |
+
+- The way home is the game's own "Return home" (`mainMenu.SaveAndReturnHome`: `SaveData(3)`, `routeLevel` 0, `hubSpawn.txt` deleted), so the days of [Fix: Returning home takes no time](economy.md) count. The game's `Application.LoadLevel` in it acts at the end of the frame; before that, `AutoStoryRestart.Execute` rewrites the entries of the save just written (`AutoStoryRestartRules.Changes`): `uncleStoryCompleted`, `norasUncleTown`, and the dirt levels deleted (the game loads a missing one as clean), and on Hard and Hard+ the money and the entries of the car that Laika fan's sale resets too, except door, paint, and sticker. The inventory file is emptied as by Hard mode's reset.
+- Laika fan is gone until the story is finished again, and his sales are forgotten (`EcoLaikaFan.ClearSales`), so the catalogue's prices are the normal ones. Laika shop in Berlin closes again when it is set to open after the story.
+- Diary stamps, odometer, statistics, and the counts of the [story vignettes](decorations.md#story-vignettes) stay.
+
+### Points
+
+- Only Hard and Hard+ have points. The number of the restart is the count of finished stories on the difficulty played (`norasStoryH`, `norasStoryHPlus`). Restart n brings n / 3 points, rounded up: 1 for the restarts 1 to 3, 2 for 4 to 6, and so on. Points left over are lost; the page asks once more while they would still buy something.
+- `norasRestartH` and `norasRestartHPlus` hold the count whose points are spent. A story marked as finished in the save editor adds nothing to the count, so a restart then brings no points.
+- An engine part or an extra taken along costs 1 point and keeps its condition, a fuel tank, water tank, or battery also its content. Tyres cannot be taken along.
+
+| Permanent upgrade | From restart | Points | Condition |
+|---|---|---|---|
+| Medium road tyres in Berlin | 4 | 2 | |
+| Tool rack level 1 | 5 | 2 | |
+| Hard road tyres in Berlin | 7 | 3 | medium tyres bought at an earlier restart |
+| Start money x2 (Hard 200, Hard+ 100) | 4 | 2 | |
+| Start money x3 (300, 150) | 7 | 3 | x2 bought at an earlier restart |
+| Start money x4 (400, 200) | 10 | 4 | x3 bought at an earlier restart |
+| Start money x5 (500, 250) | 13 | 5 | x4 bought at an earlier restart |
+| Digital dash | 10 | 4 | |
+| Roof rack | 10 | 4 | |
+| Tool rack level 2 | 10 | 4 | level 1 bought at an earlier restart |
+| Tool rack level 3 | 20 | 7 | level 2 bought at an earlier restart |
+
+### Permanent upgrades
+
+- They belong to the difficulty they were bought on (`norasUpgradesH`, `norasUpgradesHPlus`: tyres 0 to 2, plus 10 for the dash, plus 100 per tool rack level, plus 1000 for the roof rack, plus 10000 per step of the start money). Nothing deletes these entries, neither a new game nor Hard mode's reset.
+- `StoryUpgradeFitter` puts them on at every start of the game scene, after the game has fitted the saved extras: the dash and the roof rack when there is none, the tool rack when its level is below the bought one. So they are there after a restart, a new game, and Hard mode's reset.
+- The start money (`AutoStoryRestart.StartMoney`) is what a restart, Hard mode's reset, and a new game write. An upgrade bought at a restart counts at once.
+- The four starter tyres in the garage ([home.md](home.md#the-home-cabinets)) are road tyres with the soft compound (`EngineComponent.compoundType` 1). The medium (2) and hard (3) road tyres of `CarPerformance.tyreCatalogue` (places 4 and 7) differ from them only in the grip values, the item number, the selling price, and the mesh of the compound's mark. The fitter copies these except the price onto the four tyres, once per start area. They no longer count as original parts for the achievement Purist (`puristCheck`), and Purist also rules out every extra (`BedLogic.Trigger`).

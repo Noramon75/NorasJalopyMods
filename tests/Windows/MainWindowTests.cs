@@ -425,7 +425,7 @@ namespace NorasJalopyMods.Windows.Tests
                 // Without an answer the question counts as No: Hard mode stays off, nothing changes.
                 hard.SelectedIndex = 1;
                 Assert.Single(wpf.Dialogs);
-                Assert.Contains("Hard mode resets the Laika, its cargo, your money and home storage, and the story, takes you to Berlin, and may turn off some mods. The save is not backed up. Read the mod's help (?) for more information. Turn it on?", wpf.Dialogs[0]);
+                Assert.Contains("Hard mode resets the Laika, its cargo, your money and home storage, and the story, takes you to Berlin, and may turn off some mods. Your permanent upgrades are kept. The save is not backed up. Read the mod's help (?) for more information. Turn it on?", wpf.Dialogs[0]);
                 wpf.Dialogs.Clear();
                 Assert.Equal(0, hard.SelectedIndex);
                 Assert.True(boxes["SuperRepairKit"].Checked);
@@ -475,10 +475,8 @@ namespace NorasJalopyMods.Windows.Tests
                 Assert.Equal(IconMark.Struck, kitSign.Mark);
                 Assert.False(boxes["HeadlightRepair"].Checked);
                 Assert.Equal(0, main.Tabs.Choices["AutoRoute"].SelectedIndex);
-                // Hard+ forbids returning home: the one-time actions that move the save are greyed.
-                var story = ButtonNamed(all, "Reset story");
+                // Hard+ forbids returning home: the one-time action that moves the save is greyed.
                 var port = ButtonNamed(all, "Port to city");
-                Assert.False(story.IsEnabled);
                 Assert.False(port.IsEnabled);
                 // Hard+ to Hard asks its own short question (no reset); No stays at Hard+.
                 wpf.AnswerWith = null;
@@ -487,10 +485,9 @@ namespace NorasJalopyMods.Windows.Tests
                 Assert.Contains("Hard applies from the next game start; the save is not reset. Switch to Hard?", wpf.Dialogs[0]);
                 wpf.Dialogs.Clear();
                 Assert.Equal(2, hard.SelectedIndex);
-                Assert.False(story.IsEnabled);
+                Assert.False(port.IsEnabled);
                 wpf.AnswerWith = title => title == "Hard mode" ? MsgResult.Yes : null;
                 hard.SelectedIndex = 1;
-                Assert.True(story.IsEnabled);
                 Assert.True(port.IsEnabled);
                 hard.SelectedIndex = 2;
                 wpf.AnswerWith = null;
@@ -498,7 +495,6 @@ namespace NorasJalopyMods.Windows.Tests
                 // Off and on again asks again.
                 hard.SelectedIndex = 0;
                 Assert.Empty(wpf.Dialogs);
-                Assert.True(story.IsEnabled);
                 Assert.False(boxes["SuperRepairKit"].Blocked);
                 Assert.Equal(System.Windows.Visibility.Collapsed, kitSign.Visibility);
                 hard.SelectedIndex = 1;
@@ -816,19 +812,18 @@ namespace NorasJalopyMods.Windows.Tests
         }
 
         [Fact]
-        public void Cheat_ends_with_the_one_time_actions()
+        public void Cheat_ends_with_the_one_time_action()
         {
             WithMain((main, all) =>
             {
-                var reset = ButtonNamed(all, "Reset story");
                 var port = ButtonNamed(all, "Port to city");
                 var town = all.OfType<ComboBox>().Single(c => AutomationProperties.GetName(c) == "Town");
-                Assert.Equal("One time actions", Title(GroupOf(reset)));
                 Assert.Equal("One time actions", Title(GroupOf(port)));
                 Assert.Equal(7, town.Items.Count);
                 Assert.Equal("Berlin (home)", town.SelectedItem);
                 Assert.Same(LogicalTreeHelper.GetParent(port), LogicalTreeHelper.GetParent(town));
-                Assert.Equal(2, all.OfType<Button>().Count(b => AutomationProperties.GetName(b) is "Help for Reset story" or "Help for Port to city"));
+                Assert.Single(all.OfType<Button>(), b => AutomationProperties.GetName(b) == "Help for Port to city");
+                Assert.DoesNotContain(all.OfType<Button>(), b => AutomationProperties.GetName(b) == "Reset story");
             });
         }
 

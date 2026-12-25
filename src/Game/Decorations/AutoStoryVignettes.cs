@@ -20,6 +20,9 @@ namespace NorasJalopyMods
         // Whether the save already held the finished story: set at every start of the game scene.
         static bool finished = true;
 
+        // The save holds the finished story, in the game scene (Restart story).
+        internal static bool StoryFinished { get { return finished; } }
+
         // Called from MenuStart before anything can delete the entry (Hard mode's reset, a new game):
         // a story finished without a count becomes the first one on Normal.
         public static void KeepFinished()

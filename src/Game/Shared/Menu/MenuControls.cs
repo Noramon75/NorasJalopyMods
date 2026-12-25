@@ -42,6 +42,7 @@ namespace NorasJalopyMods
         readonly Collider collider;
         readonly Color normal;
         readonly Color hover;
+        bool blocked;
 
         MenuRow(GameObject go)
         {
@@ -134,6 +135,10 @@ namespace NorasJalopyMods
             Color h = blocked ? c : hover;
             if (button != null)
             {
+                // The button only tweens to a new colour, which shows nothing before the mouse has
+                // been over the row; so the label gets it at once.
+                if (Label != null && this.blocked != blocked) { Label.color = button.state == UIButtonColor.State.Hover ? h : c; }
+                this.blocked = blocked;
                 button.hover = h;
                 button.defaultColor = c;
             }

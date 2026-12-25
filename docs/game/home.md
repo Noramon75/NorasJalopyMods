@@ -17,7 +17,7 @@ Source: `src/Game/Home/QolStorageFromBack.cs`, `src/Game/Home/QolStorageFromBack
 
 ## The home cabinets
 
-- The garage of `StartingArea/LaikaStartBuilding` holds the tutorial's starter set as scene objects: `SparePartsCabinet` the seven starter parts (engine block, ignition coil, fuel tank, carburettor, air filter, water tank, battery, each in its holder) and `SpareTyresFuelStorage` four road tyres, a petrol can, two-stroke oil, a water bottle, and the car jack. After the tutorial (`Scene1_Logic.hasGivenTutorial`) the cabinets are opened at every scene start (`HomeTriggers.ForceTrigger`); no code removes their contents, so the set is there again at every load of the start area. Laika fan relies on it for the rebuild after a sale ([economy.md](economy.md#laika-fan)).
+- The garage of `StartingArea/LaikaStartBuilding` holds the tutorial's starter set as scene objects: `SparePartsCabinet` the seven starter parts (engine block, ignition coil, fuel tank, carburettor, air filter, water tank, battery, each in its holder) and `SpareTyresFuelStorage` four road tyres, a petrol can, two-stroke oil, a water bottle, and the car jack. After the tutorial (`Scene1_Logic.hasGivenTutorial`) the cabinets are opened at every scene start (`HomeTriggers.ForceTrigger`); no code removes their contents, so the set is there again at every load of the start area. The permanent tyre upgrade of [Restart story](uncle.md#restart-story) turns the four road tyres into medium or hard ones. Laika fan and Restart story rely on it for the rebuild of an emptied car ([economy.md](economy.md#laika-fan)).
 
 ## Laika shop in Berlin
 

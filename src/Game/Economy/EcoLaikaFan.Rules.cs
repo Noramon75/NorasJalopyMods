@@ -94,11 +94,12 @@ namespace NorasJalopyMods
         }
 
         // The tool rack is bought level by level (the catalogue offers the next level for a fitted
-        // rack), so a rack of level n has cost the prices of the levels 1 to n.
-        internal static float ToolRackPrice(int level, float[] levelPrices)
+        // rack), so a rack of level n has cost the prices of the levels 1 to n. Levels up to owned (a
+        // permanent upgrade) cost nothing.
+        internal static float ToolRackPrice(int level, float[] levelPrices, int owned = 0)
         {
             float sum = 0f;
-            for (int i = 0; i < level && levelPrices != null && i < levelPrices.Length; i++) { sum += Math.Max(0f, levelPrices[i]); }
+            for (int i = Math.Max(0, owned); i < level && levelPrices != null && i < levelPrices.Length; i++) { sum += Math.Max(0f, levelPrices[i]); }
             return sum;
         }
 
