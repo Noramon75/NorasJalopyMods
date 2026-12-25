@@ -284,9 +284,9 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 
 | Mod | What it does |
 |---|---|
-| [Car never dirty](game/car.md#car-never-dirty) | no dirt from roads, grass, and puddles |
+| [Car never dirty](game/car.md#car-never-dirty) 🏆 | no dirt from roads, grass, and puddles |
 | [Engine does not wear out, Tyres do not wear out](game/car.md#engine-does-not-wear-out-tyres-do-not-wear-out-fuel-and-oil-do-not-deplete-water-does-not-deplete-battery-does-not-run-down) | the parts keep their condition |
-| [Fuel and oil do not deplete, water, battery charge](game/car.md#engine-does-not-wear-out-tyres-do-not-wear-out-fuel-and-oil-do-not-deplete-water-does-not-deplete-battery-does-not-run-down) ⚔ | fuel, oil mix, water, and battery charge are not used up; battery charge not together with Battery does not drain while the engine runs |
+| [Fuel and oil do not deplete, water, battery charge](game/car.md#engine-does-not-wear-out-tyres-do-not-wear-out-fuel-and-oil-do-not-deplete-water-does-not-deplete-battery-does-not-run-down) ⚔ 🏆 | fuel, oil mix, water, and battery charge are not used up; battery charge not together with Battery does not drain while the engine runs |
 
 ### Driving
 
@@ -344,7 +344,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | [Goods never banned](game/world.md#goods-never-banned) | no trade good is banned at the border |
 | [Doors open without a key](game/world.md#doors-open-without-a-key) ⚠ | every lockable door opens without key |
 | [Scrapyard gate always works](game/world.md#scrapyard-gate-always-works) | no part of the scrapyard gate is broken or missing |
-| [Stolen goods stay](game/world.md#stolen-goods-stay) | unpaid goods in the boot and on the roof are never swapped for junk overnight; prevents the achievement Garbage Cannot |
+| [Stolen goods stay](game/world.md#stolen-goods-stay) 🏆 | unpaid goods in the boot and on the roof are never swapped for junk overnight; prevents the achievement Garbage Cannot |
 | [Road](game/world.md#road): good, poor, bad | which road qualities can occur when the game rolls a route (all on: the game's roads); one switch per quality under the heading Road, in the order of the game's road code, named "Road: Good" and so on in the in-game menus |
 | [Weather](game/world.md#weather): sun, fog, light rain, heavy rain | which weathers can occur when the game rolls a route (all on: the game's weather); one switch per weather under the heading Weather, in the order of the game's weather code, named "Weather: Sun" and so on in the in-game menus |
 
@@ -364,7 +364,7 @@ A button at the end of the tab, not a mod: it changes the save once.
 |---|---|
 | [Car particles removed](game/car.md#car-particles-removed) | no dust clouds on dirt roads, no smoke on grass, no tyre smoke when skidding, no exhaust smoke |
 | [Camera views](game/car.md#camera-views) ⚠ | in the car, V steps through the driver's view, a view from behind the car, and a bumper view at the front number plate (mouse look held still); the engine sounds as with a window open, a little quieter behind the car |
-| [Camera views: instruments](game/car.md#camera-views-instruments) | in the views from outside the car, the car's own instruments in the screen's corners: speedometer and fuel gauge, clock, and the digital dash when it is installed (needs Camera views) |
+| [Camera views: instruments](game/car.md#camera-views-instruments) ⚠ | in the views from outside the car, the car's own instruments in the screen's corners: speedometer and fuel gauge, clock, and the digital dash when it is installed (needs Camera views) |
 
 ### Decorations
 
@@ -376,7 +376,7 @@ A button at the end of the tab, not a mod: it changes the save once.
 
 | Mod | What it does |
 |---|---|
-| [Route marks on the titles](game/route.md#route-marks-on-the-titles) | in the travel book the red circle of the chosen route and the red crosses of the others sit on the route titles instead of beside them |
+| [Route marks on the titles](game/route.md#route-marks-on-the-titles) ⚠ | in the travel book the red circle of the chosen route and the red crosses of the others sit on the route titles instead of beside them |
 
 ### World
 
@@ -421,7 +421,7 @@ A button at the end of the tab, not a mod: it changes the save once.
 | [Boot sticker](game/decorations.md#boot-sticker) | while any mod is on, a "Powered By Nora's Mods" oval sits on the boot lid, right of the lock; "Cheater Edition" is added while a cheat is on, "Hard Mode" or "Hard+ Mode" while Hard mode is on and no cheat is |
 | [Story vignettes](game/decorations.md#story-vignettes) | for every difficulty on which you have finished the uncle's story, a vignette on the windscreen shows how often: N (Normal), H (Hard), H+ (Hard+) |
 | [Restart story](game/uncle.md#restart-story) | once the uncle's story is finished, "Restart story" in the pause menu starts it again in Berlin; on Hard and Hard+ every finished story brings points for parts to take along and for permanent upgrades |
-| [Mod menu in the pause menu](game/menu.md#mod-menu-in-the-pause-menu) | "Nora's Mods" below "Optionen" in the pause menu, and in the title screen's options book, switches the mods while playing, with the app's rules; some changes take effect at the next load |
+| [Mod menu in the pause menu](game/menu.md#mod-menu-in-the-pause-menu) | "Nora's Mods" below Options in the pause menu, and in the title screen's options book, switches the mods while playing, with the app's rules; some changes take effect at the next load |
 | [Pause menu layout](game/menu.md#pause-menu-layout) | the pause menu's title sits higher and the buttons of the option and key binding pages lower, inside the black bars, so the pages have more room |
 
 ## Testing and limitations

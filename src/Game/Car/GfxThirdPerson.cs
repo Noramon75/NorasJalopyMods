@@ -35,7 +35,7 @@ namespace NorasJalopyMods
         // behind and one car height above). The car model's own axes are not used; its forward
         // axis points sideways.
         public const float Distance = 7.2f;
-        // 10 degrees (25 at first): lower, with more road ahead.
+        // Degrees: low, with more road ahead.
         public const float Tilt = 10f;
         public const float LookAbove = 0.8f;
         // Never lower than this above the orbit point (looking up from the seat).

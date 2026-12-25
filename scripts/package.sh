@@ -7,7 +7,7 @@
 #   v1.0/                 the files the app copies into game 1.0: NorasJalopyMods.Game.dll and the
 #                         rebuilt Mono runtime Mono/mono.dll with its license text (docs/mono-runtime.md)
 # Every run counts the build number up (local file .local/data/build-number, not tracked); the
-# app shows it in its title.
+# app shows it at App Version for a version with a suffix.
 # The runtime is built outside this repository; the build copies it from the MSBuild property
 # MonoRuntime (default .local/data/mono-runtime/mono.dll), and the package refuses a missing one or
 # one whose SHA-256 is not PatchInfo.RuntimeMonoHash.

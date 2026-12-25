@@ -77,4 +77,4 @@ scripts/package.sh
 
 ## Licence
 
-[MIT](LICENSE). Jalopy and its files belong to their rights holders and are not part of this repository; the licence covers only this repository's own content. The patches in `third-party/unity-mono` change the Mono runtime, which is licensed under the GNU LGPL 2 (`third-party/unity-mono/COPYING.LIB`); the release package's `THIRD-PARTY-NOTICES.txt` lists the shipped third-party components.
+[MIT](LICENSE). Jalopy and its files belong to their rights holders and are not part of this repository; the licence covers only this repository's own content. The patches in `third-party/unity-mono` change the Mono runtime, which is licensed under the GNU LGPL 2 (`third-party/unity-mono/COPYING.LIB`); the icons of the app are Google's [Material Symbols](https://github.com/google/material-design-icons) under the Apache License 2.0. The release package's `THIRD-PARTY-NOTICES.txt` lists all shipped third-party components.

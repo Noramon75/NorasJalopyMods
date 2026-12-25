@@ -8,7 +8,7 @@ namespace NorasJalopyMods.Core
     public enum SaveKind { Bool, Int, Float, Color, String, IntList, FloatList, StringList }
 
     // One known save value: its key, where the editor shows it, its type, and whether and in which
-    // range it may be edited. Facts from the game 1.0 code (docs/save-values.md).
+    // range it may be edited. Facts from the game 1.0 code (docs/save-format.md).
     public sealed class SaveField
     {
         internal SaveField(string key, string group, string label, SaveKind kind)

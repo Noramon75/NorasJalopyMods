@@ -99,8 +99,8 @@ namespace NorasJalopyMods
         public IList<ModConflict> Conflicts { get; set; } = new List<ModConflict>();
         // Mods that have to be off while this one is on (Time trial): switching this one on turns
         // them off after a confirmation, and they cannot be switched on while it is on. One
-        // direction only, unlike Conflicts: the locked mods never block this one. "Debug messages &
-        // logs" lifts the lock (ModCatalog's debug parameter).
+        // direction only, unlike Conflicts: the locked mods never block this one. Lifted only by the debug
+        // console build's option (ModKeys.TimeTrialAllowAll).
         public IList<string> Locks { get; set; } = new List<string>();
         // Mods that must be on while this one is on (Time trial needs Oil behaves more realistically): like Requires,
         // but the requirement is lifted with Locks (the debug console build's option), so the

@@ -14,7 +14,7 @@ namespace NorasJalopyMods
         // Key bindings (KeyBindingsFormat), written by the game, next to mods.ini.
         public const string KeysFileName = "keys.ini";
         public const string FolderName = "NorasJalopyMods";
-        // Log files of the game (one per game start while DebugMessages is on), below FolderName.
+        // Log files of the game (one per game start), below FolderName.
         public const string LogFolderName = "logs";
         public const int CurrentVersion = 1;
 

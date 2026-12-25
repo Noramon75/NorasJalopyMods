@@ -13,7 +13,7 @@ namespace NorasJalopyMods
             SwitchWithList = true,
             DefaultOption = CheatHighAccelerationRules.Default,
             Options = FactorOptions(),
-            // Both raise the same torque; together uphill they gave up to 4.5 times.
+            // Both raise the same torque, so uphill the factors multiply.
             Conflicts =
             {
                 new ModConflict(ModKeys.SlopeAssist, "Acceleration boosted already gives the car more power uphill too."),

@@ -39,7 +39,7 @@
     <None Include="$(MonoRuntime)" Link="v1.0\Mono\mono.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" Visible="false" />
   </ItemGroup>
   <ItemGroup Condition="'$(BuildNumber)' != ''">
-    <!-- Set by scripts/package.sh; shown in the title. Every assembly also carries it in its file
+    <!-- Set by scripts/package.sh; shown at App Version. Every assembly also carries it in its file
          version (Directory.Build.props), so every package has its own mod file. -->
     <AssemblyMetadata Include="BuildNumber" Value="$(BuildNumber)" />
   </ItemGroup>
