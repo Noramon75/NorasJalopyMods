@@ -1,6 +1,6 @@
 # Car
 
-Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the cockpit settings, the jack, paint, the Laika driver, the camera views, the headlights, the right wiper, Fix: Removed tyres in the save, Fix: Flickering lights option for the headlight, Fix: Original carburettor in the save, Fix: Water tank wear warning, Fix: Error with a flat battery, Fix: Error when pulling the running engine, Fix: Error when closing the bonnet without an engine, Fix: Fuel taken while pushing or with the engine off, Fix: Grip of the parked car, Fix: Fuel leak of a broken tank, Fix: Error when releasing the pump at the car, Fix: Oil stays in an empty tank, and Fix: Tyres cannot be cleaned. Facts are derived from the code and the scene data of game 1.0.
+Mods of the player's car (`src/Game/Car`): wear and consumption, dirt, the odometer, the ignition, closing parts when driving off, the key, the cockpit settings, the jack, paint, the Laika driver, the camera views, the headlights, the right wiper, the passenger door, Fix: Removed tyres in the save, Fix: Flickering lights option for the headlight, Fix: Original carburettor in the save, Fix: Water tank wear warning, Fix: Error with a flat battery, Fix: Error when pulling the running engine, Fix: Error when closing the bonnet without an engine, Fix: Fuel taken while pushing or with the engine off, Fix: Grip of the parked car, Fix: Fuel leak of a broken tank, Fix: Error when releasing the pump at the car, Fix: Oil stays in an empty tank, and Fix: Tyres cannot be cleaned. Facts are derived from the code and the scene data of game 1.0.
 
 ## Engine does not wear out, Tyres do not wear out, Fuel and oil do not deplete, Water does not deplete, Battery does not run down
 
@@ -54,6 +54,16 @@ Source: `src/Game/Car/QolWipersNeverStick.cs`, `src/Game/Car/QolWipersNeverStick
 
 - Game 1.0: the right wiper (`R_WindowWiper`) has `WiperLogic.isBroken` set and `brokenDoorFailChance` 0.8; the left one does not. Before each stroke `WiperLogic.WiperUp` (and, during a washer spray, `WaterWipe` for each of its three strokes) checks `isBroken && !(Random.value < brokenDoorFailChance)`. When that holds, about one stroke in five, the wiper swings only to `rotations[2]`, about 10 degrees above its rest, with an elastic easing instead of the full sweep of about 140 degrees to `rotations[1]`, so it twitches at the bottom of the windscreen.
 - The mod: each read of `brokenDoorFailChance` in those two coroutines goes through `QolWipersNeverStick.FailChance`, which returns 2 while the mod is on, above any `Random.value`, so every stroke is a full one. Off, it returns the chance unchanged. The random roll is still drawn.
+
+## Passenger door never sticks
+
+Source: `src/Game/Car/QolDoorNeverSticks.cs`, `src/Game/Car/QolDoorNeverSticks.Info.cs`, `src/Game/Car/QolDoorNeverSticks.Patch.cs`.
+
+Game behavior behind the mod Passenger door never sticks (`DoorNeverSticks`), from the code of game 1.0.
+
+- The passenger door has `DoorLogic.isBroken` set and `brokenDoorFailChance` 0.7: 30 % of the clicks only rattle the handle, for opening and for closing (`DoorLogic.Trigger`). A door replaced by the repair (`CarPerformance.RepairDoor`) has `isBroken` off. The uncle's own way in and out switches it off for that moment.
+- A window winder works when `Random.Range(0, 100)` is below `WindowLogic.openChance`: 90 on the passenger's side, so one click in ten only shakes it, and 100 on the driver's.
+- With the mod both chances go through `QolDoorNeverSticks.DoorChance` and `WindowChance`, which return a value above every roll.
 
 ## Windows do not crack
 

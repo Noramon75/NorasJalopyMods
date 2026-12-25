@@ -131,6 +131,7 @@ In Normal every mod is free to choose. Hard and Hard+ allow only the mods that f
 | World info | without fuel stations and scrapyards | only region and route |
 | Headlights repaired | allowed | locked |
 | Wiper never sticks | allowed | locked |
+| Passenger door never sticks | allowed | locked |
 | Windows do not crack | allowed | locked |
 | Price ratings | allowed | locked |
 | Crate and wreck markers | allowed | locked |

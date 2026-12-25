@@ -53,6 +53,7 @@ namespace NorasJalopyMods
         public const string HornNeverBreaks = "HornNeverBreaks";
         public const string HeadlightRepair = "HeadlightRepair";
         public const string WipersNeverStick = "WipersNeverStick";
+        public const string DoorNeverSticks = "DoorNeverSticks";
         public const string NoWindowCracks = "NoWindowCracks";
         public const string DurabilityDecimals = "DurabilityDecimals";
         public const string FuelDecimals = "FuelDecimals";

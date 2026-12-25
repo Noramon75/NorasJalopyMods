@@ -135,6 +135,7 @@ The fixes are switched together: one switch "S.C.R.E.W. Bugs" switches all of th
 | [Headlights repaired](game/car.md#headlights-repaired) | both headlights light up alike: no glass cap dims the left one, and the right one no longer flickers when switched on |
 | [Windows do not crack](game/car.md#windows-do-not-crack) | the windows never show cracks; damage and the car's condition stay as they are |
 | [Wiper never sticks](game/car.md#wiper-never-sticks) | the right wiper always sweeps the whole windscreen instead of getting stuck at the bottom now and then |
+| [Passenger door never sticks](game/car.md#passenger-door-never-sticks) | the passenger door and its window winder work at every click instead of sticking now and then |
 
 ### Controls
 
