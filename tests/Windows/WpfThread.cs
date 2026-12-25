@@ -28,7 +28,7 @@ namespace NorasJalopyMods.Windows.Tests
                 try
                 {
                     dispatcher = Dispatcher.CurrentDispatcher;
-                    var app = new App.App { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+                    var app = new App.App { StylesOnly = true, ShutdownMode = ShutdownMode.OnExplicitShutdown };
                     app.InitializeComponent();
                     DialogHost.Answer = dialog =>
                     {

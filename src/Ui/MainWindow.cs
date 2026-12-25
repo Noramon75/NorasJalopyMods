@@ -24,6 +24,7 @@ namespace NorasJalopyMods.App
         static readonly ModCatalog Catalog = ModCatalog.Current;
 
         readonly AppPaths paths;
+        readonly Func<bool> gameRunning;
         // The files Apply copies into the game lie in the package's folder for game 1.0: the mod
         // assembly and the rebuilt Mono runtime (docs/mono-runtime.md).
         readonly string modAssemblySource = Path.Combine(AppContext.BaseDirectory, PatchInfo.GameFilesFolder, AppInfo.ModAssemblySourceFile);
@@ -80,8 +81,11 @@ namespace NorasJalopyMods.App
             public FrameworkElement Content;
         }
 
-        public MainWindow(AppPaths paths, GameFolder game)
+        // gameRunning: null for the real check; the tests set it, so that a game running on the same
+        // computer does not lock the save editor for them.
+        public MainWindow(AppPaths paths, GameFolder game, Func<bool> gameRunning = null)
         {
+            this.gameRunning = gameRunning ?? Installer.GameRunning;
             this.paths = paths;
             this.game = game;
             Title = AppInfo.Title;
@@ -96,7 +100,7 @@ namespace NorasJalopyMods.App
             // Editing needs a game folder identified as game 1.0 (its save values are the ones the
             // editor knows); the folder can change while the app runs, so it is asked at every read.
             saveEditor = new SaveEditorPage(paths.SaveDir, paths.SaveBackupDir,
-                () => new KeyValuePair<string, bool>(this.game.Dir, this.game.State != DllState.Unsupported), Installer.GameRunning);
+                () => new KeyValuePair<string, bool>(this.game.Dir, this.game.State != DllState.Unsupported), this.gameRunning);
             modTabs = new ModTabs(this, Catalog, SelectionChanged, ToggleAll, SetAll);
             BuildLayout();
             LoadSelection();
@@ -671,7 +675,7 @@ namespace NorasJalopyMods.App
 
         async Task<bool> GameNotRunning()
         {
-            if (!Installer.GameRunning()) { return true; }
+            if (!gameRunning()) { return true; }
             AppLog.Log(Level.Info, "refused: Jalopy is running");
             await Msg("Jalopy is running. Quit the game first.");
             return false;
@@ -774,7 +778,7 @@ namespace NorasJalopyMods.App
 
         async Task StartGame()
         {
-            if (Installer.GameRunning())
+            if (gameRunning())
             {
                 await Msg("Jalopy is already running.");
                 return;

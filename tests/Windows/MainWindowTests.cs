@@ -33,7 +33,7 @@ namespace NorasJalopyMods.Windows.Tests
                 var paths = new AppPaths(temp.Sub("appdata"), saveDir: temp.Sub("save"));
                 var folder = GameFolder.Inspect(game, paths);
                 Assert.Equal(DllState.Original, folder.State);
-                var main = new MainWindow(paths, folder);
+                var main = new MainWindow(paths, folder, gameRunning: () => false);
                 try
                 {
                     test(main, All(main).ToList());

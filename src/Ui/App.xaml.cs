@@ -7,9 +7,14 @@ namespace NorasJalopyMods.App
 {
     public partial class App : Application
     {
+        // Set by the Windows tests (tests/Windows): only the styles, without the start, which would take
+        // the single instance's place, read the real settings, and show the main window.
+        internal bool StylesOnly { get; set; }
+
         protected override async void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
+            if (StylesOnly) { return; }
             try
             {
                 var paths = AppInfo.Paths;
