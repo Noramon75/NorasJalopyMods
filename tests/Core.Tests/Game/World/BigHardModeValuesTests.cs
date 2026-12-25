@@ -583,7 +583,7 @@ namespace NorasJalopyMods.Core.Tests
         [Fact]
         public void Info_lines_filtered_by_level()
         {
-            string[] lines = { "Region", "Economy", "Route", "Fuel stations", "Scrapyards", "Crates", "Wrecks" };
+            string[] lines = { "Region", "Economy", "Route", "Petrol stations", "Scrapyards", "Crates", "Wrecks" };
             Assert.Same(lines, BigHardModeRules.InfoLines(Off, lines));
             Assert.Equal(new[] { "Region", "Economy", "Route", "Crates", "Wrecks" }, BigHardModeRules.InfoLines(Hard, lines));
             Assert.Equal(new[] { "Region", "Route" }, BigHardModeRules.InfoLines(HardPlus, lines));

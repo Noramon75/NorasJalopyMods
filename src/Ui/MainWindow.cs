@@ -312,7 +312,7 @@ namespace NorasJalopyMods.App
             return new ScrollViewer { Content = new Border { Padding = new Thickness(12), Child = flow } };
         }
 
-        // The tab About: what the app is, how it works, and its license.
+        // The tab About: what the app is, how it works, and its licence.
         FrameworkElement BuildAboutTab()
         {
             var flow = new StackPanel { MaxWidth = 760, HorizontalAlignment = HorizontalAlignment.Left };
@@ -340,7 +340,7 @@ namespace NorasJalopyMods.App
             flow.Children.Add(Bullet("Every game start writes a log file to the folder logs of the settings folder; the tab Debug makes it log more."));
             flow.Children.Add(Bullet("Saves stay loadable without the mods. What a cheat did in the game (money, repaired parts) stays in the save."));
             flow.Children.Add(Bullet("Only game version 1.0 is supported; the app checks the game file before it changes anything and keeps a backup of the original."));
-            flow.Children.Add(Head("License"));
+            flow.Children.Add(Head("Licence"));
             flow.Children.Add(Para("MIT License, see LICENSE.txt. An unofficial fan project, not connected to the makers of Jalopy."));
             flow.Children.Add(Para("Third-party components (details in THIRD-PARTY-NOTICES.txt):"));
             flow.Children.Add(Bullet("Mono.Cecil by Jb Evain, MIT License: patches the game file."));

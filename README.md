@@ -49,7 +49,7 @@ scripts/gate.sh
 
 The tests in `tests/Windows` need Windows: the patched game DLL binding to `NorasJalopyMods.Game.dll` in its folder with the hooks' engine-free behavior, and the app's windows with every control and the selection rules. The gate builds them in WSL and, on WSL with Windows (`cmd.exe`, and the .NET 10 SDK or the .NET 10 Desktop Runtime on Windows) and the game copy, runs them on Windows from a copy in the Windows temp folder; they write only to temporary folders. With `NJM_PICTURES=<folder>` set, they also save pictures of the windows there. Tests that need the game copy are skipped without it.
 
-Package (`dist/NorasJalopyMods-<version>.zip`: `NorasJalopyMods.exe`, a framework-dependent single-file publish for win-x64 with the app and Core inside, `Mono.Cecil.dll` beside it, `LICENSE.txt` and the texts in `src/Ui/package`, and in `v1.0` the files the app copies into game 1.0: `NorasJalopyMods.Game.dll` and `Mono/mono.dll` with its license text; the script refuses any other file):
+Package (`dist/NorasJalopyMods-<version>.zip`: `NorasJalopyMods.exe`, a framework-dependent single-file publish for win-x64 with the app and Core inside, `Mono.Cecil.dll` beside it, `LICENSE.txt` and the texts in `src/Ui/package`, and in `v1.0` the files the app copies into game 1.0: `NorasJalopyMods.Game.dll` and `Mono/mono.dll` with its licence text; the script refuses any other file):
 
 ```bash
 scripts/package.sh
@@ -72,9 +72,9 @@ scripts/package.sh
 | `tests/Core.Tests` | xUnit tests (.NET 10) |
 | `tests/Windows` | xUnit tests on Windows (.NET 10, WPF) |
 | `scripts` | gate and package |
-| `third-party/unity-mono` | the patches to Unity's Mono source for the rebuilt runtime, and the runtime's license text |
+| `third-party/unity-mono` | the patches to Unity's Mono source for the rebuilt runtime, and the runtime's licence text |
 | `docs` | architecture ([docs/architecture.md](docs/architecture.md), with the folders, the naming of the mod files, and how to add a mod), the mods by tab and by game entity, the difficulties, the Mono runtime, the debug console, the one-time actions, trade prices and economy states, the save editor, and the save format ([docs/save-format.md](docs/save-format.md)) |
 
-## License
+## Licence
 
-[MIT](LICENSE). Jalopy and its files belong to their rights holders and are not part of this repository; the license covers only this repository's own content. The patches in `third-party/unity-mono` change the Mono runtime, which is licensed under the GNU LGPL 2 (`third-party/unity-mono/COPYING.LIB`); the release package's `THIRD-PARTY-NOTICES.txt` lists the shipped third-party components.
+[MIT](LICENSE). Jalopy and its files belong to their rights holders and are not part of this repository; the licence covers only this repository's own content. The patches in `third-party/unity-mono` change the Mono runtime, which is licensed under the GNU LGPL 2 (`third-party/unity-mono/COPYING.LIB`); the release package's `THIRD-PARTY-NOTICES.txt` lists the shipped third-party components.

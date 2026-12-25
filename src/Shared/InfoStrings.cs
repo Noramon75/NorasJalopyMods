@@ -113,7 +113,7 @@ namespace NorasJalopyMods
             return new[]
             {
                 "Route: " + (chosen ? segments * KmPerSegment + " km, " + Road(road) : Unknown),
-                "Fuel stations: " + (chosen && stopKnown ? (stop && stopOffKind == PetrolStation ? "1" : "0") : Unknown),
+                "Petrol stations: " + (chosen && stopKnown ? (stop && stopOffKind == PetrolStation ? "1" : "0") : Unknown),
                 "Scrapyards: " + (chosen && stopKnown ? (stop && stopOffKind == Scrapyard ? "1" : "0") : Unknown),
                 "Crates: " + (chosen && crates != null && locked != null ? tint(crates.ToString(), CrateColor) + " + " + tint(locked.ToString(), LockedCrateColor) : Unknown),
                 "Wrecks: " + (chosen && wrecks != null ? tint(wrecks.ToString(), WreckColor) : Unknown),
