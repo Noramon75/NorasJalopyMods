@@ -23,6 +23,7 @@ namespace NorasJalopyMods
             Start("repaired headlights", () => QolHeadlightRepair.Attach());
             Start("mini laika", () => AutoMiniLaika.Attach(rg));
             Start("boot sticker", () => AutoBootSticker.Attach(rg));
+            Start("story vignettes", () => AutoStoryVignettes.Attach(rg));
             Start("close map", () => QolCloseMapAfterRoute.Attach(rg));
             Start("reroll routes", () => QolRerollRoutes.Attach(rg));
             Start("stuck traffic", () => QolStuckTraffic.Attach(rg));

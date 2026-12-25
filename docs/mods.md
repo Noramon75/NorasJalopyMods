@@ -415,6 +415,7 @@ Buttons at the end of the tab, not mods: they change the save once.
 | [Performance display](game/game.md#performance-display) | F9 shows the versions and the frame rate at the top right, pressed again also memory, system, and place, and a third time hides them |
 | [Mini Laika](game/decorations.md#mini-laika) | while the mods are installed, a miniature Laika hangs from the rear-view mirror |
 | [Boot sticker](game/decorations.md#boot-sticker) | while any mod is on, a "Powered By Nora's Mods" oval sits on the boot lid, right of the lock; "Cheater Edition" is added while a cheat is on, "Hard Mode" or "Hard+ Mode" while Hard mode is on and no cheat is |
+| [Story vignettes](game/decorations.md#story-vignettes) | for every difficulty on which you have finished the uncle's story, a vignette on the windscreen shows how often: N (Normal), H (Hard), H+ (Hard+) |
 | [Mod menu in the pause menu](game/menu.md#mod-menu-in-the-pause-menu) | "Nora's Mods" below "Optionen" in the pause menu, and in the title screen's options book, switches the mods while playing, with the app's rules; some changes take effect at the next load |
 | [Pause menu layout](game/menu.md#pause-menu-layout) | the pause menu's title sits higher and the buttons of the option and key binding pages lower, inside the black bars, so the pages have more room |
 

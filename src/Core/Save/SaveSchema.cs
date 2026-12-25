@@ -97,6 +97,7 @@ namespace NorasJalopyMods.Core
         public const string ModCameraViews = "Camera views";
         public const string ModCockpit = "Cockpit settings are saved";
         public const string ModHardMode = "Hard mode";
+        public const string ModStoryVignettes = "Story vignettes";
 
         public const string CentsKey = "norasMoneyInCents";
         public const string MoneyKey = "moneyAmount";
@@ -126,7 +127,7 @@ namespace NorasJalopyMods.Core
         static readonly Dictionary<string, SaveField> ByKey = Fields.ToDictionary(f => f.Key, StringComparer.Ordinal);
 
         // The groups in display order: the game's values first, then the mods'.
-        public static IList<string> Groups => new[] { Money, Statistics, Story, Parts, Tyres, Extras, Body, Dirt, Town, Inventory, Settings, Other, ModMoneyCents, ModCameraViews, ModCockpit, ModHardMode };
+        public static IList<string> Groups => new[] { Money, Statistics, Story, Parts, Tyres, Extras, Body, Dirt, Town, Inventory, Settings, Other, ModMoneyCents, ModCameraViews, ModCockpit, ModHardMode, ModStoryVignettes };
 
         // The field of a key: the known one, or a read-only one for a key the schema does not list.
         public static SaveField Describe(string key, Es2Record record)
@@ -420,6 +421,11 @@ namespace NorasJalopyMods.Core
                 "Written by Hard mode's reset and a new game in Hard mode; read only.");
             hard.IsMod = true;
             hard.Choices = new[] { "Hard", "Hard+" };
+            string[] levels = { "Normal", "Hard", "Hard+" };
+            for (int i = 0; i < levels.Length; i++)
+            {
+                Add(AutoStoryVignettesRules.Keys[i], ModStoryVignettes, "Story finished on " + levels[i], SaveKind.Int, true, 0, 999).IsMod = true;
+            }
             return f;
         }
 

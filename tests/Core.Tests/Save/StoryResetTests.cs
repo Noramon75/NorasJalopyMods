@@ -43,6 +43,24 @@ namespace NorasJalopyMods.Core.Tests
             Assert.Equal(new byte[] { 9 }, File.ReadAllBytes(Path.Combine(backup, StoryReset.TownLayout)));
         }
 
+        [Theory]
+        [InlineData(null, 1)]   // finished before the vignettes counted
+        [InlineData(4, 4)]
+        public void The_vignettes_count_of_the_story_stays(int? before, int after)
+        {
+            using var dir = new TempDir();
+            string saves = dir.Sub("saves");
+            Directory.CreateDirectory(saves);
+            SaveGame save = SaveGame.Load(saves);
+            save.Set(StoryReset.Entry, Es2Record.Create("", true));
+            if (before.HasValue) { save.Set(AutoStoryVignettesRules.Keys[0], Es2Record.Create("", before.Value)); }
+
+            StoryReset.Apply(save);
+
+            Assert.False(save.FileExists(StoryReset.Entry));
+            Assert.Equal(after, save.Get(AutoStoryVignettesRules.Keys[0]).AsInt());
+        }
+
         [Fact]
         public void An_unknown_route_level_file_stays_and_so_does_the_town()
         {

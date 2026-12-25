@@ -1,6 +1,6 @@
 # Decorations
 
-Additions to the look of the car (`src/Game/Decorations`): the Mini Laika, the boot sticker, and Back seat bundle hidden. Facts are derived from the code and the scene data of game 1.0.
+Additions to the look of the car (`src/Game/Decorations`): the Mini Laika, the boot sticker, the story vignettes, and Back seat bundle hidden. Facts are derived from the code and the scene data of game 1.0.
 
 ## Mini Laika
 
@@ -57,6 +57,27 @@ A cream oval with a grey rim on the boot lid of the player's car reads "Powered 
 ### Visibility
 
 - Shown while `AnyModActive` is 1 (at least one mod set differently from the game); Reset writes 0, so the patched DLL stays installed without the sticker (the Mini Laika still shows). Without the patched DLL neither is shown.
+
+## Story vignettes
+
+Source: `src/Game/Decorations/AutoStoryVignettes.cs`, `src/Game/Decorations/AutoStoryVignettes.Rules.cs`, `src/Game/Decorations/AutoStoryVignettes.Patch.cs` (no switch).
+
+On the windscreen, at the bottom of the passenger's side, sits a vignette for every difficulty on which the uncle's story was finished: N (Normal), H (Hard), and H+ (Hard+), with the number of times below it. A difficulty without a finished story has none; each has its fixed place, N at the bottom, H+ on top.
+
+### Counting
+
+- The story ends in the night in Istanbul on the way out (`UncleLogic.uncleGoneForever`, see [uncle.md](uncle.md)). On the wake-up `BedLogic.Trigger` saves `uncleStoryCompleted` and then the game (`mainMenu.SaveData`), and it repeats both on every later wake-up. `AutoStoryVignettes.Saved` (postfix of `SaveData`) counts only the first save with the entry since the scene was loaded without it, and shows the new vignette at once.
+- The difficulty is Hard mode's level at that moment. Switching to a stricter level resets the save, so it is the lowest level of the run.
+- The counts are the save entries `norasStoryN`, `norasStoryH`, and `norasStoryHPlus`. A new game, Hard mode's reset, and Reset story leave them.
+- A finished story without any count was finished before anything counted it: it becomes the first on Normal, at the title screen (`KeepFinished`, before Hard mode's reset can delete it) or by Reset story in the app.
+
+### How it works
+
+- `Frame/WindScreen` carries a convex `MeshCollider`; at the vignettes' place its hull lies within 0.001 game units of the glass. Every point of a vignette is cast onto it from the front, so the sheet follows the glass.
+- Size: 0.19 game units (about 7.5 cm) square with round corners, 0.02 apart, 0.09 from the A-pillar. The places are given in the windscreen's own space (`StoryVignettes.Corners`).
+- It lies 0.008 behind the hull, inside the glass, and is drawn before the transparent queue, so the glass, its dirt and cracks, and the wipers lie over it.
+- Print and back are two faces of their own: the print is seen from outside only, the back is plain white. Both take the car's light (shader `Specular` without gloss), so they do not glow at night.
+- The picture is drawn at run time (`AutoStoryVignettesRules.Draw`, 256 pixels square); the letters and digits come from the sheet `StoryVignetteGlyphs.png` in the mod assembly (DejaVu Sans Bold). Longer numbers get smaller, so they fit their field.
 
 ## Back seat bundle hidden
 

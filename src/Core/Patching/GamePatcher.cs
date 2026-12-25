@@ -184,6 +184,7 @@ namespace NorasJalopyMods.Core
             FixFordFencePatch.Patch,
             QolDoorNeverSticksPatch.Patch,
             QolTownMarkersPatch.Patch,
+            AutoStoryVignettesPatch.Patch,
         };
 
         // Expected number of sites per count key in game 1.0; any other count aborts the patch.
@@ -332,6 +333,7 @@ namespace NorasJalopyMods.Core
             FixFordFencePatch.Counts,
             QolDoorNeverSticksPatch.Counts,
             QolTownMarkersPatch.Counts,
+            AutoStoryVignettesPatch.Counts,
             QolJackOnBricksPatch.Counts);
 
         static Dictionary<string, int> Collect(params Dictionary<string, int>[] parts)

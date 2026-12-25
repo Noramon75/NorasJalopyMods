@@ -11,7 +11,9 @@ namespace NorasJalopyMods
     {
         public static void Attach(MainMenuBook menu)
         {
-            // First, so that every other title-screen mod and the book itself read the reset save.
+            // Before the reset, which deletes the finished story.
+            Start("story vignettes", () => AutoStoryVignettes.KeepFinished());
+            // Then the reset, so that every other title-screen mod and the book itself read the reset save.
             Start("hard mode reset", () => BigHardMode.Reset());
             Start("hard mode traffic", () => BigHardMode.LockTraffic(menu));
             Start("pre-compile", () => FixPreCompile.Menu(menu));

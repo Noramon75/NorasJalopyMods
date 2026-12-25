@@ -33,10 +33,21 @@ namespace NorasJalopyMods.Core
         public static Result Apply(SaveGame save)
         {
             if (!save.FileExists(Entry)) { return Result.NotFinished; }
+            KeepCount(save);
             save.DeleteFile(Entry);
             // The town Fix: Uncle's story skipped by leaving him keeps: the story starts at home.
             if (save.FileExists(FixUncleStoryRules.Key)) { save.DeleteFile(FixUncleStoryRules.Key); }
             return SetRouteLevel(save, 0) ? Result.Reset : Result.ResetNotHome;
+        }
+
+        // The story vignettes count every finished story when the game saves it; one finished before
+        // they did counts as the first on Normal, as the game side does at the title screen.
+        static void KeepCount(SaveGame save)
+        {
+            Es2Record finished = save.Get(Entry);
+            if (finished == null || !finished.IsSingle || finished.Type != Es2ValueType.Boolean || !finished.AsBool()) { return; }
+            foreach (string key in AutoStoryVignettesRules.Keys) { if (save.FileExists(key)) { return; } }
+            save.Set(AutoStoryVignettesRules.Keys[0], Es2Record.Create("", 1));
         }
 
         // Whether routeLevel is a file holding one Int32 record with the empty tag.
