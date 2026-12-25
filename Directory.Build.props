@@ -2,7 +2,6 @@
   <!-- Shared settings of all projects. The app version is VersionPrefix (plus VersionSuffix for previews). -->
   <PropertyGroup>
     <VersionPrefix>2.5.0</VersionPrefix>
-    <VersionSuffix>prev</VersionSuffix>
     <LangVersion>latest</LangVersion>
     <Deterministic>true</Deterministic>
     <!-- The build machine's path to the sources, which the compiler writes into every assembly (its
