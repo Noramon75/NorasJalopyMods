@@ -140,7 +140,7 @@ namespace NorasJalopyMods
                     c.Contents.spawnedItems = 0;
                     return "crate " + n + ": " + removed + " items removed, spawnedItems 0";
                 case "good":
-                    // One good of the kind k (BoxContents.supplies, 0 alcohol to 5 munitions) instead of
+                    // One good of the kind k (BoxContents.supplies, 0 alcohol to 5 meat) instead of
                     // the crate's goods, spawned into the first slot as the game's SpawnContents does.
                     int good;
                     if (c.Contents == null) { return "crate " + n + " has no BoxContents"; }

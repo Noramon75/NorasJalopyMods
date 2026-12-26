@@ -532,7 +532,7 @@ namespace NorasJalopyMods
             return Math.Min(gameCount, cap);
         }
 
-        // The good of a crate (BoxContents.rndContents, 0 alcohol .. 5 munitions) from the game's
+        // The good of a crate (BoxContents.rndContents, 0 alcohol .. 5 meat) from the game's
         // roll: alcohol is kept with WineShare (keep in [0, 1)), otherwise it becomes other (1..5,
         // drawn equally), so the other goods share what alcohol loses.
         internal static int CrateGood(int level, int gameGood, double keep, int other)
