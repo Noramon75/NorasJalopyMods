@@ -136,21 +136,14 @@ namespace NorasJalopyMods
             return BigBorderZoneRules.Outside(item.x, item.z, frame.gx, frame.gz, frame.nx, frame.nz, box[0], box[1], box[2], box[3]) == BigBorderZoneRules.Edge.None;
         }
 
-        // The items in the slots of a basket (its child 0 holds the basket's InventoryLogic).
+        // The items in a basket (its child 0 holds the basket's InventoryLogic).
         static List<ObjectPickup> BasketContent(ObjectPickup basket)
         {
             var items = new List<ObjectPickup>();
             if (basket.transform.childCount == 0) { return items; }
-            var inventory = basket.transform.GetChild(0).GetComponent(typeof(InventoryLogic)) as InventoryLogic;
-            if (inventory == null || inventory.inventorySlots == null) { return items; }
-            foreach (GameObject slot in inventory.inventorySlots)
+            foreach (ObjectPickup p in Cargo.Items(Cargo.Of(basket.transform.GetChild(0).gameObject)))
             {
-                if (slot == null) { continue; }
-                foreach (Transform t in slot.transform)
-                {
-                    var p = t.GetComponent(typeof(ObjectPickup)) as ObjectPickup;
-                    if (p != null && !p.isBeingRemoved) { items.Add(p); }
-                }
+                if (!p.isBeingRemoved) { items.Add(p); }
             }
             return items;
         }

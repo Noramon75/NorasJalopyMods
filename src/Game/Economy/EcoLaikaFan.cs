@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
-using System.Reflection;
 using System.Text;
 using UnityEngine;
 using static NorasJalopyMods.ModLog;
@@ -607,7 +606,7 @@ namespace NorasJalopyMods
 
     // The car's value to the fan: the seven installed parts (CarPerformance) and the fitted extras
     // (ExtraUpgrades, the replacement door by CarPerformance.carDoorRepaired), priced from the
-    // catalogue prefabs in memory; the cargo is what lies in the boot's and the roof rack's slots.
+    // catalogue prefabs in memory; the cargo is what lies in the boot and on the roof rack.
     internal static class LaikaFanValue
     {
         internal static EcoLaikaFanRules.Offer Compute(out string error)
@@ -639,8 +638,8 @@ namespace NorasJalopyMods
                 items.Add(EcoLaikaFanRules.ExtraItem("tool rack level " + up.toolRackLevel, EcoLaikaFanRules.ToolRackPrice(up.toolRackLevel, prices.ToolRack, owned.Rack)));
             }
             if (perf.carDoorRepaired) { items.Add(EcoLaikaFanRules.ExtraItem("replacement door", prices.Door)); }
-            CarLogic logic = car.GetComponent(typeof(CarLogic)) as CarLogic;
-            int cargo = logic == null ? 0 : Cargo(logic.bootInventory) + Cargo(logic.roofInventory);
+            int cargo = 0;
+            foreach (InventoryLogic inventory in Cargo.OfCar(Scene.LogicOf(car), true)) { cargo += Cargo.Items(inventory).Count; }
             return EcoLaikaFanRules.Build(items, cargo);
         }
 
@@ -654,34 +653,6 @@ namespace NorasJalopyMods
             // sellValue follows the condition only when the game shows its price.
             float original = pickup.originalSellValue > 0f ? pickup.originalSellValue : pickup.sellValue;
             items.Add(EcoLaikaFanRules.Part(name, ec.loadID, original, ec.condition, ec.durability));
-        }
-
-        // The items in a car inventory's slots (InventoryLogic: the single slots, the larger slot
-        // classes slot<WxHxD>, the four wheel holders); a basket counts once with what it holds.
-        internal static int Cargo(GameObject inventory)
-        {
-            InventoryLogic logic = inventory != null ? inventory.GetComponent(typeof(InventoryLogic)) as InventoryLogic : null;
-            if (logic == null) { return 0; }
-            int n = 0;
-            foreach (GameObject slot in Slots(logic)) { if (slot != null) { n += slot.transform.childCount; } }
-            return n;
-        }
-
-        internal static IEnumerable<GameObject> Slots(InventoryLogic logic)
-        {
-            foreach (FieldInfo field in typeof(InventoryLogic).GetFields(BindingFlags.Instance | BindingFlags.Public))
-            {
-                if (field.FieldType == typeof(GameObject[]) && (field.Name == "inventorySlots" || field.Name.StartsWith("slot", StringComparison.Ordinal)))
-                {
-                    GameObject[] slots = field.GetValue(logic) as GameObject[];
-                    if (slots == null) { continue; }
-                    foreach (GameObject slot in slots) { yield return slot; }
-                }
-                else if (field.FieldType == typeof(GameObject) && field.Name.StartsWith("wheelHolder", StringComparison.Ordinal))
-                {
-                    yield return field.GetValue(logic) as GameObject;
-                }
-            }
         }
 
         // The catalogue prices (ObjectPickup.buyValue) of the extras, from every catalogue page in
@@ -832,28 +803,18 @@ namespace NorasJalopyMods
             return null;
         }
 
-        // Takes every item out of the slots of the boot and the roof rack (out of its slot first, so
-        // the save that follows in the same frame no longer finds it) and destroys it.
+        // Takes every item out of the boot and the roof rack (out of its place first, so the save that
+        // follows in the same frame no longer finds it) and destroys it.
         static int ClearCargo()
         {
-            GameObject car = Scene.CarObject();
-            CarLogic logic = car != null ? car.GetComponent(typeof(CarLogic)) as CarLogic : null;
-            if (logic == null) { return 0; }
             int n = 0;
-            foreach (GameObject inventory in new[] { logic.bootInventory, logic.roofInventory })
+            foreach (InventoryLogic inventory in Cargo.OfCar(Scene.LogicOf(Scene.CarObject()), true))
             {
-                InventoryLogic inv = inventory != null ? inventory.GetComponent(typeof(InventoryLogic)) as InventoryLogic : null;
-                if (inv == null) { continue; }
-                foreach (GameObject slot in LaikaFanValue.Slots(inv))
+                foreach (ObjectPickup item in Cargo.Items(inventory))
                 {
-                    if (slot == null) { continue; }
-                    for (int i = slot.transform.childCount - 1; i >= 0; i--)
-                    {
-                        Transform item = slot.transform.GetChild(i);
-                        item.parent = null;
-                        UnityEngine.Object.Destroy(item.gameObject);
-                        n++;
-                    }
+                    item.transform.parent = null;
+                    UnityEngine.Object.Destroy(item.gameObject);
+                    n++;
                 }
             }
             return n;

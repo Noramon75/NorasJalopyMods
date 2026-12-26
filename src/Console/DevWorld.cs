@@ -31,7 +31,7 @@ namespace NorasJalopyMods
         // How far "shop store" looks for a shop and "world doors" for doors, in game units.
         const float ShopRange = 40f;
         const float DoorRange = 30f;
-        static readonly string[] CrateGoods = { "alcohol", "pharmaceuticals", "machine parts", "textiles", "tobacco", "munitions" };
+        static readonly string[] CrateGoods = { "alcohol", "pharmaceuticals", "coffee", "textiles", "tobacco", "meat" };
         static readonly string[] TyreKinds = { "road", "wet", "off-road" };
         static RigidbodyController playerCache;
 

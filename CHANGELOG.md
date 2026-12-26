@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.5.1] - 2026-12-26
+
+### Fixed
+
+- Laika fan: large goods, such as petrol cans, no longer stay in the boot or on the roof rack after the sale.
+- Hard mode: the border search also finds large goods in a basket on the ground, and an unpaid basket that holds only a large item of yours is no longer taken.
+
 ## [2.5.0] - 2026-12-26
 
 ### Added

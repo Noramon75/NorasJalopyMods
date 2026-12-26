@@ -22,13 +22,8 @@ namespace NorasJalopyMods
             if (!on.On || border == null || border.carLogic == null || !FixBorderEverySlotRules.Completes(border.searchState)) { return; }
             var car = border.carLogic.GetComponent(typeof(CarLogic)) as CarLogic;
             if (car == null) { return; }
-            var found = new Found();
-            Collect(car.bootInventory == null ? null : car.bootInventory.GetComponent(typeof(InventoryLogic)) as InventoryLogic, found);
             var extras = border.carLogic.GetComponent(typeof(ExtraUpgrades)) as ExtraUpgrades;
-            if (extras != null && extras.roofRackInstalled && car.roofInventory != null)
-            {
-                Collect(car.roofInventory.GetComponent(typeof(InventoryLogic)) as InventoryLogic, found);
-            }
+            Cargo.Contents found = Cargo.Deep(Cargo.OfCar(car, extras != null && extras.roofRackInstalled));
             // The deepest first: a container's goods are decided before the container itself.
             found.Items.Sort((a, b) => Depth(b.transform).CompareTo(Depth(a.transform)));
 
@@ -55,14 +50,6 @@ namespace NorasJalopyMods
             Log(Level.Info, "Border search, every slot size: " + banned + " banned and " + stolen + " stolen item(s) the game's search misses (" + string.Join(", ", names.ToArray()) + ")");
         }
 
-        // The items found, and for each container (by instance ID) the items lying in it.
-        sealed class Found
-        {
-            internal readonly List<ObjectPickup> Items = new List<ObjectPickup>();
-            internal readonly HashSet<int> Seen = new HashSet<int>();
-            internal readonly Dictionary<int, List<ObjectPickup>> Contents = new Dictionary<int, List<ObjectPickup>>();
-        }
-
         static FixBorderEverySlotRules.Find Classify(ObjectPickup p, BorderLogic border)
         {
             bool leaving = BorderItemRemove.Leaving(p);
@@ -76,65 +63,6 @@ namespace NorasJalopyMods
             return FixBorderEverySlotRules.Classify(false, false, false, p.isTradeGood, isBanned, purchased);
         }
 
-        // Every item in the inventory's slots of all sizes and on its wheel holders, and the items
-        // inside the containers among them: a basket's own inventory (on one of its children) and
-        // a crate's slots (BoxContents.slots), at any depth. Only items lying in a slot count; an
-        // item's own parts that carry an ObjectPickup of their own are not separate goods.
-        static void Collect(InventoryLogic logic, Found found)
-        {
-            if (logic == null) { return; }
-            foreach (Transform root in Slots(logic))
-            {
-                foreach (Transform child in root) { Add(child.GetComponent(typeof(ObjectPickup)) as ObjectPickup, null, found); }
-            }
-        }
-
-        static List<Transform> Slots(InventoryLogic logic)
-        {
-            var roots = new List<Transform>();
-            if (logic.inventorySlots != null) { foreach (GameObject slot in logic.inventorySlots) { if (slot != null) { roots.Add(slot.transform); } } }
-            Transform[][] large =
-            {
-                logic.slot3x2x1, logic.slot2x2x1, logic.slot2x1x2, logic.slot2x2x2, logic.slot2x2x3, logic.slot3x2x3,
-                logic.slot4x2x2, logic.slot4x2x3, logic.slot4x1x1, logic.slot4x2x1, logic.slot2x1x3,
-            };
-            foreach (Transform[] slots in large) { if (slots != null) { foreach (Transform t in slots) { if (t != null) { roots.Add(t); } } } }
-            foreach (GameObject holder in new[] { logic.wheelHolder1, logic.wheelHolder2, logic.wheelHolder3, logic.wheelHolder4 })
-            {
-                if (holder != null) { roots.Add(holder.transform); }
-            }
-            return roots;
-        }
-
-        static void Add(ObjectPickup p, ObjectPickup container, Found found)
-        {
-            if (p == null || !found.Seen.Add(p.GetInstanceID())) { return; }
-            found.Items.Add(p);
-            if (container != null)
-            {
-                List<ObjectPickup> list;
-                if (!found.Contents.TryGetValue(container.GetInstanceID(), out list)) { list = new List<ObjectPickup>(); found.Contents[container.GetInstanceID()] = list; }
-                list.Add(p);
-            }
-            foreach (Component c in p.GetComponentsInChildren(typeof(InventoryLogic)))
-            {
-                foreach (Transform root in Slots((InventoryLogic)c))
-                {
-                    foreach (Transform child in root) { Add(child.GetComponent(typeof(ObjectPickup)) as ObjectPickup, p, found); }
-                }
-            }
-            foreach (Component c in p.GetComponentsInChildren(typeof(BoxContents)))
-            {
-                var box = (BoxContents)c;
-                if (box.slots == null) { continue; }
-                foreach (Transform slot in box.slots)
-                {
-                    if (slot == null) { continue; }
-                    foreach (Transform child in slot) { Add(child.GetComponent(typeof(ObjectPickup)) as ObjectPickup, p, found); }
-                }
-            }
-        }
-
         static int Depth(Transform t)
         {
             int depth = 0;
@@ -143,12 +71,10 @@ namespace NorasJalopyMods
         }
 
         // The items lying in container p that stay: not taken by a search and not removed here.
-        static int Staying(ObjectPickup p, Found found, HashSet<int> removed)
+        static int Staying(ObjectPickup p, Cargo.Contents found, HashSet<int> removed)
         {
-            List<ObjectPickup> contents;
-            if (!found.Contents.TryGetValue(p.GetInstanceID(), out contents)) { return 0; }
             int staying = 0;
-            foreach (ObjectPickup inside in contents)
+            foreach (ObjectPickup inside in found.In(p))
             {
                 if (inside == null || removed.Contains(inside.GetInstanceID()) || BorderItemRemove.Leaving(inside)) { continue; }
                 staying++;
