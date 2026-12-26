@@ -3,7 +3,7 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Unlimited tyre repair kit: the kit stays in the hand after a repair.
+    // Tyre repair kit is never used up: the kit stays in the hand after a repair.
     public static class CheatTyreKitUnlimited
     {
         static readonly ModSwitch tyreKitUnlimited = new ModSwitch(ModKeys.TyreKitUnlimited);

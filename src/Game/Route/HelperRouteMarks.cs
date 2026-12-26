@@ -9,12 +9,12 @@ namespace NorasJalopyMods
     // they stand at its rendered centre plus an offset per marker and route, towards the "e" and
     // "c" of the German "Strecke" (the markers' meshes are not centred on their pivots and differ
     // per route). Used by Route marks on the titles (GfxCentredRouteMarks) and by Time trial's
-    // record lines (QolTimeTrial), both through the time trial's travel book component, which
+    // record lines (BigTimeTrial), both through the time trial's travel book component, which
     // places the markers every frame.
     internal static class HelperRouteMarks
     {
         // Offsets from the title's centre (x right, y up), one per route; the debug console's
-        // "route trial book <r> circle|cross" changes them live.
+        // "trial book <r> circle|cross" changes them live.
         internal static readonly float[] CircleX = { 10f, 8f, 7f }, CircleY = { -7f, -3f, 1f };
         internal static readonly float[] CrossX = { 0f, -5f, -5f }, CrossY = { -2f, -4f, 2f };
 

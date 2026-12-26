@@ -5,10 +5,10 @@ using System.Linq;
 
 namespace NorasJalopyMods.Core
 {
-    public enum SaveKind { Bool, Int, Float, Color, IntList, FloatList, StringList }
+    public enum SaveKind { Bool, Int, Float, Color, String, IntList, FloatList, StringList }
 
     // One known save value: its key, where the editor shows it, its type, and whether and in which
-    // range it may be edited. Facts from the game 1.0 code (docs/save-values.md).
+    // range it may be edited. Facts from the game 1.0 code (docs/save-format.md).
     public sealed class SaveField
     {
         internal SaveField(string key, string group, string label, SaveKind kind)
@@ -23,6 +23,9 @@ namespace NorasJalopyMods.Core
         public bool Editable { get; internal set; }
         public double Min { get; internal set; } = double.NaN;
         public double Max { get; internal set; } = double.NaN;
+        // The game itself writes values below Min and loads them without trouble (dirt wiped past
+        // clean, a debt, a wrecked ignition coil): Min limits only what the editor accepts.
+        public bool GameGoesBelowMin { get; internal set; }
         // Names of the int values 0, 1, 2, ... (or from Min on); empty for plain numbers.
         public IList<string> Choices { get; internal set; } = new string[0];
         // Shown with the value: achievements it can trigger, or why it is read only.
@@ -49,11 +52,18 @@ namespace NorasJalopyMods.Core
                 case SaveKind.Int: return record.IsSingle && record.Type == Es2ValueType.Int32;
                 case SaveKind.Float: return record.IsSingle && record.Type == Es2ValueType.Single;
                 case SaveKind.Color: return record.IsSingle && record.Type == Es2ValueType.Color;
+                case SaveKind.String: return record.IsSingle && record.Type == Es2ValueType.String;
                 case SaveKind.IntList: return record.IsList && record.Type == Es2ValueType.Int32;
                 case SaveKind.FloatList: return record.IsList && record.Type == Es2ValueType.Single;
                 case SaveKind.StringList: return record.IsList && record.Type == Es2ValueType.String;
                 default: return false;
             }
+        }
+
+        // CheckRange for a value found in the save: null also below Min where the game goes there.
+        public string CheckStored(double value)
+        {
+            return GameGoesBelowMin && value < Min ? null : CheckRange(value);
         }
 
         // Null when the number fits the field's range, otherwise the reason.
@@ -85,6 +95,10 @@ namespace NorasJalopyMods.Core
         public const string Other = "Other";
         public const string ModMoneyCents = "Money with cents";
         public const string ModCameraViews = "Camera views";
+        public const string ModCockpit = "Cockpit settings are saved";
+        public const string ModHardMode = "Hard mode";
+        public const string ModStoryVignettes = "Story vignettes";
+        public const string ModStoryRestart = "Restart story";
 
         public const string CentsKey = "norasMoneyInCents";
         public const string MoneyKey = "moneyAmount";
@@ -93,9 +107,9 @@ namespace NorasJalopyMods.Core
         const string NoCapacity = "Read only without the game's data files: the capacity comes from the fitted part.";
         const string NewPart = "A new part comes in full condition and is no original part; fuel and water stay up to its capacity.";
         const string TutorialNote = "Read only: before the tutorial is done the game does not save the car, so a save without it cannot go on.";
-        const string StoryNote = "Off: the uncle comes along again from the next load on, as after a new game. Reset story in the Cheat tab also puts the save at home.";
+        const string StoryNote = "Off: the uncle comes along again from the next load on, as after a new game. Restart story in the pause menu also starts the trip again at home and gives a reward.";
         const string StampNote = "The stamp in the diary; the game only tests whether it is saved.";
-        const string RouteNote = "Moves the save to that town as Port to city in the Cheat tab does: the player wakes in its motel, and the town is built afresh (hubSpawn.txt is deleted). Needs the tutorial done.";
+        const string RouteNote = "Moves the save to that town as Port to city in the Cheat tab does: the player wakes in its motel, and the town is built afresh. The uncle stays where he was. Needs the tutorial done.";
         const string PuristNote = "The achievement Purist checks this flag of all parts and tyres when sleeping in Turkey.";
         const string DeadNote = "The game writes this value but never reads it.";
 
@@ -114,7 +128,7 @@ namespace NorasJalopyMods.Core
         static readonly Dictionary<string, SaveField> ByKey = Fields.ToDictionary(f => f.Key, StringComparer.Ordinal);
 
         // The groups in display order: the game's values first, then the mods'.
-        public static IList<string> Groups => new[] { Money, Statistics, Story, Parts, Tyres, Extras, Body, Dirt, Town, Inventory, Settings, Other, ModMoneyCents, ModCameraViews };
+        public static IList<string> Groups => new[] { Money, Statistics, Story, Parts, Tyres, Extras, Body, Dirt, Town, Inventory, Settings, Other, ModMoneyCents, ModCameraViews, ModCockpit, ModHardMode, ModStoryVignettes, ModStoryRestart };
 
         // The field of a key: the known one, or a read-only one for a key the schema does not list.
         public static SaveField Describe(string key, Es2Record record)
@@ -202,8 +216,8 @@ namespace NorasJalopyMods.Core
                 if (record == null || field.PresenceOnly) { continue; }
                 if (!field.Matches(record)) { problems.Add(field.Label + " (" + field.Key + ") is stored as another type than the game reads."); continue; }
                 string range = null;
-                if (field.Kind == SaveKind.Int) { range = field.CheckRange(record.AsInt()); }
-                else if (field.Kind == SaveKind.Float) { range = field.CheckRange(record.AsFloat()); }
+                if (field.Kind == SaveKind.Int) { range = field.CheckStored(record.AsInt()); }
+                else if (field.Kind == SaveKind.Float) { range = field.CheckStored(record.AsFloat()); }
                 if (range != null) { problems.Add(range); }
             }
             Need(save, problems, "waterTankWaterCharges", "a fitted water tank", () => IntOf(save, "waterTankID") > 0);
@@ -253,7 +267,7 @@ namespace NorasJalopyMods.Core
             {
                 case Es2ValueType.Boolean: return SaveKind.Bool;
                 case Es2ValueType.Single: return r.IsList ? SaveKind.FloatList : SaveKind.Float;
-                case Es2ValueType.String: return SaveKind.StringList;
+                case Es2ValueType.String: return r.IsList ? SaveKind.StringList : SaveKind.String;
                 case Es2ValueType.Color: return SaveKind.Color;
                 default: return r.IsList ? SaveKind.IntList : SaveKind.Int;
             }
@@ -276,11 +290,11 @@ namespace NorasJalopyMods.Core
             }
 
             // Money and progress
-            Add(MoneyKey, Money, "Money", SaveKind.Int, true, 0, int.MaxValue);
+            Add(MoneyKey, Money, "Money", SaveKind.Int, true, 0, int.MaxValue).GameGoesBelowMin = true;
             Add("daysPassed", Money, "Days passed", SaveKind.Int, true, 0, 100000);
             Add("routeLevel", Money, "Position on the route", SaveKind.Int, true, 0, 6, RouteNote).Choices =
                 new[] { "Home (Berlin)", "Dresden", "Sturovo", "Letenye", "Dubrovnik", "Malko Tarnovo", "Istanbul" };
-            Add("economyState", Money, "Economy state", SaveKind.Int, false, 1, 5, "Read only: rolled by the game at home for the whole trip.");
+            Add("economyState", Money, "Economy state", SaveKind.Int, false, 1, 6, "Read only: rolled by the game at home for the whole trip.");
             for (int i = 0; i < Countries.Length; i++)
             {
                 Add(CountryKeys[i] + "GoodTracker", Money, "Trade earnings in " + Countries[i], SaveKind.Int, true, 0, int.MaxValue);
@@ -314,7 +328,7 @@ namespace NorasJalopyMods.Core
             foreach (var part in new[] { ("carEngine", "Engine"), ("ignitionCoil", "Ignition coil"), ("fuelTank", "Fuel tank"), ("carburettor", "Carburettor"), ("airFilter", "Air filter"), ("waterTank", "Water tank"), ("battery", "Battery") })
             {
                 ByCatalogue(Add(part.Item1 + "ID", Parts, part.Item2 + ": part", SaveKind.Int, false, 0, double.NaN, NoCatalogue), part.Item1 == "battery" ? "A new battery comes in full condition and charged, and is no original part. The four batteries differ only in their maker." : NewPart);
-                Add(part.Item1 + "Condition", Parts, part.Item2 + ": condition", SaveKind.Float, true, 0, MaxCondition);
+                Add(part.Item1 + "Condition", Parts, part.Item2 + ": condition", SaveKind.Float, true, 0, MaxCondition).GameGoesBelowMin = part.Item1 == "ignitionCoil";
                 Add(part.Item1 + "Purist", Parts, part.Item2 + ": original part", SaveKind.Bool, true, note: part.Item1 == "carburettor" ? DeadNote : PuristNote);
             }
             ByCatalogue(Add("fuelTankFuelAmount", Parts, "Fuel tank: litres", SaveKind.Float, false, 0, double.NaN, NoCapacity), "Up to the capacity of the fitted tank.");
@@ -329,7 +343,7 @@ namespace NorasJalopyMods.Core
                 ByCatalogue(Add(wheel.Item1 + "CompoundID", Tyres, wheel.Item2 + ": compound", SaveKind.Int, false, 0, 3, NoCatalogue), "The condition stays up to the durability of the tyre with this compound.");
                 Add(wheel.Item1 + "WheelCondition", Tyres, wheel.Item2 + ": condition", SaveKind.Float, true, 0, MaxCondition);
                 Add(wheel.Item1 + "TyrePurist", Tyres, wheel.Item2 + ": original tyre", SaveKind.Bool, true, note: PuristNote);
-                Add(wheel.Item1 + "WheelDirt", Tyres, wheel.Item2 + ": dirt", SaveKind.Float, true, 0, 1);
+                Add(wheel.Item1 + "WheelDirt", Tyres, wheel.Item2 + ": dirt", SaveKind.Float, true, 0, 1).GameGoesBelowMin = true;
             }
 
             // Extras
@@ -359,7 +373,7 @@ namespace NorasJalopyMods.Core
             // Dirt
             foreach (var dirt in new[] { ("frntDirt", "Front"), ("rearDirt", "Rear"), ("frntlsideDirt", "Front left side"), ("frntrsideDirt", "Front right side"), ("rearlsideDirt", "Rear left side"), ("rearrsideDirt", "Rear right side"), ("doorlsideDirt", "Left door"), ("doorlsideDirt2", "Left door, lower"), ("doorrsideDirt", "Right door"), ("doorrsideDirt2", "Right door, lower"), ("frontWindowDirtRim", "Windscreen rim"), ("frontWindowDirtWipers", "Windscreen wiper area"), ("frontWindowDirtSmudge", "Windscreen smudge"), ("frontLeftWindowDirt", "Front left window"), ("frontRightWindowDirt", "Front right window"), ("rearLeftWindowDirt", "Rear left window"), ("rearRightWindowDirt", "Rear right window"), ("rearWindowDirt", "Rear window") })
             {
-                Add(dirt.Item1, Dirt, dirt.Item2, SaveKind.Float, true, 0, 1);
+                Add(dirt.Item1, Dirt, dirt.Item2, SaveKind.Float, true, 0, 1).GameGoesBelowMin = true;
             }
 
             // Town
@@ -394,11 +408,30 @@ namespace NorasJalopyMods.Core
             Add("newMonitorIndex", Settings, "Monitor", SaveKind.Int, false, note: DeadNote);
 
             // Mod values
-            Add(CentsKey, ModMoneyCents, "Money in cents", SaveKind.Int, true, 0, int.MaxValue,
-                "The whole amount in cents; it counts only while its whole part equals Money.").IsMod = true;
+            var cents = Add(CentsKey, ModMoneyCents, "Money in cents", SaveKind.Int, true, 0, int.MaxValue,
+                "The whole amount in cents; it counts only while its whole part equals Money.");
+            cents.IsMod = true;
+            cents.GameGoesBelowMin = true;
             var view = Add("norasCameraView", ModCameraViews, "Camera view after loading", SaveKind.Int, true, 0, 2);
             view.IsMod = true;
             view.Choices = new[] { "Driver's seat", "Behind the car", "Bumper" };
+            // One string of "name=1;name=0" entries; the editor shows one switch per entry (SaveCockpit).
+            Add(SaveCockpit.Key, ModCockpit, "Cockpit settings", SaveKind.String, false).IsMod = true;
+            // Read only: Hard mode resets a save that lacks it, so editing it would undo that check.
+            var hard = Add(BigHardModeRules.SaveMarkKey, ModHardMode, "Level of the run", SaveKind.Int, false, 1, 2,
+                "Written by Hard mode's reset and a new game in Hard mode; read only.");
+            hard.IsMod = true;
+            hard.Choices = new[] { "Hard", "Hard+" };
+            string[] levels = { "Normal", "Hard", "Hard+" };
+            for (int i = 0; i < levels.Length; i++)
+            {
+                // Read only: the points of Restart story follow from them.
+                Add(AutoStoryVignettesRules.Keys[i], ModStoryVignettes, "Story finished on " + levels[i], SaveKind.Int, false, note: "How often the story was finished; read only.").IsMod = true;
+                int restart = AutoStoryRestartRules.KeyIndex(i);
+                if (restart < 0) { continue; }
+                Add(AutoStoryRestartRules.UsedKeys[restart], ModStoryRestart, "Points spent up to restart on " + levels[i], SaveKind.Int, false, note: "The restart whose points are spent; read only.").IsMod = true;
+                Add(AutoStoryRestartRules.UpgradeKeys[restart], ModStoryRestart, "Permanent upgrades on " + levels[i], SaveKind.Int, false, note: "Ones: tyres in Berlin (1 medium, 2 hard). Tens: digital dash. Hundreds: tool rack level. Thousands: roof rack. Ten thousands: start money (1 to 4 for x2 to x5). Read only.").IsMod = true;
+            }
             return f;
         }
 

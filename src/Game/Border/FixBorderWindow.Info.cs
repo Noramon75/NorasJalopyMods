@@ -6,7 +6,7 @@ namespace NorasJalopyMods
         internal static readonly ModInfo Info = new ModInfo
         {
             Key = ModKeys.BorderWindowFix, Name = "Fix: Error at the border window with empty hands", Tab = ModTab.Fix, Category = "Border", Group = FixGroup.World,
-            Description = "Clicking the guard's window with empty hands while he waits for the papers or the fine no longer causes an error.",
+            Description = "Clicking the guard's window with empty hands no longer causes an error.",
             // Acts at every click on the window.
             Applies = ModApplies.Now,
         };

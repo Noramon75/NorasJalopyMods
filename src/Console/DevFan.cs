@@ -5,17 +5,17 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // shop fan: Laika fan's state (switch, story, where he stands, the dialog's phase, the sales and
+    // fan: Laika fan's state (switch, story, where he stands, the dialog's phase, the sales and
     // the price factor) and the offer he would make now, part by part and extra by extra.
-    // shop fan stand [off]: puts him up before the story's end (or back to the story's rule).
-    // shop fan ask: he makes his offer now, wherever the player is.
-    // shop fan yes|no: answers the open question as its buttons do.
-    // shop fan sell: the sale of the current offer without the dialog (the real sale: save, reset,
+    // fan stand [off]: puts him up before the story's end (or back to the story's rule).
+    // fan ask: he makes his offer now, wherever the player is.
+    // fan yes|no: answers the open question as its buttons do.
+    // fan sell: the sale of the current offer without the dialog (the real sale: save, reset,
     // reload).
-    // shop fan keys: the save keys the sale's reset writes, with their values in the save now.
-    // shop fan sales [<n>|clear]: the sales file; n sets the number of sales (the factor follows).
-    // shop fan level [<n>]: his level (1 + sales); n sets the sales to n - 1.
-    // shop fan yaw <deg>, legs straight|posed, source on|off, feet: the figure's turn, its legs, the
+    // fan keys: the save keys the sale's reset writes, with their values in the save now.
+    // fan sales [<n>|clear]: the sales file; n sets the number of sales (the factor follows).
+    // fan level [<n>]: his level (1 + sales); n sets the sales to n - 1.
+    // fan yaw <deg>, legs straight|posed, source on|off, feet: the figure's turn, its legs, the
     // hidden pose source shown beside it, and the ankle heights (tuning the pose).
     static class DevFan
     {
@@ -47,20 +47,20 @@ namespace NorasJalopyMods
                 case "yaw":
                     {
                         float yaw;
-                        if (a.Length < 3 || !float.TryParse(a[2], NumberStyles.Float, CultureInfo.InvariantCulture, out yaw)) { return DevHelp.Usage("shop fan"); }
+                        if (a.Length < 3 || !float.TryParse(a[2], NumberStyles.Float, CultureInfo.InvariantCulture, out yaw)) { return DevHelp.Usage("fan"); }
                         LaikaFanPose.Yaw = yaw;
                         LaikaFanPose pose = Pose(d);
                         if (pose != null) { pose.Turn(); }
                         return "yaw " + yaw.ToString("0", CultureInfo.InvariantCulture) + (pose != null ? "" : " (from the next figure)");
                     }
                 case "legs":
-                    if (a.Length < 3 || (a[2] != "straight" && a[2] != "posed")) { return DevHelp.Usage("shop fan"); }
+                    if (a.Length < 3 || (a[2] != "straight" && a[2] != "posed")) { return DevHelp.Usage("fan"); }
                     LaikaFanPose.StraightLegs = a[2] == "straight";
                     return "legs " + a[2];
                 case "source":
                     {
                         LaikaFanPose pose = Pose(d);
-                        if (pose == null) { return "the Laika fan is not standing (shop fan)"; }
+                        if (pose == null) { return "the Laika fan is not standing (fan)"; }
                         bool on = !(a.Length > 2 && a[2] == "off");
                         pose.ShowSource(on);
                         return "pose source " + (on ? "shown" : "hidden");
@@ -68,9 +68,9 @@ namespace NorasJalopyMods
                 case "feet":
                     {
                         LaikaFanPose pose = Pose(d);
-                        return pose == null ? "the Laika fan is not standing (shop fan)" : pose.Feet();
+                        return pose == null ? "the Laika fan is not standing (fan)" : pose.Feet();
                     }
-                default: return DevHelp.Usage("shop fan");
+                default: return DevHelp.Usage("fan");
             }
         }
 
@@ -108,7 +108,7 @@ namespace NorasJalopyMods
                     .Append(", facing ").Append(d.Fan.transform.eulerAngles.y.ToString("0", CultureInfo.InvariantCulture)).Append('°');
                 if (pose != null) { sb.Append("\n  ").Append(pose.Feet()); }
             }
-            else { sb.Append("\n  not standing (needs the mod, the story's end or shop fan stand, and Berlin)"); }
+            else { sb.Append("\n  not standing (needs the mod, the story's end or fan stand, and Berlin)"); }
             int sales = EcoLaikaFan.Sales;
             sb.Append("\n  sales ").Append(sales).Append(", level ").Append(EcoLaikaFanRules.Level(sales)).Append(", catalogue parts and extras at ").Append(EcoLaikaFanRules.Percent(sales)).Append(" %")
                 .Append(EcoLaikaFan.On ? "" : " (not applied: mod off)").Append(", file ").Append(EcoLaikaFan.FilePath);
@@ -153,7 +153,7 @@ namespace NorasJalopyMods
                 return "level " + EcoLaikaFanRules.Level(n) + " (" + n + " sales), name \"" + EcoLaikaFanRules.NameText(n) + "\", factor " + EcoLaikaFanRules.Percent(n) + " %";
             }
             int level;
-            if (!int.TryParse(a[2], NumberStyles.None, CultureInfo.InvariantCulture, out level) || level < 1) { return DevHelp.Usage("shop fan"); }
+            if (!int.TryParse(a[2], NumberStyles.None, CultureInfo.InvariantCulture, out level) || level < 1) { return DevHelp.Usage("fan"); }
             int sales = EcoLaikaFanRules.SalesForLevel(level);
             EcoLaikaFan.WriteSales(sales);
             return "level " + level + " (" + sales + " sales), name \"" + EcoLaikaFanRules.NameText(sales) + "\", factor " + EcoLaikaFanRules.Percent(sales) + " %";
@@ -172,7 +172,7 @@ namespace NorasJalopyMods
                 return "sales file deleted: 0 sales, 100 %";
             }
             int count;
-            if (!int.TryParse(a[2], NumberStyles.None, CultureInfo.InvariantCulture, out count)) { return DevHelp.Usage("shop fan"); }
+            if (!int.TryParse(a[2], NumberStyles.None, CultureInfo.InvariantCulture, out count)) { return DevHelp.Usage("fan"); }
             EcoLaikaFan.WriteSales(count);
             return "sales " + count + ", factor " + EcoLaikaFanRules.Percent(count) + " %";
         }
@@ -186,7 +186,7 @@ namespace NorasJalopyMods
             error = null;
             LaikaFanDriver d = LaikaFanDriver.Instance;
             if (who == "car") { error = "tp player fan; the car stays"; return false; }
-            if (d == null || d.Fan == null) { error = "the Laika fan is not standing (shop fan)"; return false; }
+            if (d == null || d.Fan == null) { error = "the Laika fan is not standing (fan)"; return false; }
             Transform fan = d.Fan.transform;
             // The figure looks along its own +z.
             Vector3 front = fan.forward;

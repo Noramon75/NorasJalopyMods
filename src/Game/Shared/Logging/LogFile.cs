@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // The log file of this game start, %APPDATA%\NorasJalopyMods\logs\game-<date>_<time>.log,
+    // The log file of this game start, logs\game-<date>_<time>.log,
     // written at every start with the mod's own lines (ModLog decides which). With
     // "Debug messages & logs" it also gets every line the game logs itself (its Debug.Log lines and
     // errors with their stack traces). Unity's output_log.txt is overwritten at every start; these
@@ -25,7 +25,7 @@ namespace NorasJalopyMods
             started = true;
             try
             {
-                string dir = Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), SettingsFormat.FolderName), SettingsFormat.LogFolderName);
+                string dir = SettingsFolder.File(SettingsFormat.LogFolderName);
                 Directory.CreateDirectory(dir);
                 Prune(dir);
                 // Outside Unity (tests) the engine call fails and no file is created.

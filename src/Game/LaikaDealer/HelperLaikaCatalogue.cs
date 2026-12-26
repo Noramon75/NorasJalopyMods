@@ -13,19 +13,22 @@ namespace NorasJalopyMods
     // hide the target slots 4 to 7. The postfix hooks (on the single ret of SelectExtras,
     // SelectPaintDecals, ExtrasGo and PaintDecalsGo) add the missing picks and fill the extra
     // slots exactly like the game fills the first ones. The page has seven slots (Icon1..Icon7),
-    // so seven is the maximum for both lists. docs/game/laika-dealer.md. Used by All
-    // extras in every Laika shop, More paints and decals, and Can't buy extras twice (hook CataloguePage).
+    // so seven is the maximum for both lists. docs/game/laika-dealer.md. Used by
+    // Laika shops stock all extras, Paints and decals: more per shop, Extras cannot be bought twice, and Hard+'s tool
+    // rack and digital dash limits (hook CataloguePage).
     public static class HelperLaikaCatalogue
     {
         internal const int Slots = 7;
         const int GameExtras = 3;
         internal const string ToolRack = "Upgrade06_ToolRack";
+        const int DigitalDashId = 3;
         // Per page (instance id): how many of the first three extra slots hold a real offer; the
         // rest only pad the game's three-entry lists and are hidden in ExtrasGo.
         static readonly Dictionary<int, int> realExtras = new Dictionary<int, int>();
 
         [MethodImpl(MethodImplOptions.NoInlining)]
-        internal static void SelectExtras(EngineComponentsCataloguePage page, bool all, bool once)
+        // once: Extras cannot be bought twice; rack: Hard+ (BigHardModeRules.ToolRackOffered).
+        internal static void SelectExtras(EngineComponentsCataloguePage page, bool all, bool once, bool rack)
         {
             var sel = page.prefabExtrasSelected;
             var spr = page.prefabExtrasSprites;
@@ -38,23 +41,28 @@ namespace NorasJalopyMods
 
             var spareItems = new List<GameObject>();
             var spareSprites = new List<Sprite>();
-            if (once)
+            if (once || rack)
             {
                 GameObject car = Scene.CarObject();
                 ExtraUpgrades upgrades = car == null ? null : car.GetComponent(typeof(ExtraUpgrades)) as ExtraUpgrades;
                 CarPerformance performance = car == null ? null : car.GetComponent(typeof(CarPerformance)) as CarPerformance;
-                int removed = 0;
                 for (int i = sel.Count - 1; i >= 0; i--)
                 {
-                    if (!QolNoDoubleExtras.Owned(sel[i], upgrades, performance)) { continue; }
-                    spareItems.Add(sel[i]); spareSprites.Add(spr[i]); sel.RemoveAt(i); spr.RemoveAt(i); removed++;
+                    if (!Withheld(page, sel[i], upgrades, performance, once, rack)) { continue; }
+                    spareItems.Add(sel[i]); spareSprites.Add(spr[i]); sel.RemoveAt(i); spr.RemoveAt(i);
                 }
                 for (int i = lib.Count - 1; i >= 0; i--)
                 {
-                    if (!QolNoDoubleExtras.Owned(lib[i], upgrades, performance)) { continue; }
-                    spareItems.Add(lib[i]); spareSprites.Add(libSpr[i]); lib.RemoveAt(i); libSpr.RemoveAt(i); removed++;
+                    if (!Withheld(page, lib[i], upgrades, performance, once, rack)) { continue; }
+                    spareItems.Add(lib[i]); spareSprites.Add(libSpr[i]); lib.RemoveAt(i); libSpr.RemoveAt(i);
                 }
-                if (removed > 0) { Log(Level.Info, "Laika: " + removed + " installed extra(s) not offered"); }
+                // The prefab names, so a log shows which extras a page held back (Hard+'s digital dash).
+                if (spareItems.Count > 0)
+                {
+                    var names = new List<string>();
+                    foreach (GameObject item in spareItems) { names.Add(item != null ? item.name : "null"); }
+                    Log(Level.Info, "Laika: " + spareItems.Count + " extra(s) not offered: " + string.Join(", ", names.ToArray()));
+                }
             }
 
             int target = all ? Slots : GameExtras;
@@ -74,6 +82,29 @@ namespace NorasJalopyMods
             if (all) { Log(Level.Info, "Laika: " + offered + " extras offered"); }
         }
 
+        // An extra the page does not offer: installed or bought already (Extras cannot be bought twice), or the tool
+        // rack and the digital dash Hard+ withholds. The game's SelectExtras has already put the next level's prefab
+        // (prefabExtrasUpgradeLvls) in place of the base tool rack, so those count as the tool rack.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static bool Withheld(EngineComponentsCataloguePage page, GameObject prefab, ExtraUpgrades upgrades, CarPerformance performance, bool once, bool rack)
+        {
+            if (once && (QolNoDoubleExtras.Owned(prefab, upgrades, performance) || QolNoDoubleExtras.Waiting(prefab))) { return true; }
+            if (!rack || prefab == null) { return false; }
+            if (IsDigitalDash(prefab) && !BigHardModeRules.DashOffered(BigHardMode.HardLevel)) { return true; }
+            if (upgrades == null) { return false; }
+            bool toolRack = prefab.transform.name == ToolRack || (page.prefabExtrasUpgradeLvls != null && page.prefabExtrasUpgradeLvls.Contains(prefab));
+            return toolRack && !BigHardModeRules.ToolRackOffered(BigHardMode.HardLevel, upgrades.toolRackInstalled ? upgrades.toolRackLevel : 0);
+        }
+
+        // The digital dash extra: the prefab whose ExtraComponent.componentID is 3, the number the game's
+        // fitting code uses (ExtraComponent.ActionPart2 calls the dash's Fitted method).
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static bool IsDigitalDash(GameObject prefab)
+        {
+            ExtraComponent extra = prefab.GetComponent(typeof(ExtraComponent)) as ExtraComponent;
+            return extra != null && extra.componentID == DigitalDashId;
+        }
+
         // Same substitution as the game (level 1 -> upgrade to level 2, level 2 -> level 3; at level
         // 3 the base prefab stays), for every entry instead of only the first three.
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -89,6 +120,36 @@ namespace NorasJalopyMods
                 if (upgrades.toolRackLevel == 1) { sel[i] = levels[0]; }
                 else if (upgrades.toolRackLevel == 2) { sel[i] = levels[1]; }
             }
+        }
+
+        // The extras page was just filled: takes out what the player has bought or fitted since the
+        // offers were picked, moves the others up, and hides the free slots. The game's ExtrasGo reads
+        // three entries, so fewer offers are padded with the ones taken out.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        internal static void TakeOutBought(EngineComponentsCataloguePage page)
+        {
+            var sel = page.prefabExtrasSelected;
+            var spr = page.prefabExtrasSprites;
+            int real;
+            if (sel == null || spr == null || sel.Count != spr.Count || !realExtras.TryGetValue(page.GetInstanceID(), out real)) { return; }
+            GameObject car = Scene.CarObject();
+            ExtraUpgrades upgrades = car == null ? null : car.GetComponent(typeof(ExtraUpgrades)) as ExtraUpgrades;
+            CarPerformance performance = car == null ? null : car.GetComponent(typeof(CarPerformance)) as CarPerformance;
+            int before = real;
+            for (int i = Math.Min(real, sel.Count) - 1; i >= 0; i--)
+            {
+                if (!Withheld(page, sel[i], upgrades, performance, true, false)) { continue; }
+                Log(Level.Info, "Laika: " + sel[i].name + " taken out of the shop");
+                GameObject item = sel[i];
+                Sprite sprite = spr[i];
+                sel.RemoveAt(i); spr.RemoveAt(i);
+                if (sel.Count < GameExtras) { sel.Add(item); spr.Add(sprite); }
+                real--;
+            }
+            if (real == before) { return; }
+            realExtras[page.GetInstanceID()] = real;
+            for (int i = 0; i < real; i++) { FillSlot(page, i, sel[i], spr[i], false); }
+            for (int i = real; i < Slots; i++) { HideSlot(page, i); }
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]

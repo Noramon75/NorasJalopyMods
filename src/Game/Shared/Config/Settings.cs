@@ -4,7 +4,7 @@ using System.IO;
 
 namespace NorasJalopyMods
 {
-    // Mod settings from %APPDATA%\NorasJalopyMods\mods.ini (written by the app), read at the first
+    // Mod settings from mods.ini in the settings folder (SettingsFolder; written by the app), read at the first
     // hook call of a game session and again by Reload; Apply changes one mod while the game runs
     // and writes the file as the app would. The file is never polled. Missing file or key = off.
     // After the values change, every ModSwitch reads its key again.
@@ -14,16 +14,7 @@ namespace NorasJalopyMods
 
         public static string FilePath
         {
-            get
-            {
-                string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), SettingsFormat.FolderName);
-#if DEV_CONSOLE
-                // The debug console build has a selection of its own (SettingsFormat.DebugFileName).
-                return Path.Combine(dir, SettingsFormat.DebugFileName);
-#else
-                return Path.Combine(dir, SettingsFormat.FileName);
-#endif
-            }
+            get { return SettingsFolder.File(SettingsFormat.FileName); }
         }
 
         public static bool On(string key)
@@ -39,11 +30,18 @@ namespace NorasJalopyMods
             return (SettingsFormat.Get(values, key) ?? "").ToLowerInvariant();
         }
 
+        // Only the debug console build reads the options that exist only there (ModKeys.TimeTrialAllowAll, ModKeys.HardModeAllowAll).
+#if DEV_CONSOLE
+        internal const bool DevBuild = true;
+#else
+        internal const bool DevBuild = false;
+#endif
+
         // The selection as the app sees it (the in-game mod menu shows and checks it).
         public static ModSettings Current()
         {
             Load();
-            return ModSettings.FromValues(values, ModCatalog.Current);
+            return ModSettings.FromValues(values, ModCatalog.Current, DevBuild);
         }
 
         // Reads mods.ini once; ModLog calls it before its first line, so that the log levels are set.
@@ -78,7 +76,7 @@ namespace NorasJalopyMods
             Load();
             ModCatalog catalog = ModCatalog.Current;
             ModSettings changed;
-            ModSettings current = ModSettings.FromValues(values, catalog);
+            ModSettings current = ModSettings.FromValues(values, catalog, DevBuild);
             string refused = lockedOff ? current.WithLockedOff(catalog, key, value, out changed) : current.With(catalog, key, value, out changed);
             if (refused != null) { return refused; }
             string text = changed.Format(catalog);
@@ -107,6 +105,10 @@ namespace NorasJalopyMods
             LogFile.Start(debug);
             if (problem != null) { ModLog.Log(Level.Warn, problem); }
             else { ModLog.Log(Level.Info, "settings loaded from " + file + ", " + values.Count + " entries, game assembly " + typeof(Settings).Assembly.GetName().Version); }
+            // A mod whose lock rule the game enforces (Hard mode): the mods it locks count as off and
+            // the ones it requires as on, also in a hand-edited mods.ini (ModCatalog.Enforce).
+            List<string> enforced = ModCatalog.Current.Enforce(values, DevBuild);
+            if (enforced.Count > 0) { ModLog.Log(Level.Warn, "settings: lock rules applied to " + string.Join(", ", enforced.ToArray())); }
         }
     }
 }

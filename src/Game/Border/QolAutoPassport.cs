@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace NorasJalopyMods
 {
-    // Automatic passport handover (HelperBorderWindow, hook BorderUpdate): the passport is handed
+    // Passport handed over automatically (HelperBorderWindow, hook BorderUpdate): the passport is handed
     // over the way the player does it. docs/game/border.md.
     public static class QolAutoPassport
     {

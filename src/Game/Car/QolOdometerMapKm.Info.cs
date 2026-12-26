@@ -5,8 +5,8 @@ namespace NorasJalopyMods
     {
         internal static readonly ModInfo Info = new ModInfo
         {
-            Key = ModKeys.OdometerMapKm, Name = "Map distance on odometer", Tab = ModTab.QualityOfLife, Category = "Car",
-            Description = "Adds about the route's map distance to the odometer.",
+            Key = ModKeys.OdometerMapKm, Name = "Odometer count improved", Tab = ModTab.QualityOfLife, Category = "Car",
+            Description = "The odometer counts about as many kilometres as the map shows for a route.",
         };
     }
 }

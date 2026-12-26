@@ -1,35 +1,73 @@
 # Items
 
-Mods of the items the player carries and uses (`src/Game/Items`): the repair kits, the sponge, Weightless items, Basket collects, Price ratings, Buy and sell value, Fix: Item states in the save, Fix: Basket full after selling, and Fix: Oil mix of a refilled petrol can. Facts are derived from the code and the scene data of game 1.0.
+Mods of the items the player carries and uses (`src/Game/Items`): the repair kits, Durability with decimals, Fuel with decimals, Refill petrol from a loose tank, Refill water from a loose tank, the sponge, Items in the car weigh nothing, Basket collects, Price ratings, Buy and sell value, Fix: Item states in the save, Fix: Odd digits on notepad and till, Fix: Basket full after selling, Fix: Oil mix of a refilled petrol can, and Fix: Unpaid oil, petrol, and water usable. Facts are derived from the code and the scene data of game 1.0.
 
-## Repair kits: Unlimited repair kit, Super repair kit, Unlimited tyre repair kit, Tyre repair kit always repairs, Repaired parts gain value
+## Repair kits: Repair kit is never used up, Repair kit restores fully, Tyre repair kit is never used up, Tyre repair kit always repairs, Repaired parts gain value
 
 Source: `src/Game/Items/CheatRepairKitUnlimited.cs`, `src/Game/Items/CheatSuperRepairKit.cs`, `src/Game/Items/CheatTyreKitUnlimited.cs`, `src/Game/Items/CheatTyreKitAlwaysRepairs.cs`, `src/Game/Items/QolRepairedPartsValue.cs` with their `.Info.cs` and `.Patch.cs` files; the sites several of them share are `src/Game/Shared/Hooks/RepairKitSites.cs`.
 
-Game behavior behind the mods Unlimited repair kit, Super repair kit, Unlimited tyre repair kit, Tyre repair kit always repairs, and Repaired parts gain value, derived from the code of game 1.0. The game's tyre repair kit refuses a tyre at condition 1.37 of 3, mounted and loose (the rule below: only tyres under 1.0); Tyre repair kit always repairs changes that.
+Game behavior behind the mods Repair kit is never used up, Repair kit restores fully, Tyre repair kit is never used up, Tyre repair kit always repairs, and Repaired parts gain value, derived from the code of game 1.0. The game's tyre repair kit refuses a tyre at condition 1.37 of 3, mounted and loose (the rule below: only tyres under 1.0); Tyre repair kit always repairs changes that.
 
 - `RepairKit` is one script for the repair kit, the tyre repair kit (`isTyreRepairKit`), and the garage tool rack.
-- Repair kit: each use repairs up to 1.0 condition (`RepairKit.SpannerRot`) and adds the repaired amount to `spannerDamageLvl`; at 3.0 the kit is used up (`RepairEnd`). The kit is a budget of 3.0 condition, not three uses. Unlimited repair kit keeps the budget unused. Super repair kit removes the per-use cap of 1.0 (the compared constant in `SpannerRot`), so the part is repaired up to its durability; the budget is charged at most 1.0 per use, so the kit still lasts three repairs.
-- Tool rack (the spanner on the garage wall, `RepairKit.ToolRackSpannerRot`): +1.0 condition per use, up to `durability × spannerDamageLvl`; the rack's level is 0.33 in the scene, so it repairs to a third. Super repair kit raises the level to 1 (`CheatSuperRepairKit.RackLevel`) and lets one use repair fully (the step 1.0 through `CheatSuperRepairKit.RepairCap`).
-- Tyre repair kit: works only on a mounted tyre (`ObjectPickup.isInEngine == 1`) whose condition is below 1.0 (`RepairKit.Action`: `condition >= 1.0` calls the empty `TyreRepairKitError`), sets the condition to 1.0 (`EngineComponent.TyreRepairKitActions`), and is destroyed after one use (`TyreRepairKitRot`). With a durability of 3 the stock kit only rescues a nearly flat tyre to a third. Unlimited tyre repair kit keeps it and puts it back into the hand.
-- After a repair the tyre gets a new blow-out threshold `tyrePopCondition = Random.Range(0, 0.5)`: the tyre bursts when its condition falls to that value. Tyre repair kit always repairs sets it to 0, so the tyre bursts only when fully worn; it lets the kit work on every tyre below its durability (the limit 1.0 goes through `RepairKitSites.TyreLimit`) and adds 1.0 to the condition instead of setting it to 1.0 (`RepairKitSites.TyreRepaired`, at most the durability), and it works on loose tyres too (the repair updates the car's grip only for a fitted tyre, `EngineComponent.UpdateCondition`). Super repair kit also lifts the 1.0 limit and sets a repaired tyre to its durability (the super repair should include the tyre kit); loose tyres still need Tyre repair kit always repairs.
+- Repair kit: each use repairs up to 1.0 condition (`RepairKit.SpannerRot`) and adds the repaired amount to `spannerDamageLvl`; at 3.0 the kit is used up (`RepairEnd`). The kit is a budget of 3.0 condition, not three uses. Repair kit is never used up keeps the budget unused. Repair kit restores fully removes the per-use cap of 1.0 (the compared constant in `SpannerRot`), so the part is repaired up to its durability; the budget is charged at most 1.0 per use, so the kit still lasts three repairs.
+- Tool rack (the spanner on the garage wall, `RepairKit.ToolRackSpannerRot`): +1.0 condition per use, up to `durability × spannerDamageLvl`; the rack's level is 0.33 in the scene, so it repairs to a third. Repair kit restores fully raises the level to 1 (`CheatSuperRepairKit.RackLevel`) and lets one use repair fully (the step 1.0 through `CheatSuperRepairKit.RepairCap`).
+- Tyre repair kit: works only on a mounted tyre (`ObjectPickup.isInEngine == 1`) whose condition is below 1.0 (`RepairKit.Action`: `condition >= 1.0` calls the empty `TyreRepairKitError`), sets the condition to 1.0 (`EngineComponent.TyreRepairKitActions`), and is destroyed after one use (`TyreRepairKitRot`). With a durability of 3 the stock kit only rescues a nearly flat tyre to a third. Tyre repair kit is never used up keeps it and puts it back into the hand.
+- After a repair the tyre gets a new blow-out threshold `tyrePopCondition = Random.Range(0, 0.5)`: the tyre bursts when its condition falls to that value. Tyre repair kit always repairs sets it to 0, so the tyre bursts only when fully worn; it lets the kit work on every tyre below its durability (the limit 1.0 goes through `RepairKitSites.TyreLimit`) and adds 1.0 to the condition instead of setting it to 1.0 (`RepairKitSites.TyreRepaired`, at most the durability), and it works on loose tyres too (the repair updates the car's grip only for a fitted tyre, `EngineComponent.UpdateCondition`). Repair kit restores fully also lifts the 1.0 limit and sets a repaired tyre to its durability (the super repair should include the tyre kit); loose tyres still need Tyre repair kit always repairs.
 - Both kits are used through `DragRigidbody.Update`: it calls `RepairKit.Action(part)` only when the clicked object has the tag `Pickup`, an `EngineComponent`, and a condition below its `durability`. A full part, or a tyre at its durability, gets no reaction at all. In `Action` the regular kit ignores tyres (any grip value above 0), the tyre repair kit ignores parts without grip, a tyre at condition 1.0 or above, and (without the mod) a loose tyre; it also needs the kit to be paid for (`isPurchased`) and not busy (`restrictAction`).
 - With mod messages on, `RepairKitSites.Inspect` (prefix of `RepairKit.Action`) reports the part, its condition and durability, mounted or loose, and an unpaid or busy kit, so a refused repair can be traced.
 - Used kits count in the statistic "repair kits used" when they are destroyed; unlimited kits are not counted.
 - Sell value of parts: `ObjectPickup.SetPriceTag` sets the sell value from the condition (in thirds of the original value). The tyre repair calls it, the repairs with repair kit and tool rack do not, so a repaired part kept its old value. Repaired parts gain value calls it after these repairs.
 
-## Unlimited sponge, Super cleaner
+## Durability with decimals
+
+Source: `src/Game/Items/QolDurabilityDecimals.cs`, `src/Game/Items/QolDurabilityDecimals.Patch.cs`, `src/Game/Items/QolDurabilityDecimals.Rules.cs`, `src/Game/Items/QolDurabilityDecimals.Info.cs`.
+
+- Game 1.0: `DragRigidbody.SetEngineCompUI1` writes the notepad's condition line of a car part or tyre (`componentTitles[6]`, key `ui_pickup_21`) as the label, `" : "`, `Mathf.Round(condition)`, `"/"`, and the durability, each float through `Single.ToString()`. The condition is rounded to a whole number; the colour thresholds use the unrounded value.
+- The mod: `QolDurabilityDecimals.Round` returns the condition unrounded while the mod is on, and `QolDurabilityDecimals.Text` prints it with one decimal (`0.0`, the current culture's separator). The durability stays as the game prints it. In Hard+ the line is empty ([world.md](world.md#hard-mode)), so the mod has nothing to show there.
+- A repair kit shows its remaining budget only through the fading `spannerDamage` overlay on the kit, not in a text. `RepairKit.SpannerRot` adds each repair (at most 1.0) to `spannerDamageLvl` and `RepairEnd` destroys the kit once it is 3.0.
+- The kit line: the pickup branch of `DragRigidbody.Update` empties the unused label `componentTitles[8]`; that call goes through `QolDurabilityDecimals.KitLine`, which for a kit (not the tool rack, not the tyre repair kit, not with Repair kit is never used up) shows `remaining: x.y` (3.0 minus `spannerDamageLvl`, one decimal, English text) in a clone of that label (`KitRemainingLine`, right-aligned, top pivot; the clone's NGUI anchors and tweeners are removed, so nothing else moves it). The clone is empty whenever the notepad shows anything but that kit. Its place is the label's x and, every frame after the game has set the text, the top of the value line's printed text (`componentTitles[5]`: "Einkaufswert" alone for an unpaid kit, "Verkaufswert" over "(Einkaufswert)" for a bought one), plus `QolDurabilityDecimals.KitLineX/KitLineY`, so it stands level with the value line's first line at the right edge; the debug console's `item kitline` sets them live ([dev-console.md](../dev-console.md)).
+
+## Fuel with decimals
+
+Source: `src/Game/Items/QolFuelDecimals.cs` with its `.Info.cs`, `.Rules.cs`, and `.Patch.cs` files.
+
+- The game prints a fuel tank's litres rounded to a whole number (`Mathf.Round(EngineComponent.currentFuelAmount)`), so below 0.5 litres the notepad reads 0 while the car still runs; the engine stops only at an empty tank (`IgnitionLogic`). The places are the notepad's five value columns (`DragRigidbody.SetEngineCompUI1` to `SetEngineCompUI5`: "x / y", and for a tank that is not fitted the difference to the fitted one) and the tank page of the Laika catalogue (`MagazineComponentRelay.FuelTankSelected`). The cockpit has a needle, no number.
+- With the mod (`FuelDecimals`, QoL > Items) the rounding is left out and the litres are printed with one decimal (`QolFuelDecimalsRules.Litres`): at least 0.1 while there is any fuel, and a plain 0 for an empty tank. The capacity stays as the game prints it.
+- Petrol cans hold whole litres (`PortableFuel.fuelLevel` is an int) and are not changed.
+
+## Refill petrol from a loose tank
+
+Source: `src/Game/Items/QolRefillPetrol.cs` with its `.Info.cs` and `.Rules.cs` files, `src/Game/Items/HelperRefill.cs`; the shared hook is `src/Game/Shared/Hooks/HandClick.cs`.
+
+QoL > Items, key `RefillPetrol`. Game behavior behind the mod, from the code of game 1.0.
+
+- The game fills the fitted fuel tank (`EngineComponent` with `totalFuelAmount`) from a petrol can (`PortableFuel.Action`), a litre per click and on while the button is held. A loose tank in the hand can only be fitted, so the petrol in it is out of reach while another tank is in the car.
+- With the mod the raycast of the click in `DragRigidbody.Update` goes through `HandClick.Raycast`. With a paid loose tank in hand 1 and the fitted tank clicked, a litre moves and the click ends there; the last portion is what is left or still fits (`QolRefillPetrolRules.Portion`). Otherwise the click stays the game's. `RefillPouring` repeats the portion every 0.6 s while the button is held, the tank stays in hand 1, and the car stays in reach.
+- The filler and the lid are children of the tank with colliders of their own; a click on them counts as one on the tank.
+- Oil mix: the fitted tank takes the litre through the game's own messages (`FuelSupplyRelay.PortableFuelActionNoOil` to `RichOil`), so its mix changes as with a can.
+
+## Refill water from a loose tank
+
+Source: `src/Game/Items/QolRefillWater.cs` with its `.Info.cs` and `.Rules.cs` files, `src/Game/Items/HelperRefill.cs`; the shared hook is `src/Game/Shared/Hooks/HandClick.cs`.
+
+QoL > Items, key `RefillWater`. Game behavior behind the mod, from the code of game 1.0.
+
+- The game fills the fitted water tank (`EngineComponent` with `totalWaterCharges`) from a water bottle, one of its three levels per click, which is four units of the tank (`WaterSupplyRelay.Action`). A loose water tank in the hand can only be fitted.
+- With the mod a loose tank in the hand pours four units into the fitted one, with the same click and repeat as Refill petrol; the last portion is what is left or still fits (`QolRefillWaterRules.Portion`).
+- The fitted tank takes the water through the game's own `EngineComponent.Action`, which opens the lid and updates the dashboard's warning.
+
+## Sponge never gets dry, Sponge cleans with one wipe
 
 Source: `src/Game/Items/CheatSpongeUnlimited.cs`, `src/Game/Items/CheatSuperCleaner.cs` with their `.Info.cs` and `.Patch.cs` files. Car never dirty is in [car.md](car.md#car-never-dirty).
 
 - The sponge has three uses (`Sponge.cleanness`, refilled at the water bucket). A wipe (`Sponge.Dirty`) sends `Clean` to the part (`FrameDirt.Clean` → `Director.<Part>DirtDown`), which fades the dirt alpha by 0.33, so a part needs three wipes; then the sponge loses one use. Each wipe counts for the cleaning achievement.
-- Unlimited sponge keeps the uses; Super cleaner sets the alpha to 0 in one wipe. The two mods are independent; a super wipe still costs a sponge use unless Unlimited sponge is on.
+- Sponge never gets dry keeps the uses; Sponge cleans with one wipe sets the alpha to 0 in one wipe. The two mods are independent; a super wipe still costs a sponge use unless Sponge never gets dry is on.
 
-## Weightless items
+## Items in the car weigh nothing
 
 Source: `src/Game/Items/CheatWeightlessItems.cs`, `src/Game/Items/CheatWeightlessItems.Patch.cs`.
 
-Game behavior behind the mod Weightless items, derived from the code of game 1.0.
+Game behavior behind the mod Items in the car weigh nothing, derived from the code of game 1.0.
 
 ### How the game weighs items
 
@@ -110,7 +148,7 @@ The labels come from the game's localization (`Language.Get("ui_pickup_15"/"ui_p
 
 ### The notepad's price labels
 
-The bottom of the notepad has two labels side by side (`DragRigidbody.componentTitles`): [5] "Sell Value" on the left (134x26 pixels, local position -65/-153) carries the price line, [6] "Durability" on the right (136x26, 77/-153) the condition of engine parts. For other pickups the game sets [6] to an empty text right after the price line. Both are centred, font size 16, overflow ShrinkContent; about 23 characters fit a line. Both mods use the two labels as two columns for trade goods, buy always on the left and sell always on the right, each as two lines:
+The bottom of the notepad has two labels side by side (`DragRigidbody.componentTitles`): [5] "Sell Value" on the left (134x26 pixels, local position -65/-153) carries the price line, [6] "Durability" on the right (136x26, 77/-153) the condition of engine parts (empty in Hard+, [world.md](world.md#hard-mode)). For other pickups the game sets [6] to an empty text right after the price line. Both are centred, font size 16, overflow ShrinkContent; about 23 characters fit a line. Both mods use the two labels as two columns for trade goods, buy always on the left and sell always on the right, each as two lines:
 
 ```
 Buy:                          Sell:
@@ -147,7 +185,7 @@ Car parts and tyres (`EngineComponent`) get both values as well, on two lines in
 
 ### Rating
 
-- The reference is the good's regular price range over all countries and economy states, without the anomalies listed in [trade-prices.md](../trade-prices.md): buy 0.5 × base minimum to 1.5 × base maximum, sell 0.25 × base minimum to 2.0 × base maximum; coffee sell uses the buy range because the game sets the coffee sell price to its buy price. The average is the middle of that range. While Narrower trade prices is on, the base range is the narrowed one ([economy.md](economy.md#narrower-trade-prices)), and so are the ranges and averages.
+- The reference is the good's regular price range over all countries and economy states, without the anomalies listed in [trade-prices.md](../trade-prices.md): buy 0.5 × base minimum to 1.5 × base maximum, sell 0.25 × base minimum to 2.0 × base maximum; coffee sell uses the buy range because the game sets the coffee sell price to its buy price. The average is the middle of that range. While Trade prices narrower is on, the base range is the narrowed one ([economy.md](economy.md#trade-prices-narrower)), and so are the ranges and averages.
 - The range is split into seven equal bands, from `⋙` over the middle band (no symbol) to `⋘`; buying, cheap is good, selling, dear is good. Prices outside the range fall into the outer bands.
 - Other objects, unknown goods, and a price of 0 get no rating; other objects keep the game's text.
 - The notepad label does not render NGUI's color markup; the rating is therefore plain text.
@@ -188,3 +226,34 @@ Game behavior behind the mod Fix: Oil mix of a refilled petrol can (`CanOilMixFi
 - A petrol can (`PortableFuel`) holds a fuel level and a mix step (`fuelMix`, 0 to 3, shown by the colour of its window) and counts the litres until the next step in `fuelTillOilDown` (3 when it is made). `RefuelLogic` adds a litre per second while the player fills a can at the pump, takes one off `fuelTillOilDown`, and calls `PortableFuel.FuelOilDown` when it is 0 or below: the mix goes one step leaner.
 - The car's tank sets its counter back to 3 after each step. The can's `FuelOilDown` does not, so after the first 3 litres the counter stays at 0 or below and every further litre takes another step: a can with a rich mix is lean after 3 litres and, from then on, with each litre the mix drops further.
 - With the fix, `FixCanOilMix.Reset` is a postfix of `PortableFuel.FuelOilDown` that sets `fuelTillOilDown` back to 3.
+
+## Fix: Unpaid oil, petrol, and water usable
+
+Source: `src/Game/Items/FixUnpaidItems.cs`, `src/Game/Items/FixUnpaidItems.Patch.cs`
+
+Game behavior behind the mod Fix: Unpaid oil, petrol, and water usable (`UnpaidItemsFix`), from the code of game 1.0.
+
+- A shop's stock has `ObjectPickup.isPurchased` false; the till (`Shop`) sets it to true when the item is paid for. Dropping an unpaid item only puts it back on the shelf. Items the player owns, spawned by the game, or loaded from a save are purchased.
+- `RepairKit.Action` returns at once for an unpaid kit. `OilBottle.Action`, `PortableFuel.Action` (pouring a can into the tank), and `WaterBottleLogic.Action` do not check the flag: an unpaid bottle or can can be emptied into the car and then be put back on the shelf, and the oil, petrol, or water stays in the car for free. Filling a can at a pump (`RefuelLogic`) is another path: the litres are billed.
+- The three `Action` methods are UnityScript coroutine starters: the method itself only returns the enumerator Unity runs, and the item's pose, `isInAction`, and parent change inside that enumerator. The game's own refusal (a full tank) therefore runs after the item has moved and calls `UnAction`.
+- With the fix, `FixUnpaidItems.Refuse` is a prefix of the three methods that returns an empty enumerator for an unpaid item (the original is not run), so the item stays in the hand untouched; a paid item gets `null` and runs the original. A refused use shows the note "Pay for it first." at the top of the screen, also without mod messages (`HelperUnpaidTool.Note`, at most once in 3 seconds, `HelperUnpaidToolRules.ShowsNote`). While the fix is on, the game's own refusal of an unpaid repair kit shows the same note (`RepairKitSites.Inspect`, prefix of `RepairKit.Action`, for an unpaid kit that is not busy). The crowbar and the jack are covered by two parts of Hard+, [Unpaid crowbar unusable and Unpaid jack unusable](#unpaid-crowbar-unusable-and-unpaid-jack-unusable).
+
+## Fix: Odd digits on notepad and till
+
+Source: `src/Game/Items/FixOddDigits.cs`, `src/Game/Items/FixOddDigits.Rules.cs`, `src/Game/Items/FixOddDigits.Patch.cs`.
+
+Game behavior behind the mod Fix: Odd digits on notepad and till (`OddDigitsFix`), from the code of game 1.0.
+
+- The notepad of a part (`DragRigidbody.SetEngineCompUI1` to `5`) prints the difference to the fitted part with a bare `float.ToString()`, so the binary remainder of the subtraction shows. The fitted part's value is lowered or raised by its condition (`CarPerformance`), so a worn part differs from an equal one: an ignition coil of 0.01 l at 80 % shows `+ 0.001999999`.
+- The till (`Shop.visualPrice`) and the price tags (`ObjectPickup.SetPriceTag`) append `0` to a broken value and `.00` to a whole one, which fits values with one decimal only: 1.25 reads `1.250`, a cup sold for 0.05 reads `-0.050`. The petrol pump always appends `.00`, so with goods on the counter the till reads `6.3.00`.
+- With the fix the notepad's numbers have at most four decimals without trailing zeros (`FixOddDigitsRules.Number`; every real part value keeps its digits), and prices have two decimals (`FixOddDigitsRules.Price`), written like the till's own `00.00` with a leading zero below 10 and a point. Only the texts change, no value and no price.
+- Price ratings, Durability with decimals, and Fuel with decimals write their own texts; this fix takes the `ToString()` calls they leave. The pump's text goes through `EcoFuelPrice.TillText`, which uses the fix's text while Fuel price by economy is off.
+
+## Unpaid crowbar unusable and Unpaid jack unusable
+
+Source: `src/Game/Items/BigHardUnpaidCrowbar.cs`, `src/Game/Items/BigHardUnpaidJack.cs`, their `.Patch.cs` files, `src/Game/Items/HelperUnpaidTool.cs`, `src/Game/Items/HelperUnpaidTool.Rules.cs`
+
+Two parts of Hard+ ([world.md](world.md#hard-mode)): mods of their own (`HardUnpaidCrowbar`, `HardUnpaidJack`; group Hard mode on the Debug page, shown in the debug console build only), usable only with Hard mode, required in Hard+ and locked in Hard. Game behavior from the code of game 1.0:
+
+- A shop's stock has `ObjectPickup.isPurchased` false until the till takes it ([above](#fix-unpaid-oil-petrol-and-water-usable)); a crowbar or jack the game or a save spawns is purchased. `CrowbarLogic.Action` (the crowbar on a padlock) and `CarJack.JackUp` (the click on the jack's handle, sent by `CarJackRelay.Trigger`) never look at the flag, so an unpaid crowbar opens a lock and an unpaid jack lifts the car; a shop's tool is therefore usable without paying. Only the car's push on `DragRigidbody` checks the jack's flag, to put an unpaid jack back on the shelf.
+- Both methods are coroutine starters. The prefixes (`BigHardUnpaidCrowbar.Refuse`, `BigHardUnpaidJack.Refuse`, `HelperUnpaidToolRules.Refuses`) return an empty enumerator for an unpaid item, so nothing happens: the crowbar stays in the hand and the lock stays shut, the jack stays down, and the note "Pay for it first." appears as for the fix above. A paid item runs the original.

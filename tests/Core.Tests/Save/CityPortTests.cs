@@ -20,8 +20,8 @@ namespace NorasJalopyMods.Core.Tests
             string saves = dir.Sub("saves");
             Directory.CreateDirectory(saves);
             File.WriteAllBytes(Path.Combine(saves, CityPort.TutorialEntry), True);
-            File.WriteAllBytes(Path.Combine(saves, StoryReset.RouteLevel), Level(level));
-            File.WriteAllBytes(Path.Combine(saves, StoryReset.TownLayout), new byte[] { 9 });
+            File.WriteAllBytes(Path.Combine(saves, CityPort.RouteLevel), Level(level));
+            File.WriteAllBytes(Path.Combine(saves, CityPort.TownLayout), new byte[] { 9 });
             File.WriteAllBytes(Path.Combine(saves, "daysPassed"), new byte[] { 7 });
             return saves;
         }
@@ -44,16 +44,39 @@ namespace NorasJalopyMods.Core.Tests
 
             Assert.Equal(CityPort.Result.Ported, CityPort.Run(saves, backups, Now, to));
 
-            Assert.Equal(Level(to), File.ReadAllBytes(Path.Combine(saves, StoryReset.RouteLevel)));
-            Assert.False(File.Exists(Path.Combine(saves, StoryReset.TownLayout)));
+            Assert.Equal(Level(to), File.ReadAllBytes(Path.Combine(saves, CityPort.RouteLevel)));
+            Assert.False(File.Exists(Path.Combine(saves, CityPort.TownLayout)));
             Assert.Equal(True, File.ReadAllBytes(Path.Combine(saves, CityPort.TutorialEntry)));
             Assert.Equal(new byte[] { 7 }, File.ReadAllBytes(Path.Combine(saves, "daysPassed")));
             string backup = Path.Combine(backups, BackupName);
-            Assert.Equal(Level(from), File.ReadAllBytes(Path.Combine(backup, StoryReset.RouteLevel)));
-            Assert.Equal(new byte[] { 9 }, File.ReadAllBytes(Path.Combine(backup, StoryReset.TownLayout)));
+            Assert.Equal(Level(from), File.ReadAllBytes(Path.Combine(backup, CityPort.RouteLevel)));
+            Assert.Equal(new byte[] { 9 }, File.ReadAllBytes(Path.Combine(backup, CityPort.TownLayout)));
             // A full copy of the save folder (four files) with its manifest.
             Assert.True(SaveBackup.Verify(backup));
             Assert.Equal(5, Directory.GetFiles(backup).Length);
+        }
+
+        [Fact]
+        public void A_port_leaves_the_uncle_in_his_town()
+        {
+            using var dir = new TempDir();
+            string saves = Saves(dir, 3), backups = dir.Sub("backups");
+            File.WriteAllBytes(Path.Combine(saves, FixUncleStoryRules.Key), Level(2));
+
+            Assert.Equal(CityPort.Result.Ported, CityPort.Run(saves, backups, Now, 5));
+
+            Assert.Equal(Level(2), File.ReadAllBytes(Path.Combine(saves, FixUncleStoryRules.Key)));
+        }
+
+        [Fact]
+        public void A_save_without_the_uncles_town_gets_the_town_left()
+        {
+            using var dir = new TempDir();
+            string saves = Saves(dir, 3), backups = dir.Sub("backups");
+
+            Assert.Equal(CityPort.Result.Ported, CityPort.Run(saves, backups, Now, 5));
+
+            Assert.Equal(Level(3), File.ReadAllBytes(Path.Combine(saves, FixUncleStoryRules.Key)));
         }
 
         [Fact]
@@ -61,11 +84,11 @@ namespace NorasJalopyMods.Core.Tests
         {
             using var dir = new TempDir();
             string saves = Saves(dir, 0), backups = dir.Sub("backups");
-            File.WriteAllBytes(Path.Combine(saves, StoryReset.Entry), new byte[] { 0x7E, 1 });
+            File.WriteAllBytes(Path.Combine(saves, AutoStoryRestartRules.FinishedKey), new byte[] { 0x7E, 1 });
 
             Assert.Equal(CityPort.Result.Ported, CityPort.Run(saves, backups, Now, 3));
 
-            Assert.True(File.Exists(Path.Combine(saves, StoryReset.Entry)));
+            Assert.True(File.Exists(Path.Combine(saves, AutoStoryRestartRules.FinishedKey)));
         }
 
         [Fact]
@@ -81,8 +104,8 @@ namespace NorasJalopyMods.Core.Tests
             File.Delete(Path.Combine(saves, CityPort.TutorialEntry));
             Assert.Equal(CityPort.Result.TutorialNotDone, CityPort.Run(saves, backups, Now, 2));
 
-            Assert.Equal(Level(0), File.ReadAllBytes(Path.Combine(saves, StoryReset.RouteLevel)));
-            Assert.True(File.Exists(Path.Combine(saves, StoryReset.TownLayout)));
+            Assert.Equal(Level(0), File.ReadAllBytes(Path.Combine(saves, CityPort.RouteLevel)));
+            Assert.True(File.Exists(Path.Combine(saves, CityPort.TownLayout)));
             Assert.False(Directory.Exists(backups));
         }
 
@@ -93,16 +116,16 @@ namespace NorasJalopyMods.Core.Tests
             string saves = Saves(dir, 2), backups = dir.Sub("backups");
             byte[] odd = Level(2);
             odd[7] = 0x11;
-            File.WriteAllBytes(Path.Combine(saves, StoryReset.RouteLevel), odd);
+            File.WriteAllBytes(Path.Combine(saves, CityPort.RouteLevel), odd);
 
             Assert.Equal(CityPort.Result.UnknownRouteLevel, CityPort.Run(saves, backups, Now, 5));
-            Assert.Equal(odd, File.ReadAllBytes(Path.Combine(saves, StoryReset.RouteLevel)));
-            Assert.True(File.Exists(Path.Combine(saves, StoryReset.TownLayout)));
+            Assert.Equal(odd, File.ReadAllBytes(Path.Combine(saves, CityPort.RouteLevel)));
+            Assert.True(File.Exists(Path.Combine(saves, CityPort.TownLayout)));
 
-            File.Delete(Path.Combine(saves, StoryReset.RouteLevel));
+            File.Delete(Path.Combine(saves, CityPort.RouteLevel));
             Assert.Equal(CityPort.Result.UnknownRouteLevel, CityPort.Run(saves, backups, Now, 5));
-            Assert.False(File.Exists(Path.Combine(saves, StoryReset.RouteLevel)));
-            Assert.True(File.Exists(Path.Combine(saves, StoryReset.TownLayout)));
+            Assert.False(File.Exists(Path.Combine(saves, CityPort.RouteLevel)));
+            Assert.True(File.Exists(Path.Combine(saves, CityPort.TownLayout)));
             Assert.False(Directory.Exists(backups));
         }
 
@@ -114,62 +137,7 @@ namespace NorasJalopyMods.Core.Tests
             using var dir = new TempDir();
             string saves = Saves(dir, 0);
             Assert.Throws<ArgumentOutOfRangeException>(() => CityPort.Run(saves, dir.Sub("backups"), Now, level));
-            Assert.Equal(Level(0), File.ReadAllBytes(Path.Combine(saves, StoryReset.RouteLevel)));
-        }
-
-        [Fact]
-        public void Reset_and_port_together_reset_the_story_in_the_chosen_town_with_one_backup_of_the_old_save()
-        {
-            using var dir = new TempDir();
-            string saves = Saves(dir, 6), backups = dir.Sub("backups");
-            File.WriteAllBytes(Path.Combine(saves, StoryReset.Entry), new byte[] { 0x7E, 1 });
-            File.WriteAllBytes(Path.Combine(saves, "stampSave5"), new byte[] { 3 });
-
-            var outcome = OneTimeActions.Run(saves, backups, Now, resetStory: true, portTo: 5);
-
-            Assert.Equal(StoryReset.Result.Reset, outcome.Reset);
-            Assert.Equal(CityPort.Result.Ported, outcome.Port);
-            Assert.False(File.Exists(Path.Combine(saves, StoryReset.Entry)));
-            Assert.Equal(Level(5), File.ReadAllBytes(Path.Combine(saves, StoryReset.RouteLevel)));
-            Assert.False(File.Exists(Path.Combine(saves, StoryReset.TownLayout)));
-            Assert.True(File.Exists(Path.Combine(saves, "stampSave5")));
-            // The backup holds the save before the reset, not the routeLevel 0 the reset wrote.
-            string backup = Path.Combine(backups, BackupName);
-            Assert.Equal(new byte[] { 0x7E, 1 }, File.ReadAllBytes(Path.Combine(backup, StoryReset.Entry)));
-            Assert.Equal(Level(6), File.ReadAllBytes(Path.Combine(backup, StoryReset.RouteLevel)));
-            Assert.Equal(new byte[] { 9 }, File.ReadAllBytes(Path.Combine(backup, StoryReset.TownLayout)));
-            Assert.Equal(new[] { backup, Path.Combine(backups, SaveBackup.FirstName) }, SaveBackup.List(backups));
-        }
-
-        [Fact]
-        public void Only_the_actions_asked_for_run()
-        {
-            using var dir = new TempDir();
-            string saves = Saves(dir, 2), backups = dir.Sub("backups");
-            File.WriteAllBytes(Path.Combine(saves, StoryReset.Entry), new byte[] { 0x7E, 1 });
-
-            var port = OneTimeActions.Run(saves, backups, Now, resetStory: false, portTo: 4);
-            Assert.Null(port.Reset);
-            Assert.Equal(CityPort.Result.Ported, port.Port);
-            Assert.True(File.Exists(Path.Combine(saves, StoryReset.Entry)));
-
-            var reset = OneTimeActions.Run(saves, backups, Now.AddSeconds(1), resetStory: true, portTo: null);
-            Assert.Equal(StoryReset.Result.Reset, reset.Reset);
-            Assert.Null(reset.Port);
-            Assert.Equal(Level(0), File.ReadAllBytes(Path.Combine(saves, StoryReset.RouteLevel)));
-        }
-
-        [Fact]
-        public void A_reset_of_an_unfinished_story_still_ports()
-        {
-            using var dir = new TempDir();
-            string saves = Saves(dir, 1), backups = dir.Sub("backups");
-
-            var outcome = OneTimeActions.Run(saves, backups, Now, resetStory: true, portTo: 3);
-
-            Assert.Equal(StoryReset.Result.NotFinished, outcome.Reset);
-            Assert.Equal(CityPort.Result.Ported, outcome.Port);
-            Assert.Equal(Level(3), File.ReadAllBytes(Path.Combine(saves, StoryReset.RouteLevel)));
+            Assert.Equal(Level(0), File.ReadAllBytes(Path.Combine(saves, CityPort.RouteLevel)));
         }
     }
 }

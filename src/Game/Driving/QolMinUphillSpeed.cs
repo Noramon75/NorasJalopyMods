@@ -1,6 +1,6 @@
 namespace NorasJalopyMods
 {
-    // Minimum uphill speed: below 30 km/h the car gets up to twice the power uphill
+    // Uphill speed kept at about 30 km/h: below 30 km/h the car gets up to twice the power uphill
     // (HelperSlopeBoost, HelperSlopeBoostRules).
     public static class QolMinUphillSpeed
     {

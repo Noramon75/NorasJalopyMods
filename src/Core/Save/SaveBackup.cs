@@ -9,8 +9,8 @@ namespace NorasJalopyMods.Core
 {
     // Full copies of the save folder, made before the app writes to the save and on request. Each
     // copy is a folder below the backup root, named by the time, holding the save's files and a
-    // manifest with the SHA-256 of each; only folders with a manifest are full copies (Reset story
-    // keeps single entries in the same root without one). The first full copy is also kept as
+    // manifest with the SHA-256 of each; only folders with a manifest are full copies (the
+    // same root can hold folders with single entries and no manifest). The first full copy is also kept as
     // "first" and never pruned, so the state before the first change can always be restored.
     public static class SaveBackup
     {

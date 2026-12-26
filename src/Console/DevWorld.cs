@@ -53,9 +53,11 @@ namespace NorasJalopyMods
                 int stopIndex = n == 1 ? g.route1StopOff : n == 2 ? g.route2StopOff : g.route3StopOff;
                 int stopPoint = n == 1 ? g.route1StopOffPoint : n == 2 ? g.route2StopOffPoint : g.route3StopOffPoint;
                 int kind = StopOffs.Kind(g, stopIndex);
+                // Stop point 0 on a longer route: Hard mode removed the stop-off (BigHardMode.StopOffs).
+                bool stop = relay.distance > 3 && stopPoint > 0;
                 sb.Append(relay.distance).Append(" segments ").Append(relay.distance * InfoStrings.KmPerSegment).Append(" km, ")
-                    .Append(InfoStrings.StopOff(relay.distance, kind));
-                if (relay.distance > 3) { sb.Append(" in segment ").Append(stopPoint + 1); }
+                    .Append(stop ? InfoStrings.StopOff(relay.distance, kind) : "no stop");
+                if (stop) { sb.Append(" in segment ").Append(stopPoint + 1).Append(" (index ").Append(stopIndex).Append(")"); }
                 sb.Append(", ").Append(InfoStrings.Weather(Private(g, "route" + n + "WeatherCode")))
                     .Append(", ").Append(InfoStrings.Road(Private(g, "route" + n + "RoadCode")))
                     .Append(relay.mapIsLocked ? ", locked" : "");
@@ -175,7 +177,7 @@ namespace NorasJalopyMods
 
         // "shop store prices": per trade good the store's base price, tier, buy and sell price, each
         // with the range it was drawn from (base range) or derived in (the tier's buy and sell range,
-        // before the game's rounding to 0.1), narrowed while Narrower trade prices is on; and the
+        // before the game's rounding to 0.1), narrowed while Trade prices narrower is on; and the
         // averages Price ratings shows. The store writes a good's prices at the index
         // supplyNumbers[good] held when it drew them, and SpawnSupplies shuffles that list right
         // afterwards; the base ranges do not overlap, so each index's good is found by its base
@@ -184,12 +186,12 @@ namespace NorasJalopyMods
 
         static string TradePrices(Store store, float distance)
         {
-            bool narrow = EcoNarrowTrade.On;
+            float share = EcoNarrowTrade.Share;
             RouteGenerator g = Scene.Route();
             var sb = new StringBuilder("trade prices of " + (store.transform.root == store.transform ? store.name : store.transform.root.name + "/" + store.name)
                 + ", " + distance.ToString("0", CultureInfo.InvariantCulture) + " units, country " + store.countryCode
                 + ", economy " + (g == null ? "?" : g.economyState.ToString(CultureInfo.InvariantCulture))
-                + ", narrower trade prices " + (narrow ? "on" : "off"));
+                + ", narrower trade prices " + (share > 0f ? "share " + share.ToString(CultureInfo.InvariantCulture) : "off"));
             int count = store.supplyCatalogueBasePrices == null ? 0 : store.supplyCatalogueBasePrices.Length;
             for (int index = 0; index < count; index++)
             {
@@ -198,14 +200,14 @@ namespace NorasJalopyMods
                 if (good < 0) { sb.Append("\nindex ").Append(index).Append(": base ").Append(Num(basePrice)).Append(" in no good's range"); continue; }
                 int tier = store.supplyCatalogueState != null && good < store.supplyCatalogueState.Length ? store.supplyCatalogueState[good] : -1;
                 float lo, hi, bLo, bHi, sLo, sHi;
-                QolPriceInfoRules.BaseRange(good, narrow, out lo, out hi);
+                QolPriceInfoRules.BaseRange(good, share, out lo, out hi);
                 EcoNarrowTradeRules.TierRange(lo, hi, tier, true, out bLo, out bHi);
                 // Coffee sells at its buy price (Store.PriceRounding), so its sell range is the buy range.
                 EcoNarrowTradeRules.TierRange(lo, hi, tier, good == 2, out sLo, out sHi);
                 sb.Append('\n').Append(TradeGoods[good]).Append(" tier ").Append(tier).Append(": base ").Append(Num(basePrice)).Append(' ').Append(Span(lo, hi, basePrice, 0f))
                     .Append(", buy ").Append(Num(buy)).Append(tier == 0 ? " (none)" : " " + Span(bLo, bHi, buy, 0.051f))
                     .Append(", sell ").Append(Num(sell)).Append(good == 2 && tier == 0 ? " (pays 0)" : " " + Span(sLo, sHi, sell, 0.051f))
-                    .Append(", rating ").Append(QolPriceInfoRules.Mean(good, true, narrow)).Append('/').Append(QolPriceInfoRules.Mean(good, false, narrow));
+                    .Append(", rating ").Append(QolPriceInfoRules.Mean(good, true, share)).Append('/').Append(QolPriceInfoRules.Mean(good, false, share));
             }
             return sb.ToString();
         }
@@ -269,7 +271,7 @@ namespace NorasJalopyMods
             {
                 EngineComponentsCataloguePage page = (EngineComponentsCataloguePage)o;
                 // A full page has more than one extra: in its library before Start, among its picks after
-                // it (All extras in every Laika shop moves all of them out of the library).
+                // it (Laika shops stock all extras moves all of them out of the library).
                 bool full = (page.prefabExtras != null && page.prefabExtras.Count > 1) || (page.prefabExtrasSelected != null && page.prefabExtrasSelected.Count > 1);
                 if (page.transform.IsChildOf(root) && full) { pages.Add(page); }
             }
@@ -773,7 +775,7 @@ namespace NorasJalopyMods
             for (int c = 0; c < names.Length; c++)
             {
                 int step = HelperEconomyStepRules.Step(c, state);
-                sb.Append("\n  ").Append(names[c]).Append(": step ").Append(step).Append(", fuel ").Append(HelperEconomyStepRules.Money(HelperEconomyStepRules.FuelPriceCents(step)))
+                sb.Append("\n  ").Append(names[c]).Append(": step ").Append(step).Append(", fuel ").Append(HelperEconomyStepRules.Money(BigHardModeRules.FuelPriceCents(BigHardMode.HardLevel, HelperEconomyStepRules.FuelPriceCents(step))))
                     .Append(" per litre, parts x").Append(HelperEconomyStepRules.PartFactor(step).ToString(CultureInfo.InvariantCulture));
             }
             return sb.ToString();

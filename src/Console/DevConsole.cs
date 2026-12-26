@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using System.Text;
 using UnityEngine;
 using static NorasJalopyMods.ModLog;
@@ -11,8 +12,8 @@ namespace NorasJalopyMods
     // it). Commands (DevCommands) come from two places:
     // - the console: ^ (or F8, see TogglePressed) opens a line at the bottom of the screen; while
     //   it is open the game is paused (Time.timeScale 0) and mouse look and the player's clicks
-    //   (MouseLook, DragRigidbody) are off, so typing does not act in the game;
-    // - the file %APPDATA%\NorasJalopyMods\commands.txt: lines appended to it while the game runs
+    //   (MouseLook, DragRigidbody) are off, so typing does not act in the game; a right click pastes the clipboard into the line;
+    // - the file commands.txt in the debug folder (%APPDATA%\NorasJalopyMods\debug): lines appended to it while the game runs
     //   are run in order (read four times a second; what the file held at the start is skipped);
     // - F7 (console closed): the lines of shortcut.txt next to it, in order (DevShortcutRules).
     // Every command and its result go to the log (Info, "dev: ") and to dev-output.txt next to it.
@@ -36,8 +37,12 @@ namespace NorasJalopyMods
         const string GameScene = "Scn2_CheckpointBravo";
         const float WakeWindow = 12f;
         const float LidOpen = 0.75f;
-        // Enough for the help list on a large screen; a smaller one shows the newest that fit.
-        const int MaxLines = 48;
+        // The console's share of the screen's height, the input line under the log, the
+        // scroll bar's width, and the part of the log's view that a page key scrolls.
+        const float ScreenShare = 0.66f;
+        const float InputHeight = 30f;
+        const float BarWidth = 16f;
+        const float PageShare = 0.9f;
         static DevConsole instance;
 
         // For commands that need frames to pass (DevCommands).
@@ -59,6 +64,10 @@ namespace NorasJalopyMods
         readonly List<string> history = new List<string>();
         int historyAt;
         bool cursorToEnd;
+        // Where the cursor goes at the next repaint after a paste; -1: nowhere.
+        int cursorAt = -1;
+        // Repaints left that give the line the keyboard focus again after a right click.
+        int refocus;
         float savedTimeScale = 1f;
         float wakeUntil = -1f;
         bool gotUp;
@@ -66,7 +75,13 @@ namespace NorasJalopyMods
         // Set by a town change (DevCommands.Town): the motel's wake-up ends at its entrance door.
         internal bool OutsideAfterWake;
         float toggledAt = -1f;
-        readonly List<string> lines = new List<string>();
+        readonly DevLogRules log = new DevLogRules();
+        // One line of the log, without the label's padding; made in OnGUI, where the skin is known.
+        GUIStyle lineStyle;
+        // The mouse while the console is open (its scroll bar): free, the game's state put back.
+        bool mouseLocked;
+        mainMenu mouseMenu;
+        bool menuLocks;
         readonly List<Behaviour> frozen = new List<Behaviour>();
 
         internal static void Attach()
@@ -75,12 +90,12 @@ namespace NorasJalopyMods
             GameObject go = new GameObject("NorasJalopyMods.DevConsole");
             DontDestroyOnLoad(go);
             instance = go.AddComponent(typeof(DevConsole)) as DevConsole;
-            go.AddComponent(typeof(DevStats));
+            go.AddComponent(typeof(DevTestStatus));
         }
 
         void Awake()
         {
-            string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), SettingsFormat.FolderName);
+            string folder = SettingsFolder.Path;
             Directory.CreateDirectory(folder);
             inbox = Path.Combine(folder, "commands.txt");
             outbox = Path.Combine(folder, "dev-output.txt");
@@ -120,12 +135,39 @@ namespace NorasJalopyMods
                 try { RunShortcut(); }
                 catch (Exception e) { Output(DevShortcutRules.FileName + ": " + e.Message); }
             }
+            WatchPause();
             if (Time.realtimeSinceStartup >= nextPoll)
             {
                 nextPoll = Time.realtimeSinceStartup + PollInterval;
                 try { PollInbox(); }
                 catch (Exception e) { Output("commands.txt: " + e.Message); }
             }
+        }
+
+        // A game paused by itself (Time.timeScale 0 while the console is closed) for PauseReportSeconds:
+        // one output line, which the test driver takes as a failed step. The uncle's question
+        // ("Onkel mitnehmen?", mainMenu.pauseUI[15], shown when the player comes within 5 m of an uncle
+        // who has not joined yet) and the pause menu stop physics and the guard while console
+        // commands still run.
+        const float PauseReportSeconds = 3f;
+        float pausedSince = -1f;
+        bool pauseReported;
+
+        void WatchPause()
+        {
+            if (open || Time.timeScale > 0f || Application.loadedLevelName != GameScene)
+            {
+                pausedSince = -1f;
+                pauseReported = false;
+                return;
+            }
+            if (pausedSince < 0f) { pausedSince = Time.realtimeSinceStartup; return; }
+            if (pauseReported || Time.realtimeSinceStartup - pausedSince < PauseReportSeconds) { return; }
+            pauseReported = true;
+            string what = "a question or menu of the game";
+            mainMenu menu = Camera.main != null ? Camera.main.GetComponent(typeof(mainMenu)) as mainMenu : null;
+            if (menu != null && menu.pauseUI != null && menu.pauseUI.Length > 15 && menu.pauseUI[15] != null && menu.pauseUI[15].activeSelf) { what = "the uncle's question (Onkel mitnehmen?)"; }
+            Output("game paused: time scale 0 for " + (int)PauseReportSeconds + " s by " + what);
         }
 
         // After the game's own scripts, so that their tweens of this frame are overruled.
@@ -341,8 +383,7 @@ namespace NorasJalopyMods
 
         void Output(string text)
         {
-            foreach (string l in text.Split('\n')) { lines.Add(l); }
-            while (lines.Count > MaxLines) { lines.RemoveAt(0); }
+            log.Add(text);
             Log(Level.Info, "dev: " + text.Replace("\n", " | "));
             try { File.AppendAllText(outbox, DateTime.Now.ToString("HH:mm:ss.fff") + " " + text + Environment.NewLine); }
             catch (Exception) { }
@@ -362,6 +403,8 @@ namespace NorasJalopyMods
                     string name = b.GetType().Name;
                     if (b.enabled && (name == "MouseLook" || name == "DragRigidbody")) { b.enabled = false; frozen.Add(b); }
                 }
+                FreeMouse();
+                log.Follow();
                 input = "";
                 historyAt = history.Count;
                 focus = true;
@@ -371,25 +414,85 @@ namespace NorasJalopyMods
                 Time.timeScale = savedTimeScale;
                 foreach (Behaviour b in frozen) { if (b != null) { b.enabled = true; } }
                 frozen.Clear();
+                if (mouseMenu != null) { mouseMenu.lockCursor = menuLocks; }
+                mouseMenu = null;
+                Screen.lockCursor = mouseLocked;
             }
+        }
+
+        // The game locks the mouse to the middle of the screen, again at every key and click while
+        // mainMenu.lockCursor is set.
+        void FreeMouse()
+        {
+            mouseLocked = Screen.lockCursor;
+            mouseMenu = Camera.main == null ? null : Camera.main.GetComponent(typeof(mainMenu)) as mainMenu;
+            if (mouseMenu != null) { menuLocks = mouseMenu.lockCursor; mouseMenu.lockCursor = false; }
+            Screen.lockCursor = false;
+        }
+
+        // The log in its area, from the first line that shows to the last, with the scroll bar.
+        void DrawLog(Rect area)
+        {
+            if (lineStyle == null)
+            {
+                lineStyle = new GUIStyle(GUI.skin.label) { padding = new RectOffset(0, 0, 0, 0), margin = new RectOffset(0, 0, 0, 0), wordWrap = true };
+            }
+            float width = area.width - BarWidth - 4f;
+            log.Measure(width, l => lineStyle.CalcHeight(new GUIContent(l.Length == 0 ? " " : l), width));
+            if (log.Height > area.height)
+            {
+                float offset = log.Offset(area.height);
+                float moved = GUI.VerticalScrollbar(new Rect(area.xMax - BarWidth, area.y, BarWidth, area.height), offset, area.height, 0f, log.Height);
+                if (moved != offset) { log.ScrollTo(moved, area.height); }
+            }
+            float top = log.Offset(area.height);
+            GUI.BeginGroup(new Rect(area.x, area.y, width, area.height));
+            for (int i = log.LineAt(top); i < log.Lines && log.Top(i) < top + area.height; i++)
+            {
+                GUI.Label(new Rect(0f, log.Top(i) - top, width, log.Top(i + 1) - log.Top(i)), log[i], lineStyle);
+            }
+            GUI.EndGroup();
         }
 
         void OnGUI()
         {
             if (!open) { return; }
             Event e = Event.current;
+            float height = Screen.height * ScreenShare;
+            var area = new Rect(8, Screen.height - height + 4, Screen.width - 16, height - InputHeight - 4);
+            if (e.type == EventType.ScrollWheel)
+            {
+                log.ScrollBy(e.delta.y * LineHeight(), area.height);
+                e.Use();
+            }
+            // A click into the log or on its scroll bar takes the keyboard from the line.
+            if (e.type == EventType.MouseUp && e.button == 0) { refocus = 3; cursorAt = input.Length; }
+            if ((e.type == EventType.MouseDown || e.type == EventType.MouseUp) && e.button == 1)
+            {
+                // A right click pastes the clipboard, as in a Linux terminal. Its release is used
+                // up as well, and the line takes the keyboard back over the next repaints: a click
+                // that no control takes leaves the line without the keyboard focus.
+                if (e.type == EventType.MouseDown) { PasteClipboard(); }
+                refocus = 3;
+                e.Use();
+            }
             if (e.type == EventType.KeyDown)
             {
                 if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter)
                 {
                     string line = input.Trim();
                     input = "";
-                    if (line.Length > 0) { Remember(line); Run(line); }
+                    if (line.Length > 0) { log.Follow(); Remember(line); Run(line); }
                     e.Use();
                 }
                 else if (e.keyCode == KeyCode.UpArrow || e.keyCode == KeyCode.DownArrow)
                 {
                     Browse(e.keyCode == KeyCode.UpArrow ? -1 : 1);
+                    e.Use();
+                }
+                else if (e.keyCode == KeyCode.PageUp || e.keyCode == KeyCode.PageDown)
+                {
+                    log.ScrollBy((e.keyCode == KeyCode.PageUp ? -PageShare : PageShare) * area.height, area.height);
                     e.Use();
                 }
                 else if (e.keyCode == KeyCode.Escape || IsToggleKey(e.keyCode))
@@ -402,16 +505,22 @@ namespace NorasJalopyMods
                     return;
                 }
             }
-            // At most two thirds of the screen.
-            float height = Mathf.Min((MaxLines + 2) * 18f, Screen.height * 0.66f);
             GUI.Box(new Rect(0, Screen.height - height, Screen.width, height), "");
-            // The newest lines that fit (18 px each).
-            int fit = Mathf.Max(1, (int)((height - 30f) / 18f));
-            int first = Mathf.Max(0, lines.Count - fit);
-            GUI.Label(new Rect(8, Screen.height - height + 4, Screen.width - 16, height - 30), string.Join("\n", lines.GetRange(first, lines.Count - first).ToArray()));
+            DrawLog(area);
             GUI.SetNextControlName("devInput");
             input = GUI.TextField(new Rect(8, Screen.height - 26, Screen.width - 16, 22), input.Replace("^", "").Replace("`", "").Replace("\\", ""));
             if (focus) { GUI.FocusControl("devInput"); focus = false; }
+            if (refocus > 0 && e.type == EventType.Repaint)
+            {
+                GUI.FocusControl("devInput");
+                refocus--;
+            }
+            if (cursorAt >= 0 && refocus == 0 && e.type == EventType.Repaint)
+            {
+                TextEditor editor = GUIUtility.GetStateObject(typeof(TextEditor), GUIUtility.keyboardControl) as TextEditor;
+                if (editor != null) { editor.pos = editor.selectPos = Mathf.Min(cursorAt, input.Length); }
+                cursorAt = -1;
+            }
             if (cursorToEnd && e.type == EventType.Repaint)
             {
                 // A line from the history keeps the cursor where it was; put it after the text.
@@ -419,6 +528,48 @@ namespace NorasJalopyMods
                 if (editor != null) { editor.MoveTextEnd(); }
                 cursorToEnd = false;
             }
+        }
+
+        float LineHeight()
+        {
+            return lineStyle != null ? lineStyle.lineHeight : 15f;
+        }
+
+        // Puts the clipboard's text into the line at the cursor, in place of a selection; line breaks
+        // and tabs become spaces, since the line is a single one. Nothing happens for an empty clipboard.
+        void PasteClipboard()
+        {
+            string text = ClipboardText();
+            if (string.IsNullOrEmpty(text)) { return; }
+            text = text.Replace("\r\n", " ").Replace('\r', ' ').Replace('\n', ' ').Replace('\t', ' ');
+            if (text.Length > MaxPaste) { text = text.Substring(0, MaxPaste); }
+            int from = input.Length, to = input.Length;
+            TextEditor editor = GUIUtility.GetStateObject(typeof(TextEditor), GUIUtility.keyboardControl) as TextEditor;
+            if (editor != null && editor.pos <= input.Length && editor.selectPos <= input.Length)
+            {
+                from = Mathf.Min(editor.pos, editor.selectPos);
+                to = Mathf.Max(editor.pos, editor.selectPos);
+            }
+            input = input.Substring(0, from) + text + input.Substring(to);
+            cursorAt = from + text.Length;
+            focus = true;
+        }
+
+        const int MaxPaste = 2000;
+
+        // The system clipboard's text. GUIUtility.systemCopyBuffer is internal in the game's Unity 4;
+        // where it is not found, a TextEditor's Paste reads the same buffer.
+        static string ClipboardText()
+        {
+            try
+            {
+                PropertyInfo buffer = typeof(GUIUtility).GetProperty("systemCopyBuffer", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+                if (buffer != null) { return buffer.GetValue(null, null) as string; }
+                var editor = new TextEditor();
+                editor.Paste();
+                return editor.content.text;
+            }
+            catch (Exception) { return null; }
         }
 
         // Every line run is a new entry, a line taken from the history too; the oldest drop out.

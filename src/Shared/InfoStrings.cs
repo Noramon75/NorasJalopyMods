@@ -16,8 +16,7 @@ namespace NorasJalopyMods
         // The country the player is in. The game counts routeLevel up when the player sleeps in a
         // town on the way out (BedLogic), so it names the destination of the next leg, and on the
         // way out that leg starts with the border at the town's exit: until that border is crossed
-        // the player is still in country routeLevel - 1 (Tarnovo showed
-        // Turkey). On the way home the shops use routeLevel - 1 (Store.SetValues); that stays.
+        // the player is still in country routeLevel - 1. On the way home the shops use routeLevel - 1 (Store.SetValues); that stays.
         // Clamped, because the game counts one level further at the end of the way out.
         public static string Country(int routeLevel, bool drivingTowardsHome, bool borderCrossed)
         {
@@ -102,6 +101,9 @@ namespace NorasJalopyMods
         // is Unknown; the counts are null until the leg's objects were counted.
         // An unknown stop-off kind shows a dash in both stop-off lines. tinted: the counts in the
         // markers' colours (rich text).
+        // The lines of World info: Region, Economy, then RouteLines in their order.
+        public enum Line { Region, Economy, Route, FuelStations, Scrapyards, Crates, Wrecks }
+
         public static string[] RouteLines(bool chosen, int segments, int stopOffKind, int road, int? crates, int? locked, int? wrecks, bool tinted = false)
         {
             Func<string, string, string> tint = (text, color) => tinted ? Tint(text, color) : text;
@@ -110,7 +112,7 @@ namespace NorasJalopyMods
             return new[]
             {
                 "Route: " + (chosen ? segments * KmPerSegment + " km, " + Road(road) : Unknown),
-                "Fuel stations: " + (chosen && stopKnown ? (stop && stopOffKind == PetrolStation ? "1" : "0") : Unknown),
+                "Petrol stations: " + (chosen && stopKnown ? (stop && stopOffKind == PetrolStation ? "1" : "0") : Unknown),
                 "Scrapyards: " + (chosen && stopKnown ? (stop && stopOffKind == Scrapyard ? "1" : "0") : Unknown),
                 "Crates: " + (chosen && crates != null && locked != null ? tint(crates.ToString(), CrateColor) + " + " + tint(locked.ToString(), LockedCrateColor) : Unknown),
                 "Wrecks: " + (chosen && wrecks != null ? tint(wrecks.ToString(), WreckColor) : Unknown),

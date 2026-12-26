@@ -2,7 +2,7 @@ using System;
 
 namespace NorasJalopyMods
 {
-    // Fully stocked crates: the number of goods. Engine-free so the app-side tests can check it.
+    // Crates always full: the number of goods. Engine-free so the app-side tests can check it.
     internal static class CheatFullCratesRules
     {
         // BoxContents.SpawnContents rolls the count from 0 to slots - 1; with 0 a roll of 0..99 adds

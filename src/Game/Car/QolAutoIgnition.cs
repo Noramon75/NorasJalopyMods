@@ -4,7 +4,7 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Automatic ignition (docs/game/car.md#automatic-ignition). Prefix Tick(this) in
+    // Engine starts when accelerating (docs/game/car.md#engine-starts-when-accelerating). Prefix Tick(this) in
     // IgnitionLogic.Update (the ignition exists once, in the player's car). In the driver's seat
     // with the key inserted and the engine off, pressing the game's accelerate or reverse key
     // (mainMenu.assignedInputStrings[8..11]) sends the ignition the "Trigger" message of a mouse
@@ -185,8 +185,8 @@ namespace NorasJalopyMods
         // the rest goes to the log.
         static void Show(string key, string text)
         {
-            if (key == "NoKey" || key == "Hand" || key == "Blocked") { Log(Level.Debug, "Automatic ignition: " + text); }
-            else { Log(Level.Info, "Automatic ignition: " + text); }
+            if (key == "NoKey" || key == "Hand" || key == "Blocked") { Log(Level.Debug, "Engine starts when accelerating: " + text); }
+            else { Log(Level.Info, "Engine starts when accelerating: " + text); }
         }
     }
 }

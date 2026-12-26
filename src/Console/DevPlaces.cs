@@ -22,11 +22,13 @@ namespace NorasJalopyMods
     // StopOffs). Distances are game units (about 2.5 per metre).
     internal static class DevPlaces
     {
-        internal static readonly string[] Names = { "laika", "store", "petrol", "motel", "music", "home", "stop", "wreck", "crate", "destination", "dirt", "grass", "fan" };
+        internal static readonly string[] Names = { "laika", "store", "petrol", "motel", "home", "stop", "wreck", "crate", "lock", "destination", "dirt", "grass", "fan", "pump", "room", "lid", "jack" };
         // A dirt or grass surface for the dust test must give this much straight room (units).
         const float SurfaceLength = 40f;
         // The player's distance from a wreck or crate, and the car's from a wreck, beyond its own size.
         const float PlayerGap = 8f;
+        // tp player lock [<n>]: in front of a locked crate's padlock, within the reach of a click.
+        const float LockGap = 1.2f;
         const float CarGap = 12f;
         // The car stops this far before the town ahead.
         const float BeforeTown = 60f;
@@ -52,9 +54,6 @@ namespace NorasJalopyMods
                     return Counter(typeof(MotelPlayerTrigger), from, true, ref target, ref face, ref note, ref error);
                 case "motel":
                     return Motel(car, from, ref target, ref face, ref note, ref error);
-                case "music":
-                    error = "game 1.0 spawns no music shop (Hub_CitySpawn.musicShop is never instantiated)";
-                    return false;
                 case "home":
                     if (car) { error = "tp player home; the car stands at the home gate"; return false; }
                     return Home(ref target, ref face, ref note, ref error);
@@ -62,6 +61,7 @@ namespace NorasJalopyMods
                     return Stop(false, who, from, ref target, ref face, ref heading, ref note, ref error);
                 case "wreck":
                 case "crate":
+                case "lock":
                     return Spot(place, who, a, from, ref target, ref face, ref note, ref error);
                 case "destination":
                     return Destination(ref target, ref heading, ref note, ref error);
@@ -70,6 +70,18 @@ namespace NorasJalopyMods
                     return Surface(place == "dirt", from, ref target, ref heading, ref note, ref error);
                 case "fan":
                     return DevFan.Place(who, out target, out face, out note, out error);
+                case "lid":
+                    if (car) { error = "tp player lid; the car stays"; return false; }
+                    return FuelLid(ref target, ref face, ref note, ref error);
+                case "jack":
+                    if (car) { error = "tp player jack; the car stays"; return false; }
+                    return Jack(from, ref target, ref face, ref note, ref error);
+                case "pump":
+                    if (!car) { error = "tp car pump; the player walks to the till with tp player petrol"; return false; }
+                    return Pump(from, ref target, ref heading, ref note, ref error);
+                case "room":
+                    if (car) { error = "tp player room; the car parks with tp car motel"; return false; }
+                    return Room(from, ref target, ref face, ref note, ref error);
             }
             error = "no place " + place;
             return false;
@@ -102,6 +114,68 @@ namespace NorasJalopyMods
             note = ", " + best.name + " (" + count + " " + kind + " colliders), size " + DevCommands.At(b.size);
             return true;
         }
+
+        // Beside the car's fuel lid, out from the body on the lid's own side (the car's lateral axis from its
+        // wheels), looking at it: from here the click with an oil bottle, petrol can, or water bottle reaches
+        // the tank and the water tank.
+        static bool FuelLid(ref Vector3 target, ref Vector3? face, ref string note, ref string error)
+        {
+            CarLogic car = Scene.LogicOf(Scene.CarObject());
+            CarPerformance perf = car == null ? null : car.GetComponent(typeof(CarPerformance)) as CarPerformance;
+            Rigidbody body = car == null ? null : Scene.Body(car.transform);
+            if (perf == null || body == null || perf.frontLeftTyre == null || perf.rearLeftTyre == null) { error = "no car with its tyres"; return false; }
+            FuelSupplyRelay relay = null;
+            foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsOfType(typeof(FuelSupplyRelay)))
+            {
+                FuelSupplyRelay r = (FuelSupplyRelay)o;
+                if (r.fuelLid != null && r.transform.root == body.transform.root) { relay = r; break; }
+            }
+            if (relay == null) { error = "the car has no fuel lid"; return false; }
+            Vector3 lid = relay.fuelLid.transform.position;
+            Vector3 forward = perf.frontLeftTyre.transform.position - perf.rearLeftTyre.transform.position;
+            forward.y = 0f;
+            Vector3 right = Vector3.Cross(Vector3.up, forward.normalized);
+            float side = Vector3.Dot(lid - body.worldCenterOfMass, right) >= 0f ? 1f : -1f;
+            target = lid + right * side * LidGap;
+            face = lid;
+            note = ", the fuel lid at " + lid.ToString("F1");
+            return true;
+        }
+
+        // Beside the nearest paid car jack that is not under the car and not held, looking at it, so
+        // that item hold reaches it (the jack's place depends on the save: the boot, or where it was put
+        // down). A shop's jack (not purchased) is left out: taking it makes the shop ask for payment.
+        static bool Jack(Vector3 from, ref Vector3 target, ref Vector3? face, ref string note, ref string error)
+        {
+            CarLogic car = Scene.LogicOf(Scene.CarObject());
+            DragRigidbody hands = PlayerHands.Get();
+            CarJack best = null;
+            float bestDistance = float.MaxValue;
+            foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsOfType(typeof(CarJack)))
+            {
+                CarJack j = (CarJack)o;
+                if ((car != null && j.gameObject == car.jackInUse) || (hands != null && PlayerHands.Holds(hands, j.gameObject))) { continue; }
+                var pickup = j.GetComponent(typeof(ObjectPickup)) as ObjectPickup;
+                if (pickup != null && !pickup.isPurchased) { continue; }
+                float d = (j.transform.position - from).sqrMagnitude;
+                if (d < bestDistance) { bestDistance = d; best = j; }
+            }
+            if (best == null) { error = "no free paid car jack in the scene (item give CarJack)"; return false; }
+            Vector3 at = best.transform.position;
+            Vector3 away = from - at;
+            away.y = 0f;
+            if (away.sqrMagnitude < 0.01f) { away = Vector3.forward; }
+            target = at + away.normalized * JackGap;
+            face = at;
+            note = ", the jack " + best.name + " at " + at.ToString("F1");
+            return true;
+        }
+
+        // The player's distance from the jack (units).
+        const float JackGap = 2f;
+
+        // The player's distance from the fuel lid (units).
+        const float LidGap = 2.4f;
 
         // The customer zone in front of a counter. petrol: null for any, false for the market (a Shop
         // without pumps), true for the petrol station.
@@ -169,6 +243,114 @@ namespace NorasJalopyMods
             target = motel.lobbyNode.position;
             face = motel.shopKeeper == null ? (Vector3?)null : motel.shopKeeper.transform.position;
             note += " (lobby node)";
+            return true;
+        }
+
+        // The car beside the nearest pump (a town market's or a petrol station's), with its fuel lid
+        // (the installed tank's EngineComponent.fuelLid, the point RefuelLogic measures to) PumpGap
+        // from the nozzle's holder on the pump (RefuelLogic.holderObj), so that the player takes the
+        // nozzle, fills the car, puts the nozzle back, and pays at the till. The car's side of the
+        // pump: at a petrol station the side of its stop-off target on the road
+        // (SpawnContinue.stopOffTarget, within RoadNear), parallel to the road; elsewhere the side
+        // where the car stands now, along the pump's nearest horizontal axis. The car is turned so
+        // that its lid side faces the pump.
+        const float PumpGap = 3f;
+        const float RoadNear = 60f;
+
+        static bool Pump(Vector3 from, ref Vector3 target, ref Quaternion? heading, ref string note, ref string error)
+        {
+            RefuelLogic nozzle = null;
+            float best = float.MaxValue;
+            foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsOfType(typeof(RefuelLogic)))
+            {
+                RefuelLogic r = (RefuelLogic)o;
+                if (r.holderObj == null) { continue; }
+                float d = (r.holderObj.transform.position - from).sqrMagnitude;
+                if (d < best) { best = d; nozzle = r; }
+            }
+            if (nozzle == null) { error = "no petrol pump in the scene (the petrol station is a stop-off of the leg)"; return false; }
+            CarLogic logic = Scene.LogicOf(Scene.CarObject());
+            Rigidbody body = logic == null ? null : Scene.Body(logic.transform);
+            CarPerformance performance = logic == null ? null : logic.GetComponent(typeof(CarPerformance)) as CarPerformance;
+            EngineComponent tank = performance == null || performance.installedFuelTank == null ? null : performance.installedFuelTank.GetComponent(typeof(EngineComponent)) as EngineComponent;
+            if (body == null) { error = "no car"; return false; }
+            if (tank == null || tank.fuelLid == null) { error = "no fuel tank in the car"; return false; }
+            Vector3 pump = nozzle.holderObj.transform.position;
+            Transform road = null;
+            float roadDistance = RoadNear * RoadNear;
+            foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsOfType(typeof(SpawnContinue)))
+            {
+                SpawnContinue segment = (SpawnContinue)o;
+                if (segment.stopOffTarget == null) { continue; }
+                float d = (segment.stopOffTarget.position - pump).sqrMagnitude;
+                if (d < roadDistance) { roadDistance = d; road = segment.stopOffTarget; }
+            }
+            // From the pump towards the car's side (toRoad), and the car's direction across it (along).
+            Vector3 toRoad, along;
+            if (road != null)
+            {
+                along = road.forward;
+                along.y = 0f;
+                if (along.sqrMagnitude < 0.01f) { along = Vector3.forward; }
+                along.Normalize();
+                toRoad = road.position - pump;
+                toRoad.y = 0f;
+                toRoad -= along * Vector3.Dot(toRoad, along);
+                if (toRoad.sqrMagnitude < 0.01f) { toRoad = Vector3.Cross(Vector3.up, along); }
+                toRoad.Normalize();
+            }
+            else
+            {
+                Transform t = nozzle.holderObj.transform;
+                Vector3 toCar = body.position - pump;
+                toCar.y = 0f;
+                toRoad = Vector3.forward;
+                float bestDot = float.MinValue;
+                foreach (Vector3 axis in new[] { t.forward, -t.forward, t.right, -t.right })
+                {
+                    Vector3 flat = new Vector3(axis.x, 0f, axis.z);
+                    if (flat.sqrMagnitude < 0.01f) { continue; }
+                    float d = Vector3.Dot(flat.normalized, toCar);
+                    if (d > bestDot) { bestDot = d; toRoad = flat.normalized; }
+                }
+                along = Vector3.Cross(Vector3.up, toRoad);
+            }
+            // The lid's place in the car, upright; the heading (along the road or against it) that
+            // puts it on the pump's side.
+            Quaternion upright = Quaternion.Euler(0f, body.rotation.eulerAngles.y, 0f);
+            Vector3 lid = Quaternion.Inverse(upright) * (tank.fuelLid.transform.position - body.position);
+            Quaternion turn = Quaternion.LookRotation(along, Vector3.up);
+            if (Vector3.Dot(turn * lid, toRoad) > 0f) { turn = Quaternion.LookRotation(-along, Vector3.up); }
+            Vector3 offset = turn * lid;
+            offset.y = 0f;
+            target = pump + toRoad * PumpGap - offset;
+            target.y = pump.y;
+            heading = turn;
+            note = ", pump " + nozzle.holderObj.name + ", fuel lid " + PumpGap.ToString("0.#", CultureInfo.InvariantCulture) + " units from the nozzle holder"
+                + (road == null ? ", on the car's side of the pump" : ", on the road's side");
+            return true;
+        }
+
+        // In front of the door of the motel room the desk handed the key for (MotelLogic.roomNumber
+        // once paid; the room's door opens with that key), on the side away from the room's bed,
+        // facing the door.
+        static bool Room(Vector3 from, ref Vector3 target, ref Vector3? face, ref string note, ref string error)
+        {
+            float distance;
+            MotelLogic motel = DevWorld.Nearest(typeof(MotelLogic), from, float.MaxValue, out distance) as MotelLogic;
+            if (motel == null) { error = "no motel in the scene"; return false; }
+            if (!motel.hasPaid) { error = "no room paid at the desk yet (the key comes with the payment)"; return false; }
+            int n = motel.roomNumber;
+            if (motel.roomDoors == null || n < 0 || n >= motel.roomDoors.Length || motel.roomDoors[n] == null) { error = "the motel has no door for room " + n; return false; }
+            Vector3 door = motel.roomDoors[n].transform.position;
+            Vector3 bed = motel.roomBeds != null && n < motel.roomBeds.Length && motel.roomBeds[n] != null ? motel.roomBeds[n].transform.position : motel.transform.position;
+            Vector3 outside = door - bed;
+            outside.y = 0f;
+            if (outside.sqrMagnitude < 0.01f) { outside = -motel.roomDoors[n].transform.forward; }
+            target = door + outside.normalized * 2.5f;
+            face = door;
+            EnvironmentDoors lockable = motel.roomDoors[n].GetComponentInChildren(typeof(EnvironmentDoors)) as EnvironmentDoors;
+            note = ", " + motel.name + " room " + n + (lockable == null ? "" : lockable.isLocked ? ", door locked (opens with the key)" : ", door unlocked");
             return true;
         }
 
@@ -251,8 +433,10 @@ namespace NorasJalopyMods
         static bool Spot(string kind, string who, string[] a, Vector3 from, ref Vector3 target, ref Vector3? face, ref string note, ref string error)
         {
             int n;
-            bool crate = kind != "wreck";
-            if (a.Length < 4 || (crate ? DevWorld.CrateNumber(DevWorld.CrateList(), a[3]) < 0 : !int.TryParse(a[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out n))) { error = "tp " + who + " " + kind + (crate ? " <n>|free|locked" : " <n>"); return false; }
+            bool crate = kind != "wreck", atLock = kind == "lock";
+            // Without a number the lock of the first locked crate not opened yet.
+            if (atLock && a.Length == 3) { a = new[] { a[0], a[1], a[2], "locked" }; }
+            if (a.Length < 4 || (crate ? DevWorld.CrateNumber(DevWorld.CrateList(), a[3]) < 0 : !int.TryParse(a[3], NumberStyles.Integer, CultureInfo.InvariantCulture, out n))) { error = "tp " + who + " " + kind + (atLock ? " [<n>]" : crate ? " <n>|free|locked" : " <n>"); return false; }
             Vector3 position;
             if (kind == "wreck")
             {
@@ -269,6 +453,19 @@ namespace NorasJalopyMods
                 if (n < 1 || n > list.Count) { error = list.Count == 0 ? "no crates in the scene" : "crate 1.." + list.Count; return false; }
                 position = list[n - 1].Transform.position;
                 note = ", " + list[n - 1].Transform.name;
+                if (atLock)
+                {
+                    // Out from the crate's middle through its padlock, so the player faces the lock's side.
+                    padLock lockOn = list[n - 1].Transform.GetComponentInChildren(typeof(padLock)) as padLock;
+                    if (who != "player" || lockOn == null) { error = "tp player lock [<n>] needs a locked crate"; return false; }
+                    Vector3 outward = lockOn.transform.position - position;
+                    outward.y = 0f;
+                    if (outward.sqrMagnitude < 0.01f) { outward = Vector3.forward; }
+                    target = lockOn.transform.position + outward.normalized * LockGap;
+                    face = lockOn.transform.position;
+                    note += ", at its padlock";
+                    return true;
+                }
             }
             Vector3 away = from - position;
             away.y = 0f;

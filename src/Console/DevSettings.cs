@@ -44,6 +44,32 @@ namespace NorasJalopyMods
             return "ok " + mod.Key + "=" + Current(mod) + " applies=" + Applies(mod) + (also.Length > 0 ? " also=" + string.Join(",", also) : "");
         }
 
+        // mod hardreset [status|clear]: Hard mode's reset marker in the settings folder
+        // (BigHardModeRules.MarkerFile), written as the app writes it when Apply switches Hard mode
+        // on; BigHardMode.Reset acts on it at the next title screen.
+        internal static string HardReset(string[] a)
+        {
+            if (a.Length > 3) { return DevHelp.Usage("mod"); }
+            string file = SettingsFolder.File(BigHardModeRules.MarkerFile);
+            string level = Settings.Value(ModKeys.HardMode);
+            switch (a.Length > 2 ? a[2].ToLowerInvariant() : "")
+            {
+                case "":
+                    System.IO.Directory.CreateDirectory(SettingsFolder.Path);
+                    System.IO.File.WriteAllText(file, BigHardModeRules.FormatMarker(level));
+                    return "hardreset pending HardMode=" + (level.Length > 0 ? level : "game")
+                        + (BigHardMode.On ? ": the save is reset at the next title screen" : ": Hard mode is off, so the next title screen only removes the marker");
+                case "status":
+                    if (!System.IO.File.Exists(file)) { return "hardreset none"; }
+                    return "hardreset " + (BigHardModeRules.ParseMarker(System.IO.File.ReadAllText(file)) ? "pending" : "invalid") + " " + file;
+                case "clear":
+                    if (!System.IO.File.Exists(file)) { return "hardreset none"; }
+                    System.IO.File.Delete(file);
+                    return "hardreset cleared";
+                default: return DevHelp.Usage("mod");
+            }
+        }
+
         // key=value kind applies name
         static string Line(ModInfo mod)
         {
@@ -66,7 +92,7 @@ namespace NorasJalopyMods
         }
 
         // onoff, inverted (1 = the switch off, the game's behavior left out), threeway, list
-        // (Fixed time of day: off is the first option).
+        // (Time of day fixed: off is the first option).
         static string Kind(ModInfo mod)
         {
             if (mod.ThreeWay) { return "threeway"; }

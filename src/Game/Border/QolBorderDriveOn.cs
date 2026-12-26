@@ -5,7 +5,7 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Drive on after border control (hook BorderUpdate). docs/game/border.md.
+    // Handbrake released after border control (hook BorderUpdate). docs/game/border.md.
     public static class QolBorderDriveOn
     {
         static readonly ModSwitch driveOn = new ModSwitch(ModKeys.BorderDriveOn);
@@ -18,12 +18,12 @@ namespace NorasJalopyMods
             }
         }
 
-        // Drive on after border control. The border hands the car back only in OpenGate's main
+        // Handbrake released after border control. The border hands the car back only in OpenGate's main
         // branch (with a route chosen): it clears Director.isSatAtBorder, lifts the border state
         // (BorderControlStateOff: driver's door, preventIgnition), starts the gate's 5 s tween, and
         // sets borderCrossed, which nothing else sets or clears. So a border whose borderCrossed
         // turns true has just let the car pass, whoever opened the gate (NoSearch's tween, the
-        // route check in Update, Automatic route selection). The car arrived in BorderControlState,
+        // route check in Update, Route selected automatically). The car arrived in BorderControlState,
         // which ran DrivingStop (handbrake applied); the engine keeps running, since preventIgnition
         // blocks the key until the release.
         const float DriveOnWindow = 3f;
@@ -70,12 +70,12 @@ namespace NorasJalopyMods
                 DriveOnShow("NoDrive", "driving mode not entered (" + blocked + ")");
                 return;
             }
-            if (blocked != lastBlocked) { lastBlocked = blocked; Log(Level.Debug, "Drive on after border control: waiting (" + blocked + ")"); }
+            if (blocked != lastBlocked) { lastBlocked = blocked; Log(Level.Debug, "Handbrake released after border control: waiting (" + blocked + ")"); }
         }
 
         static void DriveOnShow(string key, string text)
         {
-            Log(Level.Info, "Drive on after border control: " + text);
+            Log(Level.Info, "Handbrake released after border control: " + text);
         }
     }
 }

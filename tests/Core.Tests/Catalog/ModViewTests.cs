@@ -14,11 +14,30 @@ namespace NorasJalopyMods.Core.Tests
         [Fact]
         public void Shows_every_mod_once_in_tab_order()
         {
+            // The release view leaves out the mods of the debug console build (ModInfo.DebugOnly).
             var shown = View.Tabs.SelectMany(t => t.Categories).SelectMany(c => c.Mods).Select(m => m.Key).ToList();
-            Assert.Equal(ModCatalog.Current.Mods.Count, shown.Count);
-            Assert.Equal(ModCatalog.Current.Mods.Select(m => m.Key).OrderBy(k => k), shown.OrderBy(k => k));
-            Assert.Equal(new[] { ModTab.Fix, ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats, ModTab.Graphics, ModTab.Sound }, View.Tabs.Select(t => t.Tab));
-            Assert.Equal(new[] { "Stability & Fix", "QoL", "Economy", "Cheat", "Graphics", "Sound" }, View.Tabs.Select(t => t.Title));
+            var release = ModCatalog.Current.Mods.Where(m => !m.DebugOnly).ToList();
+            Assert.Equal(release.Count, shown.Count);
+            Assert.Equal(release.Select(m => m.Key).OrderBy(k => k), shown.OrderBy(k => k));
+            var debug = new ModView(ModCatalog.Current, debugBuild: true).Tabs.SelectMany(t => t.Categories).SelectMany(c => c.Mods).Select(m => m.Key).ToList();
+            Assert.Equal(ModCatalog.Current.Mods.Select(m => m.Key).OrderBy(k => k), debug.OrderBy(k => k));
+            Assert.Equal(new[] { ModTab.BigMods, ModTab.Fix, ModTab.QualityOfLife, ModTab.Economy, ModTab.Cheats, ModTab.Graphics, ModTab.Sound }, View.Tabs.Select(t => t.Tab));
+            Assert.Equal(new[] { "Big Mods", "Stability & Fix", "QoL", "Economy", "Cheat", "Graphics", "Sound" }, View.Tabs.Select(t => t.Title));
+        }
+
+        [Fact]
+        public void A_debug_only_mod_is_shown_only_in_the_debug_build()
+        {
+            var catalog = new ModCatalog(new[]
+            {
+                new ModInfo { Key = "Normal", Name = "Normal", Tab = ModTab.Sound, Category = "Radio" },
+                new ModInfo { Key = "Hidden", Name = "Hidden", Tab = ModTab.Sound, Category = "Radio", DebugOnly = true },
+            });
+            foreach (bool inGame in new[] { false, true })
+            {
+                Assert.Equal(new[] { "Normal" }, new ModView(catalog, inGame).Tabs.Single().Categories.Single().Mods.Select(m => m.Key));
+                Assert.Equal(new[] { "Hidden", "Normal" }, new ModView(catalog, inGame, debugBuild: true).Tabs.Single().Categories.Single().Mods.Select(m => m.Key));
+            }
         }
 
         [Theory]
@@ -74,10 +93,24 @@ namespace NorasJalopyMods.Core.Tests
         {
             ModViewCategory world = View.Tabs.Single(t => t.Tab == ModTab.Cheats).Categories.Single(c => c.Name == "World");
             var keys = world.Mods.Select(m => m.Key).ToList();
-            int road = keys.IndexOf(ModKeys.RoadNoBad), weather = keys.IndexOf(ModKeys.WeatherNoFog);
+            int road = keys.IndexOf(ModKeys.RoadNoGood), weather = keys.IndexOf(ModKeys.WeatherNoSun);
             Assert.Equal(keys.Count - 7, road);
             Assert.Equal(keys.Count - 4, weather);
             Assert.Equal(new[] { road, weather }, world.Mods.Where(world.StartsBlock).Select(m => keys.IndexOf(m.Key)));
+        }
+
+        [Fact]
+        public void Road_and_weather_have_a_heading_and_follow_the_game_ids()
+        {
+            ModViewCategory world = View.Tabs.Single(t => t.Tab == ModTab.Cheats).Categories.Single(c => c.Name == "World");
+            // Road code 0 good, 1 poor, 2 bad; weather code 0 sun, 1 fog, 2 light rain, 3 heavy rain.
+            Assert.Equal(new[] { "Road.NoGood", "Road.NoPoor", "Road.NoBad", "Weather.NoSun", "Weather.NoFog", "Weather.NoLightRain", "Weather.NoHeavyRain" },
+                world.Mods.Where(m => m.KeepOne != null).Select(m => m.Key));
+            Assert.Equal(new[] { "Road", "Weather" }, world.Mods.Select(world.GroupHeading).Where(h => h != null));
+            Assert.Equal(new[] { "Good", "Poor", "Bad", "Sun", "Fog", "Light rain", "Heavy rain" }, world.Mods.Where(m => m.KeepOne != null).Select(ModView.Label));
+            Assert.All(world.Mods.Where(m => m.KeepOne != null), m => Assert.False(string.IsNullOrEmpty(m.Description)));
+            // Mods outside a keep-one group show their own name.
+            Assert.All(world.Mods.Where(m => m.KeepOne == null), m => Assert.Equal(m.Name, ModView.Label(m)));
         }
 
         [Fact]
@@ -113,13 +146,13 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
-        public void Weather_sits_in_world_with_its_note_and_outside_select_all()
+        public void Weather_sits_in_world_outside_select_all()
         {
             ModViewCategory world = View.Tabs.Single(t => t.Tab == ModTab.Cheats).Categories.Single(c => c.Name == "World");
             var weather = world.Mods.Where(m => m.Key.StartsWith("Weather.")).ToList();
             Assert.Equal(4, weather.Count);
             Assert.All(weather, m => Assert.StartsWith("Weather: ", m.Name));
-            Assert.NotNull(world.Note);
+            Assert.Null(world.Note);
             Assert.NotEmpty(world.SelectAllKeys);
             Assert.DoesNotContain(world.SelectAllKeys, k => weather.Any(m => m.Key == k));
         }
@@ -143,26 +176,32 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         // The tab follows the kind in the file name, the category the entity folder
-        // (docs/architecture.md); the catalog entries state both, this keeps them in line.
+        // (docs/architecture.md), except a mod shown only in the debug build (ModInfo.DebugOnly),
+        // which is in the tab Debug; the catalog entries state both, this keeps them in line.
         [Fact]
         public void Every_catalog_entry_has_the_tab_of_its_kind_and_the_category_of_its_folder()
         {
             var tabs = new Dictionary<string, string>
             {
-                ["Fix"] = "Fix", ["Qol"] = "QualityOfLife", ["Eco"] = "Economy", ["Cheat"] = "Cheats", ["Gfx"] = "Graphics", ["Sfx"] = "Sound",
+                ["Big"] = "BigMods", ["Fix"] = "Fix", ["Qol"] = "QualityOfLife", ["Eco"] = "Economy", ["Cheat"] = "Cheats", ["Gfx"] = "Graphics", ["Sfx"] = "Sound",
             };
             var files = Directory.GetFiles(Path.Combine(RepoRoot(), "src", "Game"), "*.Info.cs", SearchOption.AllDirectories);
             Assert.NotEmpty(files);
             foreach (string file in files)
             {
                 string text = File.ReadAllText(file);
-                string kind = Regex.Match(Path.GetFileName(file), "^(Fix|Qol|Eco|Cheat|Gfx|Sfx)").Value;
+                string kind = Regex.Match(Path.GetFileName(file), "^(Big|Fix|Qol|Eco|Cheat|Gfx|Sfx)").Value;
                 Assert.True(kind.Length > 0, file + " has no kind prefix");
                 string folder = Path.GetFileName(Path.GetDirectoryName(file));
                 string category = Regex.Replace(folder, "(?<=[a-z])(?=[A-Z])", " ");
                 category = category.Substring(0, 1) + category.Substring(1).ToLowerInvariant();
                 var tabsUsed = Regex.Matches(text, @"Tab = ModTab\.(\w+)").Cast<Match>().Select(m => m.Groups[1].Value).Distinct().ToList();
                 var categoriesUsed = Regex.Matches(text, "Category = \"([^\"]*)\"").Cast<Match>().Select(m => m.Groups[1].Value).Distinct().ToList();
+                if (text.Contains("DebugOnly = true"))
+                {
+                    Assert.Equal(new[] { "Debug" }, tabsUsed);
+                    continue;
+                }
                 Assert.Equal(new[] { tabs[kind] }, tabsUsed);
                 Assert.Equal(new[] { category }, categoriesUsed);
             }

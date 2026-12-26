@@ -123,7 +123,10 @@ namespace NorasJalopyMods
         // the instance first, so a door that is not the driver's stays silent). Also used by Indicators.
         internal static bool Enabled { get { return On; } }
 
-        internal static bool Pressed(string action) { return On && AnyKey(action, true) && ModeActive(action); }
+        internal static bool Pressed(string action) { return On && KeyDown(action); }
+
+        // The same with the mod off: for a key of another mod (Torch).
+        internal static bool KeyDown(string action) { return AnyKey(action, true) && ModeActive(action); }
 
         public static bool Down(string action)
         {
@@ -162,6 +165,8 @@ namespace NorasJalopyMods
         public static void DriverDoor(DoorLogic door)
         {
             if (!Pressed("DriverDoor") || !OwnCar(door) || !IsDriverDoor(door.gameObject)) { return; }
+            // In driving mode the key closes a door left open and never opens one.
+            if (player.driving && !door.open) { return; }
             Log(Level.Info, "Extra buttons: driver's door");
             door.gameObject.SendMessage("Trigger");
         }
@@ -222,7 +227,7 @@ namespace NorasJalopyMods
             return false;
         }
 
-        // Automatic ignition uses the same three ignition hooks for the accelerate and reverse keys
+        // Engine starts when accelerating uses the same three ignition hooks for the accelerate and reverse keys
         // (QolAutoIgnition.Held/Released), with or without this mod switched on.
         public static bool IgnitionHeld(string original) { return Input.GetKey(original) || Held("Ignition") || QolAutoIgnition.Held(); }
         public static bool IgnitionReleased(string original) { return Input.GetKeyUp(original) || Released("Ignition") || QolAutoIgnition.Released(); }

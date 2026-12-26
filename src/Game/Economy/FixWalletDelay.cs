@@ -14,7 +14,7 @@ namespace NorasJalopyMods
     //
     // Money with cents keeps its cents beside totalWealth and takes them over at the end of
     // ChangeMoneyPart2 (EcoMoneyCents.Show); they are taken over together with the whole part
-    // (EcoMoneyCents.Settle). Infinite money sets the wallet to a fixed amount there, so the early
+    // (EcoMoneyCents.Settle). Money never runs out sets the wallet to a fixed amount there, so the early
     // add is left to it.
     public static class FixWalletDelay
     {

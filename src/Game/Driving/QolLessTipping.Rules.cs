@@ -1,6 +1,6 @@
 namespace NorasJalopyMods
 {
-    // Pure rule of Less tipping in fast bends (docs/game/driving.md#less-tipping-in-fast-bends): the
+    // Pure rule of Tipping reduced in fast bends (docs/game/driving.md#tipping-reduced-in-fast-bends): the
     // angular acceleration about the car's long axis that holds back its roll against the road.
     internal static class QolLessTippingRules
     {

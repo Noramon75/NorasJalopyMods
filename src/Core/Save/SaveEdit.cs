@@ -25,13 +25,16 @@ namespace NorasJalopyMods.Core
         {
             SaveField field = Field(key, SaveKind.Int);
             Range(field, value);
-            if (key == StoryReset.RouteLevel)
+            if (key == CityPort.RouteLevel)
             {
-                // As Port to city: the town left goes with its layouts and motel room.
+                // As Port to city: the town left goes with its layouts and motel room, and the
+                // uncle stays there.
                 string blocked = Blocked(save, key);
                 if (blocked != null) { throw new ArgumentException(blocked); }
+                int left = CityPort.RouteLevelWritable(save) ? save.Get(CityPort.RouteLevel).AsInt() : 0;
                 Put(save, field, r => r.With(value), t => Es2Record.Create(t, value));
-                if (save.FileExists(StoryReset.TownLayout)) { save.DeleteFile(StoryReset.TownLayout); }
+                CityPort.KeepUncle(save, left);
+                if (save.FileExists(CityPort.TownLayout)) { save.DeleteFile(CityPort.TownLayout); }
                 return;
             }
             int oldMoney = key == SaveSchema.MoneyKey ? (save.Get(key)?.AsInt() ?? 100) : 0;
@@ -59,7 +62,7 @@ namespace NorasJalopyMods.Core
         // tutorial done (before it the game does not save the car, as for Port to city).
         public static string Blocked(SaveGame save, string key)
         {
-            if (key != StoryReset.RouteLevel) { return null; }
+            if (key != CityPort.RouteLevel) { return null; }
             Es2Record tutorial = save.Get(CityPort.TutorialEntry);
             bool done = tutorial != null && tutorial.IsSingle && tutorial.Type == Es2ValueType.Boolean && tutorial.AsBool();
             return done ? null : "The route position can change only after the tutorial: before it the game does not save the car.";

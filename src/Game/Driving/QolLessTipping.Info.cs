@@ -5,8 +5,8 @@ namespace NorasJalopyMods
     {
         internal static readonly ModInfo Info = new ModInfo
         {
-            Key = ModKeys.LessTipping, Name = "Less tipping in fast bends", Tab = ModTab.QualityOfLife, Category = "Driving",
-            Description = "The car rolls over less easily: once it leans more than a few degrees against the road, it is held back about its long axis. Speed, acceleration, and steering stay as in the game.",
+            Key = ModKeys.LessTipping, Name = "Tipping reduced in fast bends", Tab = ModTab.QualityOfLife, Category = "Driving",
+            Description = "The car rolls over less easily.",
         };
     }
 }

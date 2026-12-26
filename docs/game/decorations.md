@@ -1,6 +1,6 @@
 # Decorations
 
-Additions to the look of the car (`src/Game/Decorations`): the Mini Laika, the boot sticker, and Hide back seat bundle. Facts are derived from the code and the scene data of game 1.0.
+Additions to the look of the car (`src/Game/Decorations`): the Mini Laika, the boot sticker, the story vignettes, and Back seat bundle hidden. Facts are derived from the code and the scene data of game 1.0.
 
 ## Mini Laika
 
@@ -34,7 +34,7 @@ A miniature of the Laika hangs on a string from the rear-view mirror whenever th
 
 Source: `src/Game/Decorations/AutoBootSticker.cs` (no switch and no patch site of its own).
 
-A cream oval with a grey rim on the boot lid of the player's car reads "Powered By" / "Nora's Mods", plus "Cheater Edition" while a cheat is on. It is shown while at least one mod is on.
+A cream oval with a grey rim on the boot lid of the player's car reads "Powered By" / "Nora's Mods", plus "Cheater Edition" while a cheat is on, or "Hard Mode" / "Hard+ Mode" while Hard mode is on and no cheat is. It is shown while at least one mod is on.
 
 ### Game behavior it relies on
 
@@ -48,7 +48,8 @@ A cream oval with a grey rim on the boot lid of the player's car reads "Powered 
 - `AutoBootSticker.Attach` is called from `SceneStart.Attach`; in the game scene, while `AnyModActive` is 1, it adds `BootStickerBuilder`, which tries 3 seconds later and then every 2 seconds, up to 30 times.
 - Place and size: on the lid's rear face, right of the lock as seen from behind, centred at lid height -0.575 and side 1.8; 0.42 game units wide and 0.15 high (about 17 by 6 cm), below the bend, so it stays on the flat part.
 - Shape: the sticker's root is a child of the lid (so it moves along when the boot opens) with a scale of -1 that undoes the mirroring, so the print reads the right way round. Rim (120, 116, 104) and cream oval (240, 228, 178, inset by 9 % of the half height) are elliptic grids of 16 rings by 96 segments whose points are cast from behind the car along its front onto the collider, then moved back along the car by 0.006 (rim) and 0.008 units (oval); the grid's straight edges cut through the curve and across the mesh's edges, so the gaps are larger than that. They use the `Specular` shader of the paint.
-- Print: "Nora's Mods" (black) at most 66 % of the oval's width and 30 % of its height, "Powered By" (blue) above and "Cheater Edition" (red) below at one common size, the largest that fits (the same layout as the Mini Laika's former door sticker). Every letter is a `TextMesh` of its own with `Unlit/Text` (render queue 3001, after the decals), set by the font's advances on the surface at its centre, 0.011 units off the lid, and turned to the mean normal of five casts around it (the collider has the mesh's flat faces), its up along the car's up. It is unlit. Without Snap ITC the built-in Arial is used.
+- Print: "Nora's Mods" (black) at most 66 % of the oval's width and 30 % of its height, "Powered By" (blue) above and "Cheater Edition", "Hard Mode", or "Hard+ Mode" (red) below at one common size, the largest that fits (the same layout as the Mini Laika's former door sticker). Every letter is a `TextMesh` of its own with `Unlit/Text` (render queue 3001, after the decals), set by the font's advances on the surface at its centre, 0.011 units off the lid, and turned to the mean normal of five casts around it (the collider has the mesh's flat faces), its up along the car's up. It is unlit. Without Snap ITC the built-in Arial is used.
+- Bottom line: "Cheater Edition" while `CheatsActive` is 1 (any cheat, also one Hard mode allows); otherwise "Hard Mode" or "Hard+ Mode" by Hard mode's level (`AutoBootStickerRules.BottomLine`); otherwise none. The text size is that of "Cheater Edition" in every case, the longest of the three.
 - Cheat line: on Apply the app writes `CheatsActive=1` to `mods.ini` when at least one mod of the tab Cheats is set differently from the game (an option mod at its first option counts as off), otherwise `CheatsActive=0`. The game reads it at the build.
 - The sticker has no collider, so the lid stays clickable; it frees its meshes and materials with itself. A lid that is not found, or an oval that does not fit on the collider, is logged and leaves the car as it is.
 - With debug messages on it reports, prefixed "Boot sticker:", the cheat line, the text sizes, and the lid it was built on.
@@ -57,8 +58,29 @@ A cream oval with a grey rim on the boot lid of the player's car reads "Powered 
 
 - Shown while `AnyModActive` is 1 (at least one mod set differently from the game); Reset writes 0, so the patched DLL stays installed without the sticker (the Mini Laika still shows). Without the patched DLL neither is shown.
 
-## Hide back seat bundle
+## Story vignettes
+
+Source: `src/Game/Decorations/AutoStoryVignettes.cs`, `src/Game/Decorations/AutoStoryVignettes.Rules.cs`, `src/Game/Decorations/AutoStoryVignettes.Patch.cs` (no switch).
+
+On the windscreen, at the bottom of the passenger's side, sits a vignette for every difficulty on which the uncle's story was finished: N (Normal), H (Hard), and H+ (Hard+), with the number of times below it. A difficulty without a finished story has none; each has its fixed place, N at the bottom, H+ on top.
+
+### Counting
+
+- The story ends in the night in Istanbul on the way out (`UncleLogic.uncleGoneForever`, see [uncle.md](uncle.md)). On the wake-up `BedLogic.Trigger` saves `uncleStoryCompleted` and then the game (`mainMenu.SaveData`), and it repeats both on every later wake-up. `AutoStoryVignettes.Saved` (postfix of `SaveData`) counts only the first save with the entry since the scene was loaded without it, and shows the new vignette at once.
+- The difficulty is Hard mode's level at that moment. Switching to a stricter level resets the save, so it is the lowest level of the run.
+- The counts are the save entries `norasStoryN`, `norasStoryH`, and `norasStoryHPlus`. A new game, Hard mode's reset, and a restart of the story leave them. [Restart story](uncle.md#restart-story) takes its points from them.
+- A finished story without any count was finished before anything counted it: it becomes the first on Normal, at the title screen (`KeepFinished`, before Hard mode's reset can delete it).
+
+### How it works
+
+- `Frame/WindScreen` carries a convex `MeshCollider`; at the vignettes' place its hull lies within 0.001 game units of the glass. Every point of a vignette is cast onto it from the front, so the sheet follows the glass.
+- Size: 0.19 game units (about 7.5 cm) square with round corners, 0.02 apart, 0.09 from the A-pillar. The places are given in the windscreen's own space (`StoryVignettes.Corners`).
+- It lies 0.008 behind the hull, inside the glass, and is drawn before the transparent queue, so the glass, its dirt and cracks, and the wipers lie over it.
+- Print and back are two faces of their own: the print is seen from outside only, the back is plain white. Both take the car's light (shader `Specular` without gloss), so they do not glow at night.
+- The picture is drawn at run time (`AutoStoryVignettesRules.Draw`, 256 pixels square); the letters and digits come from the sheet `StoryVignetteGlyphs.png` in the mod assembly (DejaVu Sans Bold). Longer numbers get smaller, so they fit their field.
+
+## Back seat bundle hidden
 
 Source: `src/Game/Decorations/GfxRemoveBackSeatBundle.cs`, `src/Game/Decorations/GfxRemoveBackSeatBundle.Patch.cs`.
 
-- Back seat: the covered bundle is the object `backseatJunk` in the game scene, a mesh below the car's frame without collider or script; nothing in the code refers to it. Hide back seat bundle deactivates it once per car (prefix in `CarLogic.Update`).
+- Back seat: the covered bundle is the object `backseatJunk` in the game scene, a mesh below the car's frame without collider or script; nothing in the code refers to it. Back seat bundle hidden deactivates it once per car (prefix in `CarLogic.Update`).

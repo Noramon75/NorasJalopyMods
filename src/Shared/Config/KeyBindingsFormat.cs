@@ -60,10 +60,14 @@ namespace NorasJalopyMods
         public static readonly KeyAction[] Actions =
         {
             new KeyAction("Run", "Run", KeyMode.OnFoot, "left shift", true),
+            // Belongs to the mod Torch; the key page shows it only while that mod is on.
+            new KeyAction("Torch", "Torch", KeyMode.OnFoot, "f", true),
 
             new KeyAction("Handbrake", "Handbrake / driving mode", KeyMode.InCar, "space", true),
             new KeyAction("Radio", "Radio", KeyMode.InCar, "r", true),
             new KeyAction("DriverWindow", "Driver's window", KeyMode.InCar, "t", true),
+            // In driving mode it only closes the door (QolExtraButtons.DriverDoor).
+            new KeyAction("DriverDoor", "Driver's door", KeyMode.InCar, "g", true),
             new KeyAction("Lights", "Lights", KeyMode.InCar, "l", true),
             // The game has no turn signals; these blink one side's lamps like the hazard lights.
             new KeyAction("IndicatorLeft", "Left indicator", KeyMode.InCar, "y", true),
@@ -75,7 +79,6 @@ namespace NorasJalopyMods
 
             new KeyAction("InsertKey", "Insert the key", KeyMode.DrivingOff, "k", true),
             new KeyAction("Ignition", "Ignition", KeyMode.DrivingOff, "i", true),
-            new KeyAction("DriverDoor", "Driver's door", KeyMode.DrivingOff, "g", true),
             new KeyAction("GetOut", "Get out", KeyMode.DrivingOff, "e", true),
             new KeyAction("TravelBook", "Travel book", KeyMode.DrivingOff, "m", true),
             new KeyAction("Manual", "Laika manual", KeyMode.DrivingOff, "z", true),
@@ -121,13 +124,13 @@ namespace NorasJalopyMods
         {
             new[]
             {
-                new[] { "Run" },
+                new[] { "Run", "Torch" },
                 new[] { "Handbrake", "Radio", "DriverWindow", "Lights", "IndicatorLeft", "IndicatorRight" },
-                new[] { "HazardLights", "Horn", "Wipers", "WiperSpray" },
+                new[] { "HazardLights", "Horn", "Wipers", "WiperSpray", "DriverDoor" },
             },
             new[]
             {
-                new[] { "InsertKey", "Ignition", "DriverDoor", "GetOut", "TravelBook", "Manual" },
+                new[] { "InsertKey", "Ignition", "GetOut", "TravelBook", "Manual" },
                 new[] { "Passport", "Wallet" },
                 new string[0],
             },

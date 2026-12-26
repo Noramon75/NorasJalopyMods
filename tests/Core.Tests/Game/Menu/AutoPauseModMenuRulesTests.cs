@@ -186,7 +186,7 @@ namespace NorasJalopyMods.Core.Tests
         {
             ModInfo time = Catalog.Find(ModKeys.FixedTime);
             string pause = AutoPauseModMenuRules.RowText(time, With(ModKeys.FixedTime, "18"), false);
-            Assert.StartsWith("Fixed time of day [ffb000](!)[-]: 18:00", pause);
+            Assert.StartsWith("Time of day fixed [ffb000](!)[-]: 18:00", pause);
             Assert.Contains("(next load)", pause);
             Assert.DoesNotContain("(next load)", AutoPauseModMenuRules.RowText(time, With(), true));
             ModInfo generated = Catalog.Mods.First(m => m.Applies == ModApplies.NextGeneration);
@@ -204,14 +204,26 @@ namespace NorasJalopyMods.Core.Tests
         }
 
         [Fact]
-        public void Switching_time_trial_on_asks_only_while_a_locked_mod_is_on()
+        public void Switching_time_trial_on_asks_without_listing_the_mods()
         {
             var trial = Catalog.Find(ModKeys.TimeTrial);
             Assert.Empty(AutoPauseModMenuRules.TurnedOff(Catalog, trial, With(), "1"));
             var settings = With(ModKeys.NoWearTyres, "1", ModKeys.PriceInfo, "1");
             var off = AutoPauseModMenuRules.TurnedOff(Catalog, trial, settings, "1");
             Assert.Equal(new[] { ModKeys.NoWearTyres }, off.Select(m => m.Key));
-            Assert.EndsWith("Click it again for yes.", AutoPauseModMenuRules.LockQuestion(trial, off));
+            // It asks while it changes other mods (here also the oil it turns on), and not once nothing changes.
+            Assert.True(AutoPauseModMenuRules.Asks(Catalog, trial, With(), "1"));
+            Assert.False(AutoPauseModMenuRules.Asks(Catalog, trial, With(ModKeys.RealisticOil, "1"), "1"));
+            Assert.True(AutoPauseModMenuRules.Asks(Catalog, trial, settings, "1"));
+            Assert.Equal("Time trial may turn off some mods; turn it on? Click it again for yes.", AutoPauseModMenuRules.LockQuestion(trial));
+        }
+
+        [Fact]
+        public void A_locked_mod_is_struck_through_while_time_trial_is_on()
+        {
+            var tyres = Catalog.Find(ModKeys.NoWearTyres);
+            Assert.StartsWith("[s]Tyres do not wear out[/s]", AutoPauseModMenuRules.RowText(tyres, With(ModKeys.TimeTrial, "1"), false));
+            Assert.DoesNotContain("[s]", AutoPauseModMenuRules.RowText(tyres, With(), false));
         }
 
         [Fact]

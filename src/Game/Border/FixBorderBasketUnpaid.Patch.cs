@@ -23,6 +23,7 @@ namespace NorasJalopyMods.Core
         // The goods inside a basket (the loops after "ObjectPickup.objectID != 210") read
         //   ldfld isTradeGood; brfalse END
         //   ... ldfld supplyNumber; ldarg.0; ldfld bannedNumber; bne.un UNPAID
+        //       (with Goods never banned' patch: ... ldfld bannedNumber; ldarg.0; call IsBanned; brfalse UNPAID)
         //   ... banned: found, removed; br END
         //   UNPAID: ... ldfld isPurchased; brtrue END ... stolen: found, removed
         //   END:
@@ -32,16 +33,15 @@ namespace NorasJalopyMods.Core
         //   ldfld isTradeGood; brtrue TRADE; call On; brfalse END; br UNPAID; TRADE: ...
         // so an item that is not a trade good goes to the game's unpaid test while the mod is on.
         // The order against other mods' patches of the method does not matter: the sites are found
-        // by their shape; Ignore stolen goods and No illegal goods only add a call behind a field read.
-        // The compare's right operand: ldfld bannedNumber, which No illegal goods' hook (a call) may follow.
-        static bool ReadsBannedNumber(Instruction compare)
+        // by their shape; Stolen goods are ignored only adds a call behind a field read, Goods never banned
+        // turns the banned test into a call and a brfalse with the same target.
+        // The banned test: "bne.un" right after ldfld bannedNumber, or the "brfalse" after
+        // Goods never banned' IsBanned.
+        static bool IsBannedTest(Instruction compare)
         {
-            var back = compare.Previous;
-            for (int i = 0; i < 2 && back != null; i++, back = back.Previous)
-            {
-                if (IsField(back, OpCodes.Ldfld, "BorderLogic", "bannedNumber")) { return true; }
-            }
-            return false;
+            if (compare.OpCode == OpCodes.Bne_Un || compare.OpCode == OpCodes.Bne_Un_S) { return compare.Previous != null && IsField(compare.Previous, OpCodes.Ldfld, "BorderLogic", "bannedNumber"); }
+            return (compare.OpCode == OpCodes.Brfalse || compare.OpCode == OpCodes.Brfalse_S) && compare.Previous != null && compare.Previous.OpCode == OpCodes.Call
+                && compare.Previous.Operand is MethodReference m && m.DeclaringType.Name == "CheatNoIllegalGoods" && m.Name == "IsBanned";
         }
 
         internal static int BasketLoops(MethodDefinition method, MethodReference on)
@@ -57,12 +57,12 @@ namespace NorasJalopyMods.Core
                 int from = list.IndexOf(branch), to = list.IndexOf(end);
                 if (to <= from) { continue; }
                 // The unpaid test inside the trade-good branch: its isPurchased read, found through the
-                // "bne.un" of the banned test just before it (the compare of supplyNumber with bannedNumber).
+                // jump of the banned test just before it (the compare of supplyNumber with bannedNumber).
                 Instruction unpaid = null;
                 for (int i = from + 1; i < to; i++)
                 {
                     var ins = list[i];
-                    if ((ins.OpCode == OpCodes.Bne_Un || ins.OpCode == OpCodes.Bne_Un_S) && ReadsBannedNumber(ins))
+                    if (IsBannedTest(ins))
                     {
                         unpaid = (Instruction)ins.Operand;
                         break;

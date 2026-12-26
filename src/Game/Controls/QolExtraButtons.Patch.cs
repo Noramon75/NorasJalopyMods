@@ -131,7 +131,7 @@ namespace NorasJalopyMods.Core
             // Drop item: besides assignedInputStrings[18]/[19] the game tests
             // Input.GetButtonDown("Drop"), an input manager button that stays on Q whatever is bound on
             // the key page. Every such call goes through QolExtraButtons.DropButton, which ignores it
-            // while Extra key bindings is on. "Pause" and other buttons stay as they are.
+            // while Key bindings extended is on. "Pause" and other buttons stay as they are.
             var dropButton = refs.Get("QolExtraButtons", "DropButton");
             int drops = 0;
             var drop = new Stack<TypeDefinition>(module.Types);

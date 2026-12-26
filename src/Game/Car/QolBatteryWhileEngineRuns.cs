@@ -1,7 +1,7 @@
 using static NorasJalopyMods.ModLog;
 namespace NorasJalopyMods
 {
-    // No battery drain while the engine runs: of the battery sites of No Drain (hook WearSites)
+    // Battery does not drain while the engine runs: of the battery sites of No Drain (hook WearSites)
     // only the horn drains while the engine runs; the others drain only with the engine off.
     public static class QolBatteryWhileEngineRuns
     {

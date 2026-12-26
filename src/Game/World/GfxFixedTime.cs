@@ -4,7 +4,7 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Fixed time of day: the game's clock (DNC_DayNight in Assembly-CSharp-firstpass, which the
+    // Time of day fixed: the game's clock (DNC_DayNight in Assembly-CSharp-firstpass, which the
     // patcher does not touch) stays at the hour chosen in the app. Sun, light, sky, fog, street
     // lights, and the clocks follow the held time; the game itself already stops its clock at 7:30
     // after waking and at 23:00, and the day counter of the save comes from sleeping.
@@ -29,7 +29,7 @@ namespace NorasJalopyMods
             FixedTimeDriver driver = cycle.gameObject.AddComponent(typeof(FixedTimeDriver)) as FixedTimeDriver;
             driver.Hour = hour;
             Log(Level.Info, "fixed time: attached at " + hour + ":00");
-            Log(Level.Info, "Fixed time of day: " + hour + ":00");
+            Log(Level.Info, "Time of day fixed: " + hour + ":00");
         }
     }
 

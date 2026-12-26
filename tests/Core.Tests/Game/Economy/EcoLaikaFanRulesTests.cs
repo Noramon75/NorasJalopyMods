@@ -106,6 +106,9 @@ namespace NorasJalopyMods.Core.Tests
             Assert.Equal(100f, EcoLaikaFanRules.ToolRackPrice(1, prices));
             Assert.Equal(450f, EcoLaikaFanRules.ToolRackPrice(3, prices));
             Assert.Equal(450f, EcoLaikaFanRules.ToolRackPrice(4, prices));
+            // Levels owned for good are left out.
+            Assert.Equal(350f, EcoLaikaFanRules.ToolRackPrice(3, prices, 1));
+            Assert.Equal(0f, EcoLaikaFanRules.ToolRackPrice(2, prices, 2));
         }
 
         [Fact]

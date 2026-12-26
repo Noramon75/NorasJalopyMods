@@ -5,8 +5,8 @@ namespace NorasJalopyMods
     {
         internal static readonly ModInfo Info = new ModInfo
         {
-            Key = ModKeys.BorderDriveOn, Name = "Drive on after border control", Tab = ModTab.QualityOfLife, Category = "Border",
-            Description = "When the border lets you pass, the handbrake is released as with a click on the steering wheel.",
+            Key = ModKeys.BorderDriveOn, Name = "Handbrake released after border control", Tab = ModTab.QualityOfLife, Category = "Border",
+            Description = "You can drive on at once when the border lets you pass.",
         };
     }
 }

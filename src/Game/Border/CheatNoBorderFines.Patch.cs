@@ -14,7 +14,6 @@ namespace NorasJalopyMods.Core
         internal static readonly Dictionary<string, int> Counts = new Dictionary<string, int>
         {
             ["NoBorderFines.Driving"] = 2,
-            ["NoBorderFines.Goods"] = 1,
         };
 
         internal static void Patch(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
@@ -36,7 +35,6 @@ namespace NorasJalopyMods.Core
                 }
             }
             counts["NoBorderFines.Driving"] = driving;
-            counts["NoBorderFines.Goods"] = Prefix(module, "BorderLogic", "BannedGoodsSearch", refs.Get("CheatNoBorderFines", "Search"));
         }
     }
 }

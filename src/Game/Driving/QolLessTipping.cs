@@ -3,8 +3,8 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Less tipping in fast bends (docs/game/driving.md#less-tipping-in-fast-bends), and No tipping with
-    // QolNoTipping.Hold: a component on the car's rigidbody (FrameHolder, as for No tilt in mid-air)
+    // Tipping reduced in fast bends (docs/game/driving.md#tipping-reduced-in-fast-bends), and Car never tips over with
+    // QolNoTipping.Hold: a component on the car's rigidbody (FrameHolder, as for Car does not tilt in mid-air)
     // that holds back the car's roll against
     // the road once it is beyond a few degrees (QolLessTippingRules). It acts only about the car's long
     // axis, so speed, acceleration, and steering stay the game's.
@@ -18,7 +18,7 @@ namespace NorasJalopyMods
     //
     // The road is the mean ground normal of the wheels that touch it (WheelCollider.GetGroundHit), so
     // a banked road or a slope is not taken for roll. Without ground contact nothing is done (the car
-    // in the air is No tilt in mid-air's matter); a car on its side has no wheel on the ground and is
+    // in the air is Car does not tilt in mid-air's matter); a car on its side has no wheel on the ground and is
     // not turned back up.
     public class QolLessTipping : MonoBehaviour
     {
@@ -48,7 +48,7 @@ namespace NorasJalopyMods
 
         void FixedUpdate()
         {
-            // The same component runs No tipping, the firm variant (QolNoTipping).
+            // The same component runs Car never tips over, the firm variant (QolNoTipping).
             bool firm = QolNoTipping.On.On;
             if (body == null || (!on.On && !firm)) { return; }
             if (wheels == null || wheels.Length == 0) { wheels = body.GetComponentsInChildren<WheelCollider>(); }
@@ -86,7 +86,7 @@ namespace NorasJalopyMods
             if (!reported)
             {
                 reported = true;
-                Log(Level.Info, (firm ? "No tipping" : "Less tipping") + ": holding back a roll of " + roll.ToString("0.0") + " degrees");
+                Log(Level.Info, (firm ? "Car never tips over" : "Less tipping") + ": holding back a roll of " + roll.ToString("0.0") + " degrees");
             }
         }
     }

@@ -23,6 +23,8 @@
   <ItemGroup>
     <Compile Remove="**/*.Patch.cs" />
     <Compile Include="../Shared/**/*.cs" Link="Shared/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- Letters and digits of the story vignettes. -->
+    <EmbeddedResource Include="Decorations/StoryVignetteGlyphs.png" LogicalName="StoryVignetteGlyphs.png" />
   </ItemGroup>
   <!--
     The debug console (src/Console) is built only with -p:DevConsole=true, for local test builds;

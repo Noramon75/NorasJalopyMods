@@ -44,6 +44,9 @@ namespace NorasJalopyMods
         // other rows takes half a row more, AutoPauseModMenuRules.HeaderGap), the status line at -245,
         // the buttons at AutoPauseLayout.ButtonsY: all inside the black bars (+-289).
         const float TopRow = 235f;
+        // The overview's first area row: the rows go down 1.5 rows each and end above the legend at
+        // y -120 also with seven areas.
+        const float OverviewTop = 160f;
         const int Rows = 19;
         const float StatusY = -245f;
         const int Columns = 2;
@@ -108,6 +111,7 @@ namespace NorasJalopyMods
                 Vector3 p = go.transform.localPosition;
                 go.transform.localPosition = new Vector3(p.x, p.y - RowStep, p.z);
             }
+            FadeReturnHome();
             entry = MenuRow.Button(options.transform, parent, EntryName);
             entry.SetText(EntryText);
             entry.Place(options.transform.localPosition.x, y - RowStep);
@@ -116,10 +120,31 @@ namespace NorasJalopyMods
             Log(Level.Debug, "mod menu: entry added below the options entry");
         }
 
+        // Hard+ forbids returning home (BigHardMode.ReturnHome refuses the click): the entry
+        // "Nach Hause zurückkehren" (pauseUI[10], label opt_pause_04; pauseUI[3] is "Speichern &
+        // Beenden", which stays) is faded like a blocked row of the mod menu, which keeps its hover so
+        // the click can still say why. The game fades the list in and out by the label's alpha
+        // (TweenAlpha up to 1), so Mirror keeps the label at its share of the options entry's alpha.
+        const int ReturnHomeRow = 10;
+        UILabel fadedReturnHome;
+
+        void FadeReturnHome()
+        {
+            if (BigHardModeRules.ReturnHomeAllowed(BigHardMode.HardLevel) || menu.pauseUI[ReturnHomeRow] == null) { return; }
+            UIButton button = menu.pauseUI[ReturnHomeRow].GetComponent(typeof(UIButton)) as UIButton;
+            if (button == null) { return; }
+            Color c = button.defaultColor;
+            c.a *= MenuRow.Faded;
+            button.defaultColor = c;
+            button.hover = c;
+            fadedReturnHome = menu.pauseUI[ReturnHomeRow].GetComponent(typeof(UILabel)) as UILabel;
+        }
+
         // The entry follows the Optionen entry: shown, faded, and clickable with it.
         void Mirror()
         {
             if (entry == null || template == null) { return; }
+            if (fadedReturnHome != null) { fadedReturnHome.alpha = template.alpha * MenuRow.Faded; }
             entry.Show(template.gameObject.activeSelf);
             if (entry.Label != null) { entry.Label.alpha = template.alpha; }
             entry.Clickable(templateCollider != null && templateCollider.enabled);
@@ -224,7 +249,7 @@ namespace NorasJalopyMods
             // The option page's container (the parent of its rows), so the clones share their panel.
             root = MenuKit.Group("NJM_ModMenu", invert.parent);
             Transform r = root.transform;
-            view = new ModView(ModCatalog.Current, true);
+            view = new ModView(ModCatalog.Current, true, Settings.DevBuild);
             float width = MenuKit.ScreenWidth(root);
 
             title = MenuRow.Text(ui[0].transform, r, "NJM_ModMenuTitle");
@@ -247,7 +272,7 @@ namespace NorasJalopyMods
             {
                 int index = a;
                 MenuRow row = MenuRow.Button(invert, overview.transform, "NJM_Area" + a);
-                row.Centred(100f - a * RowStep * 1.5f, 600);
+                row.Centred(OverviewTop - a * RowStep * 1.5f, 600);
                 row.Click.Clicked = () => ShowArea(index, 0);
                 areaRows.Add(row);
             }
@@ -338,21 +363,15 @@ namespace NorasJalopyMods
             string blocked = AutoPauseModMenuRules.Blocked(ModCatalog.Current, mod, settings);
             if (blocked != null) { SetStatus(message = blocked); return; }
             string value = AutoPauseModMenuRules.NextValue(mod, settings, Remembered(mod));
-            // A mod that locks others (ModInfo.Locks) asks first while some of them are on; a
+            // A mod with a lock rule (ModInfo.Rule) asks first when it is switched on (ModCatalog.AsksOnSwitchOn); a
             // second click on it is the yes, anything else leaves it off.
-            List<ModInfo> turnedOff = AutoPauseModMenuRules.TurnedOff(ModCatalog.Current, mod, settings, value);
-            if (turnedOff.Count > 0)
+            if (AutoPauseModMenuRules.Asks(ModCatalog.Current, mod, settings, value) && asked != mod.Key)
             {
-                if (asked != mod.Key)
-                {
-                    confirming = mod.Key;
-                    SetStatus(message = AutoPauseModMenuRules.LockQuestion(mod, turnedOff));
-                    return;
-                }
-                Change(mod, value, true);
+                confirming = mod.Key;
+                SetStatus(message = AutoPauseModMenuRules.LockQuestion(mod));
                 return;
             }
-            Change(mod, value);
+            Change(mod, value, AutoPauseModMenuRules.TurnedOff(ModCatalog.Current, mod, settings, value).Count > 0);
         }
 
         // "S.C.R.E.W. Bugs": every fix on or off (ModSettings.With switches them all through one key).

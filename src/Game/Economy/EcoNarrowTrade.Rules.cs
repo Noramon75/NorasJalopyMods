@@ -1,6 +1,6 @@
 namespace NorasJalopyMods
 {
-    // Pure rules of Narrower trade prices (docs/game/economy.md#narrower-trade-prices), engine-free
+    // Pure rules of Trade prices narrower (docs/game/economy.md#trade-prices-narrower), engine-free
     // so the app-side tests can check them.
     //
     // A store draws one base price per trade good from the good's base range and derives every buy
@@ -18,9 +18,19 @@ namespace NorasJalopyMods
         // (40 - 55 gives 43 - 52, 0.5 - 1.25 gives 0.65 - 1.1).
         public static void Narrow(float lo, float hi, out float narrowLo, out float narrowHi)
         {
+            Narrow(lo, hi, Share, out narrowLo, out narrowHi);
+        }
+
+        // The same with another share (Hard mode's, BigHardModeRules.TradeShare); 0 leaves the
+        // range as it is. The share is taken as its decimal value (0.2f as 0.2), so the ends come
+        // out as above.
+        public static void Narrow(float lo, float hi, float share, out float narrowLo, out float narrowHi)
+        {
+            if (share <= 0f) { narrowLo = lo; narrowHi = hi; return; }
             double width = (double)hi - lo;
-            narrowLo = (float)System.Math.Round(lo + width * Share, 6);
-            narrowHi = (float)System.Math.Round(hi - width * Share, 6);
+            double s = System.Math.Round(share, 6);
+            narrowLo = (float)System.Math.Round(lo + width * s, 6);
+            narrowHi = (float)System.Math.Round(hi - width * s, 6);
         }
 
         // The game's tier factors on the base price (Store.Set<Country>Values), per tier 0 to 5:

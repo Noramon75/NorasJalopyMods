@@ -1,6 +1,6 @@
 namespace NorasJalopyMods
 {
-    // Less slope braking and Minimum uphill speed (docs/game/driving.md): how much the game's own motor
+    // Slopes brake less and Uphill speed kept at about 30 km/h (docs/game/driving.md): how much the game's own motor
     // torque is raised uphill. Engine-free so the app-side tests can check it.
     //
     // The physical slope force (mass x g x slope) is not added back: the slope read at the wheel
@@ -17,9 +17,9 @@ namespace NorasJalopyMods
         public const float MaxSample = 0.2f;
         // Time constant of the smoothing in seconds.
         public const float SmoothSeconds = 1f;
-        // Less slope braking: torque + 5 x slope, at most +50 % (10 % slope).
+        // Slopes brake less: torque + 5 x slope, at most +50 % (10 % slope).
         public const float AssistGain = 5f, AssistMax = 0.5f;
-        // Minimum uphill speed below MinSpeed km/h: torque + 10 x slope, at most +100 %.
+        // Uphill speed kept at about 30 km/h below MinSpeed km/h: torque + 10 x slope, at most +100 %.
         public const float MinimumGain = 10f, MinimumMax = 1f;
         public const float MinSpeed = 30f;
 

@@ -5,12 +5,12 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // No dialogs (keys NoDialogs.*, one per speaker): the lines of a switched-off speaker are not
+    // Dialogs hidden (keys NoDialogs.*, one per speaker): the lines of a switched-off speaker are not
     // shown and not heard, but the game still runs them, so everything that waits for a line goes on
     // as before (docs/game/dialogs.md). After every Director.BubbleOn / YellBubbleOn of a speaker the
     // patch calls Bubble with the speaker's kind; a hidden line is typed at once without letter
     // sounds, its bubble, text, tail, and click icon stay invisible, the speaker's voice is not
-    // played, and Auto dialogs continues it after HiddenWait seconds.
+    // played, and Dialogs continue by themselves continues it after HiddenWait seconds.
     public static class QolNoDialogs
     {
         public const int Uncle = 1, Reception = 2, Guests = 3, Border = 4, Shops = 5, LaikaDealer = 6;
@@ -58,31 +58,93 @@ namespace NorasJalopyMods
                 // anew for the next shown line), and no bubble pop.
                 if (stuffs.sound != null && stuffs.sound.Length > 0) { stuffs.sound[0] = null; }
                 if (stuffs.audio != null) { stuffs.audio.Stop(); }
-                Log(Level.Debug, "No dialogs: line of speaker " + kind + " hidden");
+                Log(Level.Debug, "Dialogs hidden: line of speaker " + kind + " hidden");
             }
             NoDialogsView.Ensure(director);
         }
 
         // Hints instead of hidden lines that tell the player what to do, as white notes in the upper
-        // centre (like Route info): the border guard's fine and route lines, a shopkeeper's "I can't
-        // afford that". The patch passes the Language.Get calls of these lines through BorderLine
+        // centre (like Route info): the border guard's papers, fine (amount and reasons, QolNoDialogsRules), and route lines, a shopkeeper's "I can't
+        // afford that" and "we do not buy that". The patch passes the Language.Get calls of these lines through BorderLine
         // and ShopLine, so the note comes when the guard or shopkeeper would say it.
-        const string FineHint = "Fine to pay: hold your wallet and click the guard's window.";
+        const string PapersHint = "Hand over your passport at the guard's window.";
         const string RouteHint = "Choose a route in the travel book first.";
         const string ShopHint = "The shop does not have enough money for that.";
+        const string ShopRefusal = "The shop does not buy that.";
         const float HintRepeat = 8f;
         static string lastHint;
         static float lastHintAt = -100f;
 
         public static string BorderLine(string key, string sheet)
         {
-            if (off[Border].On) { Hint(key == "ba_gen_journ_19" ? RouteHint : FineHint); }
+            if (off[Border].On) { Hint(key == "ba_gen_journ_19" ? RouteHint : key == "ba_gen_greet_01" ? PapersHint : FineHint(key == "ba_gen_journ_24")); }
             return Language.Get(key, sheet);
+        }
+
+        // The fine of the post the car stands at, as the guard's hidden lines name it. The lines
+        // run in the post's coroutines, which do not pass the post: the post nearest the car.
+        static string FineHint(bool shortOfMoney)
+        {
+            GameObject car = Scene.CarObject();
+            CarLogic logic = Scene.LogicOf(car);
+            BorderLogic border = null;
+            if (car != null)
+            {
+                float best = float.MaxValue;
+                foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsOfType(typeof(BorderLogic)))
+                {
+                    var b = (BorderLogic)o;
+                    float d = (b.transform.position - car.transform.position).sqrMagnitude;
+                    if (d < best) { best = d; border = b; }
+                }
+            }
+            if (border == null) { return QolNoDialogsRules.FineHint(logic == null ? 0 : logic.penaltyFare, EcoMoneyCents.On, 0, 0, 0, shortOfMoney); }
+            int fare = logic == null ? 0 : logic.penaltyFare;
+            bool goods = border.bannedGoodsFound + border.stolenGoodsFound > 0;
+            // The offences only when this payment takes them: without goods, or paid together.
+            int offences = !goods || PaidTogether(border, logic, WalletOf(border)) ? QolNoDialogsRules.Offences(fare, BigHardModeRules.FinePerOffence(BigHardMode.HardLevel)) : 0;
+            return QolNoDialogsRules.FineHint(QolAutoPayFines.FineDue(border, logic), EcoMoneyCents.On, border.bannedGoodsFound, border.stolenGoodsFound, offences, shortOfMoney);
+        }
+
+        // One payment instead of two with the guard hidden: the game charges the found goods
+        // (BorderLogic.FinePaid) and then, in NoSearch, asks again for an owed driving fine
+        // (DrivingFine), a second hidden speech and a second wallet handover. Prefix of FinePaid:
+        // with goods found and a driving fine owed, the driving fine is taken from the wallet and
+        // cleared first, so FinePaid's charge for the goods ends the check. Only when the funds
+        // cover both (in Hard mode always: every fine is paid in full); otherwise the game's two
+        // payments stay. FinePaid's UpdateWealth then shows the whole sum on the wallet note.
+        public static void BeforeFinePaid(BorderLogic border)
+        {
+            CarLogic logic = Scene.LogicOf(border.carLogic != null ? border.carLogic : Scene.CarObject());
+            // The wallet handed over (BorderLogic.walletObj is private; ActionRelay takes the player's one).
+            Wallet wallet = WalletOf(border);
+            if (!PaidTogether(border, logic, wallet)) { return; }
+            int fare = logic.penaltyFare;
+            wallet.totalWealth -= fare;
+            logic.penaltyFare = 0;
+            Log(Level.Info, "Dialogs hidden: driving fine of " + fare + " paid with the goods fine");
+        }
+
+        // Whether the goods fine and the owed driving fine are paid together (QolNoDialogsRules.Together),
+        // with the funds FinePaid tests (BigHardMode.FineFunds). Also the fine's sum (QolAutoPayFines.FineDue).
+        internal static bool PaidTogether(BorderLogic border, CarLogic logic, Wallet wallet)
+        {
+            if (!off[Border].On || border == null || logic == null || wallet == null) { return false; }
+            int goods = border.bannedGoodsFound + border.stolenGoodsFound;
+            return QolNoDialogsRules.Together(BigHardMode.GoodsFine(goods, border), logic.penaltyFare,
+                BigHardModeRules.FineFunds(BigHardMode.HardLevel, wallet.totalWealth));
+        }
+
+        // The player's wallet (Director.wallet), as Border fines paid automatically hands it over.
+        internal static Wallet WalletOf(BorderLogic border)
+        {
+            var director = border == null || border.director == null ? null : border.director.GetComponent(typeof(Director)) as Director;
+            return director == null || director.wallet == null ? null : director.wallet.GetComponent(typeof(Wallet)) as Wallet;
         }
 
         public static string ShopLine(string key, string sheet)
         {
-            if (off[Shops].On) { Hint(ShopHint); }
+            if (off[Shops].On) { Hint(key.StartsWith("sk_nonesell") ? ShopRefusal : ShopHint); }
             return Language.Get(key, sheet);
         }
 
@@ -93,7 +155,7 @@ namespace NorasJalopyMods
             lastHint = text;
             lastHintAt = now;
             MessageOverlay.AddNote(text, now);
-            Log(Level.Debug, "No dialogs: hint \"" + text + "\"");
+            Log(Level.Debug, "Dialogs hidden: hint \"" + text + "\"");
         }
 
         // Prefix of UncleLogic.AudioSpeech (the uncle's voice for a line): true skips it.

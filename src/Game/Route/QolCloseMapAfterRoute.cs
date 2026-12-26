@@ -3,7 +3,7 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Close map after route selection (QoL > Route): after the player chooses a route in
+    // Map closes after route selection (QoL > Route): after the player chooses a route in
     // the open travel book, the book closes as with the close key (HelperPickUpKeys.CloseMap, the body of
     // MapLogic.Update's closing branch). It never opens the book.
     //
@@ -12,7 +12,7 @@ namespace NorasJalopyMods
     // loadRouteGo and starts the SpawnRoute coroutine, which spawns the route 0.1 s later. Both run
     // only while the relay object (a route text of the open page) is active, and the closing
     // branch switches the route texts off, so the book closes only a moment after loadRouteGo.
-    // A route chosen automatically (Automatic route selection) sets loadRouteGo itself and spawns
+    // A route chosen automatically (Route selected automatically) sets loadRouteGo itself and spawns
     // at once; the gate choice closes an open book on its own, and a route seen with the book
     // closed is never acted on, so reopening the book later leaves it open.
     public class QolCloseMapAfterRoute : MonoBehaviour
@@ -60,7 +60,7 @@ namespace NorasJalopyMods
             mainMenu menu = FindObjectOfType(typeof(mainMenu)) as mainMenu;
             if (menu == null) { return; }
             HelperPickUpKeys.CloseMap(map, menu);
-            Log(Level.Info, "Close map after route selection: travel book closed");
+            Log(Level.Info, "Map closes after route selection: travel book closed");
         }
 
         // The chosen relay has started its route (or an automatic choice has set the flag).

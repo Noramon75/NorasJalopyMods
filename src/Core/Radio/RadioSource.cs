@@ -6,7 +6,7 @@ using System.Text;
 
 namespace NorasJalopyMods.Core
 {
-    // The chosen source of Own radio music (a playlist file or a folder) turned into the tracks the
+    // The chosen source of Radio plays your own music (a playlist file or a folder) turned into the tracks the
     // radio plays.
     public sealed class RadioSource
     {

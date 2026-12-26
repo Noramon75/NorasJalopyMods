@@ -18,9 +18,9 @@ namespace NorasJalopyMods.Core
 
         internal static void Patch(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
         {
-            // IgnitionLogic.Update: prefix QolAutoIgnition.Tick(this) (Automatic ignition); it goes in
-            // front of the Extra key bindings prefixes. Holding and releasing go through the
-            // ignition hooks of Extra key bindings (QolExtraButtons.IgnitionHeld/Released/Hovered).
+            // IgnitionLogic.Update: prefix QolAutoIgnition.Tick(this) (Engine starts when accelerating); it goes in
+            // front of the Key bindings extended prefixes. Holding and releasing go through the
+            // ignition hooks of Key bindings extended (QolExtraButtons.IgnitionHeld/Released/Hovered).
             counts["AutoIgnition"] = Prefix(module, "IgnitionLogic", "Update", refs.Get("QolAutoIgnition", "Tick"));
         }
     }

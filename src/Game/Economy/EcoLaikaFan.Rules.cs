@@ -10,9 +10,8 @@ namespace NorasJalopyMods
     // the sales file, and the offer's text.
     internal static class EcoLaikaFanRules
     {
-        // The file of the sales in the mods' settings folder; the debug console build keeps its own.
+        // The file of the sales in the mods' settings folder.
         internal const string FileName = "laikafan.txt";
-        internal const string DebugFileName = "laikafan-debug.txt";
         const string SalesKey = "sales";
 
         // The starter parts are index 1 of the car's part catalogues (CarPerformance.engineCatalogue
@@ -95,11 +94,12 @@ namespace NorasJalopyMods
         }
 
         // The tool rack is bought level by level (the catalogue offers the next level for a fitted
-        // rack), so a rack of level n has cost the prices of the levels 1 to n.
-        internal static float ToolRackPrice(int level, float[] levelPrices)
+        // rack), so a rack of level n has cost the prices of the levels 1 to n. Levels up to owned (a
+        // permanent upgrade) cost nothing.
+        internal static float ToolRackPrice(int level, float[] levelPrices, int owned = 0)
         {
             float sum = 0f;
-            for (int i = 0; i < level && levelPrices != null && i < levelPrices.Length; i++) { sum += Math.Max(0f, levelPrices[i]); }
+            for (int i = Math.Max(0, owned); i < level && levelPrices != null && i < levelPrices.Length; i++) { sum += Math.Max(0f, levelPrices[i]); }
             return sum;
         }
 
@@ -126,7 +126,7 @@ namespace NorasJalopyMods
             return "Nice Laika 601! Do you want to sell it? I'll pay " + price.ToString(CultureInfo.InvariantCulture) + ".";
         }
 
-        // The question on the yes/no panel after his line (alone when No dialogs leaves the line out).
+        // The question on the yes/no panel after his line (alone when Dialogs hidden leaves the line out).
         internal static string QuestionText(int price)
         {
             return "Sell Laika for " + price.ToString(CultureInfo.InvariantCulture) + "? Cargo is lost and you get a new one.";

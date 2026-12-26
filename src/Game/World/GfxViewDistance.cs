@@ -4,7 +4,7 @@ using static NorasJalopyMods.ModLog;
 namespace NorasJalopyMods
 {
     // Graphics mods: they change only what is drawn, never the game's mechanics.
-    // Longer view distance: the player camera's far clip plane and the LOD bias are doubled, and the
+    // View distance doubled: the player camera's far clip plane and the LOD bias are doubled, and the
     // fog is halved while the camera renders. The game sets the fog density in DNC_DayNight
     // (Assembly-CSharp-firstpass) and reads it back, so the density is changed only between
     // OnPreRender and OnPostRender and the game always sees its own value.
@@ -27,7 +27,7 @@ namespace NorasJalopyMods
             }
             cam.farClipPlane *= Factor;
             cam.gameObject.AddComponent(typeof(ViewDistanceCamera));
-            Log(Level.Info, "Longer view distance: x" + Factor);
+            Log(Level.Info, "View distance doubled: x" + Factor);
         }
     }
 

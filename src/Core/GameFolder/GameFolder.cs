@@ -37,6 +37,7 @@ namespace NorasJalopyMods.Core
         // Where the original can be recovered from (backup, the DLL itself, a backup of an older tool), or null.
         public string OriginalSource { get; private set; }
         public bool ModAssemblyPresent => File.Exists(ModAssemblyPath);
+        // The store build of the folder (Steam build and branch, or GOG build), or null.
         public string BuildInfo { get; private set; }
 
         public static bool LooksLikeGame(string dir) => File.Exists(Path.Combine(dir, "Jalopy_Data", "Managed", PatchInfo.GameDllName));
@@ -60,7 +61,7 @@ namespace NorasJalopyMods.Core
             var g = new GameFolder { Dir = dir };
             g.DllHash = Hashes.Sha256File(g.DllPath);
             g.MonoHash = File.Exists(g.MonoDllPath) ? Hashes.Sha256File(g.MonoDllPath) : null;
-            g.BuildInfo = SteamLocator.BuildInfo(dir);
+            g.BuildInfo = SteamLocator.BuildInfo(dir) ?? GogInfo.BuildInfo(dir);
             g.OriginalSource = OriginalCandidates(g, paths).FirstOrDefault(c => RecoverOriginal(c) != null);
             if (g.DllHash == PatchInfo.OriginalHash) { g.State = DllState.Original; }
             else if (g.DllHash == PatchInfo.PatchedHash) { g.State = DllState.Patched; }
@@ -69,11 +70,14 @@ namespace NorasJalopyMods.Core
             return g;
         }
 
-        // Backup of this app first, then the DLL itself, then backups of older tools next to it
+        // Backup of this build first, then that of the other build (release or debug console, same
+        // game folder), then the DLL itself, then backups of older tools next to it
         // (Assembly-UnityScript.dll.<suffix>, e.g. ".jalopymod-original" of 1.x).
         static IEnumerable<string> OriginalCandidates(GameFolder g, AppPaths paths)
         {
             yield return Path.Combine(paths.BackupDir(g.Dir), PatchInfo.GameDllName);
+            string other = paths.OtherBackupDir(g.Dir);
+            if (other != null) { yield return Path.Combine(other, PatchInfo.GameDllName); }
             yield return g.DllPath;
             IEnumerable<string> siblings;
             try { siblings = Directory.GetFiles(g.ManagedDir, PatchInfo.GameDllName + ".*").OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToList(); }

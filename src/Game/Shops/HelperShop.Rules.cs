@@ -18,7 +18,7 @@ namespace NorasJalopyMods
             };
         }
 
-        public const string StockHelp = "game: as many as the game rolls, often none.\nat least 1: the game's roll, but at least one where the shop has a place for it.\nfull: every place of the shop is filled.\n\nApplies to shops stocked afterwards (the next town or petrol station, or after a load).";
+        public const string StockHelp = "game: as many as the game rolls, often none.\nat least 1: at least one where the shop has a place for it.\nfull: every place of the shop is filled.\n\nApplies to shops you reach afterwards, or after a load.";
 
         // How many of one kind a shop is stocked with: roll is the game's count, places the shop's
         // places for that kind. "game" keeps the roll as it is, "min" makes it at least one (never
@@ -29,6 +29,22 @@ namespace NorasJalopyMods
             if (value == AtLeastOne) { return System.Math.Min(System.Math.Max(roll, 1), places); }
             if (value == Full) { return places; }
             return roll;
+        }
+
+        // Hard mode's count of one kind: draw is its own roll, kept inside [min, max] and never more
+        // than the shop's places, so a kind without places stays empty.
+        public static int HardStock(int min, int max, int draw, int places)
+        {
+            int count = System.Math.Max(min, System.Math.Min(draw, max));
+            return System.Math.Max(0, System.Math.Min(count, places));
+        }
+
+        // Whether a shop (by the name of its Store object, the prefab's: PetrolStation,
+        // PetrolStation_CSFR, ..., against Market, Market_CSFR, ...) is a petrol station; any other
+        // name is a town shop.
+        public static bool IsPetrolStation(string name)
+        {
+            return name != null && name.TrimStart().StartsWith("PetrolStation", System.StringComparison.OrdinalIgnoreCase);
         }
 
         // The hardness of a tyre prefab from its name suffix: Road_Tyre_1, Wet_Tyre_2, off_Tyre_3 give

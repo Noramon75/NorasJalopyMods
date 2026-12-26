@@ -9,9 +9,10 @@ namespace NorasJalopyMods
 
         internal static readonly ModInfo Info = new ModInfo
         {
-            Key = ModKeys.AutoRoute, Name = "Automatic route selection", Tab = ModTab.QualityOfLife, Category = "Route", Warning = true,
-            WarningText = "Drive up to a gate slowly: it only starts to open about 12 m before it, and a car that hits it can block it. Near the town gate the route is also chosen before you pick one yourself or turn around, which can get in the way when the motel is close to it.",
-            Description = "Selects the first route at the border, the home gate, and the town gates when none is chosen: only on the way out, or both ways.",
+            Key = ModKeys.AutoRoute, Name = "Route selected automatically", Tab = ModTab.QualityOfLife, Category = "Route", Warning = true,
+            WarningText = "Approach gates slowly! If the motel is right next to the town gate (mainly in Malko Tarnovo), the route may be chosen before you want it.",
+            Description = "Selects the first route at the border, the home gate, and the town gates when none is chosen.",
+            Help = "only on the way out: on the way home you choose the route yourself.\nboth ways: the route is also selected on the way home.",
             Options =
             {
                 new ModOption("game", "game", 0, SwitchTone.Off),

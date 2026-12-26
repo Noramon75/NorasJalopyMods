@@ -1,10 +1,10 @@
 # Menu
 
-Mods of the game's menus (`src/Game/Menu`): Pre-compile game code, Fix: Oil mix when skipping the tutorial, Fix: Statistics and parts kept by a new game, Revving in the main menu, and the mod menu in the options book (no switch) on the title screen, started from the shared hook `src/Game/Shared/Hooks/MenuStart.cs`; the pause menu layout and the mod menu in the pause menu, both without a switch, started from `src/Game/Shared/Hooks/SceneStart.cs`.
+Mods of the game's menus (`src/Game/Menu`): Pre-compile game code, Fix: Oil mix when skipping the tutorial, Fix: Statistics and parts kept by a new game, Fix: Menu entries react only in the middle, Fix: Monitor choice forgotten, Main menu Laika revs, and the mod menu in the options book (no switch) on the title screen, started from the shared hook `src/Game/Shared/Hooks/MenuStart.cs`; Fix: Menu entries react only in the middle, the pause menu layout, and the mod menu in the pause menu (the last two without a switch), started from `src/Game/Shared/Hooks/SceneStart.cs`.
 
 ## Pre-compile game code
 
-Source: `src/Game/Menu/FixPreCompile.cs`, `src/Game/Menu/FixPreCompile.Info.cs`.
+Source: `src/Game/Stability/FixPreCompile.cs`, `src/Game/Stability/FixPreCompile.Info.cs` (category Stability of the tab Stability & Fix).
 
 An option, off by default: it can make the game faster overall, but the game start takes longer.
 
@@ -19,10 +19,10 @@ An option, off by default: it can make the game faster overall, but the game sta
 
 Source: `src/Game/Menu/FixTutorialOil.cs`, `src/Game/Menu/FixTutorialOil.Patch.cs`.
 
-- Game behavior (game 1.0, from the code): Skip Tutorial on the title screen (`MainMenuClickers.StartNewGameSkipTutorial`) deletes the save and saves the start of a new game as the tutorial would leave it: the parts fitted at condition 3, the doors fitted, 10 litres in the tank, four water charges, a full battery. It saves the tank's oil mix as 3 (`ES2.Save(3, "fuelTankFuelMix")`), rich, one step more oil than the optimal mix 2 ([car.md](car.md#realistic-oil)).
+- Game behavior (game 1.0, from the code): Skip Tutorial on the title screen (`MainMenuClickers.StartNewGameSkipTutorial`) deletes the save and saves the start of a new game as the tutorial would leave it: the parts fitted at condition 3, the doors fitted, 10 litres in the tank, four water charges, a full battery. It saves the tank's oil mix as 3 (`ES2.Save(3, "fuelTankFuelMix")`), rich, one step more oil than the optimal mix 2 ([car.md](car.md#oil-behaves-more-realistically)).
 - Fix: Oil mix when skipping the tutorial (`TutorialOilFix`): the 3 goes through `FixTutorialOil.OilMix`, which gives 2 with the fix, so the new game starts with the optimal mix. The other start values stay.
 
-## Revving in the main menu
+## Main menu Laika revs
 
 Source: `src/Game/Menu/SfxMenuRevving.cs`, `src/Game/Menu/SfxMenuRevving.Info.cs`.
 
@@ -45,9 +45,11 @@ Sound > Menu, switch `MenuRevving`. Five seconds after the title screen opens, t
 
 Source: `src/Game/Menu/AutoPauseLayout.cs`. No switch and no `mods.ini` key: active whenever the mod assembly runs, and not counted for `AnyModActive` or `CheatsActive` (the boot sticker).
 
-The pause menu's pages get more room: the title ("Pausiert") moves from y 260 up to 270, Akzeptieren and Zurück of the option page and Accept and Back of the key binding page from -200 down to -275, the key binding page's "reset to default" from -170 to -245 (the toggle `KEYS n/3` of Extra key bindings stays on its height). Everything stays inside the black bars of the pause screen.
+The pause menu's pages get more room: the title ("Pausiert") moves from y 260 up to 270, Akzeptieren and Zurück of the option page and Accept and Back of the key binding page from -200 down to -275, the key binding page's "reset to default" from -170 to -245 (the toggle `KEYS n/3` of Key bindings extended stays on its height). Everything stays inside the black bars of the pause screen.
 
 Behind the pause menu a light, half-transparent white field lies between the black bars, so the menu's grey text with its dark outline stays readable over a dark or busy scene. It fades in when the game pauses and out when it goes on. It is a copy of the top eyelid (the bars are the eyelids `mainMenu.topEyeLid` and `bottomEyeLid`, flat meshes in front of the main camera that the pause menu squints to local y ±0.65), sized to the gap between the squinted lids and placed a little behind them, so the lids cover it where they meet; it uses NGUI's shader `Unlit/Transparent Colored` with a 1×1 white texture. The menu's text is drawn by the UI camera afterwards and lies on top. (An NGUI texture widget in the menu's panel was not drawn in game 1.0.)
+
+The inspector notepad is put away while the pause menu is open (`PauseNotepad`). `DragRigidbody.Update` shows and hides it (`componentUI`) by what the player aims at, and `mainMenu.Pause` disables that script, so the game leaves an open notepad over the right side of the menu. When the game goes on, the notepad opens again if the player still aims at the same thing.
 
 ### Game behavior it relies on
 
@@ -67,12 +69,12 @@ Source: `src/Game/Menu/AutoPauseModMenu.cs`, its layout and texts in `src/Game/M
 
 The pause menu's list has the entry "Nora's Mods" below "Optionen" (the entries below it move down one row). It opens an overview of the areas, the app's tabs in the app's order (`ModView`), each with how many of its mods are set differently from the game, and a short legend. An area opens its mods by category, one per game entity in the app's order (headers in capitals, with half a row of space above a header that does not start its column), in two columns 19 rows high; where an area does not fit, a "Page n/m" button cycles its pages. A category starts in the next column when it does not fit in the rest of one; a category longer than a column goes on under its header again. Back and Escape lead back one level: from an area to the overview, from the overview to the pause menu's list. The texts are English; Back is the game's own button with its text in the game's language.
 
-- Rows look and act like the game's "Invertierte Sicht": the text is "Name: value" and changes on click. On/off mods show On or Off (an inverted switch, Weather, shows On while its key is not set), three-way switches cycle their positions left, middle, right and show the chosen option, a switch with a list (Fixed time of day, Motel room, High acceleration) shows Off or the chosen option and has a slider like "Mausempfindlichkeit" below it, one step per option (usable while the switch is on; a switch-on takes the slider's option, at first the mod's default: 12:00, 1A, 3x).
+- Rows look and act like the game's "Invertierte Sicht": the text is "Name: value" and changes on click. On/off mods show On or Off (an inverted switch, Weather, shows On while its key is not set), three-way switches cycle their positions left, middle, right and show the chosen option, a switch with a list (Time of day fixed, Motel room, Acceleration boosted) shows Off or the chosen option and has a slider like "Mausempfindlichkeit" below it, one step per option (usable while the switch is on; a switch-on takes the slider's option, at first the mod's default: 12:00, 1A, 3x).
 - A click changes the mod at once through `Settings.Apply`: the app's rules (conflicts and keep-one groups refuse, requirements are switched on, a required mod stays on) and the same `mods.ini` the app writes. The line below the rows says what happened ("Not changed: <reason>" for a refusal) and when the change takes effect.
-- Blocked rows are faded, as the app greys them; hovering or clicking one shows the app's reason ("Not possible because ...", "Cannot be switched off: ..."). Hovering any other row shows its description. Switching on a mod that locks others (Time trial) while some of them are on puts the question on the status line; a second click on the mod turns them off and it on, any other click leaves it off.
+- Blocked rows are faded, as the app greys them; hovering or clicking one shows the app's reason ("Not possible because ...", "Cannot be switched off: ..."). Hovering any other row shows its description. Switching on a mod that locks others (Time trial) while some of them are on puts the question on the status line; a second click on the mod turns them off and it on, any other click leaves it off. Hard mode is set in the app only: its row is greyed and says "Change it in the app."
 - Markers after the name: "(!)" in amber for a mod with a warning in the app, "(achievement)" in red (prevents or endangers), orange (may prevent), or green (helps to get it) for the trophy; after the value "(next load)" or "(new places)" for a mod whose change takes effect at the next load or for what the game generates from now on (`ModInfo.Applies`).
 - The fixes are one category BUGS with a single row "S.C.R.E.W. Bugs: On/Off": a click switches every fix on or off (`ModSettings.With` switches all of them through one key). The fixes are not listed, since switching one shows nothing in the game; the app lists them.
-- Not in the menu: the one-time actions (Reset story, Port to city), the debug switches, and the "Select all" of the other categories.
+- Not in the menu: the one-time action Port to city, the debug switches, and the "Select all" of the other categories.
 
 ### Game behavior it relies on
 
@@ -85,9 +87,20 @@ From the code of game 1.0 (`mainMenu`) and the measurements in [Pause menu layou
 ### Implementation
 
 - `AutoPauseModMenu.Attach()` from `SceneStart` puts a `PauseModMenu` component on the `mainMenu` object. It clones the "Optionen" entry as "Nora's Mods" and moves Neustart, Nach Hause zurückkehren, Speichern & Beenden, and Fortsetzen down by 25 units. Every frame (`LateUpdate`) the clone copies the "Optionen" entry's active state, alpha, and collider, so it follows all of the game's fades and page changes without a hook.
+- In Hard+ ([world.md](world.md#hard-mode)) the same component fades the entry "Nach Hause zurückkehren" (`pauseUI[10]`, `UIButton.defaultColor` and `hover` at 40 % alpha, as a blocked row of the mod menu); the click itself is refused by `BigHardMode.ReturnHome`, a prefix of `mainMenu.OpenReturnHome`.
 - A click on the entry while the list shows (`isPaused` 1, fully faded in) builds the pages once, sets `isPaused` to 8, a value the game ignores, hides the title and the list like the game's confirmation pages, and shows the overview. Back and Escape are handled in `LateUpdate`, after `mainMenu.Update` has read the same Escape, so one press never closes two levels; leaving the overview restores exactly the hidden objects and sets `isPaused` to 1.
 - The pages are clones of the option page's widgets: rows of "Invertierte Sicht", headers, status line, and legend of the "Mausempfindlichkeit" label, the slider of its `UIScrollBar` (one step per option, the game's `onChange` and step handlers replaced), the title of "Pausiert", Back and Page of Zurück and Akzeptieren at their places on every page. Rows sit at y 235 to -215, the status line at -245, the buttons at -275 (inside the bars, at 16:9). The columns take the UI root's width minus 60 units margin on each side and 80 units between them, at most 620 units each (540 at 16:9).
 - Debug messages log the build ("mod menu built: 5 areas, ...") and every change or refusal.
+
+## Restart story
+
+Source: `src/Game/Menu/AutoStoryRestartMenu.cs`; what it does and the rules are in [uncle.md](uncle.md#restart-story). No switch.
+
+- While the save holds the finished story, the pause menu's list has the entry "Restart story" below "Nora's Mods"; the entries below it move down one row more. It mirrors the "Optionen" entry as the mod menu's entry does.
+- The entry opens one page: three lines on what the restart does on this difficulty. On Normal the third says that Hard and Hard+ have special bonuses, and there is nothing else. On Hard and Hard+ follow the engine parts with what is fitted (left) and the extras (right), below them the permanent upgrades in two columns (tyres and start money left; dash, roof rack, and tool rack right), the points left, and on a line of its own the number of finished stories that brings the next one. Only parts and extras the car has are listed; an empty list says "<none>". The permanent upgrades are all shown from the first restart on, of tyres, start money, and tool rack only the next level, or the owned one when there is no next. The first line names the money the run starts with and follows the picked upgrade. The page is built afresh at every opening.
+- A click on a row picks or drops it, never for more than the points left. A row that cannot be picked is faded; hovering it says why (from which restart on it can be bought, owned already, stays anyway as a permanent upgrade), hovering any other describes it; a click on one that costs more than the points left says so. An extra that a picked upgrade replaces is dropped.
+- Restart, at the place of the option page's Akzeptieren, restarts at once. While the points left would still buy something, the first click asks on the status line and the second goes on. Back and Escape lead back to the list and change nothing.
+- `mainMenu.isPaused` is 9 while the page shows (the mod menu uses 8); the game does nothing at that value.
 
 ## Mod menu in the options book
 
@@ -96,7 +109,7 @@ Source: `src/Game/Menu/AutoTitleModMenu.cs`, with the layout and texts of the pa
 The options book of the title screen has the entry "NORA'S MODS" below "MITWIRKENDE" on its main page. It opens the same overview of the areas and the same area pages as the [mod menu in the pause menu](#mod-menu-in-the-pause-menu), in the book's panel, fonts, and colours: two columns 22 rows high, the category headers in capitals with the same space above them, "PAGE n/m" where an area does not fit, Back (the book's own "ZURÜCK") and Escape one level back, from the overview to the options' main page. The rows act as in the pause menu (switches, three-way switches, blocked rows with the app's reason, hover descriptions, markers), with these differences:
 
 - No game scene runs on the title screen, so every change takes effect when a game is started or continued; the status line says so after a change. The rows mark only the mods that act on what the game generates "(new places)"; "(next load)" would stand after every mod.
-- A switch with a list (Fixed time of day, Motel room, High acceleration) is a drop-down like the book's "Verkehrsdichte": Off and the options; a click on its switch alone switches on at the mod's default option. Its open list stays inside the book's panel. A blocked list does not open and shows its reason.
+- A switch with a list (Time of day fixed, Motel room, Acceleration boosted) is a drop-down like the book's "Verkehrsdichte": Off and the options; a click on its switch alone switches on at the mod's default option. Its open list stays inside the book's panel. A blocked list does not open and shows its reason.
 - The lines start at a common left edge (the book centres the lines of its own pages).
 
 ### Game behavior it relies on
@@ -116,6 +129,14 @@ From the code of game 1.0 (`MainMenuBook`, `MainMenuClickers`, `EscChecker`) and
 - The drop-down (`MenuPopup`) is a clone of `aiTrafficDensityTextObj` with the mod's entries (font size at most 24), its `onChange` replaced and the popup's old `textLabel` link cleared (it would overwrite the row's text with the entry); after `Show` it moves the list into the panel above the button strip (y 440 to -425).
 - Debug messages log the build ("title mod menu built: ...") and every change or refusal.
 
+## AI traffic density in Hard mode
+
+Source: `src/Game/World/BigHardMode.cs` (`LockTraffic` and the component `HardModeTrafficLock`), started from `MenuStart`. Only while Hard+ ([Hard mode](world.md#hard-mode)) is on; in Hard the book's setting works as in the game.
+
+- The title book's "Verkehrsdichte" (video page) is held at its maximum (`opt_video_18`): at the title screen's start the save's `aiCount` is set to 4 before the book reads it, and a component on the book sets `MainMenuBook.aiTrafficDensitySetting` back to 4 (with `UpdateAITrafficDensity` for the label) whenever it differs, in `LateUpdate`. The graphics quality presets (`ChangeQuality`) set it to 2, 1, or 0, and `SetGameplayValues` writes the book's value to `aiCount` whenever the gameplay page opens or closes, so the saved value stays 4.
+- The game's own drop-down (`aiTrafficDensityTextObj`, the current language's) takes no clicks (its collider is off), an open list is closed, and its label is dimmed to 40 % alpha like the blocked rows of the mod menus. The mod menu's drop-downs are clones of it whose collider and alpha `MenuRow` sets again, so they are not affected.
+- The pause menu has no traffic option. With Hard+ off nothing is added; `aiCount` stays at 4 until the player changes it.
+
 ## Fix: Statistics and parts kept by a new game
 
 Source: `src/Game/Menu/FixNewGameSave.cs`, `src/Game/Menu/FixNewGameSave.Rules.cs`, `src/Game/Menu/FixNewGameSave.Patch.cs`.
@@ -125,3 +146,23 @@ Game behavior behind the mod Fix: Statistics and parts kept by a new game (`NewG
 - Both ways to start a new game (`MainMenuClickers.StartNewGame` and `StartNewGameSkipTutorial`) call `EraseSaveData`, which deletes the state of the old game: the trade statistics, the day count, the parts and tyres, the extras, the dirt, the story stamps, the money, the inventory, paint, and route files.
 - It leaves some of the old game's state: the statistics `footStepsCounter`, `fuelUsedStats`, `tyrePoppedStats`, `topSpeedStats`, and `repairKitsUsedStats`, the cleaning counter `cleanedTimes` (the Proud Owner achievement unlocks at 50 wipes), the original-part flags of the parts and the four tyres (`carEnginePurist`, `ignitionCoilPurist`, `fuelTankPurist`, `carburettorPurist`, `airFilterPurist`, `waterTankPurist`, `batteryPurist`, `flTyrePurist`, `frTyrePurist`, `rlTyrePurist`, `rrTyrePurist`; the Purist achievement), the licence plate (`plateStringID`, `plateStringIDDate`; both are drawn at random when missing), and `savedStolenGoods` (a theft flag of the old game's last save). The new game loads them: it continues the statistics and the cleaning count, and a fitted part takes over the flag of the old game's part.
 - With the fix, `FixNewGameSave.Erase` (a postfix of `EraseSaveData`) deletes exactly those keys (`FixNewGameSaveRules.Keys`) if they exist. Not touched: the options, key bindings, language, and display settings, the traffic density, achievements, the odometer (`odometerTotalDistance`), and the flags the game keeps across games (the tutorial and story flags it deletes itself).
+
+## Fix: Menu entries react only in the middle
+
+Source: `src/Game/Menu/FixMenuClicks.cs`, `src/Game/Menu/FixMenuClicks.Info.cs`.
+
+Game behavior behind the mod Fix: Menu entries react only in the middle (`MenuClickFix`), from the code of game 1.0.
+
+- The entries of the pause menu (`mainMenu.pauseUI`) and of the options and key binding pages (`mainMenu.localisationPickup`) are NGUI `UILabel`s, each with a `BoxCollider` on the same object as its click area. The game only sets the label's text (`Language.Get`); NGUI resizes a collider to the text only when the label's `autoResizeBoxCollider` is set, and the font swap of a language does not. The areas keep the size of the scene, so a text that is longer than it (German "Nach Hause zurückkehren", "Speichern & Beenden", "AUF STANDARD ZURÜCKSETZEN") reacts only on a part.
+- With the fix a component on the `mainMenu` object (`MenuClickAreas`, from `SceneStart`) checks every such label about three times a second and sets the collider to the union of the area the scene gave it and the label's printed size (`UILabel.printedSize`), which hangs on the label's pivot: both ways around a centred pivot, to the right of a left pivot, to the left of a right one; the same for the height. The area never gets smaller than the scene's, and with the switch off the scene's size is restored.
+
+## Fix: Monitor choice forgotten
+
+Source: `src/Game/Menu/FixMonitorChoice.cs`, `src/Game/Menu/FixMonitorChoice.Rules.cs`, `src/Game/Menu/FixMonitorChoice.Patch.cs`, `src/Game/Menu/FixMonitorChoice.Info.cs`.
+
+One of the bundled fixes (Fix > Save, menus, and story), key `MonitorChoiceFix`. Game behavior behind it, derived from the code of game 1.0:
+
+- The video options of the title screen's book offer monitor 1 to 3 (`MainMenuBook.ChangeMonitor`; a monitor that `Display.displays` does not have falls back to 1). Accept (`SaveVideoValues`) saves the index as `newMonitorIndex` and writes it to the engine's setting `UnitySelectMonitor`, which the engine reads when it starts.
+- `MainMenuBook.SetLists`, which runs on every title screen, writes the field `newMonitorIndex` to `UnitySelectMonitor` when the save entry exists, but no code loads the entry into the field. The field is 0, so every title screen sets monitor 1 again, and the options show "1".
+
+With the fix a prefix of `SetLists` loads the entry into the field first (`FixMonitorChoiceRules.Index`), so the game's own code sets and shows the chosen monitor. A monitor that is not connected counts as monitor 1; the save entry stays, so the choice counts again once the monitor is back.

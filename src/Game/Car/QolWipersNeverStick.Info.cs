@@ -6,7 +6,7 @@ namespace NorasJalopyMods
         internal static readonly ModInfo Info = new ModInfo
         {
             Key = ModKeys.WipersNeverStick, Name = "Wiper never sticks", Tab = ModTab.QualityOfLife, Category = "Car",
-            Description = "The right wiper always sweeps the whole windscreen instead of getting stuck at the bottom now and then.",
+            Description = "The right wiper always sweeps instead of getting stuck occasionally.",
         };
     }
 }

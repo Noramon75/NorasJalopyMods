@@ -5,8 +5,10 @@ namespace NorasJalopyMods
     {
         internal static readonly ModInfo Info = new ModInfo
         {
-            Key = ModKeys.AutobahnTraffic, Name = "More traffic on the German Autobahn", Tab = ModTab.QualityOfLife, Category = "Route",
-            Description = "On the roads through Germany the game's AI traffic density setting gives more cars per road piece: low 1-3, medium 2-6, high 3-9, max 4-12 (off stays off).",
+            Key = ModKeys.AutobahnTraffic, Name = "Autobahn traffic increased", Tab = ModTab.QualityOfLife, Category = "Route", Warning = true,
+            WarningText = "Can lower the frame rate massively, above all at a high traffic density.",
+            Description = "Increases the car density on the German Autobahn.",
+            Help = "AI cars per road piece, by the game's AI traffic density:\n\noff: none\nlow: 1 to 3\nmedium: 2 to 6\nhigh: 3 to 9\nmax: 4 to 12",
             // Acts on the road pieces spawned afterwards.
             Applies = ModApplies.NextGeneration,
         };

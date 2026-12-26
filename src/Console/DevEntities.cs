@@ -34,8 +34,8 @@ namespace NorasJalopyMods
 
         // The places "pos get" and "pos list" know besides player, car, and camera: the places of
         // "pos set" (the same search, nothing is moved).
-        static readonly string[] PosPlaces = { "gate", "bridge", "border", "segment", "track", "laika", "store", "petrol", "motel", "home", "fan", "stop", "wreck", "crate", "destination", "dirt", "grass" };
-        static readonly string[] PosListed = { "gate", "bridge", "border", "track", "laika", "store", "petrol", "motel", "home", "fan", "stop", "destination", "dirt", "grass" };
+        static readonly string[] PosPlaces = { "gate", "bridge", "border", "segment", "track", "laika", "store", "petrol", "motel", "room", "home", "fan", "stop", "wreck", "crate", "lock", "destination", "dirt", "grass" };
+        static readonly string[] PosListed = { "gate", "bridge", "border", "track", "laika", "store", "petrol", "motel", "room", "home", "fan", "stop", "destination", "dirt", "grass" };
 
         static string Pos(string[] a, string act)
         {
@@ -152,13 +152,13 @@ namespace NorasJalopyMods
         static DNC_DayNight DayCycle() { return UnityEngine.Object.FindObjectOfType(typeof(DNC_DayNight)) as DNC_DayNight; }
 
         // The clock and whether it runs: the game stops it itself (DNC_DayNight.isPaused: at 7:30
-        // after waking until a route is chosen, and at 23:00); Fixed time of day holds it.
+        // after waking until a route is chosen, and at 23:00); Time of day fixed holds it.
         static string TimeState()
         {
             DNC_DayNight cycle = DayCycle();
             if (cycle == null) { return "no day cycle"; }
             Behaviour driver = cycle.GetComponent(typeof(FixedTimeDriver)) as Behaviour;
-            string runs = driver != null && driver.enabled ? "held by Fixed time of day"
+            string runs = driver != null && driver.enabled ? "held by Time of day fixed"
                 : cycle.isPaused ? "stopped by the game (isPaused)" : "running";
             return "time " + cycle.timeInHours.ToString("0.00", CultureInfo.InvariantCulture) + " h, " + runs + ", a day takes "
                 + cycle.dayCycleInMinutes.ToString("0.##", CultureInfo.InvariantCulture) + " real minutes (speed "
@@ -287,17 +287,17 @@ namespace NorasJalopyMods
             return error != null ? "SetWeather threw " + error : "weather " + InfoStrings.Weather(g.currentWeatherCondition) + " on route " + g.routeChosen + (g.rainTarget != null ? ", rain at " + At(g.rainTarget.transform.position) : "");
         }
 
-        // "world economy [1-5]": RouteGenerator.economyState, rolled 1 to 5 for a new trip
-        // (GenerateMarketEconomies) and kept in the save. Each state fills the countries' economy
-        // number lists (EconomyState1..5), which shops and border posts read when they are made:
+        // "world economy [1-6]": RouteGenerator.economyState, rolled 1 to 5 for a new trip
+        // (GenerateMarketEconomies; 1 to 6 with Fix: Economy state 6 never rolled) and kept in the
+        // save. Each state fills the countries' economy number lists (EconomyState1..6), which shops and border posts read when they are made:
         // only those made afterwards follow.
         static string Economy(string[] a)
         {
             RouteGenerator g = Scene.Route();
             if (g == null) { return "no route generator"; }
-            if (a.Length < 3) { return "economy " + g.economyState + " (of 1..5)" + DevWorld.EconomySteps(g.economyState); }
+            if (a.Length < 3) { return "economy " + g.economyState + " (of 1..6)" + DevWorld.EconomySteps(g.economyState); }
             int n;
-            if (!int.TryParse(a[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out n) || n < 1 || n > 5) { return DevHelp.Usage("world economy"); }
+            if (!int.TryParse(a[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out n) || n < 1 || n > 6) { return DevHelp.Usage("world economy"); }
             int old = g.economyState;
             g.economyState = n;
             switch (n)
@@ -306,7 +306,8 @@ namespace NorasJalopyMods
                 case 2: g.EconomyState2(); break;
                 case 3: g.EconomyState3(); break;
                 case 4: g.EconomyState4(); break;
-                default: g.EconomyState5(); break;
+                case 5: g.EconomyState5(); break;
+                default: g.EconomyState6(); break;
             }
             return "economy " + old + " -> " + n + "; shops and border posts made from now on follow it";
         }
@@ -324,7 +325,7 @@ namespace NorasJalopyMods
         // The game's save folder (Unity's persistentDataPath) and the console's copy of it.
         static string SaveBackupFolder()
         {
-            return Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), SettingsFormat.FolderName), "dev-save-backup");
+            return SettingsFolder.File("dev-save-backup");
         }
 
         static string SaveBackup()

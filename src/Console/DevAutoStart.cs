@@ -8,7 +8,7 @@ namespace NorasJalopyMods
 {
     // Fast start of a test build (debug console only): continues the save from the title screen
     // without the book and the "Continue" click. Opt in with the file
-    // %APPDATA%\NorasJalopyMods\autostart.txt; without it the title screen stays as it is.
+    // autostart.txt in the settings folder (%APPDATA%\NorasJalopyMods\debug); without it the title screen stays as it is.
     // The file is deleted when it is read, so it works for one game start; its content is a list of
     // words, empty meaning "continue":
     // - continue: loads the game scene as the "Continue" page of the book does (MainMenuClickers.
@@ -20,9 +20,10 @@ namespace NorasJalopyMods
     // - english: switches the game's language to English (Language.SwitchLanguage, the call of the
     //   language page's flag; the game remembers the choice in the player preference
     //   M2H_lastLanguage) before the title screen reads it.
-    // The language page (TitleFadeIn, the scene before the title screen) is not touched: it still
-    // needs a click on any flag, because no mod code runs in that scene.
-    // From MenuStart.Attach, after the console has started.
+    // - language:<code> (e.g. language:DE): the language page (TitleFadeIn, the scene before the title
+    //   screen) goes on by itself, as a click on that flag does.
+    // From LanguagePage.Attach (the word language only; the file stays for the title screen) and
+    // MenuStart.Attach, after the console has started.
     static class DevAutoStart
     {
         const string FileName = "autostart.txt";
@@ -30,9 +31,29 @@ namespace NorasJalopyMods
         // after the mods' prefix) has run by then.
         const int WaitFrames = 3;
 
+        const string LanguageWord = "language:";
+
+        // True when the page goes on by itself.
+        internal static bool LanguagePage(TitleFadeIn page)
+        {
+            string path = SettingsFolder.File(FileName);
+            if (page == null || !File.Exists(path)) { return false; }
+            foreach (string word in File.ReadAllText(path).Split(new[] { ' ', '\t', '\r', '\n', ',', ';' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (!word.ToLowerInvariant().StartsWith(LanguageWord)) { continue; }
+                // The game's handlers of the flags: LanguageDESelected, LanguagePT_BRSelected, ...
+                string handler = "Language" + word.Substring(LanguageWord.Length).ToUpperInvariant() + "Selected";
+                if (typeof(TitleFadeIn).GetMethod(handler) == null) { Log(Level.Warn, "autostart: no language " + word); return false; }
+                Log(Level.Debug, "autostart: language page: " + handler);
+                page.SendMessage(handler);
+                return true;
+            }
+            return false;
+        }
+
         internal static void Menu(MainMenuBook menu)
         {
-            string path = Path.Combine(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), SettingsFormat.FolderName), FileName);
+            string path = SettingsFolder.File(FileName);
             if (!File.Exists(path)) { return; }
             string text;
             try
@@ -50,14 +71,14 @@ namespace NorasJalopyMods
             bool load = words.Length == 0 || Has(words, "continue");
             // "gamewake": this game session wakes the player with the game's own animations (to compare).
             // "stats": the F9 overview is on from the start.
-            if (Has(words, "stats")) { DevStats.ShowAtStart = true; }
+            if (Has(words, "stats")) { AutoStats.Attach(); AutoStats.Instance.Level = AutoStatsRules.Full; }
             // "jit": the console's jit log (DevJit) runs from the title screen on, so the methods the
             // game scene's start compiles are in it.
             if (Has(words, "jit")) { DevConsole.Say(DevJit.Run(new[] { "jit", "on" })); }
             if (Has(words, "gamewake")) { DevConsole.KeepGameWake = true; DevConsole.Say("autostart: the game's own wake-ups for this game start"); }
             foreach (string word in words)
             {
-                if (word.ToLowerInvariant() != "english" && word.ToLowerInvariant() != "continue" && word.ToLowerInvariant() != "gamewake" && word.ToLowerInvariant() != "stats" && word.ToLowerInvariant() != "jit") { DevConsole.Say("autostart: unknown word \"" + word + "\" ignored"); }
+                if (word.ToLowerInvariant() != "english" && word.ToLowerInvariant() != "continue" && word.ToLowerInvariant() != "gamewake" && word.ToLowerInvariant() != "stats" && word.ToLowerInvariant() != "jit" && !word.ToLowerInvariant().StartsWith(LanguageWord)) { DevConsole.Say("autostart: unknown word \"" + word + "\" ignored"); }
             }
             if (english) { SwitchToEnglish(); }
             if (!load) { return; }

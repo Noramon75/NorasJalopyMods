@@ -1,5 +1,59 @@
 # Changelog
 
+## [2.5.0] - 2026-12-26
+
+### Added
+
+- Big Mods, a new tab for mods that change a whole part of the game. Time trial has moved there.
+- Hard mode (Big Mods > World): two new difficulties, Hard and Hard+, with a tougher economy, more wear, longer routes with fewer stops, and a stricter border. Hard+ also takes away most helpers, the good roads, and the way home, except after a total loss. Only the mods that fit the challenge stay on. Switching it on resets the save. All differences: [docs/difficulties.md](docs/difficulties.md).
+- Restart story: once the uncle's story is finished, the pause menu starts it again in Berlin. On Normal you keep everything; on Hard and Hard+ every finished story brings points for parts and extras to take along and for permanent upgrades.
+- Story vignettes: stickers on the windscreen show how often you have finished the story on Normal (N), Hard (H), and Hard+ (H+).
+- Quality of Life, car and driving: Car can be pushed with the wheels turned, Jack lowers without a tyre, Passenger door never sticks, Radio stays on with the engine off, and Windows do not crack.
+- Quality of Life, items and home: Refill petrol from a loose tank, Refill water from a loose tank, Durability with decimals, Fuel with decimals, and Home storage fills from the back.
+- Quality of Life, on the way: Torch (key F, on foot), Town markers (letters for the motel, the Laika dealer, and the shop), Motel prices stable per town, Newspaper in every language, and AI cars removed when stuck.
+- Quality of Life, game: Game keeps running in the background, Full screen does not minimise, and Language selected automatically.
+- Fixes for the uncle: Uncle falls silent in Bulgaria and Turkey, Uncle gets out at the shop, Uncle keeps looking at the player while driving, Uncle stuck after a crash, Uncle waits in the lobby with the room open, and Uncle's story skipped by leaving him.
+- Fixes for the car and the shops: Error when releasing the pump at the car, Goods stuck on the shelf after the reset lever, Odd digits on notepad and till, Oil stays in an empty tank, Tyres cannot be cleaned, and Unpaid oil, petrol, and water usable.
+- Fixes for the border and the road: Alcohol always banned at the last borders, Border search checks every slot size, Fine paid during the guard's speech, and Stuck in the fence at the ford.
+- Fixes for the game and the motel: Economy state 6 never rolled, Menu entries react only in the middle, Monitor choice forgotten, Motel sign in the wrong language, Mouse comes loose after switching windows, No newspaper in the morning, and Returning home takes no time.
+- F9 shows the versions and the frame rate; pressed again it also shows memory, system, and place.
+- The app supports the GOG version 1.09, which is the same game as Steam's version 1.0, and names the store of the chosen game.
+
+### Changed
+
+- The app has a new window: the pages are in a column at the left, the save editor is a page of its own, and messages, questions, and help open inside the window. Only one instance of the app runs at a time.
+- Most mods have a new name that starts with the thing they change, such as "Engine does not wear out" (No engine wear) or "Dialogs hidden: uncle" (No dialogs: uncle). Your settings are kept.
+- Engine does not wear out no longer hides the cracks in the windows; the new mod Windows do not crack does.
+- Descriptions and help texts are shorter.
+- Time trial locks more mods that help the car or the wallet and requires Oil behaves more realistically. If you update with it on, those mods are switched off.
+- Crate and wreck markers fade with the distance and keep their colour at night.
+- Key bindings extended: the door key also closes the open door while driving.
+- Border fines paid automatically and Passport handed over automatically also work with an item in the hand.
+- Dialogs hidden: short notes tell you what a hidden line was about when it matters, such as the amount of a fine and its reasons.
+- Extras cannot be bought twice: a bought extra leaves the catalogue at once.
+- Port to city leaves the uncle in the town where he was.
+- Radio plays your own music is for the car radio; the main menu plays the game's music.
+- Fuel price by economy and Part prices by economy have a price step for each of the six economy levels.
+- Money with cents shows a debt correctly.
+- Autobahn traffic increased warns that it can lower the frame rate.
+- Save editor: the saved states of the windows, mirrors, and sun visors can be changed, and values below 0 that the game writes itself are no longer reported as errors.
+
+### Removed
+
+- Reset story in the app. Restart story in the pause menu takes its place.
+
+### Fixed
+
+- World info no longer loses the town after a night in its motel.
+- The notepad no longer covers the pause menu.
+- Laika fan: a second car can be sold without restarting the game first.
+- The app shows mod changes made in the game's menu instead of overwriting them with the next Apply.
+
+### Upgrade notes
+
+- The app needs the .NET 10 Desktop Runtime (x64) instead of .NET Framework 4.8. Windows offers the download when it is missing.
+- The package has a new folder structure: delete the folder of an older version completely, unpack 2.5.0 into a new one, and click Apply once. Your settings are in `%APPDATA%\NorasJalopyMods` and are kept.
+
 ## [2.4.1] - 2026-12-10
 
 ### Removed

@@ -1,6 +1,6 @@
 namespace NorasJalopyMods.Core.Tests
 {
-    // How much Less slope braking and Minimum uphill speed raise the game's torque.
+    // How much Slopes brake less and Uphill speed kept at about 30 km/h raise the game's torque.
     public class HelperSlopeBoostRulesTests
     {
         [Theory]
@@ -27,7 +27,7 @@ namespace NorasJalopyMods.Core.Tests
             Assert.Equal(0.5f, HelperSlopeBoostRules.Extra(false, true, 20f, 0.05f), 4);
             Assert.Equal(1f, HelperSlopeBoostRules.Extra(false, true, 20f, 0.3f), 4);
             Assert.Equal(0f, HelperSlopeBoostRules.Extra(false, true, 30f, 0.3f));
-            // Above 30 Less slope braking takes over when it is on.
+            // Above 30 Slopes brake less takes over when it is on.
             Assert.Equal(0.5f, HelperSlopeBoostRules.Extra(true, true, 30f, 0.3f), 4);
         }
 

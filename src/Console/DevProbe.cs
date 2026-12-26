@@ -70,6 +70,24 @@ namespace NorasJalopyMods
             return c.name + " " + c.GetType().Name + "." + a[3] + ": " + Text(old) + " -> " + Text(v);
         }
 
+        // "obj move <name> <component> <x> <y> <z>": the object with the script, found as by "obj get",
+        // out of its parent and to a place in the world.
+        internal static string Move(string[] a)
+        {
+            if (a.Length != 6) { return DevHelp.Usage("obj move"); }
+            var to = new float[3];
+            for (int i = 0; i < 3; i++)
+            {
+                if (!float.TryParse(a[i + 3].Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out to[i])) { return "not a number: " + a[i + 3]; }
+            }
+            Component c = Target(a[1], a[2], "transform");
+            if (c == null) { return "no " + a[2] + " on an object named like " + a[1]; }
+            Vector3 old = c.transform.position;
+            c.transform.parent = null;
+            c.transform.position = new Vector3(to[0], to[1], to[2]);
+            return c.name + ": " + old + " -> " + c.transform.position;
+        }
+
         static object Parse(Type type, string s)
         {
             if (type == typeof(string)) { return s; }

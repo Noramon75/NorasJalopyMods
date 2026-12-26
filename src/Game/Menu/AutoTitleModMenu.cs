@@ -256,7 +256,7 @@ namespace NorasJalopyMods
             // A sibling of the book's option pages, so the clones share their panel.
             root = MenuKit.Group("NJM_ModBook", mainPage.transform.parent);
             Transform r = root.transform;
-            view = new ModView(ModCatalog.Current, true);
+            view = new ModView(ModCatalog.Current, true, Settings.DevBuild);
 
             // The page title: the main page's title label ("HAUPT") without its entries.
             title = MenuRow.Text(mainPage.transform, r, "NJM_ModBookTitle");
@@ -354,7 +354,7 @@ namespace NorasJalopyMods
             }
             ModInfo mod = item.Mod;
             var b = new Binding { Page = page, Mod = mod };
-            // A list (Fixed time of day) as the book's drop-down; a game without the template
+            // A list (Time of day fixed) as the book's drop-down; a game without the template
             // gets the click-cycling row.
             if (mod.HasOptions && !mod.ThreeWay && listTemplate != null)
             {
@@ -396,16 +396,15 @@ namespace NorasJalopyMods
             if (blocked != null) { SetStatus(message = blocked); return; }
             // A switch with a list without its drop-down switches on at the mod's default option.
             string value = AutoPauseModMenuRules.NextValue(mod, settings, mod.DefaultIndex);
-            // A mod that locks others (ModInfo.Locks) asks first while some of them are on; a
+            // A mod with a lock rule (ModInfo.Rule) asks first when it is switched on (ModCatalog.AsksOnSwitchOn); a
             // second click on it is the yes, anything else leaves it off.
-            List<ModInfo> turnedOff = AutoPauseModMenuRules.TurnedOff(ModCatalog.Current, mod, settings, value);
-            if (turnedOff.Count > 0 && asked != mod.Key)
+            if (AutoPauseModMenuRules.Asks(ModCatalog.Current, mod, settings, value) && asked != mod.Key)
             {
                 confirming = mod.Key;
-                SetStatus(message = AutoPauseModMenuRules.LockQuestion(mod, turnedOff));
+                SetStatus(message = AutoPauseModMenuRules.LockQuestion(mod));
                 return;
             }
-            Change(mod, value, turnedOff.Count > 0);
+            Change(mod, value, AutoPauseModMenuRules.TurnedOff(ModCatalog.Current, mod, settings, value).Count > 0);
         }
 
         // "S.C.R.E.W. Bugs": every fix on or off (ModSettings.With switches them all through one key).

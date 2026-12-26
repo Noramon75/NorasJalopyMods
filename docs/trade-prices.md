@@ -7,7 +7,7 @@ Derived from the code of `Assembly-UnityScript.dll` (game version 1.0, original 
 ## How a price comes about
 
 1. Each market or petrol station (`Store`) draws a base price per good once, uniformly from the base range (`Store.RandomizeBasePrices`).
-2. The country and its economy state choose a tier per good (`Store.Set<Country>Values`). The economy state is one value for the whole trip, `Random.Range(1, 6)`, so 1 to 5 (`RouteGenerator.GenerateMarketEconomies`), rolled at every start of the game scene at home and kept from the save on the road ([game/world.md](game/world.md#world-info)); each country maps it to its own table ([economy-states.md](economy-states.md) lists the tiers per country and state). The code also has a sixth table per country that this roll never selects.
+2. The country and its economy state choose a tier per good (`Store.Set<Country>Values`). The economy state is one value for the whole trip, `Random.Range(1, 6)`, so 1 to 5 (`RouteGenerator.GenerateMarketEconomies`; 1 to 6 with [Fix: Economy state 6 never rolled](game/world.md#fix-economy-state-6-never-rolled)), rolled at every start of the game scene at home and kept from the save on the road ([game/world.md](game/world.md#world-info)); each country maps it to its own table ([economy-states.md](economy-states.md) lists the tiers per country and state). The code also has a sixth table per country that this roll never selects.
 3. Buy and sell prices are the base price times the tier factors, rounded to 0.1 (`Store.PriceRounding`).
 
 | Tier (`supplyCatalogueState`) | Stock | Buy factor | Sell factor |
@@ -34,7 +34,7 @@ In every country and economy state each tier is assigned to exactly one good.
 
 ## Price ranges
 
-Regular ranges over all countries and economy states 1 to 5, after rounding:
+Regular ranges over all countries and economy states 1 to 6, after rounding (state 6 has the same tiers and factors per good):
 
 | Good | Buy min | Buy max | Sell min | Sell max |
 |---|---:|---:|---:|---:|
@@ -45,7 +45,7 @@ Regular ranges over all countries and economy states 1 to 5, after rounding:
 | Tobacco | 5.0 | 22.5 | 2.5 | 30.0 |
 | Meat | 1.5 | 8.2 | 0.8 | 11.0 |
 
-The mod Narrower trade prices narrows each good's base range to its middle 60 % ([game/economy.md](game/economy.md#narrower-trade-prices)); the regular ranges then are, before the rounding to 0.1:
+The mod Trade prices narrower narrows each good's base range to its middle 60 % ([game/economy.md](game/economy.md#trade-prices-narrower)); the regular ranges then are, before the rounding to 0.1:
 
 | Good | Buy min | Buy max | Sell min | Sell max |
 |---|---:|---:|---:|---:|

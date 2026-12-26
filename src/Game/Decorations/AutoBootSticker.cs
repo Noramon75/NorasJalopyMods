@@ -7,7 +7,8 @@ namespace NorasJalopyMods
 {
     // Boot sticker (docs/game/decorations.md): a cream oval with a grey rim on the boot lid of the
     // player's car reads "Powered By" / "Nora's Mods", plus "Cheater Edition" while the app reports
-    // an active cheat (CheatsActive in mods.ini). It is shown while at least one mod is on
+    // an active cheat (CheatsActive in mods.ini), or "Hard Mode" / "Hard+ Mode" while Hard mode is
+    // on and no cheat is (AutoBootStickerRules.BottomLine). It is shown while at least one mod is on
     // (AnyModActive); it has no switch of its own. Built at runtime from the game's Snap ITC font,
     // so no image ships with the mods.
     public static class AutoBootSticker
@@ -167,13 +168,14 @@ namespace NorasJalopyMods
             {
                 Material textMat = TextMaterial(font, owned);
                 bool cheats = Settings.On(ModKeys.CheatsActive);
-                AutoBootSticker.Report(Level.Debug, "cheat line " + (cheats ? "on" : "off"));
+                string bottom = AutoBootStickerRules.BottomLine(cheats, BigHardMode.HardLevel);
+                AutoBootSticker.Report(Level.Debug, "bottom line " + (bottom ?? "none"));
                 var print = new Print(font, textMat);
-                print.Layout(HalfWidth - rim, HalfDepth - rim);
+                print.Layout(HalfWidth - rim, HalfDepth - rim, bottom ?? Lines[2]);
                 for (int i = 0; i < Lines.Length; i++)
                 {
-                    if (i == 2 && !cheats) { continue; }
-                    print.Place(i, Lines[i], Colors[i], placer, root.transform, layer);
+                    if (i == 2 && bottom == null) { continue; }
+                    print.Place(i, i == 2 ? bottom : Lines[i], Colors[i], placer, root.transform, layer);
                 }
             }
             root.AddComponent(typeof(BootStickerOwner));
@@ -449,10 +451,11 @@ namespace NorasJalopyMods
 
             // "Nora's Mods" centred, as large as its share of the oval allows; "Powered By" above and
             // "Cheater Edition" below at one common size, the largest for which both fit between it
-            // and the oval's edge (computed for both, so the size does not depend on the cheat line).
-            internal void Layout(float ia, float ib)
+            // and the oval's edge (computed for the longest bottom line, "Cheater Edition", so the size
+            // does not depend on which one is shown); the bottom line shown sets only its own height.
+            internal void Layout(float ia, float ib, string bottomLine)
             {
-                Bounds top = Measure(Lines[0]), main = Measure(Lines[1]), bottom = Measure(Lines[2]);
+                Bounds top = Measure(Lines[0]), main = Measure(Lines[1]), bottom = Measure(Lines[2]), shown = Measure(bottomLine);
                 float ea = ia * 0.92f, eb = ib * 0.92f;
                 float f = Mathf.Min(MainWidthShare * 2f * ia / Mathf.Max(main.size.x, 1e-6f), MainHeightShare * 2f * ib / Mathf.Max(main.size.y, 1e-6f));
                 while (f > 1e-5f && !Inside(main.size.x * f / 2f, main.size.y * f / 2f, ea, eb)) { f *= 0.97f; }
@@ -471,7 +474,7 @@ namespace NorasJalopyMods
                 // as the whole line's is, so the ink's offset in that box is taken from the line.
                 heights[0] = mainHalf + gap + top.size.y * small / 2f - top.center.y * small;
                 heights[1] = -main.center.y * f;
-                heights[2] = -(mainHalf + gap + bottom.size.y * small / 2f) - bottom.center.y * small;
+                heights[2] = -(mainHalf + gap + bottom.size.y * small / 2f) - shown.center.y * small;
                 AutoBootSticker.Report(Level.Debug, "text: main " + f.ToString("0.000") + ", lines above/below " + small.ToString("0.000"));
             }
 

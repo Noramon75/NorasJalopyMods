@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace NorasJalopyMods
 {
-    // No tipping (docs/game/driving.md#no-tipping): the firm variant of Less tipping in fast bends,
+    // Car never tips over (docs/game/driving.md#car-never-tips-over): the firm variant of Tipping reduced in fast bends,
     // run by the same component on the car's rigidbody (QolLessTipping). Beyond the roll limit it
     // takes out every roll speed further outward in each physics step, so the roll cannot grow,
     // and pulls the car back towards the limit like Less tipping, without its cap.

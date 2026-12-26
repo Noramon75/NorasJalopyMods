@@ -5,7 +5,7 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // The torque mechanism of Less slope braking, Minimum uphill speed, and High acceleration: the
+    // The torque mechanism of Slopes brake less, Uphill speed kept at about 30 km/h, and Acceleration boosted: the
     // game drives the car with a constant motor torque per driven wheel
     // (WheelScriptPC.TorqueControle, no gearbox); after the game set it, it is raised by the share
     // of the mods that are on (HelperSlopeBoostRules).
@@ -38,7 +38,7 @@ namespace NorasJalopyMods
             // Unchanged since this mod wrote it: the game did not set a new torque in this step.
             bool stale = known && current == last.Torque;
             float baseTorque = stale ? last.Base : current;
-            // High acceleration applies to every fresh torque of the game, also while a wheel is
+            // Acceleration boosted applies to every fresh torque of the game, also while a wheel is
             // briefly off the ground (rolling off down a slope dropped it before); the uphill share
             // needs the ground's slope.
             float share = stale ? 0f : (grounded ? Share(wheel, collider, baseTorque, slope) : 0f) + CheatHighAcceleration.High(wheel, baseTorque);
@@ -57,8 +57,8 @@ namespace NorasJalopyMods
             float share = HelperSlopeBoostRules.Extra(QolSlopeAssist.on.On, QolMinUphillSpeed.minSpeed.On, speed, slope);
             if (share <= 0f) { return 0f; }
             string text = "uphill " + Mathf.RoundToInt(slope * 100f) + " %, torque +" + Mathf.RoundToInt(share * 100f) + " % at " + Mathf.RoundToInt(speed) + " km/h";
-            if (QolMinUphillSpeed.minSpeed.On && speed < HelperSlopeBoostRules.MinSpeed) { Log(Level.Trace, "Minimum uphill speed: " + text); }
-            else { Log(Level.Trace, "Less slope braking: " + text); }
+            if (QolMinUphillSpeed.minSpeed.On && speed < HelperSlopeBoostRules.MinSpeed) { Log(Level.Trace, "Uphill speed kept at about 30 km/h: " + text); }
+            else { Log(Level.Trace, "Slopes brake less: " + text); }
             return share;
         }
     }

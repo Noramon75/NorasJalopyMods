@@ -7,7 +7,7 @@ namespace NorasJalopyMods
         {
             Key = ModKeys.LaikaDriver, Name = "Laika driver", Tab = ModTab.QualityOfLife, Category = "Car",
             Description = "Shows a Laika driver in the driver's seat of your car.",
-            Help = "off: as in the game, nobody is shown.\nthird person: the driver is shown while you sit in the car in the view from behind the car (needs Camera views).\nin the car: the driver is shown whenever you sit in the car.\n\nWhile driving his hands are on the steering wheel, otherwise in his lap.",
+            Help = "off: nobody is shown.\nthird person: shown in the view from behind the car (needs Camera views).\nin the car: shown whenever you sit in the car.",
             Options =
             {
                 new ModOption("game", "off", 0, SwitchTone.Off),

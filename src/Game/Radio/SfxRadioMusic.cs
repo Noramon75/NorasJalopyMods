@@ -7,8 +7,9 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // Own radio music: the car radio (and the one of the Laika on the title screen) plays the files of
-    // radio.m3u8, which the app writes when the source is chosen (RadioList). Started from SceneStart and MenuStart.
+    // Radio plays your own music: the car radio plays the files of radio.m3u8, which the app writes when
+    // the source is chosen (RadioList). Started from SceneStart only: the radio of the Laika on the title
+    // screen keeps the game's music.
     //
     // The radio is one AudioSource on the RadioFreqLogic object (docs/game/radio.md). The mod puts its
     // clips on that same source, so the knobs (RadioVolLogic fades its volume), the battery, and the
@@ -47,14 +48,14 @@ namespace NorasJalopyMods
         int pendingIndex = -1;    // order index of the item loading or ready, not yet played
         static bool quitting;     // the game closes: its audio stops, which is no end of a track
 
-        static string Folder => Path.GetDirectoryName(Settings.FilePath);
+        static string Folder => SettingsFolder.Path;
 
         internal static void Attach()
         {
             string m = mode.Value;
             if (m != "shuffle" && m != "list") { return; }
             var radio = (RadioFreqLogic)UnityEngine.Object.FindObjectOfType(typeof(RadioFreqLogic));
-            if (radio == null) { Log(Level.Debug, "Own radio music: no radio in this scene"); return; }
+            if (radio == null) { Log(Level.Debug, "Radio plays your own music: no radio in this scene"); return; }
             if (!BuildOrder(m)) { return; }
             if (radio.GetComponent<SfxRadioMusic>() == null) { radio.gameObject.AddComponent<SfxRadioMusic>(); }
             if (radio.GetComponent<SfxRadioUncle>() == null) { radio.gameObject.AddComponent<SfxRadioUncle>(); }
@@ -68,13 +69,13 @@ namespace NorasJalopyMods
             string file = Path.Combine(Folder, RadioList.FileName);
             List<string> files;
             try { files = File.Exists(file) ? RadioList.Parse(File.ReadAllLines(file)) : new List<string>(); }
-            catch (Exception e) { Log(Level.Warn, "Own radio music: " + file + " could not be read: " + e.Message); files = new List<string>(); }
+            catch (Exception e) { Log(Level.Warn, "Radio plays your own music: " + file + " could not be read: " + e.Message); files = new List<string>(); }
             files.RemoveAll(f => !RadioList.Playable(f));
-            if (files.Count == 0) { Log(Level.Warn, "Own radio music: no tracks in " + file + "; the radio plays the game's music"); order = new List<string>(); orderMode = m; return false; }
+            if (files.Count == 0) { Log(Level.Warn, "Radio plays your own music: no tracks in " + file + "; the radio plays the game's music"); order = new List<string>(); orderMode = m; return false; }
             order = SfxRadioMusicRules.Order(files, m == "shuffle", random);
             orderMode = m;
             next = m == "list" ? SfxRadioMusicRules.Resume(order, ReadPosition()) : 0;
-            Log(Level.Info, "Own radio music: " + files.Count + " tracks" + (m == "shuffle" ? ", shuffled" : ", in order from track " + (next + 1)));
+            Log(Level.Info, "Radio plays your own music: " + files.Count + " tracks" + (m == "shuffle" ? ", shuffled" : ", in order from track " + (next + 1)));
             return true;
         }
 
@@ -130,7 +131,7 @@ namespace NorasJalopyMods
             playingLine = p.Line;
             lastPath = p.Path;
             if (orderMode == "list") { WritePosition(p.Path); }
-            Log(Level.Debug, "Own radio music: playing " + p.Clip.name + " (" + p.Clip.length.ToString("0") + " s)");
+            Log(Level.Debug, "Radio plays your own music: playing " + p.Clip.name + " (" + p.Clip.length.ToString("0") + " s)");
         }
 
         void SetClip(AudioClip clip)
@@ -160,7 +161,7 @@ namespace NorasJalopyMods
             failures++;
             if (failures >= Math.Min(MaxFailuresInARow, order.Count))
             {
-                Log(Level.Warn, "Own radio music: " + failures + " files in a row could not be played; the radio plays the game's music");
+                Log(Level.Warn, "Radio plays your own music: " + failures + " files in a row could not be played; the radio plays the game's music");
                 GiveBack();
                 return;
             }
@@ -175,7 +176,7 @@ namespace NorasJalopyMods
 
         void OnDestroy()
         {
-            // The scene ends (a new town, the title screen left): the next scene's radio starts with
+            // The scene ends (a new town, back to the title screen): the next scene's radio starts with
             // the item this one had prepared but not played.
             if (pendingIndex >= 0 && order != null && pendingIndex < order.Count) { next = pendingIndex; }
             if (playing != null) { Destroy(playing); }
@@ -229,7 +230,7 @@ namespace NorasJalopyMods
         static void WritePosition(string path)
         {
             try { File.WriteAllText(PositionFile, path); }
-            catch (Exception e) { Log(Level.Debug, "Own radio music: position not saved: " + e.Message); }
+            catch (Exception e) { Log(Level.Debug, "Radio plays your own music: position not saved: " + e.Message); }
         }
 
         sealed class Prepared
@@ -264,7 +265,7 @@ namespace NorasJalopyMods
                 this.path = path;
                 if (string.Equals(System.IO.Path.GetExtension(path), ".mp3", StringComparison.OrdinalIgnoreCase))
                 {
-                    thread = new Thread(Decode) { IsBackground = true, Name = "Own radio music" };
+                    thread = new Thread(Decode) { IsBackground = true, Name = "Radio plays your own music" };
                     thread.Start();
                 }
                 else
@@ -329,7 +330,7 @@ namespace NorasJalopyMods
 
             bool Fail(string reason)
             {
-                Log(Level.Warn, "Own radio music: skipped " + path + ": " + reason);
+                Log(Level.Warn, "Radio plays your own music: skipped " + path + ": " + reason);
                 if (clip != null) { UnityEngine.Object.Destroy(clip); clip = null; }
                 Result = null;
                 return true;

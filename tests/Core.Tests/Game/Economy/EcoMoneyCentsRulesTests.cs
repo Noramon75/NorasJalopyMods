@@ -82,6 +82,12 @@ namespace NorasJalopyMods.Core.Tests
         [InlineData(0, 5, "0.05")]
         [InlineData(7, 0, "7.00")]
         [InlineData(10000, 99, "10000.99")]
+        // A debt: the whole part rounded down plus the cents, shown without a minus sign.
+        [InlineData(-7, 50, "6.50")]
+        [InlineData(-7, 0, "7.00")]
+        [InlineData(-1, 50, "0.50")]
+        [InlineData(-1, 99, "0.01")]
+        [InlineData(-15, 30, "14.70")]
         public void Text_has_two_decimals(int whole, int cents, string expected)
         {
             Assert.Equal(expected, EcoMoneyCentsRules.Text(whole, cents));
@@ -104,6 +110,10 @@ namespace NorasJalopyMods.Core.Tests
         [InlineData(0, 5, 5)]
         [InlineData(7, 0, 700)]
         [InlineData(30000000, 0, 0)]
+        [InlineData(-7, 50, -650)]
+        [InlineData(-7, 0, -700)]
+        [InlineData(-1, 99, -1)]
+        [InlineData(-30000000, 0, 0)]
         public void Encode_stores_the_amount_in_cents(int whole, int cents, int expected)
         {
             Assert.Equal(expected, EcoMoneyCentsRules.Encode(whole, cents));
@@ -117,9 +127,26 @@ namespace NorasJalopyMods.Core.Tests
         [InlineData(12345, 124, 0)]
         [InlineData(12345, 0, 0)]
         [InlineData(-1, 0, 0)]
+        // A debt: the whole part is rounded down.
+        [InlineData(-650, -7, 50)]
+        [InlineData(-700, -7, 0)]
+        [InlineData(-1, -1, 99)]
+        [InlineData(-650, -6, 0)]
+        // A save that stored 0 for a debt keeps no cents.
+        [InlineData(0, -7, 0)]
         public void Decode_uses_the_value_only_for_the_same_whole_part(int stored, int whole, int expected)
         {
             Assert.Equal(expected, EcoMoneyCentsRules.Decode(stored, whole));
+        }
+
+        [Theory]
+        [InlineData(-7, 50)]
+        [InlineData(-1, 1)]
+        [InlineData(0, 0)]
+        [InlineData(42, 7)]
+        public void A_saved_amount_loads_as_it_was(int whole, int cents)
+        {
+            Assert.Equal(cents, EcoMoneyCentsRules.Decode(EcoMoneyCentsRules.Encode(whole, cents), whole));
         }
     }
 }

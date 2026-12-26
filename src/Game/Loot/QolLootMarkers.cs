@@ -11,11 +11,6 @@ namespace NorasJalopyMods
     public static class QolLootMarkers
     {
         public const string MarkerName = "NorasJalopyModsLootMarker";
-        // Fully visible within NearDistance of the camera (game units, about 2.5 per metre: about
-        // 100 m), faint (FarAlpha) up to MaxDistance (about 300 m).
-        public const float NearDistance = 250f;
-        public const float MaxDistance = 750f;
-        const float FarAlpha = 0.25f;
         // The arrow keeps about the same size on the screen: height = distance * ScreenShare,
         // never below MinHeight (game units).
         const float ScreenShare = 0.035f;
@@ -28,6 +23,9 @@ namespace NorasJalopyMods
 
         static readonly ModSwitch on = new ModSwitch(ModKeys.LootMarkers);
         static Font font;
+
+        // Hard mode shows the markers less far (QolLootMarkersRules).
+        static bool Hard { get { return BigHardMode.HardLevel != 0; } }
 
         static bool On
         {
@@ -62,7 +60,7 @@ namespace NorasJalopyMods
             bool show = closed && crate.root == crate;
             // Measured only near the camera: the crate may move (pushed, carried, thrown).
             Camera cam = Camera.main;
-            show = show && cam != null && Vector3.Distance(cam.transform.position, crate.position) < MaxDistance + 5f;
+            show = show && cam != null && Vector3.Distance(cam.transform.position, crate.position) < QolLootMarkersRules.GoneFrom(Hard) * QolLootMarkersRules.Units + 5f;
             Bounds bounds = default(Bounds);
             show = show && TopOf(crate, out bounds);
             Tick(crate, show, bounds, color, message);
@@ -83,35 +81,40 @@ namespace NorasJalopyMods
             {
                 Vector3 top = new Vector3(bounds.center.x, bounds.max.y, bounds.center.z);
                 float distance = Vector3.Distance(cam.transform.position, top);
-                show = distance < MaxDistance;
+                float alpha = QolLootMarkersRules.Alpha(distance / QolLootMarkersRules.Units, Hard);
+                show = alpha > 0f;
                 if (show)
                 {
                     if (marker == null)
                     {
-                        marker = Create(target, color);
+                        marker = Create(target, color, "▼");
                         if (marker == null) { return; }
                         Log(Level.Debug, message);
                     }
-                    if (!marker.gameObject.activeSelf) { marker.gameObject.SetActive(true); }
                     float height = Mathf.Max(MinHeight, distance * ScreenShare);
                     // A slow bob makes the arrow easier to spot.
                     float bob = (Mathf.Sin(Time.time * 3f) + 1f) * 0.1f * height;
-                    marker.position = top + Vector3.up * (Gap + bob);
-                    marker.rotation = Quaternion.LookRotation(marker.position - cam.transform.position);
-                    Vector3 parentScale = target.lossyScale;
-                    marker.localScale = new Vector3(1f / NonZero(parentScale.x), 1f / NonZero(parentScale.y), 1f / NonZero(parentScale.z));
+                    Place(marker, top + Vector3.up * (Gap + bob), height, cam);
                     TextMesh text = marker.GetComponent(typeof(TextMesh)) as TextMesh;
-                    // About FontSize * characterSize / 10 game units per line.
-                    if (text != null)
-                    {
-                        text.characterSize = height * 10f / FontSize;
-                        float alpha = distance < NearDistance ? 1f : FarAlpha;
-                        if (text.color.a != alpha) { text.color = new Color(color.r, color.g, color.b, alpha); }
-                    }
+                    if (text != null && text.color.a != alpha) { text.color = new Color(color.r, color.g, color.b, alpha); }
                     return;
                 }
             }
             if (marker != null && marker.gameObject.activeSelf) { marker.gameObject.SetActive(false); }
+        }
+
+        // Shows a marker at the place, facing the camera, its lines height game units high.
+        internal static void Place(Transform marker, Vector3 at, float height, Camera cam)
+        {
+            if (!marker.gameObject.activeSelf) { marker.gameObject.SetActive(true); }
+            MarkerCamera.Show(cam);
+            marker.position = at;
+            marker.rotation = Quaternion.LookRotation(at - cam.transform.position);
+            Vector3 parentScale = marker.parent.lossyScale;
+            marker.localScale = new Vector3(1f / NonZero(parentScale.x), 1f / NonZero(parentScale.y), 1f / NonZero(parentScale.z));
+            TextMesh text = marker.GetComponent(typeof(TextMesh)) as TextMesh;
+            // About FontSize * characterSize / 10 game units per line.
+            if (text != null) { text.characterSize = height * 10f / FontSize; }
         }
 
         // The highest point of the object's renderers, without the marker itself.
@@ -130,16 +133,18 @@ namespace NorasJalopyMods
             return found;
         }
 
-        static Transform Create(Transform parent, Color color)
+        // A text of the built-in font as a child of the object; it shows through everything in front.
+        internal static Transform Create(Transform parent, Color color, string sign)
         {
             if (font == null) { font = Resources.GetBuiltinResource(typeof(Font), "Arial.ttf") as Font; }
             if (font == null) { return null; }
             GameObject go = new GameObject(MarkerName);
+            go.layer = MarkerCamera.Layer;
             go.AddComponent(typeof(MeshRenderer));
             TextMesh text = go.AddComponent(typeof(TextMesh)) as TextMesh;
             text.font = font;
             text.fontSize = FontSize;
-            text.text = "▼";
+            text.text = sign;
             text.anchor = TextAnchor.LowerCenter;
             text.alignment = TextAlignment.Center;
             text.color = color;

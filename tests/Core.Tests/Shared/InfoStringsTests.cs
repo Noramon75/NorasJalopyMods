@@ -65,10 +65,10 @@ namespace NorasJalopyMods.Core.Tests
         public void Route_lines_of_a_chosen_route()
         {
             Assert.Equal(
-                new[] { "Route: 350 km, poor road", "Fuel stations: 0", "Scrapyards: 1", "Crates: 3 + 1", "Wrecks: 2" },
+                new[] { "Route: 350 km, poor road", "Petrol stations: 0", "Scrapyards: 1", "Crates: 3 + 1", "Wrecks: 2" },
                 InfoStrings.RouteLines(true, 5, 1, 1, 3, 1, 2));
             Assert.Equal(
-                new[] { "Route: 280 km, good road", "Fuel stations: 1", "Scrapyards: 0", "Crates: 0 + 0", "Wrecks: 0" },
+                new[] { "Route: 280 km, good road", "Petrol stations: 1", "Scrapyards: 0", "Crates: 0 + 0", "Wrecks: 0" },
                 InfoStrings.RouteLines(true, 4, 0, 0, 0, 0, 0));
         }
 
@@ -95,7 +95,7 @@ namespace NorasJalopyMods.Core.Tests
         {
             // Three segments: no stop-off, whatever the kind.
             Assert.Equal(
-                new[] { "Route: 210 km, bad road", "Fuel stations: 0", "Scrapyards: 0", "Crates: 2 + 0", "Wrecks: 1" },
+                new[] { "Route: 210 km, bad road", "Petrol stations: 0", "Scrapyards: 0", "Crates: 2 + 0", "Wrecks: 1" },
                 InfoStrings.RouteLines(true, 3, 1, 2, 2, 0, 1));
         }
 
@@ -104,11 +104,11 @@ namespace NorasJalopyMods.Core.Tests
         {
             string d = InfoStrings.Unknown;
             Assert.Equal(
-                new[] { "Route: 350 km, poor road", "Fuel stations: " + d, "Scrapyards: " + d, "Crates: 3 + 1", "Wrecks: 2" },
+                new[] { "Route: 350 km, poor road", "Petrol stations: " + d, "Scrapyards: " + d, "Crates: 3 + 1", "Wrecks: 2" },
                 InfoStrings.RouteLines(true, 5, InfoStrings.UnknownStop, 1, 3, 1, 2));
             // Without a stop-off the kind does not matter.
             Assert.Equal(
-                new[] { "Route: 210 km, poor road", "Fuel stations: 0", "Scrapyards: 0", "Crates: 3 + 1", "Wrecks: 2" },
+                new[] { "Route: 210 km, poor road", "Petrol stations: 0", "Scrapyards: 0", "Crates: 3 + 1", "Wrecks: 2" },
                 InfoStrings.RouteLines(true, 3, InfoStrings.UnknownStop, 1, 3, 1, 2));
         }
 
@@ -117,10 +117,10 @@ namespace NorasJalopyMods.Core.Tests
         {
             string d = InfoStrings.Unknown;
             Assert.Equal(
-                new[] { "Route: " + d, "Fuel stations: " + d, "Scrapyards: " + d, "Crates: " + d, "Wrecks: " + d },
+                new[] { "Route: " + d, "Petrol stations: " + d, "Scrapyards: " + d, "Crates: " + d, "Wrecks: " + d },
                 InfoStrings.RouteLines(false, 5, 1, 1, 3, 1, 2));
             Assert.Equal(
-                new[] { "Route: 420 km, good road", "Fuel stations: 1", "Scrapyards: 0", "Crates: " + d, "Wrecks: " + d },
+                new[] { "Route: 420 km, good road", "Petrol stations: 1", "Scrapyards: 0", "Crates: " + d, "Wrecks: " + d },
                 InfoStrings.RouteLines(true, 6, 0, 0, null, null, null));
         }
 

@@ -7,7 +7,7 @@ namespace NorasJalopyMods
         {
             Key = ModKeys.ShopTyres, Name = "Tyres in shops", Tab = ModTab.QualityOfLife, Category = "Shops",
             Description = "How many road, wet, and off-road tyres markets and petrol stations offer.",
-            Help = "game: as many as the game rolls per kind, often none, each of a random hardness.\nat least 1: the game's roll, but at least one tyre of each kind the shop has a place for, each of a random hardness.\nfull: every tyre place is filled, all tyres of one shop of the same hardness (random per shop).\n\nApplies to shops stocked afterwards (the next town or petrol station, or after a load).",
+            Help = "game: as many as the game rolls, often none.\nat least 1: at least one of each kind the shop has a place for, each of a random hardness.\nfull: every place is filled, all tyres of one shop with the same hardness.\n\nApplies to shops you reach afterwards, or after a load.",
             Options = HelperShopRules.StockOptions(),
             // Applies to what is generated afterwards: the tyres are placed when the shop is stocked.
             Applies = ModApplies.NextGeneration,

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace NorasJalopyMods
 {
-    // The pure rules of Own radio music, which the tests check without Unity: the play order.
+    // The pure rules of Radio plays your own music, which the tests check without Unity: the play order.
     internal static class SfxRadioMusicRules
     {
         // The play order: the files shuffled (Fisher-Yates, as the game shuffles its songs) or in the

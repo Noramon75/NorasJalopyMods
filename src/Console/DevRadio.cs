@@ -14,7 +14,7 @@ namespace NorasJalopyMods
     // channels, frequency, ready, the loudest sample of the first seconds) and plays it on the
     // radio's AudioSource with RadioFreqLogic disabled, so its Update does not skip to the next
     // game song. "radio time" a few seconds later shows whether the clip really plays (time moves).
-    // radio next: the next track: with Own radio music its next entry (or the jingle when one is
+    // radio next: the next track: with Radio plays your own music its next entry (or the jingle when one is
     // due), else the game's next song (RadioFreqLogic.NextSong).
     // radio game: gives the AudioSource back to the game (RadioFreqLogic on, next game song).
     static class DevRadio

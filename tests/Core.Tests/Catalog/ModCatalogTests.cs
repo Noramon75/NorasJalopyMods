@@ -78,7 +78,7 @@ namespace NorasJalopyMods.Core.Tests
         {
             var keys = typeof(ModKeys).GetFields(BindingFlags.Public | BindingFlags.Static)
                 .Where(f => f.IsLiteral).Select(f => (string)f.GetValue(null))
-                .Except(new[] { ModKeys.Version, ModKeys.DebugMessages, ModKeys.MoreDetails, ModKeys.CheatsActive, ModKeys.AnyModActive }).OrderBy(k => k);
+                .Except(new[] { ModKeys.Version, ModKeys.DebugMessages, ModKeys.MoreDetails, ModKeys.TimeTrialAllowAll, ModKeys.HardModeAllowAll, ModKeys.CheatsActive, ModKeys.AnyModActive }).OrderBy(k => k);
             Assert.Equal(keys, ModCatalog.Current.Mods.Select(m => m.Key).OrderBy(k => k));
             Assert.All(ModCatalog.Current.Mods, m =>
             {
@@ -187,7 +187,7 @@ namespace NorasJalopyMods.Core.Tests
             Assert.NotNull(fix);
             Assert.Contains(ModKeys.WreckBootFix, catalog.Find(ModKeys.WreckParts).Requires);
             Assert.Null(catalog.RequiredBy(ModKeys.WreckBootFix, new ModSettings(new string[0], false)));
-            Assert.Equal("required by Fully stocked wrecks.", catalog.RequiredBy(ModKeys.WreckBootFix, new ModSettings(new[] { ModKeys.WreckParts }, false)));
+            Assert.Equal("required by Wrecks hold every engine part.", catalog.RequiredBy(ModKeys.WreckBootFix, new ModSettings(new[] { ModKeys.WreckParts }, false)));
             Assert.Contains(catalog.Violations(new[] { ModKeys.WreckParts }), v => v.Contains("needs Fix: Error in wreck generation"));
             Assert.Empty(catalog.Violations(new[] { ModKeys.WreckParts, ModKeys.WreckBootFix }));
             Assert.Empty(catalog.Violations(new[] { ModKeys.WreckBootFix }));

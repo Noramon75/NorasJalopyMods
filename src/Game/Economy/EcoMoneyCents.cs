@@ -10,19 +10,18 @@ namespace NorasJalopyMods
     // this class (0..99, beside totalWealth, which stays the whole part), carries the exact
     // remainder through those two payments (Charge, taken over with the whole part in Show), lets
     // the affordability checks count the cents (Funds), shows the wallet note with two decimals
-    // in a smaller text (Show, Size), and saves the cents in a key of its own next to moneyAmount
+    // in a smaller text (Show, Size; a debt in red, Tint), and saves the cents in a key of its own next to moneyAmount
     // (SaveWhole, LoadAndUpdate). The arithmetic is in EcoMoneyCentsRules.
     //
     // The cents exist only while the mod is on: every hook that runs with the mod off sets them to 0,
     // so nothing stale is added when the mod is switched on again after other payments.
     public static class EcoMoneyCents
     {
-        // The save key of the cents: the whole amount in cents (whole * 100 + cents), so that a value
-        // left from a save made while the mod was off is recognised by its whole part and ignored.
-        const string SaveKey = "norasMoneyInCents";
-        const string WholeKey = "moneyAmount";
+        const string SaveKey = EcoMoneyCentsRules.SaveKey;
+        const string WholeKey = EcoMoneyCentsRules.WholeKey;
 
         static readonly ModSwitch on = new ModSwitch(ModKeys.MoneyCents);
+        internal static bool On { get { return on.On; } }
         static int cents;
         // The cents after a payment, taken over at the end of Wallet.ChangeMoneyPart2 (Show), where
         // the game adds the whole part (incomingFunds) after the note's 0.75 s animation; until then
@@ -68,22 +67,34 @@ namespace NorasJalopyMods
         }
 
         // Replaces the call of ReturnMoney at the end of Wallet.ChangeMoneyPart2, which has added
-        // incomingFunds and set the note's text, and which this hook then calls itself.
+        // incomingFunds and set the note's text, and which this hook then calls itself. Below 0 (a
+        // debt, Hard mode's border fines) the game sets no text and leaves the note as it was, so the
+        // mod shows the amount itself, on one note, in red.
         public static void Show(Wallet wallet)
         {
             try
             {
                 if (pending) { cents = pendingCents; pending = false; }
-                Size((TextMesh)wallet.moneyText.GetComponent(typeof(TextMesh)));
+                var text = (TextMesh)wallet.moneyText.GetComponent(typeof(TextMesh));
+                Size(text);
+                bool debt = on.On && wallet.totalWealth < 0;
+                Tint(text, debt);
                 if (!on.On) { cents = 0; }
-                else if (wallet.totalWealth > 0 || (wallet.totalWealth == 0 && cents > 0))
+                else if (wallet.totalWealth != 0 || cents > 0)
                 {
-                    ((TextMesh)wallet.moneyText.GetComponent(typeof(TextMesh))).text = EcoMoneyCentsRules.Text(wallet.totalWealth, cents);
-                    // The game hides the note at 0; with cents left it stays.
-                    if (wallet.totalWealth == 0)
+                    text.text = EcoMoneyCentsRules.Text(wallet.totalWealth, cents);
+                    // The game hides the note at 0; with cents left it stays. Below 0 it leaves the
+                    // note and the extra notes of a small amount as they were.
+                    if (wallet.totalWealth <= 0)
                     {
                         wallet.noteObj.SetActive(true);
                         wallet.moneyText.SetActive(true);
+                    }
+                    if (debt)
+                    {
+                        wallet.note2.SetActive(false);
+                        wallet.note3.SetActive(false);
+                        wallet.note4.SetActive(false);
                     }
                 }
             }
@@ -107,6 +118,29 @@ namespace NorasJalopyMods
                 gameSize = text.characterSize;
             }
             text.characterSize = on.On ? gameSize * TextScale : gameSize;
+        }
+
+        // The note's text red for a debt, the game's colour otherwise; kept per text object like the
+        // size. The note's font material does not use the text's vertex colour (TextMesh.color), so
+        // the colour of the text's own material instance is set.
+        static readonly Color DebtColour = new Color(0.75f, 0f, 0f);
+        static TextMesh tinted;
+        static Material tintedMaterial;
+        static Color gameColour;
+
+        static void Tint(TextMesh text, bool debt)
+        {
+            if (text == null || text.renderer == null) { return; }
+            if (!ReferenceEquals(text, tinted))
+            {
+                tinted = text;
+                tintedMaterial = text.renderer.material;
+                bool colour = tintedMaterial != null && tintedMaterial.HasProperty("_Color");
+                Log(Level.Debug, "Money with cents: wallet text shader " + (tintedMaterial == null || tintedMaterial.shader == null ? "-" : tintedMaterial.shader.name) + (colour ? ", tinted by _Color" : ", no _Color (no red)"));
+                if (!colour) { tintedMaterial = null; return; }
+                gameColour = tintedMaterial.color;
+            }
+            if (tintedMaterial != null) { tintedMaterial.color = debt ? DebtColour : gameColour; }
         }
 
         // Replaces ES2.Save(totalWealth, "moneyAmount") in mainMenu.SaveData.

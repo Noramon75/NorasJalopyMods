@@ -5,7 +5,7 @@ namespace NorasJalopyMods
     {
         internal static readonly ModInfo Info = new ModInfo
         {
-            Key = ModKeys.PaintWholeCar, Name = "Paint the whole car", Tab = ModTab.QualityOfLife, Category = "Car",
+            Key = ModKeys.PaintWholeCar, Name = "Paint covers the whole car", Tab = ModTab.QualityOfLife, Category = "Car",
             Description = "Spraying a body part paints the whole outside, spraying an interior part the whole interior.",
         };
     }

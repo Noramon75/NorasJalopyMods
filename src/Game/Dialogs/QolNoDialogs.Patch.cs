@@ -24,14 +24,15 @@ namespace NorasJalopyMods.Core
             ["NoDialogs.Bubble"] = 107,
             ["NoDialogs.UncleVoice"] = 1,
             ["NoDialogs.Voice"] = 4,
-            ["NoDialogs.BorderHints"] = 9,
-            ["NoDialogs.ShopHints"] = 3,
+            ["NoDialogs.BorderHints"] = 10,
+            ["NoDialogs.ShopHints"] = 6,
+            ["NoDialogs.FineTogether"] = 1,
         };
 
-        // The lines a hint replaces: the guard's fine lines (15, 24, 33) and "choose a route" (19),
-        // the shopkeeper's "not enough money" (01 to 03).
-        static readonly string[] BorderKeys = { "ba_gen_journ_15", "ba_gen_journ_19", "ba_gen_journ_24", "ba_gen_journ_33" };
-        static readonly string[] ShopKeys = { "sk_shp_nomny_01", "sk_shp_nomny_02", "sk_shp_nomny_03" };
+        // The lines a hint replaces: the guard's greeting that asks for the papers (greet_01), his fine lines (15, 24, 33), and "choose a route" (19),
+        // the shopkeeper's "not enough money" (01 to 03) and "we do not buy that" (nonesell 01 to 03).
+        static readonly string[] BorderKeys = { "ba_gen_greet_01", "ba_gen_journ_15", "ba_gen_journ_19", "ba_gen_journ_24", "ba_gen_journ_33" };
+        static readonly string[] ShopKeys = { "sk_shp_nomny_01", "sk_shp_nomny_02", "sk_shp_nomny_03", "sk_nonesell_01", "sk_nonesell_02", "sk_nonesell_03" };
 
         internal static void Patch(ModuleDefinition module, ModReferences refs, Dictionary<string, int> counts)
         {
@@ -89,6 +90,9 @@ namespace NorasJalopyMods.Core
             // through QolNoDialogs.BorderLine / ShopLine, same arguments and result.
             counts["NoDialogs.BorderHints"] = SwapLines(module, "BorderLogic", BorderKeys, refs.Get("QolNoDialogs", "BorderLine"));
             counts["NoDialogs.ShopHints"] = SwapLines(module, "Shop", ShopKeys, refs.Get("QolNoDialogs", "ShopLine"));
+            // Prefix QolNoDialogs.BeforeFinePaid(this) in BorderLogic.FinePaid: the goods fine and an
+            // owed driving fine as one payment while the guard's lines are hidden.
+            counts["NoDialogs.FineTogether"] = Prefix(module, "BorderLogic", "FinePaid", refs.Get("QolNoDialogs", "BeforeFinePaid"));
         }
 
         static int SwapLines(ModuleDefinition module, string typeName, string[] keys, MethodReference hook)

@@ -9,9 +9,10 @@ namespace NorasJalopyMods
         // Replaces Random.Range(0, 100) in MotelLogic.SetGuests, rolled for every other door: up to
         // 20 the guest is shady and slides cash under the door once, 21..75 angry, above silent.
         // "never" turns the shady guests silent (angry ones would raise the border search chance).
+        // Hard+ counts as "never" (its guests give no money; Hard halves the cash, BigHardMode.AfterCashSlid).
         public static int GuestRoll(int min, int max)
         {
-            string mode = Settings.Value(ModKeys.MotelGuestMoney);
+            string mode = BigHardMode.IsHardPlus ? "never" : Settings.Value(ModKeys.MotelGuestMoney);
             if (mode == "always")
             {
                 Log(Level.Info, "Motel guests: every guest gives money");

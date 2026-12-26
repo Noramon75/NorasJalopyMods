@@ -5,7 +5,7 @@ namespace NorasJalopyMods
     {
         internal static readonly ModInfo Info = new ModInfo
         {
-            Key = ModKeys.NoIllegalGoods, Name = "No illegal goods", Tab = ModTab.Cheats, Category = "World",
+            Key = ModKeys.NoIllegalGoods, Name = "Goods never banned", Tab = ModTab.Cheats, Category = "World",
             Description = "Prevents trade goods from being banned.",
         };
     }

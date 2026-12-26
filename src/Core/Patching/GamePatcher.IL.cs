@@ -72,6 +72,25 @@ namespace NorasJalopyMods.Core
             return 1;
         }
 
+        // "var r = hook(this); if (r != null) return r;" at the start of a parameterless instance
+        // method returning IEnumerator (a UnityScript coroutine starter): the hook returns null to
+        // run the original and an enumerator to refuse.
+        internal static int SkipPrefixEnumerator(ModuleDefinition module, string type, string method, MethodReference hook)
+        {
+            var target = FindMethod(module, type, method);
+            if (target.ReturnType.FullName != "System.Collections.IEnumerator") { throw new PatchException($"{type}.{method}: unexpected signature."); }
+            var il = target.Body.GetILProcessor();
+            var first = target.Body.Instructions[0];
+            var drop = il.Create(OpCodes.Pop);
+            il.InsertBefore(first, il.Create(OpCodes.Ldarg_0));
+            il.InsertBefore(first, il.Create(OpCodes.Call, hook));
+            il.InsertBefore(first, il.Create(OpCodes.Dup));
+            il.InsertBefore(first, il.Create(OpCodes.Brfalse, drop));
+            il.InsertBefore(first, il.Create(OpCodes.Ret));
+            il.InsertBefore(first, drop);
+            return 1;
+        }
+
         // Every read of the float field owner.field in the type and its nested types (UnityScript
         // coroutines) goes through the static hook taking the owner: "ldfld" becomes "call hook",
         // same stack. An "ldfld" for which skip returns true stays. "ldflda" (the storage manual and
@@ -105,6 +124,59 @@ namespace NorasJalopyMods.Core
                         }
                         if (!IsField(ins, OpCodes.Ldfld, owner, field)) { continue; }
                         if (skip != null && skip(ins)) { continue; }
+                        ins.OpCode = OpCodes.Call;
+                        ins.Operand = hook;
+                        n++;
+                    }
+                }
+            }
+            return n;
+        }
+
+        // Every "stfld owner::field" directly after "ldc.i4.0; conv.r4" (UnityScript's float zero) in
+        // the type and its nested types (coroutines) becomes "call hook": the hook takes the owner and
+        // the value, so the stack before it is the same as before the store.
+        internal static int ZeroStoreToHook(ModuleDefinition module, string type, string owner, string field, MethodReference hook)
+        {
+            var root = module.GetType(type) ?? throw new PatchException($"Type {type} not found.");
+            int n = 0;
+            var pending = new Stack<TypeDefinition>();
+            pending.Push(root);
+            while (pending.Count > 0)
+            {
+                var t = pending.Pop();
+                foreach (var nested in t.NestedTypes) { pending.Push(nested); }
+                foreach (var m in t.Methods.Where(m => m.HasBody))
+                {
+                    foreach (var ins in m.Body.Instructions)
+                    {
+                        if (!IsField(ins, OpCodes.Stfld, owner, field) || ins.Previous == null || ins.Previous.OpCode != OpCodes.Conv_R4 || !IsI4(ins.Previous.Previous, 0)) { continue; }
+                        ins.OpCode = OpCodes.Call;
+                        ins.Operand = hook;
+                        n++;
+                    }
+                }
+            }
+            return n;
+        }
+
+        // Every "stfld owner::field" in the type and its nested types becomes "call hook": the hook
+        // takes the owner and the value, so the stack stays the same.
+        internal static int FieldStoreToHook(ModuleDefinition module, string type, string owner, string field, MethodReference hook)
+        {
+            var root = module.GetType(type) ?? throw new PatchException($"Type {type} not found.");
+            int n = 0;
+            var pending = new Stack<TypeDefinition>();
+            pending.Push(root);
+            while (pending.Count > 0)
+            {
+                var t = pending.Pop();
+                foreach (var nested in t.NestedTypes) { pending.Push(nested); }
+                foreach (var m in t.Methods.Where(m => m.HasBody))
+                {
+                    foreach (var ins in m.Body.Instructions)
+                    {
+                        if (!IsField(ins, OpCodes.Stfld, owner, field)) { continue; }
                         ins.OpCode = OpCodes.Call;
                         ins.Operand = hook;
                         n++;

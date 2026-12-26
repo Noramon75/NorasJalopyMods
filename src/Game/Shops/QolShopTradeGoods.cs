@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
@@ -15,11 +16,18 @@ namespace NorasJalopyMods
         public static float Count(float min, float max, Store store, int good)
         {
             float roll = Random.Range(min, max);
-            string value = stock.Value;
-            if (value != HelperShopRules.AtLeastOne && value != HelperShopRules.Full) { return roll; }
             // The game sets the prices by supplyNumbers but the counts by the shelf's own index, so a
             // good can be put out with buy price 0, which the till charges as 0 (free). Such a good keeps
-            // the game's count instead of filling its shelf.
+            // the game's count instead of filling its shelf, also in Hard mode.
+            if (BigHardMode.On && !Free(store, good))
+            {
+                // Hard mode's share of the game's count wins over the switch (locked in Hard mode).
+                int count = BigHardModeRules.TradeGoods(BigHardMode.HardLevel, (int)roll);
+                Log(Level.Debug, "Hard mode: trade good " + good + " of " + ((object)store == null ? "?" : store.name) + ": " + (int)roll + " -> " + count);
+                return count;
+            }
+            string value = stock.Value;
+            if (value != HelperShopRules.AtLeastOne && value != HelperShopRules.Full) { return roll; }
             if (Free(store, good)) { return roll; }
             List<Transform> places = Places(store, good);
             return HelperShopRules.Stock(value, (int)roll, places == null ? 0 : places.Count);

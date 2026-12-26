@@ -3,8 +3,8 @@ using static NorasJalopyMods.ModLog;
 
 namespace NorasJalopyMods
 {
-    // No handbrake stoppie (docs/game/driving.md#no-handbrake-stoppie): a component on the car's
-    // rigidbody (FrameHolder, as for Less tipping in fast bends) that holds the car level with the
+    // Handbrake does not tip the car (docs/game/driving.md#handbrake-does-not-tip-the-car): a component on the car's
+    // rigidbody (FrameHolder, as for Tipping reduced in fast bends) that holds the car level with the
     // road for a moment after driving mode ends at speed (QolNoHandbrakeStoppieRules).
     //
     // Leaving driving mode (CarLogic.DrivingStop: the handbrake lever, or the engine stopped while
@@ -60,14 +60,14 @@ namespace NorasJalopyMods
                 holdUntil = Time.time + stoppieHoldTime;
                 largest = 0f;
                 // Shown once per game start; later stops only in the log at debug level.
-                Log(reported ? Level.Debug : Level.Info, "No handbrake stoppie: holding the car level after a stop from " + (body.velocity.magnitude * 3.6f).ToString("0") + " km/h");
+                Log(reported ? Level.Debug : Level.Info, "Handbrake does not tip the car: holding the car level after a stop from " + (body.velocity.magnitude * 3.6f).ToString("0") + " km/h");
                 reported = true;
             }
             if (holdUntil < 0f) { return; }
             if (driving || Time.time > holdUntil)
             {
                 holdUntil = -1f;
-                Log(Level.Debug, "No handbrake stoppie: hold ended, largest nose-down pitch " + largest.ToString("0.0") + " degrees");
+                Log(Level.Debug, "Handbrake does not tip the car: hold ended, largest nose-down pitch " + largest.ToString("0.0") + " degrees");
                 return;
             }
 

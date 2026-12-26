@@ -10,6 +10,7 @@ namespace NorasJalopyMods
         public const string PriceInfo = "PriceInfo";
         public const string PriceBothValues = "PriceBothValues";
         public const string DoorIcons = "DoorIcons";
+        public const string TownMarkers = "TownMarkers";
         public const string LootMarkers = "LootMarkers";
         public const string ExtraButtons = "ExtraButtons";
 
@@ -53,6 +54,16 @@ namespace NorasJalopyMods
         public const string HornNeverBreaks = "HornNeverBreaks";
         public const string HeadlightRepair = "HeadlightRepair";
         public const string WipersNeverStick = "WipersNeverStick";
+        public const string DoorNeverSticks = "DoorNeverSticks";
+        public const string NoWindowCracks = "NoWindowCracks";
+        public const string DurabilityDecimals = "DurabilityDecimals";
+        public const string FuelDecimals = "FuelDecimals";
+        public const string RefillPetrol = "RefillPetrol";
+        public const string RefillWater = "RefillWater";
+        public const string RunInBackground = "RunInBackground";
+        public const string AutoLanguage = "AutoLanguage";
+        public const string NoMinimize = "NoMinimize";
+        public const string StorageFromBack = "StorageFromBack";
         public const string FuelWeightFix = "FuelWeightFix";
         public const string TutorialOilFix = "TutorialOilFix";
         public const string ItemStateSaveFix = "ItemStateSaveFix";
@@ -66,9 +77,19 @@ namespace NorasJalopyMods
         public const string BorderRoofSearchFix = "BorderRoofSearchFix";
         public const string RouteCratesFix = "RouteCratesFix";
         public const string BorderWindowFix = "BorderWindowFix";
+        public const string BorderFineSpeechFix = "BorderFineSpeechFix";
+        public const string BorderEverySlotFix = "BorderEverySlotFix";
         public const string StolenGoodsSaveFix = "StolenGoodsSaveFix";
         public const string KeyInHandFix = "KeyInHandFix";
         public const string UnpaidGoodsFix = "UnpaidGoodsFix";
+        public const string FreeMouseFix = "FreeMouseFix";
+        public const string FordFenceFix = "FordFenceFix";
+        public const string UncleShopStopFix = "UncleShopStopFix";
+        public const string UncleSilentFix = "UncleSilentFix";
+        public const string UncleRoomDoorFix = "UncleRoomDoorFix";
+        public const string MorningNewspaperFix = "MorningNewspaperFix";
+        public const string OddDigitsFix = "OddDigitsFix";
+        public const string ReturnedGoodsFix = "ReturnedGoodsFix";
         public const string EngineRemovedFix = "EngineRemovedFix";
         public const string BonnetNoEngineFix = "BonnetNoEngineFix";
         public const string CanOilMixFix = "CanOilMixFix";
@@ -83,13 +104,26 @@ namespace NorasJalopyMods
         public const string RouteWeatherFix = "RouteWeatherFix";
         public const string LowTrafficFix = "LowTrafficFix";
         public const string FuelLeakFix = "FuelLeakFix";
+        public const string PumpReleaseFix = "PumpReleaseFix";
         public const string PadItemSwitchFix = "PadItemSwitchFix";
         public const string PadClickFix = "PadClickFix";
         public const string EmptyCrateFix = "EmptyCrateFix";
         public const string GateOpeningFix = "GateOpeningFix";
         public const string UncleHomeFix = "UncleHomeFix";
         public const string BerlinWallFix = "BerlinWallFix";
+        public const string EconomyState6Fix = "EconomyState6Fix";
+        public const string BannedGoodsFix = "BannedGoodsFix";
         public const string BootleggerRoofFix = "BootleggerRoofFix";
+        public const string MotelSignFix = "MotelSignFix";
+        public const string UnpaidItemsFix = "UnpaidItemsFix";
+        public const string EmptyTankFix = "EmptyTankFix";
+        public const string TyreCleaningFix = "TyreCleaningFix";
+        public const string MenuClickFix = "MenuClickFix";
+        public const string MonitorChoiceFix = "MonitorChoiceFix";
+        public const string UncleHeadFix = "UncleHeadFix";
+        public const string UncleCrashFix = "UncleCrashFix";
+        public const string UncleStoryFix = "UncleStoryFix";
+        public const string ReturnHomeFix = "ReturnHomeFix";
         public const string AutoDialogs = "AutoDialogs";
         public const string NoDialogsUncle = "NoDialogs.Uncle";
         public const string NoDialogsReception = "NoDialogs.Reception";
@@ -112,11 +146,16 @@ namespace NorasJalopyMods
         // Three-way: "game" (default), "shuffle", "list" (the track list's order).
         public const string RadioMusic = "RadioMusic";
         public const string RadioUncle = "RadioUncle";
+        public const string RadioKeyOff = "RadioKeyOff";
+        public const string JackOnBricks = "JackOnBricks";
+        public const string PushTurned = "PushTurned";
         public const string PreCompile = "PreCompile";
         public const string WreckBootFix = "WreckBootFix";
         public const string SuperRepairKit = "SuperRepairKit";
         public const string MotelRoom = "MotelRoom";
+        public const string StableMotelPrices = "StableMotelPrices";
         public const string MotelNeighbours = "MotelNeighbours";
+        public const string NewspaperLanguages = "NewspaperLanguages";
         // Three-way: "game" (default), "always", "never".
         public const string MotelGuestMoney = "MotelGuestMoney";
         // Three-way: "game" (default), "half", "all".
@@ -140,6 +179,7 @@ namespace NorasJalopyMods
         public const string AutoPayFines = "AutoPayFines";
         public const string AutoRoute = "AutoRoute";
         public const string AutobahnTraffic = "AutobahnTraffic";
+        public const string StuckTraffic = "StuckTraffic";
         public const string RouteInfo = "RouteInfo";
         public const string RerollRoutes = "RerollRoutes";
         // World info; the key keeps the mod's former name "Info text", so existing settings stay valid.
@@ -156,6 +196,7 @@ namespace NorasJalopyMods
         public const string CloseDoors = "CloseDoors";
         public const string InsertKey = "InsertKey";
         public const string KeepItemsInCar = "KeepItemsInCar";
+        public const string Torch = "Torch";
         public const string WeightlessItems = "WeightlessItems";
         public const string PaintWholeCar = "PaintWholeCar";
         public const string BasketCollects = "BasketCollects";
@@ -163,6 +204,19 @@ namespace NorasJalopyMods
         public const string CloseMapAfterRoute = "CloseMapAfterRoute";
         public const string BorderDriveOn = "BorderDriveOn";
         public const string TimeTrial = "TimeTrial";
+        public const string HardMode = "HardMode";
+        // The parts of Hard mode's stricter border control: mods of their own, turned on and kept on
+        // by Hard mode and shown only in the debug console build (ModInfo.DebugOnly).
+        public const string BorderAlwaysSearch = "BorderAlwaysSearch";
+        public const string BorderGroundSearch = "BorderGroundSearch";
+        public const string BorderBarrierSpeed = "BorderBarrierSpeed";
+        public const string BorderCloseBehind = "BorderCloseBehind";
+        public const string BorderZone = "BorderZone";
+        // A debug display of the debug console build, usable with Hard mode but not turned on by it.
+        public const string BorderBoxes = "BorderBoxes";
+        // The parts of Hard+: mods of their own, turned on and kept on by Hard+, locked in Hard.
+        public const string HardUnpaidCrowbar = "HardUnpaidCrowbar";
+        public const string HardUnpaidJack = "HardUnpaidJack";
         public const string CentredRouteMarks = "CentredRouteMarks";
         public const string Weekdays = "Weekdays";
 
@@ -171,6 +225,11 @@ namespace NorasJalopyMods
         // Not a mod, only with DebugMessages: log level Trace (what repeats while playing, such as
         // the wear and drain ticks), in the log file and on screen.
         public const string MoreDetails = "MoreDetails";
+        // Not a mod, only in the debug console build's mods.ini (the release build ignores and never
+        // writes it): Time trial locks nothing and its wear check does not end a run.
+        public const string TimeTrialAllowAll = "TimeTrialAllowAll";
+        // The same for Hard mode: its lock rule is lifted (debug console build only).
+        public const string HardModeAllowAll = "HardModeAllowAll";
         // Not a mod: derived by the app on Apply, "1" while at least one mod of the tab Cheats is
         // set differently from the game. The boot sticker prints its "Cheater Edition" line then.
         public const string CheatsActive = "CheatsActive";

@@ -3,7 +3,7 @@ using UnityEngine;
 namespace NorasJalopyMods
 {
     // Entering driving mode the way a click on the steering wheel does (WheelLogic.Trigger ->
-    // CarLogic.DrivingGo), shared by Automatic ignition and Drive on after border control.
+    // CarLogic.DrivingGo), shared by Engine starts when accelerating and Handbrake released after border control.
     internal static class SteeringWheel
     {
         // The steering wheel of the car the ignition belongs to (IgnitionLogic.steeringWheel).

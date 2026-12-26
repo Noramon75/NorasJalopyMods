@@ -112,6 +112,9 @@ namespace NorasJalopyMods
             if (pickup == null) { UnityEngine.Object.Destroy(go); return null; }
             lastGiven = pickup;
             pickup.isPurchased = true;
+            // The prefab found for a car part can be the one fitted in the car.
+            pickup.isInEngine = false;
+            pickup.placedAt = null;
             pickup.forceCollision = true;
             foreach (Collider c in go.GetComponents<Collider>()) { c.isTrigger = false; c.enabled = true; }
             if (go.rigidbody == null) { go.AddComponent(typeof(Rigidbody)); }
@@ -164,6 +167,7 @@ namespace NorasJalopyMods
                 distance = DevCommands.PlayerDistance(p.transform.position);
             }
             else if (text.ToLowerInvariant() == "shelf") { p = NearestShelfItem(hands, out distance); }
+            else if (text.ToLowerInvariant() == "crate") { p = NearestCrate(out distance); }
             else { p = NearestPickup(text, HoldRange, out distance, hands); }
             if (p == null) { return "no item named like " + text + " within " + HoldRange + " units that is not held"; }
             // What the game's click does: the hands are busy until the pickup has run, then the item's
@@ -171,6 +175,22 @@ namespace NorasJalopyMods
             hands.pickingUp = true;
             p.SendMessage("PickUp", SendMessageOptions.DontRequireReceiver);
             return "picking up " + p.name + " at " + DevCommands.At(p.transform.position) + " (" + distance.ToString("0", CultureInfo.InvariantCulture) + " units)";
+        }
+
+        // The nearest crate of the leg that is not opened, within HoldRange (its root's ObjectPickup).
+        static ObjectPickup NearestCrate(out float distance)
+        {
+            distance = 0f;
+            ObjectPickup best = null;
+            foreach (DevWorld.Crate c in DevWorld.CrateList())
+            {
+                if (c.Opened) { continue; }
+                var p = c.Transform.GetComponent(typeof(ObjectPickup)) as ObjectPickup;
+                if (p == null) { continue; }
+                float d = DevCommands.PlayerDistance(p.transform.position);
+                if (d <= HoldRange && (best == null || d < distance)) { best = p; distance = d; }
+            }
+            return best;
         }
 
         // "item remove <name> [n]": the n items named like the text wherever they are, nearest first:
@@ -286,7 +306,40 @@ namespace NorasJalopyMods
             }
             RouteGenerator g = Scene.Route();
             return "banned at " + border.name + ": trade good " + border.bannedNumber + " (" + (names.Count == 0 ? "no item of it in the catalogues" : string.Join(", ", names.ToArray())) + ")"
-                + (g != null ? ", economy " + g.economyState : "");
+                + (g != null ? ", economy " + g.economyState : "") + "\n" + PostSigns();
+        }
+
+        // Every post of the scene: its town, direction, banned goods (Hard+'s second too), and which
+        // prohibition marks and board are active (Hard mode switches them by the newspaper); and the
+        // newspaper read of today.
+        static string PostSigns()
+        {
+            var lines = new List<string>();
+            GameObject d = GameObject.FindWithTag("Director");
+            Director director = d != null ? d.GetComponent(typeof(Director)) as Director : null;
+            lines.Add("newspaper read today: " + (director == null ? "?" : BigHardMode.ReadTown(director) < 0 ? "none" : "town " + BigHardMode.ReadTown(director))
+                + (director != null ? " (day " + director.daysPassed + ")" : ""));
+            foreach (UnityEngine.Object o in UnityEngine.Object.FindObjectsOfType(typeof(BorderLogic)))
+            {
+                var b = (BorderLogic)o;
+                var marks = new List<string>();
+                GameObject board = null;
+                if (b.bannedSigns != null)
+                {
+                    foreach (GameObject m in b.bannedSigns)
+                    {
+                        if (m == null) { continue; }
+                        if (board == null && m.transform.parent != null) { board = m.transform.parent.gameObject; }
+                        if (m.activeSelf && m.transform.localPosition == Vector3.zero) { marks.Add(m.name); }
+                    }
+                }
+                int second = BigHardMode.SecondBannedGood(b);
+                lines.Add(b.transform.root.name + "/" + b.name + " (town " + BigHardMode.TownOf(b.transform) + (b.isReturnBorder ? ", way home" : ", way out")
+                    + "): banned " + b.bannedNumber + (second >= 0 ? " and " + second : "")
+                    + ", marks shown: " + (marks.Count == 0 ? "none" : string.Join(", ", marks.ToArray()))
+                    + (board != null ? ", board " + board.name + (board.activeSelf ? " shown" : " hidden") : ""));
+            }
+            return string.Join("\n", lines.ToArray());
         }
 
         // Items within a radius of the player (default DefaultRadius units) and everything in the boot.
