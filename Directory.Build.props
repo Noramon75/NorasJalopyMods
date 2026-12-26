@@ -5,6 +5,9 @@
     <VersionSuffix>prev</VersionSuffix>
     <LangVersion>latest</LangVersion>
     <Deterministic>true</Deterministic>
+    <!-- The build machine's path to the sources, which the compiler writes into every assembly (its
+         .pdb file), is replaced; the tests find the repository by it. -->
+    <PathMap Condition="!$(MSBuildProjectName.EndsWith('Tests'))">$(MSBuildThisFileDirectory)=/_/</PathMap>
     <!-- No commit id in the informational version: the same sources give the same bytes, so the
          app's comparison of the installed mod assembly reports only real changes. -->
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
